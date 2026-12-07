@@ -128,7 +128,8 @@ def source(series_id: str, study_rows: list[dict]) -> dict:
     sid = spec["bls_series"]
     c = comparison(series_id, study_rows)
     first, last = snapshot.retrieved_dates(ID, keys(series_id))
-    new = f" {len(c['only_in_refetch'])} months are new." if c["only_in_refetch"] else ""
+    n_new = len(c["only_in_refetch"])
+    new = f" {n_new} {'month is' if n_new == 1 else 'months are'} new." if n_new else ""
     return {
         "license": lic,
         "attribution": attribution,
@@ -136,8 +137,8 @@ def source(series_id: str, study_rows: list[dict]) -> dict:
         "links": [f"https://data.bls.gov/timeseries/{sid}", cfg()["bls_api"] + sid],
         "retrieved_between": [first, last],
         "note": (
-            f"Fetched again from BLS (series {sid}, public domain) because the study's copy came "
-            "from data.ny.gov, whose reuse terms could not be read."
+            f"Fetched again from BLS (series {sid}, public domain), the original publisher of the "
+            "LAUS estimate the study took from data.ny.gov."
         ),
         "revision": {
             "retrieved_between": [first, last],
