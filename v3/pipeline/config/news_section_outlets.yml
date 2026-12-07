@@ -1,0 +1,12 @@
+# Outlets that are one section of a national site, found by a URL pattern. Host-level
+# discovery cannot see them, so they are hand-listed and marked "hand" in the panel.
+# Seeded from the fall 2026 study's outlet list (spec/methodology.md, Appendix A).
+# A section is skipped when discovery already put its whole host in the city's panel.
+hong-kong:
+  - {id: scmp-hong-kong, name: "South China Morning Post, Hong Kong section", host: scmp.com, url_regex: 'scmp\.com/news/hong-kong'}
+new-york:
+  - {id: nytimes-nyregion, name: "New York Times, N.Y. region section", host: nytimes.com, url_regex: 'nytimes\.com/.*/nyregion/|nytimes\.com/nyregion/'}
+  - {id: cbsnews-newyork, name: "CBS New York", host: cbsnews.com, url_regex: 'cbsnews\.com/newyork'}
+london:
+  - {id: bbc-london, name: "BBC London section", host: bbc.co.uk, url_regex: 'bbc\.(co\.uk|com)/news/uk-england-london'}
+  - {id: itv-london, name: "ITV London section", host: itv.com, url_regex: 'itv\.com/news/london'}

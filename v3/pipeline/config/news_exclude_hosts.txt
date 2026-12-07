@@ -1,0 +1,17 @@
+# Hosts that are never a city's local outlet, whatever discovery finds: aggregators, wire and
+# press-release services, and sites that republish other outlets' items. One host per line.
+# Each entry needs a reason in a comment. A subdomain of a listed host is excluded too.
+msn.com              # aggregator
+yahoo.com            # aggregator
+newsbreak.com        # aggregator
+ground.news          # aggregator
+inkl.com             # aggregator
+newsnow.co.uk        # aggregator
+headtopics.com       # aggregator
+prnewswire.com       # press releases
+businesswire.com     # press releases
+globenewswire.com    # press releases
+einpresswire.com     # press releases
+openpr.com           # press releases
+apnews.com           # wire
+reuters.com          # wire

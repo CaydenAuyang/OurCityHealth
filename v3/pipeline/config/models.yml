@@ -1,0 +1,53 @@
+# Language models, by role. Code reads the model from here and names no provider
+# (BRIEF.md rule 5). `api` is the shape of the HTTP API, one of: messages,
+# generate_content, chat_completions. `key_env` names the environment variable that holds
+# the key; keys are never stored in the repo.
+#
+# Prices are USD per million tokens (input, output), checked on the date given. The cost
+# guard uses them to stop a run before it passes its budget.
+#
+# Changing a role's model needs a relabeled bridge sample and a reported agreement figure.
+roles:
+  # Labels every sampled item from the headline words in its address and GDELT's themes.
+  # Same model as the fall 2026 study, so the fresh pull can be bridged to the study.
+  labeler:
+    family: family-a
+    api: messages
+    endpoint: https://api.anthropic.com/v1/messages
+    model: claude-haiku-5-5
+    key_env: ANTHROPIC_API_KEY
+    price_per_mtok: {input: 0.10, output: 0.50, checked: "2026-11-17"}
+    max_output_tokens: 16000
+    requests_per_minute: 600
+
+  # The three validation coders read each sampled article's real headline and opening
+  # lines, blind to every other label. Three different model families.
+  coder_a:
+    family: family-a
+    api: messages
+    endpoint: https://api.anthropic.com/v1/messages
+    model: claude-sonnet-5-5
+    key_env: ANTHROPIC_API_KEY
+    price_per_mtok: {input: 2.00, output: 10.00, checked: "2026-11-17"}
+    max_output_tokens: 8000
+    requests_per_minute: 50
+  coder_b:
+    family: family-b
+    api: generate_content
+    endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+    model: gemini-3.5-flash-lite
+    key_env: GEMINI_API_KEY
+    price_per_mtok: {input: 0.30, output: 2.50, checked: "2026-11-17"}
+    max_output_tokens: 8000
+    requests_per_minute: 10
+  # Not chosen yet: needs a key for a third model family on Cayden's Mac.
+  # Validation refuses to run while `model` is null.
+  coder_c:
+    family: family-c
+    api: chat_completions
+    endpoint: null
+    model: null
+    key_env: null
+    price_per_mtok: null
+    max_output_tokens: 8000
+    requests_per_minute: 30

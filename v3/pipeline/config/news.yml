@@ -1,0 +1,76 @@
+# News at scale (Thread 5): how outlet panels are found, what is pulled from GDELT, how
+# items are sampled and labeled, and how labels are validated. Thresholds that decide
+# whether a city is PUBLISHED are in gates.yml, not here.
+
+# Months covered. The gate counts outlets from gates.yml news.outlets_since.
+window:
+  first_month: "2020-01"
+  # The last full month is set at run time unless given here.
+  last_month: null
+
+# BigQuery (BRIEF.md rule 4). Prices are on-demand list prices; check before a run.
+bigquery:
+  billing_project: ourcityhealth
+  dataset: och_v3_news
+  gdelt_table: gdelt-bq.gdeltv2.gkg_partitioned
+  usd_per_tib: 6.25
+  max_usd_per_query: 15
+  max_usd_total: 45   # stays under the $50 line in rule 7; raise only with Cayden's go-ahead
+  cost_log: v3/pipeline/logs/bigquery_costs.csv
+
+# Matching a GDELT location to a gazetteer city. A location counts for the nearest city
+# within that city's radius. Only city-level locations count (GDELT types 3 and 4).
+city_match:
+  location_types: [3, 4]
+  # radius_km = clamp(base + per_sqrt_million * sqrt(population in millions), min, max)
+  radius_km: {base: 10, per_sqrt_million: 8, min: 15, max: 40}
+  grid_degrees: 1
+
+# Automated outlet panel. An outlet is a web host (GDELT SourceCommonName, lower case).
+# An outlet joins a city's panel when, over the window:
+panel:
+  # this city is the outlet's most covered city among items that name any city,
+  home_city_rank: 1
+  # at least this share of the outlet's city-tagged items name this city,
+  min_home_share: 0.35
+  # it has at least this many city items in each month it counts as present,
+  min_items_present: 20
+  # and it is present in at least this share of the window's months.
+  min_months_present_share: 0.9
+  max_outlets: 15
+  # Hosts that are never local outlets (aggregators, wires, press-release services).
+  exclude_hosts_file: config/news_exclude_hosts.txt
+  # Hand-listed outlets that live in one section of a national site (a URL pattern),
+  # which host-level discovery cannot see. Each one is recorded as hand-listed in the panel.
+  sections_file: config/news_section_outlets.yml
+
+# Sampling: a seeded draw per outlet per month, so a large outlet cannot drown a small one.
+sample:
+  seed: "och-v3-news-2026-12"
+  items_per_city_month: 1000   # split equally over the panel's outlets
+  min_items_per_outlet_month: 20
+
+# Labeling: role names map to config/models.yml.
+labeling:
+  role: labeler
+  prompt: config/prompts/label.txt
+  prompt_version: label-study-revised
+  batch_items: 50
+  max_usd_total: 45
+
+# Validation (BRIEF.md section 5).
+validation:
+  roles: [coder_a, coder_b, coder_c]   # three coders, three model families
+  prompt: config/prompts/validate.txt
+  prompt_version: validate-v3.1
+  seed: 20261207
+  items_per_city_language: 300
+  min_items_per_category: 20
+  oversample: 3
+  # The reference label is the majority of the three coders. Items where all three
+  # disagree have no reference and are reported, not counted.
+  reference: majority
+  # Languages with fewer labeled items than this in a city are folded into "other".
+  min_language_items: 3000
+  audit_sample_per_city: 100
+  sections_file: config/news_sections.yml
