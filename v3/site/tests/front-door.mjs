@@ -43,8 +43,10 @@ await p.waitForFunction(() => document.querySelector('[data-globe]')?.dataset.li
 const t0 = Date.now();
 await p.evaluate(() => document.querySelector('a[data-city="new-york"]').click());
 await p.waitForTimeout(100);
-await Promise.all([p.waitForURL('**/new-york/'), p.keyboard.press('Escape')]);
-ok('Any key skips the dive', Date.now() - t0 < 900, `${Date.now() - t0} ms to the city page`);
+// Timed to when the city page's navigation commits, not to its load event, which
+// depends on how fast the machine is.
+await Promise.all([p.waitForURL('**/new-york/', { waitUntil: 'commit' }), p.keyboard.press('Escape')]);
+ok('Any key skips the dive', Date.now() - t0 < 900, `${Date.now() - t0} ms until the city page started loading; the full dive is 1,200 ms`);
 // Search.
 await p.goto(`${base}/`);
 await p.fill('#find-city', 'lond');
@@ -82,8 +84,8 @@ const toggleShown = await p.$eval('[data-reveal-toggle]', (t) => getComputedStyl
 const under = await p.$eval('.reveal__under', (u) => getComputedStyle(u).clipPath);
 ok('Reduced motion: static split, no wipe', !toggleShown && under === 'none');
 const t1 = Date.now();
-await Promise.all([p.waitForURL('**/london/'), p.click('a[data-city="london"] .light__name')]);
-ok('Reduced motion: the dive is a cut', Date.now() - t1 < 700, `${Date.now() - t1} ms`);
+await Promise.all([p.waitForURL('**/london/', { waitUntil: 'commit' }), p.click('a[data-city="london"] .light__name')]);
+ok('Reduced motion: the dive is a cut', Date.now() - t1 < 700, `${Date.now() - t1} ms until the city page started loading`);
 await b.close();
 
 // 3. WebGL off: still image, links work.
