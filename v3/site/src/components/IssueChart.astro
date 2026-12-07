@@ -39,7 +39,7 @@ const voices = ([issue.news, issue.search].filter((a) => a && a.drawn) as NonNul
   return { a, raw, trend, scale: scaleFor([...inWin(raw), ...inWin(trend)].map((p) => p.v), true) };
 });
 
-// What the playhead reads out here: the stored figures themselves, month by month.
+// What the playhead reads out here: the bold lines, which are the same measure as the headline.
 const play = JSON.stringify([
   ...(o && sa
     ? o.components.map((k, ci) => ({
@@ -48,13 +48,13 @@ const play = JSON.stringify([
         unit: offSuffix,
         scale: 1,
         decimals: decimalsOf(o, k),
-        smoothed: false,
+        smoothed: o.smoothed,
         src: { file: o.file, component: ci },
-        mode: o.displayKind === 'yoy' ? 'yoy' : 'identity',
+        mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
         perYear: step === 12 ? 1 : step === 3 ? 4 : 12,
       }))
     : []),
-  ...voices.map(({ a }) => ({ id: a.kind, label: a.kind === 'news' ? 'News' : 'Search', unit: '%', scale: 100, decimals: 1, smoothed: false, src: { file: a.file, category: issue.id }, mode: 'identity', perYear: 12 })),
+  ...voices.map(({ a }) => ({ id: a.kind, label: a.kind === 'news' ? 'News' : 'Search', unit: '%', scale: 100, decimals: 1, smoothed: true, src: { file: a.file, category: issue.id }, mode: 'mean', perYear: 12 })),
 ]);
 ---
 
@@ -65,7 +65,9 @@ const play = JSON.stringify([
         <div class="panel" style={`height:${HA}px`}>
           <p class="panel__title">
             <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--official" x1="1" x2="33" y1="5" y2="5" /></svg>
-            Official: <Traced t={o.titleT} />, {o.displayKind === 'yoy' ? 'change on a year earlier' : <Traced t={o.unitT} />}
+            <span>
+              Official: <Traced t={o.titleT} />, {o.displayKind === 'yoy' ? 'change on a year earlier' : <Traced t={o.unitT} />}
+            </span>
           </p>
           <svg class="panel__grid" viewBox={`0 0 ${BOX} ${HA}`} preserveAspectRatio="none" aria-hidden="true">
             {sa.ticks.map((v) => <line class:list={['grid', { zero: v === 0 }]} x1="0" x2={BOX} y1={sa.y(v, HA)} y2={sa.y(v, HA)} />)}

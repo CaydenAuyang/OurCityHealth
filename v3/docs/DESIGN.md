@@ -2,7 +2,7 @@
 
 This is the design system for v3: the concept, the tokens with their test results, the type scale, the chart rules, the wireframes, and what was learned from the sites studied. It follows `BRIEF.md` section 6. Where this file and the brief differ, the difference is listed in section 12 with the reason.
 
-Status: the concept is built far enough to judge on real data (the three city pages and their issue pages). It is waiting for Cayden's sign-off. Thread 3 (front door) starts from this file once he signs off.
+Status: Cayden signed off the concept on 7 December 2026, as built and without sound, with one rule added: a card's headline must use the same measure as its chart (section 6, rule 3). Thread 3 (front door) starts from this file.
 
 The working reference is the page at `/design/` in the site (`v3/site/src/pages/design.astro`). It shows every token and component live.
 
@@ -187,11 +187,12 @@ A local fallback face is tuned to Overpass's metrics (`size-adjust`, ascent and 
 
 1. One axis per plot. Different units get the stave (shape only) or separate panels (real units), never a second axis.
 2. The official reading comes first, attention second, the gap third: in the sentence block, in the reading order and in the layer order.
-3. Every card titles itself with the indicator ("Unemployment rate") and shows the issue as its category ("Economy").
-4. Every voice states the area it covers, in the key at the top of the score and again on the back of the card.
-5. Every number is rendered by one component that points at the stored value it came from. Axis ticks are exempt and marked as such.
-6. Every chart has a keyboard path and a table.
-7. A voice that fails its own quality check is not drawn. The page says so in the same place the reading would have been, with the reason.
+3. A card's headline uses the same measure as the line beside it, so the two can never seem to disagree. Where the line is a 12-month average, the headline is the 12-month average, compared with the 12 months before. It is never one month against the same month a year earlier beside a line of averages.
+4. Every card titles itself with the indicator ("Unemployment rate") and shows the issue as its category ("Economy").
+5. Every voice states the area it covers, in the key at the top of the score and again on the back of the card.
+6. Every number is rendered by one component that points at the stored value it came from. Axis ticks are exempt and marked as such.
+7. Every chart has a keyboard path and a table.
+8. A voice that fails its own quality check is not drawn. The page says so in the same place the reading would have been, with the reason.
 
 ### Voices
 
@@ -214,15 +215,18 @@ A local fallback face is tuned to Overpass's metrics (`size-adjust`, ascent and 
 
 Pointing at any stave runs one line through every stave at the same month, and a chip on the year axis names the month. The stave under the pointer shows its values. It is the cursor of a score: it lets a reader ask what else was happening in the city that month. With the keyboard, each stave takes focus, the left and right arrows move a month, Shift with an arrow moves a year, Home and End jump to the ends, and the readout is announced.
 
+The readout's values are not written into the page. The build publishes the data files unchanged under `/data/`, and the playhead fetches the file for the stave being read and works out its values with the same code the build uses. A test checks that the readout at the latest month shows the same figure as the sentence beside it.
+
 ### The issue chart
 
-Real units on real axes. One panel for the official series, one for each attention voice, sharing a time axis and the playhead. Counts start at zero. Rates, scores and concentrations fit the data. Price indices are shown as the change on a year earlier, because the level of an index says nothing to a reader. Bold lines are the 12-month averages and faint lines are the monthly figures. Gap bands run through all the panels.
+Real units on real axes. One panel for the official series, one for each attention voice, sharing a time axis and the playhead. Counts start at zero. Rates, scores and concentrations fit the data. Price indices are shown as the change on a year earlier, because the level of an index says nothing to a reader. Bold lines are the 12-month averages and faint lines are the monthly figures. The headline and the playhead read the bold lines; the table has every monthly figure. Gap bands run through all the panels.
 
 ### Sentences
 
 Built from the stored facts by template in `v3/site/src/lib/sentence.ts`. No model writes them.
 
-- Official: "89,137 crimes in 2025, down from 94,747 a year earlier." The figure is set large and opens the sentence.
+- Official, yearly figures: "89,137 crimes in 2025, down from 94,747 a year earlier." The figure is set large and opens the sentence.
+- Official, monthly or quarterly figures: "76,014 offences per month, the monthly average over the year to October 2026, down slightly from 77,194 the year before." This is the same measure as the line (rule 3).
 - Price indices: "Up 6.2% in the year to September 2026, after a rise of 2.4% the year before."
 - Attention: "10.2% of local stories in the year to October 2026, up from 9.0%."
 - Gap: "February 2022 to July 2022: the official figure was getting worse while search interest was falling." A gap sentence says what moved and never why.
@@ -364,9 +368,9 @@ Not used: hyperspace tunnel, genie scroll, cylinder carousel.
 
 Without script, every page still reads in full: lines are drawn, the card shows both sides one after the other, and the table is in a native disclosure.
 
-### Sound (proposed, not built)
+### Sound
 
-The brief allows optional sound so a visitor can hear the three voices. The proposal: a Listen button on a stave plays the playhead across it in about eight seconds, with one tone per voice whose pitch follows its line, so voices moving together sound in parallel and a gap is heard as the tones pulling apart. It would be off until asked for, never autoplay, use the browser's own audio with no library, and add about 2 KB. It also gives a blind reader the shape of the stave. This needs Cayden's yes before it is built.
+Not built. The brief allows optional sound, and an opt-in Listen button on each stave was proposed. Cayden decided against it on 7 December 2026.
 
 ## 9. Budgets
 
@@ -375,7 +379,7 @@ From the brief, for city, issue and question pages.
 | Budget | Limit | Where it stands (city page) |
 | :-- | :-- | :-- |
 | WebGL | None | None. No canvas element on the page |
-| Script | Under 150 KB | About 3 KB, in one file |
+| Script | Under 150 KB | About 4 KB, in one file |
 | Largest paint | Under 2 seconds on a mid-range phone on 4G | Measured in CI by Lighthouse |
 | Layout shift | Under 0.05 | Measured in CI by Lighthouse |
 
@@ -420,9 +424,12 @@ CI fails a pull request that breaks a budget.
 - Charts are build-time SVG stretched to the column, with HTML labels, so text stays sharp at every width and the page needs almost no script.
 - Until the publishing checks are frozen (`gates_frozen` in the data), a voice with sound data is drawn and marked as having a check open. Once they are frozen, only published voices are drawn. This switch is read from the data, not set by hand.
 - The gap bands shown now are the study's own measure and are marked provisional. Thread 7 replaces them with the v3 rule.
+- The build publishes `v3/data/` unchanged under `/data/`. The playhead reads from there, and the Data page (Thread 8) can link to the same files.
 
-## 14. For Cayden to decide
+## 14. Sign-off
 
-1. **The concept as built.** The score, the stave rule (up means worse or louder) and the day page with the Night strip.
-2. **Upside-down lines.** Where lower is worse, the official line is flipped so that every stave reads the same way. The other choice is to draw every line in its natural direction and give up "rising together means attention follows" on those staves.
-3. **Sound.** Build the Listen button described in section 8, or leave it out.
+Cayden, 7 December 2026:
+
+1. The concept is signed off as built: the score, the stave rule (up means worse or louder, lower-is-worse lines drawn upside down with a note) and the day page with the Night strip.
+2. No sound.
+3. Every card's headline must use the same measure as its chart. This is rule 3 in section 6 and applies to every card on every page, including the question pages Thread 8 builds.

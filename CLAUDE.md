@@ -42,4 +42,5 @@ cd v3/site && npm ci && npm run check && npm run build
 
 ## Settled decisions
 
+- Design concept (signed off 2026-12-07): the city score in `v3/docs/DESIGN.md`, as built, with no sound. A card's headline always uses the same measure as the line on its chart (12-month averages where the line shows them).
 - Issue list (final, 2026-12-07): Safety, Economy, Housing, Transport, Environment, Health, Education and Cost of Living, plus Governance as attention only. Culture, Community and Technology are dropped. Education was not in the fall study, so it goes through the same gates and validation as the others, with no exceptions. Source of truth: `v3/pipeline/config/issues.yml`.

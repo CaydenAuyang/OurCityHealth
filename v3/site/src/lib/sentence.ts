@@ -3,7 +3,7 @@
 // came from, or a stored string (a period) with its pointer.
 import { site } from '../config/site';
 import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } from './data';
-import { periodLabel } from './format';
+import { periodEndLabel, periodLabel } from './format';
 import type { Derived } from './series';
 
 export interface NumPart {
@@ -48,7 +48,14 @@ export interface Reading {
   rest: Part[];
 }
 
-/** The official reading for one component: the latest value and the same period a year earlier. */
+/**
+ * The official reading for one component. It always uses the same measure as the line
+ * on the chart beside it, so the two cannot seem to disagree (Cayden, 2026-12-07):
+ * - monthly and quarterly figures: the average of the 12 months ending at the latest
+ *   period, against the average of the 12 months before;
+ * - annual figures: the latest year against the year before;
+ * - price indices: the change on a year earlier, now and a year ago.
+ */
 export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | undefined {
   if (!k.latest) return undefined;
   const when = period(k.latest.period);
@@ -77,6 +84,27 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   const suffix = pct ? '%' : '';
   // "%" joins the number; any other unit follows it. A percent of something keeps the something.
   const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : o.unitShort === 'index' || o.unitShort === 'points' ? o.unitShort : o.unit;
+  if (o.smoothed) {
+    const d = k.trend[k.trend.length - 1];
+    if (!d) return { figure: [], rest: ['Too few recent figures for a 12-month average.'] };
+    const avg = (x: typeof d): NumPart => ({ v: x.v, from: x.from, derive: x.derive, decimals: dec, suffix });
+    const dWhen: TextPart = { text: periodEndLabel(d.period), from: [d.from[d.from.length - 1].replace(/\/value$/, '/period')] };
+    const rest: Part[] = [];
+    if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
+    if (unitWords) rest.push(`${k.nameT ? ',' : ''} ${unitWords}`);
+    // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
+    rest.push(`, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to `, dWhen);
+    const before = k.trend.find((x) => x.t === d.t - 12);
+    if (before) {
+      if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
+      else {
+        const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
+        rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before');
+      }
+    }
+    rest.push('.');
+    return { figure: [avg(d)], rest };
+  }
   const figure: Part[] = [num(k.latest, { decimals: dec, suffix })];
   // A component's name is a stored string and can carry digits (NO2, PM10), so it keeps its pointer.
   const rest: Part[] = [];

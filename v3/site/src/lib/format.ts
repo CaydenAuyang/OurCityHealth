@@ -29,6 +29,12 @@ export function periodLabel(period: string, short = false): string {
   return period;
 }
 
+/** The month a period ends in: 2025-Q3 -> "September 2025", 2025-10 -> "October 2025". */
+export function periodEndLabel(period: string): string {
+  const q = period.match(/^(\d{4})-Q([1-4])$/);
+  return q ? `${MONTHS[Number(q[2]) * 3 - 1]} ${q[1]}` : periodLabel(period);
+}
+
 export function monthLabel(t: number, short = false): string {
   const y = 2000 + Math.floor(t / 12);
   const m = ((t % 12) + 12) % 12;
