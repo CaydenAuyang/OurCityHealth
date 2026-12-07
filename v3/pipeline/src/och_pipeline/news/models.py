@@ -140,18 +140,20 @@ class Client:
                     },
                 },
             )
+        body = {
+            "model": model,
+            c.get("max_tokens_field", "max_completion_tokens"): max_out,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        if c.get("temperature", 0) is not None:  # some models take no temperature: set null
+            body["temperature"] = c.get("temperature", 0)
         return (
             c["endpoint"],
             {"content-type": "application/json", "authorization": f"Bearer {self.key}"},
-            {
-                "model": model,
-                "temperature": 0,
-                "max_tokens": max_out,
-                "messages": [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-            },
+            body,
         )
 
     def _parse(self, payload: dict) -> Reply:

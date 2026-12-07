@@ -43,14 +43,15 @@ roles:
     price_per_mtok: {input: 0.30, output: 2.50, checked: "2026-11-17"}
     max_output_tokens: 8000
     requests_per_minute: 10
-  # Not chosen yet: needs a key for a third model family on Cayden's Mac.
-  # Validation refuses to run while `model` is null.
+  # Pay as you go: Cayden adds money only after he sees the expected total.
   coder_c:
     family: family-c
     api: chat_completions
-    endpoint: null
-    model: null
-    key_env: null
-    price_per_mtok: null
+    endpoint: https://api.openai.com/v1/chat/completions
+    model: gpt-6.1-terra
+    key_env: OPENAI_API_KEY
+    price_per_mtok: {input: 0.50, output: 2.50, checked: "2026-12-07"}
     max_output_tokens: 8000
+    # Set to null if the model refuses a temperature setting.
+    temperature: 0
     requests_per_minute: 30

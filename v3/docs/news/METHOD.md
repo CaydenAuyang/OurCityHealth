@@ -83,7 +83,9 @@ its reason.
 Paid steps run on Cayden's Mac, where BigQuery and model keys are set up. Every BigQuery
 query gets a dry run, a byte cap of 1.2 times the estimate and a line in
 `v3/pipeline/logs/bigquery_costs.csv`. Labeling stops before its budget and refuses to start
-when the estimate is above $50 without an approved amount.
+without an approved amount. Labeling goes through the batch endpoint at half price; when the
+approved amount does not cover every city, whole cities are submitted largest first and the
+rest wait for the next run.
 
 ```sh
 cd v3/pipeline && pip install -e '.[dev,pull]'
@@ -91,7 +93,8 @@ python -m och_pipeline news discover
 python -m och_pipeline news panels
 python -m och_pipeline news extract
 python -m och_pipeline news estimate        # stop here and bring the estimate to Cayden
-python -m och_pipeline news label --approved-usd N
+python -m och_pipeline news label --approved-usd N   # submits batch requests
+python -m och_pipeline news collect                   # rerun until every batch has ended
 python -m och_pipeline news draw
 python -m och_pipeline news fetch           # run again until every label has its pages
 python -m och_pipeline news code --role coder_a   # then coder_b, coder_c
