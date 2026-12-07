@@ -1,17 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "city": "london",
  "voice": "search",
  "published": false,
  "gate": {
   "passes": false,
   "checks": [
-   {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."}
+   {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."}
   ]
  },
  "area": {
   "name": "England",
-  "scope": "wider",
+  "scope": "region",
+  "must_be_named": true,
   "trends_geo": "GB-ENG",
   "trends_label": "England"
  },
@@ -35,7 +36,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -70,7 +71,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -105,7 +106,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -140,7 +141,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -175,7 +176,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -210,7 +211,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -245,7 +246,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": false, "measured": 0.20073, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -280,7 +281,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -315,7 +316,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },

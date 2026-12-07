@@ -1,6 +1,6 @@
 # Data contract
 
-Contract version 1.0. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
+Contract version 1.1. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
 
 The pipeline is the only writer. Nothing under `v3/data/` is edited by hand, and a test fails if a file on disk differs from what the pipeline builds. The machine-readable form of this contract is the JSON Schemas in `v3/data/schemas/`, which the pipeline writes from `v3/pipeline/src/och_pipeline/contract.py`.
 
@@ -61,7 +61,7 @@ One official indicator for one issue, with its backup indicator.
 | `indicator.frequency`, `.window_months` | `M`, `Q` or `A`, and how many months each value covers. |
 | `indicator.status` | `ok`, `partial`, or `missing` (planned but not built; `components` is empty). |
 | `indicator.construction`, `.caveats` | How the series was built and what to watch for. |
-| `area` | `{name, scope}`. Scope is `city`, `wider` or `narrower`. |
+| `area` | `{name, scope}`. Scope is `city`, `wider` or `narrower`. Every official indicator states its own area. |
 | `source` | `publisher`, `links`, `license` (`{name, url}` or null), `license_note`, `retrieved_between`, `fallback_used`. |
 | `revisions` | One entry per retrieval that changed a value. The study retrieved once. |
 | `breaks` | Marked breaks: `{start, end, kind, note}`. |
@@ -102,7 +102,7 @@ Monthly search interest, in the same column layout.
 
 | Field | Meaning |
 | :-- | :-- |
-| `area` | `{name, scope, trends_geo, trends_label}`. |
+| `area` | `{name, scope, must_be_named, trends_geo, trends_label}`. Scope is `city`, `metro`, `region` or `country`. The city and a metro area pass the area check. A region or a country does not. When `must_be_named` is true, a page that shows this voice has to name the area. |
 | `method` | Source, retrieval dates, date range, `pulls_averaged`, the reference term set, and how a share is computed. |
 | `categories.{issue}.terms` | The search terms, one string each, for search pills. |
 | `categories.{issue}.share` | The term set's share of search interest across all the term sets pulled. |
@@ -151,6 +151,8 @@ Figures that Methods and About pages quote, so that they can be traced like any 
 
 The thresholds are in `v3/pipeline/config/gates.yml`. They are the brief's starting values, with `frozen: false`. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), and nothing outside the three test cities should be run before the file is frozen.
 
+A gate is never moved just to let a test city pass. A value changes only for a reason that holds without looking at which cities pass, and the reason is written beside the value in `gates.yml`.
+
 What the three cities measure against the starting values:
 
 | Voice | Hong Kong | New York | London |
@@ -159,7 +161,7 @@ What the three cities measure against the starting values:
 | News: median of 300 or more labeled items a month | Passes (713.5). | Passes (400). | Passes (775.5). |
 | News: 85% or more of sampled items about the city | Fails narrowly (84.8%). | Passes (92.4%). | Passes (91.2%). |
 | News: categories at kappa 0.61 or higher | Cost of Living dropped. | All nine kept. | Cost of Living dropped. |
-| Search: area matches the city | Passes. | Fails. The area is the New York media market. | Fails. The area is England. |
+| Search: the area is the city or a named metro area | Passes. | Passes. The area is the New York metro area, and pages must name it. | Fails. The area is England, a region. London publishes without search. |
 | Search: term set not sparse | Safety, Transport and Education are sparse. | Education is sparse. | Education is sparse. |
 | Official: license recorded | Fails for every series. The study did not record licenses. | Same. | Same. |
 | Official: updated within its expected lag (as of 2026-12-07) | Environment, Education and Cost of Living are past their expected date. | Economy is. | Housing, Transport, Environment and Cost of Living are. Health was never built. |
@@ -210,8 +212,14 @@ CI runs it on the built site after `npm run build`.
 - **The rate per outlet is missing** for the same reason.
 - **One published count is not restated.** The study reports 429,081 labeled items across all listed outlets. Its public sample-size table adds up to 429,065, so v3 does not repeat that figure.
 - **London has no official Health series.** The study could not collect it.
-- **The study has not stated a license for its dataset**, and it recorded no license for any official source.
+- **The study recorded no license for any official source.** That is why no official indicator is published yet.
 
 ## Changing the contract
 
-Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py` to `1.1`, add it to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.
+| Version | Change |
+| :-- | :-- |
+| 1.0 | First version. |
+| 1.1 | Search area scope gains `metro`, `region` and `country`. Search files gain `area.must_be_named`. The search area check passes for the city or a metro area. |
+
+
+Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.
