@@ -94,5 +94,5 @@
     "listing": "https://www.awwwards.com/sites/monet-100",
     "site_of_the_day": "2026-12-06"
   },
-  "capture_note": "Premotio (Site of the Day December 7, 2026) was skipped because its live site, https://premotio.com/, failed to load with a certificate error (net::ERR_CERT_AUTHORITY_INVALID). 01-top.jpg is the landing after the intro finished; 02-mid.jpg is inside the gallery after pressing Enter (with sound switched off) and four wheel steps. Fonts were measured once the gallery text was on screen."
+  "capture_note": "Premotio (Site of the Day December 7, 2026) was skipped because its live site, https://premotio.com/, did not load from this network: the browser got net::ERR_CERT_AUTHORITY_INVALID because a Fortinet filter on the network answered with its own \"Fortiguard SDNS Blocked Page\" certificate. 01-top.jpg is the landing after the intro finished; 02-mid.jpg is inside the gallery after pressing Enter (with sound switched off) and four wheel steps. Fonts were measured once the gallery text was on screen."
 }
