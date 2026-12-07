@@ -1,0 +1,100 @@
+{
+  "site": "01-searching-for-birds",
+  "urls_visited": [
+    "https://searchingforbirds.visualcinnamon.com/"
+  ],
+  "page_title": "Searching for Birds",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://searchingforbirds.visualcinnamon.com/",
+    "fonts": {
+      "heading": {
+        "selector": "h1.article-title",
+        "text": "Searching for Birds",
+        "fontFamily": "Jost, serif",
+        "fontSize": "102.4px",
+        "fontWeight": "300",
+        "lineHeight": "112.64px",
+        "color": "rgb(40, 33, 30)"
+      },
+      "body": {
+        "selector": "p",
+        "text": "Concept, analysis, design, and development by Nadieh Bremer | Visual Cinnamon",
+        "fontFamily": "\"Zilla Slab\", serif",
+        "fontSize": "15.2px",
+        "fontWeight": "400",
+        "lineHeight": "24.32px",
+        "color": "rgb(40, 33, 30)"
+      },
+      "numberOrChartLabel": {
+        "selector": "text.y-axis-sub-title",
+        "text": "[ 100 = highest ]",
+        "fontFamily": "Jost, serif",
+        "fontSize": "11.2px",
+        "fontWeight": "400",
+        "lineHeight": "17.92px",
+        "color": "rgb(40, 33, 30)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(244, 239, 229)",
+        "text": "rgb(40, 33, 30)"
+      },
+      "main": {
+        "selector": "main#main-content.main-content",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(40, 33, 30)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "native: the wheel scrolls the document directly",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 400,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 0,
+      "html_overflow_y": "scroll",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 110076,
+      "script_files": 2,
+      "all_resources_including_document": 8478674,
+      "document": 22135,
+      "resource_entries": 52,
+      "entries_reporting_zero_size": 2,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 176,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "Charts carry a bold title, an italic subtitle naming place or scope (\"in New York City\"), a rotated y-axis title with a bracketed scale note (\"[ 100 = highest ]\"), and short italic annotations placed next to the feature they explain; the seasonal chart adds an asterisked footnote saying the lines are normalized to the American Robin in 2022 and smoothed.",
+    "Hovering a line in the seasonal chart highlights that one series in blue with a soft halo, fades the other lines, writes the bird's name on the line, and opens a side card with a photo, its credit and a few facts.",
+    "Sources and methods sit at the end of the long single page under headings TEAM, GOOGLE TRENDS, DATA & METHODOLOGY and DATA SOURCES, listing each source with one line on what it supplied; the article's top credits the authors and the photo library.",
+    "There is no site navigation bar; the page is one long scroll organised into numbered parts, and two charts (bird shapes to species, seasonal trends) are pinned with position: sticky while text cards scroll over them.",
+    "The motion seen is scroll-driven: text cards slide over a pinned chart, so the chart stays put while the explanation changes beside it.",
+    "On mobile the hand-drawn bird heads shrink and crowd around a two-line title, and the date, read time and credits stack in a single centred column above the body text."
+  ]
+}
