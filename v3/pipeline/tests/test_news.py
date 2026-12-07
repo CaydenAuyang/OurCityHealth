@@ -169,6 +169,113 @@ def test_outlet_id():
     assert panels.outlet_id("www.nydailynews.com") == "nydailynews-com"
 
 
+@pytest.mark.parametrize(
+    "host, dom",
+    [
+        ("orientaldaily.on.cc", "on.cc"),
+        ("hk.on.cc", "on.cc"),
+        ("news.bbc.co.uk", "bbc.co.uk"),
+        ("thestandard.com.hk", "thestandard.com.hk"),
+        ("www.nydailynews.com", "nydailynews.com"),
+        ("abc.net.au", "abc.net.au"),
+        ("localhost", "localhost"),
+    ],
+)
+def test_domain(host, dom):
+    assert panels.domain(host) == dom
+
+
+def test_domain_pattern_is_the_same_in_sql_and_python():
+    assert panels._DOMAIN.pattern == sql.DOMAIN_RE
+
+
+def test_home_country_rule_and_city_states():
+    rows = [
+        {**r, "kind": "pair" if r["city"] != "*" else "any"}
+        for r in _disc("local.co.uk", "london", 100, any_city=150)
+        + _disc("gazeta.pl", "london", 300, any_city=400)
+    ]
+    rows += [
+        {
+            "kind": "country",
+            "host": "local.co.uk",
+            "city": "",
+            "key": "UK",
+            "month": "",
+            "n_items": 900,
+        },
+        {
+            "kind": "country",
+            "host": "local.co.uk",
+            "city": "",
+            "key": "*",
+            "month": "",
+            "n_items": 1000,
+        },
+        {
+            "kind": "country",
+            "host": "gazeta.pl",
+            "city": "",
+            "key": "PL",
+            "month": "",
+            "n_items": 700,
+        },
+        {
+            "kind": "country",
+            "host": "gazeta.pl",
+            "city": "",
+            "key": "UK",
+            "month": "",
+            "n_items": 100,
+        },
+        {
+            "kind": "country",
+            "host": "gazeta.pl",
+            "city": "",
+            "key": "*",
+            "month": "",
+            "n_items": 1000,
+        },
+        {"kind": "area", "host": "", "city": "london", "key": "UKH9", "month": "", "n_items": 5},
+    ]
+    rule = {**RULE, "min_home_country_share": 0.3}
+    by = {c.host: c for c in panels.candidates(rows, months=MONTHS, rule=rule)}
+    assert by["local.co.uk"].eligible and by["local.co.uk"].home_country_share == 0.9
+    assert not by["gazeta.pl"].eligible
+    assert "10% of its places" in by["gazeta.pl"].reasons_out[0]
+    # A subdomain of an excluded host is excluded.
+    rows2 = [{**r, "kind": "pair"} for r in _disc("uk.news.yahoo.com", "london", 100)]
+    c = panels.candidates(rows2, months=MONTHS, rule=RULE, exclude_hosts={"yahoo.com"})[0]
+    assert c.reasons_out[0] == "excluded host"
+
+
+def test_parts_are_matched_as_their_city():
+    c = config.load("news")
+    parts = run.city_parts(c)
+    ids = {x.id for x in C.load()}
+    assert parts["brooklyn"] == "new-york" and parts["kowloon"] == "hong-kong"
+    assert set(parts) <= ids and set(parts.values()) <= ids
+    assert not set(parts) & set(parts.values())  # a part is never itself a target
+    matched = {x.id for x, _ in run.city_radii(c)}
+    assert "brooklyn" not in matched and "new-york" in matched
+    d = sql.discovery_sql(
+        gdelt_table="t",
+        cities=run.city_radii(c, ["hong-kong"]),
+        first_month="2020-01",
+        last_month="2020-01",
+        country_level=run.country_level(c),
+    )
+    assert "('HK', 'hong-kong')" in d and "city_area" in d
+    a = sql.articles_sql(
+        extract_table="e",
+        cities=run.city_radii(c, ["hong-kong"]),
+        seed="s",
+        areas={"hong-kong": "HK00"},
+        country_level={"hong-kong": "HK"},
+    )
+    assert "'HK00', 'HK')" in a
+
+
 # -- model client -------------------------------------------------------------------------------
 ROLE = {
     "role": "t",

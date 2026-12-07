@@ -1,0 +1,47 @@
+# Gazetteer entries that are parts of another gazetteer city: boroughs, districts and
+# neighbourhoods inside that city's own boundary, and duplicate entries for the same place.
+# For news they are matched as the city they belong to, so a borough's coverage counts for
+# its city. They get no news of their own.
+#
+# Why: GDELT puts a place at the coordinates of the most specific name in the text. With
+# Brooklyn and Kowloon listed as cities, items about them matched those entries and not
+# New York or Hong Kong, and the discovery run on 2026-12-07 found no rule outlets for
+# either city. Only entries that are inside the city by its own boundary are listed here;
+# neighbouring cities (Giza, Guarulhos, Incheon, Bekasi) stay separate.
+#
+# part id: city id
+manhattan: new-york
+brooklyn: new-york
+queens: new-york
+the-bronx: new-york
+kowloon: hong-kong
+victoria: hong-kong        # Victoria City, Hong Kong Island
+zhabei: shanghai           # former district, now part of Jing'an
+iztapalapa: mexico-city    # alcaldias of Mexico City
+gustavo-adolfo-madero: mexico-city
+alvaro-obregon: mexico-city
+cuauhtemoc: mexico-city
+coyoacan: mexico-city
+tlalpan: mexico-city
+bagcilar: istanbul         # districts of Istanbul
+uskudar: istanbul
+bahcelievler: istanbul
+esenler: istanbul
+umraniye: istanbul
+cankaya: ankara            # district of Ankara
+madinat-an-nasr: cairo     # Nasr City
+south-boston: boston
+new-kingston: kingston
+shivaji-nagar: pune
+ras-bayrut: beirut
+najafgarh: delhi           # inside the National Capital Territory of Delhi
+rohini: delhi
+narela: delhi
+borivli: mumbai            # suburb inside Greater Mumbai
+soweto: johannesburg
+abobo: abidjan             # commune of Abidjan
+camayenne: conakry         # neighbourhood of Conakry
+new-south-memphis: memphis
+al-mawsil-al-jadidah: mosul
+al-basrah-al-qadimah: basrah
+khabarovsk-vtoroy: khabarovsk

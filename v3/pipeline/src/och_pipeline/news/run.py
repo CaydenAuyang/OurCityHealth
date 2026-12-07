@@ -128,13 +128,25 @@ def table(c: dict, name: str) -> str:
     return f"{c['bigquery']['billing_project']}.{c['bigquery']['dataset']}.{name}"
 
 
+def city_parts(c: dict) -> dict[str, str]:
+    """Gazetteer entries matched as another city (boroughs, districts): part id -> city id."""
+    f = c["city_match"].get("parts_file")
+    return yaml.safe_load((PIPELINE / f).read_text(encoding="utf-8")) or {} if f else {}
+
+
 def city_radii(c: dict, ids: list[str] | None = None) -> list[tuple[C.City, float]]:
+    """The cities news is matched to, with radii. Parts of another city are left out."""
     rule = c["city_match"]["radius_km"]
+    parts = city_parts(c)
     return [
         (city, C.radius_km(city.population, rule))
         for city in C.load()
-        if ids is None or city.id in ids
+        if city.id not in parts and (ids is None or city.id in ids)
     ]
+
+
+def country_level(c: dict) -> dict[str, str]:
+    return dict(c["city_match"].get("country_level") or {})
 
 
 # -- steps ---------------------------------------------------------------------------------------
@@ -150,6 +162,7 @@ def step_discover(args) -> None:
         last_month=last,
         location_types=c["city_match"]["location_types"],
         grid_degrees=c["city_match"]["grid_degrees"],
+        country_level=country_level(c),
     )
     guarded(
         client,
@@ -166,13 +179,21 @@ def step_panels(args) -> None:
     first, last = window(c)
     months = panels.months_between(first, last)
     rows = read_csv_gz(WORK / "discovery.csv.gz")
-    cands = panels.candidates(rows, months=months, rule=c["panel"], exclude_hosts=exclude_hosts(c))
+    cands = panels.candidates(
+        rows,
+        months=months,
+        rule=c["panel"],
+        exclude_hosts=exclude_hosts(c),
+        city_countries=country_level(c),
+    )
     chosen = panels.select(cands, rule=c["panel"], section_outlets=section_outlets(c))
     for outs in chosen.values():
         for o in outs:
             o["name"] = o.get("name") or o["host"]
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / "panels.json").write_text(dumps(chosen), encoding="utf-8")
+    areas = panels.split_rows(rows).areas
+    (WORK / "city_areas.json").write_text(dumps(dict(sorted(areas.items()))), encoding="utf-8")
     DOCS.mkdir(parents=True, exist_ok=True)
     with (DOCS / "panel_candidates.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
@@ -183,6 +204,7 @@ def step_panels(args) -> None:
                 "items_about_city",
                 "home_share",
                 "home_rank",
+                "home_country_share",
                 "months_present",
                 "months_in_window",
                 "in_panel",
@@ -190,9 +212,12 @@ def step_panels(args) -> None:
             ]
         )
         in_panel = {(city, o["host"]) for city, outs in chosen.items() for o in outs}
-        for x in sorted(cands, key=lambda x: (x.city, -x.items)):
-            if x.items < c["panel"]["min_items_present"] * 12:
-                continue  # keep the file to plausible candidates
+        shown: Counter = Counter()
+        for x in sorted(cands, key=lambda x: (x.city, -x.items, x.host)):
+            if (x.city, x.host) not in in_panel:
+                if x.items < c["panel"]["min_items_present"] * 12 or shown[x.city] >= 25:
+                    continue  # keep the file to each city's 25 largest candidates and its panel
+            shown[x.city] += 1
             w.writerow(
                 [
                     x.city,
@@ -200,6 +225,7 @@ def step_panels(args) -> None:
                     x.items,
                     x.home_share,
                     x.home_rank,
+                    "" if x.home_country_share is None else x.home_country_share,
                     x.months_present,
                     x.months_in_window,
                     (x.city, x.host) in in_panel,
@@ -235,7 +261,14 @@ def step_extract(args) -> None:
     guarded(
         client,
         f"CREATE OR REPLACE TABLE `{art}` AS "
-        + sql.articles_sql(extract_table=ext, cities=city_radii(c, ids), seed=c["sample"]["seed"]),
+        + sql.articles_sql(
+            extract_table=ext,
+            cities=city_radii(c, ids),
+            seed=c["sample"]["seed"],
+            areas=json.loads((WORK / "city_areas.json").read_text(encoding="utf-8")),
+            country_level=country_level(c),
+            location_types=c["city_match"]["location_types"],
+        ),
         "news articles: city filter, cleaning, duplicates",
         c,
     )

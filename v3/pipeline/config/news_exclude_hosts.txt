@@ -15,3 +15,8 @@ einpresswire.com     # press releases
 openpr.com           # press releases
 apnews.com           # wire
 reuters.com          # wire
+investegate.co.uk    # stock-exchange announcements
+lse.co.uk            # share-price news and forum posts
+marketscreener.com   # market data and company filings
+finanznachrichten.de # financial newswire republisher
+tvguide.co.uk        # TV listings

@@ -19,14 +19,23 @@ bigquery:
   cost_log: v3/pipeline/logs/bigquery_costs.csv
 
 # Matching a GDELT location to a gazetteer city. A location counts for the nearest city
-# within that city's radius. Only city-level locations count (GDELT types 3 and 4).
+# within that city's radius, and only when it lies in that city's own first-level area
+# (GDELT's ADM1 code, such as New York State; found in discovery as the most common area
+# among the city's places), so Newark does not count as New York and Shenzhen does not
+# count as Hong Kong. Only city-level locations count (GDELT types 3 and 4).
 city_match:
   location_types: [3, 4]
   # radius_km = clamp(base + per_sqrt_million * sqrt(population in millions), min, max)
   radius_km: {base: 10, per_sqrt_million: 8, min: 15, max: 40}
   grid_degrees: 1
+  # Boroughs and districts listed in the gazetteer as cities, matched as their city.
+  parts_file: config/news_city_parts.yml
+  # City-states. GDELT often places "Hong Kong" or "Singapore" as a country (type 1) and not
+  # as a city, so the country-level entry counts for the city. Codes are GDELT's (FIPS).
+  country_level: {hong-kong: HK, singapore: SN, macau: MC}
 
-# Automated outlet panel. An outlet is a web host (GDELT SourceCommonName, lower case).
+# Automated outlet panel. An outlet is a registrable domain from GDELT's SourceCommonName
+# (orientaldaily.on.cc and hk.on.cc are both on.cc).
 # An outlet joins a city's panel when, over the window:
 panel:
   # this city is the outlet's most covered city among items that name any city,
@@ -37,6 +46,11 @@ panel:
   min_items_present: 20
   # and it is present in at least this share of the window's months.
   min_months_present_share: 0.9
+  # At least this share of the outlet's items that name any place name a place in the
+  # city's country. A paper whose places are mostly in another country is not the city's
+  # local news, even if GDELT put many of its places in the city: in the 2026-12-07 run a
+  # Polish and a Spanish paper led London's candidates that way.
+  min_home_country_share: 0.3
   max_outlets: 15
   # Hosts that are never local outlets (aggregators, wires, press-release services).
   exclude_hosts_file: config/news_exclude_hosts.txt

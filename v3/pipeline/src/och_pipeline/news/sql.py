@@ -8,8 +8,10 @@ Steps, each one query:
 
 1. ``discovery_sql``: one scan of host, record id and locations for the window. For every
    item that names a city-level place (GDELT location types 3 and 4), the place is matched
-   to the nearest gazetteer city within that city's radius. Writes per host and month: items
-   naming any city, and items naming each matched city. This is what panels are chosen from.
+   to the nearest gazetteer city within that city's radius and inside the city's own
+   first-level area. Writes per host and month: items naming any city, and items naming each
+   matched city; per host, items naming each country; per city, its first-level area. This
+   is what panels are chosen from.
 2. ``extract_sql``: the panel outlets' items for the window, with the columns labeling needs.
 3. ``articles_sql``: city filter, cleaning and duplicate removal, with a seeded random key.
 4. ``sample_sql``: a seeded draw per outlet per month.
@@ -18,7 +20,7 @@ Steps, each one query:
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from .cities import City
 
@@ -42,12 +44,44 @@ def partition_filter(first_month: str, last_month: str) -> str:
     return f"_PARTITIONTIME >= TIMESTAMP('{a}') AND _PARTITIONTIME < TIMESTAMP('{b}')"
 
 
-def cities_literal(cities: Iterable[tuple[City, float]]) -> str:
-    rows = ",\n    ".join(f"({_q(c.id)}, {c.lat:.5f}, {c.lon:.5f}, {r:.1f})" for c, r in cities)
-    return (
-        "SELECT * FROM UNNEST(ARRAY<STRUCT<city STRING, lat FLOAT64, lon FLOAT64, r_km FLOAT64>>[\n"
-        f"    {rows}])"
+# A host's registrable domain, so "orientaldaily.on.cc" and "hk.on.cc" are one outlet and
+# "news.bbc.co.uk" is "bbc.co.uk". The same pattern is in panels.domain (tested to agree).
+DOMAIN_RE = r"([a-z0-9-]+[.](?:(?:co|com|net|org|gov|edu|ac|or|ne|go|gob)[.][a-z]{2}|[a-z0-9-]+))$"
+
+
+def domain_expr(col: str) -> str:
+    return f"IFNULL(REGEXP_EXTRACT(LOWER({col}), r'{DOMAIN_RE}'), LOWER({col}))"
+
+
+def cities_literal(
+    cities: Iterable[tuple[City, float]],
+    *,
+    areas: Mapping[str, str] | None = None,
+    country_level: Mapping[str, str] | None = None,
+) -> str:
+    """Cities as a table. With ``areas`` (city -> GDELT ADM1 code) and ``country_level``
+    (city -> GDELT country code) it also carries the columns ``articles_sql`` filters on."""
+    if areas is None and country_level is None:
+        rows = ",\n    ".join(f"({_q(c.id)}, {c.lat:.5f}, {c.lon:.5f}, {r:.1f})" for c, r in cities)
+        return (
+            "SELECT * FROM UNNEST(ARRAY<STRUCT<city STRING, lat FLOAT64, lon FLOAT64, "
+            f"r_km FLOAT64>>[\n    {rows}])"
+        )
+    areas, country_level = areas or {}, country_level or {}
+    rows = ",\n    ".join(
+        f"({_q(c.id)}, {c.lat:.5f}, {c.lon:.5f}, {r:.1f}, {_q(areas.get(c.id, ''))}, "
+        f"{_q(country_level.get(c.id, ''))})"
+        for c, r in cities
     )
+    return (
+        "SELECT * FROM UNNEST(ARRAY<STRUCT<city STRING, lat FLOAT64, lon FLOAT64, r_km FLOAT64, "
+        f"adm1 STRING, cc STRING>>[\n    {rows}])"
+    )
+
+
+def _country_literal(country_level: Mapping[str, str]) -> str:
+    rows = ", ".join(f"({_q(code)}, {_q(city)})" for city, code in sorted(country_level.items()))
+    return f"SELECT * FROM UNNEST(ARRAY<STRUCT<code STRING, city STRING>>[{rows}])"
 
 
 def discovery_sql(
@@ -59,18 +93,35 @@ def discovery_sql(
     location_types: Sequence[int] = (3, 4),
     grid_degrees: float = 1,
     min_items_per_pair: int = 200,
+    country_level: Mapping[str, str] | None = None,
+    top_countries: int = 20,
 ) -> str:
-    """Per host, month and city: items that name the city. city '*' is items naming any city.
+    """One scan; rows of five kinds (columns kind, host, city, key, month, n_items):
 
-    A host-city pair is kept only when it has at least ``min_items_per_pair`` items in the
-    window, so the table holds candidates and not the whole web. '*' rows are kept for every
-    host that has a kept pair.
+    - ``pair``: items of a host in a month that name a place matched to the city. A place
+      matches the nearest city within that city's radius, and only if the place lies in the
+      city's own first-level area (GDELT ADM1, such as New York State), so Newark is not New
+      York. For the cities in ``country_level`` (city-states), GDELT's country-level entry
+      (type 1, such as "Hong Kong") also counts.
+    - ``any``: items of a host in a month that name any city (city ``*``).
+    - ``country``: items of a host over the window that name a place in a country (``key`` is
+      GDELT's country code; ``*`` is items naming any place). Top ``top_countries`` per host.
+    - ``area``: the city's first-level area (``key``), the most common one among its places.
+
+    A host-city pair is kept only when it has ``min_items_per_pair`` items in the window, and
+    ``any`` and ``country`` rows only for hosts with a kept pair. Hosts are registrable
+    domains (``domain_expr``).
     """
     types = ", ".join(_q(str(t)) for t in location_types)
     g = float(grid_degrees)
+    country_level = dict(country_level or {})
+    codes = ", ".join(_q(x) for x in sorted(set(country_level.values()))) or "''"
     return f"""
 WITH cities AS (
   {cities_literal(cities)}
+),
+country_cities AS (
+  {_country_literal(country_level)}
 ),
 city_cells AS (  -- each city listed in its own grid cell and the eight around it
   SELECT city, lat, lon, r_km,
@@ -79,31 +130,46 @@ city_cells AS (  -- each city listed in its own grid cell and the eight around i
 ),
 docs AS (
   SELECT FORMAT_TIMESTAMP('%Y-%m', _PARTITIONTIME) AS month,
-    LOWER(SourceCommonName) AS host, GKGRECORDID AS rid, V2Locations
+    {domain_expr("SourceCommonName")} AS host, GKGRECORDID AS rid, V2Locations
   FROM `{gdelt_table}`
   WHERE {partition_filter(first_month, last_month)}
     AND V2Locations IS NOT NULL AND SourceCommonName IS NOT NULL
 ),
-places AS (  -- distinct city-level places in each item
-  SELECT DISTINCT month, host, rid,
-    CONCAT(SPLIT(l, '#')[SAFE_OFFSET(5)], '#', SPLIT(l, '#')[SAFE_OFFSET(6)]) AS pkey,
-    SAFE_CAST(SPLIT(l, '#')[SAFE_OFFSET(5)] AS FLOAT64) AS plat,
-    SAFE_CAST(SPLIT(l, '#')[SAFE_OFFSET(6)] AS FLOAT64) AS plon
+locs AS (
+  SELECT month, host, rid, SPLIT(l, '#') AS f
   FROM docs, UNNEST(SPLIT(V2Locations, ';')) AS l
-  WHERE SPLIT(l, '#')[SAFE_OFFSET(0)] IN ({types})
+  WHERE l != ''
 ),
-matched AS (  -- each place to its nearest city within that city's radius
-  SELECT p.month, p.host, p.rid, c.city
+places AS (  -- distinct places in each item
+  SELECT DISTINCT month, host, rid,
+    f[SAFE_OFFSET(0)] AS ltype, f[SAFE_OFFSET(2)] AS cc, f[SAFE_OFFSET(3)] AS adm1,
+    CONCAT(f[SAFE_OFFSET(5)], '#', f[SAFE_OFFSET(6)]) AS pkey,
+    SAFE_CAST(f[SAFE_OFFSET(5)] AS FLOAT64) AS plat,
+    SAFE_CAST(f[SAFE_OFFSET(6)] AS FLOAT64) AS plon
+  FROM locs
+),
+near AS (  -- each city-level place to its nearest city within that city's radius
+  SELECT p.month, p.host, p.rid, p.adm1, c.city
   FROM places p JOIN city_cells c
     ON c.cy = CAST(FLOOR(p.plat / {g}) AS INT64) AND c.cx = CAST(FLOOR(p.plon / {g}) AS INT64)
-  WHERE p.plat IS NOT NULL AND p.plon IS NOT NULL
+  WHERE p.ltype IN ({types}) AND p.plat IS NOT NULL AND p.plon IS NOT NULL
     AND ST_DISTANCE(ST_GEOGPOINT(p.plon, p.plat), ST_GEOGPOINT(c.lon, c.lat)) <= c.r_km * 1000
   QUALIFY ROW_NUMBER() OVER (
     PARTITION BY p.rid, p.pkey
     ORDER BY ST_DISTANCE(ST_GEOGPOINT(p.plon, p.plat), ST_GEOGPOINT(c.lon, c.lat)), c.city) = 1
 ),
+city_area AS (  -- the city's own first-level area: the most common one among its places
+  SELECT city, adm1, n FROM (
+    SELECT city, adm1, COUNT(*) AS n FROM near WHERE IFNULL(adm1, '') != '' GROUP BY 1, 2)
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY city ORDER BY n DESC, adm1) = 1
+),
 item_city AS (
-  SELECT DISTINCT month, host, rid, city FROM matched
+  SELECT DISTINCT month, host, rid, city FROM (
+    SELECT n.month, n.host, n.rid, n.city FROM near n JOIN city_area a USING (city)
+    WHERE n.adm1 = a.adm1 OR n.adm1 = LEFT(a.adm1, 2)  -- GDELT gives the country code alone
+    UNION ALL                                           -- when it has no first-level area
+    SELECT p.month, p.host, p.rid, k.city FROM places p JOIN country_cities k ON p.cc = k.code
+    WHERE p.ltype = '1')
 ),
 pair_counts AS (
   SELECT host, city, month, COUNT(*) AS n_items FROM item_city GROUP BY 1, 2, 3
@@ -111,12 +177,31 @@ pair_counts AS (
 kept AS (
   SELECT host, city FROM pair_counts GROUP BY 1, 2 HAVING SUM(n_items) >= {int(min_items_per_pair)}
 ),
+kept_hosts AS (SELECT DISTINCT host FROM kept),
 any_city AS (
-  SELECT host, '*' AS city, month, COUNT(DISTINCT rid) AS n_items FROM places GROUP BY 1, 3
+  SELECT host, month, COUNT(DISTINCT rid) AS n_items FROM places
+  WHERE ltype IN ({types}) OR (ltype = '1' AND cc IN ({codes}))
+  GROUP BY 1, 2
+),
+host_country AS (
+  SELECT host, cc, n FROM (
+    SELECT host, cc, COUNT(DISTINCT rid) AS n FROM places JOIN kept_hosts USING (host)
+    WHERE IFNULL(cc, '') != '' GROUP BY 1, 2)
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY host ORDER BY n DESC, cc) <= {int(top_countries)}
+),
+host_any AS (
+  SELECT host, COUNT(DISTINCT rid) AS n FROM places JOIN kept_hosts USING (host) GROUP BY 1
 )
-SELECT p.* FROM pair_counts p JOIN kept USING (host, city)
+SELECT 'pair' AS kind, p.host, p.city, '' AS key, p.month, p.n_items
+FROM pair_counts p JOIN kept USING (host, city)
 UNION ALL
-SELECT a.* FROM any_city a JOIN (SELECT DISTINCT host FROM kept) USING (host)"""
+SELECT 'any', a.host, '*', '', a.month, a.n_items FROM any_city a JOIN kept_hosts USING (host)
+UNION ALL
+SELECT 'country', host, '', cc, '', n FROM host_country
+UNION ALL
+SELECT 'country', host, '', '*', '', n FROM host_any
+UNION ALL
+SELECT 'area', '', city, adm1, '', n FROM city_area"""
 
 
 def extract_sql(
@@ -142,28 +227,39 @@ WITH panel AS (
 ),
 g AS (
   SELECT DATE(_PARTITIONTIME) AS pdate, FORMAT_TIMESTAMP('%Y-%m', _PARTITIONTIME) AS month,
-    GKGRECORDID AS rid, LOWER(SourceCommonName) AS host, DocumentIdentifier AS url,
+    GKGRECORDID AS rid, {domain_expr("SourceCommonName")} AS host, DocumentIdentifier AS url,
     V2Locations, V2Themes, V2Tone, TranslationInfo
   FROM `{gdelt_table}`
   WHERE {partition_filter(first_month, last_month)}
-    AND LOWER(SourceCommonName) IN ({hosts})
+    AND {domain_expr("SourceCommonName")} IN ({hosts})
 )
 SELECT p.city, p.outlet, g.*
 FROM g JOIN panel p USING (host)
 WHERE p.url_regex = '' OR REGEXP_CONTAINS(g.url, p.url_regex)"""
 
 
-def articles_sql(*, extract_table: str, cities: Sequence[tuple[City, float]], seed: str) -> str:
+def articles_sql(
+    *,
+    extract_table: str,
+    cities: Sequence[tuple[City, float]],
+    seed: str,
+    areas: Mapping[str, str] | None = None,
+    country_level: Mapping[str, str] | None = None,
+    location_types: Sequence[int] = (3, 4),
+) -> str:
     """City filter, cleaning and duplicate removal.
 
-    An item stays when it names a city-level place within its city's radius (the same rule
-    as discovery), its address looks like an article, and it is the first time GDELT saw that
-    address for the city. ``rnd`` is a seeded hash of the cleaned address, so every draw is
-    repeatable.
+    An item stays when it names a city-level place within its city's radius and inside the
+    city's first-level area (``areas``, from discovery), or for a city-state GDELT's
+    country-level entry for it; its address looks like an article; and it is the first time
+    GDELT saw that address for the city. ``rnd`` is a seeded hash of the cleaned address,
+    so every draw is repeatable.
     """
+    types = ", ".join(_q(str(t)) for t in location_types)
+    lit = cities_literal(cities, areas=areas or {}, country_level=country_level or {})
     return f"""
 WITH cities AS (
-  {cities_literal(cities)}
+  {lit}
 ),
 a AS (
   SELECT e.*,
@@ -173,14 +269,20 @@ a AS (
     REGEXP_EXTRACT(url, r'^https?://[^/]+(/[^?#]*)') AS path
   FROM `{extract_table}` e
 ),
+al AS (
+  SELECT a.rid, a.city, SPLIT(l, '#') AS x
+  FROM a, UNNEST(SPLIT(a.V2Locations, ';')) AS l
+),
 in_city AS (
-  SELECT DISTINCT a.rid, a.city
-  FROM a JOIN cities c USING (city), UNNEST(SPLIT(a.V2Locations, ';')) AS l
-  WHERE SPLIT(l, '#')[SAFE_OFFSET(0)] IN ('3', '4')
-    AND ST_DISTANCE(
-      ST_GEOGPOINT(SAFE_CAST(SPLIT(l, '#')[SAFE_OFFSET(6)] AS FLOAT64),
-                   SAFE_CAST(SPLIT(l, '#')[SAFE_OFFSET(5)] AS FLOAT64)),
-      ST_GEOGPOINT(c.lon, c.lat)) <= c.r_km * 1000
+  SELECT DISTINCT al.rid, al.city
+  FROM al JOIN cities c USING (city)
+  WHERE (x[SAFE_OFFSET(0)] IN ({types})
+      AND (c.adm1 = '' OR x[SAFE_OFFSET(3)] IN (c.adm1, LEFT(c.adm1, 2)))
+      AND ST_DISTANCE(
+        ST_GEOGPOINT(SAFE_CAST(x[SAFE_OFFSET(6)] AS FLOAT64),
+                     SAFE_CAST(x[SAFE_OFFSET(5)] AS FLOAT64)),
+        ST_GEOGPOINT(c.lon, c.lat)) <= c.r_km * 1000)
+    OR (x[SAFE_OFFSET(0)] = '1' AND c.cc != '' AND x[SAFE_OFFSET(2)] = c.cc)
 ),
 f AS (
   SELECT a.* FROM a JOIN in_city USING (rid, city)

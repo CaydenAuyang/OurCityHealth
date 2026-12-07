@@ -1,14 +1,17 @@
 """Automated outlet panels: which web hosts are a city's local news.
 
 Input is the discovery table (``sql.discovery_sql``): per host, city and month, the number of
-items that name the city, and per host and month (city ``*``) the number that name any city.
-An outlet joins a city's panel when, over the window (thresholds in ``config/news.yml``):
+items that name the city, and per host and month (city ``*``) the number that name any city;
+per host, items naming each country; per city, its first-level area. An outlet (a registrable
+domain) joins a city's panel when, over the window (thresholds in ``config/news.yml``):
 
 1. the city is the outlet's most covered city,
 2. at least ``min_home_share`` of the outlet's city-tagged items name the city,
-3. the outlet has at least ``min_items_present`` such items in at least
+3. at least ``min_home_country_share`` of its items that name any place name a place in
+   the city's country,
+4. the outlet has at least ``min_items_present`` such items in at least
    ``min_months_present_share`` of the window's months, and
-4. the host is not on the exclusion list (aggregators, wires, press-release services).
+5. it is not on the exclusion list (aggregators, wires, press-release services).
 
 Eligible outlets are ranked by items about the city and the top ``max_outlets`` are kept.
 Hand-listed section outlets (one section of a national site, found by a URL pattern) are
@@ -19,9 +22,48 @@ Everything here is plain counting, so the same rows always give the same panel.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+
+# Same pattern as sql.DOMAIN_RE.
+_DOMAIN = re.compile(
+    r"([a-z0-9-]+[.](?:(?:co|com|net|org|gov|edu|ac|or|ne|go|gob)[.][a-z]{2}|[a-z0-9-]+))$"
+)
+
+
+def domain(host: str) -> str:
+    """A host's registrable domain: 'hk.on.cc' -> 'on.cc', 'news.bbc.co.uk' -> 'bbc.co.uk'."""
+    h = host.strip().lower()
+    m = _DOMAIN.search(h)
+    return m.group(1) if m else h
+
+
+@dataclass
+class Discovery:
+    """The discovery rows split by kind."""
+
+    pairs: list[Mapping]
+    any_city: list[Mapping]
+    host_countries: dict[str, dict[str, int]]  # host -> GDELT country code (or '*') -> items
+    areas: dict[str, str]  # city -> GDELT first-level area code
+
+
+def split_rows(rows: Iterable[Mapping]) -> Discovery:
+    d = Discovery([], [], defaultdict(dict), {})
+    for r in rows:
+        kind = r.get("kind") or ("any" if r["city"] == "*" else "pair")
+        if kind == "pair":
+            d.pairs.append(r)
+        elif kind == "any":
+            d.any_city.append(r)
+        elif kind == "country":
+            d.host_countries[r["host"]][r["key"]] = int(r["n_items"])
+        elif kind == "area":
+            d.areas[r["city"]] = r["key"]
+    d.host_countries = dict(d.host_countries)
+    return d
 
 
 @dataclass
@@ -34,6 +76,7 @@ class Candidate:
     home_rank: int
     months_present: int
     months_in_window: int
+    home_country_share: float | None = None
     reasons_out: list[str] = field(default_factory=list)
 
     @property
@@ -61,17 +104,25 @@ def candidates(
     months: Sequence[str],
     rule: Mapping,
     exclude_hosts: set[str] = frozenset(),
+    city_countries: Mapping[str, str] | None = None,
 ) -> list[Candidate]:
-    """Every host-city pair in the discovery rows, with what was measured and why it is out."""
+    """Every host-city pair in the discovery rows, with what was measured and why it is out.
+
+    city_countries: city -> GDELT country code. Cities missing here take the code from their
+    first-level area in the discovery rows (its first two letters).
+    """
     window = set(months)
+    d = split_rows(rows)
+    countries = {c: a[:2] for c, a in d.areas.items() if a}
+    countries.update(city_countries or {})
+    excluded = {domain(h) for h in exclude_hosts}
     pair_month: dict[tuple[str, str], dict[str, int]] = defaultdict(dict)
     any_city: dict[str, int] = defaultdict(int)
-    for r in rows:
-        if r["month"] not in window:
-            continue
-        if r["city"] == "*":
+    for r in d.any_city:
+        if r["month"] in window:
             any_city[r["host"]] += int(r["n_items"])
-        else:
+    for r in d.pairs:
+        if r["month"] in window:
             pair_month[(r["host"], r["city"])][r["month"]] = int(r["n_items"])
 
     totals: dict[str, list[tuple[int, str]]] = defaultdict(list)
@@ -97,7 +148,11 @@ def candidates(
             months_present=present,
             months_in_window=len(months),
         )
-        if host in exclude_hosts:
+        hc = d.host_countries.get(host, {})
+        code = countries.get(city)
+        if code and hc.get("*"):
+            c.home_country_share = round(hc.get(code, 0) / hc["*"], 6)
+        if domain(host) in excluded:
             c.reasons_out.append("excluded host")
         if c.home_rank > rule["home_city_rank"]:
             c.reasons_out.append(f"city is the outlet's number {c.home_rank}, not its own city")
@@ -105,6 +160,12 @@ def candidates(
             c.reasons_out.append(
                 f"{c.home_share:.0%} of its city items name the city "
                 f"(needs {rule['min_home_share']:.0%})"
+            )
+        need = rule.get("min_home_country_share")
+        if need and c.home_country_share is not None and c.home_country_share < need:
+            c.reasons_out.append(
+                f"{c.home_country_share:.0%} of its places are in the city's country "
+                f"(needs {need:.0%})"
             )
         if c.months_present_share < rule["min_months_present_share"]:
             c.reasons_out.append(
@@ -146,14 +207,15 @@ def select(
                 "selected_by": "rule",
                 "items_about_city": c.items,
                 "home_share": c.home_share,
+                "home_country_share": c.home_country_share,
                 "months_present": c.months_present,
             }
             for c in lst[: rule["max_outlets"]]
         ]
     for city, outs in (section_outlets or {}).items():
-        have = {o["host"] for o in panels.get(city, [])}
+        have = {domain(o["host"]) for o in panels.get(city, [])}
         for o in outs:
-            if o["host"] in have:  # the whole host is already in, so the section adds nothing
+            if domain(o["host"]) in have:  # the whole site is in, so the section adds nothing
                 continue
             panels.setdefault(city, []).append(
                 {
@@ -164,6 +226,7 @@ def select(
                     "name": o.get("name"),
                     "items_about_city": None,
                     "home_share": None,
+                    "home_country_share": None,
                     "months_present": None,
                 }
             )

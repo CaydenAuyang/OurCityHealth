@@ -8,17 +8,31 @@ Gate thresholds are in `gates.yml`.
 ## 1. Outlet panels, chosen by rule
 
 One BigQuery scan of GDELT's Global Knowledge Graph (January 2020 to the last full month)
-reads each item's source and the city-level places GDELT found in it. Each place is matched
+reads each item's source and the places GDELT found in it. Each city-level place is matched
 to the nearest gazetteer city within that city's radius (10 km plus 8 km per square root of
-a million residents, between 15 and 40 km). That gives, for every web host, how many of its
-items name each city.
+a million residents, between 15 and 40 km), and counts only if it lies in the city's own
+first-level area (GDELT's code for a state or province, such as New York State), so Newark
+does not count as New York and Shenzhen does not count as Hong Kong. Three adjustments came
+from the first run on 2026-12-07, which found no rule outlets for New York or Hong Kong and
+put a Polish and a Spanish paper at the top of London's list:
 
-A host joins a city's panel when:
+- Boroughs and districts that the gazetteer lists as cities (Brooklyn, Manhattan, Kowloon)
+  are matched as the city they are part of (`news_city_parts.yml`). They get no news of
+  their own.
+- For city-states (Hong Kong, Singapore, Macau) GDELT often places the name as a country,
+  so that entry counts for the city too.
+- An outlet is a registrable domain, so `orientaldaily.on.cc` and `hk.on.cc` are one outlet.
 
-- the city is the host's most covered city,
-- at least 35% of the host's city-tagged items name the city,
+That gives, for every outlet, how many of its items name each city and each country.
+
+An outlet joins a city's panel when:
+
+- the city is the outlet's most covered city,
+- at least 35% of the outlet's city-tagged items name the city,
+- at least 30% of its items that name any place name a place in the city's country,
 - it has 20 or more such items in at least 90% of the window's months, and
-- it is not an aggregator, wire or press-release service (`news_exclude_hosts.txt`).
+- it is not an aggregator, wire, press-release, market-data or listings site
+  (`news_exclude_hosts.txt`).
 
 The 15 largest eligible hosts form the panel. Outlets that are one section of a national site
 (the New York Times N.Y. region section, BBC London) cannot be seen at host level, so a few
@@ -31,7 +45,7 @@ was measured and why it is in or out.
 ## 2. Items
 
 For the panel outlets: every item in the window, kept when GDELT places it within the city's
-radius, dropped when its address is not an article (tag, author and section pages), and
+radius and inside its first-level area (or names the city-state), dropped when its address is not an article (tag, author and section pages), and
 counted once per address. A seeded draw then takes up to 1,000 items per city per month,
 split equally across outlets, so one large outlet cannot drown the rest.
 
