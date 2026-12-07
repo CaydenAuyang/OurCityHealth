@@ -43,9 +43,12 @@
 }
 .story__more {
   margin-top: var(--s-4);
-  max-width: 30rem;
-  font-size: var(--t-body);
-  line-height: 1.45;
+  max-width: 27em;
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 400;
+  font-size: var(--t-read);
+  line-height: 1.26;
   color: var(--fg-2);
 }
 .story__go {
@@ -70,9 +73,52 @@
   top: 50%;
   transform: translate(0.45rem, -50%);
 }
-.story__field {
+/* The stave's ground. At the last step the one stave shrinks to its own row and the city's
+   other staves come in above and below it: the whole score. */
+.story__area {
   position: relative;
   height: clamp(13rem, 38svh, 24rem);
+}
+.story__field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--all, 0) * var(--k) / var(--n) * 100%);
+  height: calc(100% * (1 - var(--all, 0) * (1 - 1 / var(--n))));
+}
+.story__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--r) / var(--n) * 100%);
+  height: calc(100% / var(--n));
+  opacity: var(--all, 0);
+}
+.story__row .strip {
+  position: absolute;
+  inset: 0;
+}
+.story__row .strip__staff .line:not(.mid) {
+  display: none;
+}
+.story__row .voice {
+  stroke-width: 1.75;
+}
+.story__name {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  padding: 0.16rem 0.5rem 0.12rem;
+  margin-left: -0.5rem;
+  color: var(--fg-2);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  opacity: var(--all, 0);
+}
+.story__name--mine {
+  color: var(--bg);
+  background: var(--fg);
 }
 .story__field svg {
   position: absolute;
@@ -126,7 +172,7 @@
     height: 100svh;
     min-height: 34rem;
     padding: calc(var(--mast-h) + var(--s-3)) 0 0;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto clamp(11.5rem, 33svh, 20rem) minmax(0, 1fr);
     gap: var(--s-4);
     overflow: hidden;
   }
@@ -170,11 +216,17 @@
     transition: opacity 0.7s var(--ease-out) 0.55s;
   }
   .js .story.is-live .story__say {
-    font-size: clamp(2.6rem, min(8.4vw, 14.5svh), 10.5rem);
+    font-size: clamp(2.6rem, min(7.6vw, 12.5svh), 9.5rem);
   }
-  .js .story.is-live .story__field {
-    height: clamp(12rem, 43svh, 28rem);
-    margin-bottom: var(--s-6);
+  /* The stave takes all the room the words leave, down to the foot of the window. */
+  .js .story.is-live .story__stave {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .js .story.is-live .story__area {
+    height: auto;
+    margin-block: var(--s-5) var(--s-6);
   }
   /* Each voice is drawn up to where the scroll has reached, with a pen at its tip. */
   .js .story.is-live .story__voice svg {
@@ -195,4 +247,17 @@
     clip-path: inset(0 calc((1 - var(--gap, 0)) * 50%));
     opacity: calc(0.3 + var(--gap, 0) * 0.7);
   }
+}
+.story__row .halo {
+  display: none;
+}
+.story__row .voice {
+  stroke-width: 1.4;
+}
+.story__row .voice--news {
+  stroke-dasharray: 5 3.5;
+}
+.story__row .voice--search {
+  stroke-width: 1.9;
+  stroke-dasharray: 0.1 4;
 }

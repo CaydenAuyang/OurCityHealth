@@ -27,7 +27,7 @@
   font-size: var(--t-micro);
   font-stretch: 108%;
   font-weight: 500;
-  color: var(--fg-3);
+  color: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
 .score__axis-in span {
@@ -1042,31 +1042,34 @@ html:not(.js) .score__hint {
   border-top: 3px solid var(--line-strong);
 }
 
-/* Drawing in: the staff lines from the left, then the voices, row after row from the foot. */
+/* Drawing in is tied to the scroll, never to a clock: the script sets --draw from 0 to 1 as the
+   axis rises through the window, so the lines are always as far along as the reader is and a
+   fast scroll never meets an empty stave. Rows start from the foot, each a little after the
+   one below. Once the system is whole it stays whole. */
+.js .score--open .stave[data-reveal] {
+  --d: clamp(0, calc(var(--draw, 0) * 1.45 - (var(--n) - var(--k)) * 0.05), 1);
+}
 .js .score--open .stave[data-reveal] .stave__staff .line {
   stroke-dasharray: none;
   stroke-dashoffset: 0;
   vector-effect: non-scaling-stroke;
 }
 .js .score--open .stave[data-reveal] .stave__staff {
-  clip-path: inset(0 100% 0 0);
-}
-.js .score--open .stave[data-reveal].is-in .stave__staff {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 1s var(--ease-io) calc((var(--n) - var(--k)) * 45ms);
+  clip-path: inset(0 calc((1 - min(1, var(--d) * 1.6)) * 100%) 0 0);
+  transition: clip-path 0.18s linear;
 }
 .js .score--open .stave[data-reveal] .stave__live {
-  clip-path: inset(-40px 100% -40px -2px);
+  clip-path: inset(-40px calc((1 - var(--d)) * 100%) -40px -2px);
+  transition: clip-path 0.18s linear;
 }
 .js .score--open .stave[data-reveal].is-in .stave__live {
   clip-path: inset(-40px -1rem -40px -2px);
-  transition: clip-path var(--dur-draw) var(--ease-io) calc(0.22s + (var(--n) - var(--k)) * 45ms);
 }
 .js .score--open .stave[data-reveal].is-in .gapband {
-  transition-delay: calc(var(--dur-draw) * 0.8 + (var(--n) - var(--k)) * 45ms);
+  transition-delay: calc((var(--n) - var(--k)) * 40ms);
 }
 .js .score--open .stave[data-reveal].is-in .dot {
-  transition-delay: calc(var(--dur-draw) + 0.1s + (var(--n) - var(--k)) * 45ms);
+  transition-delay: calc(0.2s + (var(--n) - var(--k)) * 40ms);
 }
 .js .score--open .stave[data-reveal].is-done .stave__staff {
   clip-path: none;
@@ -1076,14 +1079,13 @@ html:not(.js) .score__hint {
   transition: none;
 }
 .js .score--open .stave[data-reveal] .stave__name {
-  opacity: 0;
+  opacity: min(1, calc(var(--d) * 5));
+  transition:
+    color 0.35s,
+    background-color 0.35s;
 }
 .js .score--open .stave[data-reveal].is-in .stave__name {
   opacity: 1;
-  transition:
-    opacity 0.5s linear calc(0.3s + (var(--n) - var(--k)) * 45ms),
-    color 0.35s,
-    background-color 0.35s;
 }
 /* The words are never held back: they come out from under the staves as the page moves. */
 .js .score--open .stave[data-reveal] .stave__reading > * {

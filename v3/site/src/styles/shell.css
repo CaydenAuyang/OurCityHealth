@@ -1,4 +1,4 @@
-/* The shell: masthead, city index, footer, loader, page turn and pointer. */
+/* The shell: masthead, city index, footer and page turn. */
 
 .mark3 {
   flex: none;
@@ -33,6 +33,16 @@ button:focus-visible > .ul,
 [aria-expanded='true'] > .ul,
 [aria-pressed='true'] > .ul {
   background-size: 100% 1px;
+}
+/* Focus on a text link: no ring. Its line is drawn in the focus colour and twice as heavy. */
+a:has(> .ul):focus-visible,
+button:has(> .ul):focus-visible {
+  outline: none;
+}
+a:focus-visible > .ul,
+button:focus-visible > .ul {
+  background-image: linear-gradient(var(--c-focus), var(--c-focus));
+  background-size: 100% 2px;
 }
 
 /* ---------- Masthead ---------- */
@@ -163,15 +173,23 @@ button:focus-visible > .ul,
 .cities__name {
   font-size: clamp(2.75rem, 7.2vw, 7.5rem);
   line-height: 0.95;
-  transition:
-    transform 0.6s var(--ease-swift),
-    font-weight 0.4s;
-  transform-origin: left center;
+  transition: color 0.3s;
 }
-.cities a:hover .cities__name,
-.cities a:focus-visible .cities__name {
-  font-style: italic;
-  transform: translateX(0.18em);
+/* Pointing at a city draws its three lines out towards its name, and the other names step back. */
+@media (hover: hover) {
+  .cities:hover a:not(:hover) .cities__name {
+    color: var(--fg-3);
+  }
+}
+.cities a:hover .cities__voices .mark,
+.cities a:focus-visible .cities__voices .mark {
+  width: clamp(3.5rem, 9vw, 8rem);
+}
+/* Focus on a row: no ring. A bar of the focus colour stands at its left, like a bar line. */
+.cities a:focus-visible {
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--c-focus);
+  padding-left: 0.8rem;
 }
 .cities__meta {
   display: flex;
@@ -183,12 +201,20 @@ button:focus-visible > .ul,
 .cities__voices {
   display: inline-grid;
   gap: 4px;
+  justify-items: end;
 }
 .cities__voices .mark {
   display: block;
   margin: 0;
   width: 1.6rem;
   border-top-width: 2px;
+  transition: width 0.7s var(--ease-swift);
+}
+.cities__voices .mark--news {
+  transition-delay: 0.04s;
+}
+.cities__voices .mark--search {
+  transition-delay: 0.08s;
 }
 .cities__voices .mark.is-off {
   opacity: 0.22;
@@ -213,13 +239,50 @@ button:focus-visible > .ul,
 .foot__line {
   font-size: clamp(3rem, 10.4vw, 12rem);
 }
+.foot__line span {
+  white-space: nowrap;
+}
 .foot__cols {
   margin-top: var(--s-6);
   display: grid;
-  grid-template-columns: minmax(0, 30rem) auto;
+  grid-template-columns: minmax(0, 36rem) auto;
   justify-content: space-between;
   gap: var(--s-5) var(--s-7);
   color: var(--fg-2);
+}
+.foot__cols > p {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 400;
+  font-size: var(--t-read);
+  line-height: 1.26;
+}
+/* The score ends: the three lines run to the edge and stop at a final double bar. */
+.foot__end {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  margin: var(--s-8) calc(-1 * var(--gutter)) 0;
+  padding-right: calc(var(--gutter) + 0.9rem);
+}
+.foot__end .mark {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-top-width: 1.5px;
+}
+.foot__end .mark--search {
+  border-top-width: 2.5px;
+}
+.foot__end::after {
+  content: '';
+  position: absolute;
+  right: var(--gutter);
+  top: -0.5rem;
+  bottom: -0.5rem;
+  width: 0.55rem;
+  border-left: 1px solid var(--fg);
+  border-right: 4px solid var(--fg);
 }
 .foot__cols ul {
   display: grid;
@@ -231,7 +294,7 @@ button:focus-visible > .ul,
   text-decoration: none;
 }
 .foot__sign {
-  margin-top: var(--s-8);
+  margin-top: var(--s-6);
   display: flex;
   align-items: center;
   gap: 0.7rem;

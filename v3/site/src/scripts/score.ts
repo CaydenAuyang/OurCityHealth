@@ -569,26 +569,49 @@ export class ScoreView {
     ask();
   }
 
-  /** Open score: the whole system draws once, when its axis comes into the window. */
+  /**
+   * Open score: the system draws as far as the reader has scrolled. `--draw` runs from 0, when
+   * the axis meets the foot of the window, to 1, when it has risen 60% of the way up. It only
+   * ever grows, and once it reaches 1 the staves are plain again.
+   */
   private drawOpen(): void {
     // Every row of the system, the staves at rest too.
     const rows = [...this.el.querySelectorAll<HTMLElement>('.stave')];
-    const done = (): void => rows.forEach((el) => el.classList.add('is-in', 'is-done'));
     const axis = this.el.querySelector<HTMLElement>('[data-axis]');
-    if (reduced() || !axis || !('IntersectionObserver' in window)) {
-      done();
+    let whole = false;
+    const done = (): void => {
+      whole = true;
+      rows.forEach((el) => el.classList.add('is-in'));
+      window.setTimeout(() => rows.forEach((el) => el.classList.add('is-done')), 900);
+    };
+    if (reduced() || !axis) {
+      rows.forEach((el) => el.classList.add('is-in', 'is-done'));
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        rows.forEach((el) => el.classList.add('is-in'));
-        window.setTimeout(done, 2600);
-      },
-      { rootMargin: '0px 0px -22% 0px' },
-    );
-    io.observe(axis);
+    let far = 0;
+    let asked = false;
+    const read = (): void => {
+      asked = false;
+      if (whole) return;
+      const vh = window.innerHeight || 1;
+      const p = clamp((vh - axis.getBoundingClientRect().top) / (vh * 0.6), 0, 1);
+      if (p <= far) return;
+      far = p;
+      this.el.style.setProperty('--draw', far.toFixed(4));
+      if (far >= 1) {
+        window.removeEventListener('scroll', ask);
+        window.removeEventListener('resize', ask);
+        done();
+      }
+    };
+    const ask = (): void => {
+      if (asked) return;
+      asked = true;
+      requestAnimationFrame(read);
+    };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    read();
   }
 
   /** Each stave draws itself the first time it scrolls into view. */

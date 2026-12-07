@@ -146,7 +146,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         </ul>
       </section>
       <div class="foot__close-line">
-        <p class="foot__line display">Free and non-commercial.</p>
+        <p class="foot__line display">Free and <span>non-commercial.</span></p>
         <div class="foot__cols">
           <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
           <ul class="label">
@@ -155,6 +155,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
             <li><a href="https://github.com/CaydenAuyang/OurCityHealth/issues" rel="noopener"><span class="ul">Report a problem</span></a></li>
           </ul>
         </div>
+        <div class="foot__end" aria-hidden="true"><i class="mark"></i><i class="mark mark--news"></i><i class="mark mark--search"></i></div>
         <p class="foot__sign label"><Mark /> {site.name}</p>
       </div>
     </footer>
