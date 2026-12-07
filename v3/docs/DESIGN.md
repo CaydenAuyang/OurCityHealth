@@ -24,7 +24,7 @@ What the concept does not do: it gives no overall city score, it never says why 
 
 ## 2. What we studied
 
-Fourteen sites were captured on 7 December 2026 at 1280 by 800 and at 390 by 844: the six named in the brief and the eight most recent Awwwards Sites of the Day on that date. Screenshots and measured notes (fonts, colors, script weight, whether the site takes over scrolling) are in `v3/docs/design-study/`, one folder per site. The screenshots are low-resolution captures kept for study and belong to their owners.
+Fourteen sites were captured on 7 December 2026 at 1280 by 800 and at 390 by 844: the six named in the brief and eight recent Awwwards Sites of the Day. Screenshots and measured notes (fonts, colors, script weight, whether the site takes over scrolling) are in `v3/docs/design-study/`, one folder per site. The screenshots are low-resolution captures kept for study and belong to their owners.
 
 | # | Site | What it is | Script sent | Scrolling | Folder |
 | :-- | :-- | :-- | --: | :-- | :-- |
@@ -37,11 +37,15 @@ Fourteen sites were captured on 7 December 2026 at 1280 by 800 and at 390 by 844
 | 7 | 100 Years Monet (Site of the Day, 6 December) | A 3D gallery | 419 KB | Taken over | [07](design-study/07-100-years-monet/) |
 | 8 | PDA Architecture (5 December) | An architecture firm | 338 KB | Taken over (Lenis) | [08](design-study/08-pda-architecture/) |
 | 9 | Garcy Studio (4 December) | A design studio | 152 KB | Taken over | [09](design-study/09-garcy-studio/) |
-STUDY_ROWS_10_14
+| 10 | Kiss Branding (3 December) | A branding studio | 204 KB | Taken over | [10](design-study/10-kiss-branding/) |
+| 11 | Daddy Yankee (1 December) | A musician's release page, WebGL | not reported | Snaps a screen at a time (Lenis) | [11](design-study/11-daddy-yankee/) |
+| 12 | Chande Bootcamp (30 November) | An event page, WebGL | 583 KB | Snaps a screen at a time (Lenis) | [12](design-study/12-chande-bootcamp/) |
+| 13 | Where Opportunity Takes Root (28 November) | Survey findings from a foundation, one per screen | 340 KB | Snaps a screen at a time (Lenis) | [13](design-study/13-where-opportunity-takes-root/) |
+| 14 | Prägen Hätlen (27 November) | A watch maker | 184 KB | Snaps a screen at a time (Lenis) | [14](design-study/14-pragen-hatlen/) |
 
-Script sizes are what the browser reported for the pages visited and are a lower bound. Reuters could not be captured at phone width because its bot check blocked the phone profile. The Site of the Day for 7 December did not load (a certificate error) and was skipped.
+Script sizes are what the browser reported for the pages visited and are a lower bound. Reuters could not be captured at phone width because its bot check blocked the phone profile. Three Sites of the Day (7 December, 2 December, 29 November) did not load from the capture network and were skipped, so the eight are the most recent that loaded. `design-study/README.md` lists every address.
 
-The split is plain. The data sites scroll like documents and put their effort into words, labels and sources. Most of the award sites take over the wheel, show almost no information, and are made of motion. v3 needs the first kind of page behind the second kind of front door, which is what the brief asks for.
+The split is plain. Five of the six data sites scroll like documents and put their effort into words, labels and sources. All eight award sites change what the wheel does: four replace scrolling altogether and four move a whole screen for each step. Seven of the eight show no data at all, and are made of motion. v3 needs the first kind of page behind the second kind of front door, which is what the brief asks for.
 
 ### What we take
 
@@ -59,15 +63,19 @@ The split is plain. The data sites scroll like documents and put their effort in
 | 100 Years Monet | A loader with a Skip button, and a sound switch that starts off | The dive is skippable. Sound, if built, is off until asked for |
 | Garcy Studio | The entry states what it will switch on (cookies, sound) before the visitor chooses | No cookies at all, and the front door says what the globe is before it moves |
 | PDA Architecture | One heavy grotesque at two sizes and a lot of space reads as confident | One grotesque, a short scale, and a single sheet |
+| Where Opportunity Takes Root | One finding per screen: a very large figure, its unit in words beside it, a two-line caption, and the source named on the spot | The lead figure with its unit and period in the same sentence. Thread 8's question pages are one finding per page |
+| Chande Bootcamp, Prägen Hätlen | Visible column lines and a strict grid make a dense page feel ordered | The score sheet: hairlines, bar lines and one system line |
 
 ### What we leave
 
-- **Taking over the wheel.** Four of the nine sites do it. On each of them the page position cannot be linked to, found in, or read by a screen reader in order. v3 allows it on the front door and nowhere else.
+- **Taking over the wheel.** Nine of the fourteen sites do it in some form. Where scrolling is replaced, a place in the page cannot be linked to or searched for. v3 allows it on the front door and nowhere else.
 - **Script weight.** The data sites send 0.5 to 1.1 MB of script for pages that are mostly text and charts. The city page sends about 3 KB, because the charts are drawn at build time.
 - **Tabs that hide the table.** Our World in Data puts the table behind a tab, which swaps out the chart. Here the table opens under the chart, so both can be read together.
 - **A value label on every point**, monospace chart labels, and legends set apart from the lines.
 - **Motion as the content.** On the award sites the motion is the experience. Here each effect has to mean something (section 8) or it is not built.
 - **Gates.** A loader or an entry screen before any content. The front door shows a still image and a working search box at once.
+- **Figures without their footing.** Where Opportunity Takes Root names its survey partner beside each figure, but the page text gives no sample size, dates or margin of error. Every figure here carries its period, its area and a way to the source and the method.
+- **Long intros.** Two of the award sites run 12 to 14 seconds of intro before the page settles, and two measured a largest paint over 2 seconds on a desktop connection. The budget here is under 2 seconds on a phone.
 
 ## 3. Color
 
@@ -126,7 +134,7 @@ One grotesque for the site's own voice, a news serif for quoted headlines, and n
 
 ### The grotesque: Overpass
 
-The brief named three candidates. Each was installed and measured, then set in the same specimen (city name, a sentence with figures, a large figure, a table): `design/type-specimen.png`.
+The brief named three candidates. Each was installed and measured, then set in the same specimen (city name, a sentence with figures, a large figure, a table): `design/type-specimen.png`. The text in the specimen is sample text, not data.
 
 | | Schibsted Grotesk | Overpass | Barlow |
 | :-- | :-- | :-- | :-- |

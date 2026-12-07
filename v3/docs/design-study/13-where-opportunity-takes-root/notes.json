@@ -102,5 +102,5 @@
     "listing": "https://www.awwwards.com/sites/where-opportunity-takes-root",
     "site_of_the_day": "2026-11-28"
   },
-  "capture_note": "Arc's Portfolio (Site of the Day November 29, 2026) was skipped because https://www.arcmarumo.com/ did not load from this network (net::ERR_CERT_AUTHORITY_INVALID; the certificate presented was issued by the network's Fortinet firewall), so this is the next winner. The measured body paragraph is a screen-reader-only copy; the visible body text is set in a serif. numberOrChartLabel is the \"67%\" statistic."
+  "capture_note": "Arc's Portfolio (Site of the Day November 29, 2026) was skipped because https://www.arcmarumo.com/ did not load from this network (net::ERR_CERT_AUTHORITY_INVALID), so this is the next winner. The measured body paragraph is a screen-reader-only copy; the visible body text is set in a serif. numberOrChartLabel is the \"67%\" statistic."
 }

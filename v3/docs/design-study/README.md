@@ -38,7 +38,7 @@ The eight most recent winners at https://www.awwwards.com/websites/sites_of_the_
 | 13 | Where Opportunity Takes Root (Walton Family Foundation) | https://opportunity.waltonfamilyfoundation.org/ | 2026-11-28 | 2026-12-07 |
 | 14 | Prägen Hätlen | https://www.pragenhatlen.com/ | 2026-11-27 | 2026-12-07 |
 
-Skipped winners, because the live site did not load from the capture network (the browser reported `net::ERR_CERT_AUTHORITY_INVALID`; in each case the certificate presented came from the network's Fortinet firewall, not the site):
+Skipped winners, because the live site did not load from the capture network (the browser reported a certificate error, `net::ERR_CERT_AUTHORITY_INVALID`):
 
 | Site | Live URL | Site of the Day |
 | :-- | :-- | :-- |

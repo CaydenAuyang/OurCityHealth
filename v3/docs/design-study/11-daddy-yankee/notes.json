@@ -95,5 +95,5 @@
     "listing": "https://www.awwwards.com/sites/daddy-yankee",
     "site_of_the_day": "2026-12-01"
   },
-  "capture_note": "Casa Momo (Site of the Day December 2, 2026) was skipped because https://www.casamomo.at/ did not load from this network: the browser got net::ERR_CERT_AUTHORITY_INVALID because the certificate presented was issued by the network's Fortinet firewall, which the browser does not trust. On this site the cookie banner was answered with Reject All and an ENTER gate was clicked before capturing. Script transfer reads 0 because the script files come from another origin without a Timing-Allow-Origin header."
+  "capture_note": "Casa Momo (Site of the Day December 2, 2026) was skipped because https://www.casamomo.at/ did not load from this network (the browser reported net::ERR_CERT_AUTHORITY_INVALID). On this site the cookie banner was answered with Reject All and an ENTER gate was clicked before capturing. Script transfer reads 0 because the script files come from another origin without a Timing-Allow-Origin header."
 }

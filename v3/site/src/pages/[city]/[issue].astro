@@ -38,6 +38,8 @@ const ym = (t: number) => {
   return `${y}-${String(m).padStart(2, '0')}`;
 };
 const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : o.unitShort) : '';
+// The same rule can fail at two levels (the city and the issue); say it once.
+const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => xs.findIndex((y) => y.text === x.text) === i);
 ---
 
 <Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`}>
@@ -70,7 +72,7 @@ const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.
                     <p data-trace-exempt="prose">{o.caveats}</p>
                     {o.failed.length > 0 && (
                       <p class="open">
-                        Check still open: {o.failed.map((f) => <Traced t={f} />)}
+                        {uniq(o.failed).length > 1 ? 'Checks' : 'Check'} still open: {uniq(o.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
                       </p>
                     )}
                   </dd>
@@ -102,7 +104,7 @@ const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.
                     </p>
                     {issue.news.failed.length > 0 && issue.news.drawn && (
                       <p class="open">
-                        Checks still open: {issue.news.failed.map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                        {uniq(issue.news.failed).length > 1 ? 'Checks' : 'Check'} still open: {uniq(issue.news.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
                       </p>
                     )}
                   </dd>
@@ -119,7 +121,7 @@ const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.
                     </p>
                     {issue.search.failed.length > 0 && issue.search.drawn && (
                       <p class="open">
-                        Check still open: {issue.search.failed.map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                        {uniq(issue.search.failed).length > 1 ? 'Checks' : 'Check'} still open: {uniq(issue.search.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
                       </p>
                     )}
                   </dd>
