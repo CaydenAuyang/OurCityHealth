@@ -1,0 +1,65 @@
+// One finding per city, picked by rule and written by template (BRIEF.md rule 1).
+// The rule: among the city's gaps (a run of months in which the official figure and
+// an attention voice moved in opposite directions), take the longest; if two are as
+// long, the one that ended most recently. A city with no gap leads with its first
+// issue that has an official figure. Nothing here is chosen by hand or by a model.
+import type { CityVM, GapVM, IssueVM } from './data';
+import { period, type Part } from './sentence';
+
+export interface Finding {
+  city: CityVM;
+  issue: IssueVM;
+  gap?: GapVM;
+}
+
+export function findingFor(city: CityVM): Finding | undefined {
+  let best: { issue: IssueVM; gap: GapVM } | undefined;
+  for (const issue of city.issues) {
+    if (!issue.official) continue;
+    for (const gap of issue.gaps) {
+      if (!issue[gap.voice]?.drawn) continue;
+      if (!best || gap.months.v > best.gap.months.v || (gap.months.v === best.gap.months.v && gap.end > best.gap.end)) best = { issue, gap };
+    }
+  }
+  if (best) return { city, ...best };
+  const issue = city.issues.find((i) => i.official);
+  return issue && { city, issue };
+}
+
+/** The pieces of the sentence, kept apart so the page can set each voice's words in its own line style. */
+export interface FindingWords {
+  /** "In London," */
+  where: string;
+  /** "the official figure on housing" */
+  official: string;
+  /** "got worse" */
+  officialMoved: string;
+  /** "for", 12, "months" */
+  months: Part;
+  /** "news about it" */
+  attention: string;
+  /** "fell" */
+  attentionMoved: string;
+  voice: 'news' | 'search';
+  /** "August 2023 to July 2024" */
+  when: Part[];
+}
+
+/** A gap in words. It says what moved and never why. */
+export function findingWords(f: Finding): FindingWords | undefined {
+  const g = f.gap;
+  if (!g) return undefined;
+  return {
+    where: `In ${f.city.name},`,
+    official: `the official figure on ${f.issue.about}`,
+    officialMoved: g.officialDirection === 'worsening' ? 'got worse' : 'got better',
+    months: { v: g.months.v, from: [g.months.ptr], derive: 'identity', decimals: 0 },
+    attention: g.voice === 'news' ? 'news about it' : 'searches about it',
+    attentionMoved: g.attentionDirection === 'rising' ? 'rose' : 'fell',
+    voice: g.voice,
+    when: [period(g.startText), ' to ', period(g.endText)],
+  };
+}
+
+/** Cities that have a finding with a gap, in the order of the data file. */
+export const featured = (cities: CityVM[]): Finding[] => cities.flatMap((c) => findingFor(c) ?? []).filter((f) => f.gap);

@@ -1,11 +1,16 @@
 ---
-import Reading from '../../components/Reading.astro';
-import Stave from '../../components/Stave.astro';
+// A city: its name by night, then the score by day. One graphic, every issue on
+// one shared time axis, each stave ending in its plain sentence (DESIGN.md section 16).
+import '../../styles/city.css';
+import Num from '../../components/Num.astro';
+import Score from '../../components/Score.astro';
+import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
-import VoiceKey from '../../components/VoiceKey.astro';
 import Base from '../../layouts/Base.astro';
 import { loadCities, type CityVM } from '../../lib/data';
-import { yearTicks } from '../../lib/stave';
+import { findingFor } from '../../lib/finding';
+import { splitIssues } from '../../lib/score';
+import { capital, countWord, listOf } from '../../lib/words';
 
 export function getStaticPaths() {
   return loadCities().map((city) => ({ params: { city: city.id }, props: { city } }));
@@ -14,250 +19,125 @@ interface Props {
   city: CityVM;
 }
 const { city } = Astro.props;
-const ticks = yearTicks(city.t0, city.t1);
+const lead = findingFor(city);
+const { staves, coda } = splitIssues(city.issues);
+const has = {
+  news: city.issues.some((i) => i.news?.drawn),
+  search: city.issues.some((i) => i.search?.drawn),
+};
+const heard = [has.news && 'what local news covers', has.search && 'what people search for'].filter(Boolean) as string[];
 // One credit line per source, in the source's own wording where it sets one. Each issue page repeats its own beside the figure.
 const credits = [...new Map(city.issues.flatMap((i) => (i.official ? [i.official] : [])).map((o) => [o.creditT.text, o])).values()];
+const words = city.name.split(' ');
+// The name is set as large as its length allows: by its whole length on a wide screen, by its longest word on a phone.
+const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
-<Base title={city.name} description={`${city.name}: what official statistics say, what local news covers and what residents search for, issue by issue.`}>
-  <div class="wrap">
-    <header class="city">
-      <p class="city__where">{city.country}</p>
-      <h1>{city.name}</h1>
-      <p class="city__lede">
-        Nine issues, three voices on each: what the official statistics say, what local news covers, and what people search for. Where the lines move together, attention is following the numbers. Where they part, there is a gap.
-      </p>
-      {!city.gatesFrozen && <p class="preview">Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
-    </header>
-
-    <section class="score" aria-labelledby="score-h" data-score>
-      <h2 id="score-h" class="visually-hidden">The city score</h2>
-      <div class="score__key">
-        <VoiceKey city={city} />
-        <p class="score__how" data-trace-exempt="prose">
-          How to read a stave: each line is drawn against its own average since the score begins, which is the middle line. Higher means the official figure is worse than usual, or attention is higher than usual. Where figures are monthly, each point is the average of the 12 months ending there.
-        </p>
-      </div>
-
-      <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
-        <div class="score__axis-in">
-          {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
-          <b class="score__chip" data-playhead-chip hidden></b>
-        </div>
-      </div>
-
-      {
-        city.issues.map((issue) => {
-          const o = issue.official;
-          return (
-            <article class="row" id={issue.id}>
-              <div class="row__text">
-                <p class="row__issue">{issue.name}</p>
-                <h3>
-                  <a href={`/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : `${issue.name} in the news and in search`}</a>
-                </h3>
-                <Reading issue={issue} quiet />
-              </div>
-              <div class="row__stave">
-                <Stave issue={issue} t0={city.t0} t1={city.t1} />
-                            </div>
-            </article>
-          );
-        })
-      }
-    </section>
-
+<Base
+  title={city.name}
+  description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`}
+  mast="night"
+  sound
+  how="#how"
+>
+  <header class="cityhead" data-theme="night" data-cityhead>
     {
-      credits.length > 0 && (
-        <section class="credits" aria-labelledby="credits-h">
-          <h2 id="credits-h">Official figures</h2>
-          <ul>
-            {credits.map((o) => (
-              <li>{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</li>
-            ))}
-          </ul>
-        </section>
+      lead && (
+        <div class="cityhead__lines" data-own-pointer>
+          <Strip issue={lead.issue} t0={city.t0} t1={city.t1} gap={lead.gap} />
+        </div>
       )
     }
+    <div class="cityhead__top">
+      <p class="label cityhead__where">
+        <span>{city.country}</span>
+        <span>
+          <Num n={{ v: city.lat.v, from: [city.lat.ptr], derive: 'identity', abs: true, decimals: 2, suffix: city.lat.v >= 0 ? '° N' : '° S' }} />
+          <Num n={{ v: city.lon.v, from: [city.lon.ptr], derive: 'identity', abs: true, decimals: 2, suffix: city.lon.v >= 0 ? '° E' : '° W' }} />
+        </span>
+      </p>
+      {lead && <p class="label cityhead__what">Drawn here: {lead.issue.name}</p>}
+    </div>
+    <div class="cityhead__foot">
+      <h1 class="display cityhead__name" aria-label={city.name} style={nameSize}>
+        {words.map((w, i) => <span class="rise" style={`--i:${i}`} aria-hidden="true"><span>{w}</span></span>)}
+      </h1>
+      <div class="cityhead__lede">
+        {city.nameLocal && <p class="cityhead__local" lang="und"><Traced t={city.nameLocal} /></p>}
+        <p>
+          What the official figures say{heard.length ? `, ${listOf(heard)}` : ''}. {capital(countWord(staves.length))} issues on one score.
+        </p>
+        <a class="label cityhead__down" href="#score" data-no-turn><span class="ul">Read the score</span> <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <canvas class="arrive" data-arrive-canvas aria-hidden="true"></canvas>
+  </header>
+
+  <div class="sheet">
+    <section class="key" id="how" aria-labelledby="key-h">
+      <h2 id="key-h" class="label">How to read it</h2>
+      <p class="display key__line">
+        {capital(countWord(staves.length))} staves, one for each issue. On every stave, <i class="mark" aria-hidden="true" /> the official figure{
+          has.news && (
+            <>
+              {has.search ? ', ' : ' and '}
+              <i class="mark mark--news" aria-hidden="true" /> local news
+            </>
+          )
+        }{
+          has.search && (
+            <>
+              {' '}and <i class="mark mark--search" aria-hidden="true" /> what people search for
+            </>
+          )
+        }.
+      </p>
+      <div class="key__notes">
+        <p>Each line is drawn against its own average since the score begins. The middle line of a stave is that average. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
+        <p>Where figures are monthly, each point is the average of the twelve months ending there. Move across the score and every stave reads out its values for that month.</p>
+        {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions.</p>}
+      </div>
+    </section>
+
+    <div id="score" class="sheet__score">
+      <Score city={city} />
+    </div>
+
+    <section class="colophon" aria-labelledby="colophon-h">
+      <h2 id="colophon-h" class="display">About <em>these figures</em></h2>
+      <div class="colophon__cols">
+        <div>
+          <h3 class="label">What each voice covers</h3>
+          <dl>
+            {city.areas.official && (<><dt><i class="mark" aria-hidden="true" />Official</dt><dd><Traced t={city.areas.official} /></dd></>)}
+            {city.areas.news && (<><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd><Traced t={city.areas.news} /></dd></>)}
+            {city.areas.search && (<><dt><i class="mark mark--search" aria-hidden="true" />Search</dt><dd><Traced t={city.areas.search} /></dd></>)}
+          </dl>
+          {!has.news && !has.search && <p class="colophon__note">No news or search figures for this city yet.</p>}
+        </div>
+        {
+          credits.length > 0 && (
+            <div>
+              <h3 class="label">Official sources</h3>
+              <ul>
+                {credits.map((o) => (
+                  <li>{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div>
+          <h3 class="label">Status</h3>
+          {!city.gatesFrozen && <p>Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
+          {city.gapsProvisional && coda.length + staves.length > 0 && (has.news || has.search) && <p>The gap bands are provisional. They use the measure from the study this site grew out of, and will be replaced by a stricter rule.</p>}
+          <p>Every figure is computed from a public data file. Open any stave's title to see how each one is made and where it comes from.</p>
+        </div>
+      </div>
+    </section>
   </div>
 </Base>
 
 <script>
-  import '../../scripts/score.ts';
+  import '../../scripts/city.ts';
 </script>
-
-<style>
-  .city {
-    padding-block: var(--s-8) var(--s-7);
-    max-width: 46rem;
-  }
-  .city__where {
-    color: var(--ink-3);
-    font-size: 0.9375rem;
-  }
-  .city h1 {
-    font-size: var(--step-4);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.025em;
-    font-weight: 650;
-    margin-block: var(--s-1) var(--s-5);
-  }
-  .preview {
-    display: inline-block;
-    padding: var(--s-2) var(--s-3);
-    border-left: 3px solid var(--sodium);
-    background: var(--paper);
-    font-size: 0.9375rem;
-    color: var(--ink-2);
-  }
-  .city__lede {
-    font-size: var(--step-1);
-    line-height: 1.45;
-    color: var(--ink-2);
-    margin-bottom: var(--s-4);
-  }
-
-  .score {
-    --text-col: minmax(17rem, 24rem);
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-  }
-  .score__key {
-    padding: var(--s-5) var(--s-6);
-    border-bottom: 1px solid var(--rule);
-  }
-  .score__how {
-    margin-top: var(--s-4);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    color: var(--ink-2);
-    max-width: 56rem;
-  }
-  .score__axis,
-  .row {
-    display: grid;
-    grid-template-columns: var(--text-col) minmax(0, 1fr);
-    column-gap: var(--s-6);
-    padding-inline: var(--s-6);
-  }
-  .score__axis {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
-    height: 2.25rem;
-  }
-  .score__axis-in {
-    grid-column: 2;
-    position: relative;
-    margin-right: 4.25rem;
-    font-size: var(--step--1);
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-  }
-  .score__axis span {
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-  .row {
-    padding-block: var(--s-6);
-    border-bottom: 1px solid var(--rule);
-    align-items: center;
-  }
-  .row:last-child {
-    border-bottom: 0;
-  }
-  .row__issue {
-    font-size: 0.9375rem;
-    color: var(--ink-3);
-  }
-  .row h3 {
-    font-size: var(--step-1);
-    margin-block: 0.1em var(--s-2);
-  }
-  .row h3 a {
-    text-decoration-color: transparent;
-  }
-  .row h3 a:hover {
-    text-decoration-color: currentColor;
-  }
-  .score__chip {
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
-    padding: 0.1rem 0.5rem;
-    border-radius: var(--radius);
-    white-space: nowrap;
-  }
-  .score__chip[hidden] {
-    display: none;
-  }
-  .row__stave {
-    position: relative;
-    align-self: stretch;
-    display: grid;
-    align-content: center;
-  }
-  /* The system line: one stroke down the left of every stave, as on a printed score. */
-  .row__stave::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: calc(-1 * var(--s-6));
-    bottom: calc(-1 * var(--s-6) - 1px);
-    border-left: 1.5px solid var(--ink);
-  }
-  .row:first-of-type .row__stave::before {
-    top: 0;
-  }
-  .row:last-child .row__stave::before {
-    bottom: 0;
-  }
-
-  .credits {
-    margin-top: var(--s-6);
-    max-width: 56rem;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--ink-3);
-  }
-  .credits h2 {
-    font-size: inherit;
-    font-weight: 600;
-    color: var(--ink-2);
-    margin-bottom: var(--s-1);
-  }
-  .credits ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  @media (max-width: 56rem) {
-    .row__stave::before {
-      display: none;
-    }
-    .score__axis,
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-      padding-inline: var(--s-4);
-    }
-    .score__key {
-      padding-inline: var(--s-4);
-    }
-    .score__axis-in {
-      grid-column: 1;
-    }
-    .score__axis span.alt {
-      display: none;
-    }
-    .row__stave {
-      margin-top: var(--s-4);
-    }
-  }
-</style>

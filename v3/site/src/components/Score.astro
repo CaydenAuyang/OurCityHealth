@@ -1,0 +1,174 @@
+---
+// The score: every stave of a city as one graphic on one shared time axis.
+// "sheet" is the city page (tall staves, each ending in its plain sentence).
+// "stage" is the front door that plays (all staves in one screen, by night).
+// Lines are SVG written at build time; dots, labels and readings are HTML.
+import '../styles/score.css';
+import type { CityVM, IssueVM } from '../lib/data';
+import { BOX, STAFF_LINES, scoreVoices, splitIssues, yearTicks } from '../lib/score';
+import { attentionSentence, gapSentence, officialReading } from '../lib/sentence';
+import Parts from './Parts.astro';
+import Traced from './Traced.astro';
+
+interface Props {
+  city: CityVM;
+  mode?: 'sheet' | 'stage';
+  /** The heading level for an indicator title. */
+  hidden?: boolean;
+}
+const { city, mode = 'sheet', hidden = false } = Astro.props;
+const { staves, coda } = splitIssues(city.issues);
+const ticks = yearTicks(city.t0, city.t1);
+const pct = (t: number) => ((t - city.t0) / (city.t1 - city.t0)) * 100;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const view = (issue: IssueVM) => {
+  const voices = scoreVoices(issue, city.t0, city.t1);
+  const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
+  const latestGap = [...gaps].sort((a, b) => b.end - a.end)[0];
+  const o = issue.official;
+  const open = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.news.published ? 'news' : '', issue.search?.drawn && !issue.search.published ? 'search' : ''].filter(Boolean);
+  return { issue, voices, gaps, latestGap, o, open, play: JSON.stringify(voices.map((v) => v.play)) };
+};
+const rows = [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((i) => ({ ...view(i), coda: true }))];
+---
+
+<section class:list={['score', `score--${mode}`]} data-score={mode} data-city={city.id} data-t0={city.t0} data-t1={city.t1} aria-labelledby={`score-h-${city.id}`} hidden={hidden}>
+  <h2 id={`score-h-${city.id}`} class="visually-hidden">{city.name}: the score</h2>
+
+  <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
+    <div class="score__axis-in">
+      {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+      <b class="score__chip" data-chip hidden></b>
+    </div>
+  </div>
+
+  <div class="score__body" data-body>
+  <ol class="score__system" data-system>
+    {
+      rows.map(({ issue, voices, gaps, latestGap, o, open, play, coda: isCoda }, n) => (
+        <li
+          class:list={['stave', { 'stave--coda': isCoda, 'stave--first-coda': isCoda && !rows[n - 1]?.coda }]}
+          id={mode === 'sheet' ? issue.id : undefined}
+          data-stave={issue.id}
+          data-voices={play}
+          data-reveal
+          tabindex="0"
+          role="group"
+          aria-label={`${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}
+        >
+          <div class="stave__plot">
+            <div class="stave__field">
+              <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                {ticks.map((t) => <line class="bar" x1={(t.x * 10).toFixed(1)} x2={(t.x * 10).toFixed(1)} y1="0" y2={BOX.h} />)}
+                {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+              </svg>
+              {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+              <div class="stave__voices">
+                <svg class="stave__ghost" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                  {voices.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
+                </svg>
+                <div class="stave__live">
+                  <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                    {voices.map((v) => <path class={`halo halo--${v.id}`} d={v.d} />)}
+                    {voices.map((v) => <path class={`voice voice--${v.id}`} data-voice={v.id} d={v.d} />)}
+                  </svg>
+                </div>
+                {
+                  voices.map((v) => (
+                    <>
+                      <span class={`dot dot--${v.id}`} style={`left:${v.endX.toFixed(3)}%;top:${v.endY.toFixed(2)}%`} />
+                      <span class="end label" style={`left:${v.endX.toFixed(3)}%;top:${v.labelY.toFixed(2)}%`} data-trace={v.labelPtr}>
+                        {v.label}
+                      </span>
+                    </>
+                  ))
+                }
+              </div>
+            </div>
+            <p class="stave__name label" aria-hidden="true">{issue.name}</p>
+          </div>
+
+          <div class="stave__reading">
+            <p class="stave__issue label">{issue.name}</p>
+            <h3 class="stave__title">
+              {
+                mode === 'sheet' ? (
+                  <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : 'In the news and in search'}</a>
+                ) : o ? (
+                  <Traced t={o.titleT} />
+                ) : issue.officialMissing ? (
+                  <Traced t={issue.officialMissing.title} />
+                ) : (
+                  'In the news and in search'
+                )
+              }
+            </h3>
+            <div class="stave__now" data-now>
+              {
+                o ? (
+                  o.components.map((k) => {
+                    const r = officialReading(o, k);
+                    return (
+                      r && (
+                        <p class:list={['reading', { 'reading--none': r.figure.length === 0 }]}>
+                          {r.figure.length > 0 && (
+                            <span class="reading__fig display">
+                              <Parts parts={r.figure} />
+                            </span>
+                          )}
+                          <span class="reading__rest">
+                            <Parts parts={r.rest} />
+                          </span>
+                        </p>
+                      )
+                    );
+                  })
+                ) : issue.officialMissing ? (
+                  <p class="reading reading--none">
+                    <span class="reading__rest">No official figure yet. The source could not be collected.</span>
+                  </p>
+                ) : (
+                  <p class="reading reading--none">
+                    <span class="reading__rest">No official measure. This issue is followed through attention only.</span>
+                  </p>
+                )
+              }
+              <ul class="atts">
+                {
+                  [issue.news, issue.search].map(
+                    (a) =>
+                      a &&
+                      !a.cityWide && (
+                        <li class:list={['att', `att--${a.kind}`, { 'is-off': !a.drawn }]}>
+                          <i class={`mark mark--${a.kind}`} aria-hidden="true" />
+                          <span>
+                            <b class="att__who">{a.kind === 'news' ? 'News' : 'Search'}</b> <Parts parts={attentionSentence(a)} />
+                          </span>
+                        </li>
+                      ),
+                  )
+                }
+                {
+                  latestGap && (
+                    <li class="att att--gap">
+                      <i class="mark mark--gap" aria-hidden="true" />
+                      <span>
+                        <b class="att__who">Gap</b> <Parts parts={gapSentence(latestGap)} />
+                      </span>
+                    </li>
+                  )
+                }
+              </ul>
+              {o?.worseWhen === 'lower' && <p class="stave__note">Drawn upside down: a lower figure is worse, so it sits higher.</p>}
+              {open.length > 0 && <p class="stave__note">Checks still open: {open.join(', ')}.</p>}
+            </div>
+            <div class="stave__then" data-then hidden></div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="score__playhead" data-playhead aria-hidden="true" hidden></div>
+  </div>
+</section>

@@ -1,0 +1,592 @@
+/* The score: staves on one shared time axis. Used by the city page (sheet)
+   and by the front door that plays (stage). See DESIGN.md section 16. */
+.score {
+  --reading-w: clamp(21rem, 34vw, 35rem);
+  --label-room: 5.5rem;
+  --stave-h: clamp(15.5rem, 36vh, 23rem);
+  position: relative;
+}
+
+/* The year axis sticks to the top of the window while the score scrolls. */
+.score__axis {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--reading-w);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-block: 1px solid var(--line);
+}
+.score__axis-in {
+  position: relative;
+  margin-right: var(--label-room);
+  font-size: var(--t-micro);
+  font-stretch: 108%;
+  font-weight: 500;
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.score__axis span {
+  position: absolute;
+  top: 50%;
+  transform: translate(0.45rem, -50%);
+  transition: opacity 0.2s;
+}
+.score__chip {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 0.14rem 0.55rem 0.1rem;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.score__chip[hidden] {
+  display: none;
+}
+
+.score__body {
+  position: relative;
+}
+.score__system {
+  position: relative;
+}
+.stave {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--reading-w);
+  min-height: var(--stave-h);
+  cursor: crosshair;
+}
+.stave:focus-visible {
+  outline-offset: -4px;
+}
+.stave__plot {
+  position: relative;
+  min-height: var(--stave-h);
+  touch-action: pan-y;
+}
+/* Where the lines live. The room at the right is for the names at the line ends. */
+.stave__field {
+  position: absolute;
+  inset: 0 var(--label-room) 0 0;
+}
+.stave__field svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.stave__staff .bar,
+.stave__staff .line {
+  stroke: var(--c-staff);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.stave__staff .bar {
+  opacity: 0.6;
+}
+.stave__staff .line.mid {
+  stroke: var(--c-staff-mid);
+}
+.stave__voices,
+.stave__live {
+  position: absolute;
+  inset: 0;
+}
+.stave__ghost {
+  display: none;
+}
+.halo {
+  display: none;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='night'] .halo {
+  display: block;
+  stroke-width: 9;
+  opacity: 0.16;
+}
+.halo--official {
+  stroke: var(--c-official);
+}
+.halo--news {
+  stroke: var(--c-news);
+}
+.halo--search {
+  stroke: var(--c-search);
+}
+
+.gapband {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  background: var(--c-gap-wash);
+  border-inline: 1.5px solid var(--c-gap);
+}
+/* A strip along the top says which voice parted from the official line. */
+.gapband::before {
+  content: '';
+  position: absolute;
+  inset: -3px -1.5px auto;
+  height: 3px;
+  background: var(--c-news);
+}
+.gapband--search::before {
+  background: var(--c-search);
+}
+
+.score .dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--bg);
+}
+.dot--official {
+  background: var(--c-official);
+}
+.dot--news {
+  background: var(--c-news);
+}
+.dot--search {
+  background: var(--c-search);
+}
+.score .end {
+  position: absolute;
+  transform: translate(0.85rem, -50%);
+  color: var(--fg-2);
+  white-space: nowrap;
+  line-height: 1;
+}
+/* The marks the playhead leaves where it crosses each voice. */
+.score .tick {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  pointer-events: none;
+}
+.tick--official {
+  background: var(--c-official);
+}
+.tick--news {
+  background: var(--c-news);
+}
+.tick--search {
+  background: var(--c-search);
+}
+
+.stave__name {
+  display: none;
+}
+
+/* The reading: where the lines end, the words begin. */
+.stave__reading {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--s-6) var(--gutter) var(--s-6) var(--s-4);
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.stave:first-child .stave__reading {
+  border-top-color: transparent;
+}
+.stave__issue {
+  color: var(--fg-3);
+}
+.stave__title {
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-stretch: 100%;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 0.15rem;
+}
+.stave__title a {
+  text-decoration-color: transparent;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.45s var(--ease-swift);
+  text-decoration: none;
+  padding-bottom: 2px;
+}
+.stave__title a:hover,
+.stave__title a:focus-visible {
+  background-size: 100% 1px;
+}
+.stave__title a::after {
+  content: '\2197';
+  display: inline-block;
+  margin-left: 0.3em;
+  font-weight: 400;
+  color: var(--fg-3);
+  transition: transform 0.45s var(--ease-swift);
+}
+.stave__title a:hover::after {
+  transform: translate(2px, -2px);
+}
+.reading {
+  margin-top: var(--s-3);
+}
+.reading + .reading {
+  margin-top: var(--s-4);
+}
+.reading__fig {
+  display: block;
+  font-size: var(--d-figure);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.reading__rest {
+  display: block;
+  margin-top: 0.3em;
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: 1.14;
+  letter-spacing: -0.008em;
+  font-variant-numeric: lining-nums;
+  max-width: 24em;
+}
+.reading--none .reading__rest {
+  color: var(--fg-2);
+}
+.atts {
+  margin-top: var(--s-4);
+  display: grid;
+  gap: 0.4rem;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--fg-2);
+  max-width: 30rem;
+}
+.att {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.att .mark {
+  width: 1.5rem;
+  margin: 0;
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.62em;
+}
+.att .mark--gap {
+  width: 0.6rem;
+  height: 0.85rem;
+  margin-top: 0.22em;
+}
+.att__who {
+  font-weight: 600;
+  color: var(--fg);
+}
+.att.is-off {
+  color: var(--fg-3);
+}
+.att.is-off .mark {
+  opacity: 0.45;
+}
+.stave__note {
+  margin-top: var(--s-3);
+  font-size: var(--t-micro);
+  line-height: 1.4;
+  color: var(--fg-3);
+  max-width: 30rem;
+}
+.stave__then[hidden] {
+  display: none;
+}
+/* While the playhead is out, the reading says what each voice said that month. */
+.stave.is-then .stave__now {
+  display: none;
+}
+.stave__then .atts {
+  font-variant-numeric: tabular-nums;
+}
+.stave__then .when {
+  margin-top: var(--s-3);
+  font-size: var(--t-micro);
+  color: var(--fg-3);
+}
+
+/* Issues with no official measure: two voices, set apart by a double bar. */
+.stave--first-coda::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  border-block: 1px solid var(--line-strong);
+  z-index: 1;
+}
+
+/* One line through every stave at the same month. */
+.score__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--fg);
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+}
+.score__playhead[hidden] {
+  display: none;
+}
+
+/* Draw-in: staff first, then the voices from the left, then the gap bands. Script adds .is-in. */
+.js .stave[data-reveal] .stave__live {
+  clip-path: inset(-20px 100% -20px -20px);
+}
+.js .stave[data-reveal] .gapband {
+  clip-path: inset(0 50%);
+}
+.js .stave[data-reveal] .dot,
+.js .stave[data-reveal] .end {
+  opacity: 0;
+}
+.js .stave[data-reveal] .stave__staff .line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  vector-effect: none;
+}
+.js .stave[data-reveal].is-in .stave__staff .line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s var(--ease-io);
+}
+.js .stave[data-reveal].is-in .stave__staff .line:nth-of-type(odd) {
+  transition-delay: 0.06s;
+}
+.js .stave[data-reveal].is-in .stave__live {
+  clip-path: inset(-20px -8rem -20px -20px);
+  transition: clip-path var(--dur-draw) var(--ease-io) 0.25s;
+}
+.js .stave[data-reveal].is-in .gapband {
+  clip-path: inset(0 0);
+  transition: clip-path var(--dur-wipe) var(--ease-out) calc(var(--dur-draw) * 0.8);
+}
+.js .stave[data-reveal].is-in .dot,
+.js .stave[data-reveal].is-in .end {
+  opacity: 1;
+  transition: opacity 0.4s linear calc(var(--dur-draw) + 0.1s);
+}
+.js .stave[data-reveal] .stave__reading > * {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+.js .stave[data-reveal].is-in .stave__reading > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s var(--ease-out) 0.35s,
+    transform 0.9s var(--ease-swift) 0.35s;
+}
+.js .stave[data-reveal].is-in .stave__reading > :nth-child(3) {
+  transition-delay: 0.45s;
+}
+.js .stave[data-reveal].is-in .stave__reading > :nth-child(n + 4) {
+  transition-delay: 0.55s;
+}
+/* Once drawn, a stave is plain again, so scrubbing never fights a transition. */
+.js .stave[data-reveal].is-done .stave__live {
+  transition: none;
+}
+
+@media (max-width: 60rem) {
+  .score {
+    --label-room: 4.4rem;
+    --stave-h: 11.5rem;
+  }
+  .score__axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .score__axis span.alt {
+    display: none;
+  }
+  .stave {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stave__reading {
+    border-top: 0;
+    padding: var(--s-2) var(--gutter) var(--s-8);
+  }
+  .reading__fig {
+    font-size: clamp(3.5rem, 17vw, 5.5rem);
+  }
+}
+
+/* ---------- The stage: all staves in one screen, by night, playing through time. ---------- */
+.js .score--stage {
+  --reading-w: clamp(19rem, 30vw, 31rem);
+  --label-room: 1.5rem;
+  --stave-h: 0px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+.js .score--stage .score__axis {
+  position: relative;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 0;
+}
+.js .score--stage .score__body,
+.js .score--stage .score__system {
+  min-height: 0;
+  height: 100%;
+}
+.js .score--stage .score__system {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.js .score--stage .stave {
+  position: static;
+  display: block;
+  min-height: 0;
+  padding-right: var(--reading-w);
+  transition: opacity 0.5s var(--ease-out);
+}
+.js .score--stage .stave__plot {
+  height: 100%;
+  min-height: 0;
+}
+.js .score--stage .stave__ghost {
+  display: block;
+  opacity: 0.2;
+}
+.js .score--stage .stave__ghost .voice {
+  stroke-width: 1.25;
+}
+.js .score--stage .end,
+.js .score--stage .dot {
+  display: none;
+}
+.js .score--stage .stave__name {
+  display: block;
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  color: var(--fg);
+  padding: 0.2rem 0.6rem 0.16rem;
+  margin-left: -0.6rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    color 0.4s,
+    background-color 0.4s;
+}
+.js .score--stage .stave.is-active .stave__name {
+  background: var(--fg);
+  color: var(--bg);
+}
+.js .score--stage.has-active .stave:not(.is-active) .stave__field {
+  opacity: 0.42;
+}
+.js .score--stage .stave__field {
+  transition: opacity 0.5s var(--ease-out);
+}
+.js .score--stage .gapband {
+  top: 12%;
+  bottom: 12%;
+}
+/* One reading at a time, in large type, beside the staves. */
+.js .score--stage .stave__reading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--reading-w);
+  border: 0;
+  padding: 0 var(--gutter) var(--s-5) var(--s-6);
+  justify-content: flex-end;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.6s var(--ease-swift),
+    visibility 0s 0.35s;
+}
+.js .score--stage .stave.is-active .stave__reading {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s, 0.08s, 0s;
+}
+.js .score--stage .stave__issue {
+  font-size: var(--t-small);
+  color: var(--fg-2);
+}
+.js .score--stage .reading__fig {
+  font-size: clamp(3.75rem, 7.4vw, 8.5rem);
+}
+.js .score--stage .stave[data-reveal] .stave__reading > * {
+  opacity: 1;
+  transform: none;
+}
+.js .score--stage .stave[data-reveal] .stave__live {
+  clip-path: none;
+  transition: none;
+}
+.js .score--stage .stave[data-reveal] .dot,
+.js .score--stage .stave[data-reveal] .gapband {
+  clip-path: none;
+  opacity: 1;
+}
+.js .score--stage .stave[data-reveal] .stave__staff .line {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 60rem) {
+  .js .score--stage {
+    --reading-w: 0px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .js .score--stage .stave {
+    padding-right: 0;
+  }
+  .js .score--stage .stave__reading {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: var(--stage-reading-h, 38svh);
+    padding: var(--s-4) var(--gutter) var(--s-5);
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .js .score--stage .reading__fig {
+    font-size: clamp(3.25rem, 15vw, 5rem);
+  }
+  .js .score--stage .stave__name {
+    left: var(--gutter);
+  }
+}

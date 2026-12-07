@@ -1,132 +1,169 @@
 ---
+// The shell every page shares: the masthead, the city index, the page turn, the pointer
+// and the footer. A page is night or day (DESIGN.md section 15).
 import '../styles/global.css';
-import overpass from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
+import '../styles/shell.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
 import { site } from '../config/site';
+import { loadCities } from '../lib/data';
+import { yearTicks } from '../lib/score';
+import Mark from '../components/Mark.astro';
+
 interface Props {
   title: string;
   description: string;
+  theme?: 'day' | 'night';
+  /** A front door opens with the loader. The value names the door, so it plays once a visit. */
+  loader?: string;
+  /** Pages with something to hear show the sound switch. */
+  sound?: boolean;
+  /** Where "How to read it" points. */
+  how?: string;
+  /** The masthead's colours, when the top of a day page is night. */
+  mast?: 'day' | 'night';
 }
-const { title, description } = Astro.props;
+const { title, description, theme = 'day', loader, sound = false, how = '#how', mast = theme } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cities = loadCities();
+const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
+const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
+const voicesOf = (c: (typeof cities)[number]) => ({
+  official: c.issues.some((i) => i.official),
+  news: c.issues.some((i) => i.news?.drawn),
+  search: c.issues.some((i) => i.search?.drawn),
+});
+const first = cities[0];
+const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme} data-base={`${base}/`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.name}</title>
     <meta name="description" content={description} />
-    <link rel="preload" href={overpass} as="font" type="font/woff2" crossorigin />
-    <script is:inline>
-      document.documentElement.classList.add('js');
+    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <script is:inline define:vars={{ loader: loader ?? '' }}>
+      // Before first paint: mark that script runs, and pick up how this page was reached,
+      // so a page turn or a dive can finish here without a flash of the plain page.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var a = sessionStorage.getItem('och:arrive');
+          if (a) {
+            d.dataset.arrive = a;
+            sessionStorage.removeItem('och:arrive');
+          } else if (loader && !sessionStorage.getItem('och:seen:' + loader) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            d.classList.add('is-loading');
+          }
+        } catch (e) {}
+        // If the page's script never arrives, fall back to the page as it is without script.
+        setTimeout(function () {
+          if (!window.ochUp) d.classList.remove('js', 'is-loading');
+        }, 5000);
+      })();
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the content</a>
-    <header class="site-header">
-      <div class="wrap site-header__in">
-        <a class="wordmark" href="/"><span class="wordmark__light" aria-hidden="true"></span>{site.name}</a>
-        <nav aria-label="Site">
-          <ul>
-            <li><a href="/cities/">Cities</a></li>
-            <li><a href="/methods/">Methods</a></li>
-            <li><a href="/data/">Data</a></li>
-            <li><a href="/about/">About</a></li>
-          </ul>
-        </nav>
-      </div>
+
+    <header class="mast" data-theme={mast}>
+      <a class="mast__home" href={`${base}/`} aria-label={`${site.name}, home`}>
+        <Mark />
+        <span class="mast__name">{site.name}</span>
+      </a>
+      <nav class="mast__nav" aria-label="Site">
+        <a href="#cities" data-cities-open aria-controls="cities" aria-expanded="false"><span class="ul">Cities</span></a>
+        <a href={how}><span class="ul">How to read it</span></a>
+        {
+          sound && (
+            <button type="button" class="sound" data-sound aria-pressed="false" hidden>
+              <span class="sound__bars" aria-hidden="true">
+                <i /><i /><i />
+              </span>
+              <span class="ul">
+                Sound <span data-sound-state>off</span>
+              </span>
+            </button>
+          )
+        }
+      </nav>
     </header>
+
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="wrap">
-        <p>Free and non-commercial. Every number on this page is computed from a public data file by code you can read.</p>
-        <ul>
-          <li><a href="/limits/">Limits</a></li>
-          <li><a href="/status/">Status</a></li>
-          <li><a href="/report/">Report a problem</a></li>
+
+    <footer class="foot" data-theme="night">
+      <section class="foot__cities" id="cities" aria-labelledby="cities-h" data-cities>
+        <div class="foot__cities-head">
+          <h2 id="cities-h" class="label">Cities</h2>
+          <button type="button" class="foot__close label" data-cities-close hidden><span class="ul">Close</span></button>
+        </div>
+        <ul class="cities">
+          {
+            sorted.map((c) => {
+              const v = voicesOf(c);
+              return (
+                <li>
+                  <a href={`${base}/${c.id}/`} data-city={c.id}>
+                    <span class="cities__name display">{c.name}</span>
+                    <span class="cities__meta label">
+                      <span>{c.country}</span>
+                      <span class="cities__voices" aria-hidden="true">
+                        <i class:list={['mark', { 'is-off': !v.official }]} />
+                        <i class:list={['mark', 'mark--news', { 'is-off': !v.news }]} />
+                        <i class:list={['mark', 'mark--search', { 'is-off': !v.search }]} />
+                      </span>
+                      <span class="visually-hidden">
+                        {[v.official && 'official figures', v.news && 'news', v.search && 'search'].filter(Boolean).join(', ') || 'no figures yet'}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
         </ul>
+      </section>
+      <div class="foot__close-line">
+        <p class="foot__line display">Free and <em>non-commercial.</em></p>
+        <div class="foot__cols">
+          <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
+          <ul class="label">
+            <li><a href={`${base}/data/manifest.json`}><span class="ul">The data files</span></a></li>
+            <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
+            <li><a href="https://github.com/CaydenAuyang/OurCityHealth/issues" rel="noopener"><span class="ul">Report a problem</span></a></li>
+          </ul>
+        </div>
+        <p class="foot__sign label"><Mark /> {site.name}</p>
       </div>
     </footer>
+
+    {
+      loader && (
+        <div class="loader" data-loader data-door={loader} data-years={years.join(',')} aria-hidden="true" data-trace-exempt="ui">
+          <div class="loader__staff">
+            <i /><i /><i /><i /><i />
+          </div>
+          <p class="loader__year display"><em data-loader-year /></p>
+          <p class="loader__note label">
+            <Mark /> <span>Official, news and search, drawn as a score</span>
+          </p>
+          <p class="loader__skip label">Any key to skip</p>
+        </div>
+      )
+    }
+    <div class="curtain" data-curtain aria-hidden="true"><i /><i /><i /><i /><i /></div>
+    <div class="pointer" data-pointer aria-hidden="true"></div>
   </body>
 </html>
 
-<style>
-  .site-header {
-    background: var(--night);
-    color: var(--night-text);
-  }
-  .site-header__in {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-5);
-    min-height: 3.5rem;
-  }
-  .wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55em;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-  }
-  .wordmark__light {
-    width: 0.6em;
-    height: 0.6em;
-    border-radius: 50%;
-    background: var(--sodium);
-    box-shadow: 0 0 0 0.22em rgb(255 178 63 / 0.22);
-  }
-  nav ul {
-    display: flex;
-    gap: clamp(var(--s-4), 3vw, var(--s-6));
-    font-size: 0.9375rem;
-  }
-  nav a {
-    text-decoration: none;
-    color: var(--night-text-2);
-    padding-block: var(--s-3);
-    display: block;
-  }
-  nav a:hover {
-    color: var(--night-text);
-  }
-  .site-header :focus-visible {
-    outline-color: var(--sodium);
-  }
-  .site-footer {
-    margin-top: var(--s-9);
-    border-top: 1px solid var(--rule);
-    padding-block: var(--s-6) var(--s-8);
-    font-size: 0.9375rem;
-    color: var(--ink-2);
-  }
-  .site-footer .wrap {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--s-4) var(--s-7);
-  }
-  .site-footer p {
-    max-width: var(--measure);
-  }
-  .site-footer ul {
-    display: flex;
-    gap: var(--s-5);
-  }
-  /* On a phone the four links take their own row under the wordmark. */
-  @media (max-width: 30rem) {
-    .site-header__in {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-      padding-top: var(--s-3);
-    }
-    nav ul {
-      justify-content: space-between;
-      gap: var(--s-3);
-    }
-  }
-</style>
+<script>
+  import '../scripts/shell.ts';
+</script>

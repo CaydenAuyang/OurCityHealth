@@ -1,0 +1,461 @@
+/* The shell: masthead, city index, footer, loader, page turn and pointer. */
+
+.mark3 {
+  flex: none;
+  overflow: visible;
+}
+.mark3 line {
+  fill: none;
+  stroke-width: 2;
+  stroke: currentColor;
+}
+.mark3__n {
+  stroke: var(--c-news) !important;
+  stroke-dasharray: 5 3;
+}
+.mark3__s {
+  stroke: var(--c-search) !important;
+  stroke-width: 2.6 !important;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 4.4;
+}
+
+/* A link's underline is a staff line: it draws in from the left. */
+.ul {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.5s var(--ease-swift);
+}
+a:hover > .ul,
+a:focus-visible > .ul,
+button:hover > .ul,
+button:focus-visible > .ul,
+[aria-expanded='true'] > .ul,
+[aria-pressed='true'] > .ul {
+  background-size: 100% 1px;
+}
+
+/* ---------- Masthead ---------- */
+.mast {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--mast-h);
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  font-size: var(--t-small);
+  font-stretch: 108%;
+  font-weight: 500;
+  color: var(--fg);
+  pointer-events: none;
+}
+.mast a,
+.mast button {
+  pointer-events: auto;
+  text-decoration: none;
+}
+.mast__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.mast__home .mark3 line {
+  transition: transform 0.6s var(--ease-swift);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.mast__home:hover .mark3__n {
+  transform: scaleX(0.72);
+}
+.mast__home:hover .mark3__s {
+  transform: scaleX(0.46);
+}
+.mast__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--s-4), 2.6vw, var(--s-6));
+}
+.mast__nav a,
+.mast__nav button {
+  padding-block: var(--s-3);
+}
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.sound[hidden] {
+  display: none;
+}
+.sound__bars {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 2px;
+  align-items: center;
+  height: 12px;
+}
+.sound__bars i {
+  width: 2px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 1px;
+  transition: height 0.3s var(--ease-out);
+}
+.sound[aria-pressed='true'] .sound__bars i {
+  animation: sound-bar 0.9s var(--ease-io) infinite alternate;
+}
+.sound[aria-pressed='true'] .sound__bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.sound[aria-pressed='true'] .sound__bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes sound-bar {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 12px;
+  }
+}
+@media (max-width: 30rem) {
+  .mast__name {
+    display: none;
+  }
+}
+
+/* ---------- Footer: every page ends at night ---------- */
+.foot {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  padding: var(--s-9) var(--gutter) var(--s-6);
+}
+.foot__cities-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--fg-3);
+  padding-bottom: var(--s-3);
+}
+.foot__cities-head h2 {
+  font-weight: 500;
+}
+.cities {
+  border-top: 1px solid var(--line);
+}
+.cities li {
+  border-bottom: 1px solid var(--line);
+}
+.cities a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-5);
+  padding: 0.6rem 0 0.35rem;
+  text-decoration: none;
+}
+.cities__name {
+  font-size: clamp(2.75rem, 7.2vw, 7.5rem);
+  line-height: 0.95;
+  transition:
+    transform 0.6s var(--ease-swift),
+    font-weight 0.4s;
+  transform-origin: left center;
+}
+.cities a:hover .cities__name,
+.cities a:focus-visible .cities__name {
+  font-style: italic;
+  transform: translateX(0.18em);
+}
+.cities__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--fg-2);
+  text-align: right;
+}
+.cities__voices {
+  display: inline-grid;
+  gap: 4px;
+}
+.cities__voices .mark {
+  display: block;
+  margin: 0;
+  width: 1.6rem;
+  border-top-width: 2px;
+}
+.cities__voices .mark.is-off {
+  opacity: 0.22;
+}
+/* Past a dozen cities the index sets smaller, in columns. */
+.cities:has(li:nth-child(13)) {
+  columns: 3 16rem;
+  column-gap: var(--s-6);
+}
+.cities:has(li:nth-child(13)) li {
+  break-inside: avoid;
+}
+.cities:has(li:nth-child(13)) .cities__name {
+  font-size: clamp(1.6rem, 2.4vw, 2.5rem);
+}
+.cities:has(li:nth-child(13)) .cities__meta > span:first-child {
+  display: none;
+}
+.foot__close-line {
+  margin-top: var(--s-10);
+}
+.foot__line {
+  font-size: clamp(3rem, 10.4vw, 12rem);
+}
+.foot__cols {
+  margin-top: var(--s-6);
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) auto;
+  justify-content: space-between;
+  gap: var(--s-5) var(--s-7);
+  color: var(--fg-2);
+}
+.foot__cols ul {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  color: var(--fg);
+}
+.foot__cols a {
+  text-decoration: none;
+}
+.foot__sign {
+  margin-top: var(--s-8);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--fg-3);
+}
+@media (max-width: 40rem) {
+  .foot__cols {
+    grid-template-columns: 1fr;
+  }
+  .cities__meta > span:first-child {
+    display: none;
+  }
+}
+
+/* The city index, opened from the masthead: the same list, over the page. */
+.js .foot__cities.is-open {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--night);
+  padding: var(--s-5) var(--gutter) var(--s-8);
+  animation: index-in 0.55s var(--ease-io) both;
+}
+.js .foot__cities.is-open .foot__cities-head {
+  position: sticky;
+  top: 0;
+  padding-block: var(--s-3);
+  background: var(--night);
+  z-index: 1;
+}
+.js .foot__cities.is-open .cities li {
+  animation: index-row 0.8s var(--ease-swift) both;
+  animation-delay: calc(0.18s + var(--n, 0) * 0.045s);
+}
+.foot__close[hidden] {
+  display: none;
+}
+@keyframes index-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes index-row {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em);
+  }
+}
+html.is-locked {
+  overflow: hidden;
+}
+
+/* ---------- Loader: the staff draws, the years run ---------- */
+.loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--night);
+  color: #fff;
+  overflow: hidden;
+}
+.is-loading .loader {
+  display: block;
+}
+.loader__staff {
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 0;
+}
+.loader__staff i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.3);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+.loader__staff i:nth-child(1) {
+  top: -5.2vh;
+}
+.loader__staff i:nth-child(2) {
+  top: -2.6vh;
+}
+.loader__staff i:nth-child(3) {
+  top: 0;
+  background: rgb(255 255 255 / 0.62);
+}
+.loader__staff i:nth-child(4) {
+  top: 2.6vh;
+}
+.loader__staff i:nth-child(5) {
+  top: 5.2vh;
+}
+.loader__staff::after {
+  content: '';
+  position: absolute;
+  top: -9vh;
+  height: 18vh;
+  left: calc(var(--p, 0) * 100%);
+  width: 1px;
+  background: var(--sodium);
+  box-shadow: 0 0 18px 2px rgb(255 178 63 / 0.55);
+}
+.loader__year {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(50% + 7vh);
+  font-size: clamp(6rem, 24vw, 26rem);
+  line-height: 0.8;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.loader__note,
+.loader__skip {
+  position: absolute;
+  bottom: var(--s-5);
+  color: var(--night-text-2);
+}
+.loader__note {
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  --c-news: var(--night-news);
+  --c-search: var(--night-search);
+}
+.loader__skip {
+  right: var(--gutter);
+  color: var(--night-text-3);
+}
+.loader.is-out {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.85s var(--ease-io);
+}
+.loader.is-out .loader__year {
+  transform: translateY(-18vh);
+  transition: transform 0.85s var(--ease-io);
+}
+
+/* ---------- Page turn: five bands, the staff as a curtain ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  pointer-events: none;
+  visibility: hidden;
+}
+.curtain i {
+  background: var(--night);
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.curtain i:nth-child(1) {
+  --i: 0;
+}
+.curtain i:nth-child(2) {
+  --i: 1;
+}
+.curtain i:nth-child(3) {
+  --i: 2;
+}
+.curtain i:nth-child(4) {
+  --i: 3;
+}
+.curtain i:nth-child(5) {
+  --i: 4;
+}
+.is-leaving .curtain,
+[data-arrive='turn'] .curtain {
+  visibility: visible;
+}
+.is-leaving .curtain i {
+  transform: scaleX(1);
+  transition: transform var(--dur-curtain) var(--ease-io) calc(var(--i) * 50ms);
+}
+[data-arrive='turn'] .curtain i {
+  transform: scaleX(1);
+  transform-origin: right center;
+}
+[data-arrive='turn'].is-arrived .curtain i {
+  transform: scaleX(0);
+  transition: transform var(--dur-curtain) var(--ease-io) calc(var(--i) * 50ms);
+}
+
+/* ---------- Pointer: a small ring that trails the cursor and says what a thing does ---------- */
+.pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 80;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--x, -100px), var(--y, -100px), 0) scale(var(--s, 0.4));
+  transition:
+    opacity 0.3s,
+    background-color 0.3s;
+  will-change: transform;
+}
+.pointer.is-on {
+  opacity: 0.9;
+}
+.pointer.is-link {
+  background: #fff;
+}
+.pointer.is-off {
+  opacity: 0;
+}
+@media (hover: none), (pointer: coarse) {
+  .pointer {
+    display: none;
+  }
+}

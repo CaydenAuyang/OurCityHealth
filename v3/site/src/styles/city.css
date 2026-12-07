@@ -1,0 +1,293 @@
+/* A city page: the name by night, then the score by day. */
+
+/* ---------- First screen ---------- */
+.cityhead {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  min-height: 34rem;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.cityhead__lines {
+  position: absolute;
+  inset: 17% 0 40% 0;
+  z-index: 1;
+}
+.cityhead__lines .strip {
+  position: absolute;
+  inset: 0;
+}
+.cityhead__top {
+  position: relative;
+  padding: calc(var(--mast-h) + var(--s-4)) var(--gutter) 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-5);
+  color: var(--fg-2);
+}
+.cityhead__where {
+  display: grid;
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.cityhead__where data + data {
+  margin-left: 0.6em;
+}
+.cityhead__what {
+  text-align: right;
+}
+.cityhead__foot {
+  position: relative;
+  align-self: end;
+  padding: 0 var(--gutter) var(--s-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);
+  align-items: end;
+  gap: var(--s-6);
+}
+.cityhead__name {
+  font-size: min(calc(90vw / (var(--n) * 0.46)), 43svh, 27rem);
+  line-height: 0.8;
+  margin-left: -0.035em;
+  margin-bottom: -0.05em;
+  text-wrap: nowrap;
+}
+.cityhead__name .rise {
+  margin-right: 0.2em;
+}
+.cityhead__lede {
+  padding-bottom: var(--s-3);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+.cityhead__local {
+  font-size: var(--t-lead);
+  color: var(--fg);
+  margin-bottom: var(--s-3);
+}
+.cityhead__down {
+  display: inline-flex;
+  gap: 0.6em;
+  margin-top: var(--s-4);
+  color: var(--fg);
+  text-decoration: none;
+}
+.cityhead__down span:last-child {
+  transition: transform 0.5s var(--ease-swift);
+}
+.cityhead__down:hover span:last-child {
+  transform: translateY(4px);
+}
+@media (max-width: 60rem) {
+  .cityhead__foot {
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+  .cityhead__lines {
+    inset: 16% 0 52% 0;
+  }
+  .cityhead__name {
+    font-size: min(calc(88vw / (var(--w) * 0.47)), calc(34svh / var(--rows)), 14rem);
+    line-height: 0.84;
+  }
+  .cityhead__name .rise {
+    display: block;
+    margin-right: 0;
+  }
+  .strip__end {
+    display: none;
+  }
+  .cityhead .halo {
+    stroke-width: 5;
+  }
+}
+
+/* Words that rise into place, one line at a time. */
+.rise {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.06em 0.16em 0.04em;
+  margin: -0.12em -0.06em -0.16em -0.04em;
+  vertical-align: bottom;
+}
+.rise > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .cityhead .rise > span {
+    animation: rise 1.1s var(--ease-swift) both;
+    animation-delay: calc(0.12s + var(--i, 0) * 0.09s);
+  }
+  .js .cityhead .strip__live {
+    animation: draw 1.7s var(--ease-io) 0.15s both;
+  }
+  .js .cityhead .gapband,
+  .js .cityhead .strip__end,
+  .js .cityhead__top,
+  .js .cityhead__lede {
+    animation: fade 0.9s var(--ease-out) 0.9s both;
+  }
+  /* Arriving through a front door's light: the canvas draws the lines first, then hands over. */
+  .js[data-arrive='dive'] .cityhead .strip__live {
+    animation: none;
+    opacity: 0;
+  }
+  .js[data-arrive='dive'] .cityhead.is-landed .strip__live {
+    opacity: 1;
+    transition: opacity 0.5s linear;
+  }
+  .js[data-arrive='dive'] .cityhead .rise > span {
+    animation-delay: calc(1.25s + var(--i, 0) * 0.09s);
+  }
+  .js[data-arrive='dive'] .cityhead .gapband,
+  .js[data-arrive='dive'] .cityhead .strip__end,
+  .js[data-arrive='dive'] .cityhead__top,
+  .js[data-arrive='dive'] .cityhead__lede {
+    animation-delay: 2s;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(-30px 100% -30px 0);
+  }
+  to {
+    clip-path: inset(-30px -2% -30px 0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The arrival canvas. Without script, or if WebGL is missing, it simply fades. */
+.arrive {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+[data-arrive='dive'] .arrive {
+  display: block;
+  background: var(--sodium-hot, #ffd28a);
+  animation: arrive-out 0.9s var(--ease-out) 1.4s both;
+}
+[data-arrive='dive'] .arrive.is-live {
+  background-color: transparent;
+  transition: background-color 0.45s linear;
+  animation: none;
+}
+[data-arrive='dive'] .arrive.is-over {
+  opacity: 0;
+  transition: opacity 0.6s linear;
+}
+@keyframes arrive-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- The sheet slides over the night ---------- */
+.sheet {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.key {
+  padding: var(--s-9) var(--gutter) var(--s-8);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+}
+.key h2 {
+  color: var(--fg-3);
+}
+.key__line {
+  font-size: var(--d-quote);
+  line-height: 0.98;
+  max-width: 21em;
+  text-wrap: pretty;
+}
+.key__line .mark {
+  width: 1.15em;
+  vertical-align: 0.22em;
+  border-top-width: 0.05em;
+  margin-inline: 0.04em 0.16em;
+}
+.key__line .mark--search {
+  border-top-width: 0.075em;
+}
+.key__notes {
+  margin-top: var(--s-5);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 22rem));
+  gap: var(--s-5) var(--s-7);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+@media (max-width: 60rem) {
+  .key {
+    padding-block: var(--s-8) var(--s-7);
+  }
+  .key__notes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Colophon ---------- */
+.colophon {
+  padding: var(--s-10) var(--gutter) var(--s-9);
+  border-top: 1px solid var(--line);
+}
+.colophon h2 {
+  font-size: var(--d-quote);
+}
+.colophon__cols {
+  margin-top: var(--s-7);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-6) var(--s-7);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.colophon h3 {
+  color: var(--fg-3);
+  padding-bottom: var(--s-3);
+  margin-bottom: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.colophon dt {
+  font-weight: 600;
+  color: var(--fg);
+  margin-top: var(--s-3);
+}
+.colophon dt .mark {
+  width: 1.4rem;
+  margin-right: 0.6rem;
+}
+.colophon li + li,
+.colophon p + p {
+  margin-top: var(--s-3);
+}
+@media (max-width: 60rem) {
+  .colophon__cols {
+    grid-template-columns: 1fr;
+  }
+}
