@@ -110,7 +110,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Queens | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
 | San Antonio | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
 | San Diego | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| San Francisco | US |  |  |  |  | shown (BLS/EPA) |  |  |  |
+| San Francisco | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
 | San Jose | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
 | Seattle | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
 | The Bronx | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
@@ -122,13 +122,13 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
 | Safety | 74 | 34 |
-| Economy | 100 | 78 |
-| Housing | 58 | 29 |
+| Economy | 101 | 79 |
+| Housing | 59 | 30 |
 | Transport | 59 | 40 |
 | Environment | 86 | 38 |
 | Health | 6 | 6 |
 | Education | 22 | 1 |
-| Cost of living | 21 | 21 |
+| Cost of living | 22 | 22 |
 
 ## Cities with no city-level series yet
 

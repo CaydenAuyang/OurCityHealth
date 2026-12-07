@@ -3712,8 +3712,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["environment"],
-     "issues_with_data": ["environment"],
+     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
      "area": "Official statistics for San Francisco. Each indicator states the exact area it covers."
     },
     "news": {

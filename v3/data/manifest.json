@@ -26,7 +26,7 @@
   },
   "official_snapshots": {
    "worldbank": "4180180382005111674860b8d87241df347606ec2bf533780c5cb0026cd172c8",
-   "us": "32261b2decea35411da8b44c55fa7af021c6597a2e9b9d6b3162be78a88bc102",
+   "us": "2ec0c2c28ad5c393872f04fd9e4d65362bdd145d4816c283616a2490c2a73cf3",
    "uk": "ec4a1f01f5fdbc95cbe21863b195b5618431975808fe95ddf8bfb4e77f9f6132",
    "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d"
   }
@@ -41,8 +41,8 @@
    "bytes": 2366437
   },
   "cities.json": {
-   "sha256": "141557f41427a8c2c3273aa932ef799d3eb6bbe18f701dd6b9310afe85c40e81",
-   "bytes": 106575
+   "sha256": "77458b371d40eca431afa9e8320cc7b5ef1f69bf7c4eaf4b40a8633821c8dfa9",
+   "bytes": 106655
   },
   "gaps/hong-kong.json": {
    "sha256": "afb76cdd2744ade8d6f23cd7665efc85fd6f352081eb56860be101a02f435b92",
@@ -1460,9 +1460,21 @@
    "sha256": "bfa1af6f6e0c2d4b354666eb468d59586d5d95cb9381e02eabe98b845459d57c",
    "bytes": 20530
   },
+  "official/san-francisco/cost_of_living.json": {
+   "sha256": "f4a45c9e8547be53a11f3aef1ccf8eeff831c4eab6ff76c3b97b8fd05c0fe8dd",
+   "bytes": 25335
+  },
+  "official/san-francisco/economy.json": {
+   "sha256": "e4e07e4ffc08fe8a2d1e8cf2d51017a8e0e23fc653d3883ac50e13f909749de6",
+   "bytes": 45319
+  },
   "official/san-francisco/environment.json": {
    "sha256": "289e3b25c40136cfd36c90813b59a8c0cb0fedb8d1d796ca3de52d95afbaf4ab",
    "bytes": 7984
+  },
+  "official/san-francisco/housing.json": {
+   "sha256": "50b905810926fe05efbe968bd4fce5423b78b124222e7509d40c40cfe0b4f701",
+   "bytes": 46878
   },
   "official/san-jose/economy.json": {
    "sha256": "b0fd050c8861ef177ccdbfac0cc27d5a91370d7728c35ca8a355dade5e7fae24",
@@ -1793,8 +1805,8 @@
    "bytes": 108632
   },
   "status.json": {
-   "sha256": "2ccc770495d110fbfbcf366870ab3af66f16d36b8eed7ee52e5011b6c3b08c06",
-   "bytes": 123836
+   "sha256": "7c370376620fb2c38cee379824283e806929b7d75f6ec7d291930aaa90becef4",
+   "bytes": 124655
   },
   "validation/hong-kong.json": {
    "sha256": "de241ad0b007857fe5190ab96413e4cba05860d4859129826d8bffe42107ad5d",
