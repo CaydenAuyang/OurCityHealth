@@ -506,7 +506,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [

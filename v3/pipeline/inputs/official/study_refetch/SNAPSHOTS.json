@@ -1,0 +1,56 @@
+{
+ "nyc_economy_main_1976-1985.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1976\", \"endyear\": \"1985\"}",
+  "retrieved_utc": "2026-12-07T20:44:28Z",
+  "status": 200,
+  "error": null,
+  "sha256": "09849aa1ba228c6f74c3c06d5acb3962754d5068eb9bb49f911ef2271ff06e74",
+  "bytes": 10264
+ },
+ "nyc_economy_main_1986-1995.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1986\", \"endyear\": \"1995\"}",
+  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "68c9cacb38bf2f0bf6be654deeb51fbdf199feef0b7a728bd3b1678321215b1a",
+  "bytes": 10256
+ },
+ "nyc_economy_main_1996-2005.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1996\", \"endyear\": \"2005\"}",
+  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "0ec6e7cabdf9b3d80e03810248f46f03144d5680a77f04e5a3d0b7f2958658fd",
+  "bytes": 10232
+ },
+ "nyc_economy_main_2006-2015.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2006\", \"endyear\": \"2015\"}",
+  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "ec4fb8008526c95600c6e3dced618e12a4d4d9ce65c7e45b8a9de11ceb51b5b4",
+  "bytes": 10238
+ },
+ "nyc_economy_main_2016-2025.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2016\", \"endyear\": \"2025\"}",
+  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "1dcb9e2678a518cfbbd6c86d447fe0dadf3a54ca2ea6bf7e2e3e94aff1b084dd",
+  "bytes": 10322
+ },
+ "nyc_economy_main_2026-2026.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2026\", \"endyear\": \"2026\"}",
+  "retrieved_utc": "2026-12-07T20:44:30Z",
+  "status": 200,
+  "error": null,
+  "sha256": "f7957cef0b528f3ba2af5d09c1bae4f2b3b3a0ff5881e2c921610faf196be669",
+  "bytes": 1018
+ }
+}

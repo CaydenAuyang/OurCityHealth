@@ -4,15 +4,15 @@
  "issue": "economy",
  "issue_name": "Economy",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 50.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 50.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -36,29 +36,30 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "New York State Department of Labor",
-  "links": ["https://data.ny.gov/resource/dh9m-5v4d.json"],
+  "publisher": "US Bureau of Labor Statistics, Local Area Unemployment Statistics",
+  "links": ["https://data.bls.gov/timeseries/LASCT365100000000003", "https://api.bls.gov/publicAPI/v2/timeseries/data/LASCT365100000000003"],
   "license": {
-   "name": "Open NY terms of use (data.ny.gov)",
-   "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52",
-   "reuse": "unverified",
-   "conditions": "The terms page could not be read on 2026-12-07. Read it before relying on it.",
+   "name": "Public domain (US Bureau of Labor Statistics)",
+   "url": "https://www.bls.gov/opub/copyright-information.htm",
+   "reuse": "open",
+   "conditions": "Cite BLS as the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "From data.ny.gov. The same LAUS figures are published by BLS in the public domain, but this series was retrieved from data.ny.gov. Not shown until permission is on file.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from BLS (series LASCT365100000000003, public domain) because the study's copy came from data.ny.gov, whose reuse terms could not be read.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
   "fallback_used": null,
-  "attribution": null
+  "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from BLS. 608 of 608 months equal the study's values; 0 differ (BLS revisions). 1 months are new."}
  ],
  "breaks": [],
  "release_lag_months": 1.0,
- "history_years": 50.7,
+ "history_years": 50.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2026-12-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -674,27 +675,25 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 5.3, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 5.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 4.8, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 4.8, "provisional": true, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 4.8, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 4.7, "provisional": true, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 4.8
+     "period": "2026-10",
+     "value": 4.7
     },
-    "year_ago": {
-     "period": "2025-09",
-     "value": 5.7
-    },
+    "year_ago": null,
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 8.8
+     "period": "2021-10",
+     "value": 8.4
     },
-    "change_1y": -0.9,
-    "change_1y_pct": -15.789474,
-    "change_5y": -4.0,
-    "change_5y_pct": -45.454545,
-    "rate_12m": -15.789474,
-    "rate_12m_year_ago": 11.764706,
+    "change_1y": null,
+    "change_1y_pct": null,
+    "change_5y": -3.7,
+    "change_5y_pct": -44.047619,
+    "rate_12m": null,
+    "rate_12m_year_ago": null,
     "highest": {
      "period": "2020-05",
      "value": 21.5
@@ -707,7 +706,7 @@
      "period": "1976-01",
      "value": 11.2
     },
-    "n_values": 608
+    "n_values": 609
    }
   }
  ],

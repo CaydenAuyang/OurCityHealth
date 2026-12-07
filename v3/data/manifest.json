@@ -28,21 +28,22 @@
    "worldbank": "4180180382005111674860b8d87241df347606ec2bf533780c5cb0026cd172c8",
    "us": "2ec0c2c28ad5c393872f04fd9e4d65362bdd145d4816c283616a2490c2a73cf3",
    "uk": "ec4a1f01f5fdbc95cbe21863b195b5618431975808fe95ddf8bfb4e77f9f6132",
-   "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d"
+   "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d",
+   "study_refetch": "317460f8984f5f532f6d472f6592642e03803361225d5ddd3cf7af3348f7526e"
   }
  },
  "files": {
   "alignment.json": {
-   "sha256": "ed01a3aa13b8a825f3d8f477f05d5f8ff88e21f663e6f2f0a27013c9daea0ed8",
-   "bytes": 33780
+   "sha256": "1d2133ddb268c47ae79ba4226d2afad3a4245ff651a06696f29654b268479aca",
+   "bytes": 33779
   },
   "baseline.json": {
    "sha256": "7c6b50fefe19ee711a46f276d364f41672d40f6a972d3440356a813c335c9713",
    "bytes": 2392137
   },
   "cities.json": {
-   "sha256": "77458b371d40eca431afa9e8320cc7b5ef1f69bf7c4eaf4b40a8633821c8dfa9",
-   "bytes": 106655
+   "sha256": "dc12f4d1eb2376f92f26d8e291339f46e5cbfc5c7daec2b5262c8679b5aaf692",
+   "bytes": 106666
   },
   "gaps/hong-kong.json": {
    "sha256": "afb76cdd2744ade8d6f23cd7665efc85fd6f352081eb56860be101a02f435b92",
@@ -1181,8 +1182,8 @@
    "bytes": 291627
   },
   "official/new-york/economy.json": {
-   "sha256": "a238394c9d5a44a6c28eecacb9c9749d648dbee60b3bc0a5b8af2ebb70065125",
-   "bytes": 180369
+   "sha256": "5e87eca106c0107a571df79fa386c20cbcceeb7140991a29910a909ba821c742",
+   "bytes": 180656
   },
   "official/new-york/education.json": {
    "sha256": "c853d910b7b0922ed9ddd45897be3d9e5a79b1f6a16cb1cdaf6e0ed2a4e2698c",
@@ -1805,8 +1806,8 @@
    "bytes": 108632
   },
   "status.json": {
-   "sha256": "7c370376620fb2c38cee379824283e806929b7d75f6ec7d291930aaa90becef4",
-   "bytes": 124655
+   "sha256": "05084f455c1115b02617af0f06262d5fd72ab0b4232c38dda9430b2c0ccc5e14",
+   "bytes": 124645
   },
   "validation/hong-kong.json": {
    "sha256": "de241ad0b007857fe5190ab96413e4cba05860d4859129826d8bffe42107ad5d",
