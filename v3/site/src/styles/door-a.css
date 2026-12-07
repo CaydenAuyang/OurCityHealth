@@ -54,9 +54,11 @@
   bottom: var(--s-5);
   pointer-events: none;
 }
-.earth__say {
-  font-size: clamp(2.7rem, min(7.2vw, 12.6svh), 9.25rem);
-  line-height: 1.03;
+/* Two classes, so this leading wins over the display voice's own wherever the sheets land. */
+.earth .earth__say {
+  font-size: clamp(2.7rem, min(7.2vw, 11.6svh), 9.25rem);
+  /* Each line sits on its rule with clear air under it, so the next line's ascenders never touch. */
+  line-height: 1.06;
   margin-left: -0.03em;
 }
 .earth__say .rise {
@@ -66,9 +68,10 @@
 }
 .earth__say .v {
   text-decoration-line: underline;
-  text-decoration-thickness: 0.034em;
-  text-underline-offset: 0.11em;
-  text-decoration-skip-ink: auto;
+  text-decoration-thickness: 0.03em;
+  text-underline-offset: 0.085em;
+  /* Descenders cross the rule the way notes cross a staff line. */
+  text-decoration-skip-ink: none;
 }
 .earth__say .v--official {
   text-decoration-color: var(--c-official);
@@ -295,7 +298,7 @@
     right: var(--gutter);
     bottom: 8.6rem;
   }
-  .earth__say {
+  .earth .earth__say {
     font-size: clamp(2.3rem, 11.4vw, 4.2rem);
   }
   .earth__lede {
@@ -316,8 +319,9 @@
     bottom: var(--s-3);
     font-size: 0.6875rem;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .earth__credit-long {
+    display: none;
   }
   .earth__shade {
     inset: 30% 0 0 0;

@@ -71,11 +71,11 @@
   stroke-dasharray: 0.1 7;
 }
 
-.find__say {
+.find .find__say {
   position: relative;
   align-self: center;
-  font-size: clamp(3.1rem, min(8.9vw, 17.5svh), 11.5rem);
-  line-height: 0.9;
+  font-size: clamp(3.1rem, min(8.6vw, 15.4svh), 11.5rem);
+  line-height: 1;
   max-width: 13.6em;
   text-wrap: balance;
   margin-left: -0.03em;
@@ -99,8 +99,8 @@
    word and the space after it, so it runs through the phrase and breaks with the line. */
 .find__say .v .w {
   background-repeat: repeat-x;
-  background-position: 0 calc(100% - 0.105em);
-  background-size: 0.3em 0.034em;
+  background-position: 0 calc(100% - 0.125em);
+  background-size: 0.3em 0.03em;
 }
 .find__say .v .w:last-child {
   padding-right: 0;
@@ -116,10 +116,10 @@
 .find__say .v--search .w {
   background-image: radial-gradient(circle at 50% 50%, var(--c-search) 0.027em, transparent 0.031em);
   background-size: 0.125em 0.07em;
-  background-position: 0 calc(100% - 0.09em);
+  background-position: 0 calc(100% - 0.11em);
 }
 .find__say data {
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums proportional-nums;
 }
 
 .find__foot {
@@ -285,9 +285,9 @@
   .find {
     padding-top: calc(var(--mast-h) + 2.4rem);
   }
-  .find__say {
+  .find .find__say {
     font-size: clamp(2.6rem, 12.6vw, 5.5rem);
-    line-height: 0.92;
+    line-height: 1;
     align-self: start;
     margin-top: var(--s-4);
   }

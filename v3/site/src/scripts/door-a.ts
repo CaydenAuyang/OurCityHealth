@@ -45,6 +45,10 @@ if (el && canvas) {
   const ly = new Spring(0, 0, 110, 15);
   const zoom = new Spring(1, 1, 120, 13);
 
+  // A machine that cannot hold the frame rate gets a smaller picture, never a slower one.
+  let quality = 1;
+  let slow = 0;
+  const pixels = (): number => Math.min(devicePixelRatio || 1, w * h > 1.6e6 ? 1.5 : 2) * quality;
   const layout = (): void => {
     w = el.clientWidth;
     h = el.clientHeight;
@@ -53,8 +57,7 @@ if (el && canvas) {
     const r = tall ? Math.max(w * 1.3, h * 0.82) : Math.max(w * 0.62, h * 0.96);
     home = { cx: w / 2, cy: h * (tall ? 0.13 : 0.15) + r, r };
     if (!flying) Object.assign(view, home);
-    const area = w * h;
-    globe.resize(w, h, Math.min(devicePixelRatio || 1, area > 1.6e6 ? 1.5 : 2));
+    globe.resize(w, h, pixels());
     globe.scale = tall ? 0.8 : 1;
   };
   const focusY = (): number => h * (w < 740 ? 0.36 : 0.46);
@@ -96,6 +99,12 @@ if (el && canvas) {
   const frame = (dt: number): void => {
     if (!visible || !globe.ok) return;
     time += dt;
+    slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5);
+    if (slow > 20 && quality > 0.45) {
+      quality = Math.max(0.45, quality * 0.78);
+      slow = 0;
+      globe.resize(w, h, pixels());
+    }
     if (!dragging && !flying) {
       if (idle && !still) view.lon -= 1.6 * dt;
       view.lon += velLon * dt;
