@@ -16,8 +16,10 @@ boundary and government are the city's own) or a US metro named after it.
 - Config: `v3/pipeline/config/search/areas.yml` (every decision, with a note where it is close).
 - Report: [`SEARCH_AREAS.md`](SEARCH_AREAS.md), generated from the config and the gazetteer.
 - Countries left out: mainland China (Google is blocked) and North Korea.
-- Close calls kept out: Turkish metropolitan provinces (the area is a province), Bremen (holds
-  Bremerhaven), Caracas (the Capital District is one of five municipalities), four Vietnamese
+- Turkey (Cayden, 2026-12-07): the 30 metropolitan municipalities match. Since the 2012 reform
+  their boundary is the whole province, so the province is the city. Other Turkish provinces
+  stay out. Fifteen of the 30 are in the gazetteer.
+- Close calls kept out: Bremen (holds Bremerhaven), Caracas (the Capital District is one of five municipalities), four Vietnamese
   cities whose provinces merged in July 2025, Nay Pyi Taw.
 - Codes are confirmed against Google's own list of Trends areas
   (`inputs/search/trends_geos.json`, fetched on the Mac) before any pull. A code that is not in
@@ -31,7 +33,7 @@ study's concepts. A city takes its languages in turn up to six terms per set, or
 for an issue (mayors by title, for example). Every pack was drafted with a language model on
 2026-12-07 and has not been checked by a speaker. The sparseness gate catches a set nobody
 searches; it does not catch a set that measures the wrong thing, so a speaker's check is owed
-before launch.
+before launch. It is on the independent audit's list (Thread 10).
 
 ## 3. Pulls and averaging
 

@@ -18,5 +18,5 @@ Rules for terms:
 `review` says who has checked a pack. Every pack here was drafted with a language model on
 2026-12-07 and has not been checked by a speaker. The sparseness gate catches a set that
 residents do not search, but not a set that measures the wrong thing, so a speaker's check is
-still owed before launch. The term sets are words, not numbers; no figure on the site comes from
+still owed before launch. It is on the independent audit's list (Thread 10). The term sets are words, not numbers; no figure on the site comes from
 them except through Trends data pulled with them.

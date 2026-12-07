@@ -184,6 +184,57 @@ areas:
   - {city: brasilia, geo: BR-DF, kind: region, scope: city, area: Federal District (Brasília),
      languages: [pt-br], sets: {governance: [governador, câmara legislativa, corrupção, protesto, manifestação]}}
 
+  # Turkey: the 30 metropolitan municipalities (Cayden, 2026-12-07). Since the 2012 reform
+  # (law 6360, in force with the March 2014 local elections; Istanbul and Kocaeli since 2004)
+  # a metropolitan municipality's boundary is its whole province, so the province is the city
+  # and meets the area rule. Other Turkish provinces stay out. The 15 below are the
+  # metropolitan municipalities in the gazetteer.
+  - {city: istanbul, geo: TR-34, kind: region, scope: city, area: Istanbul (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since 2004.,
+     breaks: [{years: [2004], note: The city's boundary was extended to the whole province.}]}
+  - {city: ankara, geo: TR-06, kind: region, scope: city, area: Ankara (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: izmir, geo: TR-35, kind: region, scope: city, area: İzmir (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: bursa, geo: TR-16, kind: region, scope: city, area: Bursa (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: adana, geo: TR-01, kind: region, scope: city, area: Adana (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: gaziantep, geo: TR-27, kind: region, scope: city, area: Gaziantep (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: konya, geo: TR-42, kind: region, scope: city, area: Konya (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: antalya, geo: TR-07, kind: region, scope: city, area: Antalya (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: diyarbakir, geo: TR-21, kind: region, scope: city, area: Diyarbakır (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: kayseri, geo: TR-38, kind: region, scope: city, area: Kayseri (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: eskisehir, geo: TR-26, kind: region, scope: city, area: Eskişehir (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: malatya, geo: TR-44, kind: region, scope: city, area: Malatya (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: erzurum, geo: TR-25, kind: region, scope: city, area: Erzurum (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: mersin, geo: TR-33, kind: region, scope: city, area: Mersin (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+  - {city: van, geo: TR-65, kind: region, scope: city, area: Van (metropolitan municipality),
+     languages: [tr], note: The metropolitan municipality has covered the whole province since March 2014.,
+     breaks: [{years: [2014], note: The city's boundary was extended to the whole province.}]}
+
   # ---- US metros (Trends "metro" level; the page names the metro) --------------------------
   - {city: los-angeles, geo: US-CA-803, kind: metro, scope: metro, area: Los Angeles metro area, languages: [en-us]}
   - {city: chicago, geo: US-IL-602, kind: metro, scope: metro, area: Chicago metro area, languages: [en-us]}
@@ -233,13 +284,14 @@ areas:
   - {city: nay-pyi-taw, geo: MM-18, kind: region, scope: region, area: Nay Pyi Taw Union Territory,
      note: "The union territory is far wider than the city, and Burmese searches are split between two
        text encodings (Zawgyi and Unicode), so a term set cannot cover them."}
-  - {city: istanbul, geo: TR-34, kind: region, scope: region, area: Istanbul Province,
-     note: "Turkish metropolitan municipalities have covered their whole province since 2012, but the
-       area is a province, so it counts as a region. The same holds for every Turkish city in the list."}
-  - {city: ankara, geo: TR-06, kind: region, scope: region, area: Ankara Province,
-     note: As Istanbul.}
   - {city: kowloon, geo: HK, kind: country, scope: part, area: Hong Kong, note: Part of Hong Kong.}
   - {city: victoria, geo: HK, kind: country, scope: part, area: Hong Kong, note: Part of Hong Kong.}
+  - {city: cankaya, geo: TR-06, kind: region, scope: part, area: Ankara, note: A district of Ankara.}
+  - {city: bagcilar, geo: TR-34, kind: region, scope: part, area: Istanbul, note: A district of Istanbul.}
+  - {city: uskudar, geo: TR-34, kind: region, scope: part, area: Istanbul, note: A district of Istanbul.}
+  - {city: bahcelievler, geo: TR-34, kind: region, scope: part, area: Istanbul, note: A district of Istanbul.}
+  - {city: umraniye, geo: TR-34, kind: region, scope: part, area: Istanbul, note: A district of Istanbul.}
+  - {city: esenler, geo: TR-34, kind: region, scope: part, area: Istanbul, note: A district of Istanbul.}
   - {city: camayenne, geo: GN-C, kind: region, scope: part, area: Conakry, note: A neighbourhood of Conakry.}
   - {city: najafgarh, geo: IN-DL, kind: region, scope: part, area: Delhi, note: Inside Delhi.}
   - {city: banqiao, geo: TW-NWT, kind: region, scope: part, area: New Taipei, note: A district of New Taipei.}
