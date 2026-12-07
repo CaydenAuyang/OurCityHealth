@@ -5,7 +5,7 @@ The fall 2026 study built official series for Hong Kong, New York and London fro
 | City | Series that fail the license check | Why |
 | :-- | :-- | :-- |
 | Hong Kong | Safety (reported crime, violent crime) | The Hong Kong Police Force's notice reserves republication to written permission. |
-| Hong Kong | Education (HKDSE results; primary schools backup) | HKEAA's terms could not be read; the Education Bureau's notice reserves making material public to written authorization. |
+| Hong Kong | Education (HKDSE results; teacher wastage backup) | HKEAA's terms could not be read; the Education Bureau's notice reserves making material public to written authorization. |
 | Hong Kong | Housing backup (public housing waiting time) | The Housing Authority's notice allows only personal or non-commercial download. |
 | Hong Kong | Transport backup (MTR delays) | From Legislative Council papers; the terms could not be read. |
 | New York | Economy (unemployment, data.ny.gov) and Transport (MTA, data.ny.gov) | The Open NY terms page could not be read. The same unemployment figures are published by BLS in the public domain, so a refetch from BLS would clear this. |

@@ -21,7 +21,7 @@
   "role": "main",
   "name": "Annual average concentration of NO2 (µg/m³), Zagreb",
   "short_title": "Nitrogen dioxide (NO2)",
-  "unit": "micrograms per cubic meter",
+  "unit": "micrograms per cubic meter, annual average",
   "unit_short": "µg/m³",
   "worse_when": "higher",
   "change_rule": "pct_log",

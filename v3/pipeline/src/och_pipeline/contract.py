@@ -275,10 +275,12 @@ BASELINE = obj(
                     "country": {"type": "string", "pattern": "^[A-Z]{2}$"},
                     "lat": {"type": "number", "minimum": -90, "maximum": 90},
                     "lon": {"type": "number", "minimum": -180, "maximum": 180},
+                    "population": {"type": "integer", "minimum": 0},
                 }
             ),
             keys=r"^[a-z][a-z0-9-]*$",
         ),
+        "population_source": {"type": "string"},
         "provenance": PROVENANCE,
     }
 )

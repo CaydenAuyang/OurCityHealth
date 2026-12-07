@@ -18,12 +18,17 @@ from . import http
 PIPELINE = Path(__file__).resolve().parents[3]
 
 
-def run(out: Path | None = None) -> Path:
-    cfg = yaml.safe_load((PIPELINE / "config" / "official" / "probe.yml").read_text())
+def run(name: str = "probe", out: Path | None = None) -> Path:
+    """Run the probes in ``config/official/{name}.yml``; write ``runs/official/{name}.json``.
+
+    A probe may set ``keep`` (characters of the answer to store; default 2500), for searches whose
+    whole answer is the evidence.
+    """
+    cfg = yaml.safe_load((PIPELINE / "config" / "official" / f"{name}.yml").read_text())
     rows = []
     for p in cfg["probes"]:
         r = http.get(p["url"], tries=2, timeout=45)
-        head = r.body[:2500]
+        head = r.body[: int(p.get("keep", 2500))]
         try:
             text = head.decode("utf-8")
         except UnicodeDecodeError:
@@ -42,7 +47,7 @@ def run(out: Path | None = None) -> Path:
             }
         )
         print(f"{r.status:>3} {len(r.body):>10} {p['family']:>6} {p['id']}")
-    out = out or PIPELINE / "runs" / "official" / "probe.json"
+    out = out or PIPELINE / "runs" / "official" / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     doc = {
         "run_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),

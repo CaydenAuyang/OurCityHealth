@@ -171,9 +171,19 @@ def build(ctx: Ctx) -> dict:
         ),
         "indicators": indicators,
         "cities": {
-            c.id: {"name": c.name, "country": c.country_code, "lat": c.lat, "lon": c.lon}
+            c.id: {
+                "name": c.name,
+                "country": c.country_code,
+                "lat": c.lat,
+                "lon": c.lon,
+                "population": c.population,
+            }
             for c in sorted(ctx.cities, key=lambda c: c.id)
         },
+        "population_source": (
+            "GeoNames, as stored in the v2 gazetteer (v2_engine/frontend_v2/public/snapshot/"
+            "cities.json, April 2026). For sizing points on the globe only; not a published figure."
+        ),
     }
 
 

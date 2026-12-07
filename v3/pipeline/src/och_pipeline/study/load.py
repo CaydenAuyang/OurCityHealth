@@ -143,11 +143,22 @@ def official_rows() -> list[dict]:
     return out
 
 
-def series_rows(series_id: str) -> list[dict]:
-    """Rows of one series that hold a value, in file order."""
-    return [
+def series_rows(series_id: str, study_only: bool = False) -> list[dict]:
+    """Rows of one series that hold a value, in file order.
+
+    Where Thread 4 fetched a study series again from an open publisher
+    (``config/official/study_refetch.yml``), the refetched values replace the study's unless
+    ``study_only`` is set.
+    """
+    rows = [
         r for r in official_rows() if r["series_id"] == series_id and not math.isnan(r["value"])
     ]
+    if not study_only and rows:
+        from ..official import study_refetch
+
+        if study_refetch.active(series_id):
+            return study_refetch.rows(series_id, rows)
+    return rows
 
 
 def official_series(series_id: str) -> OfficialSeries | None:

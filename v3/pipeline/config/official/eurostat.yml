@@ -27,11 +27,11 @@ skip: [kleinzschocher, grosszschocher]
 # release_lag_months: Eurostat's city statistics for a year usually arrive within two years
 # (values for 2024 were in the November 2026 release).
 indicators:
-  - {issue: economy, role: main, dataset: urb_clma, code: EC1020I, short_title: Unemployment rate, unit: percent of the economically active population, unit_short: "%", worse_when: higher, change_rule: points}
-  - {issue: environment, role: main, dataset: urb_cenv, code: EN2026V, short_title: Nitrogen dioxide (NO2), unit: micrograms per cubic meter, annual average, unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
-  - {issue: environment, role: backup, dataset: urb_cenv, code: EN2027V, short_title: Coarse particles (PM10), unit: micrograms per cubic meter, annual average, unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
-  - {issue: transport, role: main, dataset: urb_ctran, code: TT1060I, short_title: Road deaths per 10,000 people, unit: people killed in road accidents per 10,000 population, unit_short: per 10,000, worse_when: higher, change_rule: points}
-  - {issue: education, role: main, dataset: urb_ceduc, code: TE1039V, short_title: Early school leavers, unit: percent of 18 to 24 year olds, unit_short: "%", worse_when: higher, change_rule: points}
-  - {issue: housing, role: main, dataset: urb_clivcon, code: SA1049V, short_title: Average rent per square meter, unit: euros a year per square meter, unit_short: "€/m² a year", worse_when: higher, change_rule: pct_log}
-  - {issue: safety, role: main, dataset: urb_clivcon, code: SA3005V, short_title: Murders and violent deaths, unit: number a year, unit_short: deaths, worse_when: higher, change_rule: pct_log}
+  - {issue: economy, role: main, dataset: urb_clma, code: EC1020I, short_title: "Unemployment rate", unit: "percent of the economically active population", unit_short: "%", worse_when: higher, change_rule: points}
+  - {issue: environment, role: main, dataset: urb_cenv, code: EN2026V, short_title: "Nitrogen dioxide (NO2)", unit: "micrograms per cubic meter, annual average", unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
+  - {issue: environment, role: backup, dataset: urb_cenv, code: EN2027V, short_title: "Coarse particles (PM10)", unit: "micrograms per cubic meter, annual average", unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
+  - {issue: transport, role: main, dataset: urb_ctran, code: TT1060I, short_title: "Road deaths per 10,000 people", unit: "people killed in road accidents per 10,000 population", unit_short: "per 10,000", worse_when: higher, change_rule: points}
+  - {issue: education, role: main, dataset: urb_ceduc, code: TE1039V, short_title: "Early school leavers", unit: "percent of 18 to 24 year olds", unit_short: "%", worse_when: higher, change_rule: points}
+  - {issue: housing, role: main, dataset: urb_clivcon, code: SA1049V, short_title: "Average rent per square meter", unit: "euros a year per square meter", unit_short: "€/m² a year", worse_when: higher, change_rule: pct_log}
+  - {issue: safety, role: main, dataset: urb_clivcon, code: SA3005V, short_title: "Murders and violent deaths", unit: "number a year", unit_short: "deaths", worse_when: higher, change_rule: pct_log}
 release_lag_months: 24

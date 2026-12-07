@@ -39,7 +39,7 @@ def snapshot_hashes() -> dict[str, str]:
     from . import snapshot
 
     out = {}
-    for name in ORDER:
+    for name in [*ORDER, "study_refetch"]:
         path = snapshot.folder(name) / "SNAPSHOTS.json"
         if path.exists():
             out[name] = hashlib.sha256(path.read_bytes()).hexdigest()

@@ -147,7 +147,8 @@ Harmonized country-level indicators, so that every city on the globe holds a rea
 | :-- | :-- |
 | `indicators[]` | One per indicator: `id`, `issue`, `name`, `short_title`, `unit`, `unit_short`, `worse_when`, `frequency` (`A`), `area_scope` (`country`), `construction`, `caveats`, `source` (same shape as an official file's), `release_lag_months`. |
 | `indicators[].countries.{code}` | `name`, `published`, `gate` (the official gate), `periods` (years) and `values` in the same order, `history_years`, `freshness`, `facts`. A year with no value is left out. |
-| `cities.{id}` | Every candidate city in the gazetteer: `name`, `country`, `lat`, `lon`. A city's baseline value is its country's. |
+| `cities.{id}` | Every candidate city in the gazetteer: `name`, `country`, `lat`, `lon`, `population`. A city's baseline value is its country's. |
+| `population_source` | Where `population` comes from (GeoNames, through the v2 gazetteer). It sizes points on the globe and is never printed as a figure. |
 
 ### `status.json`
 
@@ -234,7 +235,7 @@ CI runs it on the built site after `npm run build`.
 | :-- | :-- |
 | 1.0 | First version. |
 | 1.1 | Search area scope gains `metro`, `region` and `country`. Search files gain `area.must_be_named`. The search area check passes for the city or a metro area. |
-| 1.2 | Official `source.license` gains `reuse`, `conditions` and `checked`; `source` gains `attribution`. New file `baseline.json`. A city in `cities.json` carries news, search, validation and gaps files only when that voice has data for it, and a city built by the pipeline (not the study) carries official files only for the issues it has data for. `voices.*.area` may be null. |
+| 1.2 | Official `source.license` gains `reuse`, `conditions` and `checked`; `source` gains `attribution`. New file `baseline.json` (its cities carry a GeoNames population for sizing the globe's lights). A city in `cities.json` carries news, search, validation and gaps files only when that voice has data for it, and a city built by the pipeline (not the study) carries official files only for the issues it has data for. `voices.*.area` may be null. |
 
 
 Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.
