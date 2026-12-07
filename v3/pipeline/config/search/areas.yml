@@ -57,7 +57,7 @@ areas:
   - {city: vienna, geo: AT-9, kind: region, scope: city, area: Vienna, languages: [de-at]}
   - {city: brussels, geo: BE-BRU, kind: region, scope: city, area: Brussels-Capital Region,
      languages: [fr-be, nl]}
-  - {city: prague, geo: CZ-10, kind: region, scope: city, area: Prague, languages: [cs]}
+  - {city: prague, geo: CZ-PR, kind: region, scope: city, area: Prague, languages: [cs]}
   - {city: budapest, geo: HU-BU, kind: region, scope: city, area: Budapest, languages: [hu]}
   - {city: bucharest, geo: RO-B, kind: region, scope: city, area: Bucharest, languages: [ro]}
   - {city: sofia, geo: BG-22, kind: region, scope: city, area: Sofia City, languages: [bg]}
@@ -166,7 +166,7 @@ areas:
   # Americas
   - {city: washington, geo: US-DC, kind: region, scope: city, area: District of Columbia,
      languages: [en-us], sets: {governance: [DC mayor, DC council, corruption, protest, DC statehood]}}
-  - {city: mexico-city, geo: MX-CMX, kind: region, scope: city, area: Mexico City,
+  - {city: mexico-city, geo: MX-DIF, kind: region, scope: city, area: Mexico City,
      languages: [es-mx], sets: {governance: [jefa de gobierno, alcaldía, corrupción, marcha, protesta]},
      note: "ISO code was MX-DIF until 2017; use whichever Trends lists."}
   - {city: buenos-aires, geo: AR-C, kind: region, scope: city, area: City of Buenos Aires,
