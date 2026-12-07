@@ -73,16 +73,10 @@
 }
 .cityhead__down {
   display: inline-flex;
-  gap: 0.6em;
+  align-items: center;
   margin-top: var(--s-4);
   color: var(--fg);
   text-decoration: none;
-}
-.cityhead__down span:last-child {
-  transition: transform 0.5s var(--ease-swift);
-}
-.cityhead__down:hover span:last-child {
-  transform: translateY(4px);
 }
 @media (max-width: 60rem) {
   .cityhead__foot {
@@ -180,14 +174,15 @@
   height: 100%;
   pointer-events: none;
 }
+/* The fall on the front door ends in night with only lights left, so this starts as night. */
 [data-arrive='dive'] .arrive {
   display: block;
-  background: var(--sodium-hot, #ffd28a);
+  background: var(--night);
   animation: arrive-out 0.9s var(--ease-out) 1.4s both;
 }
 [data-arrive='dive'] .arrive.is-live {
   background-color: transparent;
-  transition: background-color 0.16s linear;
+  transition: background-color 0.5s linear;
   animation: none;
 }
 [data-arrive='dive'] .arrive.is-over {
@@ -298,4 +293,16 @@
   .colophon__cols {
     grid-template-columns: 1fr;
   }
+}
+
+/* Arriving from the sentence door: the lines and the name are carried over from it. */
+html[data-arrive='lines']:not(.is-arrived) .cityhead .strip {
+  view-transition-name: lead-lines;
+}
+html[data-arrive='lines']:not(.is-arrived) .cityhead__name {
+  view-transition-name: lead-name;
+}
+.js[data-arrive='lines'] .cityhead .strip__live,
+.js[data-arrive='lines'] .cityhead .rise > span {
+  animation: none;
 }

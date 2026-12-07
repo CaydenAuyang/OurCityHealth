@@ -6,28 +6,29 @@
   --night-2: #0b1026; /* the brief's night: raised surfaces by night */
   --sodium: #ffb23f;
   --sodium-hot: #ffe3b3;
-  --daylight: #f3f6fa;
-  --ink: #0e1525;
-  --search-blue: #2c7be5;
-  --gap-rose: #e0457b;
+  /* Day is the paper a score is printed on, and its ink: warm, against the cold of the night. */
+  --daylight: #f2eee5;
+  --ink: #14120e;
+  --search-blue: #2a6fd4; /* 4.2:1 on daylight */
+  --gap-rose: #d63a71; /* 3.9:1 on daylight */
 
   /* Day surfaces and text */
-  --paper: #ffffff;
-  --ink-2: #3d4963; /* secondary text, 8.3:1 on daylight */
-  --ink-3: #5a667f; /* captions and axis text, 5.3:1 on daylight */
-  --rule: #d5dbe6; /* hairlines */
-  --rule-strong: #aab3c5;
-  --staff: #c9d1de; /* the five stave lines */
-  --staff-mid: #94a0b6; /* the middle line: each voice's own average */
-  --wash: #e9eef5; /* quiet fills */
+  --paper: #fbf9f4;
+  --ink-2: #46413a; /* secondary text, 8.7:1 on daylight */
+  --ink-3: #655f55; /* captions and axis text, 5.5:1 on daylight */
+  --rule: #d9d2c4; /* hairlines */
+  --rule-strong: #b0a793;
+  --staff: #cdc5b4; /* the five stave lines */
+  --staff-mid: #9c927e; /* the middle line: each voice's own average */
+  --wash: #e9e3d6; /* quiet fills */
 
   /* Voices by day. Marks only: text stays in ink. */
   --voice-official: var(--ink);
-  --voice-news: #c27d00; /* Sodium stepped down to 3.1:1 on daylight */
+  --voice-news: #b87400; /* Sodium stepped down to 3.3:1 on daylight */
   --voice-search: var(--search-blue);
   --gap: var(--gap-rose);
-  --gap-wash: rgb(224 69 123 / 0.13);
-  --gap-text: #b40e57; /* 6.2:1 on daylight */
+  --gap-wash: rgb(214 58 113 / 0.13);
+  --gap-text: #b40e57; /* 5.8:1 on daylight */
   --focus: #0f64cc;
 
   /* Voices by night */
@@ -53,6 +54,7 @@
   --d-figure: clamp(3.25rem, 6.4vw, 7.25rem); /* the figure a stave ends in */
   --d-quote: clamp(2rem, 4.6vw, 4.75rem); /* a statement in the story */
   --t-lead: clamp(1.375rem, 1.05rem + 1.05vw, 2rem); /* the plain sentence */
+  --t-read: clamp(1.1875rem, 1.02rem + 0.62vw, 1.625rem); /* text meant to be read: 19 to 26px */
   --t-body: 1.0625rem; /* 17px */
   --t-small: 0.9375rem; /* 15px */
   --t-micro: 0.8125rem; /* 13px: nothing is smaller */

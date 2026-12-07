@@ -43,12 +43,12 @@ const steps = [
             <li class:list={{ 'is-on': n === 0 }} data-step={s.id}>
               <p class="display story__say">
                 <span class="rise"><span>{s.say[0]}</span></span>{' '}
-                <span class="rise"><span><em>{s.say[1]}</em></span></span>
+                <span class="rise"><span class={`story__key story__key--${s.id}`}>{s.say[1]}</span></span>
               </p>
               {s.more && <p class="story__more">{s.more}</p>}
               {s.id === 'all' && (
                 <p class="story__more">
-                  <a class="story__go label" href="#cities" data-cities-open><span class="ul">Choose a city</span> <span aria-hidden="true">→</span></a>
+                  <a class="story__go label" href="#cities" data-cities-open><span class="ul">Choose a city</span><i class="go" aria-hidden="true" /></a>
                 </p>
               )}
             </li>

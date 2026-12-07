@@ -1,124 +1,22 @@
-// The shell's behaviour: the loader, the page turn, the city index, the sound
-// switch and the pointer. Every page works with this file missing.
+// The shell's behaviour: when a page begins, fetching ahead, the city index and the
+// sound switch. Every page works with this file missing.
 import { sound } from './audio';
-import { Spring, emit, finePointer, onFrame, reduced, tween, ease } from './core';
+import { emit } from './core';
 
 const root = document.documentElement;
 (window as unknown as { ochUp?: boolean }).ochUp = true;
-const still = reduced();
 
-/* ---------- Loader: the staff draws while the years run ---------- */
-function runLoader(): void {
-  const el = document.querySelector<HTMLElement>('[data-loader]');
+/* ---------- Ready: a page begins when its type is in, and never waits long for it ---------- */
+function begin(): void {
   const go = (): void => {
+    if ((window as unknown as { ochReady?: boolean }).ochReady) return;
     (window as unknown as { ochReady?: boolean }).ochReady = true;
+    root.classList.add('is-ready');
     emit('och:ready');
   };
-  if (!el || !root.classList.contains('is-loading')) {
-    go();
-    return;
-  }
-  const years = (el.dataset.years ?? '').split(',').filter(Boolean);
-  const out = el.querySelector<HTMLElement>('[data-loader-year]');
-  const door = el.dataset.door ?? 'door';
-  let ended = false;
-  const end = (): void => {
-    if (ended) return;
-    ended = true;
-    run.stop();
-    try {
-      sessionStorage.setItem(`och:seen:${door}`, '1');
-    } catch {}
-    el.style.setProperty('--p', '1');
-    if (out && years.length) out.textContent = years[years.length - 1];
-    el.classList.add('is-out');
-    go();
-    window.setTimeout(() => {
-      root.classList.remove('is-loading');
-      el.remove();
-    }, 900);
-    removeEventListener('keydown', end);
-    el.removeEventListener('pointerdown', end);
-  };
-  // The page's own work (a texture, a data file) can hold the last tenth of the line.
-  let held = false;
-  window.setTimeout(() => (held = true), 4500);
-  const run = tween(
-    1900,
-    (v) => {
-      el.style.setProperty('--p', (v * 0.92).toFixed(4));
-      if (out && years.length) out.textContent = years[Math.min(years.length - 1, Math.floor(v * years.length))];
-    },
-    ease.io,
-  );
-  run.done.then(() => {
-    const hold: Promise<unknown> = (window as unknown as { ochHold?: Promise<unknown> }).ochHold ?? Promise.resolve();
-    hold.then(
-      () => (held = true),
-      () => (held = true),
-    );
-    const wait = (): void => {
-      if (ended) return;
-      if (held) end();
-      else window.setTimeout(wait, 60);
-    };
-    wait();
-  });
-  addEventListener('keydown', end);
-  el.addEventListener('pointerdown', end);
+  window.setTimeout(go, 700);
+  void document.fonts?.ready.then(go, go);
 }
-
-/* ---------- Page turn: the five staff bands close over the page, and open on the next ---------- */
-const CURTAIN_MS = 620 + 4 * 50;
-function turnTo(href: string, kind = 'turn'): void {
-  try {
-    sessionStorage.setItem('och:arrive', kind);
-  } catch {}
-  sound.ui('turn');
-  root.classList.add('is-leaving');
-  window.setTimeout(() => {
-    location.href = href;
-  }, CURTAIN_MS);
-}
-/** Other scripts (a door's dive) hand the visitor on through this. */
-(window as unknown as { ochGo?: (href: string, kind?: string) => void }).ochGo = (href, kind) => {
-  if (still) location.href = href;
-  else if (kind && kind !== 'turn') {
-    try {
-      sessionStorage.setItem('och:arrive', kind);
-    } catch {}
-    location.href = href;
-  } else turnTo(href);
-};
-
-/**
- * A front door's way into a city: light opens from a point (or from the playhead's line),
- * fills the window, and the city page picks it up (scripts/arrive.ts).
- */
-(window as unknown as { ochDive?: (href: string, at?: { x: number; y: number; shape?: 'point' | 'bar' }) => void }).ochDive = (href, at) => {
-  if (still) {
-    location.href = href;
-    return;
-  }
-  const el = document.querySelector<HTMLElement>('[data-bloom]');
-  const x = at ? at.x / innerWidth : 0.5;
-  const y = at ? at.y / innerHeight : 0.5;
-  if (el) {
-    el.dataset.shape = at?.shape ?? 'point';
-    el.style.setProperty('--bx', `${(x * 100).toFixed(2)}%`);
-    el.style.setProperty('--by', `${(y * 100).toFixed(2)}%`);
-  }
-  try {
-    sessionStorage.setItem('och:arrive', 'dive');
-    sessionStorage.setItem('och:from', `${x.toFixed(4)},${y.toFixed(4)}`);
-  } catch {}
-  sound.ui('turn');
-  // One frame so the starting shape is painted before it opens.
-  requestAnimationFrame(() => root.classList.add('is-diving'));
-  window.setTimeout(() => {
-    location.href = href;
-  }, 840);
-};
 
 /** Fetch a page the visitor is about to open, so the turn lands on a ready page. */
 const fetched = new Set<string>();
@@ -132,44 +30,24 @@ function prefetch(href: string): void {
 }
 (window as unknown as { ochPrefetch?: (href: string) => void }).ochPrefetch = prefetch;
 
+/* ---------- Page turn: the browser's own, drawn in styles/shell.css. Here: fetch ahead, and the sound ---------- */
 function pageTurns(): void {
+  const local = (a: HTMLAnchorElement | null): a is HTMLAnchorElement => Boolean(a && a.origin === location.origin && a.pathname !== location.pathname && !/\.\w+$/.test(a.pathname));
   document.addEventListener(
     'pointerenter',
     (e) => {
       const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
-      if (a && a.origin === location.origin && a.pathname !== location.pathname && !/\.\w+$/.test(a.pathname)) prefetch(a.href);
+      if (local(a)) prefetch(a.href);
     },
     true,
   );
-  if (root.dataset.arrive === 'turn') {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        root.classList.add('is-arrived');
-        window.setTimeout(() => {
-          delete root.dataset.arrive;
-          root.classList.remove('is-arrived');
-        }, CURTAIN_MS + 60);
-      }),
-    );
-  }
-  // A page restored from the back/forward cache must not come back with its curtain closed.
-  addEventListener('pageshow', (e) => {
-    if (e.persisted) root.classList.remove('is-leaving', 'is-diving');
-  });
-  if (still) return;
-  document.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  document.addEventListener('focusin', (e) => {
     const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
-    if (!a || a.target || a.hasAttribute('download') || a.dataset.noTurn !== undefined) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;
-    if (/\.(json|csv|pdf|png|jpg|svg|xml|txt)$/i.test(url.pathname)) return;
-    e.preventDefault();
-    if (a.dataset.dive !== undefined) {
-      const r = a.getBoundingClientRect();
-      (window as unknown as { ochDive: (href: string, at: { x: number; y: number }) => void }).ochDive(a.href, { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 });
-    } else turnTo(a.href);
+    if (local(a)) prefetch(a.href);
+  });
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!e.defaultPrevented && local(a)) sound.ui('turn');
   });
 }
 
@@ -250,59 +128,7 @@ function soundSwitch(): void {
   }
 }
 
-/* ---------- Pointer: a ring that trails the cursor and closes on things that act ---------- */
-function pointer(): void {
-  const el = document.querySelector<HTMLElement>('[data-pointer]');
-  if (!el || still || !finePointer()) return;
-  const x = new Spring(-100, -100, 420, 34);
-  const y = new Spring(-100, -100, 420, 34);
-  const s = new Spring(0.4, 0.4, 300, 24);
-  let seen = false;
-  let stop: (() => void) | undefined;
-  const loop = (): void => {
-    stop ??= onFrame((dt) => {
-      el.style.setProperty('--x', `${x.step(dt).toFixed(1)}px`);
-      el.style.setProperty('--y', `${y.step(dt).toFixed(1)}px`);
-      el.style.setProperty('--s', s.step(dt).toFixed(3));
-      if (x.resting && y.resting && s.resting) {
-        stop?.();
-        stop = undefined;
-      }
-    });
-  };
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType !== 'mouse') return;
-      if (!seen) {
-        seen = true;
-        x.x = e.clientX;
-        y.x = e.clientY;
-        el.classList.add('is-on');
-      }
-      x.target = e.clientX;
-      y.target = e.clientY;
-      const t = e.target as Element;
-      // Things that draw their own cursor (a stave's playhead, the globe's lens) take the ring away.
-      const own = t.closest?.('[data-own-pointer], .stave__plot');
-      const act = !own && t.closest?.('a, button, [role="button"], label, summary');
-      el.classList.toggle('is-off', Boolean(own));
-      el.classList.toggle('is-link', Boolean(act));
-      s.target = act ? 0.32 : 1;
-      loop();
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerleave', () => el.classList.remove('is-on'));
-  document.addEventListener('pointerenter', () => seen && el.classList.add('is-on'));
-  addEventListener('pointerdown', () => {
-    s.v -= 3;
-    loop();
-  });
-}
-
-runLoader();
+begin();
 pageTurns();
 cityIndex();
 soundSwitch();
-pointer();

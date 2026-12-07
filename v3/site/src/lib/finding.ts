@@ -61,5 +61,28 @@ export function findingWords(f: Finding): FindingWords | undefined {
   };
 }
 
+/**
+ * A city's second finding, for the front door that turns through findings: its longest gap
+ * in which the official figure moved the other way from its first finding (most recent on
+ * a tie). So a city whose longest gap is "got better while attention rose" also shows its
+ * longest "got worse while attention fell", if it has one. Picked by this rule only.
+ */
+export function secondFindingFor(city: CityVM): Finding | undefined {
+  const first = findingFor(city);
+  if (!first?.gap) return undefined;
+  let best: { issue: IssueVM; gap: GapVM } | undefined;
+  for (const issue of city.issues) {
+    if (!issue.official) continue;
+    for (const gap of issue.gaps) {
+      if (!issue[gap.voice]?.drawn || gap.officialDirection === first.gap.officialDirection) continue;
+      if (!best || gap.months.v > best.gap.months.v || (gap.months.v === best.gap.months.v && gap.end > best.gap.end)) best = { issue, gap };
+    }
+  }
+  return best && { city, ...best };
+}
+
 /** Cities that have a finding with a gap, in the order of the data file. */
 export const featured = (cities: CityVM[]): Finding[] => cities.flatMap((c) => findingFor(c) ?? []).filter((f) => f.gap);
+
+/** Every city's first finding, then every city's second, so turning through them changes city each time. */
+export const featuredAll = (cities: CityVM[]): Finding[] => [...featured(cities), ...cities.flatMap((c) => secondFindingFor(c) ?? [])];

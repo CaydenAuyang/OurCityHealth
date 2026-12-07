@@ -28,7 +28,7 @@ const GLOBE_FS = `
 precision highp float;
 uniform vec2 u_c; uniform float u_r; uniform float u_h; uniform float u_dpr;
 uniform mat3 u_inv; uniform sampler2D u_tex; uniform vec3 u_lens; uniform float u_zoom;
-uniform float u_gain; uniform float u_ready;
+uniform float u_gain; uniform float u_ready; uniform float u_fall;
 const float D = ${DIST.toFixed(3)};
 const vec3 NIGHT = vec3(0.0196, 0.0275, 0.051);
 void main() {
@@ -62,20 +62,23 @@ void main() {
     // The ground stays close to the page's night; the lights go warm.
     vec3 ground = tex * vec3(0.5, 0.6, 0.86) * 0.62 + NIGHT * 0.5;
     vec3 lights = vec3(1.0, 0.76, 0.42) * lit * 1.5 + vec3(1.0, 0.93, 0.8) * pow(lit, 3.0) * 0.6;
-    vec3 surf = (ground + lights * u_gain) * mix(0.3, 1.0, pow(facing, 0.55));
+    // Under the glass the faint lights come up.
+    vec3 surf = (ground + lights * (u_gain + inLens * 0.45)) * mix(0.3, 1.0, pow(facing, 0.55));
     // A thin edge of air, inside the limb only.
     surf += vec3(0.2, 0.3, 0.52) * pow(1.0 - facing, 6.0) * 0.55;
     float edge = smoothstep(0.0, 0.0012 * D, disc);
-    col = mix(NIGHT, mix(NIGHT, surf, u_ready), edge);
+    // Falling towards a city, the ground goes out and only the lights are left.
+    col = mix(NIGHT, mix(NIGHT, surf, u_ready * (1.0 - u_fall)), edge);
   }
-  // Glass: a little lift inside the lens.
+  // Glass: a little lift inside the lens, and a darker rim where it bends the light away.
   col += inLens * vec3(0.012, 0.016, 0.026);
+  col *= 1.0 - inLens * 0.42 * smoothstep(0.78, 1.0, d / max(u_lens.z, 1.0));
   gl_FragColor = vec4(col, 1.0);
 }`;
 const LIGHT_VS = `
 attribute vec3 a_pos; attribute float a_size; attribute float a_kind; attribute float a_seed;
 uniform mat3 u_rot; uniform vec2 u_c; uniform float u_r; uniform float u_dpr; uniform vec2 u_res;
-uniform vec3 u_lens; uniform float u_zoom; uniform float u_time; uniform float u_ready; uniform float u_scale;
+uniform vec3 u_lens; uniform float u_zoom; uniform float u_time; uniform float u_ready; uniform float u_scale; uniform float u_fall;
 varying float v_a; varying float v_kind;
 const float D = ${DIST.toFixed(3)};
 void main() {
@@ -83,7 +86,7 @@ void main() {
   vec2 q = v.xy / (D - v.z) / ${K.toFixed(6)};
   vec2 p = u_c + vec2(q.x, -q.y) * u_r;
   float vis = smoothstep(1.0 / D, 1.0 / D + 0.16, v.z);
-  float size = a_size * u_scale * 2.3;
+  float size = a_size * u_scale * 2.3 * (1.0 + u_fall * 1.5);
   vec2 dl = p - u_lens.xy;
   float d = length(dl);
   if (u_lens.z > 0.0 && d < u_lens.z && u_zoom > 1.001) {
@@ -106,6 +109,8 @@ void main() {
   float core = smoothstep(0.3, 0.0, r);
   float glow = pow(max(0.0, 1.0 - r), 2.2);
   vec3 col = mix(vec3(1.0, 0.6, 0.22), vec3(1.0, 0.94, 0.8), core * mix(0.5, 1.0, v_kind)) * (glow * mix(0.4, 0.7, v_kind) + core * mix(0.35, 1.0, v_kind));
+  // A light with a page behind it wears a thin ring.
+  col += vec3(1.0, 0.74, 0.4) * smoothstep(0.07, 0.0, abs(r - 0.7)) * 0.24 * v_kind;
   gl_FragColor = vec4(col * v_a, 1.0);
 }`;
 
@@ -151,6 +156,8 @@ export class Globe {
   readonly ok: boolean;
   lens = { x: 0, y: 0, r: 0, zoom: 1 };
   gain = 1;
+  /** 0 to 1 as the camera falls towards a city: the ground fades and the lights swell. */
+  fall = 0;
   ready = 0;
   scale = 1;
   private gl!: WebGLRenderingContext;
@@ -276,6 +283,7 @@ export class Globe {
     gl.uniform1f(this.u(this.globe, 'u_zoom'), this.lens.zoom);
     gl.uniform1f(this.u(this.globe, 'u_gain'), this.gain);
     gl.uniform1f(this.u(this.globe, 'u_ready'), this.ready);
+    gl.uniform1f(this.u(this.globe, 'u_fall'), this.fall);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disableVertexAttribArray(ap);
 
@@ -308,6 +316,7 @@ export class Globe {
     gl.uniform1f(this.u(this.points, 'u_time'), time);
     gl.uniform1f(this.u(this.points, 'u_ready'), this.ready);
     gl.uniform1f(this.u(this.points, 'u_scale'), this.scale);
+    gl.uniform1f(this.u(this.points, 'u_fall'), this.fall);
     gl.drawArrays(gl.POINTS, 0, this.count);
     used.forEach((l) => gl.disableVertexAttribArray(l));
   }

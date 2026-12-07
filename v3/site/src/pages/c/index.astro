@@ -22,49 +22,52 @@ const first = cities[0];
   title="The score"
   description="What official statistics say, what local news covers and what people search for, city by city, drawn as a score you can play."
   theme="night"
-  loader="c"
   sound
   how="#how"
 >
-  <section class="stage" data-stage data-own-pointer aria-label="The score, playing">
+  <section class="stage" data-stage aria-label="The score, playing">
+    <h1 class="display stage__h1">
+      {cities.map((c, i) => <span data-stage-name={c.id} hidden={i !== 0}>{c.name}</span>)}
+    </h1>
+    <p class="display stage__year" aria-hidden="true" data-stage-year></p>
     <div class="stage__scores">
       {cities.map((c, i) => <Score city={c} mode="stage" hidden={i !== 0} />)}
     </div>
 
     <div class="stage__band">
       <div class="stage__id">
+        <div class="stage__pick" role="group" aria-label="City">
+          {
+            cities.map((c, i) => (
+              <button type="button" class="display" data-stage-city={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                {c.name}
+              </button>
+            ))
+          }
+        </div>
         <p class="label stage__kicker">
           <span><i class="mark" aria-hidden="true" />Official figures</span>
           <span><i class="mark mark--news" aria-hidden="true" />Local news</span>
           <span><i class="mark mark--search" aria-hidden="true" />Search</span>
         </p>
-        <h1 class="display stage__name">
-          {cities.map((c, i) => <span data-stage-name={c.id} hidden={i !== 0}>{c.name}</span>)}
-        </h1>
-        <div class="stage__pick label" role="group" aria-label="City">
-          {
-            cities.map((c, i) => (
-              <button type="button" data-stage-city={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                <span class="ul">{c.name}</span>
-              </button>
-            ))
-          }
-          <a href="#cities" data-cities-open><span class="ul">All cities</span></a>
-        </div>
       </div>
 
       <div class="stage__slot" aria-hidden="true"></div>
 
-      <div class="stage__clock">
-        <p class="display stage__year" aria-hidden="true"><em data-stage-year></em></p>
-        <div class="stage__controls label">
-          <span data-stage-month aria-hidden="true"></span>
-          <button type="button" class="stage__play" data-stage-play aria-pressed="true"><span class="ul" data-stage-play-label>Pause</span></button>
-          {cities.map((c, i) => <a class="stage__open" href={`${base}/${c.id}/`} data-stage-open={c.id} data-dive hidden={i !== 0}><span class="ul">Open {c.name}</span> <span aria-hidden="true">→</span></a>)}
-        </div>
+      <div class="stage__transport">
+        <button type="button" class="stage__play" data-stage-play aria-pressed="true" aria-label="Pause">
+          <i class="pp" aria-hidden="true"></i>
+        </button>
+        <p class="stage__when">
+          <span class="stage__month" data-stage-month aria-hidden="true"></span>
+          <span class="label stage__hint" data-stage-hint>Drag across the score to read any month</span>
+        </p>
+        <p class="stage__links label">
+          {cities.map((c, i) => <a class="stage__open" href={`${base}/${c.id}/`} data-stage-open={c.id} hidden={i !== 0}><span class="ul">Open {c.name}</span><i class="go" aria-hidden="true" /></a>)}
+          <a href="#cities" data-cities-open><span class="ul">All cities</span></a>
+        </p>
       </div>
     </div>
-    <p class="stage__hint label" data-stage-hint aria-hidden="true">Drag across the score</p>
   </section>
 
   <noscript>

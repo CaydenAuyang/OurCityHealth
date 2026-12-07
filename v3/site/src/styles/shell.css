@@ -289,197 +289,119 @@ html.is-locked {
   overflow: hidden;
 }
 
-/* ---------- Loader: the staff draws, the years run ---------- */
-.loader {
+/* ---------- Page turn: the playhead crosses the window, and the next page is behind it.
+   The browser's own page transition, where it has one; a plain change of page elsewhere,
+   and with motion turned off. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: 0.74s var(--ease-io) both turn-new;
+  mix-blend-mode: normal;
+}
+@keyframes turn-new {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* The line itself: only there while a page turns, and carried by the transition from edge to edge. */
+.turnline {
   display: none;
   position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: var(--night);
-  color: #fff;
-  overflow: hidden;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  width: 3rem;
+  height: 100lvh;
+  margin-left: -1.5rem;
+  pointer-events: none;
+  view-transition-name: turnline;
+  background: linear-gradient(90deg, transparent, rgb(255 178 63 / 0.22) 44%, var(--sodium) 48.5%, #fff3dc 50%, var(--sodium) 51.5%, rgb(255 178 63 / 0.22) 56%, transparent);
 }
-.is-loading .loader {
+[data-theme='day'] > body > .turnline {
+  background: linear-gradient(90deg, transparent 48.5%, var(--ink) 48.5%, var(--ink) 51.5%, transparent 51.5%);
+}
+.is-turning .turnline {
   display: block;
 }
-.loader__staff {
-  position: absolute;
-  inset: 50% 0 auto 0;
-  height: 0;
+::view-transition-group(turnline) {
+  animation: 0.74s var(--ease-io) both turn-line;
 }
-.loader__staff i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgb(255 255 255 / 0.3);
-  transform: scaleX(var(--p, 0));
-  transform-origin: left;
+::view-transition-old(turnline) {
+  display: none;
 }
-.loader__staff i:nth-child(1) {
-  top: -5.2vh;
+::view-transition-new(turnline) {
+  animation: none;
+  opacity: 1;
 }
-.loader__staff i:nth-child(2) {
-  top: -2.6vh;
-}
-.loader__staff i:nth-child(3) {
-  top: 0;
-  background: rgb(255 255 255 / 0.62);
-}
-.loader__staff i:nth-child(4) {
-  top: 2.6vh;
-}
-.loader__staff i:nth-child(5) {
-  top: 5.2vh;
-}
-.loader__staff::after {
-  content: '';
-  position: absolute;
-  top: -9vh;
-  height: 18vh;
-  left: calc(var(--p, 0) * 100%);
-  width: 1px;
-  background: var(--sodium);
-  box-shadow: 0 0 18px 2px rgb(255 178 63 / 0.55);
-}
-.loader__year {
-  position: absolute;
-  left: var(--gutter);
-  bottom: calc(50% + 7vh);
-  font-size: clamp(6rem, 24vw, 26rem);
-  line-height: 0.8;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.loader__note,
-.loader__skip {
-  position: absolute;
-  bottom: var(--s-5);
-  color: var(--night-text-2);
-}
-.loader__note {
-  left: var(--gutter);
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  --c-news: var(--night-news);
-  --c-search: var(--night-search);
-}
-.loader__skip {
-  right: var(--gutter);
-  color: var(--night-text-3);
-}
-.loader.is-out {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.85s var(--ease-io);
-}
-.loader.is-out .loader__year {
-  transform: translateY(-18vh);
-  transition: transform 0.85s var(--ease-io);
-}
-
-/* ---------- Page turn: five bands, the staff as a curtain ---------- */
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  grid-template-rows: repeat(5, 1fr);
-  pointer-events: none;
-  visibility: hidden;
-}
-.curtain i {
-  background: var(--night);
-  border-bottom: 1px solid rgb(255 255 255 / 0.14);
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-.curtain i:nth-child(1) {
-  --i: 0;
-}
-.curtain i:nth-child(2) {
-  --i: 1;
-}
-.curtain i:nth-child(3) {
-  --i: 2;
-}
-.curtain i:nth-child(4) {
-  --i: 3;
-}
-.curtain i:nth-child(5) {
-  --i: 4;
-}
-.is-leaving .curtain,
-[data-arrive='turn'] .curtain {
-  visibility: visible;
-}
-.is-leaving .curtain i {
-  transform: scaleX(1);
-  transition: transform var(--dur-curtain) var(--ease-io) calc(var(--i) * 50ms);
-}
-[data-arrive='turn'] .curtain i {
-  transform: scaleX(1);
-  transform-origin: right center;
-}
-[data-arrive='turn'].is-arrived .curtain i {
-  transform: scaleX(0);
-  transition: transform var(--dur-curtain) var(--ease-io) calc(var(--i) * 50ms);
-}
-
-/* ---------- Pointer: a small ring that trails the cursor and says what a thing does ---------- */
-.pointer {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 80;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  border: 1px solid #fff;
-  mix-blend-mode: difference;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(var(--x, -100px), var(--y, -100px), 0) scale(var(--s, 0.4));
-  transition:
-    opacity 0.3s,
-    background-color 0.3s;
-  will-change: transform;
-}
-.pointer.is-on {
-  opacity: 0.9;
-}
-.pointer.is-link {
-  background: #fff;
-}
-.pointer.is-off {
-  opacity: 0;
-}
-@media (hover: none), (pointer: coarse) {
-  .pointer {
-    display: none;
+@keyframes turn-line {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100vw);
   }
 }
 
-/* ---------- The dive: a front door ends in light, and the city page begins in it ---------- */
-.bloom {
+/* Arriving from the sentence door: the page fades through while the city's lines and its
+   name travel from where they were on the door to where they are here. */
+html[data-arrive='lines']::view-transition-old(root) {
+  animation: 0.4s linear both turn-fade-out;
+}
+html[data-arrive='lines']::view-transition-new(root) {
+  animation: 0.6s linear 0.15s both turn-fade-in;
+}
+html[data-arrive='lines'] .turnline {
+  display: none;
+}
+::view-transition-group(lead-lines),
+::view-transition-group(lead-name) {
+  animation-duration: 0.95s;
+  animation-timing-function: var(--ease-io);
+}
+::view-transition-old(lead-lines),
+::view-transition-new(lead-lines) {
+  height: 100%;
+  object-fit: fill;
+}
+@keyframes turn-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes turn-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Grain: one fine tooth over every page, so night reads as night air and day as paper ---------- */
+.grain {
   position: fixed;
   inset: 0;
-  z-index: 92;
+  z-index: 70;
   pointer-events: none;
-  visibility: hidden;
-  background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), #fff 0, var(--sodium-hot) 28vmax);
-  clip-path: circle(0 at var(--bx, 50%) var(--by, 50%));
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.9 0 0 0 -0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
-.bloom[data-shape='bar'] {
-  background: linear-gradient(90deg, var(--sodium-hot), #fff var(--bx, 50%), var(--sodium-hot));
-  clip-path: inset(0 calc(100% - var(--bx, 50%)) 0 var(--bx, 50%));
+@media print {
+  .grain {
+    display: none;
+  }
 }
-.is-diving .bloom {
-  visibility: visible;
-  clip-path: circle(150vmax at var(--bx, 50%) var(--by, 50%));
-  transition: clip-path 0.8s cubic-bezier(0.7, 0, 0.84, 0);
-}
-.is-diving .bloom[data-shape='bar'] {
-  clip-path: inset(0 0 0 0);
-  transition-duration: 0.7s;
+html[data-theme='night'] .grain {
+  opacity: 0.36;
 }

@@ -1,21 +1,18 @@
 ---
-// The shell every page shares: the masthead, the city index, the page turn, the pointer
-// and the footer. A page is night or day (DESIGN.md section 15).
+// The shell every page shares: the masthead, the city index, the page turn and the
+// footer. A page is night or day (DESIGN.md section 15).
 import '../styles/global.css';
 import '../styles/shell.css';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
 import { site } from '../config/site';
 import { loadCities } from '../lib/data';
-import { yearTicks } from '../lib/score';
 import Mark from '../components/Mark.astro';
 
 interface Props {
   title: string;
   description: string;
   theme?: 'day' | 'night';
-  /** A front door opens with the loader. The value names the door, so it plays once a visit. */
-  loader?: string;
   /** Pages with something to hear show the sound switch. */
   sound?: boolean;
   /** Where "How to read it" points. */
@@ -23,7 +20,7 @@ interface Props {
   /** The masthead's colours, when the top of a day page is night. */
   mast?: 'day' | 'night';
 }
-const { title, description, theme = 'day', loader, sound = false, how = '#how', mast = theme } = Astro.props;
+const { title, description, theme = 'day', sound = false, how = '#how', mast = theme } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cities = loadCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
@@ -33,8 +30,6 @@ const voicesOf = (c: (typeof cities)[number]) => ({
   news: c.issues.some((i) => i.news?.drawn),
   search: c.issues.some((i) => i.search?.drawn),
 });
-const first = cities[0];
-const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
 ---
 
 <!doctype html>
@@ -44,12 +39,12 @@ const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.name}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
+    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f2eee5'} />
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
-    <script is:inline define:vars={{ loader: loader ?? '' }}>
+    <script is:inline>
       // Before first paint: mark that script runs, and pick up how this page was reached,
-      // so a page turn or a dive can finish here without a flash of the plain page.
+      // so an arrival from a front door can finish here without a flash of the plain page.
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
@@ -58,13 +53,32 @@ const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
           if (a) {
             d.dataset.arrive = a;
             sessionStorage.removeItem('och:arrive');
-          } else if (loader && !sessionStorage.getItem('och:seen:' + loader) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            d.classList.add('is-loading');
+            // Where there is no page transition to carry the lines, the page opens in its own way.
+            if (a === 'lines' && !('onpagereveal' in window)) delete d.dataset.arrive;
           }
         } catch (e) {}
+        // The page turn (styles/shell.css) is the browser's own, where it has one. A door that
+        // brings the visitor in its own way skips it; otherwise the playhead is shown while it runs.
+        addEventListener('pagereveal', function (e) {
+          var t = e.viewTransition;
+          if (!t) return;
+          var done = function () {
+            d.classList.remove('is-turning');
+          };
+          t.ready.catch(done);
+          if (d.dataset.arrive === 'dive') return t.skipTransition();
+          if (d.dataset.arrive === 'lines') {
+            var over = function () {
+              d.classList.add('is-arrived');
+            };
+            return t.finished.then(over, over);
+          }
+          d.classList.add('is-turning');
+          t.finished.then(done, done);
+        });
         // If the page's script never arrives, fall back to the page as it is without script.
         setTimeout(function () {
-          if (!window.ochUp) d.classList.remove('js', 'is-loading');
+          if (!window.ochUp) d.classList.remove('js');
         }, 5000);
       })();
     </script>
@@ -132,7 +146,7 @@ const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
         </ul>
       </section>
       <div class="foot__close-line">
-        <p class="foot__line display">Free and <em>non-commercial.</em></p>
+        <p class="foot__line display">Free and non-commercial.</p>
         <div class="foot__cols">
           <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
           <ul class="label">
@@ -145,23 +159,8 @@ const years = first ? yearTicks(first.t0, first.t1).map((t) => t.year) : [];
       </div>
     </footer>
 
-    {
-      loader && (
-        <div class="loader" data-loader data-door={loader} data-years={years.join(',')} aria-hidden="true" data-trace-exempt="ui">
-          <div class="loader__staff">
-            <i /><i /><i /><i /><i />
-          </div>
-          <p class="loader__year display"><em data-loader-year /></p>
-          <p class="loader__note label">
-            <Mark /> <span>Official, news and search, drawn as a score</span>
-          </p>
-          <p class="loader__skip label">Any key to skip</p>
-        </div>
-      )
-    }
-    <div class="curtain" data-curtain aria-hidden="true"><i /><i /><i /><i /><i /></div>
-    <div class="bloom" data-bloom aria-hidden="true"></div>
-    <div class="pointer" data-pointer aria-hidden="true"></div>
+    <i class="turnline" aria-hidden="true"></i>
+    <div class="grain" aria-hidden="true"></div>
   </body>
 </html>
 

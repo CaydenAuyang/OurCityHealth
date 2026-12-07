@@ -1,5 +1,4 @@
 ---
-import FlipCard from '../../components/FlipCard.astro';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -20,6 +19,7 @@ interface Props {
   issue: IssueVM;
 }
 const { city, issue } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const o = issue.official;
 // The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
 const titleT = o ? o.titleT : issue.officialMissing?.title;
@@ -53,23 +53,73 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
 ---
 
 <Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`}>
-  <div class="wrap">
-    <nav class="crumbs" aria-label="Where you are">
-      <a href={`/${city.id}/`}>{city.name}</a>
-      <span aria-hidden="true">/</span>
+  <div class="issue">
+    <nav class="crumbs label" aria-label="Where you are">
+      <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
+      <i class="go" aria-hidden="true"></i>
       <span>{issue.name}</span>
     </nav>
 
-    <div class="top">
-      <FlipCard id="reading">
-        <div slot="front">
-          <p class="issue">{issue.name} in {city.name}</p>
-          <h1>{titleT ? <Traced t={titleT} /> : title}</h1>
-          <Reading issue={issue} large />
-          {o && <p class="credit">{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</p>}
+    <header class="head">
+      <div>
+        <p class="label kicker">{issue.name} in {city.name}</p>
+        <h1 class="display">{titleT ? <Traced t={titleT} /> : title}</h1>
+      </div>
+      <div class="head__reading">
+        <Reading issue={issue} large />
+        {o && <p class="credit label">{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</p>}
+      </div>
+    </header>
+
+    <section class="block" aria-labelledby="chart-h">
+      <h2 class="display" id="chart-h">The voices over time</h2>
+      <IssueChart issue={issue} t0={city.t0} t1={city.t1} />
+      <details class="table">
+        <summary><span class="ul">Show the numbers as a table</span></summary>
+        <div class="table__scroll">
+          <table class="tnum">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                {o && o.components.map((k) => <th scope="col">{k.nameT ? <Traced t={k.nameT} /> : 'Official'}, {o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : <Traced t={o.unitShortT} />}</th>)}
+                {newsByT && <th scope="col">News, % of local stories</th>}
+                {searchByT && <th scope="col">Search, % of tracked searches</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                months.map((t) => (
+                  <tr>
+                    <th scope="row" data-trace-exempt="axis-tick">
+                      <time datetime={ym(t)}>{monthLabel(t, true)}</time>
+                    </th>
+                    {o &&
+                      o.components.map((k, i) => {
+                        const p = offByT[i].get(t);
+                        return <td>{p ? <Num n={{ v: p.v, from: p.from, derive: p.derive, decimals: decimalsOf(o, k) }} /> : ''}</td>;
+                      })}
+                    {newsByT && <td>{newsByT.get(t) ? <Num n={{ v: newsByT.get(t)!.v, from: [newsByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
+                    {searchByT && <td>{searchByT.get(t) ? <Num n={{ v: searchByT.get(t)!.v, from: [searchByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
         </div>
-        <div slot="back" class="how">
-          <h2>How we know</h2>
+      </details>
+    </section>
+
+    <section class="block" aria-labelledby="score-h">
+      <h2 id="score-h" class="display">Do the voices move together?</h2>
+      <p class="block__lede">
+        The same lines on one stave, each drawn against its own average. Higher means the official figure is worse than usual, or attention is higher than usual.
+      </p>
+      <div data-score>
+        <Stave issue={issue} t0={city.t0} t1={city.t1} />
+      </div>
+    </section>
+    <section class="block how" aria-labelledby="know-h">
+      <h2 id="know-h" class="display">How we know</h2>
           <dl>
             {
               o && (
@@ -145,64 +195,11 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
               )
             }
           </dl>
-        </div>
-      </FlipCard>
-    </div>
-
-    <section class="block" aria-labelledby="chart-h">
-      <h2 id="chart-h">The voices over time</h2>
-      <IssueChart issue={issue} t0={city.t0} t1={city.t1} />
-      <details class="table">
-        <summary>Show the numbers as a table</summary>
-        <div class="table__scroll">
-          <table class="tnum">
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                {o && o.components.map((k) => <th scope="col">{k.nameT ? <Traced t={k.nameT} /> : 'Official'}, {o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : <Traced t={o.unitShortT} />}</th>)}
-                {newsByT && <th scope="col">News, % of local stories</th>}
-                {searchByT && <th scope="col">Search, % of tracked searches</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {
-                months.map((t) => (
-                  <tr>
-                    <th scope="row" data-trace-exempt="axis-tick">
-                      <time datetime={ym(t)}>{monthLabel(t, true)}</time>
-                    </th>
-                    {o &&
-                      o.components.map((k, i) => {
-                        const p = offByT[i].get(t);
-                        return <td>{p ? <Num n={{ v: p.v, from: p.from, derive: p.derive, decimals: decimalsOf(o, k) }} /> : ''}</td>;
-                      })}
-                    {newsByT && <td>{newsByT.get(t) ? <Num n={{ v: newsByT.get(t)!.v, from: [newsByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
-                    {searchByT && <td>{searchByT.get(t) ? <Num n={{ v: searchByT.get(t)!.v, from: [searchByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-      </details>
     </section>
-
-    <section class="block block--split" aria-labelledby="score-h">
-      <div>
-        <h2 id="score-h">Do the voices move together?</h2>
-        <p class="block__lede">
-          The same lines on one stave, each drawn against its own average. Higher means the official figure is worse than usual, or attention is higher than usual.
-        </p>
-      </div>
-      <div data-score>
-        <Stave issue={issue} t0={city.t0} t1={city.t1} />
-      </div>
-    </section>
-
     {
       gaps.length > 0 && (
         <section class="block" aria-labelledby="gaps-h">
-          <h2 id="gaps-h">Where the voices parted</h2>
+          <h2 class="display" id="gaps-h">Where the voices parted</h2>
           {city.gapsProvisional && city.gapsSummary && (
             <p class="block__lede block__lede--wide" data-trace-exempt="prose">
               Provisional. {city.gapsSummary}
@@ -222,13 +219,10 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
     {
       search?.terms && (
         <section class="block" aria-labelledby="terms-h">
-          <h2 id="terms-h">What the search voice follows</h2>
-          <ul class="pills">
+          <h2 class="display" id="terms-h">What the search voice follows</h2>
+          <ul class="terms">
             {search.terms.map((term) => (
-              <li>
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>
-                <span data-trace-exempt="ui">{term}</span>
-              </li>
+              <li data-trace-exempt="ui">{term}</li>
             ))}
           </ul>
         </section>
@@ -236,7 +230,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
     }
 
     <section class="block" aria-labelledby="src-h">
-      <h2 id="src-h">Sources</h2>
+      <h2 class="display" id="src-h">Sources</h2>
       <div class="sources">
         {
           o && (
@@ -281,178 +275,294 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
 </script>
 
 <style>
+  .issue {
+    padding: calc(var(--mast-h) + var(--s-3)) var(--gutter) var(--s-9);
+  }
   .crumbs {
     display: flex;
-    gap: var(--s-2);
-    padding-block: var(--s-6) var(--s-5);
-    font-size: 0.9375rem;
-    color: var(--ink-3);
+    align-items: center;
+    color: var(--fg-2);
   }
-  .top {
-    max-width: 52rem;
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--fg);
+    text-decoration: none;
   }
-  .issue {
-    color: var(--ink-3);
-    font-size: 0.9375rem;
+  .crumbs .go {
+    margin-inline: 0.7em;
+    color: var(--fg-3);
+  }
+  /* The head: what is measured, set large, and beside it the sentence that says where it stands. */
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--s-6) var(--s-8);
+    align-items: end;
+    padding-block: var(--s-7) var(--s-7);
+    border-bottom: 1px solid var(--fg);
+  }
+  .kicker {
+    color: var(--fg-2);
   }
   h1 {
-    font-size: var(--step-2);
-    line-height: 1.2;
-    margin-block: var(--s-1) var(--s-5);
-    max-width: 30ch;
+    font-size: clamp(2.75rem, 6.4vw, 7rem);
+    font-weight: 340;
+    line-height: 0.9;
+    margin-top: var(--s-3);
+    padding-bottom: 0.08em;
   }
-  .how h2 {
-    font-size: var(--step-2);
-    margin-bottom: var(--s-4);
+  .head__reading :global(.official) {
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 400;
+    font-size: var(--t-lead);
+    line-height: 1.16;
+    letter-spacing: -0.005em;
+  }
+  .head__reading :global(.fig) {
+    font-stretch: 62.5%;
+    font-weight: 340;
+    font-size: var(--d-figure);
+    line-height: 0.86;
+    letter-spacing: -0.022em;
+    margin-bottom: 0.14em;
+  }
+  .head__reading :global(.att) {
+    font-size: var(--t-small);
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+  /* Each voice is named with its own line, as everywhere else. */
+  .head__reading :global(.who::before) {
+    width: 1.15rem;
+    height: 0;
+    border-radius: 0;
+    background: none;
+    border-top: 2px dashed var(--c-news);
+  }
+  .head__reading :global(.att--search .who::before) {
+    border-top: 2.5px dotted var(--c-search);
+  }
+  .head__reading :global(.att--gap .who::before) {
+    width: 0.55rem;
+    height: 0.75rem;
+    border: 0;
+    border-inline: 1.5px solid var(--c-gap);
+    background: var(--c-gap-wash);
+  }
+  .credit {
+    margin-top: var(--s-4);
+    color: var(--fg-3);
+  }
+
+  /* Each part of the page: its heading in the margin, its matter beside it. */
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: var(--s-7);
+    row-gap: var(--s-4);
+    align-items: start;
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line-strong);
+  }
+  .head + .block {
+    border-top: 0;
+    margin-top: var(--s-6);
+  }
+  .block > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    font-size: clamp(1.9rem, 2.9vw, 3rem);
+    font-weight: 340;
+    line-height: 0.96;
+    max-width: 9em;
+  }
+  .block > :global(*:not(h2)) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .block__lede {
+    color: var(--fg-2);
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 400;
+    font-size: var(--t-read);
+    line-height: 1.25;
+    max-width: 34em;
   }
   .how dl {
     display: grid;
-    gap: var(--s-4);
-    margin: 0;
   }
   .how dl > div {
     display: grid;
-    grid-template-columns: 5rem minmax(0, 1fr);
-    gap: var(--s-3);
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .how dl > div:first-child {
+    border-top: 0;
+    padding-top: 0;
   }
   .how dt {
     font-weight: 600;
+    font-size: var(--t-small);
+    font-stretch: 112%;
   }
   .how dd {
-    font-size: 0.9375rem;
     line-height: 1.5;
-    color: var(--night-text-2);
+    color: var(--fg-2);
+    max-width: 46rem;
   }
   .how dd p + p {
     margin-top: var(--s-2);
   }
-  .credit {
-    margin-top: var(--s-4);
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--ink-3);
-  }
   .how .open {
-    color: var(--sodium);
-  }
-  .block {
-    margin-top: var(--s-8);
-  }
-  .block > h2,
-  .block--split h2 {
-    font-size: var(--step-2);
-    margin-bottom: var(--s-5);
-  }
-  .block--split {
-    display: grid;
-    grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
-    gap: var(--s-6);
-    align-items: center;
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: var(--s-6);
-  }
-  .block--split h2 {
-    margin-bottom: var(--s-3);
-  }
-  .block__lede {
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-  .block__lede--wide {
-    max-width: 46rem;
-    margin-block: calc(-1 * var(--s-3)) var(--s-5);
+    color: var(--c-news);
   }
   .gaps {
     display: grid;
-    gap: var(--s-2);
-    max-width: 46rem;
   }
   .gaps__item {
-    padding: var(--s-2) var(--s-4);
-    background: var(--gap-wash);
-    border-left: 1.5px solid var(--gap);
-    border-top: 3px solid var(--voice-news);
-    font-size: 0.9375rem;
+    position: relative;
+    padding: var(--s-3) 0 var(--s-3) 1.6rem;
+    border-top: 1px solid var(--line);
+    max-width: 50rem;
   }
-  .gaps__item--search {
-    border-top-color: var(--voice-search);
+  .gaps__item:first-child {
+    border-top: 0;
+    padding-top: 0.1rem;
+  }
+  /* The gap's own mark, capped with the line of the voice that parted. */
+  .gaps__item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(var(--s-3) + 0.28em);
+    width: 0.6rem;
+    height: 0.95em;
+    background: var(--c-gap-wash);
+    border-inline: 1.5px solid var(--c-gap);
+    border-top: 3px solid var(--c-news);
+  }
+  .gaps__item:first-child::before {
+    top: 0.38em;
+  }
+  .gaps__item--search::before {
+    border-top-color: var(--c-search);
   }
   .table {
     margin-top: var(--s-5);
   }
   .table summary {
     cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9375rem;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: var(--t-small);
     width: fit-content;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    list-style: none;
+  }
+  .table summary::-webkit-details-marker {
+    display: none;
+  }
+  .table summary::after {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    margin-left: 0.7em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.3s var(--ease-swift);
+  }
+  .table[open] summary::after {
+    transform: translateY(0.1em) rotate(-135deg);
   }
   .table__scroll {
     max-height: 24rem;
     overflow: auto;
-    margin-top: var(--s-3);
-    border: 1px solid var(--rule);
-    background: var(--paper);
+    margin-top: var(--s-2);
+    border-block: 1px solid var(--line-strong);
   }
   table {
     border-collapse: collapse;
     width: 100%;
-    font-size: 0.9375rem;
+    font-size: var(--t-small);
   }
   th,
   td {
     padding: 0.4rem 0.9rem;
     text-align: right;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
     white-space: nowrap;
   }
   thead th {
     position: sticky;
     top: 0;
-    background: var(--paper);
+    background: var(--bg);
     font-weight: 600;
     white-space: normal;
     vertical-align: bottom;
-    box-shadow: 0 1px 0 var(--rule-strong);
+    box-shadow: 0 1px 0 var(--line-strong);
   }
   th:first-child {
     text-align: left;
     font-weight: 500;
+    padding-left: 0;
   }
-  .pills {
+  /* The searches followed, set as one line of reading text with the search voice's dots between them. */
+  .terms {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2);
-  }
-  .pills li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding: 0.4rem 0.95rem 0.4rem 0.8rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    background: var(--paper);
-    font-size: 0.9375rem;
+    gap: 0.1em 0;
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 400;
+    font-size: var(--t-read);
     line-height: 1.3;
+    max-width: 40em;
   }
-  .pills svg {
-    fill: none;
-    stroke: var(--voice-search);
-    stroke-width: 1.6;
-    stroke-linecap: round;
+  .terms li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin: 0 0.5em 0.18em;
+    border-radius: 50%;
+    background: var(--c-search);
   }
   .sources {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s-6);
-    font-size: 0.9375rem;
     line-height: 1.5;
   }
+  .sources > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .sources > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
   .sources h3 {
-    font-size: var(--step-0);
-    margin-bottom: var(--s-2);
+    grid-row: 1 / span 8;
+    font-size: var(--t-small);
+    font-stretch: 112%;
+    font-weight: 600;
+  }
+  .sources > div > :global(*:not(h3)) {
+    grid-column: 2;
+    max-width: 46rem;
+    color: var(--fg-2);
   }
   .sources ul {
     margin-top: var(--s-1);
@@ -462,17 +572,31 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
     /* Room between stacked links, so each is an easy target on a phone. */
     display: inline-block;
     padding-block: 0.25rem;
+    color: var(--fg);
   }
   .sources .caption {
     margin-top: var(--s-2);
   }
   @media (max-width: 56rem) {
-    .block--split,
-    .sources {
+    .head,
+    .block {
       grid-template-columns: minmax(0, 1fr);
     }
-    .block--split {
-      padding: var(--s-4);
+    .block > h2,
+    .block > :global(*:not(h2)) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .how dl > div,
+    .sources > div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-1);
+    }
+    .sources h3 {
+      grid-row: auto;
+    }
+    .sources > div > :global(*:not(h3)) {
+      grid-column: 1;
     }
   }
 </style>

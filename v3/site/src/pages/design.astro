@@ -8,23 +8,23 @@ import Base from '../layouts/Base.astro';
 import { contrast } from '../lib/contrast';
 import { loadCities } from '../lib/data';
 
-const day = '#f3f6fa';
-const night = '#0b1026';
+const day = '#f2eee5';
+const night = '#05070d';
 const dayTokens = [
-  { name: 'Daylight', v: '--daylight', hex: '#f3f6fa', use: 'Page background by day' },
-  { name: 'Paper', v: '--paper', hex: '#ffffff', use: 'The score sheet and cards' },
-  { name: 'Ink', v: '--ink', hex: '#0e1525', use: 'Text and the official voice' },
-  { name: 'Ink 2', v: '--ink-2', hex: '#3d4963', use: 'Secondary text' },
-  { name: 'Ink 3', v: '--ink-3', hex: '#5a667f', use: 'Captions and axis text' },
-  { name: 'News, day', v: '--voice-news', hex: '#c27d00', use: 'The news line by day' },
-  { name: 'Search blue', v: '--search-blue', hex: '#2c7be5', use: 'The search line' },
-  { name: 'Gap rose', v: '--gap-rose', hex: '#e0457b', use: 'Gap bands and their edges' },
+  { name: 'Daylight', v: '--daylight', hex: '#f2eee5', use: 'Page background by day' },
+  { name: 'Paper', v: '--paper', hex: '#fbf9f4', use: 'Raised paper' },
+  { name: 'Ink', v: '--ink', hex: '#14120e', use: 'Text and the official voice' },
+  { name: 'Ink 2', v: '--ink-2', hex: '#46413a', use: 'Secondary text' },
+  { name: 'Ink 3', v: '--ink-3', hex: '#655f55', use: 'Captions and axis text' },
+  { name: 'News, day', v: '--voice-news', hex: '#b87400', use: 'The news line by day' },
+  { name: 'Search blue', v: '--search-blue', hex: '#2a6fd4', use: 'The search line' },
+  { name: 'Gap rose', v: '--gap-rose', hex: '#d63a71', use: 'Gap bands and their edges' },
   { name: 'Gap text', v: '--gap-text', hex: '#b40e57', use: 'Rose used as text' },
 ];
 const nightTokens = [
-  { name: 'Night', v: '--night', hex: '#0b1026', use: 'The front door and the header' },
+  { name: 'Night', v: '--night', hex: '#05070d', use: 'The front door and the header' },
   { name: 'White', v: '--night-official', hex: '#ffffff', use: 'Text and the official voice by night' },
-  { name: 'Night text 2', v: '--night-text-2', hex: '#a9b4cc', use: 'Secondary text by night' },
+  { name: 'Night text 2', v: '--night-text-2', hex: '#b3bccf', use: 'Secondary text by night' },
   { name: 'Sodium', v: '--sodium', hex: '#ffb23f', use: 'City lights and the news voice by night' },
   { name: 'Search, night', v: '--night-search', hex: '#5b9bf0', use: 'The search line by night' },
   { name: 'Gap, night', v: '--night-gap', hex: '#f0679a', use: 'Gap bands by night' },

@@ -61,14 +61,14 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
     </div>
     <div class="cityhead__foot">
       <h1 class="display cityhead__name" aria-label={city.name} style={nameSize}>
-        {words.map((w, i) => <span class="rise" style={`--i:${i}`} aria-hidden="true"><span>{w}</span></span>)}
+        {words.map((w, i) => <span class="rise" style={`--i:${i}`} aria-hidden="true"><span>{w}{i < words.length - 1 ? ' ' : ''}</span></span>)}
       </h1>
       <div class="cityhead__lede">
         {city.nameLocal && <p class="cityhead__local" lang="und"><Traced t={city.nameLocal} /></p>}
         <p>
           What the official figures say{heard.length ? `, ${listOf(heard)}` : ''}. {capital(countWord(city.issues.length))} issues on one score.
         </p>
-        <a class="label cityhead__down" href="#score" data-no-turn><span class="ul">Read the score</span> <span aria-hidden="true">↓</span></a>
+        <a class="label cityhead__down" href="#score"><span class="ul">Read the score</span><i class="go go--down" aria-hidden="true" /></a>
       </div>
     </div>
     <canvas class="arrive" data-arrive-canvas aria-hidden="true"></canvas>
@@ -105,7 +105,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
     </div>
 
     <section class="colophon" aria-labelledby="colophon-h">
-      <h2 id="colophon-h" class="display">About <em>these figures</em></h2>
+      <h2 id="colophon-h" class="display">About these figures</h2>
       <div class="colophon__cols">
         <div>
           <h3 class="label">What each voice covers</h3>

@@ -1,29 +1,28 @@
 ---
 // Front door A: Earth at night, full screen. NASA's Black Marble image with every urban
-// centre in the baseline lit. The type sits on the globe. Choosing a city dives through
-// its light into its page (DESIGN.md section 19).
+// centre in the baseline lit. The headline ends in the search field, and three lines run
+// from its words to a city on the globe. Choosing a city falls through its light into its
+// page (DESIGN.md section 19).
 import '../../styles/door-a.css';
 import Story from '../../components/Story.astro';
 import Base from '../../layouts/Base.astro';
-import { loadCities } from '../../lib/data';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const cities = loadCities();
-// Cities whose news or search is drawn are named on the globe itself.
-const named = cities.filter((c) => c.issues.some((i) => i.news?.drawn || i.search?.drawn));
-// Three names to show what can be typed, taken from the data: spread through the list.
-const sorted = [...cities].sort((a, b) => a.name.localeCompare(b.name));
-const examples = [0.3, 0.7].map((f) => sorted[Math.floor(f * (sorted.length - 1))]?.name).filter(Boolean);
+const lines = [
+  { voice: 'official', text: 'What the figures say,' },
+  { voice: 'news', text: 'what the news covers,' },
+  { voice: 'search', text: 'what people search for' },
+];
 ---
 
 <Base
   title="Earth at night"
   description="Find your city on the night side of the Earth and read what official statistics say, what local news covers and what people search for."
   theme="night"
-  loader="a"
+  sound
   how="#how"
 >
-  <section class="earth" data-earth data-own-pointer tabindex="0" aria-label="The Earth at night. Arrow keys turn it. Use Find a city to open a city.">
+  <section class="earth" data-earth tabindex="0" aria-label="The Earth at night. The arrow keys turn it. Enter opens the city the three lines point to.">
     <picture class="earth__still" data-earth-still>
       <source media="(max-width: 46rem)" srcset={`${base}/globe/still-tall.webp`} />
       <img src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" fetchpriority="high" decoding="async" />
@@ -31,33 +30,71 @@ const examples = [0.3, 0.7].map((f) => sorted[Math.floor(f * (sorted.length - 1)
     <canvas class="earth__canvas" data-earth-canvas aria-hidden="true"></canvas>
     <div class="earth__shade" aria-hidden="true"></div>
 
-    {
-      named.map((c) => (
-        <a class="earth__pin label" href={`${base}/${c.id}/`} data-earth-pin={c.id} data-lat={c.lat.v} data-lon={c.lon.v} data-dive data-trace-exempt="ui" hidden>
-          <i aria-hidden="true" />
-          {c.name}
-        </a>
-      ))
-    }
+    <svg class="earth__ties" data-earth-ties aria-hidden="true">
+      <path class="tie tie--official" data-tie="official"></path>
+      <path class="tie tie--news" data-tie="news"></path>
+      <path class="tie tie--search" data-tie="search"></path>
+    </svg>
     <div class="earth__lens" data-earth-lens aria-hidden="true"></div>
-    <p class="earth__tag" data-earth-tag aria-hidden="true"><b class="display"></b><span class="label"></span></p>
+    <a class="earth__tag" data-earth-tag hidden>
+      <b class="display" data-earth-tag-name></b>
+      <span class="label"><span data-earth-tag-where></span><span class="ul">Open</span><i class="go" aria-hidden="true"></i></span>
+    </a>
+    <p class="earth__note label" data-earth-note aria-hidden="true"></p>
 
-    <div class="earth__words">
+    <form class="earth__words" data-earth-find role="search">
       <h1 class="display earth__say">
-        <span class="rise" style="--i:0"><span><span class="v v--official">What the figures say,</span></span></span>
-        <span class="rise" style="--i:1"><span><span class="v v--news">what the news covers,</span></span></span>
-        <span class="rise" style="--i:2"><span><span class="v v--search">what people search for.</span></span></span>
+        {
+          lines.map((l, i) => (
+            <span class="rise" style={`--i:${i}`}>
+              <span>
+                <span class={`v v--${l.voice}`} data-earth-line={l.voice}>
+                  {l.text}
+                  <span class="v__rule" aria-hidden="true">{l.text}</span>
+                </span>
+              </span>
+            </span>
+          ))
+        }
       </h1>
-      <p class="earth__lede">Every light is an urban centre. The warm, bright ones have a page. Turn the Earth and choose one.</p>
-    </div>
-
-    <form class="earth__find" data-earth-find role="search" hidden>
-      <ol class="earth__hits" data-earth-hits aria-label="Matching cities"></ol>
-      <label class="label" for="earth-find">Find a city</label>
-      <input id="earth-find" class="display" type="text" name="city" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder={examples.join(', ')} aria-controls="earth-hits" />
+      <p class="display earth__in" data-earth-in hidden>
+        <span class="rise" style="--i:3">
+          <span>
+            <label for="earth-find">in</label>
+            <input
+              id="earth-find"
+              type="text"
+              name="city"
+              role="combobox"
+              aria-expanded="false"
+              aria-controls="earth-hits"
+              aria-autocomplete="list"
+              aria-describedby="earth-find-help"
+              autocomplete="off"
+              autocapitalize="words"
+              spellcheck="false"
+              placeholder="your city"
+            />
+          </span>
+        </span>
+      </p>
+      <noscript>
+        <p class="display earth__in"><a href="#cities"><span class="ul">in your city</span></a></p>
+      </noscript>
+      <ol class="earth__hits" id="earth-hits" role="listbox" aria-label="Matching places" data-earth-hits></ol>
+      <p class="visually-hidden" id="earth-find-help">Type a city's name. The up and down arrow keys move through the matches. Enter opens the one selected.</p>
       <p class="visually-hidden" aria-live="polite" data-earth-status></p>
     </form>
-    <p class="earth__credit label" data-trace-exempt="name">Night lights: NASA <span class="earth__credit-long">Earth Observatory, </span>Black Marble 2016</p>
+
+    <div class="earth__aside">
+      <p class="earth__lede">Every light is an urban centre. A ringed light has a page. Most pages hold official figures only so far. News and search are drawn where they have passed their checks.</p>
+      <p class="earth__hint label" data-earth-hint aria-hidden="true">
+        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open it.</span>
+        <span class="earth__hint-coarse">Drag to turn the Earth. Tap a ringed light to open it.</span>
+        <span class="earth__hint-keys">The arrow keys turn the Earth. Enter opens the city the lines point to.</span>
+      </p>
+      <p class="earth__credit label" data-trace-exempt="name">Night lights: NASA <span class="earth__credit-long">Earth Observatory, </span>Black Marble 2016</p>
+    </div>
   </section>
 
   <Story />

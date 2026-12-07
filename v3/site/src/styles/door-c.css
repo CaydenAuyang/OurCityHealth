@@ -1,6 +1,18 @@
-/* Front door C: the stage. Staves edge to edge on top, a band of words under them. */
+/* Front door C: the stage. The staves run edge to edge and fill the window, the year stands
+   behind them, and one band under them holds the reading and the controls. */
 .stage__band,
-.stage__hint {
+.stage__year {
+  display: none;
+}
+/* Without script the same markup is a page to read, under its own heading. */
+.stage {
+  padding-top: calc(var(--mast-h) + var(--s-5));
+}
+.stage__h1 {
+  padding: 0 var(--gutter) var(--s-6);
+  font-size: var(--d-city);
+}
+.stage__h1 [hidden] {
   display: none;
 }
 .stage__noscript {
@@ -8,36 +20,100 @@
   color: var(--fg-2);
   max-width: 40rem;
 }
+.js .stage__h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+}
 .js .stage {
-  --band-h: clamp(13.5rem, 30svh, 19rem);
-  --band-read-x: 31%;
-  --band-read-w: 37%;
+  --band-h: clamp(9.25rem, 20svh, 12rem);
+  --band-read-x: 27%;
+  --band-read-w: 45%;
   position: relative;
   height: 100svh;
   min-height: 36rem;
+  padding-top: 0;
   display: grid;
   grid-template-rows: var(--mast-h) minmax(0, 1fr) var(--band-h);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
+/* The one large thing on the page: the year the playhead is in. The staves are drawn over it. */
+.js .stage__year {
+  display: block;
+  position: absolute;
+  right: calc(var(--gutter) - 0.04em);
+  bottom: calc(var(--band-h) + 0.05em);
+  font-size: clamp(9rem, min(33vw, 52svh), 34rem);
+  line-height: 0.72;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: rgb(255 178 63 / 0.15);
+  pointer-events: none;
+}
 .js .stage__scores {
   grid-row: 2;
   min-height: 0;
   position: relative;
+  transition: opacity 0.35s linear;
 }
 .js .stage__band {
   grid-row: 3;
   display: grid;
   grid-template-columns: var(--band-read-x) var(--band-read-w) minmax(0, 1fr);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
   min-height: 0;
+  background: var(--bg);
+  position: relative;
+  z-index: 2;
 }
 .js .stage__id {
-  padding: var(--s-5) var(--s-5) var(--s-4) var(--gutter);
+  padding: var(--s-4) var(--s-5) var(--s-4) var(--gutter);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-3);
   min-width: 0;
+}
+/* The cities are set as words in the display face. The one playing is white; the others wait in grey. */
+.stage__pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5em;
+  font-size: clamp(1.3rem, 1.85vw, 2.1rem);
+  white-space: nowrap;
+}
+.stage__pick button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 2.75rem;
+  line-height: 1;
+  color: var(--fg-3);
+  transition: color 0.3s;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.42rem) / 0 1px no-repeat;
+}
+.stage__pick button:hover {
+  color: var(--fg-2);
+  background-size: 100% 1px;
+  transition:
+    color 0.3s,
+    background-size 0.5s var(--ease-swift);
+}
+.stage__pick [aria-pressed='true'],
+.stage__pick [aria-pressed='true']:hover {
+  color: var(--fg);
+  background-size: 0 1px;
+}
+/* Focus: the name is underlined in the playhead's colour, as if it were being played. */
+.stage__pick button:focus-visible {
+  outline: none;
+  color: var(--fg);
+  background-image: linear-gradient(var(--sodium), var(--sodium));
+  background-size: 100% 2px;
 }
 .stage__kicker {
   color: var(--fg-2);
@@ -54,117 +130,107 @@
   vertical-align: 0.3em;
   border-top-width: 2px;
 }
-.js .stage__name {
-  font-size: clamp(3.25rem, min(7.4vw, 15svh), 9rem);
-  margin-top: auto;
-  white-space: nowrap;
-  margin-left: -0.03em;
+.js .stage__transport {
+  padding: var(--s-4) var(--gutter) var(--s-4) var(--s-5);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  min-width: 0;
+  border-left: 1px solid var(--line);
 }
-.stage__name [hidden] {
-  display: none;
+/* The transport key: a square of the playhead's colour that holds the mark. */
+.stage__play {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  background: var(--sodium);
+  color: var(--night);
+  transition:
+    background-color 0.25s,
+    transform 0.25s var(--ease-swift);
 }
-.stage__pick {
-  margin-top: var(--s-3);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.2rem;
-  color: var(--fg-3);
+.stage__play .pp {
+  width: 0.95rem;
+  height: 1.05rem;
 }
-.stage__pick button,
-.stage__pick a {
-  padding-block: 0.3rem;
-  text-decoration: none;
-  transition: color 0.3s;
+.stage__play:hover {
+  background: var(--sodium-hot);
 }
-.stage__pick button:hover,
-.stage__pick a:hover,
-.stage__pick [aria-pressed='true'] {
-  color: var(--fg);
+.stage__play:active {
+  transform: scale(0.94);
 }
-.js .stage__clock {
-  position: relative;
-  padding: var(--s-5) var(--gutter) var(--s-4) 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
+.stage__play:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+  border-radius: 0;
+}
+.stage__when {
+  display: grid;
+  gap: 0.15rem;
   min-width: 0;
 }
-.stage__year {
-  font-size: clamp(5.5rem, min(15vw, 24svh), 17rem);
-  line-height: 0.74;
+.stage__month {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 400;
+  font-size: var(--t-read);
+  line-height: 1.1;
   font-variant-numeric: lining-nums tabular-nums;
-  color: var(--sodium);
-  padding-right: 0.06em;
-  min-height: 0.74em;
+  white-space: nowrap;
 }
-.stage__controls {
-  display: flex;
-  align-items: baseline;
-  gap: 0.3rem 1.4rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  color: var(--fg-2);
-}
-.stage__controls [data-stage-month] {
-  min-width: 5.5em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.stage__play,
-.stage__open {
-  color: var(--fg);
-  text-decoration: none;
-  padding-block: 0.3rem;
-}
-.stage__open[hidden] {
-  display: none;
-}
-.stage__open span:last-child {
-  display: inline-block;
-  transition: transform 0.5s var(--ease-swift);
-}
-.stage__open:hover span:last-child {
-  transform: translateX(4px);
-}
-/* A hint that fades once the visitor has taken the playhead. */
-.js .stage__hint {
-  display: block;
-  position: absolute;
-  right: var(--gutter);
-  top: calc(var(--mast-h) + 2.6rem);
-  z-index: 3;
-  color: var(--fg-2);
-  padding: 0.22rem 0.62rem 0.18rem;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-  pointer-events: none;
+.stage__hint {
+  color: var(--fg-3);
   transition: opacity 0.6s;
 }
 .js .stage.is-touched .stage__hint {
   opacity: 0;
 }
-/* The whole stage waits behind the loader, then the staves rule themselves in. */
+.stage__links {
+  grid-column: 1 / -1;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+}
+.stage__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+.stage__open[hidden] {
+  display: none;
+}
+
+/* The stage waits until the type is ready, then the staves rule themselves in. */
 @media (prefers-reduced-motion: no-preference) {
   .js .stage .stave__staff .line,
   .js .stage .stave__staff .bar {
     transition:
-      opacity 0.9s var(--ease-out),
+      opacity 0.5s linear,
       transform 1.2s var(--ease-swift);
     transform-origin: left center;
   }
   .js .stage:not(.is-open) .stave__staff .line {
     transform: scaleX(0);
+    transition-duration: 0s;
   }
   .js .stage:not(.is-open) .stave__staff .bar,
   .js .stage:not(.is-open) .stave__ghost,
+  .js .stage:not(.is-open) .stave__live,
   .js .stage:not(.is-open) .stave__name,
-  .js .stage:not(.is-open) .gapband {
+  .js .stage:not(.is-open) .gapband,
+  .js .stage:not(.is-open) .stage__year {
     opacity: 0 !important;
   }
   .js .stage .stave__ghost,
   .js .stage .stave__name,
-  .js .stage .gapband {
+  .js .stage .gapband,
+  .js .stage__year {
     transition: opacity 0.9s var(--ease-out) 0.5s;
   }
   .js .stage .stave:nth-child(n) .stave__staff .line {
@@ -172,19 +238,15 @@
   }
   .js .stage:not(.is-open) .stage__band > * {
     opacity: 0;
-    transform: translateY(1rem);
   }
   .js .stage__band > * {
-    transition:
-      opacity 0.8s var(--ease-out) 0.35s,
-      transform 1s var(--ease-swift) 0.35s;
+    transition: opacity 0.8s var(--ease-out) 0.35s;
   }
 }
 
 @media (max-width: 60rem) {
   .js .stage {
-    --band-h: 44svh;
-    grid-template-rows: var(--mast-h) minmax(0, 1fr) var(--band-h);
+    --band-h: 15.5rem;
   }
   .js .stage__band {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -193,45 +255,45 @@
   .js .stage__id {
     grid-column: 1;
     grid-row: 1;
-    padding: var(--s-3) 0 0 var(--gutter);
+    padding: var(--s-2) 0 0 var(--gutter);
   }
-  .stage__kicker {
+  .stage__kicker,
+  .stage__hint,
+  .stage__links a[data-cities-open] {
     display: none;
   }
-  .js .stage__name {
-    font-size: clamp(2.5rem, 12vw, 4rem);
-    margin-top: 0;
-  }
   .stage__pick {
-    margin-top: var(--s-1);
-    gap: 0 0.9rem;
+    font-size: 1.3rem;
+    flex-wrap: nowrap;
   }
   .js .stage__slot {
     display: none;
   }
-  .js .stage__clock {
+  .js .stage__transport {
     grid-column: 2;
-    grid-row: 1;
-    padding: var(--s-3) var(--gutter) 0 0;
+    grid-row: 1 / 3;
+    grid-template-columns: auto;
+    grid-template-rows: auto auto 1fr;
+    justify-items: end;
+    align-content: start;
+    padding: var(--s-3) var(--gutter) var(--s-2) var(--s-3);
+    border-left: 0;
+    gap: var(--s-2);
   }
-  .stage__year {
-    font-size: clamp(3.5rem, 20vw, 6rem);
+  .stage__month {
+    font-size: var(--t-body);
   }
-  .stage__controls {
-    position: absolute;
-    right: var(--gutter);
-    top: calc(100% + 0.2rem);
-    width: 60vw;
-    gap: 0 1rem;
-    display: none;
+  .stage__links {
+    grid-column: 1;
+    align-self: end;
   }
-  /* On a phone the reading takes the lower part of the band. */
+  /* On a phone the reading takes the lower left of the band. */
   .js .stage .score--stage .stave__reading {
-    top: calc(100% + 7.2rem);
-    height: calc(var(--band-h) - 7.2rem);
+    top: calc(100% + 3.1rem);
+    height: calc(var(--band-h) - 3.1rem);
+    width: calc(100% - 9.5rem);
   }
-  .js .stage__hint {
-    top: auto;
-    bottom: calc(var(--band-h) + 0.5rem);
+  .js .stage__year {
+    font-size: clamp(7rem, 44vw, 15rem);
   }
 }

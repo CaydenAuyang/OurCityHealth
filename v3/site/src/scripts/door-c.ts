@@ -8,17 +8,18 @@ if (stage) {
   const year = stage.querySelector<HTMLElement>('[data-stage-year]');
   const month = stage.querySelector<HTMLElement>('[data-stage-month]');
   const playBtn = stage.querySelector<HTMLButtonElement>('[data-stage-play]');
-  const playLabel = stage.querySelector<HTMLElement>('[data-stage-play-label]');
+  const playIcon = playBtn?.querySelector<HTMLElement>('.pp');
   let view: ScoreView | undefined;
 
   const clock = (t: number | undefined, v: ScoreView): void => {
     const at = t ?? v.t1;
     if (year) year.textContent = String(2000 + Math.floor(at / 12));
-    if (month) month.textContent = monthLong(at).split(' ')[0];
+    if (month) month.textContent = monthLong(at);
   };
   const setPlaying = (on: boolean): void => {
     playBtn?.setAttribute('aria-pressed', String(on));
-    if (playLabel) playLabel.textContent = on ? 'Pause' : view && view.month !== undefined && view.month < view.t1 ? 'Play' : 'Play again';
+    playBtn?.setAttribute('aria-label', on ? 'Pause' : view && view.month !== undefined && view.month < view.t1 ? 'Play' : 'Play again');
+    playIcon?.classList.toggle('is-play', !on);
   };
   const play = (): void => {
     if (!view) return;
@@ -69,7 +70,22 @@ if (stage) {
     clock(v.month, v);
   };
 
-  stage.querySelectorAll<HTMLButtonElement>('[data-stage-city]').forEach((b) => b.addEventListener('click', () => open(b.dataset.stageCity ?? '', true)));
+  // Changing city: the score on show fades, the staves rule themselves in again, and the new city plays from its first month.
+  stage.querySelectorAll<HTMLButtonElement>('[data-stage-city]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const id = b.dataset.stageCity ?? '';
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      view?.pause();
+      stage.querySelectorAll<HTMLElement>('[data-stage-city]').forEach((el) => el.setAttribute('aria-pressed', String(el === b)));
+      if (reduced()) return open(id, false);
+      stage.classList.remove('is-open');
+      window.setTimeout(() => {
+        open(id, true);
+        // One frame with the new staves closed, so they have something to open from.
+        requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-open')));
+      }, 380);
+    }),
+  );
   playBtn?.addEventListener('click', () => {
     if (!view) return;
     if (view.playing) {
@@ -77,18 +93,6 @@ if (stage) {
       setPlaying(false);
     } else play();
   });
-  // The way into the city starts from the playhead's line.
-  stage.querySelectorAll<HTMLAnchorElement>('[data-stage-open]').forEach((a) =>
-    a.addEventListener('click', (e) => {
-      const dive = (window as unknown as { ochDive?: (href: string, at: { x: number; y: number; shape: 'bar' }) => void }).ochDive;
-      const line = stage.querySelector<HTMLElement>('[data-score]:not([hidden]) [data-playhead]');
-      if (!dive || !line || e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const r = line.getBoundingClientRect();
-      dive(a.href, { x: r.left, y: r.top + r.height / 2, shape: 'bar' });
-    }),
-  );
   // Stop playing when the stage is scrolled away.
   new IntersectionObserver(
     ([e]) => {
@@ -101,7 +105,7 @@ if (stage) {
   ).observe(stage);
 
   const firstId = scores.find((s) => !s.hidden)?.dataset.city ?? scores[0]?.dataset.city ?? '';
-  // Lay the page out now; start the music when the loader has gone.
+  // Lay the page out now; start the music when the type is ready.
   const first = scores.find((s) => s.dataset.city === firstId);
   if (first) {
     const v = scoreView(first);

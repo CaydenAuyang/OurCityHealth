@@ -264,6 +264,62 @@ data {
   background: var(--c-gap-wash);
 }
 
+/* "This goes somewhere": a short line that ends in the dot a voice's line ends in.
+   It takes the place an arrow would have, and it lengthens when its link is pointed at. */
+.go {
+  display: inline-block;
+  position: relative;
+  width: 1.7em;
+  height: 0.5em;
+  margin-left: 0.55em;
+  vertical-align: 0.06em;
+  flex: none;
+  transition: width 0.55s var(--ease-swift);
+}
+.go::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0.2em auto 0;
+  border-top: 1.5px solid currentColor;
+  transform: translateY(-50%);
+}
+.go::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.44em;
+  height: 0.44em;
+  margin-top: -0.22em;
+  border-radius: 50%;
+  background: currentColor;
+}
+a:hover .go,
+a:focus-visible .go,
+button:hover .go,
+button:focus-visible .go {
+  width: 2.9em;
+}
+.go--down {
+  transform: rotate(90deg);
+  transform-origin: 0.25em 50%;
+  margin-left: 0.8em;
+  margin-right: -1em;
+}
+
+/* Play and pause, drawn: two bars that close into a wedge. */
+.pp {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.8rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0);
+  transition: clip-path 0.35s var(--ease-swift);
+}
+.pp.is-play {
+  clip-path: polygon(0 0, 50% 25%, 50% 75%, 0 100%, 0 0, 50% 25%, 100% 50%, 100% 50%, 50% 75%, 50% 25%);
+}
+
 /* A soft glow under a line by night, and the band that marks a gap. Shared by the score and the strips. */
 .halo {
   display: none;
