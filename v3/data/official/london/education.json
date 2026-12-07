@@ -1,18 +1,18 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "london",
  "issue": "education",
  "issue_name": "Education",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 10.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Department for Education",
   "links": ["https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/9e761bdf-fe02-4e1e-9d3d-b32dac9fa6ef", "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/9e761bdf-fe02-4e1e-9d3d-b32dac9fa6ef/csv", "https://api.education.gov.uk/statistics/v1/data-sets/b3e19901-5d2b-b676-bb4c-e60937d74725/csv", "https://data.london.gov.uk/dataset/gcse-results-by-borough-20pd9"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Open Government Licence v3.0",
+   "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "reuse": "open",
+   "conditions": "Acknowledge the source.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "School years 2015/16 to 2017/18 come from the Greater London Authority's London Datastore workbook of DfE figures, because the DfE data set starts at 2018/19. 2025/26 comes from the newer release of the same DfE data set."
+  "fallback_used": "School years 2015/16 to 2017/18 come from the Greater London Authority's London Datastore workbook of DfE figures, because the DfE data set starts at 2018/19. 2025/26 comes from the newer release of the same DfE data set.",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -152,10 +159,17 @@
   "source": {
    "publisher": "Department for Education",
    "links": ["https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england", "https://api.education.gov.uk/statistics/v1/data-sets/019d209b-b031-7497-8205-af255b581d91/csv"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "reuse": "open",
+    "conditions": "Acknowledge the source.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -250,13 +264,13 @@
    "direction": "better"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 18.0, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

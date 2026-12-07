@@ -105,12 +105,34 @@ def test_what_the_three_cities_measure(built):
     ]
     assert not cities["london"]["voices"]["search"]["published"]
     assert cities["london"]["voices"]["search"]["issues_published"] == []
-    # official: no license is recorded for any study series, so none is published yet
-    for cid in cities:
-        assert cities[cid]["voices"]["official"]["issues_published"] == []
-        assert not cities[cid]["voices"]["alignment"]["published"]
-    d = json.loads(built["official/new-york/safety.json"])
+    # official: licenses are read from each publisher's terms (config/official/). A series
+    # passes when its terms let a free, non-commercial site show it and it is fresh.
+    assert cities["hong-kong"]["voices"]["official"]["issues_published"] == [
+        "economy",
+        "housing",
+        "transport",
+        "health",
+    ]
+    assert cities["new-york"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "housing",
+        "environment",
+        "health",
+        "cost_of_living",
+    ]
+    assert cities["london"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "economy",
+        "education",
+    ]
+    # Hong Kong crime: the police's terms reserve republication to written permission
+    d = json.loads(built["official/hong-kong/safety.json"])
     assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["license"]
+    assert d["source"]["license"]["reuse"] == "permission_required"
+    # New York unemployment: the data.ny.gov terms could not be read, so it is not shown
+    d = json.loads(built["official/new-york/economy.json"])
+    assert "license" in [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    assert d["source"]["license"]["reuse"] == "unverified"
 
 
 def test_canonical_json():

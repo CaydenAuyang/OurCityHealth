@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "new-york",
  "issue": "economy",
  "issue_name": "Economy",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 50.7, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "New York State Department of Labor",
   "links": ["https://data.ny.gov/resource/dh9m-5v4d.json"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Open NY terms of use (data.ny.gov)",
+   "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52",
+   "reuse": "unverified",
+   "conditions": "The terms page could not be read on 2026-12-07. Read it before relying on it.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "From data.ny.gov. The same LAUS figures are published by BLS in the public domain, but this series was retrieved from data.ny.gov. Not shown until permission is on file.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1331,10 +1338,17 @@
   "source": {
    "publisher": "US Bureau of Labor Statistics",
    "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=SMS36935610000000001", "https://fred.stlouisfed.org/series/SMS36935610000000001"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
+    "url": "https://fred.stlouisfed.org/legal/terms_of_use.html",
+    "reuse": "open",
+    "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "BLS series retrieved from FRED.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": "FRED copy of the BLS state and area series starts in 1990; the methodology lists 1950."
+   "fallback_used": "FRED copy of the BLS state and area series starts in 1990; the methodology lists 1950.",
+   "attribution": "Source: US Bureau of Labor Statistics via FRED"
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -2274,7 +2288,7 @@
     {"id": "history", "passes": true, "measured": 36.7, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

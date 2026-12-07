@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "data_version": "2026.12.0",
  "as_of": "2026-12-07",
  "gates_frozen": false,
@@ -20,8 +20,8 @@
     },
     "economy": {
      "indicator": "hk_economy_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
@@ -31,8 +31,8 @@
     },
     "housing": {
      "indicator": "hk_housing_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
@@ -42,8 +42,8 @@
     },
     "transport": {
      "indicator": "hk_transport_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-08-31",
       "expected_next_by": "2026-12-31",
@@ -54,7 +54,7 @@
     "environment": {
      "indicator": "hk_environment_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-11-30",
@@ -64,8 +64,8 @@
     },
     "health": {
      "indicator": "hk_health_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2027-01-31",
@@ -87,7 +87,7 @@
     "cost_of_living": {
      "indicator": "hk_cost_of_living_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",
@@ -121,8 +121,8 @@
    "official": {
     "safety": {
      "indicator": "nyc_safety_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2027-01-31",
@@ -143,8 +143,8 @@
     },
     "housing": {
      "indicator": "nyc_housing_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
@@ -165,8 +165,8 @@
     },
     "environment": {
      "indicator": "nyc_environment_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-12-31",
@@ -176,8 +176,8 @@
     },
     "health": {
      "indicator": "nyc_health_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
@@ -198,8 +198,8 @@
     },
     "cost_of_living": {
      "indicator": "nyc_cost_of_living_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
@@ -233,8 +233,8 @@
    "official": {
     "safety": {
      "indicator": "london_safety_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
@@ -244,8 +244,8 @@
     },
     "economy": {
      "indicator": "london_economy_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
@@ -256,7 +256,7 @@
     "housing": {
      "indicator": "london_housing_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",
@@ -267,7 +267,7 @@
     "transport": {
      "indicator": "london_transport_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2026-10-31",
@@ -278,7 +278,7 @@
     "environment": {
      "indicator": "london_environment_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-06-30",
@@ -289,13 +289,13 @@
     "health": {
      "indicator": "london_health_main",
      "published": false,
-     "failed_checks": ["has_values", "history", "fresh", "license"],
+     "failed_checks": ["has_values", "history", "fresh"],
      "freshness": null
     },
     "education": {
      "indicator": "london_education_main",
-     "published": false,
-     "failed_checks": ["license"],
+     "published": true,
+     "failed_checks": [],
      "freshness": {
       "last_period_end": "2026-08-31",
       "expected_next_by": "2028-02-29",
@@ -306,7 +306,7 @@
     "cost_of_living": {
      "indicator": "london_cost_of_living_main",
      "published": false,
-     "failed_checks": ["fresh", "license"],
+     "failed_checks": ["fresh"],
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",

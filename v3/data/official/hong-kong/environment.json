@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "environment",
  "issue_name": "Environment",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 26.3, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Environmental Protection Department",
   "links": ["https://cd.epic.epd.gov.hk/EPICDI/air/station/?lang=en"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Environmental Protection Department copyright statement",
+   "url": "https://www.epd.gov.hk/eia/english/copyright/index.html",
+   "reuse": "non_commercial",
+   "conditions": "Acknowledge EPD as the source; non-commercial use only.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "From the Environmental Protection Department. Non-commercial reproduction allowed with EPD acknowledged.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "EPD's published station monthly averages used instead of averaging hourly readings; the hourly export is limited to 5 years a request."
+  "fallback_used": "EPD's published station monthly averages used instead of averaging hourly readings; the hourly export is limited to 5 years a request.",
+  "attribution": "Source: Environmental Protection Department, Hong Kong"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1105,10 +1112,17 @@
   "source": {
    "publisher": "Hong Kong Observatory",
    "links": ["https://www.hko.gov.hk/en/cis/statistic/vhotday_statistic.htm", "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Hong Kong Observatory conditions for non-commercial use",
+    "url": "https://www.hko.gov.hk/en/publica/non-commercialuse.htm",
+    "reuse": "non_commercial",
+    "conditions": "Acknowledge the Government as owner, say the material is from an Observatory publication, show the Observatory's disclaimer and intellectual property notice. Permission can be withdrawn.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From a Hong Kong Observatory statistics page. Non-commercial use allowed with the Observatory's conditions.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": "© The Government of the Hong Kong SAR. Material from Hong Kong Observatory publications."
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1243,13 +1257,13 @@
    "direction": "worse"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 35.0, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

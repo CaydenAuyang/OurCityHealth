@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "gates_frozen": false,
  "cities": [
   {
@@ -21,8 +21,8 @@
    "study_name": "Hong Kong",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for Hong Kong. Each indicator states the exact area it covers."
     },
@@ -39,7 +39,7 @@
      "area": "Google searches in Hong Kong"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -62,8 +62,8 @@
    "study_name": "New York City",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "housing", "environment", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for New York City. Each indicator states the exact area it covers."
     },
@@ -80,7 +80,7 @@
      "area": "Google searches in the New York metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -103,8 +103,8 @@
    "study_name": "London",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "economy", "education"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education", "cost_of_living"],
      "area": "Official statistics for London. Each indicator states the exact area it covers."
     },
@@ -121,7 +121,7 @@
      "area": "Google searches in England"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   }
