@@ -46,14 +46,16 @@ const lines = [
       <h1 class="display earth__say">
         {
           lines.map((l, i) => (
-            <span class="rise" style={`--i:${i}`}>
-              <span>
-                <span class={`v v--${l.voice}`} data-earth-line={l.voice}>
-                  {l.text}
-                  <span class="v__rule" aria-hidden="true">{l.text}</span>
+            <>
+              <span class="rise" style={`--i:${i}`}>
+                <span>
+                  <span class={`v v--${l.voice}`} data-earth-line={l.voice}>
+                    {l.text}
+                    <span class="v__rule" aria-hidden="true" data-t={l.text} />
+                  </span>
                 </span>
-              </span>
-            </span>
+              </span>{' '}
+            </>
           ))
         }
       </h1>

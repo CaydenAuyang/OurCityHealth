@@ -163,6 +163,20 @@
   gap: 0.25rem;
   color: var(--fg-2);
 }
+/* The small print under the sentence keeps the same edge of paper, so a line that runs
+   behind it in a short window breaks before the letters. */
+.find__when,
+.find__open {
+  text-shadow:
+    2px 0 var(--bg),
+    -2px 0 var(--bg),
+    0 2px var(--bg),
+    0 -2px var(--bg),
+    1.5px 1.5px var(--bg),
+    -1.5px 1.5px var(--bg),
+    1.5px -1.5px var(--bg),
+    -1.5px -1.5px var(--bg);
+}
 .find__period {
   font-family: var(--font-display);
   font-stretch: 78%;
@@ -475,6 +489,12 @@
   view-transition-name: lead-name;
 }
 
+/* Narrower windows name each finding by its city alone, so the row never runs into its end. */
+@media (max-width: 78rem) {
+  .finds__issue {
+    display: none;
+  }
+}
 @media (max-width: 60rem) {
   .find {
     padding-top: calc(var(--mast-h) + 2.4rem);

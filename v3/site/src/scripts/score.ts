@@ -226,7 +226,7 @@ export class ScoreView {
   }
 
   /** Put the playhead at a month. `at` may sit between months while the score plays. */
-  set(at: number | undefined, opts: { quiet?: boolean; say?: boolean } = {}): void {
+  set(at: number | undefined, opts: { quiet?: boolean; say?: boolean | number } = {}): void {
     const before = this.month;
     if (at === undefined) {
       this.month = undefined;
@@ -263,7 +263,7 @@ export class ScoreView {
     if (t !== before) {
       this.render();
       if (!opts.quiet) this.sing(t);
-      if (opts.say) this.announce(t);
+      if (opts.say !== undefined && opts.say !== false) this.announce(t, opts.say === true ? this.active : opts.say);
     }
     this.listeners.forEach((fn) => fn(t, this.frac));
   }
@@ -349,8 +349,9 @@ export class ScoreView {
     return html;
   }
 
-  private announce(t: number): void {
-    const s = this.staves[this.active];
+  /** Say one stave's values for a month. On the open score that is the row whose keys were pressed. */
+  private announce(t: number, i = this.active): void {
+    const s = this.staves[i];
     if (!s) return;
     const bits = s.voices.map((v) => {
       const r = reading(v, t);
@@ -515,8 +516,8 @@ export class ScoreView {
         e.preventDefault();
         if (stage) this.pause();
         if (open) this.setActive(i);
-        void this.load().then(() => this.announce(this.month ?? this.t1));
-        this.set(to, { say: this.loaded });
+        void this.load().then(() => this.announce(this.month ?? this.t1, i));
+        this.set(to, { say: this.loaded ? i : false });
       });
       if (!stage) {
         s.key.addEventListener('blur', () => {

@@ -63,6 +63,32 @@ if (wrap) {
     form.style.fontSize = getComputedStyle(name).fontSize;
     if (document.activeElement !== input) input.value = finds[at].dataset.findName ?? '';
   };
+  /**
+   * Each sentence is set as large as its window allows and no larger. It has to clear the
+   * time axis above it and its own period below it, whatever the window's shape and however
+   * long the sentence is, so the size is measured, never guessed from the window alone.
+   */
+  const fit = (): void => {
+    for (const f of finds) {
+      const say = f.querySelector<HTMLElement>('.find__say');
+      const foot = f.querySelector<HTMLElement>('.find__foot');
+      if (!say || !foot) continue;
+      say.style.fontSize = '';
+      const cs = getComputedStyle(f);
+      const lead = parseFloat(getComputedStyle(say).marginTop) || 0;
+      const room = f.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - foot.offsetHeight - (parseFloat(cs.rowGap) || 0) - lead - 8;
+      if (say.offsetHeight <= room) continue;
+      let lo = 24;
+      let hi = parseFloat(getComputedStyle(say).fontSize);
+      for (let i = 0; i < 8 && hi - lo > 0.5; i++) {
+        const mid = (lo + hi) / 2;
+        say.style.fontSize = `${mid.toFixed(2)}px`;
+        if (say.offsetHeight > room) hi = mid;
+        else lo = mid;
+      }
+      say.style.fontSize = `${Math.floor(lo)}px`;
+    }
+  };
   const show = (n: number): void => {
     const next = ((n % finds.length) + finds.length) % finds.length;
     if (next === at) return;
@@ -95,12 +121,16 @@ if (wrap) {
   pause?.addEventListener('click', () => setStopped(!stopped));
 
   void ready().then(() => {
+    fit();
     wrap.classList.add('is-open');
     sync();
     dock();
     place();
     if (form) form.hidden = false;
-    new ResizeObserver(dock).observe(wrap);
+    new ResizeObserver(() => {
+      fit();
+      dock();
+    }).observe(wrap);
     if (reduced()) {
       x = 1;
       place();

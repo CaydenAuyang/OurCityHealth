@@ -27,7 +27,7 @@ const first = cities[0];
 >
   <section class="stage" data-stage aria-label="The score, playing">
     <h1 class="display stage__h1">
-      {cities.map((c, i) => <span data-stage-name={c.id} hidden={i !== 0}>{c.name}</span>)}
+      {cities.map((c, i) => <span data-stage-name={c.id} hidden={i !== 0}>{c.name} </span>)}
     </h1>
     <p class="display stage__year" aria-hidden="true" data-stage-year></p>
     <div class="stage__scores">

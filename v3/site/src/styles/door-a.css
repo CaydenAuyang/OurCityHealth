@@ -114,6 +114,10 @@
   clip-path: inset(-0.2em calc(100% - var(--load, 1) * 100%) -0.4em 0);
   transition: clip-path 0.7s var(--ease-out);
 }
+/* The copy is drawn from an attribute, so the headline's own text is said and copied once. */
+.v__rule::before {
+  content: attr(data-t);
+}
 .v--official .v__rule {
   text-decoration-color: var(--c-official);
 }

@@ -493,14 +493,20 @@
   transform-origin: center;
   transform: scaleY(0.6667);
 }
+/* The whole score is on the stage from the first second, printed in one plain ink and told
+   apart by line alone: solid, dashed, dotted. Playing it colours it in. */
 .js .score--stage .stave__ghost {
   display: block;
-  opacity: 0.26;
+  opacity: 0.56;
 }
 .js .score--stage .stave__ghost .voice {
-  stroke-width: 1;
+  stroke: var(--fg);
+  stroke-width: 1.15;
 }
-/* What has been played is inked in; what is still to come stays faint. */
+.js .score--stage .stave__ghost .voice--search {
+  stroke-width: 1.8;
+}
+/* What has been played is inked in, in each voice's own colour. */
 .js .score--stage .stave[data-reveal] .stave__live {
   clip-path: inset(-40px calc((1 - var(--play, 1)) * 100%) -40px -2px);
   transition: none;
@@ -552,7 +558,7 @@
   color: var(--bg);
 }
 .js .score--stage.has-active .stave:not(.is-active) .stave__field {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 .js .score--stage .gapband {
   top: 14%;
