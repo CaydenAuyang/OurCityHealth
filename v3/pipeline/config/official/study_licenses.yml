@@ -1,0 +1,57 @@
+# The license behind each official series the fall 2026 study built, read from each publisher's
+# terms on 2026-12-07 (Thread 4). License ids are in licenses.yml. `note` says why this license
+# applies to this series. A series whose terms need permission, or whose terms we could not read,
+# fails the license check, and its file says why.
+series:
+  # ---------------------------------------------------------------- Hong Kong
+  hk_safety_main: {license: hkpf-notice, note: "From the Hong Kong Police Force website. Its notice reserves republication to written permission."}
+  hk_safety_main_monthly: {license: hkpf-notice, note: "From the Hong Kong Police Force website. Its notice reserves republication to written permission."}
+  hk_safety_backup: {license: hkpf-notice, note: "From the Hong Kong Police Force website. Its notice reserves republication to written permission."}
+  hk_economy_main: {license: data-gov-hk, note: "C&SD table 210-06101, which DATA.GOV.HK lists with the same API link."}
+  hk_economy_backup: {license: data-gov-hk, note: "C&SD table 210-06101, which DATA.GOV.HK lists with the same API link."}
+  hk_housing_main: {license: data-gov-hk, note: "The Rating and Valuation Department's rental indices are listed on DATA.GOV.HK (property market statistics)."}
+  hk_housing_backup: {license: null, note: "From the Housing Authority website, whose copyright notice allows personal or non-commercial download only and reserves making it available to the public to written authorisation."}
+  hk_transport_main: {license: data-gov-hk, note: "Transport Department table published through DATA.GOV.HK (the link is under datagovhk_tis)."}
+  hk_transport_backup: {license: null, note: "From Legislative Council papers. The terms of reuse could not be read on 2026-12-07."}
+  hk_environment_main: {license: epd-non-commercial, note: "From the Environmental Protection Department. Non-commercial reproduction allowed with EPD acknowledged."}
+  hk_environment_backup: {license: hko-non-commercial, note: "From a Hong Kong Observatory statistics page. Non-commercial use allowed with the Observatory's conditions."}
+  hk_environment_backup_monthly: {license: hko-non-commercial, note: "From a Hong Kong Observatory statistics page. Non-commercial use allowed with the Observatory's conditions."}
+  hk_health_main: {license: data-gov-hk, note: "Hospital Authority dataset on DATA.GOV.HK (hospital-hadata-sop-waiting-time)."}
+  hk_health_backup: {license: data-gov-hk, note: "The Centre for Health Protection's monthly notification counts are on DATA.GOV.HK (hk-dh-chpsebcdd-number-of-notifications-for-notifiable-infectious-diseases)."}
+  hk_education_main: {license: null, note: "From HKEAA examination reports. HKEAA's terms of reuse could not be read on 2026-12-07; recent years are also on DATA.GOV.HK, but not the whole history the series uses."}
+  hk_education_backup: {license: edb-notice, note: "From an Education Bureau spreadsheet. Its notice reserves making material available to the public to written authorization."}
+  hk_cost_of_living_main: {license: data-gov-hk, note: "C&SD web table, published through DATA.GOV.HK like table 210-06101."}
+  hk_cost_of_living_backup: {license: data-gov-hk, note: "C&SD web table, published through DATA.GOV.HK like table 210-06101."}
+  # ---------------------------------------------------------------- New York
+  nyc_safety_main: {license: nyc-open-data-law, note: "NYPD data on NYC Open Data."}
+  nyc_safety_backup: {license: nyc-open-data-law, note: "NYPD data on NYC Open Data."}
+  nyc_economy_main: {license: open-ny-terms, note: "From data.ny.gov. The same LAUS figures are published by BLS in the public domain, but this series was retrieved from data.ny.gov."}
+  nyc_economy_backup: {license: fred-public-domain, note: "BLS series retrieved from FRED."}
+  nyc_housing_main: {license: nyc-open-data-law, note: "Department of Homeless Services data on NYC Open Data."}
+  nyc_housing_backup: {license: fred-public-domain, note: "BLS series retrieved from FRED."}
+  nyc_transport_main: {license: open-ny-terms, note: "MTA data on data.ny.gov."}
+  nyc_transport_backup: {license: nyc-open-data-law, note: "Motor vehicle collisions on NYC Open Data."}
+  nyc_environment_main: {license: us-federal-public-domain, note: "EPA AirData files."}
+  nyc_environment_backup: {license: us-federal-public-domain, note: "EPA AirData files."}
+  nyc_health_main: {license: us-federal-public-domain, note: "CDC data on data.cdc.gov."}
+  nyc_health_backup: {license: us-federal-public-domain, note: "CDC data on data.cdc.gov."}
+  nyc_education_main: {license: nyc-gov-terms, note: "Graduation results from the Department of Education's InfoHub on NYC.gov, not NYC Open Data."}
+  nyc_education_backup: {license: nyc-open-data-law, note: "Department of Education data on NYC Open Data."}
+  nyc_cost_of_living_main: {license: fred-public-domain, note: "BLS series retrieved from FRED."}
+  nyc_cost_of_living_backup: {license: fred-public-domain, note: "BLS series retrieved from FRED."}
+  # ---------------------------------------------------------------- London
+  london_safety_main: {license: ogl-v2, note: "Metropolitan Police Service data on the London Datastore, which names OGL v2."}
+  london_safety_backup: {license: ogl-v3, note: "Home Office statistics on GOV.UK, published under OGL v3 unless stated otherwise."}
+  london_economy_main: {license: ogl-v3, note: "ONS time series, published under OGL v3 unless stated otherwise."}
+  london_economy_backup: {license: ogl-v3, note: "ONS time series, published under OGL v3 unless stated otherwise."}
+  london_housing_main: {license: ogl-v3, note: "ONS dataset, published under OGL v3 unless stated otherwise."}
+  london_housing_backup: {license: ogl-v3, note: "MHCLG live tables on GOV.UK, published under OGL v3 unless stated otherwise."}
+  london_transport_main: {license: ogl-v3, note: "DfT road safety data, published under OGL v3 unless stated otherwise."}
+  london_transport_backup: {license: tfl-open-data, note: "TfL performance data on the London Datastore."}
+  london_environment_main: {license: laqn-terms, note: "London Air Quality Network API. Informational and educational use only."}
+  london_environment_backup: {license: laqn-terms, note: "London Air Quality Network API. Informational and educational use only."}
+  london_health_main: {license: ogl-v3, note: "NHS England statistics, published under OGL v3 unless stated otherwise. Not yet built."}
+  london_health_backup: {license: ogl-v3, note: "NHS England statistics, published under OGL v3 unless stated otherwise. Not yet built."}
+  london_education_main: {license: ogl-v3, note: "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise."}
+  london_education_backup: {license: ogl-v3, note: "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise."}
+  london_cost_of_living_main: {license: ogl-v3, note: "ONS time series, published under OGL v3 unless stated otherwise."}

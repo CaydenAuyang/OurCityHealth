@@ -11,5 +11,5 @@ Two steps, kept apart so that a build never touches the network:
 
 ``check`` draws ten random values per adapter from the built files and compares each with a
 fresh request to the source, by a different route where the source offers one. It writes a log
-under ``v3/pipeline/logs/official/``.
+under ``v3/pipeline/runs/official/``.
 """

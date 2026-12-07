@@ -1,5 +1,5 @@
 # Candidate sources for official data, one request each, run from GitHub Actions to see which
-# answer without a key and in what format. Results go to logs/official/probe.json and feed the
+# answer without a key and in what format. Results go to runs/official/probe.json and feed the
 # feasibility reports in v3/docs/feasibility/. A probe stores only the status, size and the first
 # few hundred characters of each answer.
 probes:
@@ -65,3 +65,17 @@ probes:
   - {family: kr, id: kosis, url: "https://kosis.kr/openapi/statisticsList.do?method=getList&format=json"}
   - {family: de, id: destatis_genesis, url: "https://www-genesis.destatis.de/genesisWS/rest/2020/helloworld/logincheck?username=GAST&password=GAST"}
   - {family: fr, id: insee_melodi, url: "https://api.insee.fr/melodi/catalog/all"}
+  # ---------------------------------------------------------------- second round
+  - {family: us, id: fred_unrate, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE"}
+  - {family: us, id: bls_api_v1_cpi, url: "https://api.bls.gov/publicAPI/v1/timeseries/data/CUURS49ASA0"}
+  - {family: us, id: fbi_cde_summarized, url: "https://api.usa.gov/crime/fbi/cde/summarized/agency/NY0303000/V?from=01-2015&to=12-2024&API_KEY=DEMO_KEY"}
+  - {family: us, id: census_acs1_2005, url: "https://api.census.gov/data/2005/acs/acs1?get=NAME,B25064_001E&for=place:44000&in=state:06"}
+  - {family: us, id: census_gazetteer_counties, url: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip"}
+  - {family: us, id: epa_airdata_cbsa_1990, url: "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_1990.zip"}
+  - {family: uk, id: nomis_aps_variables, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5/variable.def.sdmx.json?search=*unemployment*"}
+  - {family: uk, id: nomis_la_birmingham, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1/geography/TYPE424.def.sdmx.json?search=birmingham"}
+  - {family: uk, id: nomis_aps_sample, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=TYPE424&date=latest&variable=84&measures=20599,21001&select=date_name,geography_name,geography_code,variable_name,measures_name,obs_value&recordlimit=6"}
+  - {family: uk, id: fingertips_le_data, url: "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"}
+  - {family: eu, id: eurostat_urb_clma_all, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN&indic_ur=EC1020I"}
+  - {family: global, id: worldbank_metadata, url: "https://api.worldbank.org/v2/sources/2/series/SL.UEM.TOTL.ZS/metadata?format=json"}
+  - {family: us, id: nyc_open_data_retry, url: "https://data.cityofnewyork.us/resource/qgea-i56i.json?$limit=1"}

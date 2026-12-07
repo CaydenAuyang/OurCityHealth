@@ -1,7 +1,7 @@
 """Ask each candidate source one question and record how it answered.
 
 Run from GitHub Actions (``python -m och_pipeline official probe``). Writes
-``logs/official/probe.json``: status, content type, size, time and the first characters of each
+``runs/official/probe.json``: status, content type, size, time and the first characters of each
 answer. The feasibility reports quote it.
 """
 
@@ -23,7 +23,7 @@ def run(out: Path | None = None) -> Path:
     rows = []
     for p in cfg["probes"]:
         r = http.get(p["url"], tries=2, timeout=45)
-        head = r.body[:600]
+        head = r.body[:2500]
         try:
             text = head.decode("utf-8")
         except UnicodeDecodeError:
@@ -42,7 +42,7 @@ def run(out: Path | None = None) -> Path:
             }
         )
         print(f"{r.status:>3} {len(r.body):>10} {p['family']:>6} {p['id']}")
-    out = out or PIPELINE / "logs" / "official" / "probe.json"
+    out = out or PIPELINE / "runs" / "official" / "probe.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     doc = {
         "run_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
