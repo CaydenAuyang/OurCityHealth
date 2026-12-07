@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -79,8 +79,15 @@ PROVENANCE = obj(
     }
 )
 AREA = obj(
-    {"name": {"type": "string"}, "scope": {"enum": ["city", "wider", "narrower", "panel"]}},
-    {"trends_geo": {"type": "string"}, "trends_label": {"type": "string"}},
+    {
+        "name": {"type": "string"},
+        "scope": {"enum": ["city", "metro", "region", "country", "wider", "narrower", "panel"]},
+    },
+    {
+        "trends_geo": {"type": "string"},
+        "trends_label": {"type": "string"},
+        "must_be_named": {"type": "boolean"},
+    },
 )
 DATE_PAIR = arr(DATE, minItems=2, maxItems=2)
 MODEL_DETAILS = nullable(

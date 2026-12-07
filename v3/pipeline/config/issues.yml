@@ -1,7 +1,7 @@
 # Issue list for v3 (BRIEF.md section 3). Keep the list here, not in code.
 # Final: confirmed by Cayden on 2026-12-07. Culture, Community and Technology
-# are dropped. Education was not in the fall study, so it goes through the same
-# gates and validation as every other issue, with no exceptions.
+# are dropped. Education was in the fall study (corrected 2026-12-07). It goes
+# through the same gates and validation as every other issue, with no exceptions.
 final: true
 issues:
   - {id: safety, name: Safety, voices: [official, news, search]}
