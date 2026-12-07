@@ -14,6 +14,12 @@
    "min_median_items_per_month": 300,
    "min_share_about_city": 0.85,
    "min_kappa": 0.61,
+   "stable_panel": {
+    "min_months_share": 0.9,
+    "min_outlets": 2,
+    "min_rolling_corr": 0.8,
+    "small_change_share": 0.1
+   },
    "release_lag_months": 1
   },
   "search": {
