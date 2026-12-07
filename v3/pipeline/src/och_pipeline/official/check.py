@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import random
 from pathlib import Path
 
@@ -53,16 +54,32 @@ def run_one(name: str, n: int, seed: int) -> dict:
     mod = load(name)
     pool = targets_for(name)
     rng = random.Random(seed)
-    picked = rng.sample(pool, min(n, len(pool)))
+    # An adapter that reads several sources (the US one reads BLS, EPA, Census and the FBI)
+    # draws n values from each, so a large source cannot crowd the others out of the check.
+    families: dict[str, list[dict]] = {}
+    for t in pool:
+        families.setdefault(t.get("family", name), []).append(t)
+    picked = [
+        t for fam in sorted(families) for t in rng.sample(families[fam], min(n, len(families[fam])))
+    ]
     rows = []
     cache: dict[tuple, bytes | None] = {}
     for t in picked:
         stored = resolve(json.loads((DATA / t["file"]).read_text()), t["pointer"])
         key = (t["url"], t.get("post"))
         if key not in cache:
-            data = t["post"].encode() if t.get("post") else None
+            post = t.get("post")
+            if post and t.get("json_key_env") and os.environ.get(t["json_key_env"]):
+                post = json.dumps(
+                    json.loads(post) | {"registrationkey": os.environ[t["json_key_env"]]}
+                )
+            data = post.encode() if post else None
             hdrs = {"Content-Type": "application/json"} if data else None
-            r = http.get(t["url"], data=data, headers=hdrs)
+            url = t["url"]
+            if t.get("key_env") and os.environ.get(t["key_env"]):  # sent, never logged
+                param = t.get("key_param", "key")
+                url += ("&" if "?" in url else "?") + f"{param}=" + os.environ[t["key_env"]]
+            r = http.get(url, data=data, headers=hdrs)
             cache[key] = r.body if r.status == 200 else None
         body = cache[key]
         if name == "worldbank":
@@ -72,6 +89,7 @@ def run_one(name: str, n: int, seed: int) -> dict:
         rows.append(
             {
                 "label": t["label"],
+                "family": t.get("family", name),
                 "file": t["file"],
                 "pointer": t["pointer"],
                 "stored": stored,
@@ -87,6 +105,14 @@ def run_one(name: str, n: int, seed: int) -> dict:
         "pool": len(pool),
         "drawn": len(rows),
         "matched": sum(r["matches"] for r in rows),
+        "by_source": {
+            fam: {
+                "pool": len(families[fam]),
+                "drawn": sum(1 for r in rows if r["family"] == fam),
+                "matched": sum(1 for r in rows if r["family"] == fam and r["matches"]),
+            }
+            for fam in sorted(families)
+        },
         "values": rows,
     }
 
@@ -102,5 +128,8 @@ def main(only: list[str] | None, n: int = 10, seed: int | None = None) -> int:
         res = run_one(name, n, seed)
         (OUT / f"{name}.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
         print(f"{name}: {res['matched']} of {res['drawn']} match (pool {res['pool']}, seed {seed})")
+        if len(res["by_source"]) > 1:
+            for fam, b in res["by_source"].items():
+                print(f"  {fam}: {b['matched']} of {b['drawn']} (pool {b['pool']})")
         bad += res["drawn"] - res["matched"]
     return 1 if bad else 0

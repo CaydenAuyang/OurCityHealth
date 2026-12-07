@@ -7,7 +7,7 @@ How this was checked: every candidate source was asked one question from GitHub 
 | Family | Page | Adapter | Cities | Issues | License | Usual lag | History used |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | Global baseline (World Bank WDI) | [global.md](global.md) | built | every country in the gazetteer that WDI covers (134 of 135; not Taiwan) | 7 of 8 (no housing) | CC BY 4.0, read per indicator from WDI metadata | 6 to 36 months | 1990 on |
-| United States (BLS, EPA, Census) | [united-states.md](united-states.md) | built | 36 of the 38 US entries beyond New York | economy, cost of living, housing, environment | public domain | 1 to 5 months | 2000 or 2005 on |
+| United States (BLS, EPA, Census, FBI) | [united-states.md](united-states.md) | built | 36 of the 38 US entries beyond New York | economy, cost of living, housing, environment, safety, transport, health | public domain | 1 to 9 months | 2000 to 2015 on |
 | United Kingdom (ONS via Nomis, OHID) | [united-kingdom.md](united-kingdom.md) | built | 5 cities beyond London | economy, health | Open Government Licence | 1 to 12 months | 2004 or 2010 on |
 | Europe (Eurostat city statistics) | [europe.md](europe.md) | built | 71 cities (EU, EFTA, UK, Turkey) | economy, safety, housing, transport, environment, education | Eurostat free re-use | about 24 months | as far back as 1989, with gaps |
 | The three study cities | [study-cities.md](study-cities.md) | from the study | Hong Kong, New York, London | all 8 | read per publisher; 7 series need permission or unreadable terms | varies | varies |
@@ -17,8 +17,7 @@ What the numbers in that table rest on: the coverage table [coverage.md](coverag
 
 ## What needs a key or a Mac
 
-- **Census Bureau API** (American Community Survey: rents, health insurance, commuting for every US city): answers "Missing Key" without one. The key is free; adding it is a GitHub Actions secret, which BRIEF.md section 8 puts on Cayden's Mac (Thread 9).
-- **FBI Crime Data Explorer** (US Safety): works with the public `DEMO_KEY`, which allows about 30 requests an hour. A free api.data.gov key lifts that; same route as the Census key.
+- **Census, api.data.gov (FBI) and BLS keys**: issued 2026-12-07 and used for the US series. The monthly GitHub Actions refresh needs them stored as the repository secrets `CENSUS_API_KEY`, `DATA_GOV_API_KEY` and `BLS_API_KEY`.
 - **Japan e-Stat, Korea KOSIS, India data.gov.in**: need a registered key. India refused the connection from GitHub Actions.
 - **China NBS, Statistics Canada**: answered 403 (a bot check) from GitHub Actions.
 

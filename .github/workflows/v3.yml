@@ -59,15 +59,19 @@ jobs:
         run: pytest -v
 
   official-data:
-    # Thread 4 (official data at scale). The cloud sandboxes cannot reach statistics sites, so
-    # downloads run here. Runs only on a push whose commit message carries a tag such as
+    # Thread 4 (official data at scale). A backup route for downloads (the cloud can now fetch
+    # directly) and the monthly refresh's route. Runs only on a push whose commit message carries a tag such as
     # "[official:probe]", "[official:fetch]" or "[official:fetch,check]". "fetch-us" or "check-us"
     # limits a step to one adapter; "probe-hk_search" runs config/official/hk_search.yml;
     # "build" and "coverage" rebuild v3/data and the coverage table.
     # It downloads, rebuilds
     # and commits the snapshots, logs and data files back to the same branch. Pushes made with
-    # GITHUB_TOKEN do not start new workflow runs, so this cannot loop.
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[official:')
+    # GITHUB_TOKEN do not start new workflow runs, so this cannot loop. Never on v3 or main: a
+    # squash or merge commit there can carry a thread's tag, and this job would commit to them.
+    if: >-
+      github.event_name == 'push'
+      && github.ref_name != 'v3' && github.ref_name != 'main'
+      && contains(github.event.head_commit.message, '[official:')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
