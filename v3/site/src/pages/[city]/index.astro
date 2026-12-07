@@ -1,0 +1,263 @@
+---
+import Reading from '../../components/Reading.astro';
+import Stave from '../../components/Stave.astro';
+import Traced from '../../components/Traced.astro';
+import VoiceKey from '../../components/VoiceKey.astro';
+import Base from '../../layouts/Base.astro';
+import { loadCities, type CityVM } from '../../lib/data';
+import { yearTicks } from '../../lib/stave';
+
+export function getStaticPaths() {
+  return loadCities().map((city) => ({ params: { city: city.id }, props: { city } }));
+}
+interface Props {
+  city: CityVM;
+}
+const { city } = Astro.props;
+const ticks = yearTicks(city.t0, city.t1);
+// One credit line per source, in the source's own wording where it sets one. Each issue page repeats its own beside the figure.
+const credits = [...new Map(city.issues.flatMap((i) => (i.official ? [i.official] : [])).map((o) => [o.creditT.text, o])).values()];
+---
+
+<Base title={city.name} description={`${city.name}: what official statistics say, what local news covers and what residents search for, issue by issue.`}>
+  <div class="wrap">
+    <header class="city">
+      <p class="city__where">{city.country}</p>
+      <h1>{city.name}</h1>
+      <p class="city__lede">
+        Nine issues, three voices on each: what the official statistics say, what local news covers, and what people search for. Where the lines move together, attention is following the numbers. Where they part, there is a gap.
+      </p>
+      {!city.gatesFrozen && <p class="preview">Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
+    </header>
+
+    <section class="score" aria-labelledby="score-h" data-score>
+      <h2 id="score-h" class="visually-hidden">The city score</h2>
+      <div class="score__key">
+        <VoiceKey city={city} />
+        <p class="score__how" data-trace-exempt="prose">
+          How to read a stave: each line is drawn against its own average since the score begins, which is the middle line. Higher means the official figure is worse than usual, or attention is higher than usual. Where figures are monthly, each point is the average of the 12 months ending there.
+        </p>
+      </div>
+
+      <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
+        <div class="score__axis-in">
+          {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
+          <b class="score__chip" data-playhead-chip hidden></b>
+        </div>
+      </div>
+
+      {
+        city.issues.map((issue) => {
+          const o = issue.official;
+          return (
+            <article class="row" id={issue.id}>
+              <div class="row__text">
+                <p class="row__issue">{issue.name}</p>
+                <h3>
+                  <a href={`/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : `${issue.name} in the news and in search`}</a>
+                </h3>
+                <Reading issue={issue} quiet />
+              </div>
+              <div class="row__stave">
+                <Stave issue={issue} t0={city.t0} t1={city.t1} />
+                            </div>
+            </article>
+          );
+        })
+      }
+    </section>
+
+    {
+      credits.length > 0 && (
+        <section class="credits" aria-labelledby="credits-h">
+          <h2 id="credits-h">Official figures</h2>
+          <ul>
+            {credits.map((o) => (
+              <li>{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/score.ts';
+</script>
+
+<style>
+  .city {
+    padding-block: var(--s-8) var(--s-7);
+    max-width: 46rem;
+  }
+  .city__where {
+    color: var(--ink-3);
+    font-size: 0.9375rem;
+  }
+  .city h1 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+    font-weight: 650;
+    margin-block: var(--s-1) var(--s-5);
+  }
+  .preview {
+    display: inline-block;
+    padding: var(--s-2) var(--s-3);
+    border-left: 3px solid var(--sodium);
+    background: var(--paper);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .city__lede {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .score {
+    --text-col: minmax(17rem, 24rem);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .score__key {
+    padding: var(--s-5) var(--s-6);
+    border-bottom: 1px solid var(--rule);
+  }
+  .score__how {
+    margin-top: var(--s-4);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 56rem;
+  }
+  .score__axis,
+  .row {
+    display: grid;
+    grid-template-columns: var(--text-col) minmax(0, 1fr);
+    column-gap: var(--s-6);
+    padding-inline: var(--s-6);
+  }
+  .score__axis {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    height: 2.25rem;
+  }
+  .score__axis-in {
+    grid-column: 2;
+    position: relative;
+    margin-right: 4.25rem;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .score__axis span {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .row {
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .row__issue {
+    font-size: 0.9375rem;
+    color: var(--ink-3);
+  }
+  .row h3 {
+    font-size: var(--step-1);
+    margin-block: 0.1em var(--s-2);
+  }
+  .row h3 a {
+    text-decoration-color: transparent;
+  }
+  .row h3 a:hover {
+    text-decoration-color: currentColor;
+  }
+  .score__chip {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .score__chip[hidden] {
+    display: none;
+  }
+  .row__stave {
+    position: relative;
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+  }
+  /* The system line: one stroke down the left of every stave, as on a printed score. */
+  .row__stave::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(-1 * var(--s-6));
+    bottom: calc(-1 * var(--s-6) - 1px);
+    border-left: 1.5px solid var(--ink);
+  }
+  .row:first-of-type .row__stave::before {
+    top: 0;
+  }
+  .row:last-child .row__stave::before {
+    bottom: 0;
+  }
+
+  .credits {
+    margin-top: var(--s-6);
+    max-width: 56rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .credits h2 {
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: var(--s-1);
+  }
+  .credits ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (max-width: 56rem) {
+    .row__stave::before {
+      display: none;
+    }
+    .score__axis,
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: var(--s-4);
+    }
+    .score__key {
+      padding-inline: var(--s-4);
+    }
+    .score__axis-in {
+      grid-column: 1;
+    }
+    .score__axis span.alt {
+      display: none;
+    }
+    .row__stave {
+      margin-top: var(--s-4);
+    }
+  }
+</style>
