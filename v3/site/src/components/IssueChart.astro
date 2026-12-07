@@ -5,7 +5,7 @@
 import type { IssueVM } from '../lib/data';
 import Traced from './Traced.astro';
 import { formatNumber } from '../lib/format';
-import { BOX, linePath, scaleFor } from '../lib/chart';
+import { BOX, linePath, scaleFor, tickDecimals } from '../lib/chart';
 import { decimalsOf } from '../lib/sentence';
 import { yearTicks } from '../lib/stave';
 
@@ -29,7 +29,7 @@ const offValues = o ? o.components.flatMap((k) => inWin(k.display).map((p) => p.
 // Counts start at zero. Rates, scores and concentrations fit the data.
 const isCount = !!o && o.displayKind === 'level' && o.components.every((k) => k.raw.every((p) => Number.isInteger(p.v)));
 const sa = offValues.length ? scaleFor(offValues, isCount) : undefined;
-const offDec = o && sa ? (o.displayKind === 'yoy' ? 0 : Math.max(...sa.ticks.map(Math.abs)) >= 100 ? 0 : Number.isInteger(sa.ticks[1] - sa.ticks[0]) ? 0 : 1) : 0;
+const offDec = sa ? tickDecimals(sa.ticks) : 0;
 const offSuffix = o && (o.displayKind === 'yoy' || o.unitShort === '%') ? '%' : '';
 
 // One panel per attention voice, as percent shares on its own axis.
@@ -95,7 +95,7 @@ const play = JSON.stringify([
             {scale.ticks.map((v) => <line class:list={['grid', { zero: v === 0 }]} x1="0" x2={BOX} y1={scale.y(v, HB)} y2={scale.y(v, HB)} />)}
           </svg>
           <div class="panel__y" aria-hidden="true" data-trace-exempt="axis-tick">
-            {scale.ticks.map((v) => <span style={`top:${scale.y(v, HB)}px`}>{formatNumber(v, Number.isInteger(scale.ticks[1] - scale.ticks[0]) ? 0 : 1)}%</span>)}
+            {scale.ticks.map((v) => <span style={`top:${scale.y(v, HB)}px`}>{formatNumber(v, tickDecimals(scale.ticks))}%</span>)}
           </div>
           <div class="panel__lines">
             <svg viewBox={`0 0 ${BOX} ${HB}`} preserveAspectRatio="none" aria-hidden="true">

@@ -66,6 +66,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
           <p class="issue">{issue.name} in {city.name}</p>
           <h1>{titleT ? <Traced t={titleT} /> : title}</h1>
           <Reading issue={issue} large />
+          {o && <p class="credit">{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</p>}
         </div>
         <div slot="back" class="how">
           <h2>How we know</h2>
@@ -129,7 +130,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                   <dd>
                     {issue.search.drawn ? (
                       <p>
-                        Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track. <Traced t={city.areas.search} />.
+                        Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track.{city.areas.search && <> <Traced t={city.areas.search} />.</>}
                       </p>
                     ) : (
                       <p><Parts parts={attentionSentence(issue.search)} /></p>
@@ -241,7 +242,13 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
           o && (
             <div>
               <h3>Official</h3>
-              <p>{o.publisher}</p>
+              <p><Traced t={o.publisherT} /></p>
+              {o.creditSet && <p class="caption"><Traced t={o.creditT} /></p>}
+              {o.licenseT && (
+                <p class="caption">
+                  Terms of use: {o.licenseUrl ? <a href={o.licenseUrl} rel="noopener"><Traced t={o.licenseT} /></a> : <Traced t={o.licenseT} />}
+                </p>
+              )}
               <ul>
                 {sourceLinks.map((l) => (
                   <li>
@@ -257,12 +264,12 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
         <div>
           <h3>News outlets</h3>
           {issue.news?.cityWide && <p><Parts parts={attentionSentence(issue.news)} /> The outlets collected:</p>}
-          <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p>
+          {city.outlets.length > 0 ? <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p> : <p>No news figures for this city yet.</p>}
           {city.panelNote && <p class="caption" data-trace-exempt="prose">{city.panelNote}</p>}
         </div>
         <div>
           <h3>Search</h3>
-          {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : <p>Google Trends. <Traced t={city.areas.search} />.</p>}
+          {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.</p> : <p>No search figures for this city yet.</p>}
         </div>
       </div>
     </section>
@@ -318,6 +325,12 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
   }
   .how dd p + p {
     margin-top: var(--s-2);
+  }
+  .credit {
+    margin-top: var(--s-4);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink-3);
   }
   .how .open {
     color: var(--sodium);

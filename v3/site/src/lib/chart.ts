@@ -12,6 +12,14 @@ export function niceTicks(lo: number, hi: number, target = 4): number[] {
   return out;
 }
 
+/** Decimal places that keep neighbouring tick labels apart: none for whole steps, up to three for small ones. */
+export function tickDecimals(ticks: number[]): number {
+  if (ticks.length < 2) return Number.isInteger(ticks[0] ?? 0) ? 0 : 1;
+  const step = Math.abs(ticks[1] - ticks[0]);
+  for (let d = 0; d < 3; d++) if (Number.isInteger(Number((step * 10 ** d).toPrecision(10)))) return d;
+  return 3;
+}
+
 export interface Scale {
   ticks: number[];
   lo: number;
