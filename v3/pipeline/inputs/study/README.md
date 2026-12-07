@@ -8,4 +8,4 @@ Do not edit these files. `tests/test_inputs.py` checks every file against its ha
 for Hong Kong, New York and London reads only these files, so it makes no network call and no
 model call.
 
-The study has not yet stated a license for its dataset.
+The study's data are being licensed CC BY 4.0 (the license file is added to the study repository in December 2026).

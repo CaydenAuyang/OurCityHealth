@@ -1,5 +1,5 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "basis": "study",
  "method": {
   "summary": "Yearly change in the official indicator, signed so that positive means worse, against the yearly change in the attention share over the same window. Both are in standard deviations. r is their correlation, with a 95% interval from a block bootstrap. slope is attention change per unit of official change.",

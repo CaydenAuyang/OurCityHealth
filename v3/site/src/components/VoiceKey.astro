@@ -2,10 +2,19 @@
 // The key to the score: how each voice is drawn and what area it covers.
 import type { CityVM } from '../lib/data';
 import Traced from './Traced.astro';
+import Parts from './Parts.astro';
+import { attentionSentence } from '../lib/sentence';
 interface Props {
   city: CityVM;
 }
 const { city } = Astro.props;
+// A voice left out for the whole city says so here, once, with the reason.
+const off = (kind: 'news' | 'search') => {
+  const all = city.issues.map((i) => i[kind]).filter((a) => !!a);
+  return all.length > 0 && all.every((a) => a.cityWide) ? all[0] : undefined;
+};
+const newsOff = off('news');
+const searchOff = off('search');
 ---
 
 <dl class="key">
@@ -21,14 +30,14 @@ const { city } = Astro.props;
       <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--news" x1="1" x2="33" y1="5" y2="5"></line></svg>
       News
     </dt>
-    <dd>The share of local stories about the issue. <Traced t={city.areas.news} />.</dd>
+    <dd>{newsOff ? <Parts parts={attentionSentence(newsOff)} /> : <>The share of local stories about the issue. <Traced t={city.areas.news} />.</>}</dd>
   </div>
   <div>
     <dt>
       <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--search" x1="2" x2="33" y1="5" y2="5"></line></svg>
       Search
     </dt>
-    <dd>The share of tracked searches about it. <Traced t={city.areas.search} />.</dd>
+    <dd>{searchOff ? <Parts parts={attentionSentence(searchOff)} /> : <>The share of tracked searches about it. <Traced t={city.areas.search} />.</>}</dd>
   </div>
   <div>
     <dt><span class="k-gap" aria-hidden="true"></span>Gap{city.gapsProvisional && <span class="soft">, provisional</span>}</dt>

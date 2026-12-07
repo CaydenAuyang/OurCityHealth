@@ -9,7 +9,7 @@ import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
 import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
-import { decimalsOf, gapSentence } from '../../lib/sentence';
+import { attentionSentence, decimalsOf, gapSentence } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
 
 export function getStaticPaths() {
@@ -25,6 +25,15 @@ const o = issue.official;
 const titleT = o ? o.titleT : issue.officialMissing?.title;
 const title = titleT?.text ?? `${issue.name} in the news and in search`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
+// Source links as stored. Some carry a note after the address. Each gets a label that tells
+// it apart from the others: the site and the last part of the path.
+const sourceLinks = (o?.links ?? []).map((stored, i) => {
+  const [href, ...note] = stored.split(' ');
+  const u = new URL(href);
+  const tail = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '');
+  return { href, note: note.join(' '), short: tail ? `${host(href)} / ${tail}` : host(href), full: decodeURI(href).replace(/^https?:\/\//, ''), ptr: `${o!.file}#/source/links/${i}` };
+});
+const linkLabel = (l: (typeof sourceLinks)[number]) => (sourceLinks.filter((x) => x.short === l.short).length > 1 ? l.full : l.short);
 const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o).sort((a, b) => b.end - a.end);
 
 // Table rows: one per month of the score, newest first, with the stored values.
@@ -95,6 +104,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                 <div>
                   <dt>News</dt>
                   <dd>
+                    {!issue.news.drawn && <p><Parts parts={attentionSentence(issue.news)} /></p>}
                     <p>
                       Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and an independent model checks a sample.
                       {issue.news.kappa && (
@@ -117,9 +127,13 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                 <div>
                   <dt>Search</dt>
                   <dd>
-                    <p>
-                      Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track. <Traced t={city.areas.search} />.
-                    </p>
+                    {issue.search.drawn ? (
+                      <p>
+                        Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track. <Traced t={city.areas.search} />.
+                      </p>
+                    ) : (
+                      <p><Parts parts={attentionSentence(issue.search)} /></p>
+                    )}
                     {issue.search.failed.length > 0 && issue.search.drawn && (
                       <p class="open">
                         {uniq(issue.search.failed).length > 1 ? 'Checks' : 'Check'} still open: {uniq(issue.search.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
@@ -205,11 +219,11 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
     }
 
     {
-      issue.search?.terms && (
+      search?.terms && (
         <section class="block" aria-labelledby="terms-h">
           <h2 id="terms-h">What the search voice follows</h2>
           <ul class="pills">
-            {issue.search.terms.map((term) => (
+            {search.terms.map((term) => (
               <li>
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>
                 <span data-trace-exempt="ui">{term}</span>
@@ -229,9 +243,10 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
               <h3>Official</h3>
               <p>{o.publisher}</p>
               <ul>
-                {o.links.map((link) => (
+                {sourceLinks.map((l) => (
                   <li>
-                    <a href={link} rel="noopener" data-trace-exempt="ui">{host(link)}</a>
+                    <a href={l.href} rel="noopener" data-trace-exempt="name">{linkLabel(l)}</a>
+                    {l.note && <span class="caption" data-trace={l.ptr}> {l.note}</span>}
                   </li>
                 ))}
               </ul>
@@ -241,12 +256,13 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
         }
         <div>
           <h3>News outlets</h3>
-          <p data-trace-exempt="ui">{city.outlets.map((x) => x.name).join(', ')}.</p>
+          {issue.news?.cityWide && <p><Parts parts={attentionSentence(issue.news)} /> The outlets collected:</p>}
+          <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p>
           {city.panelNote && <p class="caption" data-trace-exempt="prose">{city.panelNote}</p>}
         </div>
         <div>
           <h3>Search</h3>
-          <p>Google Trends. <Traced t={city.areas.search} />.</p>
+          {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : <p>Google Trends. <Traced t={city.areas.search} />.</p>}
         </div>
       </div>
     </section>
@@ -430,6 +446,9 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
   }
   .sources a {
     overflow-wrap: anywhere;
+    /* Room between stacked links, so each is an easy target on a phone. */
+    display: inline-block;
+    padding-block: 0.25rem;
   }
   .sources .caption {
     margin-top: var(--s-2);

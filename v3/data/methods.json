@@ -1,5 +1,5 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "gates": {
   "official": {
    "min_history_years": 5,
@@ -17,7 +17,7 @@
    "release_lag_months": 1
   },
   "search": {
-   "area_must_match_city": true,
+   "area_scopes_that_match": ["city", "metro"],
    "max_zero_month_share": 0.1,
    "release_lag_months": 1
   },

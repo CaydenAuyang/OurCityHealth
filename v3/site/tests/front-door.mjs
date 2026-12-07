@@ -3,8 +3,8 @@
 //   npm run test:front
 // Headless Chromium draws WebGL in software (SwiftShader), which is enough to
 // check behaviour. Frame rate is measured separately (tests/frame-rate.mjs).
-import { chromium } from 'playwright';
-import { serve } from './serve.mjs';
+import { chromium } from '@playwright/test';
+import { serve } from './serve-free-port.mjs';
 
 const GL = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const results = [];
@@ -78,9 +78,9 @@ const a1 = await p.$eval('a[data-city="london"]', (a) => a.style.left);
 await p.waitForTimeout(5000);
 const a2 = await p.$eval('a[data-city="london"]', (a) => a.style.left);
 ok('Reduced motion: the globe does not spin by itself', a1 === a2);
-const liquid = await p.$eval('[data-reveal]', (r) => r.classList.contains('is-liquid'));
+const toggleShown = await p.$eval('[data-reveal-toggle]', (t) => getComputedStyle(t).display !== 'none');
 const under = await p.$eval('.reveal__under', (u) => getComputedStyle(u).clipPath);
-ok('Reduced motion: static split, no wipe', !liquid && under === 'none');
+ok('Reduced motion: static split, no wipe', !toggleShown && under === 'none');
 const t1 = Date.now();
 await Promise.all([p.waitForURL('**/london/'), p.click('a[data-city="london"] .light__name')]);
 ok('Reduced motion: the dive is a cut', Date.now() - t1 < 700, `${Date.now() - t1} ms`);

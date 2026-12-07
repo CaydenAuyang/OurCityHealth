@@ -349,7 +349,6 @@ else window.addEventListener('load', () => later(() => void goLive()), { once: t
 
 const form = document.querySelector<HTMLFormElement>('[data-find]');
 if (form) {
-  form.hidden = false;
   const input = form.querySelector('input');
   const say = form.querySelector<HTMLElement>('[data-find-status]');
   const fold = (s: string) =>
@@ -443,10 +442,8 @@ function addBlob(x: number, y: number, size: number) {
 
 function bindReveal() {
   if (!reveal || !under || !clip || !toggle) return;
-  const liquid = !reduced.matches;
-  reveal.classList.toggle('is-liquid', liquid);
-  toggle.hidden = !liquid;
-  if (!liquid) return;
+  // The layout for this was set by CSS before first paint (html.js and the motion query).
+  if (reduced.matches) return;
   let lx = NaN;
   let ly = NaN;
   reveal.addEventListener('pointermove', (e) => {

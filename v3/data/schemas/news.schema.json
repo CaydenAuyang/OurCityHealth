@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.0"
+   "const": "1.1"
   },
   "city": {
    "type": "string",
@@ -66,6 +66,9 @@
     "scope": {
      "enum": [
       "city",
+      "metro",
+      "region",
+      "country",
       "wider",
       "narrower",
       "panel"
@@ -76,6 +79,9 @@
     },
     "trends_label": {
      "type": "string"
+    },
+    "must_be_named": {
+     "type": "boolean"
     }
    },
    "required": [

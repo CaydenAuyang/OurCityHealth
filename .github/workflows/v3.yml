@@ -88,9 +88,18 @@ jobs:
           pip install -e ../pipeline
           python -m och_pipeline validate
           python -m och_pipeline trace --site dist
+      # BRIEF.md section 6: city and issue pages ship no WebGL, stay under the
+      # script budget, work from the keyboard and respect reduced motion.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Keyboard, reduced-motion and no-WebGL checks
+        run: npm test
+      # Largest paint under 2 s on a mid-range phone on 4G (Lighthouse's default
+      # mobile profile), layout shift under 0.05, script under 150 KB.
+      # Limits are in v3/site/lighthouserc.json.
+      - name: Lighthouse budgets
+        run: npx --yes @lhci/cli@0.16.1 autorun
       # The front door's keyboard path, reduced motion, WebGL off and no script
       # (DESIGN.md section 8). See v3/docs/front-door/README.md.
       - name: Front door checks
-        run: |
-          npx playwright install --with-deps chromium
-          npm run test:front
+        run: npm run test:front

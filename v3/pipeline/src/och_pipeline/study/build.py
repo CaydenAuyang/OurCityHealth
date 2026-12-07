@@ -447,6 +447,7 @@ def build_search(ctx: Context, code: str) -> dict:
         "area": {
             "name": area["name"],
             "scope": area["scope"],
+            "must_be_named": area["scope"] != "city",
             "trends_geo": terms["geos"][code],
             "trends_label": terms["geo_labels"][code],
         },
@@ -756,7 +757,9 @@ def build_all() -> dict[str, str]:
                             k for k, c in search["categories"].items() if c["published"]
                         ],
                         "issues_with_data": list(search["categories"]),
-                        "area": f"Google searches in {search['area']['name']}",
+                        "area": "Google searches in "
+                        + ("the " if search["area"]["scope"] == "metro" else "")
+                        + search["area"]["name"],
                     },
                 },
             }

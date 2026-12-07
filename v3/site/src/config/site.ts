@@ -7,6 +7,14 @@ export const site = {
   staveClamp: 3.3,
   /** A change smaller than this share of the earlier value reads as "about the same". */
   steadyBand: 0.05,
+  /**
+   * Checks that are already decided. While the other publishing checks are still being
+   * calibrated, a voice that passes its data-quality check is drawn and marked as having
+   * checks open. A voice that fails one of these is not drawn, because the answer will
+   * not change (Cayden, 2026-12-07): the search area must be the city or a named metro
+   * area, and the share of stories about the city is not lowered to let a city pass.
+   */
+  decidedChecks: ['area', 'about_city'],
 };
 
 /** How each issue reads inside a sentence. The issue list itself comes from v3/data/methods.json. */

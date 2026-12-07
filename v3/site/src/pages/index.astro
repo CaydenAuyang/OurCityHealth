@@ -25,7 +25,7 @@ const listed = [...cities].sort((a, b) => a.name.localeCompare(b.name));
           </p>
         </Reveal>
 
-        <form class="find" data-find hidden role="search">
+        <form class="find" data-find role="search">
           <label for="find-city">Search for a city</label>
           <div class="find__row">
             <input id="find-city" name="city" type="search" list="find-cities" autocomplete="off" spellcheck="false" />
@@ -106,8 +106,12 @@ const listed = [...cities].sort((a, b) => a.name.localeCompare(b.name));
     margin-top: var(--s-6);
     max-width: 28rem;
   }
-  .find[hidden] {
+  /* The form needs script; it is shown by CSS before first paint so nothing shifts. */
+  .find {
     display: none;
+  }
+  :global(html.js) .find {
+    display: block;
   }
   .find label {
     display: block;

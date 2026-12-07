@@ -54,7 +54,7 @@ const ticks = yearTicks(city.t0, city.t1);
                 <h3>
                   <a href={`/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : `${issue.name} in the news and in search`}</a>
                 </h3>
-                <Reading issue={issue} />
+                <Reading issue={issue} quiet />
               </div>
               <div class="row__stave">
                 <Stave issue={issue} t0={city.t0} t1={city.t1} />

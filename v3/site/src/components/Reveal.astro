@@ -73,7 +73,7 @@ const layers = cities.flatMap((c) => {
   <svg class="reveal__defs" width="0" height="0" aria-hidden="true" focusable="false">
     <clipPath id="reveal-clip" clipPathUnits="userSpaceOnUse" data-reveal-clip></clipPath>
   </svg>
-  <button class="reveal__toggle" type="button" aria-pressed="false" aria-controls="reveal-under" data-reveal-toggle hidden>
+  <button class="reveal__toggle" type="button" aria-pressed="false" aria-controls="reveal-under" data-reveal-toggle>
     <span data-when="off">Show what was measured</span><span data-when="on">Show the question</span>
   </button>
 </div>
@@ -187,7 +187,9 @@ const layers = cities.flatMap((c) => {
     border-top: 3px dotted var(--night-search);
   }
 
+  /* Shown only where the wipe runs, decided by CSS before first paint so nothing shifts. */
   .reveal__toggle {
+    display: none;
     justify-self: start;
     font: inherit;
     font-size: 0.9375rem;
@@ -219,16 +221,17 @@ const layers = cities.flatMap((c) => {
   }
 
   /* With script and motion allowed, the measured layer sits on top of the
-     headline in the same place, and shows only where it has been wiped. */
+     headline in the same place, and shows only where it has been wiped.
+     Keyed on html.js (set in the head) so the layout is final at first paint. */
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .reveal.is-liquid {
+    :global(html.js) .reveal {
       grid-template-areas: 'stack' 'toggle';
     }
-    :global(html.js) .reveal.is-liquid .reveal__head,
-    :global(html.js) .reveal.is-liquid .reveal__under {
+    :global(html.js) .reveal .reveal__head,
+    :global(html.js) .reveal .reveal__under {
       grid-area: stack;
     }
-    :global(html.js) .reveal.is-liquid .reveal__under {
+    :global(html.js) .reveal .reveal__under {
       clip-path: url(#reveal-clip);
       align-self: stretch;
       display: flex;
@@ -237,13 +240,14 @@ const layers = cities.flatMap((c) => {
       cursor: crosshair;
       touch-action: pan-y;
     }
-    :global(html.js) .reveal.is-liquid .reveal__head {
+    :global(html.js) .reveal .reveal__head {
       align-self: center;
     }
-    :global(html.js) .reveal.is-liquid .reveal__toggle {
+    :global(html.js) .reveal .reveal__toggle {
+      display: inline-block;
       grid-area: toggle;
     }
-    :global(html.js) .reveal.is-liquid.is-open .reveal__under {
+    :global(html.js) .reveal.is-open .reveal__under {
       clip-path: none;
     }
   }

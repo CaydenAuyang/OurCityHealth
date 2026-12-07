@@ -6,8 +6,8 @@
 // Headless Chromium has no GPU here: WebGL runs in software (SwiftShader), so
 // these figures are a floor, not what a phone's GPU does.
 import { writeFileSync } from 'node:fs';
-import { chromium, devices } from 'playwright';
-import { serve } from './serve.mjs';
+import { chromium, devices } from '@playwright/test';
+import { serve } from './serve-free-port.mjs';
 
 const [, , label = 'run', throttle = '1', tracePath, outPath] = process.argv;
 const { url: base, close } = await serve();

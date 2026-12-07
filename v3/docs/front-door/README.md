@@ -13,7 +13,7 @@ The page at `/`: the globe at night with cities as lights, the city search, and 
 | `v3/site/src/scripts/globe-gl.ts` | The live globe: one WebGL shader, loaded after first paint |
 | `v3/site/src/lib/globe.ts` | The one projection used by the still globe, the lights and the shader |
 | `v3/site/src/lib/geo.ts`, `src/pages/globe/land.svg.ts` | Land outlines (Natural Earth 1:110m, public domain, via `world-atlas`), at build time only |
-| `v3/site/tests/front-door.mjs` | Browser checks: keyboard, reduced motion, WebGL off, no script (`npm run test:front`) |
+| `v3/site/tests/front-door.mjs` | Browser checks: keyboard, reduced motion, WebGL off, no script (`npm run test:front`, run in CI). The page is also in the Lighthouse budgets (`lighthouserc.json`) |
 | `v3/site/tests/frame-rate.mjs` | The frame-rate trace (`npm run test:frame-rate -- <label> <cpu-throttle> [trace] [summary]`) |
 
 ## How each effect degrades
@@ -48,7 +48,9 @@ Measured in the cloud with headless Chromium on an iPhone 11 sized viewport (414
 | Software WebGL, traced (`frame-rate-swiftshader-traced.json`, trace in `trace-iphone11-swiftshader.json.gz`) | 56.8 fps | 56.8 fps | 57.6 fps | 60.0 fps |
 | Software WebGL, CPU slowed four times (`frame-rate-swiftshader-cpu4x.json`) | 38.9 fps | 33.2 fps | 32.2 fps | 43.1 fps |
 
-Median frame time is 16.7 ms in every phase of the unthrottled runs. The trace opens in the Performance panel of Chrome's developer tools (unzip it first).
+Median frame time is 16.7 ms in every phase of the unthrottled runs.
+
+Lighthouse (mobile profile, three runs) on `/`: largest paint 1.06 s, layout shift 0, accessibility 100. Total blocking time is 440 to 750 ms, from drawing the land texture and starting WebGL after load; it is not one of the budgets, but it is the first thing to move off the main thread if it matters. The trace opens in the Performance panel of Chrome's developer tools (unzip it first).
 
 Not yet measured: a real phone GPU. A run on Cayden's Mac was tried and did not complete (the Claude app's browser does not open local addresses). The checks to run there, or on a phone, are in `tests/frame-rate.mjs`.
 
