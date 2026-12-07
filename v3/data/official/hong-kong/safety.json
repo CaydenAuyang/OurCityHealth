@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "safety",
  "issue_name": "Safety",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Hong Kong Police Force",
   "links": ["https://www.police.gov.hk/ppp_en/09_statistics/csc_2001_2013.html", "https://www.police.gov.hk/info/doc/statistics_charts.xls", "https://web.archive.org/web/20170623010845id_/http://www.police.gov.hk/info/doc/statistics_charts.xls"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Hong Kong Police Force website copyright notice",
+   "url": "https://www.police.gov.hk/ppp_en/11_useful_info/disclaimer.html",
+   "reuse": "permission_required",
+   "conditions": "Reproduction or making available to the public needs prior written authorization from the Hong Kong Police Force.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "From the Hong Kong Police Force website. Its notice reserves republication to written permission. Not shown until permission is on file.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years."
+  "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -178,10 +185,17 @@
   "source": {
    "publisher": "Hong Kong Police Force",
    "links": ["https://www.police.gov.hk/ppp_en/09_statistics/csc_2001_2013.html", "https://www.police.gov.hk/info/doc/statistics_charts.xls", "https://web.archive.org/web/20170623010845id_/http://www.police.gov.hk/info/doc/statistics_charts.xls"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Hong Kong Police Force website copyright notice",
+    "url": "https://www.police.gov.hk/ppp_en/11_useful_info/disclaimer.html",
+    "reuse": "permission_required",
+    "conditions": "Reproduction or making available to the public needs prior written authorization from the Hong Kong Police Force.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From the Hong Kong Police Force website. Its notice reserves republication to written permission. Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years."
+   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -300,7 +314,7 @@
     {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

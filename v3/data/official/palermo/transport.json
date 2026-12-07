@@ -1,0 +1,153 @@
+{
+ "contract_version": "1.2",
+ "city": "palermo",
+ "issue": "transport",
+ "issue_name": "Transport",
+ "voice": "official",
+ "published": true,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 23.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_tt1060i_it005c",
+  "role": "main",
+  "name": "People killed in road accidents per 10000 pop., Palermo",
+  "short_title": "Road deaths per 10",
+  "unit": "people killed in road accidents per 10",
+  "unit_short": "per 10",
+  "worse_when": "higher",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_ctran, indicator TT1060I, city IT005C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Palermo (city, Eurostat IT005C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_ctran/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [
+  {"start": "2019", "end": null, "kind": "series", "note": "Eurostat flags a break here."},
+  {"start": "2024", "end": null, "kind": "series", "note": "Eurostat flags a break here."}
+ ],
+ "release_lag_months": 24.0,
+ "history_years": 23.0,
+ "freshness": {
+  "last_period_end": "2024-12-31",
+  "expected_next_by": "2027-12-31",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2001", "period_end": "2001-12-31", "value": 0.71, "provisional": false, "break": false},
+    {"period": "2010", "period_end": "2010-12-31", "value": 0.59, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 0.5, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-12-31", "value": 0.27, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 0.34, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-12-31", "value": 0.35, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 0.27, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 0.37, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 0.4, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 0.3, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 0.4, "provisional": false, "break": true},
+    {"period": "2020", "period_end": "2020-12-31", "value": 0.29, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-12-31", "value": 0.3, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-12-31", "value": 0.3, "provisional": false, "break": false},
+    {"period": "2023", "period_end": "2023-12-31", "value": 0.43, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-12-31", "value": 0.35, "provisional": false, "break": true}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2024",
+     "value": 0.35
+    },
+    "year_ago": {
+     "period": "2023",
+     "value": 0.43
+    },
+    "five_years_ago": {
+     "period": "2019",
+     "value": 0.4
+    },
+    "change_1y": -0.08,
+    "change_1y_pct": -18.604651,
+    "change_5y": -0.05,
+    "change_5y_pct": -12.5,
+    "rate_12m": -18.604651,
+    "rate_12m_year_ago": 43.333333,
+    "highest": {
+     "period": "2001",
+     "value": 0.71
+    },
+    "lowest": {
+     "period": "2015",
+     "value": 0.27
+    },
+    "first": {
+     "period": "2001",
+     "value": 0.71
+    },
+    "n_values": 16
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2011-12", "value": -0.09, "break": false},
+  {"month": "2012-12", "value": -0.23, "break": false},
+  {"month": "2013-12", "value": 0.07, "break": false},
+  {"month": "2014-12", "value": 0.01, "break": false},
+  {"month": "2015-12", "value": -0.08, "break": false},
+  {"month": "2016-12", "value": 0.1, "break": false},
+  {"month": "2017-12", "value": 0.03, "break": false},
+  {"month": "2018-12", "value": -0.1, "break": false},
+  {"month": "2019-12", "value": 0.1, "break": true},
+  {"month": "2020-12", "value": -0.11, "break": false},
+  {"month": "2021-12", "value": 0.01, "break": false},
+  {"month": "2022-12", "value": 0.0, "break": false},
+  {"month": "2023-12", "value": 0.13, "break": false},
+  {"month": "2024-12", "value": -0.08, "break": true}
+ ],
+ "latest_yearly_change": {
+  "month": "2024-12",
+  "value": -0.08,
+  "break": true,
+  "direction": "better"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

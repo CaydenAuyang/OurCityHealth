@@ -63,7 +63,9 @@ def test_gates_are_the_briefs_starting_values_and_not_frozen():
 
 def test_what_the_three_cities_measure(built):
     """Pinned so that a change in the gate results is seen and explained, not silent."""
-    cities = {c["id"]: c for c in json.loads(built["cities.json"])["cities"]}
+    cities = {
+        c["id"]: c for c in json.loads(built["cities.json"])["cities"] if c["basis"] == "study"
+    }
     news = {cid: json.loads(built[f"news/{cid}.json"]) for cid in cities}
     failed = {
         cid: [c["id"] for c in d["gate"]["checks"] if not c["passes"]] for cid, d in news.items()
@@ -105,12 +107,39 @@ def test_what_the_three_cities_measure(built):
     ]
     assert not cities["london"]["voices"]["search"]["published"]
     assert cities["london"]["voices"]["search"]["issues_published"] == []
-    # official: no license is recorded for any study series, so none is published yet
-    for cid in cities:
-        assert cities[cid]["voices"]["official"]["issues_published"] == []
-        assert not cities[cid]["voices"]["alignment"]["published"]
-    d = json.loads(built["official/new-york/safety.json"])
+    # official: licenses are read from each publisher's terms (config/official/). A series
+    # passes when its terms let a free, non-commercial site show it and it is fresh.
+    # (stale_grace_months is 1: see the reason in gates.yml)
+    assert cities["hong-kong"]["voices"]["official"]["issues_published"] == [
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+    ]
+    assert cities["new-york"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "housing",
+        "environment",
+        "health",
+        "cost_of_living",
+    ]
+    assert cities["london"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "education",
+        "cost_of_living",
+    ]
+    # Hong Kong crime: the police's terms reserve republication to written permission
+    d = json.loads(built["official/hong-kong/safety.json"])
     assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["license"]
+    assert d["source"]["license"]["reuse"] == "permission_required"
+    # New York unemployment: the data.ny.gov terms could not be read, so it is not shown
+    d = json.loads(built["official/new-york/economy.json"])
+    assert "license" in [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    assert d["source"]["license"]["reuse"] == "unverified"
 
 
 def test_canonical_json():

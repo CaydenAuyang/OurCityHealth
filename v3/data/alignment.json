@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "basis": "study",
  "method": {
   "summary": "Yearly change in the official indicator, signed so that positive means worse, against the yearly change in the attention share over the same window. Both are in standard deviations. r is their correlation, with a 95% interval from a block bootstrap. slope is attention change per unit of official change.",
@@ -88,7 +88,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -140,7 +140,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -244,7 +244,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -400,7 +400,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -454,7 +454,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -558,7 +558,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -662,7 +662,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -714,7 +714,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -818,7 +818,7 @@
      "band": null
     },
     "search": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -847,7 +847,7 @@
   "london": {
    "safety": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -899,7 +899,7 @@
    },
    "economy": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -951,7 +951,7 @@
    },
    "housing": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [

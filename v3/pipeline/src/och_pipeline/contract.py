@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -162,11 +162,23 @@ INDICATOR_BODY = {
         {
             "publisher": {"type": "string"},
             "links": arr({"type": "string", "pattern": "^https?://"}),
-            "license": nullable(obj({"name": {"type": "string"}, "url": {"type": "string"}})),
+            "license": nullable(
+                obj(
+                    {"name": {"type": "string"}, "url": {"type": "string"}},
+                    {
+                        "reuse": {
+                            "enum": ["open", "non_commercial", "permission_required", "unverified"]
+                        },
+                        "conditions": STR_OR_NULL,
+                        "checked": DATE,
+                    },
+                )
+            ),
             "license_note": STR_OR_NULL,
             "retrieved_between": DATE_PAIR,
             "fallback_used": STR_OR_NULL,
-        }
+        },
+        {"attribution": STR_OR_NULL},
     ),
     "revisions": arr(obj({"retrieved_between": DATE_PAIR, "note": {"type": "string"}})),
     "breaks": arr(
@@ -214,6 +226,62 @@ INDICATOR_BODY = {
         )
     ),
 }
+
+SOURCE = INDICATOR_BODY["source"]
+
+# baseline.json: harmonized country-level indicators, so every city on the globe holds a real
+# number. Each value covers the whole country, never the city (area_scope "country").
+BASELINE_COUNTRY = obj(
+    {
+        "name": {"type": "string"},
+        "published": BOOL,
+        "gate": GATE,
+        "periods": arr({"type": "string", "pattern": r"^\d{4}$"}),
+        "values": arr(NUM),
+        "history_years": NUM_OR_NULL,
+        "freshness": FRESHNESS_OFFICIAL,
+        "facts": LEVEL_FACTS,
+    }
+)
+BASELINE = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "as_of": DATE,
+        "note": {"type": "string"},
+        "indicators": arr(
+            obj(
+                {
+                    "id": {"type": "string"},
+                    "issue": ISSUE_ID,
+                    "name": {"type": "string"},
+                    "short_title": {"type": "string", "maxLength": 40},
+                    "unit": {"type": "string"},
+                    "unit_short": {"type": "string"},
+                    "worse_when": {"enum": ["higher", "lower", "faster"]},
+                    "frequency": {"const": "A"},
+                    "area_scope": {"const": "country"},
+                    "construction": STR_OR_NULL,
+                    "caveats": STR_OR_NULL,
+                    "source": SOURCE,
+                    "release_lag_months": NUM,
+                    "countries": map_of(BASELINE_COUNTRY, keys=r"^[A-Z]{2}$"),
+                }
+            )
+        ),
+        "cities": map_of(
+            obj(
+                {
+                    "name": {"type": "string"},
+                    "country": {"type": "string", "pattern": "^[A-Z]{2}$"},
+                    "lat": {"type": "number", "minimum": -90, "maximum": 90},
+                    "lon": {"type": "number", "minimum": -180, "maximum": 180},
+                }
+            ),
+            keys=r"^[a-z][a-z0-9-]*$",
+        ),
+        "provenance": PROVENANCE,
+    }
+)
 
 OFFICIAL = obj(
     {
@@ -361,7 +429,7 @@ VOICE_SUMMARY = obj(
         "published": BOOL,
         "issues_published": arr(ISSUE_ID),
         "issues_with_data": arr(ISSUE_ID),
-        "area": {"type": "string"},
+        "area": STR_OR_NULL,
     }
 )
 
@@ -557,9 +625,9 @@ STATUS = obj(
                             }
                         )
                     ),
-                    "news": STATUS_VOICE,
-                    "search": STATUS_VOICE,
-                }
+                },
+                # a city has news and search entries when it has those voices (1.2)
+                {"news": STATUS_VOICE, "search": STATUS_VOICE},
             )
         ),
         "provenance": PROVENANCE,
@@ -604,6 +672,7 @@ MANIFEST = obj(
 SCHEMAS: dict[str, dict] = {
     "cities": CITIES,
     "official": OFFICIAL,
+    "baseline": BASELINE,
     "news": NEWS,
     "search": SEARCH,
     "validation": VALIDATION,
@@ -617,6 +686,7 @@ SCHEMAS: dict[str, dict] = {
 TITLES = {
     "cities": "cities.json: the cities and which voices are published for each",
     "official": "official/{city}/{issue}.json: one official indicator and its backup",
+    "baseline": "baseline.json: country-level indicators behind every city on the globe",
     "news": "news/{city}.json: local news coverage by month and category",
     "search": "search/{city}.json: search interest by month and category",
     "validation": "validation/{city}.json: how the news labels were checked",
@@ -647,6 +717,7 @@ def kind_of(rel_path: str) -> str | None:
             return kind
     top = {
         "cities.json": "cities",
+        "baseline.json": "baseline",
         "alignment.json": "alignment",
         "status.json": "status",
         "methods.json": "methods",
@@ -714,6 +785,20 @@ def _official_problems(rel: str, doc: dict) -> list[str]:
     return out
 
 
+def _baseline_problems(rel: str, doc: dict) -> list[str]:
+    out = []
+    for ind in doc["indicators"]:
+        for code, c in ind["countries"].items():
+            where = f"{rel}#{ind['id']}/{code}"
+            if len(c["periods"]) != len(c["values"]):
+                out.append(f"{where}: periods and values differ in length")
+            if c["periods"] != sorted(set(c["periods"])):
+                out.append(f"{where}: periods are not in order or repeat")
+            if c["published"] and not c["gate"]["passes"]:
+                out.append(f"{where}: published without passing its gate")
+    return out
+
+
 def validate_doc(rel: str, doc: Any) -> list[str]:
     """Problems with one file, given its path under v3/data/ and its parsed content."""
     kind = kind_of(rel)
@@ -726,6 +811,8 @@ def validate_doc(rel: str, doc: Any) -> list[str]:
         problems += _series_problems(rel, doc)
     if kind == "official":
         problems += _official_problems(rel, doc)
+    if kind == "baseline":
+        problems += _baseline_problems(rel, doc)
     return problems
 
 
@@ -770,8 +857,18 @@ def validate_dir(data_dir: Path) -> list[str]:
     issues = {i["id"]: i for i in config.issues()}
     for city in docs["cities.json"]["cities"]:
         cid = city["id"]
+        # A city carries the files of a voice only when that voice has data for it (1.2).
+        has = {
+            "news": bool(city["voices"]["news"]["issues_with_data"]),
+            "search": bool(city["voices"]["search"]["issues_with_data"]),
+        }
+        has["validation"] = has["gaps"] = has["news"]
         for kind in ("news", "search", "validation", "gaps"):
             rel = f"{kind}/{cid}.json"
+            if not has[kind]:
+                if rel in files:
+                    problems.append(f"{rel}: present, but cities.json says {cid} has no {kind}")
+                continue
             if rel not in files:
                 problems.append(f"{rel}: missing for a city in cities.json")
             elif rel in docs and docs[rel]["city"] != cid:
@@ -779,6 +876,14 @@ def validate_dir(data_dir: Path) -> list[str]:
         for issue, spec in issues.items():
             rel = f"official/{cid}/{issue}.json"
             if "official" in spec["voices"]:
+                # Study cities carry every official issue; pipeline cities carry the issues
+                # that have data (and may carry a planned, still missing one).
+                needed = (
+                    city["basis"] == "study"
+                    or issue in city["voices"]["official"]["issues_with_data"]
+                )
+                if rel not in files and not needed:
+                    continue
                 if rel not in files:
                     problems.append(f"{rel}: missing")
                 elif rel not in docs:

@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "education",
  "issue_name": "Education",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 13.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -39,9 +39,10 @@
   "publisher": "Hong Kong Examinations and Assessment Authority",
   "links": ["https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/dseexamstatYY_3.pdf (YY = 12 to 25)"],
   "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license_note": "From HKEAA examination reports. HKEAA's terms of reuse could not be read on 2026-12-07; recent years are also on DATA.GOV.HK, but not the whole history the series uses.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "2012 read by OCR from a scanned PDF; 2026 statistics not found at the usual address."
+  "fallback_used": "2012 read by OCR from a scanned PDF; 2026 statistics not found at the usual address.",
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -156,10 +157,17 @@
   "source": {
    "publisher": "Education Bureau",
    "links": ["https://www.edb.gov.hk/attachment/en/about-edb/publication-stat/figures/pri.xlsx", "https://www.edb.gov.hk/attachment/en/about-edb/publication-stat/figures/sec.xlsx", "https://www.info.gov.hk/gia/general/202110/27/P2021102700368.htm"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Education Bureau website copyright notice",
+    "url": "https://www.edb.gov.hk/en/important-notices/index.html",
+    "reuse": "permission_required",
+    "conditions": "Download for personal or non-commercial internal use only; making it available to the public needs prior written authorization.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From an Education Bureau spreadsheet. Its notice reserves making material available to the public to written authorization. Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -294,7 +302,7 @@
     {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }
