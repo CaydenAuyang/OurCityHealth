@@ -186,8 +186,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Albuquerque. Each indicator states the exact area it covers."
     },
     "news": {
@@ -432,8 +432,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Austin. Each indicator states the exact area it covers."
     },
     "news": {
@@ -473,8 +473,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Baltimore. Each indicator states the exact area it covers."
     },
     "news": {
@@ -637,8 +637,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Boston. Each indicator states the exact area it covers."
     },
     "news": {
@@ -719,8 +719,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Brooklyn. Each indicator states the exact area it covers."
     },
     "news": {
@@ -924,8 +924,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Charlotte. Each indicator states the exact area it covers."
     },
     "news": {
@@ -965,8 +965,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Chicago. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1006,8 +1006,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Columbus. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1088,8 +1088,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Dallas. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1129,8 +1129,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Denver. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1170,8 +1170,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Detroit. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1416,8 +1416,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for El Paso. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1539,8 +1539,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Fort Worth. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1621,8 +1621,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Fresno. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1949,8 +1949,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Houston. Each indicator states the exact area it covers."
     },
     "news": {
@@ -1990,8 +1990,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Indianapolis. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2113,8 +2113,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Jacksonville. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2318,8 +2318,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Las Vegas. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2523,8 +2523,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Los Angeles. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2728,8 +2728,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Manhattan. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2810,8 +2810,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Memphis. Each indicator states the exact area it covers."
     },
     "news": {
@@ -2892,8 +2892,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Milwaukee. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3015,8 +3015,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["environment"],
-     "issues_with_data": ["environment"],
+     "issues_published": ["safety", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Nashville. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3097,8 +3097,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Oklahoma City. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3261,8 +3261,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Philadelphia. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3302,8 +3302,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Phoenix. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3343,8 +3343,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Portland. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3466,8 +3466,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Queens. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3630,8 +3630,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for San Antonio. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3671,8 +3671,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for San Diego. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3712,8 +3712,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for San Francisco. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3753,8 +3753,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for San Jose. Each indicator states the exact area it covers."
     },
     "news": {
@@ -3794,8 +3794,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Seattle. Each indicator states the exact area it covers."
     },
     "news": {
@@ -4040,8 +4040,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for The Bronx. Each indicator states the exact area it covers."
     },
     "news": {
@@ -4081,8 +4081,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "environment"],
-     "issues_with_data": ["economy", "environment"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Tucson. Each indicator states the exact area it covers."
     },
     "news": {
@@ -4368,8 +4368,8 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "environment", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "environment", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Washington. Each indicator states the exact area it covers."
     },
     "news": {

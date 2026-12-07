@@ -364,6 +364,17 @@
   },
   "albuquerque": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_nm0010100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct3502000000000",
      "published": true,
@@ -375,6 +386,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_3502000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_3502000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_10740",
      "published": true,
@@ -382,6 +415,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_3502000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -586,6 +630,17 @@
   },
   "austin": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_tx2270100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4805000000000",
      "published": true,
@@ -593,6 +648,28 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "housing": {
+     "indicator": "us_acs_rent_place_4805000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4805000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -607,11 +684,33 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4805000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
     }
    }
   },
   "baltimore": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_mdbpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct2404000000000",
      "published": true,
@@ -634,6 +733,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_2404000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_12580",
      "published": true,
@@ -641,6 +751,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_2404000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -837,6 +958,17 @@
   },
   "boston": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ma0130100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct2507000000000",
      "published": true,
@@ -859,6 +991,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_2507000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_14460",
      "published": true,
@@ -866,6 +1009,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_2507000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -977,6 +1131,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_county_36047",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_35620",
      "published": true,
@@ -984,6 +1149,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_county_36047",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1184,6 +1360,17 @@
   },
   "charlotte": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_nc0600100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct3712000000000",
      "published": true,
@@ -1191,6 +1378,28 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "housing": {
+     "indicator": "us_acs_rent_place_3712000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_3712000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1205,11 +1414,33 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_3712000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
     }
    }
   },
   "chicago": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ilcpd0000",
+     "published": false,
+     "failed_checks": ["fresh"],
+     "freshness": {
+      "last_period_end": "2026-03-31",
+      "expected_next_by": "2026-06-30",
+      "as_of": "2026-12-07",
+      "stale": true
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct1714000000000",
      "published": true,
@@ -1232,6 +1463,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_1714000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_16980",
      "published": true,
@@ -1239,6 +1481,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_1714000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1258,6 +1511,17 @@
   },
   "columbus": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ohcop0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct3918000000000",
      "published": true,
@@ -1269,6 +1533,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_3918000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_3918000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_18140",
      "published": true,
@@ -1276,6 +1562,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_3918000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1299,6 +1596,17 @@
   },
   "dallas": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_txdpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4819000000000",
      "published": true,
@@ -1321,6 +1629,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_4819000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_19100",
      "published": true,
@@ -1328,6 +1647,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4819000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1347,6 +1677,17 @@
   },
   "denver": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_codpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0820000000000",
      "published": true,
@@ -1369,6 +1710,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_0820000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_19740",
      "published": true,
@@ -1376,6 +1728,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0820000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1395,6 +1758,17 @@
   },
   "detroit": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_mi8234900",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct2622000000000",
      "published": true,
@@ -1417,6 +1791,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_2622000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_19820",
      "published": true,
@@ -1424,6 +1809,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_2622000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1705,6 +2101,17 @@
   },
   "el-paso": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_tx0710200",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4824000000000",
      "published": true,
@@ -1716,6 +2123,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_4824000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4824000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_21340",
      "published": true,
@@ -1723,6 +2152,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4824000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1827,6 +2267,17 @@
   },
   "fort-worth": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_tx2201200",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4827000000000",
      "published": true,
@@ -1849,6 +2300,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_4827000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_19100",
      "published": true,
@@ -1856,6 +2318,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4827000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1945,6 +2418,17 @@
   },
   "fresno": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ca0100500",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0627000000000",
      "published": true,
@@ -1956,6 +2440,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_0627000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_0627000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_23420",
      "published": true,
@@ -1963,6 +2469,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0627000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2373,6 +2890,17 @@
   },
   "houston": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_txhpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-08-31",
+      "expected_next_by": "2026-11-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4835000000000",
      "published": true,
@@ -2395,6 +2923,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_4835000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_26420",
      "published": true,
@@ -2402,6 +2941,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4835000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2421,6 +2971,17 @@
   },
   "indianapolis": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_inipd0000",
+     "published": false,
+     "failed_checks": ["fresh"],
+     "freshness": {
+      "last_period_end": "2026-02-28",
+      "expected_next_by": "2026-05-31",
+      "as_of": "2026-12-07",
+      "stale": true
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct1836003000000",
      "published": true,
@@ -2432,6 +2993,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_1836003",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_1836003",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_26900",
      "published": true,
@@ -2439,6 +3022,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_1836003",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2499,6 +3093,17 @@
   },
   "jacksonville": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_fl0160000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct1235000000000",
      "published": true,
@@ -2510,6 +3115,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_1235000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_1235000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_27260",
      "published": true,
@@ -2517,6 +3144,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_1235000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2695,6 +3333,17 @@
   },
   "las-vegas": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_nv0020100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-08-31",
+      "expected_next_by": "2026-11-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct3240000000000",
      "published": true,
@@ -2706,6 +3355,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_3240000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_3240000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_29820",
      "published": true,
@@ -2713,6 +3384,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_3240000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2935,6 +3617,17 @@
   },
   "los-angeles": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ca0194200",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0644000000000",
      "published": true,
@@ -2957,6 +3650,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_0644000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_31080",
      "published": true,
@@ -2964,6 +3668,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0644000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3197,6 +3912,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_county_36061",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_35620",
      "published": true,
@@ -3204,6 +3930,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_county_36061",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3271,6 +4008,17 @@
   },
   "memphis": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_tnmpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4748000000000",
      "published": true,
@@ -3282,6 +4030,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_4748000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4748000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_32820",
      "published": true,
@@ -3289,6 +4059,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4748000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3334,6 +4115,17 @@
   },
   "milwaukee": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_wimpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct5553000000000",
      "published": true,
@@ -3345,6 +4137,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_5553000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_5553000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_33340",
      "published": true,
@@ -3352,6 +4166,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_5553000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3467,6 +4292,39 @@
   },
   "nashville": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_tn0190100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "housing": {
+     "indicator": "us_acs_rent_place_4752006",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4752006",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_34980",
      "published": true,
@@ -3474,6 +4332,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4752006",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3552,6 +4421,17 @@
   },
   "oklahoma-city": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ok0550600",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4055000000000",
      "published": true,
@@ -3563,6 +4443,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_4055000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4055000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_36420",
      "published": true,
@@ -3570,6 +4472,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4055000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3711,6 +4624,17 @@
   },
   "philadelphia": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_papep0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4260000000000",
      "published": true,
@@ -3733,6 +4657,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_4260000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_37980",
      "published": true,
@@ -3740,6 +4675,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4260000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3759,6 +4705,17 @@
   },
   "phoenix": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_az0072300",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0455000000000",
      "published": true,
@@ -3781,6 +4738,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_0455000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_38060",
      "published": true,
@@ -3788,6 +4756,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0455000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3807,6 +4786,17 @@
   },
   "portland": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_or0260200",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4159000000000",
      "published": true,
@@ -3818,6 +4808,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_4159000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4159000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_38900",
      "published": true,
@@ -3825,6 +4837,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4159000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3962,6 +4985,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_county_36081",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_35620",
      "published": true,
@@ -3969,6 +5003,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_county_36081",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4165,6 +5210,17 @@
   },
   "san-antonio": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_txspd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct4865000000000",
      "published": true,
@@ -4172,6 +5228,28 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "housing": {
+     "indicator": "us_acs_rent_place_4865000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_4865000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4186,11 +5264,33 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_4865000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
     }
    }
   },
   "san-diego": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ca0371100",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-11-30",
+      "expected_next_by": "2027-02-28",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0666000000000",
      "published": true,
@@ -4213,6 +5313,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_0666000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_41740",
      "published": true,
@@ -4220,6 +5331,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0666000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4239,6 +5361,17 @@
   },
   "san-francisco": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ca0380100",
+     "published": false,
+     "failed_checks": ["fresh"],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2026-03-31",
+      "as_of": "2026-12-07",
+      "stale": true
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0667000000000",
      "published": true,
@@ -4261,6 +5394,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_0667000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_41860",
      "published": true,
@@ -4268,6 +5412,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0667000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4287,6 +5442,17 @@
   },
   "san-jose": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_ca0431300",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0668000000000",
      "published": true,
@@ -4294,6 +5460,28 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "housing": {
+     "indicator": "us_acs_rent_place_0668000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_0668000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4308,11 +5496,33 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0668000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
     }
    }
   },
   "seattle": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_waspd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct5363000000000",
      "published": true,
@@ -4335,6 +5545,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_5363000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_42660",
      "published": true,
@@ -4342,6 +5563,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_5363000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4678,6 +5910,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_county_36005",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_35620",
      "published": true,
@@ -4685,6 +5928,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_county_36005",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4704,6 +5958,17 @@
   },
   "tucson": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_az0100300",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct0477000000000",
      "published": true,
@@ -4715,6 +5980,28 @@
       "stale": false
      }
     },
+    "housing": {
+     "indicator": "us_acs_rent_place_0477000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "transport": {
+     "indicator": "us_acs_commute_place_0477000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_46060",
      "published": true,
@@ -4722,6 +6009,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_0477000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -5018,6 +6316,17 @@
   },
   "washington": {
    "official": {
+    "safety": {
+     "indicator": "us_fbi_violent_dcmpd0000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "economy": {
      "indicator": "us_laus_ct1150000000000",
      "published": true,
@@ -5040,6 +6349,17 @@
       "stale": false
      }
     },
+    "transport": {
+     "indicator": "us_acs_commute_place_1150000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
     "environment": {
      "indicator": "us_epa_aqi_47900",
      "published": true,
@@ -5047,6 +6367,17 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
+      "as_of": "2026-12-07",
+      "stale": false
+     }
+    },
+    "health": {
+     "indicator": "us_acs_uninsured_place_1150000",
+     "published": true,
+     "failed_checks": [],
+     "freshness": {
+      "last_period_end": "2025-12-31",
+      "expected_next_by": "2027-09-30",
       "as_of": "2026-12-07",
       "stale": false
      }

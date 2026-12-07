@@ -192,3 +192,57 @@ def test_refetched_study_series_equal_the_study_where_both_have_a_value():
         "hk_safety_backup": (12, 0, 13),
         "hk_education_main": (9, 0, 5),  # DATA.GOV.HK has 2017 to 2025
     }
+
+
+def test_fbi_agency_is_the_city_police_or_a_stated_override():
+    from och_pipeline.official.adapters import us_fbi
+
+    cities = gazetteer.by_id()
+    c = us.cfg()
+    houston = us_fbi.agency_for(c, "houston", us.match(cities["houston"]))
+    assert (houston["ori"], houston["scope"]) == ("TXHPD0000", "city")
+    # Charlotte-Mecklenburg police cover more than the city: the override says so
+    charlotte = us_fbi.agency_for(c, "charlotte", us.match(cities["charlotte"]))
+    assert (charlotte["ori"], charlotte["scope"]) == ("NC0600100", "wider")
+    # a borough is matched to a county, not a police force
+    assert us_fbi.agency_for(c, "brooklyn", us.match(cities["brooklyn"])) is None
+
+
+def test_fbi_crime_series_mark_the_move_to_incident_reporting():
+    doc = json.loads((check.DATA / "official" / "houston" / "safety.json").read_text())
+    assert doc["indicator"]["id"] == "us_fbi_violent_txhpd0000"
+    assert doc["source"]["license"]["reuse"] == "open"
+    assert [b["start"] for b in doc["breaks"]] == ["2018-06"]
+    # months an agency did not report (zero or no value) are left out, not shown as zero
+    chicago = json.loads((check.DATA / "official" / "chicago" / "safety.json").read_text())
+    values = chicago["components"][0]["values"]
+    assert values[-1]["period"] == "2026-03" and all(v["value"] > 0 for v in values)
+    assert not chicago["published"]  # stopped reporting in April 2026, so it fails freshness
+
+
+def test_census_survey_backs_up_a_bls_main_series():
+    doc = json.loads((check.DATA / "official" / "houston" / "housing.json").read_text())
+    assert doc["indicator"]["id"].startswith("us_cpi_")
+    assert doc["backup"]["indicator"]["id"] == "us_acs_rent_place_4835000"
+    assert doc["backup"]["indicator"]["role"] == "backup"
+    assert "2020" not in [v["period"] for v in doc["backup"]["components"][0]["values"]]
+
+
+def test_no_api_key_is_stored_in_snapshots_or_check_logs():
+    texts = [
+        (snapshot.folder(n) / "SNAPSHOTS.json").read_text()
+        for n in ("worldbank", "us", "uk", "eurostat", "study_refetch")
+        if (snapshot.folder(n) / "SNAPSHOTS.json").exists()
+    ]
+    texts += [p.read_text() for p in check.OUT.glob("*.json")]
+    for text in texts:
+        for marker in ("key=", "API_KEY=", "registrationkey", "api_key"):
+            assert marker not in text
+
+
+def test_every_source_check_matched_for_each_source():
+    for p in sorted(check.OUT.glob("*.json")):
+        res = json.loads(p.read_text())
+        assert res["drawn"] >= 10 and res["matched"] == res["drawn"], p.name
+        for fam, b in (res.get("by_source") or {}).items():
+            assert b["drawn"] == 10 and b["matched"] == 10, (p.name, fam)

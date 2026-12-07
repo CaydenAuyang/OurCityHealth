@@ -297,7 +297,149 @@
   "break": false,
   "direction": "worse"
  },
- "backup": null,
+ "backup": {
+  "indicator": {
+   "id": "us_acs_rent_place_0455000",
+   "role": "backup",
+   "name": "Median gross rent, Phoenix city, AZ",
+   "short_title": "Median rent",
+   "unit": "US dollars a month (gross rent, renter-occupied homes)",
+   "unit_short": "$ a month",
+   "worse_when": "higher",
+   "change_rule": "pct_log",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "ACS 1-year table B25064 for Phoenix city, AZ through the Census Bureau API. The median gross rent, used as published.",
+   "caveats": "Survey estimate with a margin of error; gross rent includes utilities paid by the renter. Not adjusted for inflation. There is no 2020 value: the Census Bureau did not release standard 1-year estimates for 2020."
+  },
+  "area": {
+   "name": "Phoenix city, AZ",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "US Census Bureau (American Community Survey, 1-year estimates)",
+   "links": ["https://data.census.gov/table?q=B25064", "https://api.census.gov/data/2025/acs/acs1"],
+   "license": {
+    "name": "Public domain (US Census Bureau, work of the US federal government)",
+    "url": "https://www.copyright.gov/title17/92chap1.html#105",
+    "reuse": "open",
+    "conditions": "Credit the Census Bureau. The API terms ask users not to imply endorsement.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Census Bureau data are a work of the US federal government.",
+   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "fallback_used": null,
+   "attribution": "Source: US Census Bureau"
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  ],
+  "breaks": [],
+  "release_lag_months": 9.0,
+  "history_years": 20.0,
+  "freshness": {
+   "last_period_end": "2025-12-31",
+   "expected_next_by": "2027-09-30",
+   "as_of": "2026-12-07",
+   "stale": false
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "2005", "period_end": "2005-12-31", "value": 708.0, "provisional": false, "break": false},
+     {"period": "2006", "period_end": "2006-12-31", "value": 769.0, "provisional": false, "break": false},
+     {"period": "2007", "period_end": "2007-12-31", "value": 797.0, "provisional": false, "break": false},
+     {"period": "2008", "period_end": "2008-12-31", "value": 876.0, "provisional": false, "break": false},
+     {"period": "2009", "period_end": "2009-12-31", "value": 836.0, "provisional": false, "break": false},
+     {"period": "2010", "period_end": "2010-12-31", "value": 821.0, "provisional": false, "break": false},
+     {"period": "2011", "period_end": "2011-12-31", "value": 815.0, "provisional": false, "break": false},
+     {"period": "2012", "period_end": "2012-12-31", "value": 859.0, "provisional": false, "break": false},
+     {"period": "2013", "period_end": "2013-12-31", "value": 868.0, "provisional": false, "break": false},
+     {"period": "2014", "period_end": "2014-12-31", "value": 883.0, "provisional": false, "break": false},
+     {"period": "2015", "period_end": "2015-12-31", "value": 922.0, "provisional": false, "break": false},
+     {"period": "2016", "period_end": "2016-12-31", "value": 960.0, "provisional": false, "break": false},
+     {"period": "2017", "period_end": "2017-12-31", "value": 1013.0, "provisional": false, "break": false},
+     {"period": "2018", "period_end": "2018-12-31", "value": 1049.0, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-12-31", "value": 1107.0, "provisional": false, "break": false},
+     {"period": "2021", "period_end": "2021-12-31", "value": 1293.0, "provisional": false, "break": false},
+     {"period": "2022", "period_end": "2022-12-31", "value": 1486.0, "provisional": false, "break": false},
+     {"period": "2023", "period_end": "2023-12-31", "value": 1655.0, "provisional": false, "break": false},
+     {"period": "2024", "period_end": "2024-12-31", "value": 1712.0, "provisional": false, "break": false},
+     {"period": "2025", "period_end": "2025-12-31", "value": 1733.0, "provisional": false, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2025",
+      "value": 1733.0
+     },
+     "year_ago": {
+      "period": "2024",
+      "value": 1712.0
+     },
+     "five_years_ago": null,
+     "change_1y": 21.0,
+     "change_1y_pct": 1.226636,
+     "change_5y": null,
+     "change_5y_pct": null,
+     "rate_12m": 1.226636,
+     "rate_12m_year_ago": 3.444109,
+     "highest": {
+      "period": "2025",
+      "value": 1733.0
+     },
+     "lowest": {
+      "period": "2005",
+      "value": 708.0
+     },
+     "first": {
+      "period": "2005",
+      "value": 708.0
+     },
+     "n_values": 20
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2006-12", "value": 8.264688, "break": false},
+   {"month": "2007-12", "value": 3.576371, "break": false},
+   {"month": "2008-12", "value": 9.451141, "break": false},
+   {"month": "2009-12", "value": -4.673748, "break": false},
+   {"month": "2010-12", "value": -1.81055, "break": false},
+   {"month": "2011-12", "value": -0.7335, "break": false},
+   {"month": "2012-12", "value": 5.258081, "break": false},
+   {"month": "2013-12", "value": 1.042279, "break": false},
+   {"month": "2014-12", "value": 1.713349, "break": false},
+   {"month": "2015-12", "value": 4.322002, "break": false},
+   {"month": "2016-12", "value": 4.038806, "break": false},
+   {"month": "2017-12", "value": 5.373822, "break": false},
+   {"month": "2018-12", "value": 3.49211, "break": false},
+   {"month": "2019-12", "value": 5.381632, "break": false},
+   {"month": "2022-12", "value": 13.912285, "break": false},
+   {"month": "2023-12", "value": 10.771306, "break": false},
+   {"month": "2024-12", "value": 3.386127, "break": false},
+   {"month": "2025-12", "value": 1.219173, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2025-12",
+   "value": 1.219173,
+   "break": false,
+   "direction": "worse"
+  },
+  "gate": {
+   "passes": true,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 20.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
  "provenance": {
   "basis": "pipeline",
   "note": "Built by the v3 pipeline from official sources downloaded by its United States: BLS, EPA, Census Bureau adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/us/.",

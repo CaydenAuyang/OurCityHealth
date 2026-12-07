@@ -80,53 +80,53 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Konya | TR | hidden: short, stale (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |  |  |  |
 | Malatya | TR | hidden: short, stale (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |  |  |  |
 | Van | TR | hidden: short, stale (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |  |  |  |
-| Albuquerque | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Austin | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Baltimore | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Boston | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Brooklyn | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Charlotte | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Chicago | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Columbus | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Dallas | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Denver | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Detroit | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| El Paso | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Fort Worth | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Fresno | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Houston | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Indianapolis | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Jacksonville | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Las Vegas | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Los Angeles | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Manhattan | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Memphis | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Milwaukee | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Nashville | US |  |  |  |  | shown (BLS/EPA) |  |  |  |
-| Oklahoma City | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Philadelphia | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Phoenix | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Portland | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Queens | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| San Antonio | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| San Diego | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| San Francisco | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| San Jose | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Seattle | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| The Bronx | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
-| Tucson | US |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |  |  |  |
-| Washington | US |  | shown (BLS/EPA) | shown (BLS/EPA) |  | shown (BLS/EPA) |  |  | shown (BLS/EPA) |
+| Albuquerque | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Austin | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Baltimore | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Boston | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Brooklyn | US |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Charlotte | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Chicago | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Columbus | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Dallas | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Denver | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Detroit | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| El Paso | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Fort Worth | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Fresno | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Houston | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Indianapolis | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Jacksonville | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Las Vegas | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Los Angeles | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Manhattan | US |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Memphis | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Milwaukee | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Nashville | US | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Oklahoma City | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Philadelphia | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Phoenix | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Portland | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Queens | US |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| San Antonio | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| San Diego | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| San Francisco | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| San Jose | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Seattle | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| The Bronx | US |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Tucson | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Washington | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 
 ## Totals
 
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
-| Safety | 74 | 34 |
+| Safety | 106 | 63 |
 | Economy | 101 | 80 |
-| Housing | 59 | 30 |
-| Transport | 59 | 41 |
+| Housing | 76 | 47 |
+| Transport | 95 | 77 |
 | Environment | 86 | 38 |
-| Health | 6 | 6 |
+| Health | 42 | 42 |
 | Education | 22 | 1 |
 | Cost of living | 22 | 22 |
 

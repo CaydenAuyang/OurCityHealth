@@ -45,3 +45,29 @@ cpi_areas:
   "41740": {code: S49E, name: "San Diego-Carlsbad, CA", schedule: bimonthly}
   "46520": {code: S49F, name: "Urban Hawaii", schedule: bimonthly}
   "11260": {code: S49G, name: "Urban Alaska", schedule: bimonthly}
+
+# American Community Survey 1-year estimates through the Census Bureau API (needs CENSUS_API_KEY).
+# One request per year and state for the matched places (counties for the New York boroughs).
+# 2020 has no standard 1-year release (the pandemic cut response), so that year is missing.
+acs_api: https://api.census.gov/data/{year}/acs/acs1
+acs_first_year: 2005
+acs_release_lag_months: 9   # a year's 1-year estimates come out the following September
+acs:
+  rent: {first_year: 2005, vars: [B25064_001E]}
+  commute: {first_year: 2006, vars: [B08013_001E, B08303_001E]}
+  # B27001 (health insurance by sex and age) is complete in the API from 2009; the uninsured
+  # cells are read from the table's own labels each year.
+  uninsured: {first_year: 2009, group: B27001}
+
+# FBI Crime Data Explorer (needs DATA_GOV_API_KEY). The city's own police agency is found in the
+# FBI's agency list as the "City" agency named "<city> Police Department"; the exceptions below
+# are agencies whose name or area differs, each with its reason. The New York City boroughs have
+# no agency of their own (the NYPD covers the whole city) and get no crime series.
+fbi_api: https://api.usa.gov/crime/fbi/cde
+fbi_first_month: "01-2015"
+fbi_release_lag_months: 2
+fbi_agency_overrides:
+  jacksonville: {ori: FL0160000, scope: city, why: "Jacksonville and Duval County are consolidated; the Sheriff's Office is the city's police."}
+  nashville: {ori: TN0190100, scope: city, why: "Metropolitan Nashville Police Department, the police of the consolidated city."}
+  charlotte: {ori: NC0600100, scope: wider, why: "Charlotte-Mecklenburg Police Department also covers unincorporated Mecklenburg County."}
+  las-vegas: {ori: NV0020100, scope: wider, why: "Las Vegas Metropolitan Police Department also covers unincorporated Clark County."}

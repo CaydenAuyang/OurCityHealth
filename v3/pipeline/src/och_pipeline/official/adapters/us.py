@@ -25,6 +25,7 @@ from ...gazetteer import slug
 from .. import indicator as I
 from .. import snapshot, study_refetch
 from ..context import Ctx
+from . import us_census, us_fbi
 
 ID = "us"
 NAME = "United States: BLS, EPA, Census Bureau"
@@ -138,6 +139,25 @@ def cbsa_for(city, m: dict) -> tuple[str, str] | None:
 
 
 # ------------------------------------------------------------------ fetch
+def acs_geo(m: dict) -> tuple[str, str, str]:
+    """(Census geography, state FIPS, place or county code) for the ACS, from the LAUS area."""
+    area = m["laus_area"]
+    if area.startswith("CT"):
+        return ("place", area[2:4], area[4:9])
+    return ("county", area[2:4], area[4:7])
+
+
+def matched(ctx: Ctx) -> list[dict]:
+    out = []
+    for city in ctx.cities:
+        if city.country_code != "US" or city.id in ctx.study_ids:
+            continue
+        m = match(city)
+        if m is not None:
+            out.append({**m, "city": city.id, "acs_geo": acs_geo(m)})
+    return out
+
+
 def bls_series_for(ctx: Ctx) -> list[str]:
     sids = set()
     for city in ctx.cities:
@@ -172,6 +192,8 @@ def fetch() -> int:
         fails += not snapshot.fetch(ID, f"epa_aqi_{y}.zip", c["epa_aqi"].format(year=y))
     places.cache_clear()
     aqi_rows.cache_clear()
+    fails += us_census.fetch(c, matched(ctx), last_year)
+    fails += us_fbi.fetch(c, matched(ctx), ctx.as_of)
     sids = bls_series_for(ctx)
     print(f"  {len(sids)} BLS series")
     batches = [sids[i : i + 25] for i in range(0, len(sids), 25)]
@@ -238,6 +260,192 @@ def _retrieved(prefix: str) -> list[str]:
 
 def bls_link(sid: str) -> list[str]:
     return [f"https://data.bls.gov/timeseries/{sid}", cfg()["bls_api"] + sid]
+
+
+ACS_SERIES = {
+    # series: (issue, name, short title, unit, unit short, worse when, change rule, caveats)
+    "rent": (
+        "housing",
+        "Median gross rent",
+        "Median rent",
+        "US dollars a month (gross rent, renter-occupied homes)",
+        "$ a month",
+        "higher",
+        "pct_log",
+        "Survey estimate with a margin of error; gross rent includes utilities paid by the "
+        "renter. Not adjusted for inflation.",
+    ),
+    "uninsured": (
+        "health",
+        "People without health insurance",
+        "Without health insurance",
+        "percent of the civilian non-institutionalized population",
+        "%",
+        "higher",
+        "points",
+        "Survey estimate with a margin of error.",
+    ),
+    "commute": (
+        "transport",
+        "Mean travel time to work",
+        "Commute time",
+        "minutes, one way, for workers who do not work at home",
+        "min",
+        "higher",
+        "pct_log",
+        "Survey estimate with a margin of error. From 2021 many more people worked at home, "
+        "and they are left out of the average, so 2021 on is marked as a break.",
+    ),
+}
+
+
+@cache
+def _acs_values() -> dict:
+    return us_census.values(cfg())
+
+
+def _acs_series(ctx: Ctx, m: dict, out: dict) -> None:
+    geo = acs_geo(m)
+    got = _acs_values().get(geo, {})
+    for series, (issue, name, short, unit, ushort, worse, rule, cav) in ACS_SERIES.items():
+        years = got.get(series, {})
+        if not years:
+            continue
+        obs = [
+            I.Obs(period=y, period_end=f"{y}-12-31", value=float(v))
+            for y, v in sorted(years.items())
+        ]
+        table = {"rent": "B25064", "uninsured": "B27001", "commute": "B08013 and B08303"}[series]
+        spec = I.Spec(
+            id=f"us_acs_{series}_{geo[0]}_{geo[1]}{geo[2]}",
+            role="main",
+            name=f"{name}, {m['name']}",
+            short_title=short,
+            unit=unit,
+            unit_short=ushort,
+            worse_when=worse,
+            change_rule=rule,
+            frequency="A",
+            window_months=12,
+            area_name=m["name"],
+            area_scope="city",
+            publisher="US Census Bureau (American Community Survey, 1-year estimates)",
+            links=[
+                f"https://data.census.gov/table?q={table.split()[0]}",
+                cfg()["acs_api"].format(year=obs[-1].period),
+            ],
+            license_id="census-public-domain",
+            license_note="Census Bureau data are a work of the US federal government.",
+            construction=(
+                f"ACS 1-year table {table} for {m['name']} through the Census Bureau API. "
+                + {
+                    "rent": "The median gross rent, used as published.",
+                    "uninsured": "The people with no health insurance coverage, summed over "
+                    "every sex and age cell, divided by the table total.",
+                    "commute": "Aggregate travel time to work divided by the workers who do "
+                    "not work at home.",
+                }[series]
+            ),
+            caveats=cav + " There is no 2020 value: the Census Bureau did not release standard "
+            "1-year estimates for 2020.",
+            release_lag_months=float(cfg()["acs_release_lag_months"]),
+            breaks=(
+                [
+                    {
+                        "start": "2021",
+                        "end": None,
+                        "kind": "behavior",
+                        "note": "Working at home rose sharply after 2020; the average covers "
+                        "only people who travel to work.",
+                    }
+                ]
+                if series == "commute"
+                else []
+            ),
+            breaks_reviewed=True,
+        )
+        block = I.build(
+            spec,
+            {"value": obs},
+            retrieved_between=_retrieved("acs_"),
+            as_of=ctx.as_of,
+            gates_cfg=ctx.gates,
+        )
+        if issue in out:  # a monthly BLS series is already the main one (housing: CPI rent)
+            out[issue].setdefault(
+                "backup", {**block, "indicator": {**block["indicator"], "role": "backup"}}
+            )
+        else:
+            out[issue] = {"main": block}
+
+
+def _fbi_series(ctx: Ctx, city_id: str, m: dict, out: dict) -> None:
+    from ...periods import month_end_date, month_index
+
+    a = us_fbi.agency_for(cfg(), city_id, m)
+    if a is None:
+        return
+    months = us_fbi.violent(a["ori"])
+    if not months:
+        return
+    obs = [
+        I.Obs(period=mo, period_end=month_end_date(month_index(mo)), value=v) for mo, v in months
+    ]
+    breaks = []
+    nibrs = (a.get("nibrs_start") or "")[:7]
+    if nibrs and nibrs >= cfg()["fbi_first_month"][3:] + "-01":
+        breaks.append(
+            {
+                "start": nibrs,
+                "end": None,
+                "kind": "method",
+                "note": f"{a['name']} moved to the FBI's incident-based reporting (NIBRS) "
+                f"from {nibrs}; counts before and after are not fully comparable.",
+            }
+        )
+    spec = I.Spec(
+        id=f"us_fbi_violent_{a['ori'].lower()}",
+        role="main",
+        name=f"Violent crimes reported, {a['name']}",
+        short_title="Violent crime",
+        unit="violent offenses reported to the police in the month",
+        unit_short="offenses",
+        worse_when="higher",
+        change_rule="pct_log",
+        frequency="M",
+        window_months=1,
+        area_name=f"{m['name']} ({a['name']})",
+        area_scope=a["scope"],
+        publisher="FBI Uniform Crime Reporting Program (Crime Data Explorer)",
+        links=[
+            "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/explorer/crime/crime-trend",
+            f"{cfg()['fbi_api']}/summarized/agency/{a['ori']}/V",
+        ],
+        license_id="us-federal-public-domain",
+        license_note="FBI crime data are a work of the US federal government.",
+        construction=(
+            f"Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, "
+            f"aggravated assault) reported by {a['name']} (ORI {a['ori']}), as the Crime Data "
+            f"Explorer gives them. {a['how']}"
+        ),
+        caveats=(
+            "Counts crimes reported to and recorded by the police, not all crime. A month the "
+            "agency did not report (no value, or zero) is left out. The latest months can be "
+            "revised as late reports arrive."
+        ),
+        release_lag_months=float(cfg()["fbi_release_lag_months"]),
+        breaks=breaks,
+        breaks_reviewed=True,
+    )
+    out["safety"] = {
+        "main": I.build(
+            spec,
+            {"value": obs},
+            retrieved_between=_retrieved("fbi_"),
+            as_of=ctx.as_of,
+            gates_cfg=ctx.gates,
+        )
+    }
 
 
 def build(ctx: Ctx) -> dict:
@@ -416,6 +624,8 @@ def build(ctx: Ctx) -> dict:
                         gates_cfg=ctx.gates,
                     )
                 }
+        _acs_series(ctx, m, out)
+        _fbi_series(ctx, city.id, m, out)
         if out:
             cities[city.id] = out
     return {"cities": cities, "areas": areas}
@@ -437,13 +647,52 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                         "value": v["value"],
                         "label": f"{block['indicator']['id']} {v['period']}",
                     }
-                    if link.startswith("https://data.bls.gov/timeseries/"):
+                    if block["indicator"]["id"].startswith("us_acs_"):
+                        _, _, series, geo, code = block["indicator"]["id"].split("_")
+                        y = v["period"]
+                        need = {
+                            "rent": ["B25064_001E"],
+                            "commute": ["B08013_001E", "B08303_001E"],
+                            "uninsured": [
+                                *us_census.uninsured_vars(int(y), "B27001"),
+                                "B27001_001E",
+                            ],
+                        }[series]
+                        t |= {
+                            "url": (
+                                f"{cfg()['acs_api'].format(year=y)}?get={','.join(need)}"
+                                f"&for={geo}:{code[2:]}&in=state:{code[:2]}"
+                            ),
+                            "key_env": "CENSUS_API_KEY",
+                            "extract": f"acs_{series}",
+                            "family": "acs",
+                            "series": series,
+                            "period": y,
+                        }
+                    elif block["indicator"]["id"].startswith("us_fbi_"):
+                        ori = block["source"]["links"][1].split("/agency/")[1].split("/")[0]
+                        mm = f"{v['period'][5:]}-{v['period'][:4]}"
+                        t |= {
+                            "url": (
+                                f"{cfg()['fbi_api']}/summarized/agency/{ori}/V?from={mm}&to={mm}"
+                            ),
+                            "key_env": "DATA_GOV_API_KEY",
+                            "key_param": "API_KEY",
+                            "extract": "fbi_violent",
+                            "family": "fbi",
+                            "series": ori,
+                            "agency": block["indicator"]["name"].split(", ", 1)[1],
+                            "period": v["period"],
+                        }
+                    elif link.startswith("https://data.bls.gov/timeseries/"):
                         sid = link.rsplit("/", 1)[1]
                         y = v["period"][:4]
                         t |= {
                             "url": cfg()["bls_api"],
                             "post": json.dumps({"seriesid": [sid], "startyear": y, "endyear": y}),
+                            "json_key_env": "BLS_API_KEY",
                             "extract": "bls_single",
+                            "family": "bls",
                             "series": sid,
                             "period": v["period"],
                         }
@@ -452,6 +701,7 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                         t |= {
                             "url": cfg()["epa_aqi"].format(year=v["period"]),
                             "extract": "epa_aqi",
+                            "family": "epa",
                             "series": code,
                             "period": v["period"],
                         }
@@ -460,10 +710,24 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
 
 
 def extract(kind: str, body: bytes, target: dict) -> float | None:
+    if kind.startswith("acs_"):
+        head, row = json.loads(body)[:2]
+        d = {h: float(x) for h, x in zip(head, row, strict=True) if h.endswith("E")}
+        if kind == "acs_rent":
+            return d["B25064_001E"]
+        if kind == "acs_commute":
+            return round(d["B08013_001E"] / d["B08303_001E"], 2)
+        total = d.pop("B27001_001E")
+        return round(100 * sum(d.values()) / total, 2)
+    if kind == "fbi_violent":
+        actuals = (json.loads(body).get("offenses") or {}).get("actuals") or {}
+        mm = f"{target['period'][5:]}-{target['period'][:4]}"
+        v = (actuals.get(f"{target['agency']} Offenses") or {}).get(mm)
+        return float(v) if v is not None else None
     if kind == "bls_single":
         doc = json.loads(body)
         y, mth = target["period"].split("-")
-        for s in doc["Results"]["series"]:
+        for s in (doc.get("Results") or {}).get("series", []):
             for d in s["data"]:
                 if d["year"] == y and d["period"] == f"M{mth}":
                     return float(d["value"])

@@ -16,7 +16,7 @@ DATA = V3 / "data"
 OUT = V3 / "docs" / "feasibility" / "coverage.md"
 
 SOURCE = {
-    "us": "BLS/EPA",
+    "us": "BLS/EPA/Census",
     "uk": "ONS/OHID",
     "eu": "Eurostat",
 }
