@@ -74,6 +74,13 @@ export interface OfficialVM {
   publisher: string;
   links: string[];
   license: string | null;
+  /** The license's name where the data file records one as an object, with the page that states it. */
+  licenseT?: Text;
+  licenseUrl?: string;
+  /** The credit line the source asks for. Where it asks for none, the publisher's name. */
+  creditT: Text;
+  /** True where the source sets the wording of the credit line. */
+  creditSet: boolean;
   construction: string;
   caveats: string;
   breaks: { start: string; end: string; note: string }[];
@@ -128,7 +135,8 @@ export interface CityVM {
   id: string;
   name: string;
   country: string;
-  areas: { official: Text; news: Text; search: Text };
+  /** The area each voice covers. Missing where the city has no figures for that voice. */
+  areas: { official?: Text; news?: Text; search?: Text };
   issues: IssueVM[];
   t0: number;
   t1: number;
@@ -165,7 +173,8 @@ interface RawOfficial {
     caveats: string;
   };
   area: { name: string };
-  source: { publisher: string; links: string[]; license: string | null };
+  // Contract 1.2 stores the license as an object and adds the credit line. 1.1 stored a plain string.
+  source: { publisher: string; links: string[]; license: string | { name: string; url?: string | null } | null; attribution?: string | null };
   breaks: { start: string; end: string; note: string }[];
   freshness?: { stale: boolean };
   components: {
@@ -205,7 +214,7 @@ interface RawGaps {
 }
 interface RawCities {
   gates_frozen: boolean;
-  cities: { id: string; name: string; country: { name: string }; voices: Record<'official' | 'news' | 'search', { area: string }> }[];
+  cities: { id: string; name: string; country: { name: string }; voices: Record<'official' | 'news' | 'search', { area: string | null }> }[];
 }
 interface RawMethods {
   issues: { id: string; name: string }[];
@@ -220,6 +229,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
   const raw = readJson<RawOfficial>(file);
   if (!raw) return {};
   const ind = raw.indicator;
+  const lic = raw.source.license;
   if (!raw.components.some((k) => k.values.length)) {
     return { missing: { title: { text: ind.short_title, ptr: `${file}#/indicator/short_title` }, why: { text: ind.caveats, ptr: `${file}#/indicator/caveats` } } };
   }
@@ -273,7 +283,13 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       area: raw.area.name,
       publisher: raw.source.publisher,
       links: raw.source.links,
-      license: raw.source.license,
+      license: lic && typeof lic === 'object' ? lic.name : lic,
+      licenseT: lic && typeof lic === 'object' ? { text: lic.name, ptr: `${file}#/source/license/name` } : undefined,
+      licenseUrl: (lic && typeof lic === 'object' && lic.url) || undefined,
+      creditT: raw.source.attribution
+        ? { text: raw.source.attribution, ptr: `${file}#/source/attribution` }
+        : { text: raw.source.publisher, ptr: `${file}#/source/publisher` },
+      creditSet: !!raw.source.attribution,
       construction: ind.construction,
       caveats: ind.caveats,
       breaks: raw.breaks,
@@ -387,7 +403,10 @@ export function loadCities(): CityVM[] {
       ...(v.search?.trend.slice(-1).map((p) => p.t) ?? []),
     ]);
     const news = readJson<RawNews>(`news/${c.id}.json`);
-    const area = (voice: 'official' | 'news' | 'search'): Text => ({ text: c.voices[voice].area, ptr: `cities.json#/cities/${i}/voices/${voice}/area` });
+    const area = (voice: 'official' | 'news' | 'search'): Text | undefined => {
+      const text = c.voices[voice].area;
+      return text ? { text, ptr: `cities.json#/cities/${i}/voices/${voice}/area` } : undefined;
+    };
     return {
       id: c.id,
       name: c.name,

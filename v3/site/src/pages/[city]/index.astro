@@ -15,6 +15,8 @@ interface Props {
 }
 const { city } = Astro.props;
 const ticks = yearTicks(city.t0, city.t1);
+// One credit line per source, in the source's own wording where it sets one. Each issue page repeats its own beside the figure.
+const credits = [...new Map(city.issues.flatMap((i) => (i.official ? [i.official] : [])).map((o) => [o.creditT.text, o])).values()];
 ---
 
 <Base title={city.name} description={`${city.name}: what official statistics say, what local news covers and what residents search for, issue by issue.`}>
@@ -64,6 +66,19 @@ const ticks = yearTicks(city.t0, city.t1);
         })
       }
     </section>
+
+    {
+      credits.length > 0 && (
+        <section class="credits" aria-labelledby="credits-h">
+          <h2 id="credits-h">Official figures</h2>
+          <ul>
+            {credits.map((o) => (
+              <li>{!o.creditSet && 'Source: '}<Traced t={o.creditT} />{!o.creditSet && '.'}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </Base>
 
@@ -203,6 +218,24 @@ const ticks = yearTicks(city.t0, city.t1);
   }
   .row:last-child .row__stave::before {
     bottom: 0;
+  }
+
+  .credits {
+    margin-top: var(--s-6);
+    max-width: 56rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .credits h2 {
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: var(--s-1);
+  }
+  .credits ul {
+    list-style: none;
+    padding: 0;
   }
 
   @media (max-width: 56rem) {
