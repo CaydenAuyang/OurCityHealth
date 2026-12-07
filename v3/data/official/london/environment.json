@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "london",
  "issue": "environment",
  "issue_name": "Environment",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 22.3, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "London Air Quality Network",
   "links": ["https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=MY1/SpeciesCode=NO2/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json", "https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=BL0/SpeciesCode=NO2/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "London Air Quality Network terms of use",
+   "url": "https://londonair.org.uk/london/asp/copyright.asp",
+   "reuse": "non_commercial",
+   "conditions": "Informational and educational use only, not operational or commercial.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "London Air Quality Network API. Informational and educational use only.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": "London Air Quality Network, Imperial College London"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -576,10 +583,17 @@
   "source": {
    "publisher": "London Air Quality Network",
    "links": ["https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=BL0/SpeciesCode=PM25/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json", "https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=MY7/SpeciesCode=PM25/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json", "https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=MR8/SpeciesCode=PM25/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json", "https://api.erg.ic.ac.uk/AirQuality/Data/SiteSpecies/SiteCode=MY1/SpeciesCode=PM25/StartDate=YYYY-01-01/EndDate=YYYY-01-01/Json"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "London Air Quality Network terms of use",
+    "url": "https://londonair.org.uk/london/asp/copyright.asp",
+    "reuse": "non_commercial",
+    "conditions": "Informational and educational use only, not operational or commercial.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "London Air Quality Network API. Informational and educational use only.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": "Marylebone Road PM2.5 is read from site code MY7, because MY1 carries no PM2.5."
+   "fallback_used": "Marylebone Road PM2.5 is read from site code MY7, because MY1 carries no PM2.5.",
+   "attribution": "London Air Quality Network, Imperial College London"
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -895,7 +909,7 @@
     {"id": "history", "passes": true, "measured": 11.9, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

@@ -1,0 +1,37 @@
+{
+ "label": "software WebGL, CPU slowed 4x",
+ "measured": "2026-12-07T20:06:23.265Z",
+ "device": "iPhone 11 viewport (414x896, DPR 2), Chromium headless, SwiftShader software WebGL",
+ "cpu_throttle": 4,
+ "phases": {
+  "spin": {
+   "frames": 157,
+   "fps": 38.9,
+   "median_ms": 33.2,
+   "p95_ms": 33.4,
+   "over_20ms": 84
+  },
+  "drag": {
+   "frames": 72,
+   "fps": 33.2,
+   "median_ms": 33.3,
+   "p95_ms": 33.4,
+   "over_20ms": 53
+  },
+  "momentum": {
+   "frames": 81,
+   "fps": 32.2,
+   "median_ms": 33.3,
+   "p95_ms": 33.4,
+   "over_20ms": 66
+  },
+  "dive": {
+   "frames": 46,
+   "fps": 43.1,
+   "median_ms": 16.7,
+   "p95_ms": 33.4,
+   "over_20ms": 15
+  }
+ },
+ "dive_to_city_page_ms": 1390
+}

@@ -58,6 +58,62 @@ jobs:
       - name: Test
         run: pytest -v
 
+  official-data:
+    # Thread 4 (official data at scale). The cloud sandboxes cannot reach statistics sites, so
+    # downloads run here. Runs only on a push whose commit message carries a tag such as
+    # "[official:probe]", "[official:fetch]" or "[official:fetch,check]". "fetch-us" or "check-us"
+    # limits a step to one adapter; "probe-hk_search" runs config/official/hk_search.yml;
+    # "build" and "coverage" rebuild v3/data and the coverage table.
+    # It downloads, rebuilds
+    # and commits the snapshots, logs and data files back to the same branch. Pushes made with
+    # GITHUB_TOKEN do not start new workflow runs, so this cannot loop.
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[official:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: v3/pipeline
+    env:
+      MSG: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: v3/pipeline/pyproject.toml
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Run the tagged steps
+        run: |
+          tag=$(printf '%s' "$MSG" | grep -o '\[official:[a-z,_-]*\]' | head -1 | sed 's/\[official://; s/\]//')
+          echo "steps: $tag"
+          for step in $(echo "$tag" | tr ',' ' '); do
+            case "$step" in
+              probe|fetch|check|coverage) python -m och_pipeline official "$step" ;;
+              fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
+              probe-*) python -m och_pipeline official probe --name "${step#*-}" ;;
+              build) python -m och_pipeline build && python -m och_pipeline validate ;;
+              *) echo "::error::unknown step $step"; exit 1 ;;
+            esac
+          done
+      - name: Commit what changed
+        # also after a failed step, so the logs of a failed check are kept
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git add -A v3/
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Official data: results of the tagged run" \
+              -m "Run ${{ github.run_id }} on GitHub Actions."
+          git push origin "HEAD:${{ github.ref_name }}"
+
   site:
     runs-on: ubuntu-latest
     defaults:
@@ -88,3 +144,18 @@ jobs:
           pip install -e ../pipeline
           python -m och_pipeline validate
           python -m och_pipeline trace --site dist
+      # BRIEF.md section 6: city and issue pages ship no WebGL, stay under the
+      # script budget, work from the keyboard and respect reduced motion.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Keyboard, reduced-motion and no-WebGL checks
+        run: npm test
+      # Largest paint under 2 s on a mid-range phone on 4G (Lighthouse's default
+      # mobile profile), layout shift under 0.05, script under 150 KB.
+      # Limits are in v3/site/lighthouserc.json.
+      - name: Lighthouse budgets
+        run: npx --yes @lhci/cli@0.16.1 autorun
+      # The front door's keyboard path, reduced motion, WebGL off and no script
+      # (DESIGN.md section 8). See v3/docs/front-door/README.md.
+      - name: Front door checks
+        run: npm run test:front

@@ -10,11 +10,27 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "playwright test --trace off",
+    "test:front": "node tests/front-door.mjs",
+    "test:frame-rate": "node tests/frame-rate.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
     "astro": "^7.4.14",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }

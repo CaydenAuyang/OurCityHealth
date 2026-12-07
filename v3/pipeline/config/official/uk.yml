@@ -1,0 +1,13 @@
+# United Kingdom adapter. Local authorities are matched by name from Nomis's own list of local
+# authority districts and unitary authorities (TYPE424, as of April 2023).
+nomis: https://www.nomisweb.co.uk/api/v01/dataset
+fingertips: https://fingertips.phe.org.uk/api
+# Annual Population Survey, local authority: variable 84 is the unemployment rate for people
+# aged 16 to 64 (a 12-month average, published every quarter).
+aps_dataset: NM_17_5
+aps_variable: 84
+# Claimant count by sex and age: measure 2 is claimants as a share of residents aged 16 to 64.
+claimant_dataset: NM_162_1
+# OHID Fingertips indicator 90366: life expectancy at birth, three-year averages.
+fingertips_life_expectancy: 90366
+fingertips_area_type: 502

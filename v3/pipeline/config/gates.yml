@@ -12,10 +12,16 @@
 frozen: false
 
 official:
+  # Calibrated and frozen by Thread 4 on 2026-12-07, before any city beyond the three test
+  # cities was built. Only stale_grace_months moved; the reason is beside it.
+  frozen: true
   min_history_years: 5
   # A series is stale when the build date is past the day its next value was expected:
-  # the end of the latest period, plus one period, plus the usual release lag.
-  stale_grace_months: 0
+  # the end of the latest period, plus one period, plus the usual release lag, plus this grace.
+  # 1, not 0: the data are refreshed once a month (BRIEF.md section 7, Thread 9), so a value
+  # released just after a refresh cannot appear until the next one. With 0, a series that is
+  # on schedule would be hidden for up to a month by our own timing, not the publisher's.
+  stale_grace_months: 1
   require_source: true
   require_license: true
   require_breaks_reviewed: true

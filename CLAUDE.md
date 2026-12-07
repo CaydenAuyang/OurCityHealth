@@ -34,12 +34,19 @@ CI is `.github/workflows/v3.yml`. Run the same checks locally before calling wor
 ```sh
 cd v3/pipeline && pip install -e '.[dev]' && ruff check . && ruff format --check . && pytest
 cd v3/site && npm ci && npm run check && npm run build
+cd v3/pipeline && python -m och_pipeline validate && python -m och_pipeline trace --site ../site/dist
+cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.1 autorun
 ```
 
 ## Open questions for Cayden
 
 - Who the second maintainer is. None yet. Remind Cayden before Thread 9 starts.
 
+## Launch checklist
+
+- Freeze the gates: set `frozen: true` in `v3/pipeline/config/gates.yml` and rebuild `v3/data/`. In preview a voice that fails a check still under calibration is drawn with a "check still open" note. Once `gates_frozen` is true in the data, the site hides every voice that fails a gate, with no site change (Cayden, 2026-12-07). Check that no page says "check still open" or "Preview" afterwards.
+
 ## Settled decisions
 
+- Design concept (signed off 2026-12-07): the city score in `v3/docs/DESIGN.md`, as built, with no sound. A card's headline always uses the same measure as the line on its chart (12-month averages where the line shows them).
 - Issue list (final, 2026-12-07): Safety, Economy, Housing, Transport, Environment, Health, Education and Cost of Living, plus Governance as attention only. Culture, Community and Technology are dropped. Education was in the fall study (corrected 2026-12-07). It goes through the same gates and validation as the others, with no exceptions. Source of truth: `v3/pipeline/config/issues.yml`.

@@ -1,0 +1,37 @@
+{
+ "label": "software WebGL, no throttle",
+ "measured": "2026-12-07T20:06:11.817Z",
+ "device": "iPhone 11 viewport (414x896, DPR 2), Chromium headless, SwiftShader software WebGL",
+ "cpu_throttle": 1,
+ "phases": {
+  "spin": {
+   "frames": 216,
+   "fps": 53.8,
+   "median_ms": 16.7,
+   "p95_ms": 33.3,
+   "over_20ms": 25
+  },
+  "drag": {
+   "frames": 72,
+   "fps": 52.7,
+   "median_ms": 16.7,
+   "p95_ms": 33.3,
+   "over_20ms": 10
+  },
+  "momentum": {
+   "frames": 141,
+   "fps": 56,
+   "median_ms": 16.7,
+   "p95_ms": 33.3,
+   "over_20ms": 10
+  },
+  "dive": {
+   "frames": 63,
+   "fps": 59.1,
+   "median_ms": 16.7,
+   "p95_ms": 16.7,
+   "over_20ms": 1
+  }
+ },
+ "dive_to_city_page_ms": 1314
+}

@@ -1,17 +1,256 @@
 ---
-// Placeholder until Thread 2 (design system) and Thread 3 (front door).
-// It states nothing about cities or scale, so there is nothing to trace yet.
+// The front door. The globe is the whole stage: Earth at night, every urban
+// centre a light. The type sits on it, and its headline wipes away to show what
+// was measured (BRIEF.md section 6, DESIGN.md sections 7 and 8).
+// The cities, their lights and everything under the headline come from v3/data.
+import Globe from '../components/Globe.astro';
+import Reveal from '../components/Reveal.astro';
+import Base from '../layouts/Base.astro';
+import { loadCities } from '../lib/data';
+
+const cities = loadCities();
+const gatesFrozen = cities.every((c) => c.gatesFrozen);
+const listed = [...cities].sort((a, b) => a.name.localeCompare(b.name));
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OurCityHealth</title>
-  </head>
-  <body>
-    <main>
-      <h1>OurCityHealth</h1>
-      <p>This site is being rebuilt.</p>
-    </main>
-  </body>
-</html>
+
+<Base title="How is your city doing?" description="Look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, and where the three part." night>
+  <section class="stage" aria-label="Find a city">
+    <Globe />
+    <div class="wrap stage__type">
+      <Reveal cities={cities}>
+        <p class="lede">
+          For each issue in a city: what the official statistics say, what local news covers, and what people search for. Where they move together, and where they part.
+        </p>
+      </Reveal>
+
+      <form class="find" data-find role="search">
+        <label for="find-city">Search for a city</label>
+        <div class="find__row">
+          <input id="find-city" name="city" type="search" list="find-cities" autocomplete="off" spellcheck="false" />
+          <button type="submit">Go</button>
+        </div>
+        <datalist id="find-cities">
+          {listed.map((c) => <option value={c.name} />)}
+        </datalist>
+        <p class="find__status" role="status" data-find-status></p>
+      </form>
+    </div>
+    <p class="stage__hint" aria-hidden="true">Drag to turn. A ringed light has its own page.</p>
+  </section>
+
+  <div class="wrap after">
+    <details class="all">
+      <summary>All cities with a page</summary>
+      <ul>
+        {
+          listed.map((c) => (
+            <li>
+              <a href={`/${c.id}/`}>{c.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+    {!gatesFrozen && <p class="preview">Preview. The publishing checks are not final yet, so a voice shown now may later be hidden.</p>}
+    <p class="credit">Land outlines: Natural Earth. Lights: every city in the baseline layer, sized by population.</p>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/front.ts';
+</script>
+
+<style>
+  :global(body.night) {
+    background: var(--night);
+    color: var(--night-text);
+  }
+  :global(body.night .site-header) {
+    position: relative;
+    z-index: 3;
+    background: transparent;
+  }
+  :global(body.night) {
+    background: #03050d;
+  }
+
+  /* The stage: the globe fills it, and runs off its right and bottom edges. */
+  .stage {
+    --globe-size: max(118vh, 84vw);
+    --globe-x: 70%;
+    --globe-y: 66%;
+    position: relative;
+    margin-top: -3.5rem; /* under the header, which is clear on this page */
+    min-height: max(100svh, 40rem);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+  }
+  .stage__type {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-block: 6rem var(--s-8);
+    pointer-events: none;
+  }
+  .stage__type > :global(*) {
+    pointer-events: auto;
+    max-width: 40rem;
+  }
+  .lede {
+    margin: var(--s-5) 0 0;
+    max-width: 30rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: #d3d9e6;
+  }
+  .stage__hint {
+    position: absolute;
+    z-index: 2;
+    right: var(--gutter);
+    bottom: var(--s-5);
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--night-text-2);
+    text-shadow: 0 0 0.6em #03050d;
+  }
+
+  .find {
+    margin-top: var(--s-6);
+    max-width: 28rem;
+  }
+  /* The form needs script; it is shown by CSS before first paint so nothing shifts. */
+  .find {
+    display: none;
+  }
+  :global(html.js) .find {
+    display: block;
+  }
+  .find label {
+    display: block;
+    font-size: 0.9375rem;
+    color: #d3d9e6;
+    margin-bottom: var(--s-2);
+    text-shadow: 0 0 0.6em #03050d;
+  }
+  .find__row {
+    display: flex;
+    gap: var(--s-2);
+  }
+  .find input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: var(--step-1);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 0.6rem 0.8rem 0.45rem;
+  }
+  .find input:focus-visible,
+  .find button:focus-visible {
+    outline: 2px solid var(--sodium);
+    outline-offset: 2px;
+  }
+  .find button {
+    font: inherit;
+    font-weight: 650;
+    color: var(--night);
+    background: var(--sodium);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0 1.2rem;
+    cursor: pointer;
+  }
+  .find__status {
+    min-height: 1.5em;
+    margin: var(--s-2) 0 0;
+    font-size: 0.9375rem;
+    color: var(--night-text);
+    text-shadow: 0 0 0.6em #03050d;
+  }
+
+  .after {
+    padding-block: var(--s-6) var(--s-5);
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+  .all summary {
+    cursor: pointer;
+    color: var(--night-text);
+    font-weight: 600;
+  }
+  .all summary:focus-visible {
+    outline: 2px solid var(--sodium);
+    outline-offset: 2px;
+  }
+  .all ul {
+    columns: 12rem auto;
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.9;
+  }
+  .all a {
+    color: var(--night-text);
+  }
+  .all a:focus-visible {
+    outline-color: var(--sodium);
+  }
+  .preview {
+    margin: var(--s-5) 0 0;
+    padding: var(--s-2) var(--s-3);
+    border-left: 3px solid var(--sodium);
+    max-width: 34rem;
+  }
+  .credit {
+    margin: var(--s-4) 0 0;
+    font-size: var(--step--1);
+  }
+
+  /* The dive: the live globe leaves the stage and fills the window. */
+  :global(.globe__live.is-diving) {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 50;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  :global(.dive-veil) {
+    position: fixed;
+    inset: 0;
+    z-index: 51;
+    background: var(--daylight);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(html.is-diving) .stage__type,
+  :global(html.is-diving) .stage__hint,
+  :global(html.is-diving .globe__tag),
+  :global(html.is-diving .globe__still) {
+    opacity: 0;
+    transition: opacity 240ms linear;
+  }
+
+  /* On a phone the globe rises from the bottom of the stage, under the type. */
+  @media (max-width: 56rem) {
+    .stage {
+      --globe-size: 175vw;
+      --globe-x: 56%;
+      --globe-y: calc(100% - 18vw);
+      align-items: flex-start;
+      min-height: max(100svh, 46rem);
+    }
+    .stage__type {
+      padding-top: 5.5rem;
+    }
+    .stage__hint {
+      left: var(--gutter);
+      right: auto;
+    }
+  }
+</style>

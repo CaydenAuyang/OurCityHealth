@@ -1,0 +1,98 @@
+{
+  "site": "14-pragen-hatlen",
+  "urls_visited": [
+    "https://www.pragenhatlen.com/"
+  ],
+  "page_title": "Prägen Hätlen | Swiss watchmaking for the crypto community.",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://www.pragenhatlen.com/",
+    "fonts": {
+      "heading": {
+        "selector": "h1.HeroVideo-module__title__zaYA3",
+        "text": "THE SCARCEST ASSET, ON YOUR WRIST",
+        "fontFamily": "Manrope, sans-serif",
+        "fontSize": "42.6667px",
+        "fontWeight": "500",
+        "lineHeight": "42.6667px",
+        "color": "rgb(236, 235, 234)"
+      },
+      "body": {
+        "selector": "p.BlockLayerReveal-module__itemDescription__-4WrI",
+        "text": "Through this interaction, they can access the associated Proof of Collection NFT",
+        "fontFamily": "Manrope, sans-serif",
+        "fontSize": "13.3333px",
+        "fontWeight": "400",
+        "lineHeight": "18.9333px",
+        "color": "rgb(236, 235, 234)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(236, 235, 234)",
+        "text": "rgb(12, 17, 20)"
+      },
+      "main": {
+        "selector": "main.Stack",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(12, 17, 20)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 4,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "the document scrolls, but Lenis intercepts the wheel: one 400 px wheel step moved scrollY to 959.5",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 959.5,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [
+        "lenis",
+        "lenis-global"
+      ],
+      "non_passive_wheel_listeners": 1,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 183738,
+      "script_files": 4,
+      "all_resources_including_document": 13264005,
+      "document": 50331,
+      "resource_entries": 250,
+      "entries_reporting_zero_size": 4,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 1980,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts; numbers appear only as bracketed indices in a monospace face ([01] Collection, [02] About, [03] Place your interest, [04] FAQ), a video timecode ([00:59]) and a \"360 view\" label.",
+    "No sources or methods appear; the pitch is a one-line all-caps headline with a monospace strapline (\"Limited edition. Swiss-made. Crypto native\") and short descriptions of how owners reach a proof-of-collection NFT.",
+    "Navigation is four indexed text links spread across the top with the wordmark centred, plus a fixed lilac \"Place your interest\" button at the bottom centre and a \"[Scroll]\" cue above it.",
+    "The hero is a full-screen playing video of a dial being assembled; one wheel step moved the page about 960 px to a product shot of the watch on a dark background, with a thin bar along the top-left edge.",
+    "On mobile the four links collapse to a \"[+] Menu\" control, the headline wraps to two lines over the video, and the Place your interest button spans the full width at the bottom."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/pragen-hatlen",
+    "site_of_the_day": "2026-11-27"
+  },
+  "capture_note": "The cookie banner was answered with DECLINE. This is the eighth winner reached after skipping three whose live sites did not load from this network (Premotio, Casa Momo, Arc's Portfolio)."
+}

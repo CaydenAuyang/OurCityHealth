@@ -1,0 +1,143 @@
+---
+// Earth at night: every urban centre in the baseline layer is a light, sized by
+// population. The globe is the whole stage of the front door. What is drawn here
+// at build time is the still image: the first paint, and what stays where WebGL
+// is off, data is being saved, or script does not run. The live globe
+// (src/scripts/front.ts and globe-gl.ts) takes over in the same place.
+import { loadGlobeLights } from '../lib/data';
+import { stillPaths, STILL_SIZE } from '../lib/geo';
+import { GLOBE_START, LIGHT_GLOW, lightRadius, project } from '../lib/globe';
+
+const { land } = stillPaths();
+/** Room around the globe for the glow of lights on the rim. */
+const PAD = 12;
+const BOX = STILL_SIZE + 2 * PAD;
+const R = STILL_SIZE / 2;
+/** The globe's radius as a share of its box, shared with the script. */
+const rShare = R / BOX;
+const lights = loadGlobeLights()
+  .map((l) => ({ l, p: project(l.lon, l.lat, GLOBE_START.lon, GLOBE_START.lat), r: lightRadius(l.population) * R }))
+  .filter(({ p }) => p.z > 0.02)
+  .sort((a, b) => a.r - b.r);
+const f = (v: number) => v.toFixed(1);
+---
+
+<div
+  class="globe"
+  data-globe
+  role="group"
+  aria-roledescription="globe"
+  aria-label="Earth at night. Each light is a city; a ringed light has its own page. Arrow keys turn the globe, Enter opens the ringed city nearest the middle."
+  tabindex="0"
+  data-r-share={rShare} data-lon0={GLOBE_START.lon} data-lat0={GLOBE_START.lat} data-land="/globe/land.svg" data-lights="/globe/lights.json">
+  <canvas class="globe__live" aria-hidden="true"></canvas>
+  <div class="globe__box" data-globe-box>
+    <svg class="globe__still" viewBox={`${-PAD} ${-PAD} ${BOX} ${BOX}`} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="globe-shade" cx={R} cy={R} r={R} gradientUnits="userSpaceOnUse">
+          <stop offset="0.6" stop-color="#03050d" stop-opacity="0"></stop>
+          <stop offset="1" stop-color="#03050d" stop-opacity="0.55"></stop>
+        </radialGradient>
+        <radialGradient id="globe-light">
+          <stop offset="0" stop-color="#fff4d6"></stop>
+          <stop offset={String(1 / LIGHT_GLOW)} stop-color="#ffc25a"></stop>
+          <stop offset={String(2 / LIGHT_GLOW)} stop-color="#ff9a2e" stop-opacity="0.32"></stop>
+          <stop offset="1" stop-color="#ff8a1f" stop-opacity="0"></stop>
+        </radialGradient>
+        <clipPath id="globe-disc"><circle cx={R} cy={R} r={R}></circle></clipPath>
+      </defs>
+      <circle cx={R} cy={R} r={R} fill="#070a17"></circle>
+      <path d={land} fill="#0e1328" clip-path="url(#globe-disc)"></path>
+      <circle cx={R} cy={R} r={R} fill="url(#globe-shade)"></circle>
+      <g style="mix-blend-mode:screen">
+        {lights.map(({ p, r }) => <circle cx={f(R + p.x * R)} cy={f(R - p.y * R)} r={f(r * LIGHT_GLOW)} fill="url(#globe-light)" opacity={(Math.min(1, p.z * 5) * 0.95).toFixed(2)} />)}
+      </g>
+      <g fill="none" stroke="#ffd08a" stroke-width="0.9" opacity="0.55">
+        {lights.filter(({ l }) => l.page).map(({ p, r }) => <circle cx={f(R + p.x * R)} cy={f(R - p.y * R)} r={f(r * 1.9 + 2.2)} />)}
+      </g>
+    </svg>
+    <span class="globe__tag" data-globe-tag aria-hidden="true" hidden></span>
+  </div>
+  <p class="globe__status visually-hidden" role="status" aria-live="polite" data-globe-status></p>
+</div>
+
+<style>
+  .globe {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .globe__live {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+    pointer-events: none;
+  }
+  .globe.is-live .globe__live {
+    opacity: 1;
+  }
+  /* Where the globe sits on the stage is set by the page (--globe-size, --globe-x, --globe-y). */
+  .globe__box {
+    position: absolute;
+    width: var(--globe-size, 100vmin);
+    height: var(--globe-size, 100vmin);
+    left: calc(var(--globe-x, 50%) - var(--globe-size, 100vmin) / 2);
+    top: calc(var(--globe-y, 50%) - var(--globe-size, 100vmin) / 2);
+    pointer-events: none;
+  }
+  .globe__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: opacity 600ms var(--ease-out);
+  }
+  .globe.is-live .globe__still {
+    opacity: 0;
+  }
+  .globe.is-live,
+  .globe.has-lights {
+    cursor: grab;
+  }
+  .globe.is-over-city {
+    cursor: pointer;
+  }
+  .globe.is-dragging {
+    cursor: grabbing;
+  }
+  .globe__tag {
+    position: absolute;
+    transform: translate(0.9rem, -50%);
+    padding: 0.3rem 0.55rem 0.15rem;
+    border-radius: var(--radius);
+    background: rgb(7 10 23 / 0.82);
+    border: 1px solid rgb(255 194 90 / 0.45);
+    color: var(--night-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .globe:focus-visible {
+    outline: none;
+  }
+  .globe:focus-visible .globe__box::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--globe-size, 100vmin) * 0.0115);
+    border-radius: 50%;
+    outline: 2px solid var(--sodium);
+    outline-offset: 4px;
+  }
+  .globe__tag[hidden] {
+    display: none;
+  }
+</style>
