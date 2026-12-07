@@ -40,8 +40,11 @@ def test_news_gate_uses_the_starting_values():
 
 
 def test_search_and_alignment_checks():
+    # The city matches, and so does a metro area the page names. A region or country does not.
     assert gates.search_area_check("city")["passes"]
-    assert not gates.search_area_check("wider")["passes"]
+    assert gates.search_area_check("metro")["passes"]
+    for scope in ("region", "country", "wider"):
+        assert not gates.search_area_check(scope)["passes"]
     assert gates.search_sparse_check(0.10)["passes"]
     assert not gates.search_sparse_check(0.101)["passes"]
     assert gates.alignment_check(48)["passes"] and not gates.alignment_check(47)["passes"]
@@ -80,7 +83,8 @@ def test_what_the_three_cities_measure(built):
         "education",
         "governance",
     ]
-    # search: only Hong Kong's area is the city itself
+    # search: Hong Kong's area is the city, New York's is a named metro area, and London's
+    # is England, a region, which does not match
     assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
         "economy",
         "housing",
@@ -89,8 +93,18 @@ def test_what_the_three_cities_measure(built):
         "cost_of_living",
         "governance",
     ]
-    assert not cities["new-york"]["voices"]["search"]["published"]
+    assert cities["new-york"]["voices"]["search"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+        "governance",
+    ]
     assert not cities["london"]["voices"]["search"]["published"]
+    assert cities["london"]["voices"]["search"]["issues_published"] == []
     # official: no license is recorded for any study series, so none is published yet
     for cid in cities:
         assert cities[cid]["voices"]["official"]["issues_published"] == []

@@ -1,5 +1,5 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "data_version": "2026.12.0",
  "as_of": "2026-12-07",
  "gates_frozen": false,
@@ -219,8 +219,8 @@
     }
    },
    "search": {
-    "published": false,
-    "failed_checks": ["area"],
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-10",
      "expected_next_by": "2026-12-31",
