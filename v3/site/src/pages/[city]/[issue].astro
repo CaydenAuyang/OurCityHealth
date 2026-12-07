@@ -21,7 +21,9 @@ interface Props {
 }
 const { city, issue } = Astro.props;
 const o = issue.official;
-const title = o ? o.title : (issue.officialMissing?.title ?? `${issue.name} in the news and in search`);
+// The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
+const titleT = o ? o.titleT : issue.officialMissing?.title;
+const title = titleT?.text ?? `${issue.name} in the news and in search`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
 const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o).sort((a, b) => b.end - a.end);
 
@@ -37,7 +39,6 @@ const ym = (t: number) => {
   const { y, m } = indexToYm(t);
   return `${y}-${String(m).padStart(2, '0')}`;
 };
-const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : o.unitShort) : '';
 // The same rule can fail at two levels (the city and the issue); say it once.
 const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => xs.findIndex((y) => y.text === x.text) === i);
 ---
@@ -54,7 +55,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
       <FlipCard id="reading">
         <div slot="front">
           <p class="issue">{issue.name} in {city.name}</p>
-          <h1>{title}</h1>
+          <h1>{titleT ? <Traced t={titleT} /> : title}</h1>
           <Reading issue={issue} large />
         </div>
         <div slot="back" class="how">
@@ -65,11 +66,11 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                 <div>
                   <dt>Official</dt>
                   <dd>
-                    <p data-trace-exempt="prose">
-                      {o.fullName}. Source: {o.publisher}. Area: {o.area}.
+                    <p>
+                      <Traced t={o.fullNameT} />. Source: <Traced t={o.publisherT} />. Area: <Traced t={o.areaT} />.
                     </p>
-                    <p data-trace-exempt="prose">{o.construction}</p>
-                    <p data-trace-exempt="prose">{o.caveats}</p>
+                    <p><Traced t={o.constructionT} /></p>
+                    <p><Traced t={o.caveatsT} /></p>
                     {o.failed.length > 0 && (
                       <p class="open">
                         {uniq(o.failed).length > 1 ? 'Checks' : 'Check'} still open: {uniq(o.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
@@ -84,7 +85,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                 <div>
                   <dt>Official</dt>
                   <dd>
-                    <p data-trace-exempt="prose">{issue.officialMissing.why}</p>
+                    <p><Traced t={issue.officialMissing.why} /></p>
                   </dd>
                 </div>
               )
@@ -143,7 +144,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
             <thead>
               <tr>
                 <th scope="col">Month</th>
-                {o && o.components.map((k) => <th scope="col">{k.name ?? 'Official'}, {offHead}</th>)}
+                {o && o.components.map((k) => <th scope="col">{k.nameT ? <Traced t={k.nameT} /> : 'Official'}, {o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : <Traced t={o.unitShortT} />}</th>)}
                 {newsByT && <th scope="col">News, % of local stories</th>}
                 {searchByT && <th scope="col">Search, % of tracked searches</th>}
               </tr>
@@ -234,7 +235,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
                   </li>
                 ))}
               </ul>
-              {o.backupTitle && <p class="caption">Backup indicator: {o.backupTitle}.</p>}
+              {o.backupTitle && <p class="caption">Backup indicator: <Traced t={o.backupTitle} />.</p>}
             </div>
           )
         }

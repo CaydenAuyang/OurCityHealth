@@ -1,6 +1,18 @@
 // The playhead: point at any stave (or focus it and use the arrow keys) and one
 // line runs through every stave at the same month, like a cursor in a score.
 // Also draws each stave in when it scrolls into view.
+import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
+
+// The values the playhead reads out are not written into the page. They are read
+// from the public data files under /data/ (the same files the build reads), fetched
+// the first time a stave is pointed at. Each stave says which file to read and how:
+// as stored, as the average of the 12 months ending at each point, or as the change
+// on a year earlier. The arithmetic is the same code the build uses.
+interface SeriesRef {
+  file: string;
+  component?: number;
+  category?: string;
+}
 interface VoiceData {
   id: string;
   label: string;
@@ -8,12 +20,56 @@ interface VoiceData {
   scale: number;
   decimals: number;
   smoothed: boolean;
-  pts: [number, number, number][];
+  src: SeriesRef;
+  mode: 'identity' | 'mean' | 'yoy';
+  perYear: number;
 }
 interface StaveData {
   t0: number;
   t1: number;
   voices: VoiceData[];
+}
+type Pt = { t: number; v: number };
+interface OfficialFile {
+  components: { values: { period: string; period_end: string; value: number | null }[] }[];
+}
+interface AttentionFile {
+  months: string[];
+  categories: Record<string, { share: (number | null)[] }>;
+}
+
+const files = new Map<string, Promise<unknown>>();
+const dataFile = <T,>(file: string): Promise<T> => {
+  let hit = files.get(file);
+  if (!hit) {
+    hit = fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/data/${file}`).then((r) => {
+      if (!r.ok) throw new Error(`${file}: ${r.status}`);
+      return r.json();
+    });
+    files.set(file, hit);
+  }
+  return hit as Promise<T>;
+};
+
+const series = new Map<string, Pt[]>();
+const seriesKey = (v: VoiceData) => `${v.src.file}|${v.src.component ?? v.src.category}|${v.mode}`;
+/** Work out the points a voice reads out, once, from its stored series. */
+async function loadPoints(v: VoiceData): Promise<void> {
+  const key = seriesKey(v);
+  if (series.has(key)) return;
+  const obs: Obs[] = [];
+  if (v.src.component !== undefined) {
+    const f = await dataFile<OfficialFile>(v.src.file);
+    for (const r of f.components[v.src.component]?.values ?? []) {
+      if (r.value !== null) obs.push({ t: monthIndex(r.period_end.slice(0, 7)), v: r.value, ptr: '', period: r.period });
+    }
+  } else {
+    const f = await dataFile<AttentionFile>(v.src.file);
+    (f.categories[v.src.category ?? '']?.share ?? []).forEach((x, i) => {
+      if (x !== null && x !== undefined) obs.push({ t: monthIndex(f.months[i]), v: x, ptr: '', period: f.months[i] });
+    });
+  }
+  series.set(key, v.mode === 'mean' ? trailingMean(obs, v.perYear) : v.mode === 'yoy' ? yearOnYear(obs) : obs);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -27,21 +83,36 @@ const score = document.querySelector<HTMLElement>('[data-score]');
 if (score) {
   const staves = [...score.querySelectorAll<HTMLElement>('[data-stave]')].map((el) => ({
     el,
-    data: JSON.parse(el.querySelector('script')!.textContent!) as StaveData,
+    data: { t0: Number(el.dataset.t0), t1: Number(el.dataset.t1), voices: JSON.parse(el.dataset.voices ?? '[]') } as StaveData,
     cursor: el.querySelector<HTMLElement>('.stave__cursor')!,
     readout: el.querySelector<HTMLElement>('.stave__readout')!,
   }));
   const chip = score.querySelector<HTMLElement>('[data-playhead-chip]');
   let t: number | undefined;
 
-  const nearest = (v: VoiceData, at: number) => {
-    let best: [number, number, number] | undefined;
-    for (const p of v.pts) if (!best || Math.abs(p[0] - at) < Math.abs(best[0] - at)) best = p;
-    return best && Math.abs(best[0] - at) <= 6 ? best : undefined;
+  const nearest = (v: VoiceData, at: number, t0: number) => {
+    let best: Pt | undefined;
+    for (const p of series.get(seriesKey(v)) ?? []) if (p.t >= t0 && (!best || Math.abs(p.t - at) < Math.abs(best.t - at))) best = p;
+    return best && Math.abs(best.t - at) <= 6 ? best : undefined;
   };
 
   const show = (at: number, active?: HTMLElement) => {
     t = at;
+    // Fetch the active stave's data the first time it is needed, then draw again.
+    const act = staves.find((s) => s.el === active);
+    const missing = act?.data.voices.filter((v) => !series.has(seriesKey(v))) ?? [];
+    if (act && missing.length && !act.el.dataset.loading) {
+      act.el.dataset.loading = '';
+      Promise.all(missing.map(loadPoints))
+        .then(() => {
+          delete act.el.dataset.loading;
+          act.el.dataset.loaded = '';
+          if (t !== undefined && !act.readout.hidden) show(t, act.el);
+        })
+        .catch(() => {
+          act.el.dataset.failed = '';
+        });
+    }
     for (const s of staves) {
       const x = ((at - s.data.t0) / (s.data.t1 - s.data.t0)) * 100;
       s.cursor.style.left = `${x}%`;
@@ -55,11 +126,12 @@ if (score) {
       head.textContent = monthLabel(at);
       s.readout.append(head);
       for (const v of s.data.voices) {
-        const p = nearest(v, at);
+        const p = nearest(v, at, s.data.t0);
         const row = document.createElement('span');
         row.className = `r r--${v.id}`;
         const val = document.createElement('b');
-        val.textContent = p ? `${fmt(p[1] * v.scale, v.decimals)}${v.unit}` : 'no figure';
+        const ready = series.has(seriesKey(v));
+        val.textContent = p ? `${fmt(p.v * v.scale, v.decimals)}${v.unit}` : ready ? 'no figure' : s.el.dataset.failed !== undefined ? 'not loaded' : '…';
         row.append(val, ` ${v.label}`);
         s.readout.append(row);
       }

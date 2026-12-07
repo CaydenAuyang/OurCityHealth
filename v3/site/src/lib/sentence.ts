@@ -78,7 +78,11 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   // "%" joins the number; any other unit follows it. A percent of something keeps the something.
   const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : o.unitShort === 'index' || o.unitShort === 'points' ? o.unitShort : o.unit;
   const figure: Part[] = [num(k.latest, { decimals: dec, suffix })];
-  const rest: Part[] = [k.name ? ` ${k.name}` : '', unitWords ? ` ${k.name ? ', ' : ''}${unitWords}`.replace(' , ', ', ') : '', ' in ', when];
+  // A component's name is a stored string and can carry digits (NO2, PM10), so it keeps its pointer.
+  const rest: Part[] = [];
+  if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
+  if (unitWords) rest.push(`${k.nameT ? ',' : ''} ${unitWords}`);
+  rest.push(' in ', when);
   if (k.yearAgo) {
     if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
     else {

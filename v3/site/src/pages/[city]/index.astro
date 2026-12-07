@@ -1,6 +1,7 @@
 ---
 import Reading from '../../components/Reading.astro';
 import Stave from '../../components/Stave.astro';
+import Traced from '../../components/Traced.astro';
 import VoiceKey from '../../components/VoiceKey.astro';
 import Base from '../../layouts/Base.astro';
 import { loadCities, type CityVM } from '../../lib/data';
@@ -31,7 +32,7 @@ const ticks = yearTicks(city.t0, city.t1);
       <h2 id="score-h" class="visually-hidden">The city score</h2>
       <div class="score__key">
         <VoiceKey city={city} />
-        <p class="score__how">
+        <p class="score__how" data-trace-exempt="prose">
           How to read a stave: each line is drawn against its own average since the score begins, which is the middle line. Higher means the official figure is worse than usual, or attention is higher than usual. Where figures are monthly, each point is the average of the 12 months ending there.
         </p>
       </div>
@@ -51,13 +52,13 @@ const ticks = yearTicks(city.t0, city.t1);
               <div class="row__text">
                 <p class="row__issue">{issue.name}</p>
                 <h3>
-                  <a href={`/${city.id}/${issue.id}/`}>{o ? o.title : (issue.officialMissing?.title ?? `${issue.name} in the news and in search`)}</a>
+                  <a href={`/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : `${issue.name} in the news and in search`}</a>
                 </h3>
                 <Reading issue={issue} />
               </div>
               <div class="row__stave">
                 <Stave issue={issue} t0={city.t0} t1={city.t1} />
-              </div>
+                            </div>
             </article>
           );
         })

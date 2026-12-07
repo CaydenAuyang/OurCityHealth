@@ -35,6 +35,8 @@ export interface OfficialComponent {
   display: Derived[];
   /** What the stave draws: where figures are monthly or quarterly, the average of the 12 months ending at each point. */
   trend: Derived[];
+  /** The component's name with its pointer, for names that carry digits (NO2, PM10). */
+  nameT?: Text;
   latest?: Fact & { period: Text };
   yearAgo?: Fact;
   /** For price indices: the change on a year earlier, now and a year ago. */
@@ -51,6 +53,15 @@ export interface OfficialVM {
   fullName: string;
   unit: string;
   unitShort: string;
+  /** The same strings with their pointers. Indicator names can carry digits (PM2.5), so they are traced. */
+  titleT: Text;
+  fullNameT: Text;
+  unitT: Text;
+  unitShortT: Text;
+  constructionT: Text;
+  caveatsT: Text;
+  publisherT: Text;
+  areaT: Text;
   frequency: Frequency;
   worseWhen: WorseWhen;
   displayKind: 'level' | 'yoy';
@@ -66,7 +77,7 @@ export interface OfficialVM {
   construction: string;
   caveats: string;
   breaks: { start: string; end: string; note: string }[];
-  backupTitle?: string;
+  backupTitle?: Text;
 }
 
 export interface AttentionVM {
@@ -103,7 +114,7 @@ export interface IssueVM {
   about: string;
   official?: OfficialVM;
   /** The official indicator exists in the plan but has no values. */
-  officialMissing?: { title: string; why: string };
+  officialMissing?: { title: Text; why: Text };
   news?: AttentionVM;
   search?: AttentionVM;
   gaps: GapVM[];
@@ -205,7 +216,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
   if (!raw) return {};
   const ind = raw.indicator;
   if (!raw.components.some((k) => k.values.length)) {
-    return { missing: { title: ind.short_title, why: ind.caveats } };
+    return { missing: { title: { text: ind.short_title, ptr: `${file}#/indicator/short_title` }, why: { text: ind.caveats, ptr: `${file}#/indicator/caveats` } } };
   }
   const displayKind = ind.worse_when === 'faster' ? 'yoy' : 'level';
   const smoothed = displayKind === 'level' && ind.frequency !== 'A';
@@ -221,6 +232,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
     return {
       id: k.id,
       name: k.name,
+      nameT: k.name ? { text: k.name, ptr: `${base}/name` } : undefined,
       raw: obs,
       display,
       trend: smoothed ? trailingMean(obs, PER_YEAR[ind.frequency]) : display,
@@ -237,6 +249,14 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       fullName: ind.name,
       unit: ind.unit,
       unitShort: ind.unit_short,
+      titleT: { text: ind.short_title, ptr: `${file}#/indicator/short_title` },
+      fullNameT: { text: ind.name, ptr: `${file}#/indicator/name` },
+      unitT: { text: ind.unit, ptr: `${file}#/indicator/unit` },
+      unitShortT: { text: ind.unit_short, ptr: `${file}#/indicator/unit_short` },
+      constructionT: { text: ind.construction, ptr: `${file}#/indicator/construction` },
+      caveatsT: { text: ind.caveats, ptr: `${file}#/indicator/caveats` },
+      publisherT: { text: raw.source.publisher, ptr: `${file}#/source/publisher` },
+      areaT: { text: raw.area.name, ptr: `${file}#/area/name` },
       frequency: ind.frequency,
       worseWhen: ind.worse_when,
       displayKind,
@@ -252,7 +272,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       construction: ind.construction,
       caveats: ind.caveats,
       breaks: raw.breaks,
-      backupTitle: raw.backup?.indicator.short_title,
+      backupTitle: raw.backup ? { text: raw.backup.indicator.short_title, ptr: `${file}#/backup/indicator/short_title` } : undefined,
     },
   };
 }

@@ -18,14 +18,28 @@ export interface StaveVoice {
   endY: number;
   /** Where the end label sits after nudging labels apart. */
   labelY: number;
-  /** Points for the hover readout: month, value shown, y in px. */
-  pts: [number, number, number][];
+  /** Where the label is stored, when it is a stored name (a component such as NO2). */
+  labelPtr?: string;
+  /** Where the playhead finds this voice's stored series: the data file, and the component or category in it. */
+  src: SeriesRef;
+  /** How the playhead turns the stored series into the value it reads out. */
+  mode: PlayMode;
+  perYear: number;
   unit: string;
   scale: number;
   /** Decimals to show; -1 picks by size. */
   decimals: number;
   /** True when the line is a 12-month average. */
   smoothed: boolean;
+}
+
+export type PlayMode = 'identity' | 'mean' | 'yoy';
+const PER_YEAR = { M: 12, Q: 4, A: 1 } as const;
+/** A stored series: a file under v3/data, and the official component or the attention category inside it. */
+export interface SeriesRef {
+  file: string;
+  component?: number;
+  category?: string;
 }
 
 const yOf = (z: number): number => MID - Math.max(-site.staveClamp, Math.min(site.staveClamp, z)) * STAVE.gap;
@@ -52,7 +66,7 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
   const o = issue.official;
   if (o) {
     const step = o.frequency === 'A' ? 12 : o.frequency === 'Q' ? 3 : 1;
-    for (const k of o.components) {
+    for (const [ci, k] of o.components.entries()) {
       const tr = trace(k.trend, t0, t1, o.worseWhen === 'lower', step);
       if (!tr) continue;
       const pct = o.displayKind === 'yoy' || o.unitShort === '%';
@@ -64,7 +78,10 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
         endX: (tr.end.x / STAVE.width) * 100,
         endY: tr.end.y,
         labelY: tr.end.y,
-        pts: tr.xy.map((p) => [p.t, Number(p.v.toPrecision(6)), Math.round(p.y * 10) / 10]),
+        labelPtr: k.nameT?.ptr,
+        src: { file: o.file, component: ci },
+        mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
+        perYear: PER_YEAR[o.frequency],
         unit: pct ? '%' : '',
         scale: 1,
         decimals: pct ? 1 : whole ? 0 : -1,
@@ -83,7 +100,9 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
       endX: (tr.end.x / STAVE.width) * 100,
       endY: tr.end.y,
       labelY: tr.end.y,
-      pts: tr.xy.map((p) => [p.t, Number(p.v.toPrecision(5)), Math.round(p.y * 10) / 10]),
+      src: { file: a.file, category: issue.id },
+      mode: 'mean',
+      perYear: 12,
       unit: '%',
       scale: 100,
       decimals: 1,

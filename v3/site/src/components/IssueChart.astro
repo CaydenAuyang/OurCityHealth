@@ -3,6 +3,7 @@
 // attention voices as shares below, on one shared time axis. Two panels, so
 // no line ever needs a second y-axis.
 import type { IssueVM } from '../lib/data';
+import Traced from './Traced.astro';
 import { formatNumber } from '../lib/format';
 import { BOX, linePath, scaleFor } from '../lib/chart';
 import { decimalsOf } from '../lib/sentence';
@@ -37,44 +38,34 @@ const voices = ([issue.news, issue.search].filter((a) => a && a.drawn) as NonNul
   const trend = a.trend.map((p) => ({ t: p.t, v: p.v * 100 }));
   return { a, raw, trend, scale: scaleFor([...inWin(raw), ...inWin(trend)].map((p) => p.v), true) };
 });
-const offTitle = o ? `${o.title}, ${o.displayKind === 'yoy' ? 'change on a year earlier' : o.unit}` : '';
 
-const payload = JSON.stringify({
-  t0,
-  t1,
-  voices: [
-    ...(o && sa
-      ? o.components.map((k) => ({
-          id: 'official',
-          label: k.name ?? 'Official',
-          unit: offSuffix,
-          scale: 1,
-          decimals: decimalsOf(o, k),
-          smoothed: false,
-          pts: inWin(k.display).map((p) => [p.t, Number(p.v.toPrecision(6)), 0]),
-        }))
-      : []),
-    ...voices.map(({ a }) => ({
-      id: a.kind,
-      label: a.kind === 'news' ? 'News' : 'Search',
-      unit: '%',
-      scale: 100,
-      decimals: 1,
-      smoothed: false,
-      pts: inWin(a.raw).map((p) => [p.t, Number(p.v.toPrecision(5)), 0]),
-    })),
-  ],
-});
+// What the playhead reads out here: the stored figures themselves, month by month.
+const play = JSON.stringify([
+  ...(o && sa
+    ? o.components.map((k, ci) => ({
+        id: 'official',
+        label: k.name ?? 'Official',
+        unit: offSuffix,
+        scale: 1,
+        decimals: decimalsOf(o, k),
+        smoothed: false,
+        src: { file: o.file, component: ci },
+        mode: o.displayKind === 'yoy' ? 'yoy' : 'identity',
+        perYear: step === 12 ? 1 : step === 3 ? 4 : 12,
+      }))
+    : []),
+  ...voices.map(({ a }) => ({ id: a.kind, label: a.kind === 'news' ? 'News' : 'Search', unit: '%', scale: 100, decimals: 1, smoothed: false, src: { file: a.file, category: issue.id }, mode: 'identity', perYear: 12 })),
+]);
 ---
 
 <div class="chart" data-score>
-  <div class="chart__plot" data-stave data-reveal tabindex="0" role="group" aria-label={`${issue.name} chart. Use the left and right arrow keys to read the values month by month.`}>
+  <div class="chart__plot" data-stave data-t0={t0} data-t1={t1} data-voices={play} data-reveal tabindex="0" role="group" aria-label={`${issue.name} chart. Use the left and right arrow keys to read the values month by month.`}>
     {
       o && sa && (
         <div class="panel" style={`height:${HA}px`}>
           <p class="panel__title">
             <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--official" x1="1" x2="33" y1="5" y2="5" /></svg>
-            Official: {offTitle}
+            Official: <Traced t={o.titleT} />, {o.displayKind === 'yoy' ? 'change on a year earlier' : <Traced t={o.unitT} />}
           </p>
           <svg class="panel__grid" viewBox={`0 0 ${BOX} ${HA}`} preserveAspectRatio="none" aria-hidden="true">
             {sa.ticks.map((v) => <line class:list={['grid', { zero: v === 0 }]} x1="0" x2={BOX} y1={sa.y(v, HA)} y2={sa.y(v, HA)} />)}
@@ -116,12 +107,11 @@ const payload = JSON.stringify({
     {gaps.map((g) => <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
     <div class="stave__cursor" hidden></div>
     <div class="stave__readout" role="status" aria-live="polite" hidden></div>
-    <script type="application/json" set:html={payload} />
   </div>
   <div class="chart__x" aria-hidden="true" data-trace-exempt="axis-tick">
     {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
   </div>
-  <p class="caption chart__note">Bold lines: the average of the 12 months ending at each point, where the figures are monthly. Faint lines: the monthly figures.</p>
+  <p class="caption chart__note" data-trace-exempt="prose">Bold lines: the average of the 12 months ending at each point, where the figures are monthly. Faint lines: the monthly figures.</p>
 </div>
 
 <style>
