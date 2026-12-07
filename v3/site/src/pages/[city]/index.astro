@@ -168,7 +168,46 @@ const ticks = yearTicks(city.t0, city.t1);
   .row h3 a:hover {
     text-decoration-color: currentColor;
   }
+  .score__chip {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .score__chip[hidden] {
+    display: none;
+  }
+  .row__stave {
+    position: relative;
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+  }
+  /* The system line: one stroke down the left of every stave, as on a printed score. */
+  .row__stave::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(-1 * var(--s-6));
+    bottom: calc(-1 * var(--s-6) - 1px);
+    border-left: 1.5px solid var(--ink);
+  }
+  .row:first-of-type .row__stave::before {
+    top: 0;
+  }
+  .row:last-child .row__stave::before {
+    bottom: 0;
+  }
+
   @media (max-width: 56rem) {
+    .row__stave::before {
+      display: none;
+    }
     .score__axis,
     .row {
       grid-template-columns: minmax(0, 1fr);

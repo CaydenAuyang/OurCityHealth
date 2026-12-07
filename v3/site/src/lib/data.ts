@@ -175,7 +175,7 @@ interface RawNews {
   gate: RawGate;
   panel: { outlets: { name: string; domain: string }[]; note?: string };
   months: string[];
-  categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null }; share: (number | null)[]; facts?: RawFacts }>;
+  categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null; kappa_retest?: number | null }; share: (number | null)[]; facts?: RawFacts }>;
 }
 interface RawSearch {
   gate: RawGate;
@@ -294,7 +294,15 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
         ? { v: f.mean_latest_12m, ptr: `${base}/facts/mean_latest_12m`, month: { text: f.latest.month, ptr: `${base}/facts/latest/month` } }
         : undefined,
     prior12: typeof f?.mean_prior_12m === 'number' ? { v: f.mean_prior_12m, ptr: `${base}/facts/mean_prior_12m` } : undefined,
-    kappa: kind === 'news' && typeof cat.validation.kappa === 'number' ? { v: cat.validation.kappa, ptr: `${base}/validation/kappa` } : undefined,
+    // Where a category was retested after the one allowed wording revision, the retest decides.
+    kappa:
+      kind !== 'news'
+        ? undefined
+        : typeof cat.validation.kappa_retest === 'number'
+          ? { v: cat.validation.kappa_retest, ptr: `${base}/validation/kappa_retest` }
+          : typeof cat.validation.kappa === 'number'
+            ? { v: cat.validation.kappa, ptr: `${base}/validation/kappa` }
+            : undefined,
     terms: kind === 'search' ? cat.terms : undefined,
   };
 }
