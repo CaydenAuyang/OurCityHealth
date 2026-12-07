@@ -56,11 +56,11 @@
  "breaks": [
   {"start": "2023", "end": null, "kind": "series", "note": "Eurostat flags a break here."}
  ],
- "release_lag_months": 36.0,
+ "release_lag_months": 24.0,
  "history_years": 12.0,
  "freshness": {
   "last_period_end": "2023-12-31",
-  "expected_next_by": "2027-12-31",
+  "expected_next_by": "2026-12-31",
   "as_of": "2026-12-07",
   "stale": false
  },

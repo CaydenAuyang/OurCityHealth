@@ -57,11 +57,11 @@
   {"start": "2004", "end": null, "kind": "series", "note": "Eurostat flags a break here."},
   {"start": "2008", "end": null, "kind": "series", "note": "Eurostat flags a break here."}
  ],
- "release_lag_months": 36.0,
+ "release_lag_months": 24.0,
  "history_years": 13.0,
  "freshness": {
   "last_period_end": "2014-12-31",
-  "expected_next_by": "2018-12-31",
+  "expected_next_by": "2017-12-31",
   "as_of": "2026-12-07",
   "stale": true
  },

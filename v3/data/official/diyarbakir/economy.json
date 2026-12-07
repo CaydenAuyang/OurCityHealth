@@ -1,15 +1,15 @@
 {
  "contract_version": "1.2",
- "city": "wrocaw",
- "issue": "safety",
- "issue_name": "Safety",
+ "city": "diyarbakir",
+ "issue": "economy",
+ "issue_name": "Economy",
  "voice": "official",
  "published": false,
  "gate": {
   "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 14.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": false, "measured": 0.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -17,27 +17,27 @@
   ]
  },
  "indicator": {
-  "id": "eu_sa3005v_pl004c",
+  "id": "eu_ec1020i_tr007c",
   "role": "main",
-  "name": "Number of murders and violent deaths, Wrocław",
-  "short_title": "Murders and violent deaths",
-  "unit": "number a year",
-  "unit_short": "deaths",
+  "name": "Unemployment rate, Diyarbakir",
+  "short_title": "Unemployment rate",
+  "unit": "percent of the economically active population",
+  "unit_short": "%",
   "worse_when": "higher",
-  "change_rule": "pct_log",
+  "change_rule": "points",
   "frequency": "A",
   "window_months": 12,
   "status": "ok",
-  "construction": "Eurostat dataset urb_clivcon, indicator SA3005V, city PL004C, used as published.",
+  "construction": "Eurostat dataset urb_clma, indicator EC1020I, city TR007C, used as published.",
   "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
  },
  "area": {
-  "name": "Wrocław (city, Eurostat PL004C)",
+  "name": "Diyarbakir (city, Eurostat TR007C)",
   "scope": "city"
  },
  "source": {
   "publisher": "Eurostat (city statistics, reported by national statistical offices)",
-  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clivcon/default/table"],
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clma/default/table"],
   "license": {
    "name": "Eurostat copyright notice and free re-use of data",
    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
@@ -54,11 +54,11 @@
   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
- "release_lag_months": 36.0,
- "history_years": 14.0,
+ "release_lag_months": 24.0,
+ "history_years": 0.0,
  "freshness": {
-  "last_period_end": "2018-12-31",
-  "expected_next_by": "2022-12-31",
+  "last_period_end": "2000-12-31",
+  "expected_next_by": "2003-12-31",
   "as_of": "2026-12-07",
   "stale": true
  },
@@ -67,53 +67,39 @@
    "id": "value",
    "name": null,
    "values": [
-    {"period": "2004", "period_end": "2004-12-31", "value": 27.0, "provisional": false, "break": false},
-    {"period": "2008", "period_end": "2008-12-31", "value": 23.0, "provisional": false, "break": false},
-    {"period": "2011", "period_end": "2011-12-31", "value": 17.0, "provisional": false, "break": false},
-    {"period": "2017", "period_end": "2017-12-31", "value": 12.0, "provisional": false, "break": false},
-    {"period": "2018", "period_end": "2018-12-31", "value": 11.0, "provisional": false, "break": false}
+    {"period": "2000", "period_end": "2000-12-31", "value": 43.44, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2018",
-     "value": 11.0
+     "period": "2000",
+     "value": 43.44
     },
-    "year_ago": {
-     "period": "2017",
-     "value": 12.0
-    },
+    "year_ago": null,
     "five_years_ago": null,
-    "change_1y": -1.0,
-    "change_1y_pct": -8.333333,
+    "change_1y": null,
+    "change_1y_pct": null,
     "change_5y": null,
     "change_5y_pct": null,
-    "rate_12m": -8.333333,
+    "rate_12m": null,
     "rate_12m_year_ago": null,
     "highest": {
-     "period": "2004",
-     "value": 27.0
+     "period": "2000",
+     "value": 43.44
     },
     "lowest": {
-     "period": "2018",
-     "value": 11.0
+     "period": "2000",
+     "value": 43.44
     },
     "first": {
-     "period": "2004",
-     "value": 27.0
+     "period": "2000",
+     "value": 43.44
     },
-    "n_values": 5
+    "n_values": 1
    }
   }
  ],
- "yearly_change": [
-  {"month": "2018-12", "value": -8.701138, "break": false}
- ],
- "latest_yearly_change": {
-  "month": "2018-12",
-  "value": -8.701138,
-  "break": false,
-  "direction": "better"
- },
+ "yearly_change": [],
+ "latest_yearly_change": null,
  "backup": null,
  "provenance": {
   "basis": "pipeline",

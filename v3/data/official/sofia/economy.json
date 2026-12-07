@@ -4,13 +4,13 @@
  "issue": "economy",
  "issue_name": "Economy",
  "voice": "official",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 30.0, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
@@ -54,13 +54,13 @@
   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
- "release_lag_months": 36.0,
+ "release_lag_months": 24.0,
  "history_years": 30.0,
  "freshness": {
   "last_period_end": "2022-12-31",
-  "expected_next_by": "2026-12-31",
+  "expected_next_by": "2025-12-31",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {

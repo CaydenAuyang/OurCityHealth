@@ -2,8 +2,9 @@
  "contract_version": "1.2",
  "gates": {
   "official": {
+   "frozen": true,
    "min_history_years": 5,
-   "stale_grace_months": 0,
+   "stale_grace_months": 1,
    "require_source": true,
    "require_license": true,
    "require_breaks_reviewed": true

@@ -1,6 +1,6 @@
 {
  "contract_version": "1.2",
- "city": "odz",
+ "city": "wroclaw",
  "issue": "housing",
  "issue_name": "Housing",
  "voice": "official",
@@ -17,9 +17,9 @@
   ]
  },
  "indicator": {
-  "id": "eu_sa1049v_pl002c",
+  "id": "eu_sa1049v_pl004c",
   "role": "main",
-  "name": "Average annual rent for housing per m² - EUR, Łódź",
+  "name": "Average annual rent for housing per m² - EUR, Wrocław",
   "short_title": "Average rent per square meter",
   "unit": "euros a year per square meter",
   "unit_short": "€/m² a year",
@@ -28,11 +28,11 @@
   "frequency": "A",
   "window_months": 12,
   "status": "ok",
-  "construction": "Eurostat dataset urb_clivcon, indicator SA1049V, city PL002C, used as published.",
+  "construction": "Eurostat dataset urb_clivcon, indicator SA1049V, city PL004C, used as published.",
   "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
  },
  "area": {
-  "name": "Łódź (city, Eurostat PL002C)",
+  "name": "Wrocław (city, Eurostat PL004C)",
   "scope": "city"
  },
  "source": {
@@ -54,11 +54,11 @@
   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
- "release_lag_months": 36.0,
+ "release_lag_months": 24.0,
  "history_years": 0.0,
  "freshness": {
   "last_period_end": "2008-12-31",
-  "expected_next_by": "2012-12-31",
+  "expected_next_by": "2011-12-31",
   "as_of": "2026-12-07",
   "stale": true
  },
@@ -67,12 +67,12 @@
    "id": "value",
    "name": null,
    "values": [
-    {"period": "2008", "period_end": "2008-12-31", "value": 78.59, "provisional": false, "break": false}
+    {"period": "2008", "period_end": "2008-12-31", "value": 88.84, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
      "period": "2008",
-     "value": 78.59
+     "value": 88.84
     },
     "year_ago": null,
     "five_years_ago": null,
@@ -84,15 +84,15 @@
     "rate_12m_year_ago": null,
     "highest": {
      "period": "2008",
-     "value": 78.59
+     "value": 88.84
     },
     "lowest": {
      "period": "2008",
-     "value": 78.59
+     "value": 88.84
     },
     "first": {
      "period": "2008",
-     "value": 78.59
+     "value": 88.84
     },
     "n_values": 1
    }

@@ -52200,7 +52200,7 @@
    "lat": 34.79049,
    "lon": 48.57011
   },
-  "bagclar": {
+  "bagcilar": {
    "name": "Bağcılar",
    "country": "TR",
    "lat": 41.03903,
@@ -53268,7 +53268,7 @@
    "lat": 23.79759,
    "lon": 86.42992
   },
-  "diyarbakr": {
+  "diyarbakir": {
    "name": "Diyarbakır",
    "country": "TR",
    "lat": 37.91363,
@@ -53616,7 +53616,7 @@
    "lat": 37.65639,
    "lon": 126.835
   },
-  "grozschocher": {
+  "grosszschocher": {
    "name": "Großzschocher",
    "country": "DE",
    "lat": 51.30147,
@@ -54864,6 +54864,12 @@
    "lat": 53.41058,
    "lon": -2.97794
   },
+  "lodz": {
+   "name": "Łódź",
+   "country": "PL",
+   "lat": 51.77058,
+   "lon": 19.47395
+  },
   "lome": {
    "name": "Lomé",
    "country": "TG",
@@ -55613,12 +55619,6 @@
    "country": "UA",
    "lat": 46.48572,
    "lon": 30.74383
-  },
-  "odz": {
-   "name": "Łódź",
-   "country": "PL",
-   "lat": 51.77058,
-   "lon": 19.47395
   },
   "okayama": {
    "name": "Okayama",
@@ -57384,7 +57384,7 @@
    "lat": 49.8844,
    "lon": -97.14704
   },
-  "wrocaw": {
+  "wroclaw": {
    "name": "Wrocław",
    "country": "PL",
    "lat": 51.1,

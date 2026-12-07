@@ -97,6 +97,8 @@ jobs:
             esac
           done
       - name: Commit what changed
+        # also after a failed step, so the logs of a failed check are kept
+        if: always()
         run: |
           cd "$GITHUB_WORKSPACE"
           git add -A v3/
