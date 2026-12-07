@@ -19,6 +19,10 @@ pulls_target: 3
 pulls_min: 2
 min_hours_between_pulls: 20
 max_terms_per_set: 6
+# Google answered "Error 400 (Bad Request)" to Brussels request B (2026-12-07), whose longest
+# comparison is 122 characters; every request that worked kept to 100 or fewer. Terms are
+# dropped from the end of a set until it fits.
+max_item_chars: 100
 # Pause between requests in one round on the Mac, in seconds (random in this range).
 wait_seconds: [20, 40]
 # Marked breaks for every Trends series (the study's breaks table).

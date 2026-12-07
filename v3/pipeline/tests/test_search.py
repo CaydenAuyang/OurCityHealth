@@ -68,7 +68,7 @@ def test_city_sets():
         for issue, terms in sets.items():
             assert 1 <= len(terms) <= cap, (area.city, issue)
             assert len(set(terms)) == len(terms)
-            assert len(T.item(terms)) <= 200, (area.city, issue)
+            assert len(T.item(terms)) <= C.pulls()["max_item_chars"], (area.city, issue)
     # two languages are taken in turn
     brussels = T.city_sets(by["brussels"])["economy"]
     fr, nl = T.resolved_pack("fr-be")["economy"], T.resolved_pack("nl")["economy"]

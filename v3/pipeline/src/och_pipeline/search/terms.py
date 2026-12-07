@@ -60,6 +60,7 @@ def pack_problems(code: str) -> list[str]:
 def city_sets(area: Area) -> dict[str, list[str]]:
     """issue -> the terms this city pulls, in order."""
     cap = int(config.pulls()["max_terms_per_set"])
+    limit = int(config.pulls()["max_item_chars"])
     packs = [resolved_pack(code) for code in area.languages]
     out = {}
     for issue in search_issues():
@@ -72,7 +73,10 @@ def city_sets(area: Area) -> dict[str, list[str]]:
                 for x in lists:
                     if i < len(x) and x[i] not in terms:
                         terms.append(x[i])
-        out[issue] = terms[:cap]
+        terms = terms[:cap]
+        while len(terms) > 1 and len(item(terms)) > limit:
+            terms.pop()
+        out[issue] = terms
     return out
 
 
