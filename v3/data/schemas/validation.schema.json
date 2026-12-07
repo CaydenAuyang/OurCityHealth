@@ -1,0 +1,360 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/validation.schema.json",
+ "title": "validation/{city}.json: how the news labels were checked",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.0"
+  },
+  "city": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "basis": {
+   "enum": [
+    "study",
+    "pipeline"
+   ]
+  },
+  "status": {
+   "type": "string"
+  },
+  "what_this_measures": {
+   "type": "string"
+  },
+  "note": {
+   "type": "string"
+  },
+  "threshold": {
+   "type": "number"
+  },
+  "coders": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "role": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "model_details": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "listed_name": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "version": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "listed_on": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "listed_name",
+         "version",
+         "listed_on"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "reads": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "role",
+     "model",
+     "model_details",
+     "reads"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "sample": {
+   "type": "object",
+   "properties": {
+    "n_items": {
+     "type": "integer"
+    },
+    "effective_n": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "by_language": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "by_period": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "by_outlet": {
+     "anyOf": [
+      {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer"
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "n_items",
+    "effective_n",
+    "by_language",
+    "by_period",
+    "by_outlet"
+   ],
+   "additionalProperties": false
+  },
+  "overall": {
+   "type": "object",
+   "properties": {
+    "kappa": {
+     "type": "number"
+    },
+    "kappa_ci_low": {
+     "type": "number"
+    },
+    "kappa_ci_high": {
+     "type": "number"
+    },
+    "agreement": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "kappa",
+    "kappa_ci_low",
+    "kappa_ci_high",
+    "agreement"
+   ],
+   "additionalProperties": false
+  },
+  "about_city": {
+   "type": "object",
+   "properties": {
+    "share_about_city": {
+     "type": "number"
+    },
+    "share_not_about_city": {
+     "type": "number"
+    },
+    "by_outlet": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "n": {
+        "type": "integer"
+       },
+       "share_not_about_city": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "n",
+       "share_not_about_city"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "share_about_city",
+    "share_not_about_city",
+    "by_outlet"
+   ],
+   "additionalProperties": false
+  },
+  "categories": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "passes": {
+      "type": "boolean"
+     },
+     "decision": {
+      "enum": [
+       "kept",
+       "dropped"
+      ]
+     },
+     "kappa": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "kappa_ci_low": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "kappa_ci_high": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "passed_first_test": {
+      "type": "boolean"
+     },
+     "kappa_retest": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "kappa_fresh_sample": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "caution": {
+      "type": "boolean"
+     },
+     "threshold": {
+      "type": "number"
+     },
+     "n_first": {
+      "type": "integer"
+     },
+     "n_second": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "passes",
+     "decision",
+     "kappa",
+     "kappa_ci_low",
+     "kappa_ci_high",
+     "passed_first_test",
+     "kappa_retest",
+     "kappa_fresh_sample",
+     "caution",
+     "threshold",
+     "n_first",
+     "n_second"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "consistency": {
+   "type": "object"
+  },
+  "reference_sections": {
+   "anyOf": [
+    {
+     "type": "object"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "audit_sample": {
+   "anyOf": [
+    {
+     "type": "object"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "city",
+  "basis",
+  "status",
+  "what_this_measures",
+  "note",
+  "threshold",
+  "coders",
+  "sample",
+  "overall",
+  "about_city",
+  "categories",
+  "consistency",
+  "reference_sections",
+  "audit_sample",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

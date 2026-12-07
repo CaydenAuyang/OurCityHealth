@@ -1,0 +1,228 @@
+{
+ "contract_version": "1.0",
+ "city": "hong-kong",
+ "basis": "study",
+ "status": "final",
+ "what_this_measures": "Agreement between two independent AI coders. It does not show that either coder matches a human reader.",
+ "note": "The study checked labels with a second AI coder and a third pass. v3 asks for three coders from different model families and for publishers' own sections as a reference. Neither is in this file yet.",
+ "threshold": 0.61,
+ "coders": [
+  {
+   "role": "first",
+   "model": "claude-haiku-5-5",
+   "model_details": {
+    "listed_name": "Claude Haiku 5.5",
+    "version": "2026-10-07",
+    "listed_on": "2026-11-17"
+   },
+   "reads": "An AI language model reading headline words from the web address plus GDELT theme tags."
+  },
+  {
+   "role": "second",
+   "model": "gemini-3.5-flash-lite",
+   "model_details": {
+    "listed_name": "Gemini 3.5 Flash Lite",
+    "version": "3.5-flash-lite-07-2026",
+    "listed_on": "2026-11-17T23:08:50Z"
+   },
+   "reads": "A second AI language model from a different model family, blind to the first coder's labels, reading the real headline and opening lines."
+  },
+  {
+   "role": "third pass",
+   "model": "gemini-3.1-flash-lite",
+   "model_details": {
+    "listed_name": "Gemini 3.1 Flash Lite",
+    "version": "3.1-flash-lite-05-2026",
+    "listed_on": "2026-11-17T23:08:50Z"
+   },
+   "reads": "a different AI model from the second coder, reading the same real headlines and opening lines"
+  }
+ ],
+ "sample": {
+  "n_items": 228,
+  "effective_n": 104.702,
+  "by_language": {
+   "zho": 117,
+   "eng": 111
+  },
+  "by_period": {
+   "2023-2026": 133,
+   "2019-2022": 95
+  },
+  "by_outlet": {
+   "scmp": 111,
+   "orientaldaily": 89,
+   "hkcna": 28
+  }
+ },
+ "overall": {
+  "kappa": 0.6490746256052761,
+  "kappa_ci_low": 0.5593972619107832,
+  "kappa_ci_high": 0.7386276349438529,
+  "agreement": 0.7012206633548249
+ },
+ "about_city": {
+  "share_about_city": 0.848426,
+  "share_not_about_city": 0.15157424104902958,
+  "by_outlet": {
+   "hkcna": {
+    "n": 28,
+    "share_not_about_city": 0.5
+   },
+   "orientaldaily": {
+    "n": 89,
+    "share_not_about_city": 0.12359550561797752
+   },
+   "scmp": {
+    "n": 111,
+    "share_not_about_city": 0.009009009009009009
+   }
+  }
+ },
+ "categories": {
+  "safety": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.7157611968930225,
+   "kappa_ci_low": 0.4445763101952365,
+   "kappa_ci_high": 0.9038450205501182,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.5665870470059674,
+   "caution": true,
+   "threshold": 0.61,
+   "n_first": 15,
+   "n_second": 17
+  },
+  "economy": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.6485578083071578,
+   "kappa_ci_low": 0.46011486701657134,
+   "kappa_ci_high": 0.8027397159438352,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.6693679447890468,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 18,
+   "n_second": 31
+  },
+  "housing": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.4623453227225007,
+   "kappa_ci_low": 0.2529433617144096,
+   "kappa_ci_high": 0.7120954947428785,
+   "passed_first_test": false,
+   "kappa_retest": 0.8795330555621043,
+   "kappa_fresh_sample": 0.8795330555621043,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 15,
+   "n_second": 24
+  },
+  "transport": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.35738839602276307,
+   "kappa_ci_low": 0.1257814400168576,
+   "kappa_ci_high": 0.6794152128688513,
+   "passed_first_test": false,
+   "kappa_retest": 0.6175793309543525,
+   "kappa_fresh_sample": 0.6175793309543525,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 16,
+   "n_second": 11
+  },
+  "environment": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.788625421667941,
+   "kappa_ci_low": 0.5858714612863443,
+   "kappa_ci_high": 0.9643121089022264,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.7712772110012187,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 17,
+   "n_second": 19
+  },
+  "health": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.7591427981649606,
+   "kappa_ci_low": 0.5789594939984247,
+   "kappa_ci_high": 0.8956587287696265,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.6113755730544985,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 20,
+   "n_second": 19
+  },
+  "education": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.8238904851169894,
+   "kappa_ci_low": 0.6346140829475333,
+   "kappa_ci_high": 0.9444191925429759,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.5840380744757317,
+   "caution": true,
+   "threshold": 0.61,
+   "n_first": 17,
+   "n_second": 12
+  },
+  "cost_of_living": {
+   "passes": false,
+   "decision": "dropped",
+   "kappa": 0.4352827114537986,
+   "kappa_ci_low": 0.1279691588043168,
+   "kappa_ci_high": 0.6924520222685201,
+   "passed_first_test": false,
+   "kappa_retest": 0.33271342227799455,
+   "kappa_fresh_sample": 0.33271342227799455,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 15,
+   "n_second": 5
+  },
+  "governance": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.7251912543674304,
+   "kappa_ci_low": 0.5519761192361393,
+   "kappa_ci_high": 0.8549688580390098,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": 0.5934399229678968,
+   "caution": true,
+   "threshold": 0.61,
+   "n_first": 24,
+   "n_second": 36
+  }
+ },
+ "consistency": {
+  "first_coder_vs_larger_model": {
+   "n": 300,
+   "kappa": 0.8053,
+   "agreement": 0.8333,
+   "tone_kappa": 0.6288
+  },
+  "third_pass_kappa_vs_first": 0.6263933389886371,
+  "third_pass_kappa_vs_second": 0.7511405863064116,
+  "third_pass_n": 898
+ },
+ "reference_sections": null,
+ "audit_sample": null,
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["validation_summary.json", "model_versions.json"]
+ }
+}
