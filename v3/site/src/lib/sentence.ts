@@ -93,7 +93,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
     if (unitWords) rest.push(`${k.nameT ? ',' : ''} ${unitWords}`);
     // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
-    rest.push(`, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to `, dWhen);
+    // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
+    rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
     const before = k.trend.find((x) => x.t === d.t - 12);
     if (before) {
       if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
@@ -124,6 +125,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
 
 /** One attention voice: its share over the latest 12 months against the 12 months before. */
 export function attentionSentence(a: AttentionVM): Part[] {
+  if (!a.drawn && a.wideArea) return ['Not shown. The search figures available here cover ', { text: a.wideArea.text, from: [a.wideArea.ptr] }, ', which is wider than the city.'];
   if (!a.drawn) return [a.reason ?? 'Not shown.'];
   if (!a.latest12) return ['No recent figure.'];
   const of = a.kind === 'news' ? 'of local stories' : 'of tracked searches';

@@ -34,6 +34,8 @@ CI is `.github/workflows/v3.yml`. Run the same checks locally before calling wor
 ```sh
 cd v3/pipeline && pip install -e '.[dev]' && ruff check . && ruff format --check . && pytest
 cd v3/site && npm ci && npm run check && npm run build
+cd v3/pipeline && python -m och_pipeline validate && python -m och_pipeline trace --site ../site/dist
+cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.1 autorun
 ```
 
 ## Open questions for Cayden

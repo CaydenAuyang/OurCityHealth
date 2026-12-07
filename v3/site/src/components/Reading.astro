@@ -7,8 +7,10 @@ interface Props {
   issue: IssueVM;
   /** Larger type on the issue page. */
   large?: boolean;
+  /** On the city page, a voice left out for the whole city is explained once in the key, not on every stave. */
+  quiet?: boolean;
 }
-const { issue, large = false } = Astro.props;
+const { issue, large = false, quiet = false } = Astro.props;
 const o = issue.official;
 const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o);
 const latestGap = [...gaps].sort((a, b) => b.end - a.end)[0];
@@ -42,7 +44,8 @@ const open = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.n
   {
     [issue.news, issue.search].map(
       (a) =>
-        a && (
+        a &&
+        !(quiet && a.cityWide) && (
           <p class:list={['att', `att--${a.kind}`, { 'is-off': !a.drawn }]}>
             <span class="who">{a.kind === 'news' ? 'News' : 'Search'}</span>
             <span>

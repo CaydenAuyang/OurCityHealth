@@ -385,7 +385,10 @@ From the brief, for city, issue and question pages.
 
 Charts are drawn at build time as SVG. The only script is the playhead, the draw-in and the card. Fonts are self-hosted, the main face is preloaded, and no request leaves the site's own origin.
 
-CI fails a pull request that breaks a budget.
+CI fails a pull request that breaks a budget. Two steps in `.github/workflows/v3.yml` do it:
+
+- **Lighthouse** (`v3/site/lighthouserc.json`) loads each city page and one issue page per city three times with its default phone profile (a mid-range phone, 4G at 1.6 Mbps, processor slowed four times) and fails on a median largest paint over 2 seconds, layout shift over 0.05, script over 150 KB, or an accessibility score under 0.95.
+- **Browser checks** (`v3/site/tests/pages.spec.ts`, at desktop and phone size) fail if a page creates a canvas or asks for a WebGL context, loads anything from another origin, scrolls sideways, cannot be driven from the keyboard (the playhead and the card), animates under reduced motion, or hides content when script is off. They also check that the playhead at the latest month reads the same figure as the sentence beside it.
 
 ## 10. Accessibility
 
@@ -402,7 +405,7 @@ CI fails a pull request that breaks a budget.
 - Plain words. No jargon is shown to the public: the site says "drawn against its own average", and the term for that stays in the technical methods page.
 - "Free and non-commercial". "Checked by three independent models and against publishers' own sections" once that is true of the data: the study data shown now was checked by a second independent model, and the page says exactly that.
 - Gaps are described and never blamed on anyone.
-- A voice that is not shown always says why.
+- A voice that is not shown always says why. When a voice is left out for the whole city (London's search figures cover England, which is wider than the city), the key at the top of the score says so once and the staves carry two voices.
 - While the publishing checks are still being calibrated, every page carries a short preview note, and each issue lists which voices have a check still open.
 
 ## 12. Where this differs from the brief, and why
@@ -423,6 +426,7 @@ CI fails a pull request that breaks a budget.
 - A Night header strip on day pages.
 - Charts are build-time SVG stretched to the column, with HTML labels, so text stays sharp at every width and the page needs almost no script.
 - Until the publishing checks are frozen (`gates_frozen` in the data), a voice with sound data is drawn and marked as having a check open. Once they are frozen, only published voices are drawn. This switch is read from the data, not set by hand.
+- Two checks are already decided and are not treated as open: the search area must be the city or a named metro area, and the share of stories about the city is not lowered to let a city pass (Cayden, 7 December 2026). A voice that fails one of them is not drawn, even in preview. The list is `decidedChecks` in `v3/site/src/config/site.ts`.
 - The gap bands shown now are the study's own measure and are marked provisional. Thread 7 replaces them with the v3 rule.
 - The build publishes `v3/data/` unchanged under `/data/`. The playhead reads from there, and the Data page (Thread 8) can link to the same files.
 

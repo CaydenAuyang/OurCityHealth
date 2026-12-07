@@ -88,6 +88,10 @@ export interface AttentionVM {
   drawn: boolean;
   /** Why the voice is not drawn, in plain words. */
   reason?: string;
+  /** Not drawn because of a check that is already decided, the same for every issue in the city. */
+  cityWide?: boolean;
+  /** For a search voice left out because its area is too wide: the area it does cover. */
+  wideArea?: Text;
   failed: FailedCheck[];
   raw: Obs[];
   trend: Derived[];
@@ -189,6 +193,7 @@ interface RawNews {
   categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null; kappa_retest?: number | null }; share: (number | null)[]; facts?: RawFacts }>;
 }
 interface RawSearch {
+  area?: { name: string };
   gate: RawGate;
   months: string[];
   categories: Record<string, { published: boolean; gate: RawGate; terms: string[]; sparse: boolean; share: (number | null)[]; facts?: RawFacts }>;
@@ -290,15 +295,23 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     obs.push({ t: monthIndex(m), v, ptr: `${base}/share/${i}`, period: m });
   });
   const sound = kind === 'news' ? cat.validation.passes : !cat.sparse;
-  // Until the publishing checks are frozen, a voice with sound data is drawn and marked as awaiting checks.
-  const drawn = sound && (cat.published || !frozen);
+  // A check that is already decided, failed for the whole city (site.decidedChecks).
+  const decided = raw.gate.checks.find((c) => !c.passes && site.decidedChecks.includes(c.id))?.id;
+  // Until the publishing checks are frozen, a voice with sound data is drawn and marked as awaiting checks,
+  // unless it fails a check that is already decided.
+  const drawn = sound && (cat.published || (!frozen && !decided));
+  const wideArea: Text | undefined = decided === 'area' && raw.area ? { text: raw.area.name, ptr: `${file}#/area/name` } : undefined;
   const reason = drawn
     ? undefined
-    : sound
-      ? 'Not shown. This voice has not passed the publishing checks for this city.'
-      : kind === 'news'
-      ? 'Not shown. The labels for this issue did not pass our agreement check here.'
-      : 'Not shown. Too few searches for these terms in this area.';
+    : decided === 'about_city'
+      ? 'Not shown. Too few of the stories collected here are about the city itself.'
+      : decided === 'area'
+        ? 'Not shown. The search figures available here cover a wider area than the city.'
+        : sound
+          ? 'Not shown. This voice has not passed the publishing checks for this city.'
+          : kind === 'news'
+            ? 'Not shown. The labels for this issue did not pass our agreement check here.'
+            : 'Not shown. Too few searches for these terms in this area.';
   const f = cat.facts;
   return {
     kind,
@@ -306,6 +319,8 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     published: cat.published,
     drawn,
     reason,
+    cityWide: !drawn && !!decided,
+    wideArea,
     failed: [...failedChecks(raw.gate, `${file}#/gate`), ...(kind === 'search' ? failedChecks(cat.gate, `${base}/gate`) : [])],
     raw: obs,
     trend: trailingMean(obs, 12),
