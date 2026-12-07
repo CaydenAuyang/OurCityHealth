@@ -1,0 +1,166 @@
+{
+  "site": "05-reuters-graphics",
+  "urls_visited": [
+    "https://www.reuters.com/graphics/",
+    "https://www.reuters.com/world/europe/live-spain-election-results-2026-11-28/ (redirects to https://www.reuters.com/graphics/SPAIN-ELECTION/RESULTS/gkplygylbvb/)"
+  ],
+  "page_title": "Reuters News | Latest Headlines & Stories | Reuters",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://www.reuters.com/graphics/ (index); the story is measured separately under story_measured",
+    "fonts": {
+      "heading": {
+        "selector": "h1.text-module__text__0GDob.text-module__dark-grey__UFC18",
+        "text": "Graphics",
+        "fontFamily": "knowledge-medium, Arial, sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "500",
+        "lineHeight": "48px",
+        "color": "rgb(64, 64, 64)"
+      },
+      "body": {
+        "selector": "p.text-module__text__0GDob.text-module__dark-grey__UFC18",
+        "text": "The latest Graphics on politics, sports, culture, science and environment from o",
+        "fontFamily": "knowledge-regular, Arial, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(64, 64, 64)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(0, 0, 0)"
+      },
+      "main": {
+        "selector": "main#main-content.slices-layout-module__main__kM1Ex",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(0, 0, 0)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "native: the wheel scrolls the document directly",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 400,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 0,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 1110110,
+      "script_files": 27,
+      "all_resources_including_document": 1491344,
+      "document": 90188,
+      "resource_entries": 53,
+      "entries_reporting_zero_size": 18,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 776,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "The results page leads with a seat chart of one square per seat, the four largest parties labelled above it with seat counts in large bold type and the change since 2023 in small superscript (\"134 −3\"), a \"176 for majority\" rule, and a red \"100.0% counted\" badge next to each chart title.",
+    "Every chart ends with a note defining the key figure and stamping the time (\"Percent counted is the share of registered voters whose polling stations have reported votes. Data as of Nov. 29, 2026, 7:52 p.m. EST\"), and the page shows Published and Last updated dates under the headline.",
+    "The municipality map has a party legend with national vote shares, a grey ramp for the winner's share of the vote, and a hover card per province or municipality with a small table of party, seats and percent of votes drawn as bars; a thumbnail toggle switches between a geographic map and a tile grid.",
+    "Sources are listed at the foot of the story (\"Sources Junta Electoral Central, Reuters\") with the graphics reporters and editor named, followed by a More from Reuters Graphics list; the Graphics index is a lead story plus a dated list with a section label on each item.",
+    "On the results page motion is limited to the hover cards and map highlighting; on the index I saw no animation.",
+    "Mobile could not be captured: Reuters returned a bot-detection page at 390 px wide on two tries."
+  ],
+  "story_choice": "The newest item on the index (Kim Jong Un's state visit to China, December 4, 2026) is an illustrated explainer \"in graphics and photos\". The newest data-led story linked from the index was \"Live Spain election results\" (published November 28, 2026, last updated November 29, 2026), so that is the story captured.",
+  "cookie_choice": "The privacy notice had only Close and a Manage link; I opened Manage Cookies & Your Privacy Choices and chose Reject All before capturing.",
+  "mobile_capture": "Failed. Two attempts at 390x844 (one with an iPhone user agent, one with the browser's own user agent) both returned Reuters' \"Access is temporarily restricted\" bot-detection page. I did not try to get around it, so this folder has no 04-mobile.jpg.",
+  "story_measured": {
+    "url": "https://www.reuters.com/graphics/SPAIN-ELECTION/RESULTS/gkplygylbvb/",
+    "page_title": "Live results: Spain 2026 General Election",
+    "fonts": {
+      "heading": {
+        "selector": "h1.fmt-1.fmb-3",
+        "text": "Spain election results",
+        "fontFamily": "Knowledge, sans-serif",
+        "fontSize": "51.2px",
+        "fontWeight": "700",
+        "lineHeight": "51.2px",
+        "color": "rgb(64, 64, 64)"
+      },
+      "chartTitle": {
+        "selector": "h2.graphic-title.svelte-1iqqik4",
+        "text": "Leading party by municipality",
+        "fontFamily": "Knowledge, sans-serif",
+        "fontSize": "26.24px",
+        "fontWeight": "700",
+        "lineHeight": "30.176px",
+        "color": "rgb(102, 102, 102)"
+      },
+      "numberOrChartLabel": {
+        "selector": "strong.svelte-1d1nreq",
+        "text": "33.0%",
+        "fontFamily": "Knowledge, sans-serif",
+        "fontSize": "14.24px",
+        "fontWeight": "600",
+        "lineHeight": "21.36px",
+        "color": "rgb(64, 64, 64)"
+      },
+      "note": {
+        "selector": "div.article-block.fmx-auto",
+        "text": "Note: Percent counted is the share of registered voters whose polling stations h",
+        "fontFamily": "Knowledge, sans-serif",
+        "fontSize": "18.8352px",
+        "fontWeight": "400",
+        "lineHeight": "24.4858px",
+        "color": "rgb(64, 64, 64)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(64, 64, 64)"
+      },
+      "main": {
+        "selector": "main#main-content",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(64, 64, 64)"
+      }
+    },
+    "canvas": {
+      "count_on_load": 3,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "transfer_bytes": {
+      "scripts": 580929,
+      "all_resources_including_document": 1731748,
+      "document": 104266,
+      "resource_entries": 52,
+      "entries_reporting_zero_size": 26
+    },
+    "largest_contentful_paint_ms": 768
+  }
+}
