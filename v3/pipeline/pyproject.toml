@@ -17,6 +17,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: takes about a minute (still run in CI)"]
+
 
 [tool.ruff]
 line-length = 100

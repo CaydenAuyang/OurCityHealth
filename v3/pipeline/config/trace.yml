@@ -7,5 +7,6 @@ exempt_reasons:
   axis-tick: A tick or gridline label drawn by a chart scale.
   ui: Interface furniture such as a step counter, a pagination label or a keyboard hint.
   prose: A number in editorial copy that is not a measurement, such as a year in a sentence about history.
+  name: A digit that is part of a name or a unit, such as PM2.5 or CO2.
 # Operations a page may apply to traced values, named in data-derive.
 derive_operations: [percent, diff, pct_change, ratio, mean, sum]

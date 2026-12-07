@@ -1,0 +1,70 @@
+"""Search attention shares from Google Trends downloads.
+
+Ported from the math in ``src/trends/build_trends.py`` of the fall 2026 study (its Appendix B):
+
+1. A cell shown as "<1" is recorded as 0.5.
+2. Inside each downloaded request, every term set is divided by the reference set in the same
+   month. If the reference reads 0 the ratio is undefined and left missing.
+3. Each ratio is averaged across the downloads of the same request.
+4. A month's share is the ratio over the sum of all the ratios. If any ratio is missing, every
+   share is missing for that month.
+5. A set that reads zero in more than a threshold share of months is sparse. It stays in the
+   denominator. No set is dropped or patched.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+
+
+def cell_value(cell: str) -> float:
+    """A Trends cell as a number. '<1' is 0.5."""
+    cell = cell.strip()
+    return 0.5 if cell == "<1" else float(cell)
+
+
+def ratios_to_reference(
+    downloads: Sequence[Mapping[str, Mapping[str, float]]], reference: str
+) -> dict[str, dict[str, float | None]]:
+    """Mean ratio to the reference set across downloads of one request.
+
+    downloads: one mapping per download, month -> {set name -> value}.
+    Returns set name -> {month -> mean ratio, or None when no download defines it}.
+    """
+    sums: dict[str, dict[str, list[float]]] = {}
+    for dl in downloads:
+        for month, row in dl.items():
+            ref = row.get(reference)
+            for name, value in row.items():
+                bucket = sums.setdefault(name, {}).setdefault(month, [])
+                if ref is not None and ref > 0:
+                    bucket.append(value / ref)
+    return {
+        name: {m: (sum(v) / len(v) if v else None) for m, v in months.items()}
+        for name, months in sums.items()
+    }
+
+
+def shares(ratios: Mapping[str, Mapping[str, float | None]]) -> dict[str, dict[str, float | None]]:
+    """Each set's ratio over the sum of all ratios, by month. All missing if any is missing."""
+    months = sorted({m for r in ratios.values() for m in r})
+    out: dict[str, dict[str, float | None]] = {name: {} for name in ratios}
+    for m in months:
+        vals = {name: r.get(m) for name, r in ratios.items()}
+        if any(v is None for v in vals.values()):
+            for name in ratios:
+                out[name][m] = None
+            continue
+        total = sum(vals.values())
+        for name, v in vals.items():
+            out[name][m] = v / total if total > 0 else None
+    return out
+
+
+def zero_month_share(downloads: Sequence[Mapping[str, Mapping[str, float]]], name: str) -> float:
+    """Share of months in which the set read zero in at least one download."""
+    months = sorted({m for dl in downloads for m in dl})
+    if not months:
+        return 0.0
+    zero = sum(1 for m in months if any(dl.get(m, {}).get(name) == 0 for dl in downloads))
+    return zero / len(months)

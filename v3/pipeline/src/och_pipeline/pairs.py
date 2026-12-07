@@ -88,9 +88,7 @@ def matched_panel_change(
     """
     diffs: list[Series] = []
     for outlet in sorted(outlet_levels):
-        lvl = stats.window_mean(
-            outlet_levels[outlet], list(ends) + [e - 12 for e in ends], window
-        )
+        lvl = stats.window_mean(outlet_levels[outlet], list(ends) + [e - 12 for e in ends], window)
         diffs.append({e: lvl[e] - lvl[e - 12] for e in ends if e in lvl and (e - 12) in lvl})
     out: Series = {}
     for e in ends:

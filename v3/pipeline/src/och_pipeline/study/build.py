@@ -19,7 +19,6 @@ from .. import pairs as P
 from ..jsonio import dumps, num
 from ..periods import add_months, month_index, month_text
 from . import CITY_NAMES, LABELS, load
-from . import pairs as SP
 from . import reproduce as RP
 
 BASIS = "study"
@@ -307,7 +306,9 @@ def build_news(ctx: Context, code: str) -> dict:
                 for o in panel
             ],
             "city_filter": cfg["city_filter"][code],
-            "note": " ".join(cfg["panel_notes"][code].split()) if cfg["panel_notes"][code] else None,
+            "note": " ".join(cfg["panel_notes"][code].split())
+            if cfg["panel_notes"][code]
+            else None,
         },
         "method": {
             "source": cfg["source"],
@@ -347,9 +348,7 @@ def build_news(ctx: Context, code: str) -> dict:
                 "Labels the study used that v3 does not show. Their shares are part of the "
                 "denominator, so the shares above do not sum to one."
             ),
-            "share": [
-                num(sum(share[k][i] or 0.0 for k in rest), 9) for i in range(len(months))
-            ],
+            "share": [num(sum(share[k][i] or 0.0 for k in rest), 9) for i in range(len(months))],
         },
         "provenance": ctx.provenance(
             "news_attention_monthly.csv",
