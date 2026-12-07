@@ -157,3 +157,20 @@ def test_coverage_table_is_current():
 
 def test_check_compares_numbers_exactly():
     assert check.same(4.6, 4.6) and not check.same(4.6, 4.7) and not check.same(4.6, None)
+
+
+def test_config_strings_with_commas_are_not_split():
+    # An unquoted comma inside a YAML flow mapping silently cut "per 10,000" to "per 10".
+    specs = {i["code"]: i for i in config.load("official/eurostat")["indicators"]}
+    assert specs["TT1060I"]["unit_short"] == "per 10,000"
+    keys = {"issue", "role", "dataset", "code", "short_title", "unit", "unit_short"}
+    keys |= {"worse_when", "change_rule"}
+    for spec in specs.values():
+        assert set(spec) == keys, spec
+
+
+def test_baseline_cities_carry_a_population_for_the_globe():
+    doc = json.loads((coverage.DATA / "baseline.json").read_text())
+    assert len(doc["cities"]) == 1000
+    assert all(c["population"] > 0 for c in doc["cities"].values())
+    assert "GeoNames" in doc["population_source"]

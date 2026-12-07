@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--adapter", action="append", help="limit to these adapters")
     o.add_argument("--n", type=int, default=10, help="values to check per adapter")
     o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
+    o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
     args = ap.parse_args(argv)
 
     if args.cmd == "official":

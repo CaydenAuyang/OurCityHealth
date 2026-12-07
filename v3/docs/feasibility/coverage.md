@@ -8,7 +8,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | London | GB | shown (study) | shown (study) | shown (study) | hidden: stale (study) | hidden: stale (study) | not built (study) | shown (study) | shown (study) |
 | Hong Kong | HK | hidden: license (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale, license (study) | shown (study) |
-| New York | US | shown (study) | hidden: license (study) | shown (study) | hidden: license (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
+| New York | US | shown (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
 | Vienna | AT | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Antwerpen | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Brussels | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
@@ -122,7 +122,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
 | Safety | 74 | 34 |
-| Economy | 101 | 79 |
+| Economy | 101 | 80 |
 | Housing | 59 | 30 |
 | Transport | 59 | 40 |
 | Environment | 86 | 38 |

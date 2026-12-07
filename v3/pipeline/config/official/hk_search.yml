@@ -1,0 +1,25 @@
+# Thread 4, licenses follow-up (Cayden, 2026-12-07): for each Hong Kong study series that fails the
+# license check, look for the same series on DATA.GOV.HK, whose terms allow reuse. These searches
+# ask the portal's catalogue (CKAN API) and keep the whole answer as evidence in
+# runs/official/hk_search.json. The failing series:
+#   hk_safety_main, hk_safety_backup  overall and violent reported crime (Hong Kong Police Force)
+#   hk_housing_backup                 public rental housing average waiting time (Housing Authority)
+#   hk_transport_backup               MTR incidents causing delays of 8 minutes or more (LegCo, TLB)
+#   hk_education_main                 HKDSE core-subject attainment (HKEAA)
+#   hk_education_backup               teacher wastage rate (Education Bureau)
+probes:
+  - {family: hk, id: ckan_status, url: "https://data.gov.hk/en-data/api/3/action/status_show", keep: 20000}
+  - {family: hk, id: ckan_orgs, url: "https://data.gov.hk/en-data/api/3/action/organization_list?all_fields=true", keep: 300000}
+  - {family: hk, id: q_crime, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=crime&rows=50", keep: 400000}
+  - {family: hk, id: q_police, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=police&rows=50", keep: 400000}
+  - {family: hk, id: q_prh_waiting, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=public%20rental%20housing%20waiting%20time&rows=50", keep: 400000}
+  - {family: hk, id: q_housing_authority, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=housing%20authority&rows=50", keep: 400000}
+  - {family: hk, id: q_mtr, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=MTR&rows=50", keep: 400000}
+  - {family: hk, id: q_train_delay, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=train%20service%20delay&rows=50", keep: 400000}
+  - {family: hk, id: q_hkdse, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=HKDSE&rows=50", keep: 400000}
+  - {family: hk, id: q_examination, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=examination%20results&rows=50", keep: 400000}
+  - {family: hk, id: q_teacher, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=teacher&rows=50", keep: 400000}
+  - {family: hk, id: q_wastage, url: "https://data.gov.hk/en-data/api/3/action/package_search?q=wastage&rows=50", keep: 400000}
+  - {family: hk, id: web_search_crime, url: "https://data.gov.hk/en-datasets/search/crime", keep: 60000}
+  - {family: hk, id: web_provider_police, url: "https://data.gov.hk/en-datasets/provider/hk-police", keep: 60000}
+  - {family: hk, id: web_provider_hkeaa, url: "https://data.gov.hk/en-datasets/provider/hk-hkeaa", keep: 60000}

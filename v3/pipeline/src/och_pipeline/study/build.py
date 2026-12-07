@@ -18,7 +18,7 @@ from .. import __version__, config, facts, gates
 from .. import pairs as P
 from ..jsonio import dumps, num
 from ..official import build as official_build
-from ..official import licenses
+from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
@@ -141,12 +141,15 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
         },
         "area": {"name": disp["area"], "scope": disp["area_scope"]},
         "source": _source(ctx, series_id, disp, meta),
-        "revisions": [
-            {
-                "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
-                "note": "First retrieval, by the study. No later revision has been compared.",
-            }
-        ]
+        "revisions": (
+            [
+                {
+                    "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
+                    "note": "First retrieval, by the study. No later revision has been compared.",
+                }
+            ]
+            + ([_refetch(series_id)["revision"]] if study_refetch.active(series_id) else [])
+        )
         if rows
         else [],
         "breaks": [
@@ -162,8 +165,23 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
     }
 
 
+def _refetch(series_id: str) -> dict:
+    return study_refetch.source(series_id, load.series_rows(series_id, study_only=True))
+
+
 def _source(ctx: Context, series_id: str, disp: dict, meta: dict) -> dict:
     """Publisher, links and the license read from the publisher's terms (Thread 4)."""
+    if study_refetch.active(series_id):
+        r = _refetch(series_id)
+        return {
+            "publisher": r["publisher"],
+            "links": r["links"],
+            "license": r["license"],
+            "license_note": r["note"],
+            "retrieved_between": r["retrieved_between"],
+            "fallback_used": meta.get("fallback_used"),
+            "attribution": r["attribution"],
+        }
     rec = ctx.study_licenses[series_id]
     lic, attribution = licenses.block(rec["license"])
     if lic is None:

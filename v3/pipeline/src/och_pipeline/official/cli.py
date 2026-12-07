@@ -7,7 +7,7 @@ def run(args) -> int:
     if args.action == "probe":
         from . import probe
 
-        print(f"wrote {probe.run()}")
+        print(f"wrote {probe.run(args.name)}")
         return 0
     if args.action == "coverage":
         from . import coverage

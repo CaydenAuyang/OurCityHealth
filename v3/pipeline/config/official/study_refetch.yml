@@ -1,0 +1,14 @@
+# Study series fetched again from an open publisher, so that a series whose original source has
+# no readable reuse terms can be shown (Cayden, 2026-12-07: "Use BLS for New York unemployment").
+# The study's series definition is kept; only the values and the source change. Each refetch is
+# compared month by month with the study's values (tests/test_official.py and the revisions note).
+bls_api: https://api.bls.gov/publicAPI/v2/timeseries/data/
+series:
+  nyc_economy_main:
+    # The study took New York City's seasonally adjusted LAUS rate from data.ny.gov (NYSDOL).
+    # BLS publishes the same estimate for New York city (Census place 3651000), seasonally
+    # adjusted, as series LASCT365100000000003.
+    bls_series: LASCT365100000000003
+    first_year: 1976
+    license: bls-public-domain
+    publisher: "US Bureau of Labor Statistics, Local Area Unemployment Statistics"
