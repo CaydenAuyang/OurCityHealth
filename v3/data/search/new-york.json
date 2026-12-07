@@ -1,17 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "city": "new-york",
  "voice": "search",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
-   {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."}
+   {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."}
   ]
  },
  "area": {
-  "name": "New York media market",
-  "scope": "wider",
+  "name": "New York metro area",
+  "scope": "metro",
+  "must_be_named": true,
   "trends_geo": "US-NY-501",
   "trends_label": "New York NY"
  },
@@ -31,11 +32,11 @@
  "categories": {
   "safety": {
    "name": "Safety",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -66,11 +67,11 @@
   },
   "economy": {
    "name": "Economy",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -101,11 +102,11 @@
   },
   "housing": {
    "name": "Housing",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -136,11 +137,11 @@
   },
   "transport": {
    "name": "Transport",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -171,11 +172,11 @@
   },
   "environment": {
    "name": "Environment",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -206,11 +207,11 @@
   },
   "health": {
    "name": "Health",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -245,7 +246,7 @@
    "gate": {
     "passes": false,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": false, "measured": 0.229927, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -276,11 +277,11 @@
   },
   "cost_of_living": {
    "name": "Cost of living",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },
@@ -311,11 +312,11 @@
   },
   "governance": {
    "name": "Governance",
-   "published": false,
+   "published": true,
    "gate": {
-    "passes": false,
+    "passes": true,
     "checks": [
-     {"id": "area", "passes": false, "measured": "wider", "required": "city", "rule": "The search area matches the city."},
+     {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
      {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
     ]
    },

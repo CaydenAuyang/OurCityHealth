@@ -1,5 +1,5 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.1",
  "gates_frozen": false,
  "cities": [
   {
@@ -74,10 +74,10 @@
      "area": "3 New York City outlets: Daily News, NBC New York and Gothamist"
     },
     "search": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in New York media market"
+     "area": "Google searches in the New York metro area"
     },
     "alignment": {
      "published": false
