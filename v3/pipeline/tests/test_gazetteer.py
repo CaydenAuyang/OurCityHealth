@@ -13,6 +13,10 @@ def test_examples():
     assert gazetteer.slug("Xi’an") == "xian"
     assert gazetteer.slug("Bogotá") == "bogota"
     assert gazetteer.slug("N'Djamena") == "ndjamena"
+    assert gazetteer.slug("Łódź") == "lodz"
+    assert gazetteer.slug("Diyarbakır") == "diyarbakir"
+    assert gazetteer.slug("Wrocław") == "wroclaw"
+    assert gazetteer.slug("Großzschocher") == "grosszschocher"
     by = gazetteer.by_id()
     assert by["barcelona-es"].country_code == "ES"
     assert by["barcelona-ve"].country_code == "VE"
