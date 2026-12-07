@@ -96,6 +96,13 @@ def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
                 ),
             },
             issues=[i["id"] for i in issues if "news" in i["voices"]],
+            stability=B.stable_panel_check(
+                counts,
+                outlets=[o["id"] for o in panels[city_id]],
+                months=meta["months"],
+                issues=[i["id"] for i in issues if "news" in i["voices"]],
+                rule=gcfg["news"]["stable_panel"],
+            ),
         )
     return out
 
@@ -145,7 +152,19 @@ def gate_rows(
             share_about_city=None if not sv else sv.get("share_about_city"),
             cfg=gcfg,
         )
-        kept = [k for k, ok in (sv or {}).get("decision", {}).items() if ok]
+        issue_ids = [i["id"] for i in config.issues() if "news" in i["voices"]]
+        stab = B.stable_panel_check(
+            labeled_counts[cid],
+            outlets=[o["id"] for o in panel],
+            months=months,
+            issues=issue_ids,
+            rule=n["stable_panel"],
+        )
+        kept = [
+            k
+            for k, ok in (sv or {}).get("decision", {}).items()
+            if ok and k in issue_ids and stab["issues"][k]["agrees"]
+        ]
         rows.append(
             {
                 "city": cid,
@@ -153,6 +172,7 @@ def gate_rows(
                 "gate": g,
                 "stage": "validated" if sv else "labeled",
                 "kept": kept,
+                "stability": stab,
             }
         )
     return rows
@@ -210,7 +230,46 @@ def gates_markdown(rows: list[dict], gcfg: dict, issue_names: dict[str, str]) ->
     return "\n".join(lines) + "\n"
 
 
-def validation_markdown(scores: dict, meta: dict, issue_names: dict[str, str]) -> str:
+def stability_markdown(rows: list[dict], issue_names: dict[str, str]) -> list[str]:
+    """The panel-stability comparison, for the validation report."""
+    out = [
+        "## Panel stability",
+        "",
+        "GDELT does not read every outlet every month, so the outlets behind a month's share"
+        " change. For each city and issue the published share is compared with one built only"
+        " from outlets present in nearly every month. A category is shown only where the two"
+        " agree (rule in `config/gates.yml`, news.stable_panel).",
+        "",
+    ]
+    for r in rows:
+        st = r.get("stability")
+        if not st:
+            continue
+        out += [
+            f"### {r['city']}",
+            "",
+            f"Steady outlets: {', '.join(st['stable_outlets']) or 'none'}.",
+        ]
+        if not st["checkable"]:
+            out += ["", st["note"], ""]
+            continue
+        out += [
+            "",
+            "| Issue | Rolling correlation | Change, published | Change, steady outlets | Agree |",
+            "| :-- | --: | --: | --: | :-- |",
+        ]
+        for k, v in st["issues"].items():
+            out.append(
+                f"| {issue_names.get(k, k)} | {v['rolling_corr']} | {v['change_published']} | "
+                f"{v['change_stable']} | {'yes' if v['agrees'] else 'no'} |"
+            )
+        out.append("")
+    return out
+
+
+def validation_markdown(
+    scores: dict, meta: dict, issue_names: dict[str, str], rows: list[dict] | None = None
+) -> str:
     lines = [
         "# News validation",
         "",
@@ -279,6 +338,7 @@ def validation_markdown(scores: dict, meta: dict, issue_names: dict[str, str]) -
                         f"{s['labeled_as_section']} |"
                     )
             lines.append("")
+    lines += stability_markdown(rows or [], issue_names)
     return "\n".join(lines) + "\n"
 
 
@@ -427,7 +487,7 @@ def step_build(args) -> None:
     R.DOCS.mkdir(parents=True, exist_ok=True)
     (R.DOCS / "GATES.md").write_text(gates_markdown(rows, gcfg, names), encoding="utf-8")
     (R.DOCS / "VALIDATION.md").write_text(
-        validation_markdown(scores, meta, names), encoding="utf-8"
+        validation_markdown(scores, meta, names, rows), encoding="utf-8"
     )
     print(f"kept aggregates for {len(counts)} cities; wrote GATES.md and VALIDATION.md")
 

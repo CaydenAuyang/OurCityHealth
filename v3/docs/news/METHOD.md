@@ -63,6 +63,10 @@ radius and inside its first-level area (or names the city-state), dropped when i
 counted once per address. A seeded draw then takes up to 1,000 items per city per month,
 split equally across outlets, so one large outlet cannot drown the rest.
 
+Months in which the set of outlets changes are marked in the data. Before a category is
+shown, its share is compared with one built only from outlets present in 90% of months; the
+category is hidden where the two disagree (`gates.yml`, news.stable_panel).
+
 ## 3. Labels
 
 The labeler reads each item's headline words (from its web address) and GDELT's topic tags

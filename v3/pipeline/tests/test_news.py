@@ -648,7 +648,7 @@ def test_fetch_falls_back_to_archive():
 # -- data files ---------------------------------------------------------------------------------
 def _items_for_city():
     rng = np.random.default_rng(5)
-    months = panels.months_between("2020-01", "2021-06")
+    months = panels.months_between("2020-01", "2022-12")
     items = []
     for m in months:
         for o in ("a", "b", "c"):
@@ -695,6 +695,70 @@ def _city_val(passes=True, about=0.9):
         "share_about_city": about,
         "sections": None,
     }
+
+
+def _panel_counts(months, shares_by_outlet, absent=None):
+    """(outlet, month) -> label counts with 100 items; shares_by_outlet[o](i) is the safety
+    share in month i. ``absent`` maps an outlet to the month indexes it is missing."""
+    out = {}
+    for i, m in enumerate(months):
+        for o, f in shares_by_outlet.items():
+            if i in (absent or {}).get(o, ()):
+                continue
+            k = round(100 * f(i))
+            out[(o, m)] = Counter({"safety": k, "not_civic": 100 - k})
+    return out
+
+
+STABLE = {
+    "min_months_share": 0.9,
+    "min_outlets": 2,
+    "min_rolling_corr": 0.8,
+    "small_change_share": 0.1,
+}
+
+
+def test_stable_panel_agrees_when_a_gap_changes_nothing():
+    months = panels.months_between("2020-01", "2026-11")
+    trend = lambda i: 0.10 + 0.001 * i  # noqa: E731
+    counts = _panel_counts(
+        months, {"a": trend, "b": trend, "c": trend}, absent={"c": range(10, 40)}
+    )
+    r = B.stable_panel_check(
+        counts, outlets=["a", "b", "c"], months=months, issues=["safety"], rule=STABLE
+    )
+    assert r["checkable"] and r["stable_outlets"] == ["a", "b"]
+    assert r["issues"]["safety"]["agrees"]
+
+
+def test_stable_panel_disagrees_when_a_gap_makes_the_trend():
+    months = panels.months_between("2020-01", "2026-11")
+    flat = lambda i: 0.10  # noqa: E731
+    high = lambda i: 0.40  # noqa: E731
+    # c, a high-crime outlet, is read only in the last two years: the published share rises
+    # although no outlet's own share changed.
+    counts = _panel_counts(
+        months, {"a": flat, "b": flat, "c": high}, absent={"c": range(0, len(months) - 24)}
+    )
+    r = B.stable_panel_check(
+        counts, outlets=["a", "b", "c"], months=months, issues=["safety"], rule=STABLE
+    )
+    assert not r["issues"]["safety"]["agrees"]
+    changes = B.outlet_set_changes(
+        B.monthly_panel(counts, ["a", "b", "c"], months), ["a", "b", "c"]
+    )
+    assert changes == [{"month": months[len(months) - 24], "joined": ["c"], "left": []}]
+    assert B.breaks_from_changes(changes)[0]["years"] == [int(months[-24][:4])]
+
+
+def test_stable_panel_needs_two_steady_outlets():
+    months = panels.months_between("2020-01", "2026-11")
+    f = lambda i: 0.1  # noqa: E731
+    counts = _panel_counts(months, {"a": f, "b": f}, absent={"b": range(0, 30)})
+    r = B.stable_panel_check(
+        counts, outlets=["a", "b"], months=months, issues=["safety"], rule=STABLE
+    )
+    assert not r["checkable"] and not r["issues"]["safety"]["agrees"]
 
 
 def test_built_files_match_the_contract():

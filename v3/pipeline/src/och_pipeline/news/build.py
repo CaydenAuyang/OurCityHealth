@@ -94,6 +94,140 @@ def monthly_panel(counts: Counts, outlets: Sequence[str], months: Sequence[str])
     }
 
 
+def outlet_set_changes(per_month: Mapping[str, Mapping], outlets: Sequence[str]) -> list[dict]:
+    """Months where the set of outlets present differs from the month before.
+
+    One entry per change: the month, outlets that joined and outlets that left."""
+    out = []
+    prev = None
+    for m in sorted(per_month):
+        present = set(outlets) - set(per_month[m]["missing"])
+        if prev is not None and present != prev:
+            out.append(
+                {"month": m, "joined": sorted(present - prev), "left": sorted(prev - present)}
+            )
+        prev = present
+    return out
+
+
+def breaks_from_changes(changes: Sequence[Mapping]) -> list[dict]:
+    """The contract's ``method.breaks`` (years and a note), one entry per year with changes."""
+    by_year: dict[int, list[str]] = defaultdict(list)
+    for c in changes:
+        parts = []
+        if c["joined"]:
+            parts.append("joined: " + ", ".join(c["joined"]))
+        if c["left"]:
+            parts.append("left: " + ", ".join(c["left"]))
+        by_year[int(c["month"][:4])].append(f"{c['month']} ({'; '.join(parts)})")
+    return [
+        {"years": [y], "note": "Outlet set changed in " + "; ".join(v) + "."}
+        for y, v in sorted(by_year.items())
+    ]
+
+
+def _rolling(values: Sequence[float | None], window: int) -> list[float | None]:
+    out: list[float | None] = []
+    for i in range(len(values)):
+        w = [v for v in values[max(0, i - window + 1) : i + 1] if v is not None]
+        out.append(float(np.mean(w)) if i >= window - 1 and len(w) >= window * 3 // 4 else None)
+    return out
+
+
+def _year_change(values: Sequence[float | None]) -> tuple[float | None, float | None]:
+    """(latest 12 months' mean minus the 12 before, latest 12 months' mean)."""
+    idx = [i for i, v in enumerate(values) if v is not None]
+    if not idx:
+        return None, None
+    last = idx[-1]
+    recent = [values[i] for i in idx if last - 12 < i <= last]
+    prior = [values[i] for i in idx if last - 24 < i <= last - 12]
+    mr = float(np.mean(recent))
+    if len(prior) < 9:
+        return None, mr
+    return mr - float(np.mean(prior)), mr
+
+
+def stable_panel_check(
+    counts: Counts,
+    *,
+    outlets: Sequence[str],
+    months: Sequence[str],
+    issues: Sequence[str],
+    rule: Mapping,
+) -> dict:
+    """Does the published share (all panel outlets present each month) tell the same story
+    as one built only from outlets present in nearly every month?
+
+    The stable series uses outlets with labeled items in at least ``min_months_share`` of
+    the months; it needs ``min_outlets`` of them, or nothing can be checked and every issue
+    fails. Per issue the two agree when both hold:
+
+    - their 12-month rolling means correlate at ``min_rolling_corr`` or more, and
+    - the change shown on the page (latest 12 months' mean minus the 12 before) has the same
+      sign in both, unless both changes are smaller than ``small_change_share`` of the
+      published series' latest 12-month mean (no change either way).
+    """
+    present: dict[str, int] = Counter()
+    for (o, m), c in counts.items():
+        if sum(c.values()) and m in months:
+            present[o] += 1
+    need = rule["min_months_share"] * len(months)
+    stable = sorted(o for o in outlets if present.get(o, 0) >= need)
+    base = {
+        "stable_outlets": stable,
+        "min_months_share": rule["min_months_share"],
+        "rule": (
+            "Agree when 12-month rolling means correlate at "
+            f"{rule['min_rolling_corr']} or more and the latest 12-month change has the same "
+            f"sign (changes under {rule['small_change_share']:.0%} of the level count as none)."
+        ),
+    }
+    if len(stable) < rule["min_outlets"]:
+        return {
+            **base,
+            "checkable": False,
+            "note": (
+                f"{len(stable)} outlets are present in {rule['min_months_share']:.0%} of months; "
+                f"{rule['min_outlets']} are needed to check the series, so no issue publishes."
+            ),
+            "issues": {k: {"agrees": False} for k in issues},
+        }
+    full = city_month_counts(counts, LABELS, None)
+    sub = city_month_counts({k: v for k, v in counts.items() if k[0] in stable}, LABELS, None)
+    out = {}
+    for k in issues:
+        a = [full[m]["share"][k] if m in full else None for m in months]
+        b = [sub[m]["share"][k] if m in sub else None for m in months]
+        ra, rb = _rolling(a, 12), _rolling(b, 12)
+        pairs = [(x, y) for x, y in zip(ra, rb, strict=True) if x is not None and y is not None]
+        corr = None
+        if len(pairs) >= 12:
+            xs, ys = np.array(pairs).T
+            if xs.std() > 0 and ys.std() > 0:
+                corr = float(np.corrcoef(xs, ys)[0, 1])
+        ca, level = _year_change(a)
+        cb, _ = _year_change(b)
+        small = rule["small_change_share"] * (level or 0)
+        if ca is None and cb is None:
+            same_direction = True  # under two years: no change is shown, so none to compare
+        elif ca is None or cb is None:
+            same_direction = False
+        elif abs(ca) < small and abs(cb) < small:
+            same_direction = True
+        else:
+            same_direction = (ca > 0) == (cb > 0) and abs(ca) >= small and abs(cb) >= small
+        agrees = corr is not None and corr >= rule["min_rolling_corr"] and same_direction
+        out[k] = {
+            "rolling_corr": num(corr, 4) if corr is not None else None,
+            "change_published": num(ca, 6) if ca is not None else None,
+            "change_stable": num(cb, 6) if cb is not None else None,
+            "same_direction": same_direction,
+            "agrees": agrees,
+        }
+    return {**base, "checkable": True, "issues": out}
+
+
 def gate_measures(per_month: Mapping[str, Mapping], since: str, need_outlets: int) -> dict:
     recent = [v for m, v in sorted(per_month.items()) if m >= since]
     if not recent:
@@ -180,6 +314,10 @@ def build_news(
     )
     cm = city_month_counts(counts, LABELS, outlet_volume)
     issue_ids = [i["id"] for i in issues if "news" in i["voices"]]
+    changes = outlet_set_changes(per_month, outlet_ids)
+    stability = stable_panel_check(
+        counts, outlets=outlet_ids, months=months, issues=issue_ids, rule=ncfg["stable_panel"]
+    )
     share = {k: [num(cm[m]["share"][k], 9) if m in cm else None for m in months] for k in LABELS}
     rate = {
         k: [
@@ -205,7 +343,7 @@ def build_news(
             f["rank_latest_12m"] = ranks[k]
         categories[k] = {
             "name": names[k],
-            "published": gate["passes"] and v["passes"],
+            "published": gate["passes"] and v["passes"] and stability["issues"][k]["agrees"],
             "validation": v,
             "share": share[k],
             "rate_per_outlet": rate[k],
@@ -257,7 +395,7 @@ def build_news(
             ),
             "log_ratio": "The natural log of the share over one minus the share.",
             "labeling": dict(labeling),
-            "breaks": [],
+            "breaks": breaks_from_changes(changes),
         },
         "months": list(months),
         "n_items": [per_month[m]["n_items"] for m in months],
@@ -290,6 +428,7 @@ def build_validation(
     sections: Mapping | None,
     audit: Mapping | None,
     issues: Sequence[str],
+    stability: Mapping | None = None,
 ) -> dict:
     langs = city_val["by_language"]
     main = max(langs, key=lambda k: langs[k]["n_items"])
@@ -354,7 +493,8 @@ def build_validation(
                     "categories": v["categories"],
                 }
                 for k, v in langs.items()
-            }
+            },
+            "stable_panel": dict(stability) if stability else None,
         },
         "reference_sections": sections,
         "audit_sample": audit,

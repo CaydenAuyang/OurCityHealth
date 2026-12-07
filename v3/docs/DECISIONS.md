@@ -5,6 +5,17 @@ write the decision and its reason here, keep going. Newest first within each sec
 
 ## News (Thread 5)
 
+- 2026-12-07. **Panel stability check before any news category publishes** (Cayden's
+  requirement). Shares were already per outlet, then averaged across the outlets present
+  that month. Every month where the set of outlets changed is now marked in the news file
+  (`method.breaks`). Each city and issue is compared with a series built only from outlets
+  present in 90% of months. "Disagree" is defined in `gates.yml` (news.stable_panel): the two
+  12-month rolling means correlate below 0.8, or the latest 12-month change, the figure the
+  page shows, points different ways (changes under 10% of the level count as no change).
+  Why these: the page shows a 12-month level and its change, so the check tests exactly
+  that; rolling means are used because a single outlet's month is noisy, and 0.8 is a
+  conventional bar for "the same series". With fewer than two steady outlets nothing can be
+  checked and the city's news stays hidden. The comparison is in VALIDATION.md.
 - 2026-12-07. **Presence rule lowered from 90% to 50% of months.** GDELT stopped reading
   the Evening Standard for 24 months, amNY for 31, the Staten Island Advance for 30 and The
   Standard (Hong Kong) for 24, so at 90% every strongest local in the three test cities was
