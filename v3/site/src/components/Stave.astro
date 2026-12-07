@@ -4,18 +4,14 @@
 import type { IssueVM } from '../lib/data';
 import { STAVE, staveVoices, yearTicks } from '../lib/stave';
 
-interface Gap {
-  /** Months since January 2000. */
-  start: number;
-  end: number;
-}
 interface Props {
   issue: IssueVM;
   t0: number;
   t1: number;
-  gaps?: Gap[];
 }
-const { issue, t0, t1, gaps = [] } = Astro.props;
+const { issue, t0, t1 } = Astro.props;
+// A gap is drawn only for a voice that is itself drawn.
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
 const voices = staveVoices(issue, t0, t1);
 const ticks = yearTicks(t0, t1);
 const lines = [0, 1, 2, 3, 4].map((i) => STAVE.top + i * STAVE.gap);
@@ -34,9 +30,7 @@ const payload = JSON.stringify({
   </svg>
   {
     gaps.map((g) => (
-      <div class="stave__gap" style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`}>
-        <span class="stave__gap-label">Gap</span>
-      </div>
+      <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />
     ))
   }
   <div class="stave__voices">
@@ -95,27 +89,6 @@ const payload = JSON.stringify({
     position: absolute;
     inset: 0;
   }
-  .voice {
-    fill: none;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-  .voice--official {
-    stroke: var(--voice-official);
-    stroke-width: 2.25;
-  }
-  .voice--news {
-    stroke: var(--voice-news);
-    stroke-width: 2.25;
-    stroke-dasharray: 7 4;
-    stroke-linecap: butt;
-  }
-  .voice--search {
-    stroke: var(--voice-search);
-    stroke-width: 2.75;
-    stroke-dasharray: 0.1 5.2;
-  }
   .dot {
     position: absolute;
     width: 9px;
@@ -150,30 +123,6 @@ const payload = JSON.stringify({
   .leader line {
     vector-effect: non-scaling-stroke;
   }
-  .stave__gap {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    background: var(--gap-wash);
-    border-inline: 1.5px solid var(--gap);
-  }
-  .stave__gap-label {
-    position: absolute;
-    top: -2px;
-    left: 6px;
-    font-size: var(--step--1);
-    line-height: 1.4;
-    color: var(--gap-text);
-    font-weight: 600;
-  }
-  .stave__cursor {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--ink);
-    pointer-events: none;
-  }
   /* Draw-in: lines wipe in from the left, then gap bands open. Script adds .is-in. */
   :global(.js) .stave[data-reveal] .stave__voices {
     clip-path: inset(-12px 100% -12px -12px);
@@ -188,54 +137,5 @@ const payload = JSON.stringify({
   :global(.js) .stave[data-reveal].is-in .stave__gap {
     clip-path: inset(0 0);
     transition: clip-path var(--dur-wipe) var(--ease-out) calc(var(--dur-draw) * 0.7);
-  }
-  .stave__readout {
-    position: absolute;
-    z-index: 3;
-    top: 0.25rem;
-    display: grid;
-    gap: 0.1rem;
-    transform: translate(-50%, -100%);
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: var(--radius);
-    padding: var(--s-2) var(--s-3);
-    font-size: var(--step--1);
-    line-height: 1.5;
-    white-space: nowrap;
-    pointer-events: none;
-    font-variant-numeric: tabular-nums;
-  }
-  .stave__readout :global(strong) {
-    font-weight: 600;
-    color: var(--night-text-2);
-  }
-  .stave__readout :global(.r) {
-    display: flex;
-    gap: 0.5em;
-    align-items: baseline;
-    color: var(--night-text-2);
-  }
-  .stave__readout :global(.r b) {
-    color: var(--paper);
-    font-weight: 600;
-    min-width: 4.5em;
-  }
-  .stave__readout :global(.r)::before {
-    content: '';
-    width: 12px;
-    height: 0;
-    align-self: center;
-    border-top: 2px solid var(--night-official);
-  }
-  .stave__readout :global(.r--news)::before {
-    border-top: 2px dashed var(--night-news);
-  }
-  .stave__readout :global(.r--search)::before {
-    border-top: 2.5px dotted var(--night-search);
-  }
-  .stave__readout[hidden],
-  .stave__cursor[hidden] {
-    display: none;
   }
 </style>

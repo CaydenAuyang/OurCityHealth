@@ -1,0 +1,328 @@
+---
+// The design system on one page: tokens, type and the pieces every page is built from.
+// A working reference for the build threads. Not linked from the public pages.
+import FlipCard from '../components/FlipCard.astro';
+import Reading from '../components/Reading.astro';
+import Stave from '../components/Stave.astro';
+import Base from '../layouts/Base.astro';
+import { contrast } from '../lib/contrast';
+import { loadCities } from '../lib/data';
+
+const day = '#f3f6fa';
+const night = '#0b1026';
+const dayTokens = [
+  { name: 'Daylight', v: '--daylight', hex: '#f3f6fa', use: 'Page background by day' },
+  { name: 'Paper', v: '--paper', hex: '#ffffff', use: 'The score sheet and cards' },
+  { name: 'Ink', v: '--ink', hex: '#0e1525', use: 'Text and the official voice' },
+  { name: 'Ink 2', v: '--ink-2', hex: '#3d4963', use: 'Secondary text' },
+  { name: 'Ink 3', v: '--ink-3', hex: '#5a667f', use: 'Captions and axis text' },
+  { name: 'News, day', v: '--voice-news', hex: '#c27d00', use: 'The news line by day' },
+  { name: 'Search blue', v: '--search-blue', hex: '#2c7be5', use: 'The search line' },
+  { name: 'Gap rose', v: '--gap-rose', hex: '#e0457b', use: 'Gap bands and their edges' },
+  { name: 'Gap text', v: '--gap-text', hex: '#b40e57', use: 'Rose used as text' },
+];
+const nightTokens = [
+  { name: 'Night', v: '--night', hex: '#0b1026', use: 'The front door and the header' },
+  { name: 'White', v: '--night-official', hex: '#ffffff', use: 'Text and the official voice by night' },
+  { name: 'Night text 2', v: '--night-text-2', hex: '#a9b4cc', use: 'Secondary text by night' },
+  { name: 'Sodium', v: '--sodium', hex: '#ffb23f', use: 'City lights and the news voice by night' },
+  { name: 'Search, night', v: '--night-search', hex: '#5b9bf0', use: 'The search line by night' },
+  { name: 'Gap, night', v: '--night-gap', hex: '#f0679a', use: 'Gap bands by night' },
+];
+const steps = [
+  { v: '--step-5', label: 'Step 5, front door headline', text: 'How is your city doing?' },
+  { v: '--step-4', label: 'Step 4, city name and lead figure', text: 'Hong Kong' },
+  { v: '--step-3', label: 'Step 3, figure on a stave', text: 'Up 6.2%' },
+  { v: '--step-2', label: 'Step 2, section heading', text: 'The voices over time' },
+  { v: '--step-1', label: 'Step 1, indicator title and lede', text: 'Unemployment rate' },
+  { v: '--step-0', label: 'Step 0, body', text: 'Where the lines move together, attention is following the numbers.' },
+  { v: '--step--1', label: 'Step -1, captions, axis and labels', text: 'Bold lines: the average of the 12 months ending at each point.' },
+];
+const city = loadCities().find((c) => c.id === 'new-york');
+const issue = city?.issues.find((i) => i.id === 'economy');
+---
+
+<Base title="Design system" description="Tokens, type and components for OurCityHealth.">
+  <div class="wrap" data-trace-exempt="ui">
+    <header class="head">
+      <h1>Design system</h1>
+      <p>Tokens, type and the pieces every page is built from. The reasons and the test results are in <code>v3/docs/DESIGN.md</code>.</p>
+    </header>
+
+    <section>
+      <h2>Color by day</h2>
+      <ul class="swatches">
+        {dayTokens.map((t) => (
+          <li>
+            <span class="chip" style={`background:var(${t.v})`} />
+            <strong>{t.name}</strong>
+            <span class="tnum">{t.hex}</span>
+            <span>{t.use}</span>
+            <span class="tnum">{t.hex === day ? '' : `${contrast(t.hex, day).toFixed(1)}:1 on Daylight`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="night">
+      <h2>Color by night</h2>
+      <ul class="swatches">
+        {nightTokens.map((t) => (
+          <li>
+            <span class="chip" style={`background:var(${t.v})`} />
+            <strong>{t.name}</strong>
+            <span class="tnum">{t.hex}</span>
+            <span>{t.use}</span>
+            <span class="tnum">{t.hex === night ? '' : `${contrast(t.hex, night).toFixed(1)}:1 on Night`}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="night__voices" aria-hidden="true">
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none">
+          {[20, 40, 60, 80, 100].map((y) => <line x1="0" x2="600" y1={y} y2={y} class="n-staff" />)}
+          <path class="n-off" d="M0 78 C80 76 120 70 180 72 S260 40 320 34 S420 58 480 62 S560 50 600 46" />
+          <path class="n-news" d="M0 70 C70 74 130 60 190 64 S270 44 330 30 S430 70 490 76 S560 72 600 70" />
+          <path class="n-search" d="M0 82 C60 80 140 76 200 70 S280 36 340 40 S440 52 500 50 S570 40 600 36" />
+        </svg>
+        <p>Line styles by night, on made-up curves. The official voice is white and solid, news is Sodium and dashed, search is blue and dotted.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Type</h2>
+      <p class="lede">Overpass for the site's own voice, with tabular figures in tables and on axes. Newsreader for quoted headlines only.</p>
+      <ul class="type">
+        {steps.map((s) => (
+          <li>
+            <span class="caption">{s.label}</span>
+            <span style={`font-size:var(${s.v});line-height:1.15;font-weight:${s.v === '--step-0' || s.v === '--step--1' ? 400 : 650};letter-spacing:${['--step-5', '--step-4'].includes(s.v) ? '-0.025em' : '0'}`}>{s.text}</span>
+          </li>
+        ))}
+        <li>
+          <span class="caption">Tabular figures, for tables and axes</span>
+          <span class="tnum">0123456789 &nbsp; 94,747 &nbsp; 111,111 &nbsp; 3.9% &nbsp; 80.5%</span>
+        </li>
+        <li>
+          <span class="caption">Quoted headline, Newsreader. The words here are a type sample, not a real headline.</span>
+          <blockquote class="headline">“A quoted headline is set like this, in the paper's own voice”</blockquote>
+        </li>
+      </ul>
+    </section>
+
+    {
+      city && issue && (
+        <section>
+          <h2>The stave and the reading</h2>
+          <p class="lede">Real data: {issue.official?.title}, {city.name}.</p>
+          <div class="demo" data-score>
+            <div>
+              <Reading issue={issue} />
+            </div>
+            <Stave issue={issue} t0={city.t0} t1={city.t1} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      issue && (
+        <section>
+          <h2>The card that turns over</h2>
+          <div class="card-demo">
+            <FlipCard id="demo">
+              <div slot="front">
+                <Reading issue={issue} large />
+              </div>
+              <div slot="back">
+                <h3>How we know</h3>
+                <p>The back of the card says where each voice comes from, how it was built and which checks are still open.</p>
+              </div>
+            </FlipCard>
+          </div>
+        </section>
+      )
+    }
+
+    <section>
+      <h2>Search pills</h2>
+      <ul class="pills">
+        {(issue?.search?.terms ?? []).map((term) => (
+          <li>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>
+            {term}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/score.ts';
+</script>
+
+<style>
+  .head {
+    padding-block: var(--s-8) var(--s-5);
+    max-width: 44rem;
+  }
+  .head h1 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+    font-weight: 650;
+    margin-bottom: var(--s-4);
+  }
+  section {
+    margin-top: var(--s-8);
+  }
+  section > h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--s-5);
+  }
+  .lede {
+    color: var(--ink-2);
+    margin: calc(-1 * var(--s-3)) 0 var(--s-5);
+    max-width: 44rem;
+  }
+  .swatches {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .swatches li {
+    display: grid;
+    grid-template-columns: 3rem 9rem 6rem minmax(0, 1fr) 11rem;
+    gap: var(--s-4);
+    align-items: center;
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9375rem;
+  }
+  .chip {
+    height: 2rem;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px rgb(14 21 37 / 0.12);
+  }
+  .night {
+    background: var(--night);
+    color: var(--night-text);
+    padding: var(--s-6);
+    border-radius: var(--radius);
+  }
+  .night .swatches,
+  .night .swatches li {
+    border-color: rgb(255 255 255 / 0.14);
+  }
+  .night .chip {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  }
+  .night .swatches span {
+    color: var(--night-text-2);
+  }
+  .night__voices {
+    margin-top: var(--s-6);
+  }
+  .night__voices svg {
+    width: 100%;
+    height: 120px;
+  }
+  .night__voices p {
+    margin-top: var(--s-3);
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+  .n-staff {
+    stroke: rgb(255 255 255 / 0.16);
+    vector-effect: non-scaling-stroke;
+  }
+  .n-off,
+  .n-news,
+  .n-search {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .n-off {
+    stroke: var(--night-official);
+    stroke-width: 2.25;
+  }
+  .n-news {
+    stroke: var(--night-news);
+    stroke-width: 2.25;
+    stroke-dasharray: 7 4;
+    stroke-linecap: butt;
+  }
+  .n-search {
+    stroke: var(--night-search);
+    stroke-width: 2.75;
+    stroke-dasharray: 0.1 5.2;
+  }
+  .type {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .type li {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .headline {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    font-weight: 500;
+    max-width: 26ch;
+  }
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: var(--s-6);
+  }
+  .card-demo {
+    max-width: 44rem;
+  }
+  .card-demo h3 {
+    font-size: var(--step-2);
+    margin-bottom: var(--s-3);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .pills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.4rem 0.95rem 0.4rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .pills svg {
+    fill: none;
+    stroke: var(--voice-search);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  @media (max-width: 56rem) {
+    .swatches li {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+    .swatches li span:nth-child(n + 3) {
+      grid-column: 2;
+    }
+    .demo {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-4);
+    }
+  }
+</style>

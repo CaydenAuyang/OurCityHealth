@@ -7,4 +7,8 @@ interface Props {
 const { parts } = Astro.props;
 ---
 
-{parts.map((p) => (typeof p === 'string' ? <Fragment set:text={p} /> : <Num n={p} />))}
+{
+  parts.map((p) =>
+    typeof p === 'string' ? <Fragment set:text={p} /> : 'text' in p ? <span data-trace={p.from.join(' ')}>{p.text}</span> : <Num n={p} />,
+  )
+}

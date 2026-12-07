@@ -1,0 +1,11 @@
+# The trace test (BRIEF.md section 2, rule 1): every number a page renders must trace back to
+# a value in a v3/data/ file. See v3/docs/DATA_CONTRACT.md, "Trace test".
+#
+# A number that is not a measurement may be exempted with data-trace-exempt="<reason>".
+# Only these reasons are accepted. The report lists every exemption so the audit can read them.
+exempt_reasons:
+  axis-tick: A tick or gridline label drawn by a chart scale.
+  ui: Interface furniture such as a step counter, a pagination label or a keyboard hint.
+  prose: A number in editorial copy that is not a measurement, such as a year in a sentence about history.
+# Operations a page may apply to traced values, named in data-derive.
+derive_operations: [percent, diff, pct_change, ratio, mean, sum]

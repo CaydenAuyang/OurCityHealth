@@ -1,0 +1,264 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/cities.schema.json",
+ "title": "cities.json: the cities and which voices are published for each",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.0"
+  },
+  "gates_frozen": {
+   "type": "boolean"
+  },
+  "cities": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "name_long": {
+      "type": "string"
+     },
+     "name_local": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "country": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "code",
+       "name"
+      ],
+      "additionalProperties": false
+     },
+     "coordinates": {
+      "type": "object",
+      "properties": {
+       "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+       },
+       "lon": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+       },
+       "source": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "lat",
+       "lon",
+       "source"
+      ],
+      "additionalProperties": false
+     },
+     "boundary_source": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "basis": {
+      "enum": [
+       "study",
+       "pipeline"
+      ]
+     },
+     "study_name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "voices": {
+      "type": "object",
+      "properties": {
+       "official": {
+        "type": "object",
+        "properties": {
+         "published": {
+          "type": "boolean"
+         },
+         "issues_published": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "issues_with_data": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "area": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "published",
+         "issues_published",
+         "issues_with_data",
+         "area"
+        ],
+        "additionalProperties": false
+       },
+       "news": {
+        "type": "object",
+        "properties": {
+         "published": {
+          "type": "boolean"
+         },
+         "issues_published": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "issues_with_data": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "area": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "published",
+         "issues_published",
+         "issues_with_data",
+         "area"
+        ],
+        "additionalProperties": false
+       },
+       "search": {
+        "type": "object",
+        "properties": {
+         "published": {
+          "type": "boolean"
+         },
+         "issues_published": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "issues_with_data": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z_]*$"
+          }
+         },
+         "area": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "published",
+         "issues_published",
+         "issues_with_data",
+         "area"
+        ],
+        "additionalProperties": false
+       },
+       "alignment": {
+        "type": "object",
+        "properties": {
+         "published": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "published"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "official",
+       "news",
+       "search",
+       "alignment"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "name_long",
+     "name_local",
+     "country",
+     "coordinates",
+     "boundary_source",
+     "basis",
+     "study_name",
+     "voices"
+    ],
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "gates_frozen",
+  "cities",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

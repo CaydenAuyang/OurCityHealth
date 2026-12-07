@@ -63,6 +63,11 @@ if (score) {
         row.append(val, ` ${v.label}`);
         s.readout.append(row);
       }
+      if (s.data.voices.some((v) => v.smoothed)) {
+        const note = document.createElement('small');
+        note.textContent = s.data.voices.every((v) => v.smoothed) ? 'Averages of the 12 months to this month' : 'News and search: averages of the 12 months to this month';
+        s.readout.append(note);
+      }
       s.readout.style.left = `${Math.max(12, Math.min(88, x))}%`;
       s.readout.hidden = false;
     }

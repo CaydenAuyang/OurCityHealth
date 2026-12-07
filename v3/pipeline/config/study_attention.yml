@@ -1,0 +1,41 @@
+# Display details for the study's news and search series, written by hand from the study's
+# data card and codebook. Numbers come from the study's files and are never typed here.
+news:
+  retrieved_between: ["2026-11-17", "2026-11-18"]
+  source: GDELT Global Knowledge Graph 2.0
+  # From the study's data card, "How the news shares were made".
+  city_filter:
+    hk: Articles must carry a Hong Kong location tag.
+    nyc: Articles must carry a New York City or borough location tag.
+    london: National wire stories in the borough papers are dropped.
+  # How the outlet panel is described. The count of outlets is added by the build.
+  panel_kind:
+    hk: Hong Kong outlets
+    nyc: New York City outlets
+    london: London borough newspapers
+  panel_notes:
+    hk: >-
+      HK China News Agency and Oriental Daily are left out of 2015 to 2019, because their web
+      addresses carried no headline words then. Those years rest on the South China Morning
+      Post alone.
+    nyc: null
+    london: The panel is borough papers. There is no citywide outlet.
+  labeling:
+    prompt_version: news-v2
+    labels: 13
+    reads: The headline words in each article's web address plus GDELT's theme tags.
+    first_coder_model: claude-haiku-5-5
+    second_coder_model: gemini-3.5-flash-lite
+    third_pass_model: gemini-3.1-flash-lite
+  # Marked breaks in attention series (the study's breaks table). `city: "*"` means every city.
+  breaks:
+    - {city: hk, sources: [news, search], years: [2019, 2020], note: "The 2019 protests and the 2020 National Security Law dominate coverage and search."}
+    - {city: "*", sources: [search], years: [2011, 2016, 2022], note: "Google changed how Trends collects data on 1 January of these years."}
+search:
+  retrieved_between: ["2026-11-17", "2026-11-18"]
+  source: Google Trends, downloaded from the website as CSV files
+  reference_set: economy
+  area:
+    hk: {name: Hong Kong, scope: city}
+    nyc: {name: New York media market, scope: wider}
+    london: {name: England, scope: wider}

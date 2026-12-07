@@ -1,9 +1,10 @@
 // Plain sentences built from stored numbers by template (BRIEF.md rule 1).
-// A sentence is a list of parts: text, or a number with the pointers it came from.
+// A sentence is a list of parts: plain words, a number with the pointers it
+// came from, or a stored string (a period) with its pointer.
 import { site } from '../config/site';
-import type { AttentionVM, OfficialComponent, OfficialVM } from './data';
-import { monthLabel, periodLabel } from './format';
-import { at, type Derived } from './series';
+import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } from './data';
+import { periodLabel } from './format';
+import type { Derived } from './series';
 
 export interface NumPart {
   v: number;
@@ -16,20 +17,19 @@ export interface NumPart {
   decimals?: number;
   suffix?: string;
 }
-export type Part = string | NumPart;
-
-const num = (d: Derived, extra: Partial<NumPart> = {}): NumPart => ({ v: d.v, from: d.from, derive: d.derive, ...extra });
-
-/** "%" joins the number; any other unit follows after a space. */
-export function unitParts(unit: string): { suffix: string; after: string } {
-  if (/^percent\b/.test(unit)) return { suffix: '%', after: unit.replace(/^percent\s*/, '') };
-  if (/^index\b/.test(unit)) return { suffix: '', after: '' };
-  return { suffix: '', after: unit };
+export interface TextPart {
+  text: string;
+  from: string[];
 }
+export type Part = string | NumPart | TextPart;
+
+const num = (f: Fact, extra: Partial<NumPart> = {}): NumPart => ({ v: f.v, from: [f.ptr], derive: 'identity', ...extra });
+/** A stored period (2025, 2025-Q3, 2025-10) written out, still pointing at the stored string. */
+export const period = (t: Text): TextPart => ({ text: periodLabel(t.text), from: [t.ptr] });
 
 /** Whole numbers for counts, one decimal for rates and small measures. */
 export function decimalsOf(o: OfficialVM, k: OfficialComponent): number {
-  if (o.displayKind === 'yoy' || /^percent\b/.test(o.unit)) return 1;
+  if (o.displayKind === 'yoy' || o.unitShort === '%') return 1;
   if (k.raw.every((p) => Number.isInteger(p.v))) return 0;
   return Math.abs(k.raw[k.raw.length - 1]?.v ?? 0) >= 100 ? 0 : 1;
 }
@@ -50,46 +50,53 @@ export interface Reading {
 
 /** The official reading for one component: the latest value and the same period a year earlier. */
 export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | undefined {
-  const latest = k.display[k.display.length - 1];
-  if (!latest) return undefined;
-  const prev = at(k.display, latest.t - 12);
-  const when = periodLabel(latest.period);
-  const name = k.name ? `${k.name.toUpperCase()} ` : '';
+  if (!k.latest) return undefined;
+  const when = period(k.latest.period);
   if (o.displayKind === 'yoy') {
-    const figure: Part[] = [`${latest.v >= 0 ? 'Up' : 'Down'} `, num(latest, { abs: true, decimals: 1, suffix: '%' })];
-    const rest: Part[] = [` in the year to ${when}`];
-    if (prev) rest.push(`, after ${prev.v >= 0 ? 'a rise' : 'a fall'} of `, num(prev, { abs: true, decimals: 1, suffix: '%' }), ' the year before');
+    if (!k.rate) return undefined;
+    const figure: Part[] = [`${k.rate.v >= 0 ? 'Up' : 'Down'} `, num(k.rate, { abs: true, decimals: 1, suffix: '%' })];
+    const rest: Part[] = [' in the year to ', when];
+    if (k.rateYearAgo) rest.push(`, after ${k.rateYearAgo.v >= 0 ? 'a rise' : 'a fall'} of `, num(k.rateYearAgo, { abs: true, decimals: 1, suffix: '%' }), ' the year before');
     rest.push('.');
     return { figure, rest };
   }
-  const u = unitParts(o.unit);
+  const pct = o.unitShort === '%';
   const dec = decimalsOf(o, k);
-  const figure: Part[] = [num(latest, { decimals: dec, suffix: u.suffix })];
-  const rest: Part[] = [u.after ? ` ${name}${u.after}` : name ? ` ${name.trim()}` : '', ` in ${when}`];
-  if (prev) {
-    if (latest.v.toFixed(dec) === prev.v.toFixed(dec)) rest.push(', the same as a year earlier');
+  const suffix = pct ? '%' : '';
+  // "%" joins the number; any other unit follows it. A percent of something keeps the something.
+  const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : o.unitShort === 'index' || o.unitShort === 'points' ? o.unitShort : o.unit;
+  const figure: Part[] = [num(k.latest, { decimals: dec, suffix })];
+  const rest: Part[] = [k.name ? ` ${k.name}` : '', unitWords ? ` ${k.name ? ', ' : ''}${unitWords}`.replace(' , ', ', ') : '', ' in ', when];
+  if (k.yearAgo) {
+    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
     else {
-      const slight = direction(latest.v, prev.v) === 'same' ? ' slightly' : '';
-      rest.push(`, ${latest.v > prev.v ? 'up' : 'down'}${slight} from `, num(prev, { decimals: dec, suffix: u.suffix }), ' a year earlier');
+      const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
+      rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
     }
   }
   rest.push('.');
   return { figure, rest };
 }
 
-/** One attention voice: its share over the past 12 months against the 12 months before. */
+/** One attention voice: its share over the latest 12 months against the 12 months before. */
 export function attentionSentence(a: AttentionVM): Part[] {
-  if (!a.published) return [a.reason ?? 'Not shown.'];
-  const latest = a.trend[a.trend.length - 1];
-  if (!latest) return ['No recent figure.'];
-  const prev = at(a.trend, latest.t - 12);
+  if (!a.drawn) return [a.reason ?? 'Not shown.'];
+  if (!a.latest12) return ['No recent figure.'];
   const of = a.kind === 'news' ? 'of local stories' : 'of tracked searches';
-  const parts: Part[] = [num(latest, { scale: 100, decimals: 1, suffix: '%' }), ` ${of} in the year to ${monthLabel(latest.t)}`];
-  if (prev) {
-    const dir = direction(latest.v, prev.v);
+  const parts: Part[] = [num(a.latest12, { scale: 100, decimals: 1, suffix: '%' }), ` ${of} in the year to `, period(a.latest12.month)];
+  if (a.prior12) {
+    const dir = direction(a.latest12.v, a.prior12.v);
     if (dir === 'same') parts.push(', about the same as the year before');
-    else parts.push(`, ${dir} from `, num(prev, { scale: 100, decimals: 1, suffix: '%' }));
+    else parts.push(`, ${dir} from `, num(a.prior12, { scale: 100, decimals: 1, suffix: '%' }));
   }
   parts.push('.');
   return parts;
+}
+
+/** A gap in words. It says what moved and never why. */
+export function gapSentence(g: GapVM): Part[] {
+  const who = g.voice === 'news' ? 'news coverage' : 'search interest';
+  const off = g.officialDirection === 'worsening' ? 'the official figure was getting worse' : 'the official figure was getting better';
+  const att = g.attentionDirection === 'rising' ? `${who} was rising` : `${who} was falling`;
+  return [period(g.startText), ' to ', period(g.endText), `: ${off} while ${att}.`];
 }

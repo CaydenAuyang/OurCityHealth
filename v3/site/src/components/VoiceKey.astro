@@ -1,36 +1,38 @@
 ---
 // The key to the score: how each voice is drawn and what area it covers.
+import type { CityVM } from '../lib/data';
+import Traced from './Traced.astro';
 interface Props {
-  areas: { official: string; news: string; search: string };
+  city: CityVM;
 }
-const { areas } = Astro.props;
+const { city } = Astro.props;
 ---
 
 <dl class="key">
   <div>
     <dt>
-      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="k k--official" x1="1" x2="33" y1="5" y2="5"></line></svg>
+      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--official" x1="1" x2="33" y1="5" y2="5"></line></svg>
       Official
     </dt>
-    <dd>What the statistics say. Area: {areas.official}.</dd>
+    <dd>What the statistics say. <Traced t={city.areas.official} /></dd>
   </div>
   <div>
     <dt>
-      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="k k--news" x1="1" x2="33" y1="5" y2="5"></line></svg>
+      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--news" x1="1" x2="33" y1="5" y2="5"></line></svg>
       News
     </dt>
-    <dd>The share of local stories about the issue. {areas.news}.</dd>
+    <dd>The share of local stories about the issue. <Traced t={city.areas.news} />.</dd>
   </div>
   <div>
     <dt>
-      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="k k--search" x1="2" x2="33" y1="5" y2="5"></line></svg>
+      <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--search" x1="2" x2="33" y1="5" y2="5"></line></svg>
       Search
     </dt>
-    <dd>The share of tracked Google searches about it. Area: {areas.search}.</dd>
+    <dd>The share of tracked searches about it. <Traced t={city.areas.search} />.</dd>
   </div>
   <div>
-    <dt><span class="k-gap" aria-hidden="true"></span>Gap</dt>
-    <dd>A stretch of six months or more where the voices part.</dd>
+    <dt><span class="k-gap" aria-hidden="true"></span>Gap{city.gapsProvisional && <span class="soft">, provisional</span>}</dt>
+    <dd>Six months or more in which the official figure and attention moved in opposite directions. The strip on top shows which voice.</dd>
   </div>
 </dl>
 
@@ -47,36 +49,23 @@ const { areas } = Astro.props;
     gap: var(--s-2);
     font-weight: 600;
   }
+  .soft {
+    margin-left: -0.5rem;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
   dd {
     margin-top: var(--s-1);
     font-size: 0.9375rem;
     line-height: 1.45;
     color: var(--ink-2);
   }
-  .k {
-    fill: none;
-    stroke-linecap: round;
-  }
-  .k--official {
-    stroke: var(--voice-official);
-    stroke-width: 2.25;
-  }
-  .k--news {
-    stroke: var(--voice-news);
-    stroke-width: 2.25;
-    stroke-dasharray: 7 4;
-    stroke-linecap: butt;
-  }
-  .k--search {
-    stroke: var(--voice-search);
-    stroke-width: 2.75;
-    stroke-dasharray: 0.1 5.2;
-  }
   .k-gap {
     width: 34px;
     height: 14px;
     background: var(--gap-wash);
     border-inline: 1.5px solid var(--gap);
+    border-top: 3px solid var(--voice-news);
   }
   @media (max-width: 56rem) {
     .key {

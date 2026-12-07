@@ -55,11 +55,11 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
     for (const k of o.components) {
       const tr = trace(k.trend, t0, t1, o.worseWhen === 'lower', step);
       if (!tr) continue;
-      const pct = o.displayKind === 'yoy' || /^percent/.test(o.unit);
+      const pct = o.displayKind === 'yoy' || o.unitShort === '%';
       const whole = !pct && k.raw.every((p) => Number.isInteger(p.v)) && !o.smoothed;
       out.push({
         id: 'official',
-        label: k.name ? k.name.toUpperCase() : 'Official',
+        label: k.name ?? 'Official',
         d: tr.d,
         endX: (tr.end.x / STAVE.width) * 100,
         endY: tr.end.y,
@@ -73,7 +73,7 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
     }
   }
   for (const a of [issue.news, issue.search]) {
-    if (!a || !a.published) continue;
+    if (!a || !a.drawn) continue;
     const tr = trace(a.trend, t0, t1, false, 1);
     if (!tr) continue;
     out.push({

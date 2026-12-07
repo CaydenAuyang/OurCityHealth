@@ -1,0 +1,62 @@
+{
+ "source_repository": "https://github.com/CaydenAuyang/measuring-what-matters",
+ "commit": "40b37989439633c78ad556b4b0d4e49d60f1ca75",
+ "source_path": "data/public/",
+ "copied": "2026-12-07",
+ "note": "Byte-for-byte copies. Do not edit. tests/test_inputs.py checks every hash.",
+ "results_generated_utc": "2026-11-18T09:25:44Z",
+ "files": {
+  "model_versions.json": {
+   "sha256": "544db53efd2ff2dada3741e8eceabc735357de37fdc64d96fd4b43509a1a739e",
+   "bytes": 896
+  },
+  "news_attention_monthly.csv": {
+   "sha256": "3266bd40e795a383c0d7eabbfda7f86bdd067922e5fd250ac3bb37aaf6f7b5bb",
+   "bytes": 2763387
+  },
+  "official_series.csv": {
+   "sha256": "2305e3ff5b2140dc28b80c03781e0166e7579a4c7b80612bfc11bf60a6754ec2",
+   "bytes": 2221723
+  },
+  "official_series_meta.json": {
+   "sha256": "340e5c52590e77d089f7c67f4b201147dc6a1c33684cb2081968bfd30803ccde",
+   "bytes": 73792
+  },
+  "outlets.csv": {
+   "sha256": "b9c3f1ff66581121839d03560ffd0b5a58043aa07d87317ae381e3e72aaa0144",
+   "bytes": 3869
+  },
+  "results.json": {
+   "sha256": "5da188e299daabece62adf0bde3a91cbf0afbb1be51cacdb5f0c2fc59c8d7860",
+   "bytes": 269601
+  },
+  "sample_sizes.csv": {
+   "sha256": "5b53332f285d87129e279f86e1749476cb02594d084d720a74eff70228420b0e",
+   "bytes": 485211
+  },
+  "sample_sizes_by_city_month.csv": {
+   "sha256": "3aceef4babdc5f2451c2d989e838f6475a6b9d3e5830d0134f35d9c3b8f4285f",
+   "bytes": 10626
+  },
+  "search_attention_monthly.csv": {
+   "sha256": "3e3265e6db3f32fa6ee32322618a1cba9b8f9c9f96e5d74f1447e3ba77f8d8dd",
+   "bytes": 668899
+  },
+  "search_term_sets.json": {
+   "sha256": "b3bc22bd4e537eb3f716107ba3ce04d77ce31ffc7afe6693a89b6b748cd54fd0",
+   "bytes": 3384
+  },
+  "synthetic_test_results.json": {
+   "sha256": "fdb4011c44dc77466db4cb5b38ad7dd09d5323a66351ef74cf85962389747706",
+   "bytes": 882
+  },
+  "validation_summary.json": {
+   "sha256": "e8e50eb752bef5a363c8abbb80602acd3f8b7bd21185669fd98bcfaf58147546",
+   "bytes": 52098
+  },
+  "yearly_changes.csv": {
+   "sha256": "3c3ae1cd452c104180d3b69a77366af51fa708cb172dd4471f7a7ccc75605a07",
+   "bytes": 745962
+  }
+ }
+}

@@ -1,0 +1,273 @@
+{
+ "contract_version": "1.0",
+ "gates": {
+  "official": {
+   "min_history_years": 5,
+   "stale_grace_months": 0,
+   "require_source": true,
+   "require_license": true,
+   "require_breaks_reviewed": true
+  },
+  "news": {
+   "outlets_since": "2020-01",
+   "min_outlets_every_month": 3,
+   "min_median_items_per_month": 300,
+   "min_share_about_city": 0.85,
+   "min_kappa": 0.61,
+   "release_lag_months": 1
+  },
+  "search": {
+   "area_must_match_city": true,
+   "max_zero_month_share": 0.1,
+   "release_lag_months": 1
+  },
+  "alignment": {
+   "min_matched_periods": 48
+  }
+ },
+ "gates_frozen": false,
+ "issues": [
+  {"id": "safety", "name": "Safety", "voices": ["official", "news", "search"]},
+  {"id": "economy", "name": "Economy", "voices": ["official", "news", "search"]},
+  {"id": "housing", "name": "Housing", "voices": ["official", "news", "search"]},
+  {"id": "transport", "name": "Transport", "voices": ["official", "news", "search"]},
+  {"id": "environment", "name": "Environment", "voices": ["official", "news", "search"]},
+  {"id": "health", "name": "Health", "voices": ["official", "news", "search"]},
+  {"id": "education", "name": "Education", "voices": ["official", "news", "search"]},
+  {"id": "cost_of_living", "name": "Cost of living", "voices": ["official", "news", "search"]},
+  {"id": "governance", "name": "Governance", "voices": ["news", "search"]}
+ ],
+ "study": {
+  "title": "Measuring What Matters",
+  "repository": "https://github.com/CaydenAuyang/measuring-what-matters",
+  "commit": "40b37989439633c78ad556b4b0d4e49d60f1ca75",
+  "results_generated_utc": "2026-11-18T09:25:44Z",
+  "note": "Slopes are in standard deviations of attention change per standard deviation of official worsening. Recomputed here from the study's published yearly changes; tests check them against the study's results file.",
+  "bootstrap_reps": 2000,
+  "pooled": {
+   "news": {
+    "h1": {
+     "est": 0.070438,
+     "ci_low": 0.016832,
+     "ci_high": 0.102032,
+     "p_boot": 0.006,
+     "n_obs": 1994,
+     "n_pairs": 21,
+     "n_eff_years": 205.8,
+     "p_text": "p = 0.006"
+    },
+    "h2": {
+     "worse": {
+      "est": 0.053464,
+      "ci_low": 0.011215,
+      "ci_high": 0.095652,
+      "p_boot": 0.024
+     },
+     "better": {
+      "est": 0.104015,
+      "ci_low": -0.038675,
+      "ci_high": 0.172827,
+      "p_boot": 0.267
+     },
+     "diff": {
+      "est": -0.050551,
+      "ci_low": -0.135754,
+      "ci_high": 0.113308,
+      "p_boot": 0.978,
+      "p_text": "p = 0.978"
+     },
+     "n_obs": 1994,
+     "n_pairs": 21,
+     "n_eff_years": 205.8
+    }
+   },
+   "search": {
+    "h1": {
+     "est": 0.260928,
+     "ci_low": 0.189514,
+     "ci_high": 0.42224,
+     "p_boot": 0.0005,
+     "n_obs": 3980,
+     "n_pairs": 18,
+     "n_eff_years": 336.5,
+     "p_text": "p < 0.001"
+    },
+    "h2": {
+     "worse": {
+      "est": 0.370323,
+      "ci_low": 0.216449,
+      "ci_high": 0.594094,
+      "p_boot": 0.0005
+     },
+     "better": {
+      "est": 0.172966,
+      "ci_low": 0.076653,
+      "ci_high": 0.387527,
+      "p_boot": 0.0005
+     },
+     "diff": {
+      "est": 0.197358,
+      "ci_low": -0.101434,
+      "ci_high": 0.466069,
+      "p_boot": 0.183,
+      "p_text": "p = 0.183"
+     },
+     "n_obs": 3980,
+     "n_pairs": 18,
+     "n_eff_years": 336.5
+    }
+   }
+  },
+  "pooled_without_2020_to_2022": {
+   "news": {
+    "h1": {
+     "est": 0.018863,
+     "ci_low": -0.049344,
+     "ci_high": 0.055337,
+     "p_boot": 0.414,
+     "n_obs": 1413,
+     "n_pairs": 21,
+     "n_eff_years": 144.4,
+     "p_text": "p = 0.414"
+    },
+    "h2": {
+     "worse": {
+      "est": 0.023523,
+      "ci_low": -0.083496,
+      "ci_high": 0.076246,
+      "p_boot": 0.292
+     },
+     "better": {
+      "est": -0.001044,
+      "ci_low": -0.156372,
+      "ci_high": 0.116166,
+      "p_boot": 0.694
+     },
+     "diff": {
+      "est": 0.024566,
+      "ci_low": -0.158273,
+      "ci_high": 0.216746,
+      "p_boot": 0.534,
+      "p_text": "p = 0.534"
+     },
+     "n_obs": 1413,
+     "n_pairs": 21,
+     "n_eff_years": 144.4
+    }
+   },
+   "search": {
+    "h1": {
+     "est": 0.256379,
+     "ci_low": 0.16913,
+     "ci_high": 0.404913,
+     "p_boot": 0.000999,
+     "n_obs": 3375,
+     "n_pairs": 18,
+     "n_eff_years": 284.1,
+     "p_text": "p < 0.001"
+    },
+    "h2": {
+     "worse": {
+      "est": 0.273754,
+      "ci_low": 0.095523,
+      "ci_high": 0.579691,
+      "p_boot": 0.000999
+     },
+     "better": {
+      "est": 0.240611,
+      "ci_low": 0.072659,
+      "ci_high": 0.497114,
+      "p_boot": 0.004
+     },
+     "diff": {
+      "est": 0.033142,
+      "ci_low": -0.346798,
+      "ci_high": 0.424267,
+      "p_boot": 0.948,
+      "p_text": "p = 0.948"
+     },
+     "n_obs": 3375,
+     "n_pairs": 18,
+     "n_eff_years": 284.1
+    }
+   }
+  },
+  "counts": {
+   "cities": 3,
+   "city_list": ["hk", "nyc", "london"],
+   "outlets_main_panel": {
+    "hk": 3,
+    "nyc": 3,
+    "london": 15
+   },
+   "outlets_main_panel_total": 21,
+   "outlets_listed": {
+    "hk": 24,
+    "nyc": 20,
+    "london": 24
+   },
+   "outlets_listed_total": 68,
+   "gdelt_rows_listed_outlets": 6363992,
+   "articles_after_city_filter": 2466900,
+   "articles_labeled_main_panel": {
+    "hk": 110751,
+    "nyc": 55731,
+    "london": 119673
+   },
+   "articles_labeled_main_panel_total": 286155,
+   "news_months": 141,
+   "news_first_month": "2015-02",
+   "news_last_month": "2026-10",
+   "official_series_main": 23,
+   "official_series_backup": 22,
+   "official_series_extra": 2,
+   "official_series_total": 45,
+   "official_values": 11948,
+   "official_values_with_extra_series": 12411,
+   "search_months": 274,
+   "search_first_month": "2004-01",
+   "search_last_month": "2026-10",
+   "search_downloads_per_request": 2,
+   "search_term_sets": 36
+  },
+  "false_positive_check": {
+   "trials": 40,
+   "intervals_that_wrongly_excluded_zero": 7,
+   "rate": 0.175,
+   "nominal_rate": 0.05,
+   "setup": "8 unrelated pairs of 120 months each, both series with month-to-month persistence 0.8, 12-month blocks"
+  }
+ },
+ "labeling": {
+  "first_coder": {
+   "model": "claude-haiku-5-5",
+   "model_details": {
+    "listed_name": "Claude Haiku 5.5",
+    "version": "2026-10-07",
+    "listed_on": "2026-11-17"
+   },
+   "prompt_version": "news-v2"
+  },
+  "second_coder": {
+   "model": "gemini-3.5-flash-lite",
+   "model_details": {
+    "listed_name": "Gemini 3.5 Flash Lite",
+    "version": "3.5-flash-lite-07-2026",
+    "listed_on": "2026-11-17T23:08:50Z"
+   }
+  },
+  "third_pass": {
+   "model": "gemini-3.1-flash-lite",
+   "model_details": {
+    "listed_name": "Gemini 3.1 Flash Lite",
+    "version": "3.1-flash-lite-05-2026",
+    "listed_on": "2026-11-17T23:08:50Z"
+   }
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["yearly_changes.csv", "results.json", "model_versions.json"]
+ }
+}
