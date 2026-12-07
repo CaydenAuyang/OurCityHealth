@@ -1,4 +1,4 @@
-"""``python -m och_pipeline official probe | fetch | check | coverage``."""
+"""``python -m och_pipeline official probe | fetch | check | coverage | keys``."""
 
 from __future__ import annotations
 
@@ -14,6 +14,10 @@ def run(args) -> int:
 
         print(f"wrote {coverage.write()}")
         return 0
+    if args.action == "keys":
+        from . import keys
+
+        return keys.main()
     if args.action == "fetch":
         from . import fetch
 

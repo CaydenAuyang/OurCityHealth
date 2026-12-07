@@ -103,7 +103,7 @@ jobs:
           echo "steps: $tag"
           for step in $(echo "$tag" | tr ',' ' '); do
             case "$step" in
-              probe|fetch|check|coverage) python -m och_pipeline official "$step" ;;
+              probe|fetch|check|coverage|keys) python -m och_pipeline official "$step" ;;
               fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
               probe-*) python -m och_pipeline official probe --name "${step#*-}" ;;
               build) python -m och_pipeline build && python -m och_pipeline validate ;;
