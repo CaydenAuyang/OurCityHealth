@@ -23,6 +23,7 @@ Public claims must be checkable. Do not state more cities or more scale than the
 | :-- | :-- |
 | `v3/docs/BRIEF.md` | The build brief. Do not edit it. |
 | `v3/docs/threads/` | One self-contained prompt per build thread (01 to 10). |
+| `v3/docs/DECISIONS.md` | Decisions threads made themselves, each with its reason. Add yours under your thread's heading. |
 | `v3/pipeline/` | Python package `och_pipeline`: computes every figure and writes `v3/data/`. Config (issue list, gates, thresholds, model names) in `v3/pipeline/config/`. |
 | `v3/data/` | Versioned data files, written only by the pipeline (contract in BRIEF.md section 4). |
 | `v3/site/` | Astro static site. Reads `v3/data/`. No WebGL outside the front door. |
