@@ -3,6 +3,7 @@
 // DESIGN.md section 1), so lines with different units can share one staff.
 import { site } from '../config/site';
 import type { IssueVM, OfficialVM } from './data';
+import { countedUnit } from './sentence';
 import { moments, type Derived } from './series';
 
 /** The box every stave is drawn in. Staff lines sit one standard deviation apart. */
@@ -71,6 +72,7 @@ export function unitWords(o: OfficialVM): string {
   if (o.displayKind === 'yoy') return '';
   const pct = o.unitShort === '%';
   const short = !pct && (o.unitShort === 'index' || o.unitShort === 'points');
+  if (!pct && !short && countedUnit(o)) return o.unit.replace(/^number/, o.unitShort);
   return pct ? o.unit.replace(/^percent\s*/, '') : short ? o.unitShort : o.unit;
 }
 

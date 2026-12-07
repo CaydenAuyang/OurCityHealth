@@ -1,7 +1,9 @@
 ---
 // The score: every stave of a city as one graphic on one shared time axis.
-// "sheet" is the city page (tall staves, each ending in its plain sentence).
+// "open" is the city page: every stave stays in view as one system, and the system
+// opens at the stave being read, with its figure and sentence set large in the opening.
 // "stage" is the front door that plays (all staves in one screen, by night).
+// "sheet" is what the stage falls back to without script (a stave, then its words).
 // Lines are SVG written at build time; dots, labels and readings are HTML.
 import '../styles/score.css';
 import type { CityVM, IssueVM } from '../lib/data';
@@ -12,11 +14,14 @@ import Traced from './Traced.astro';
 
 interface Props {
   city: CityVM;
-  mode?: 'sheet' | 'stage';
-  /** The heading level for an indicator title. */
+  mode?: 'sheet' | 'stage' | 'open';
   hidden?: boolean;
 }
 const { city, mode = 'sheet', hidden = false } = Astro.props;
+const open = mode === 'open';
+// In the open score a stave's row and its words are separate boxes of one system, so the list is made of plain boxes.
+const List = open ? 'div' : 'ol';
+const Item = open ? 'div' : 'li';
 const { staves, coda } = splitIssues(city.issues);
 const ticks = yearTicks(city.t0, city.t1);
 const pct = (t: number) => ((t - city.t0) / (city.t1 - city.t0)) * 100;
@@ -27,37 +32,96 @@ const view = (issue: IssueVM) => {
   const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
   const latestGap = [...gaps].sort((a, b) => b.end - a.end)[0];
   const o = issue.official;
-  const open = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.news.published ? 'news' : '', issue.search?.drawn && !issue.search.published ? 'search' : ''].filter(Boolean);
-  return { issue, voices, gaps, latestGap, o, open, play: JSON.stringify(voices.map((v) => v.play)) };
+  const unchecked = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.news.published ? 'news' : '', issue.search?.drawn && !issue.search.published ? 'search' : ''].filter(Boolean);
+  const heard = Boolean(issue.news?.drawn || issue.search?.drawn);
+  return { issue, voices, gaps, latestGap, o, unchecked, heard, play: JSON.stringify(voices.map((v) => v.play)) };
 };
-const rows = [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((i) => ({ ...view(i), coda: true }))];
+// The sheet and the stage put the issues with no official measure last. The open score keeps the
+// issue list's own order in every city, and an issue with nothing to draw is a stave at rest:
+// its row stays in the system, and the system does not open there.
+const rows = open
+  ? city.issues.map((i) => ({ ...view(i), coda: false }))
+  : [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((i) => ({ ...view(i), coda: true }))];
+const atRest = (r: (typeof rows)[number]) => open && r.voices.length === 0;
 ---
 
-<section class:list={['score', `score--${mode}`]} data-score={mode} data-city={city.id} data-t0={city.t0} data-t1={city.t1} aria-labelledby={`score-h-${city.id}`} hidden={hidden}>
+<section class:list={['score', `score--${mode}`]} data-score={mode} data-city={city.id} data-t0={city.t0} data-t1={city.t1} aria-labelledby={`score-h-${city.id}`} hidden={hidden} style={`--n:${rows.length}`}>
   <h2 id={`score-h-${city.id}`} class="visually-hidden">{city.name}: the score</h2>
 
-  <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
-    <div class="score__axis-in">
-      {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
-      <b class="score__chip" data-chip hidden></b>
-    </div>
-  </div>
+  {
+    !open && (
+      <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
+        <div class="score__axis-in">
+          {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+          <b class="score__chip" data-chip hidden></b>
+        </div>
+      </div>
+    )
+  }
 
   <div class="score__body" data-body>
-  <ol class="score__system" data-system>
+  <List class="score__system" data-system>
     {
-      rows.map(({ issue, voices, gaps, latestGap, o, open, play, coda: isCoda }, n) => (
-        <li
+      open && (
+        <>
+          <div class="score__axis" data-axis>
+            <p class="score__legend label">
+              <b class="score__city">{city.name}</b>
+              <span><i class="mark" aria-hidden="true" />Official figures</span>
+              {city.issues.some((i) => i.news?.drawn) && <span><i class="mark mark--news" aria-hidden="true" />Local news</span>}
+              {city.issues.some((i) => i.search?.drawn) && <span><i class="mark mark--search" aria-hidden="true" />Search</span>}
+              <span class="score__hint">Move across the staves to read any month</span>
+            </p>
+            <div class="score__axis-in" aria-hidden="true" data-trace-exempt="axis-tick">
+              {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+              <b class="score__chip" data-chip hidden></b>
+            </div>
+          </div>
+          <div class="score__intro">
+            <slot name="intro" />
+          </div>
+        </>
+      )
+    }
+    {
+      rows.map((row, n) => {
+        const { issue, voices, gaps, latestGap, o, unchecked, heard, play, coda: isCoda } = row;
+        return atRest(row) ? (
+          <div class="stave stave--rest" data-rest data-reveal style={`--k:${n + 1}`}>
+            <div class="stave__back" aria-hidden="true" />
+            <div class="stave__plot">
+              <div class="stave__field">
+                <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                  {ticks.map((t) => <line class="bar" x1={(t.x * 10).toFixed(1)} x2={(t.x * 10).toFixed(1)} y1="0" y2={BOX.h} />)}
+                  {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+                </svg>
+              </div>
+              <p class="stave__name label" aria-hidden="true">{issue.name}</p>
+              <p class="stave__rest label">
+                <i aria-hidden="true" />
+                <span class="visually-hidden">{issue.name}: </span>No figures here yet
+              </p>
+            </div>
+          </div>
+        ) : (
+        <Item
           class:list={['stave', { 'stave--coda': isCoda, 'stave--first-coda': isCoda && !rows[n - 1]?.coda }]}
           id={mode === 'sheet' ? issue.id : undefined}
           data-stave={issue.id}
           data-voices={play}
           data-reveal
-          tabindex="0"
-          role="group"
-          aria-label={`${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}
+          style={`--k:${n + 1}`}
+          tabindex={open ? undefined : '0'}
+          role={open ? undefined : 'group'}
+          aria-label={open ? undefined : `${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}
         >
-          <div class="stave__plot">
+          {open && <div class="stave__back" aria-hidden="true" />}
+          <div
+            class="stave__plot"
+            tabindex={open ? '0' : undefined}
+            role={open ? 'group' : undefined}
+            aria-label={open ? `${issue.name} stave. Enter opens the score here. The left and right arrow keys read the values month by month.` : undefined}
+          >
             <div class="stave__field">
               <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
                 {ticks.map((t) => <line class="bar" x1={(t.x * 10).toFixed(1)} x2={(t.x * 10).toFixed(1)} y1="0" y2={BOX.h} />)}
@@ -89,11 +153,11 @@ const rows = [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((
             <p class="stave__name label" aria-hidden="true">{issue.name}</p>
           </div>
 
-          <div class="stave__reading">
+          <div class="stave__reading" id={open ? issue.id : undefined}>
             <p class="stave__issue label">{issue.name}</p>
             <h3 class="stave__title">
               {
-                mode === 'sheet' ? (
+                mode !== 'stage' ? (
                   <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : 'In the news and in search'}</a>
                 ) : o ? (
                   <Traced t={o.titleT} />
@@ -130,10 +194,11 @@ const rows = [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((
                   </p>
                 ) : (
                   <p class="reading reading--none">
-                    <span class="reading__rest">No official measure. This issue is followed through attention only.</span>
+                    <span class="reading__rest">{heard ? 'No official measure. This issue is followed through attention only.' : 'No figures for this issue here yet.'}</span>
                   </p>
                 )
               }
+              <div class="stave__side">
               <ul class="atts">
                 {
                   [issue.news, issue.search].map(
@@ -161,14 +226,17 @@ const rows = [...staves.map((i) => ({ ...view(i), coda: false })), ...coda.map((
                 }
               </ul>
               {o?.worseWhen === 'lower' && <p class="stave__note">Drawn upside down: a lower figure is worse, so it sits higher.</p>}
-              {open.length > 0 && <p class="stave__note">Checks still open: {open.join(', ')}.</p>}
+              {unchecked.length > 0 && <p class="stave__note">Checks still open: {unchecked.join(', ')}.</p>}
+              </div>
             </div>
             <div class="stave__then" data-then hidden></div>
           </div>
-        </li>
-      ))
+        </Item>
+        );
+      })
     }
-  </ol>
+    {open && <div class="score__end" aria-hidden="true" />}
+  </List>
   <div class="score__playhead" data-playhead aria-hidden="true" hidden></div>
   </div>
 </section>

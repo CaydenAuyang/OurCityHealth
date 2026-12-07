@@ -41,6 +41,12 @@ interface Voice {
 }
 interface Stave {
   el: HTMLElement;
+  /** The row the lines are drawn in. */
+  plot: HTMLElement;
+  /** The words under or beside it. */
+  read: HTMLElement;
+  /** What takes the keyboard: the row in the open score (its stave has no box of its own), else the stave. */
+  key: HTMLElement;
   id: string;
   name: string;
   voices: Voice[];
@@ -112,7 +118,7 @@ function reading(v: Voice, t: number): { v: number; period: string; t: number } 
 
 export class ScoreView {
   readonly el: HTMLElement;
-  readonly mode: 'sheet' | 'stage';
+  readonly mode: 'sheet' | 'stage' | 'open';
   readonly t0: number;
   readonly t1: number;
   readonly staves: Stave[];
@@ -129,10 +135,12 @@ export class ScoreView {
   private listeners = new Set<(t: number | undefined, frac: number) => void>();
   private stopPlay?: () => void;
   private frac = 1;
+  /** Open score: where each row holds at the top and at the foot of the window, in pixels. */
+  private holds: { top: number; bottom: number }[] = [];
 
   constructor(el: HTMLElement) {
     this.el = el;
-    this.mode = el.dataset.score === 'stage' ? 'stage' : 'sheet';
+    this.mode = el.dataset.score === 'stage' ? 'stage' : el.dataset.score === 'open' ? 'open' : 'sheet';
     this.t0 = Number(el.dataset.t0);
     this.t1 = Number(el.dataset.t1);
     this.playhead = el.querySelector<HTMLElement>('[data-playhead]')!;
@@ -143,7 +151,7 @@ export class ScoreView {
     el.append(this.live);
 
     // The stage plays the staves that have an official measure.
-    const items = [...el.querySelectorAll<HTMLElement>('[data-stave]')].filter((li) => this.mode === 'sheet' || !li.classList.contains('stave--coda'));
+    const items = [...el.querySelectorAll<HTMLElement>('[data-stave]')].filter((li) => this.mode !== 'stage' || !li.classList.contains('stave--coda'));
     this.staves = items.map((li) => {
       const plays = JSON.parse(li.dataset.voices ?? '[]') as Play[];
       const paths = [...li.querySelectorAll<SVGPathElement>('path[data-voice]')];
@@ -160,8 +168,12 @@ export class ScoreView {
         holder.append(tick);
         return { play, pts, tick } as Voice;
       });
+      const plot = li.querySelector<HTMLElement>('.stave__plot')!;
       return {
         el: li,
+        plot,
+        read: li.querySelector<HTMLElement>('.stave__reading')!,
+        key: this.mode === 'open' ? plot : li,
         id: li.dataset.stave ?? '',
         name: li.querySelector('.stave__issue')?.textContent ?? '',
         voices,
@@ -174,6 +186,10 @@ export class ScoreView {
     new ResizeObserver(() => this.measure()).observe(el);
     this.bind();
     if (this.mode === 'sheet') this.drawIn();
+    if (this.mode === 'open') {
+      this.drawOpen();
+      this.follow();
+    }
   }
 
   onMonth(fn: (t: number | undefined, frac: number) => void): void {
@@ -192,6 +208,12 @@ export class ScoreView {
   private measure(): void {
     const field = this.staves[0]?.el.querySelector<HTMLElement>('.stave__field');
     this.fieldW = field?.clientWidth ?? 0;
+    if (this.mode === 'open') {
+      this.holds = this.staves.map((s) => {
+        const cs = getComputedStyle(s.plot);
+        return cs.position === 'sticky' ? { top: parseFloat(cs.top), bottom: parseFloat(cs.bottom) } : { top: NaN, bottom: NaN };
+      });
+    }
     if (this.month !== undefined) this.place();
   }
 
@@ -217,6 +239,7 @@ export class ScoreView {
         s.el.classList.remove('is-then');
         s.then.hidden = true;
         s.el.style.minHeight = '';
+        s.read.style.minHeight = '';
         s.voices.forEach((v) => (v.tick.hidden = true));
       }
       this.listeners.forEach((fn) => fn(undefined, 1));
@@ -228,6 +251,10 @@ export class ScoreView {
     if (before === undefined) {
       // Hold each stave's height, so swapping its words never moves the staves under the pointer.
       if (this.mode === 'sheet') for (const s of this.staves) s.el.style.minHeight = `${s.el.offsetHeight}px`;
+      if (this.mode === 'open') {
+        const tall = this.staves.map((s) => s.read.offsetHeight);
+        this.staves.forEach((s, i) => (s.read.style.minHeight = `${tall[i]}px`));
+      }
       this.el.classList.add('is-scrubbing');
       if (!this.loaded) void this.load();
     }
@@ -242,7 +269,7 @@ export class ScoreView {
   }
 
   private place(): void {
-    this.playhead.hidden = false;
+    this.playhead.hidden = this.mode === 'open';
     this.playhead.style.transform = `translate3d(${(this.frac * this.fieldW).toFixed(1)}px,0,0)`;
     this.el.style.setProperty('--play', this.frac.toFixed(4));
     if (this.chip && this.month !== undefined) {
@@ -309,7 +336,7 @@ export class ScoreView {
     if (!official.length) html += `<p class="reading reading--none"><span class="reading__rest">${monthLong(t)}</span></p>`;
     const atts = s.voices.filter((v) => v.play.id !== 'official');
     if (atts.length) {
-      html += '<ul class="atts">';
+      html += '<div class="stave__side"><ul class="atts">';
       for (const v of atts) {
         const r = reading(v, t);
         const p = v.play;
@@ -317,7 +344,7 @@ export class ScoreView {
           r ? `${fmt(r.v * p.scale, p.decimals)}${p.unit} ${esc(p.words)}, average of the 12 months to ${monthLong(r.t)}` : `no figure for ${monthLong(t)}`
         }</span></li>`;
       }
-      html += '</ul>';
+      html += '</ul></div>';
     }
     return html;
   }
@@ -351,7 +378,7 @@ export class ScoreView {
     this.active = n;
     this.staves.forEach((s, k) => s.el.classList.toggle('is-active', k === n));
     this.el.classList.add('has-active');
-    if (opts.focus) this.staves[n].el.focus({ preventScroll: this.mode === 'stage' });
+    if (opts.focus) this.staves[n].key.focus({ preventScroll: this.mode !== 'sheet' });
     if (changed) {
       sound.ui('take');
       this.render();
@@ -396,8 +423,10 @@ export class ScoreView {
 
   private bind(): void {
     const stage = this.mode === 'stage';
+    const open = this.mode === 'open';
     const system = this.el.querySelector<HTMLElement>('[data-system]')!;
     let dragging = false;
+    let pressed: { x: number; y: number } | undefined;
 
     const staveOf = (e: Event): number => this.staves.findIndex((s) => s.el.contains(e.target as Node));
     const inPlot = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot'));
@@ -408,7 +437,8 @@ export class ScoreView {
         if (!stage && e.pointerType === 'mouse') this.set(undefined);
         return;
       }
-      if (i >= 0 && (!stage || !dragging)) this.setActive(i);
+      // In the open score the stave being read follows the page, not the pointer.
+      if (!open && i >= 0 && (!stage || !dragging)) this.setActive(i);
       // On the stage the score keeps playing under a passing pointer; pressing takes the playhead.
       if (stage && !dragging) return;
       this.set(this.monthAt(e.clientX));
@@ -416,7 +446,8 @@ export class ScoreView {
     system.addEventListener('pointerdown', (e) => {
       if (!inPlot(e)) return;
       const i = staveOf(e);
-      if (i >= 0) this.setActive(i);
+      pressed = { x: e.clientX, y: e.clientY };
+      if (!open && i >= 0) this.setActive(i);
       if (stage) {
         this.pause();
         dragging = true;
@@ -440,14 +471,18 @@ export class ScoreView {
       // On a touch screen the playhead stays where it was left; a tap on the words puts it away.
       system.addEventListener('click', (e) => {
         if (!inPlot(e) && this.month !== undefined && !(e.target as Element).closest('a')) this.set(undefined);
+        // A press on a row, without a drag along it, opens the score at that stave.
+        if (open && inPlot(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) this.goTo(staveOf(e));
       });
     }
 
     this.staves.forEach((s, i) => {
-      s.el.addEventListener('focus', () => {
-        this.setActive(i);
+      s.key.addEventListener('focus', () => {
+        // Reaching a row by keyboard opens the score there, so its words and its link are in view next.
+        if (!open) this.setActive(i);
+        else if (s.key.matches(':focus-visible')) this.goTo(i);
       });
-      s.el.addEventListener('keydown', (e) => {
+      s.key.addEventListener('keydown', (e) => {
         const step = e.shiftKey ? 12 : 1;
         const cur = this.month ?? this.t1;
         let to: number | undefined;
@@ -463,6 +498,14 @@ export class ScoreView {
           e.preventDefault();
           this.setActive(i + (e.key === 'ArrowDown' ? 1 : -1), { focus: true });
           return;
+        } else if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          this.staves[clamp(i + (e.key === 'ArrowDown' ? 1 : -1), 0, this.staves.length - 1)].key.focus({ preventScroll: true });
+          return;
+        } else if (open && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          this.goTo(i);
+          return;
         } else if (stage && (e.key === ' ' || e.key === 'Enter')) {
           e.preventDefault();
           if (this.playing) this.pause();
@@ -471,15 +514,81 @@ export class ScoreView {
         } else return;
         e.preventDefault();
         if (stage) this.pause();
+        if (open) this.setActive(i);
         void this.load().then(() => this.announce(this.month ?? this.t1));
         this.set(to, { say: this.loaded });
       });
       if (!stage) {
-        s.el.addEventListener('blur', () => {
+        s.key.addEventListener('blur', () => {
           if (!this.el.matches(':hover')) this.set(undefined);
         });
       }
     });
+  }
+
+  /** Open the score at a stave: bring its words into the opening under its row. */
+  goTo(i: number): void {
+    const s = this.staves[i];
+    if (!s) return;
+    s.read.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  /** Open score: the stave being read is the one whose words fill most of the opening. */
+  private follow(): void {
+    let queued = false;
+    const look = (): void => {
+      queued = false;
+      const vh = window.innerHeight;
+      let on = -1;
+      this.staves.forEach((s, i) => {
+        const h = this.holds[i];
+        const row = s.plot.offsetHeight;
+        // The middle of this stave's opening: between its own row held at the top and the next row held at the foot.
+        const mid = h && !Number.isNaN(h.top) ? (h.top + row + (vh - h.bottom)) / 2 : vh * 0.5;
+        if (s.read.getBoundingClientRect().top <= mid) on = i;
+      });
+      // Past the last words, nothing is being read.
+      const last = this.staves[this.staves.length - 1];
+      if (last && last.read.getBoundingClientRect().bottom < vh * 0.3) on = -1;
+      if (on === this.active && this.el.classList.contains('has-active') === on >= 0) return;
+      if (on < 0) {
+        this.active = 0;
+        this.el.classList.remove('has-active');
+        this.staves.forEach((s) => s.el.classList.remove('is-active'));
+        return;
+      }
+      this.setActive(on);
+    };
+    const ask = (): void => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(look);
+    };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    ask();
+  }
+
+  /** Open score: the whole system draws once, when its axis comes into the window. */
+  private drawOpen(): void {
+    // Every row of the system, the staves at rest too.
+    const rows = [...this.el.querySelectorAll<HTMLElement>('.stave')];
+    const done = (): void => rows.forEach((el) => el.classList.add('is-in', 'is-done'));
+    const axis = this.el.querySelector<HTMLElement>('[data-axis]');
+    if (reduced() || !axis || !('IntersectionObserver' in window)) {
+      done();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        rows.forEach((el) => el.classList.add('is-in'));
+        window.setTimeout(done, 2600);
+      },
+      { rootMargin: '0px 0px -22% 0px' },
+    );
+    io.observe(axis);
   }
 
   /** Each stave draws itself the first time it scrolls into view. */

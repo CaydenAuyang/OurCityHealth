@@ -1,5 +1,6 @@
-/* The score: staves on one shared time axis. Used by the city page (sheet)
-   and by the front door that plays (stage). See DESIGN.md section 16. */
+/* The score: staves on one shared time axis. The city page opens it at the stave
+   being read (open); the front door plays it (stage); the sheet is the stage
+   without script. See DESIGN.md section 16. */
 .score {
   --reading-w: clamp(21rem, 34vw, 35rem);
   --label-room: 5.5rem;
@@ -29,7 +30,7 @@
   color: var(--fg-3);
   font-variant-numeric: tabular-nums;
 }
-.score__axis span {
+.score__axis-in span {
   position: absolute;
   top: 50%;
   transform: translate(0.45rem, -50%);
@@ -49,6 +50,12 @@
 }
 .score__chip[hidden] {
   display: none;
+}
+/* The chip clears the years beside it. */
+.score--open .score__chip {
+  box-shadow:
+    -0.9rem 0 0 var(--bg),
+    0.9rem 0 0 var(--bg);
 }
 
 .score__body {
@@ -378,7 +385,7 @@
   .score__axis {
     grid-template-columns: minmax(0, 1fr);
   }
-  .score__axis span.alt {
+  .score__axis-in span.alt {
     display: none;
   }
   .stave {
@@ -616,7 +623,7 @@
 }
 
 @media (max-width: 60rem) {
-  .js .score--stage .score__axis span.alt {
+  .js .score--stage .score__axis-in span.alt {
     display: none;
   }
   .js .score--stage .stave__name {
@@ -631,5 +638,527 @@
   }
   .js .score--stage .reading__fig {
     font-size: clamp(2.75rem, 13vw, 4rem);
+  }
+}
+
+/* ---------- The open score: the city page.
+   Every stave is a thin row of one system, drawn edge to edge on one axis, and all of them
+   stay in view. The system opens at the stave being read: the staves already read hold
+   under the axis, the staves to come hold at the foot of the window, and the words of
+   the stave being read are set large in the opening between them. Plain sticky
+   positioning, so it works the same without script and with motion turned off. ---------- */
+.score--open {
+  --reading-w: 0px;
+  --label-room: var(--gutter);
+  --stave-h: 0px;
+  /* The rows share a little under half the window, however many a city has. */
+  --row: clamp(2.375rem, calc(48svh / var(--n)), 4.75rem);
+  /* The strip above the staves. Tall enough to cover a stave waiting behind it. */
+  --head: max(4.5rem, calc(var(--row) * 1.42));
+  /* Room around a stave for a line that leaves the staff. */
+  --lip: calc(var(--row) * 0.36);
+  --open: calc(100svh - var(--head) - 2 * var(--lip) - var(--n) * var(--row));
+  --read: clamp(1.5rem, min(2.6vw, 4.1svh), 2.75rem);
+}
+/* On this page every jump lands by the score's own measures, not the site's. */
+html:has(.score--open) {
+  scroll-padding-top: 0;
+}
+/* Whole pixels where the browser can round, so no row sits between two. */
+@supports (width: round(down, 1.5px, 1px)) {
+  .score--open {
+    --row: round(down, clamp(2.375rem, calc(48svh / var(--n)), 4.75rem), 1px);
+    --head: round(up, max(4.5rem, calc(var(--row) * 1.42)), 1px);
+    --lip: round(up, calc(var(--row) * 0.36), 1px);
+  }
+}
+.score--open .score__system {
+  overflow: clip;
+}
+.score--open .score__axis {
+  top: 0;
+  z-index: 5;
+  height: var(--head);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 1.7rem;
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 0;
+}
+.score__legend {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--s-4), 2vw, var(--s-6));
+  padding-inline: var(--gutter);
+  color: var(--fg-2);
+  white-space: nowrap;
+  min-width: 0;
+}
+.score__legend .mark {
+  width: 1.7rem;
+  margin: 0 0.55rem 0 0;
+  border-top-width: 2px;
+  vertical-align: 0.3em;
+}
+.score__legend .mark--search {
+  border-top-width: 2.5px;
+}
+.score__city {
+  font-weight: 600;
+  color: var(--fg);
+  margin-right: clamp(0px, 1.5vw, var(--s-5));
+}
+.score__hint {
+  margin-left: auto;
+  color: var(--fg-3);
+}
+html:not(.js) .score__hint {
+  display: none;
+}
+.score--open .score__axis-in {
+  border-top: 1px solid var(--line);
+}
+.score--open .score__axis-in span {
+  transform: translate(0.45rem, -46%);
+}
+
+/* The opening above the first stave: how to read the score. */
+.score__intro {
+  position: relative;
+  z-index: 0;
+  min-height: var(--open);
+  scroll-margin-top: var(--head);
+  display: grid;
+}
+
+/* A stave's row and its words are boxes of the system itself, so each can hold on its own. */
+.score--open .stave {
+  display: contents;
+  cursor: auto;
+}
+.score--open .stave__back,
+.score--open .stave__plot {
+  position: sticky;
+  top: calc(var(--head) + var(--lip) + (var(--k) - 1) * var(--row));
+  bottom: calc(var(--lip) + (var(--n) - var(--k)) * var(--row));
+  height: var(--row);
+  min-height: 0;
+}
+/* The paper behind a row. It is its own box, under every row's lines, so a line that
+   leaves its staff can cross the rows beside it while the words still pass underneath. */
+.score--open .stave__back {
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--row));
+  background: var(--bg);
+  /* A pixel more than the lip, so no seam opens against the strip above or the window's edge. */
+  box-shadow:
+    0 calc(var(--lip) + 1px) 0 var(--bg),
+    0 calc(-1 * var(--lip) - 1px) 0 var(--bg);
+}
+.score--open .stave__plot {
+  z-index: 2;
+  cursor: crosshair;
+  outline-offset: -3px;
+}
+.score--open .stave__field {
+  transition: opacity 0.5s var(--ease-out);
+}
+.score--open .stave__field .stave__staff,
+.score--open .stave__voices {
+  top: -36%;
+  bottom: -36%;
+  height: auto;
+}
+.score--open .stave__field .stave__staff {
+  height: 172%;
+}
+.score--open .stave__staff .bar {
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.5814);
+}
+.score--open .voice--official {
+  stroke-width: 1.9;
+}
+.score--open .voice--news {
+  stroke-width: 1.7;
+  stroke-dasharray: 5.5 3;
+}
+.score--open .voice--search {
+  stroke-width: 2.3;
+  stroke-dasharray: 0.1 4.4;
+}
+.score--open .end {
+  display: none;
+}
+.score--open .dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.score--open .gapband {
+  top: 12%;
+  bottom: 12%;
+}
+.score--open .gapband::before {
+  display: none;
+}
+.score--open .stave__name {
+  display: block;
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  color: var(--fg-2);
+  padding: 0.2rem 0.6rem 0.16rem;
+  margin-left: -0.6rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  transition:
+    color 0.35s,
+    background-color 0.35s;
+  pointer-events: none;
+}
+.score--open .stave.is-active .stave__name {
+  background: var(--fg);
+  color: var(--bg);
+}
+/* A row under the pointer says it can be opened. */
+.score--open .stave__name::after {
+  content: '\2193';
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  opacity: 0;
+  transition:
+    width 0.4s var(--ease-swift),
+    opacity 0.3s;
+}
+@media (hover: hover) {
+  .score--open .stave:not(.is-active) .stave__plot:hover .stave__name {
+    color: var(--fg);
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .score--open .stave:not(.is-active) .stave__plot:hover .stave__name::after {
+    width: 1.05em;
+    opacity: 1;
+    text-align: right;
+  }
+}
+/* The stave being read is inked; the others step back a little, and come forward again under the pointer. */
+.score--open.has-active:not(.is-scrubbing) .stave:not(.is-active) .stave__field {
+  opacity: 0.74;
+}
+/* A stave at rest: an issue with nothing to draw in this city. The row keeps its place in
+   the system, with the rest a score would print there, and the system does not open at it. */
+.score--open .stave--rest .stave__plot {
+  cursor: auto;
+}
+.stave__rest {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.15rem 0.8rem;
+  background: var(--bg);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.stave__rest i {
+  width: 1.9rem;
+  height: 0.7rem;
+  border-inline: 1px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) center / 100% 4px no-repeat;
+}
+.js .score--open .stave[data-reveal] .stave__rest {
+  opacity: 0;
+}
+.js .score--open .stave[data-reveal].is-in .stave__rest {
+  opacity: 1;
+  transition: opacity 0.5s linear calc(0.6s + (var(--n) - var(--k)) * 45ms);
+}
+/* The double bar of the sheet has no place here: the last stave's words say it has no official measure. */
+.score--open .stave--first-coda::before {
+  display: none;
+}
+/* One playhead, drawn row by row so it never crosses the words. */
+.score--open .score__playhead {
+  display: none;
+}
+.score--open .stave__field::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(var(--play, 1) * 100%);
+  width: 1px;
+  background: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+}
+.score--open.is-scrubbing .stave__field::after {
+  opacity: 1;
+}
+
+/* The words of a stave, set in the opening under it. */
+.score--open .stave__reading {
+  z-index: 0;
+  min-height: var(--open);
+  scroll-margin-top: calc(var(--head) + var(--lip) + var(--k) * var(--row));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: calc(var(--lip) + var(--s-4)) var(--gutter) calc(var(--lip) + var(--s-5));
+  border: 0;
+}
+.score--open .stave__issue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.score--open .stave__title {
+  grid-column: 1;
+  /* Above the figure under it, whose tall glyphs reach up into this line. */
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--fg-2);
+}
+/* The sentence at the left, from the top; what the other two voices say at the right, from the foot. */
+.score--open .stave__now,
+.score--open .stave__then {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: clamp(var(--s-5), 4vw, var(--s-8));
+}
+.score--open .stave.is-then .stave__now,
+.score--open .stave__then[hidden] {
+  display: none;
+}
+/* The figure and its sentence are one sentence: the figure opens it at display size. */
+.score--open .reading {
+  grid-column: 1;
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 400;
+  font-size: var(--read);
+  line-height: 1.1;
+  letter-spacing: -0.008em;
+  max-width: 23em;
+  text-wrap: pretty;
+}
+.score--open .reading + .reading {
+  margin-top: var(--s-3);
+}
+.score--open .reading__fig {
+  display: inline;
+  font-size: 3.05em;
+  line-height: 0.84;
+  margin-right: 0.07em;
+}
+.score--open .reading__rest {
+  display: inline;
+  margin: 0;
+  font-size: 1em;
+  line-height: inherit;
+  max-width: none;
+}
+.score--open .reading--none {
+  margin-top: var(--s-4);
+  font-size: calc(var(--read) * 1.25);
+  max-width: 17em;
+}
+/* An issue with two measures sets both a size smaller. */
+.score--open .stave__reading:has(.reading ~ .reading) .reading {
+  font-size: calc(var(--read) * 0.72);
+}
+.score--open .stave__side {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: end;
+}
+.score--open .atts {
+  margin-top: 0;
+  gap: 0.5rem;
+}
+.score--open .stave__then .when {
+  grid-column: 1;
+}
+
+/* The foot of the score: the staves close behind it. */
+.score__end {
+  position: relative;
+  z-index: 6;
+  height: calc(var(--row) * 1.5);
+  background: var(--bg);
+  border-top: 1px solid var(--line-strong);
+}
+.score__end::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0 auto;
+  border-top: 3px solid var(--line-strong);
+}
+
+/* Drawing in: the staff lines from the left, then the voices, row after row from the foot. */
+.js .score--open .stave[data-reveal] .stave__staff .line {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+}
+.js .score--open .stave[data-reveal] .stave__staff {
+  clip-path: inset(0 100% 0 0);
+}
+.js .score--open .stave[data-reveal].is-in .stave__staff {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s var(--ease-io) calc((var(--n) - var(--k)) * 45ms);
+}
+.js .score--open .stave[data-reveal] .stave__live {
+  clip-path: inset(-40px 100% -40px -2px);
+}
+.js .score--open .stave[data-reveal].is-in .stave__live {
+  clip-path: inset(-40px -1rem -40px -2px);
+  transition: clip-path var(--dur-draw) var(--ease-io) calc(0.22s + (var(--n) - var(--k)) * 45ms);
+}
+.js .score--open .stave[data-reveal].is-in .gapband {
+  transition-delay: calc(var(--dur-draw) * 0.8 + (var(--n) - var(--k)) * 45ms);
+}
+.js .score--open .stave[data-reveal].is-in .dot {
+  transition-delay: calc(var(--dur-draw) + 0.1s + (var(--n) - var(--k)) * 45ms);
+}
+.js .score--open .stave[data-reveal].is-done .stave__staff {
+  clip-path: none;
+  transition: none;
+}
+.js .score--open .stave[data-reveal].is-done .stave__live {
+  transition: none;
+}
+.js .score--open .stave[data-reveal] .stave__name {
+  opacity: 0;
+}
+.js .score--open .stave[data-reveal].is-in .stave__name {
+  opacity: 1;
+  transition:
+    opacity 0.5s linear calc(0.3s + (var(--n) - var(--k)) * 45ms),
+    color 0.35s,
+    background-color 0.35s;
+}
+/* The words are never held back: they come out from under the staves as the page moves. */
+.js .score--open .stave[data-reveal] .stave__reading > * {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (max-width: 60rem) {
+  .score--open {
+    --read: clamp(1.4rem, 3.3vw, 1.9rem);
+  }
+  .score--open .stave__now,
+  .score--open .stave__then {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .score__hint,
+  .score__city {
+    display: none;
+  }
+}
+@media (max-width: 44rem) {
+  .score--open {
+    --row: clamp(1.9rem, calc(41svh / var(--n)), 3.25rem);
+    --head: max(3.5rem, calc(var(--row) * 1.42));
+    --read: clamp(1.32rem, 5.9vw, 1.7rem);
+  }
+  .score--open .score__axis {
+    grid-template-rows: minmax(0, 1fr) 1.45rem;
+  }
+  .score--open .score__legend {
+    gap: var(--s-4);
+    font-size: 0.6875rem;
+  }
+  .score--open .score__legend .mark {
+    width: 1.15rem;
+    margin-right: 0.4rem;
+  }
+  .score--open .voice--official {
+    stroke-width: 1.5;
+  }
+  .score--open .voice--news {
+    stroke-width: 1.35;
+    stroke-dasharray: 4.5 2.6;
+  }
+  .score--open .voice--search {
+    stroke-width: 1.9;
+    stroke-dasharray: 0.1 3.7;
+  }
+  .score--open .dot {
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    box-shadow: 0 0 0 1.5px var(--bg);
+  }
+  @supports (width: round(down, 1.5px, 1px)) {
+    .score--open {
+      --row: round(down, clamp(1.9rem, calc(41svh / var(--n)), 3.25rem), 1px);
+      --head: round(up, max(3.5rem, calc(var(--row) * 1.42)), 1px);
+    }
+  }
+  .score--open .stave__name {
+    font-size: 0.6875rem;
+    padding: 0.1rem 0.42rem 0.08rem;
+    margin-left: -0.42rem;
+  }
+  .score--open .stave__reading {
+    padding-top: calc(var(--lip) + var(--s-3));
+  }
+  .score--open .stave__now,
+  .score--open .stave__then {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+  }
+  .score--open .reading__fig {
+    font-size: 2.9em;
+  }
+  .score--open .stave__side {
+    grid-column: 1;
+    grid-row: auto;
+    align-self: start;
+    padding-top: var(--s-4);
+  }
+}
+/* A window too short to hold the system and an opening: the staves run down the page with their words. */
+@media (max-height: 34rem) {
+  .score--open .stave__back,
+  .score--open .stave__plot {
+    position: relative;
+    top: auto;
+    bottom: auto;
+  }
+  .score--open .stave__reading,
+  .score__intro {
+    min-height: 0;
+    scroll-margin-top: var(--head);
+  }
+  .score--open.has-active:not(.is-scrubbing) .stave:not(.is-active) .stave__field {
+    opacity: 1;
   }
 }

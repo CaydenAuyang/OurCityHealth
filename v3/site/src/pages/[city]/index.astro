@@ -1,6 +1,7 @@
 ---
-// A city: its name by night, then the score by day. One graphic, every issue on
-// one shared time axis, each stave ending in its plain sentence (DESIGN.md section 16).
+// A city: its name by night, then the score by day. One graphic, every issue on one
+// shared time axis, open at the stave being read with its plain sentence set large
+// in the opening (DESIGN.md section 16).
 import '../../styles/city.css';
 import Num from '../../components/Num.astro';
 import Score from '../../components/Score.astro';
@@ -65,7 +66,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
       <div class="cityhead__lede">
         {city.nameLocal && <p class="cityhead__local" lang="und"><Traced t={city.nameLocal} /></p>}
         <p>
-          What the official figures say{heard.length ? `, ${listOf(heard)}` : ''}. {capital(countWord(staves.length))} issues on one score.
+          What the official figures say{heard.length ? `, ${listOf(heard)}` : ''}. {capital(countWord(city.issues.length))} issues on one score.
         </p>
         <a class="label cityhead__down" href="#score" data-no-turn><span class="ul">Read the score</span> <span aria-hidden="true">↓</span></a>
       </div>
@@ -74,33 +75,33 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
   </header>
 
   <div class="sheet">
-    <section class="key" id="how" aria-labelledby="key-h">
-      <h2 id="key-h" class="label">How to read it</h2>
-      <p class="display key__line">
-        {capital(countWord(staves.length))} staves, one for each issue. On every stave, <i class="mark" aria-hidden="true" /> the official figure{
-          has.news && (
-            <>
-              {has.search ? ', ' : ' and '}
-              <i class="mark mark--news" aria-hidden="true" /> local news
-            </>
-          )
-        }{
-          has.search && (
-            <>
-              {' '}and <i class="mark mark--search" aria-hidden="true" /> what people search for
-            </>
-          )
-        }.
-      </p>
-      <div class="key__notes">
-        <p>Each line is drawn against its own average since the score begins. The middle line of a stave is that average. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
-        <p>Where figures are monthly, each point is the average of the twelve months ending there. Move across the score and every stave reads out its values for that month.</p>
-        {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions.</p>}
-      </div>
-    </section>
-
     <div id="score" class="sheet__score">
-      <Score city={city} />
+      <Score city={city} mode="open">
+        <section slot="intro" class="key" id="how" aria-labelledby="key-h">
+          <h2 id="key-h" class="label">How to read it</h2>
+          <p class="display key__line">
+            {capital(countWord(city.issues.length))} staves, one for each issue. On every stave, <i class="mark" aria-hidden="true" /> the official figure{
+              has.news && (
+                <>
+                  {has.search ? ', ' : ' and '}
+                  <i class="mark mark--news" aria-hidden="true" /> local news
+                </>
+              )
+            }{
+              has.search && (
+                <>
+                  {' '}and <i class="mark mark--search" aria-hidden="true" /> what people search for
+                </>
+              )
+            }.
+          </p>
+          <div class="key__notes">
+            <p>Each line is drawn against its own average since the score begins. The middle line of a stave is that average. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
+            <p>Where figures are monthly, each point is the average of the twelve months ending there. Move across the staves and every one reads out its values for that month.</p>
+            {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions.</p>}
+          </div>
+        </section>
+      </Score>
     </div>
 
     <section class="colophon" aria-labelledby="colophon-h">
