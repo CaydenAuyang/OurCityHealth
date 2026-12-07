@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "safety",
  "issue_name": "Safety",
@@ -9,10 +9,10 @@
   "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "history", "passes": true, "measured": 11.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -36,44 +36,40 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Hong Kong Police Force",
-  "links": ["https://www.police.gov.hk/ppp_en/09_statistics/csc_2001_2013.html", "https://www.police.gov.hk/info/doc/statistics_charts.xls", "https://web.archive.org/web/20170623010845id_/http://www.police.gov.hk/info/doc/statistics_charts.xls"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years."
+  "publisher": "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)",
+  "links": ["https://data.gov.hk/en-data/dataset/hk-hkpf-figs-police-in-figures-crimes", "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json"],
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+  "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
  ],
  "breaks": [
   {"start": "2023-01", "end": "2025-12", "kind": "event", "note": "Online fraud drives the rise in reported crime from 2023 onward."}
  ],
  "release_lag_months": 2.0,
- "history_years": 24.0,
+ "history_years": 11.0,
  "freshness": {
-  "last_period_end": "2025-12-31",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2024-12-31",
+  "expected_next_by": "2026-02-28",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {
    "id": "value",
    "name": null,
    "values": [
-    {"period": "2001", "period_end": "2001-12-31", "value": 73008.0, "provisional": false, "break": false},
-    {"period": "2002", "period_end": "2002-12-31", "value": 75877.0, "provisional": false, "break": false},
-    {"period": "2003", "period_end": "2003-12-31", "value": 88377.0, "provisional": false, "break": false},
-    {"period": "2004", "period_end": "2004-12-31", "value": 81315.0, "provisional": false, "break": false},
-    {"period": "2005", "period_end": "2005-12-31", "value": 77437.0, "provisional": false, "break": false},
-    {"period": "2006", "period_end": "2006-12-31", "value": 81125.0, "provisional": false, "break": false},
-    {"period": "2007", "period_end": "2007-12-31", "value": 80796.0, "provisional": false, "break": false},
-    {"period": "2008", "period_end": "2008-12-31", "value": 78469.0, "provisional": false, "break": false},
-    {"period": "2009", "period_end": "2009-12-31", "value": 77630.0, "provisional": false, "break": false},
-    {"period": "2010", "period_end": "2010-12-31", "value": 75965.0, "provisional": false, "break": false},
-    {"period": "2011", "period_end": "2011-12-31", "value": 75936.0, "provisional": false, "break": false},
-    {"period": "2012", "period_end": "2012-12-31", "value": 75930.0, "provisional": false, "break": false},
     {"period": "2013", "period_end": "2013-12-31", "value": 72911.0, "provisional": false, "break": false},
     {"period": "2014", "period_end": "2014-12-31", "value": 67740.0, "provisional": false, "break": false},
     {"period": "2015", "period_end": "2015-12-31", "value": 66439.0, "provisional": false, "break": false},
@@ -85,28 +81,27 @@
     {"period": "2021", "period_end": "2021-12-31", "value": 64428.0, "provisional": false, "break": false},
     {"period": "2022", "period_end": "2022-12-31", "value": 70048.0, "provisional": false, "break": false},
     {"period": "2023", "period_end": "2023-12-31", "value": 90276.0, "provisional": false, "break": true},
-    {"period": "2024", "period_end": "2024-12-31", "value": 94747.0, "provisional": false, "break": true},
-    {"period": "2025", "period_end": "2025-12-31", "value": 89137.0, "provisional": false, "break": true}
+    {"period": "2024", "period_end": "2024-12-31", "value": 94747.0, "provisional": false, "break": true}
    ],
    "facts": {
     "latest": {
-     "period": "2025",
-     "value": 89137.0
-    },
-    "year_ago": {
      "period": "2024",
      "value": 94747.0
     },
-    "five_years_ago": {
-     "period": "2020",
-     "value": 63232.0
+    "year_ago": {
+     "period": "2023",
+     "value": 90276.0
     },
-    "change_1y": -5610.0,
-    "change_1y_pct": -5.921032,
-    "change_5y": 25905.0,
-    "change_5y_pct": 40.968181,
-    "rate_12m": -5.921032,
-    "rate_12m_year_ago": 4.95259,
+    "five_years_ago": {
+     "period": "2019",
+     "value": 59225.0
+    },
+    "change_1y": 4471.0,
+    "change_1y_pct": 4.95259,
+    "change_5y": 35522.0,
+    "change_5y_pct": 59.97805,
+    "rate_12m": 4.95259,
+    "rate_12m_year_ago": 28.877341,
     "highest": {
      "period": "2024",
      "value": 94747.0
@@ -116,26 +111,14 @@
      "value": 54225.0
     },
     "first": {
-     "period": "2001",
-     "value": 73008.0
+     "period": "2013",
+     "value": 72911.0
     },
-    "n_values": 25
+    "n_values": 12
    }
   }
  ],
  "yearly_change": [
-  {"month": "2002-12", "value": 3.854458, "break": false},
-  {"month": "2003-12", "value": 15.249815, "break": false},
-  {"month": "2004-12", "value": -8.328125, "break": false},
-  {"month": "2005-12", "value": -4.88658, "break": false},
-  {"month": "2006-12", "value": 4.652647, "break": false},
-  {"month": "2007-12", "value": -0.406372, "break": false},
-  {"month": "2008-12", "value": -2.922382, "break": false},
-  {"month": "2009-12", "value": -1.074969, "break": false},
-  {"month": "2010-12", "value": -2.168124, "break": false},
-  {"month": "2011-12", "value": -0.038183, "break": false},
-  {"month": "2012-12", "value": -0.007902, "break": false},
-  {"month": "2013-12", "value": -4.057234, "break": false},
   {"month": "2014-12", "value": -7.356267, "break": false},
   {"month": "2015-12", "value": -1.939261, "break": false},
   {"month": "2016-12", "value": -9.123055, "break": false},
@@ -146,14 +129,13 @@
   {"month": "2021-12", "value": 1.873782, "break": false},
   {"month": "2022-12", "value": 8.36324, "break": false},
   {"month": "2023-12", "value": 25.369092, "break": true},
-  {"month": "2024-12", "value": 4.833854, "break": true},
-  {"month": "2025-12", "value": -6.103567, "break": true}
+  {"month": "2024-12", "value": 4.833854, "break": true}
  ],
  "latest_yearly_change": {
-  "month": "2025-12",
-  "value": -6.103567,
+  "month": "2024-12",
+  "value": 4.833854,
   "break": true,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": {
   "indicator": {
@@ -176,42 +158,38 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Hong Kong Police Force",
-   "links": ["https://www.police.gov.hk/ppp_en/09_statistics/csc_2001_2013.html", "https://www.police.gov.hk/info/doc/statistics_charts.xls", "https://web.archive.org/web/20170623010845id_/http://www.police.gov.hk/info/doc/statistics_charts.xls"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years."
+   "publisher": "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)",
+   "links": ["https://data.gov.hk/en-data/dataset/hk-hkpf-figs-police-in-figures-crimes", "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json"],
+   "license": {
+    "name": "DATA.GOV.HK Terms and Conditions of Use",
+    "url": "https://data.gov.hk/en/terms-and-conditions",
+    "reuse": "open",
+    "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
+   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+   "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
   ],
   "breaks": [],
   "release_lag_months": 2.0,
-  "history_years": 24.0,
+  "history_years": 11.0,
   "freshness": {
-   "last_period_end": "2025-12-31",
-   "expected_next_by": "2027-02-28",
+   "last_period_end": "2024-12-31",
+   "expected_next_by": "2026-02-28",
    "as_of": "2026-12-07",
-   "stale": false
+   "stale": true
   },
   "components": [
    {
     "id": "value",
     "name": null,
     "values": [
-     {"period": "2001", "period_end": "2001-12-31", "value": 13551.0, "provisional": false, "break": false},
-     {"period": "2002", "period_end": "2002-12-31", "value": 14140.0, "provisional": false, "break": false},
-     {"period": "2003", "period_end": "2003-12-31", "value": 14542.0, "provisional": false, "break": false},
-     {"period": "2004", "period_end": "2004-12-31", "value": 13890.0, "provisional": false, "break": false},
-     {"period": "2005", "period_end": "2005-12-31", "value": 13890.0, "provisional": false, "break": false},
-     {"period": "2006", "period_end": "2006-12-31", "value": 14847.0, "provisional": false, "break": false},
-     {"period": "2007", "period_end": "2007-12-31", "value": 14934.0, "provisional": false, "break": false},
-     {"period": "2008", "period_end": "2008-12-31", "value": 14429.0, "provisional": false, "break": false},
-     {"period": "2009", "period_end": "2009-12-31", "value": 14193.0, "provisional": false, "break": false},
-     {"period": "2010", "period_end": "2010-12-31", "value": 13546.0, "provisional": false, "break": false},
-     {"period": "2011", "period_end": "2011-12-31", "value": 13100.0, "provisional": false, "break": false},
-     {"period": "2012", "period_end": "2012-12-31", "value": 12821.0, "provisional": false, "break": false},
      {"period": "2013", "period_end": "2013-12-31", "value": 12153.0, "provisional": false, "break": false},
      {"period": "2014", "period_end": "2014-12-31", "value": 11073.0, "provisional": false, "break": false},
      {"period": "2015", "period_end": "2015-12-31", "value": 10889.0, "provisional": false, "break": false},
@@ -223,57 +201,44 @@
      {"period": "2021", "period_end": "2021-12-31", "value": 9587.0, "provisional": false, "break": false},
      {"period": "2022", "period_end": "2022-12-31", "value": 8830.0, "provisional": false, "break": false},
      {"period": "2023", "period_end": "2023-12-31", "value": 10122.0, "provisional": false, "break": false},
-     {"period": "2024", "period_end": "2024-12-31", "value": 10485.0, "provisional": false, "break": false},
-     {"period": "2025", "period_end": "2025-12-31", "value": 8823.0, "provisional": false, "break": false}
+     {"period": "2024", "period_end": "2024-12-31", "value": 10485.0, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2025",
-      "value": 8823.0
-     },
-     "year_ago": {
       "period": "2024",
       "value": 10485.0
      },
-     "five_years_ago": {
-      "period": "2020",
-      "value": 9391.0
+     "year_ago": {
+      "period": "2023",
+      "value": 10122.0
      },
-     "change_1y": -1662.0,
-     "change_1y_pct": -15.851216,
-     "change_5y": -568.0,
-     "change_5y_pct": -6.048344,
-     "rate_12m": -15.851216,
-     "rate_12m_year_ago": 3.586248,
+     "five_years_ago": {
+      "period": "2019",
+      "value": 9690.0
+     },
+     "change_1y": 363.0,
+     "change_1y_pct": 3.586248,
+     "change_5y": 795.0,
+     "change_5y_pct": 8.204334,
+     "rate_12m": 3.586248,
+     "rate_12m_year_ago": 14.631937,
      "highest": {
-      "period": "2007",
-      "value": 14934.0
+      "period": "2013",
+      "value": 12153.0
      },
      "lowest": {
-      "period": "2025",
-      "value": 8823.0
+      "period": "2022",
+      "value": 8830.0
      },
      "first": {
-      "period": "2001",
-      "value": 13551.0
+      "period": "2013",
+      "value": 12153.0
      },
-     "n_values": 25
+     "n_values": 12
     }
    }
   ],
   "yearly_change": [
-   {"month": "2002-12", "value": 4.254732, "break": false},
-   {"month": "2003-12", "value": 2.803335, "break": false},
-   {"month": "2004-12", "value": -4.587186, "break": false},
-   {"month": "2005-12", "value": 0.0, "break": false},
-   {"month": "2006-12", "value": 6.662867, "break": false},
-   {"month": "2007-12", "value": 0.584267, "break": false},
-   {"month": "2008-12", "value": -3.440042, "break": false},
-   {"month": "2009-12", "value": -1.649118, "break": false},
-   {"month": "2010-12", "value": -4.665758, "break": false},
-   {"month": "2011-12", "value": -3.347907, "break": false},
-   {"month": "2012-12", "value": -2.152778, "break": false},
-   {"month": "2013-12", "value": -5.35084, "break": false},
    {"month": "2014-12", "value": -9.306634, "break": false},
    {"month": "2015-12", "value": -1.675661, "break": false},
    {"month": "2016-12", "value": -7.49207, "break": false},
@@ -284,23 +249,22 @@
    {"month": "2021-12", "value": 2.065623, "break": false},
    {"month": "2022-12", "value": -8.2253, "break": false},
    {"month": "2023-12", "value": 13.655626, "break": false},
-   {"month": "2024-12", "value": 3.523439, "break": false},
-   {"month": "2025-12", "value": -17.258372, "break": false}
+   {"month": "2024-12", "value": 3.523439, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2025-12",
-   "value": -17.258372,
+   "month": "2024-12",
+   "value": 3.523439,
    "break": false,
-   "direction": "better"
+   "direction": "worse"
   },
   "gate": {
    "passes": false,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
-    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "history", "passes": true, "measured": 11.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

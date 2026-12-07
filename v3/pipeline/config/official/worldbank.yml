@@ -1,0 +1,64 @@
+# Global baseline: World Development Indicators (World Bank), country level.
+# One indicator per issue where WDI has a harmonized series. Housing has none in WDI that covers
+# rich and poor countries alike, so the baseline has no housing value.
+# release_lag_months: how long after a year ends its value usually appears in WDI, read from
+# the publication pattern of each series (an estimate, used by the stale rule).
+api: https://api.worldbank.org/v2
+first_year: 1990
+indicators:
+  - id: SL.UEM.TOTL.ZS
+    issue: economy
+    short_title: Unemployment rate
+    unit: percent of the labor force
+    unit_short: "%"
+    worse_when: higher
+    release_lag_months: 6
+    caveats: Modeled ILO estimate. For countries without a recent labor force survey the value is imputed and the World Bank advises against comparing it across countries.
+  - id: FP.CPI.TOTL.ZG
+    issue: cost_of_living
+    short_title: Consumer price inflation
+    unit: percent change over the year
+    unit_short: "%"
+    worse_when: higher
+    release_lag_months: 6
+    caveats: National consumer price index. Prices in a large city can rise faster or slower than the national index.
+  - id: VC.IHR.PSRC.P5
+    issue: safety
+    short_title: Homicide rate
+    unit: intentional homicides per 100,000 people
+    unit_short: per 100,000
+    worse_when: higher
+    release_lag_months: 24
+    caveats: UNODC figures from police or health records. Recording practice differs between countries.
+  - id: SH.STA.TRAF.P5
+    issue: transport
+    short_title: Road traffic death rate
+    unit: deaths per 100,000 people
+    unit_short: per 100,000
+    worse_when: higher
+    release_lag_months: 36
+    caveats: WHO estimates, published every few years, so the latest value can be several years old.
+  - id: EN.ATM.PM25.MC.M3
+    issue: environment
+    short_title: Fine particle pollution (PM2.5)
+    unit: micrograms per cubic meter, mean annual exposure
+    unit_short: "µg/m³"
+    worse_when: higher
+    release_lag_months: 36
+    caveats: Population-weighted national average from satellite and model estimates, not a city monitor.
+  - id: SP.DYN.LE00.IN
+    issue: health
+    short_title: Life expectancy at birth
+    unit: years
+    unit_short: years
+    worse_when: lower
+    release_lag_months: 18
+    caveats: National figure, often interpolated between censuses and surveys.
+  - id: SE.SEC.ENRR
+    issue: education
+    short_title: Secondary school enrollment
+    unit: percent of the secondary-school-age population (gross)
+    unit_short: "%"
+    worse_when: lower
+    release_lag_months: 24
+    caveats: Gross enrollment counts every enrolled student against the official age group, so it can exceed 100 percent.

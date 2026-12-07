@@ -1,18 +1,18 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "housing",
  "issue_name": "Housing",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 33.7, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Rating and Valuation Department",
   "links": ["https://www.rvd.gov.hk/doc/en/statistics/his_data_3.xls"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "The Rating and Valuation Department's rental indices are listed on DATA.GOV.HK (property market statistics).",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -913,10 +920,17 @@
   "source": {
    "publisher": "Hong Kong Housing Authority",
    "links": ["https://www.housingauthority.gov.hk/en/about-us/publications-and-statistics/prh-applications-average-waiting-time/index.html", "https://www.hb.gov.hk/eng/publications/housing/cwt/index.html", "https://web.archive.org/ (raw captures of the two pages above, listed in the manifest)", "https://www.info.gov.hk/gia/ (press releases listed in the manifest)"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Hong Kong Housing Authority copyright notice",
+    "url": "https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html",
+    "reuse": "permission_required",
+    "conditions": "Reproduction or making material, data included, available to the public needs the Housing Authority's prior written authorisation; download is for personal or non-commercial use only. (Read on Cayden's Mac 2026-12-07.)",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From the Housing Authority website, whose copyright notice allows personal or non-commercial download only and reserves making it available to the public to written authorisation. DATA.GOV.HK has no copy (searched 2026-12-07). Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": "No data file exists; values read from dated copies of the official page and press releases. Three quarters missing."
+   "fallback_used": "No data file exists; values read from dated copies of the official page and press releases. Three quarters missing.",
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -928,7 +942,7 @@
    "last_period_end": "2026-06-30",
    "expected_next_by": "2026-11-30",
    "as_of": "2026-12-07",
-   "stale": true
+   "stale": false
   },
   "components": [
    {
@@ -1073,9 +1087,9 @@
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 12.2, "required": 5, "rule": "5 or more years of history."},
-    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }
