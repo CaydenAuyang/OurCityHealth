@@ -5,20 +5,16 @@
 import type { IssueVM } from '../lib/data';
 import { formatNumber } from '../lib/format';
 import { BOX, linePath, scaleFor } from '../lib/chart';
-import { decimalsOf, unitParts } from '../lib/sentence';
+import { decimalsOf } from '../lib/sentence';
 import { yearTicks } from '../lib/stave';
 
-interface Gap {
-  start: number;
-  end: number;
-}
 interface Props {
   issue: IssueVM;
   t0: number;
   t1: number;
-  gaps?: Gap[];
 }
-const { issue, t0, t1, gaps = [] } = Astro.props;
+const { issue, t0, t1 } = Astro.props;
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
 const o = issue.official;
 const HA = 230;
 const HB = 130;
@@ -29,20 +25,19 @@ const ticks = yearTicks(t0, t1);
 // Panel A: official.
 const step = o ? (o.frequency === 'A' ? 12 : o.frequency === 'Q' ? 3 : 1) : 1;
 const offValues = o ? o.components.flatMap((k) => inWin(k.display).map((p) => p.v)) : [];
-const isRate = !!o && (o.displayKind === 'yoy' || /^percent\b|index|score|weeks|years|micrograms/.test(o.unit));
-const sa = offValues.length ? scaleFor(offValues, !isRate) : undefined;
-const u = o ? unitParts(o.unit) : { suffix: '', after: '' };
+// Counts start at zero. Rates, scores and concentrations fit the data.
+const isCount = !!o && o.displayKind === 'level' && o.components.every((k) => k.raw.every((p) => Number.isInteger(p.v)));
+const sa = offValues.length ? scaleFor(offValues, isCount) : undefined;
 const offDec = o && sa ? (o.displayKind === 'yoy' ? 0 : Math.max(...sa.ticks.map(Math.abs)) >= 100 ? 0 : Number.isInteger(sa.ticks[1] - sa.ticks[0]) ? 0 : 1) : 0;
-const offSuffix = o?.displayKind === 'yoy' ? '%' : u.suffix;
+const offSuffix = o && (o.displayKind === 'yoy' || o.unitShort === '%') ? '%' : '';
 
 // One panel per attention voice, as percent shares on its own axis.
-const voices = ([issue.news, issue.search].filter((a) => a && a.published) as NonNullable<IssueVM['news']>[]).map((a) => {
+const voices = ([issue.news, issue.search].filter((a) => a && a.drawn) as NonNullable<IssueVM['news']>[]).map((a) => {
   const raw = a.raw.map((p) => ({ t: p.t, v: p.v * 100 }));
   const trend = a.trend.map((p) => ({ t: p.t, v: p.v * 100 }));
   return { a, raw, trend, scale: scaleFor([...inWin(raw), ...inWin(trend)].map((p) => p.v), true) };
 });
-const unitInTitle = !!o && (u.suffix === '%' || !u.after || o.title.toLowerCase().includes(u.after.split(' ')[0].toLowerCase()));
-const offTitle = o ? `${o.title}${o.displayKind === 'yoy' ? ', change on a year earlier' : unitInTitle ? '' : `, ${u.after}`}` : '';
+const offTitle = o ? `${o.title}, ${o.displayKind === 'yoy' ? 'change on a year earlier' : o.unit}` : '';
 
 const payload = JSON.stringify({
   t0,
@@ -51,7 +46,7 @@ const payload = JSON.stringify({
     ...(o && sa
       ? o.components.map((k) => ({
           id: 'official',
-          label: k.name ? k.name.toUpperCase() : 'Official',
+          label: k.name ?? 'Official',
           unit: offSuffix,
           scale: 1,
           decimals: decimalsOf(o, k),
@@ -118,7 +113,7 @@ const payload = JSON.stringify({
         </div>
       ))
     }
-    {gaps.map((g) => <div class="stave__gap" style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
+    {gaps.map((g) => <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
     <div class="stave__cursor" hidden></div>
     <div class="stave__readout" role="status" aria-live="polite" hidden></div>
     <script type="application/json" set:html={payload} />
@@ -149,16 +144,14 @@ const payload = JSON.stringify({
     top: -2rem;
     left: -3.25rem;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-5);
+    align-items: center;
+    gap: 0.5em;
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.4;
   }
   .panel__title svg {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 0.35em;
+    flex: none;
     position: static;
     width: 34px;
     height: 10px;
@@ -219,6 +212,10 @@ const payload = JSON.stringify({
   .chart__note {
     margin-top: var(--s-2);
     margin-left: -3.25rem;
+  }
+  .chart__plot :global(.stave__gap) {
+    top: 0;
+    bottom: 0;
   }
   :global(.js) .chart__plot[data-reveal] .panel__lines {
     clip-path: inset(-12px 100% -12px -12px);

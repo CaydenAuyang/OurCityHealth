@@ -3,11 +3,13 @@ import FlipCard from '../../components/FlipCard.astro';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
+import Reading from '../../components/Reading.astro';
 import Stave from '../../components/Stave.astro';
+import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
 import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
-import { attentionSentence, decimalsOf, officialReading, unitParts } from '../../lib/sentence';
+import { decimalsOf, gapSentence } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
 
 export function getStaticPaths() {
@@ -19,23 +21,26 @@ interface Props {
 }
 const { city, issue } = Astro.props;
 const o = issue.official;
-const title = o ? o.title : `${issue.name} in the news and in search`;
-const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const title = o ? o.title : (issue.officialMissing?.title ?? `${issue.name} in the news and in search`);
+const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o).sort((a, b) => b.end - a.end);
 
-// Table rows: one per month of the window, newest first, with the stored values.
+// Table rows: one per month of the score, newest first, with the stored values.
 const months: number[] = [];
 for (let t = city.t1; t >= city.t0; t--) months.push(t);
 const offByT = o ? o.components.map((k) => new Map(k.display.map((p) => [p.t, p]))) : [];
-const newsByT = issue.news?.published ? new Map(issue.news.raw.map((p) => [p.t, p])) : undefined;
-const searchByT = issue.search?.published ? new Map(issue.search.raw.map((p) => [p.t, p])) : undefined;
-const u = o ? unitParts(o.unit) : { suffix: '', after: '' };
+const news = issue.news?.drawn ? issue.news : undefined;
+const search = issue.search?.drawn ? issue.search : undefined;
+const newsByT = news && new Map(news.raw.map((p) => [p.t, p]));
+const searchByT = search && new Map(search.raw.map((p) => [p.t, p]));
 const ym = (t: number) => {
   const { y, m } = indexToYm(t);
   return `${y}-${String(m).padStart(2, '0')}`;
 };
+const offHead = o ? (o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : o.unitShort) : '';
 ---
 
-<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest on one chart.`}>
+<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`}>
   <div class="wrap">
     <nav class="crumbs" aria-label="Where you are">
       <a href={`/${city.id}/`}>{city.name}</a>
@@ -45,41 +50,10 @@ const ym = (t: number) => {
 
     <div class="top">
       <FlipCard id="reading">
-        <div slot="front" class="reading">
-          <p class="reading__issue">{issue.name} in {city.name}</p>
-          <h1>{o ? o.fullName : title}</h1>
-          {
-            o ? (
-              o.components.map((k) => {
-                const r = officialReading(o, k);
-                return (
-                  r && (
-                    <p class="reading__official">
-                      <span class="fig">
-                        <Parts parts={r.figure} />
-                      </span>
-                      <Parts parts={r.rest} />
-                    </p>
-                  )
-                );
-              })
-            ) : (
-              <p class="reading__official">No official measure. This issue is followed through attention only.</p>
-            )
-          }
-          {
-            [issue.news, issue.search].map(
-              (a) =>
-                a && (
-                  <p class:list={['att', `att--${a.kind}`, { 'is-off': !a.published }]}>
-                    <span class="who">{a.kind === 'news' ? 'News' : 'Search'}</span>
-                    <span>
-                      <Parts parts={attentionSentence(a)} />
-                    </span>
-                  </p>
-                ),
-            )
-          }
+        <div slot="front">
+          <p class="issue">{issue.name} in {city.name}</p>
+          <h1>{title}</h1>
+          <Reading issue={issue} large />
         </div>
         <div slot="back" class="how">
           <h2>How we know</h2>
@@ -89,30 +63,76 @@ const ym = (t: number) => {
                 <div>
                   <dt>Official</dt>
                   <dd>
-                    {o.construction}
-                    {o.caveats && <span class="how__caveat"> {o.caveats}</span>}
+                    <p data-trace-exempt="prose">
+                      {o.fullName}. Source: {o.publisher}. Area: {o.area}.
+                    </p>
+                    <p data-trace-exempt="prose">{o.construction}</p>
+                    <p data-trace-exempt="prose">{o.caveats}</p>
+                    {o.failed.length > 0 && (
+                      <p class="open">
+                        Check still open: {o.failed.map((f) => <Traced t={f} />)}
+                      </p>
+                    )}
                   </dd>
                 </div>
               )
             }
-            <div>
-              <dt>News</dt>
-              <dd>
-                Each month we count the stories from the local outlet panel that are about {issue.about}, as a share of all the stories labeled. A language model labels each story. The labels are checked by a second, independent model on a sample.
-                {issue.news && !issue.news.published && ' For this issue in this city the two did not agree closely enough, so the news voice is not shown.'}
-              </dd>
-            </div>
-            <div>
-              <dt>Search</dt>
-              <dd>Google Trends interest in a fixed set of search terms about {issue.about}, as a share of all the tracked sets. Area: {city.areas.search}.</dd>
-            </div>
+            {
+              issue.officialMissing && (
+                <div>
+                  <dt>Official</dt>
+                  <dd>
+                    <p data-trace-exempt="prose">{issue.officialMissing.why}</p>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              issue.news && (
+                <div>
+                  <dt>News</dt>
+                  <dd>
+                    <p>
+                      Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and an independent model checks a sample.
+                      {issue.news.kappa && (
+                        <>
+                          {' '}Their agreement for this issue here is <Num n={{ v: issue.news.kappa.v, from: [issue.news.kappa.ptr], derive: 'identity', decimals: 2 }} /> on a scale where one is full agreement.
+                        </>
+                      )}
+                    </p>
+                    {issue.news.failed.length > 0 && issue.news.drawn && (
+                      <p class="open">
+                        Checks still open: {issue.news.failed.map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                      </p>
+                    )}
+                  </dd>
+                </div>
+              )
+            }
+            {
+              issue.search && (
+                <div>
+                  <dt>Search</dt>
+                  <dd>
+                    <p>
+                      Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track. <Traced t={city.areas.search} />.
+                    </p>
+                    {issue.search.failed.length > 0 && issue.search.drawn && (
+                      <p class="open">
+                        Check still open: {issue.search.failed.map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                      </p>
+                    )}
+                  </dd>
+                </div>
+              )
+            }
           </dl>
         </div>
       </FlipCard>
     </div>
 
     <section class="block" aria-labelledby="chart-h">
-      <h2 id="chart-h">The three voices over time</h2>
+      <h2 id="chart-h">The voices over time</h2>
       <IssueChart issue={issue} t0={city.t0} t1={city.t1} />
       <details class="table">
         <summary>Show the numbers as a table</summary>
@@ -121,7 +141,7 @@ const ym = (t: number) => {
             <thead>
               <tr>
                 <th scope="col">Month</th>
-                {o && o.components.map((k) => <th scope="col">{k.name ? k.name.toUpperCase() : 'Official'}{o.displayKind === 'yoy' ? ', % change on a year earlier' : u.after ? `, ${u.after}` : u.suffix ? ', %' : ''}</th>)}
+                {o && o.components.map((k) => <th scope="col">{k.name ?? 'Official'}, {offHead}</th>)}
                 {newsByT && <th scope="col">News, % of local stories</th>}
                 {searchByT && <th scope="col">Search, % of tracked searches</th>}
               </tr>
@@ -154,13 +174,32 @@ const ym = (t: number) => {
         <h2 id="score-h">Do the voices move together?</h2>
         <p class="block__lede">
           The same lines on one stave, each drawn against its own average. Higher means the official figure is worse than usual, or attention is higher than usual.
-          {o?.worseWhen === 'lower' && ' Here the official line is drawn upside down, because a lower figure is worse.'}
         </p>
       </div>
       <div data-score>
         <Stave issue={issue} t0={city.t0} t1={city.t1} />
       </div>
     </section>
+
+    {
+      gaps.length > 0 && (
+        <section class="block" aria-labelledby="gaps-h">
+          <h2 id="gaps-h">Where the voices parted</h2>
+          {city.gapsProvisional && city.gapsSummary && (
+            <p class="block__lede block__lede--wide" data-trace-exempt="prose">
+              Provisional. {city.gapsSummary}
+            </p>
+          )}
+          <ul class="gaps">
+            {gaps.map((g) => (
+              <li class={`gaps__item gaps__item--${g.voice}`}>
+                <Parts parts={gapSentence(g)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
 
     {
       issue.search?.terms && (
@@ -174,7 +213,6 @@ const ym = (t: number) => {
               </li>
             ))}
           </ul>
-          <p class="caption">Area: {city.areas.search}.</p>
         </section>
       )
     }
@@ -186,10 +224,11 @@ const ym = (t: number) => {
           o && (
             <div>
               <h3>Official</h3>
+              <p>{o.publisher}</p>
               <ul>
-                {o.sources.map((s) => (
+                {o.links.map((link) => (
                   <li>
-                    <a href={s} rel="noopener" data-trace-exempt="ui">{host(s)}</a>
+                    <a href={link} rel="noopener" data-trace-exempt="ui">{host(link)}</a>
                   </li>
                 ))}
               </ul>
@@ -200,10 +239,11 @@ const ym = (t: number) => {
         <div>
           <h3>News outlets</h3>
           <p data-trace-exempt="ui">{city.outlets.map((x) => x.name).join(', ')}.</p>
+          {city.panelNote && <p class="caption" data-trace-exempt="prose">{city.panelNote}</p>}
         </div>
         <div>
           <h3>Search</h3>
-          <p>Google Trends. {city.areas.search}.</p>
+          <p>Google Trends. <Traced t={city.areas.search} />.</p>
         </div>
       </div>
     </section>
@@ -225,66 +265,15 @@ const ym = (t: number) => {
   .top {
     max-width: 52rem;
   }
-  .reading__issue {
+  .issue {
     color: var(--ink-3);
     font-size: 0.9375rem;
   }
-  .reading h1 {
+  h1 {
     font-size: var(--step-2);
     line-height: 1.2;
     margin-block: var(--s-1) var(--s-5);
     max-width: 30ch;
-  }
-  .reading__official {
-    font-size: var(--step-1);
-    line-height: 1.4;
-    max-width: var(--measure);
-  }
-  .fig {
-    display: block;
-    font-size: var(--step-4);
-    font-weight: 650;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    margin-bottom: 0.12em;
-  }
-  .att {
-    display: grid;
-    grid-template-columns: 4.6rem minmax(0, 1fr);
-    margin-top: var(--s-2);
-    font-size: var(--step-0);
-    line-height: 1.45;
-    color: var(--ink-2);
-    max-width: var(--measure);
-  }
-  .reading__official + .att {
-    margin-top: var(--s-5);
-  }
-  .who {
-    display: flex;
-    align-items: center;
-    gap: 0.45em;
-    height: 1.45em;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .who::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--voice-news);
-  }
-  .att--search .who::before {
-    background: var(--voice-search);
-  }
-  .att.is-off .who {
-    color: var(--ink-3);
-    font-weight: 500;
-  }
-  .att.is-off .who::before {
-    background: none;
-    box-shadow: inset 0 0 0 1.5px var(--rule-strong);
   }
   .how h2 {
     font-size: var(--step-2);
@@ -308,9 +297,11 @@ const ym = (t: number) => {
     line-height: 1.5;
     color: var(--night-text-2);
   }
-  .how__caveat {
-    display: block;
+  .how dd p + p {
     margin-top: var(--s-2);
+  }
+  .how .open {
+    color: var(--sodium);
   }
   .block {
     margin-top: var(--s-8);
@@ -337,6 +328,25 @@ const ym = (t: number) => {
     color: var(--ink-2);
     font-size: 0.9375rem;
     line-height: 1.5;
+  }
+  .block__lede--wide {
+    max-width: 46rem;
+    margin-block: calc(-1 * var(--s-3)) var(--s-5);
+  }
+  .gaps {
+    display: grid;
+    gap: var(--s-2);
+    max-width: 46rem;
+  }
+  .gaps__item {
+    padding: var(--s-2) var(--s-4);
+    background: var(--gap-wash);
+    border-left: 1.5px solid var(--gap);
+    border-top: 3px solid var(--voice-news);
+    font-size: 0.9375rem;
+  }
+  .gaps__item--search {
+    border-top-color: var(--voice-search);
   }
   .table {
     margin-top: var(--s-5);
@@ -383,7 +393,6 @@ const ym = (t: number) => {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin-bottom: var(--s-3);
   }
   .pills li {
     display: inline-flex;
@@ -413,11 +422,14 @@ const ym = (t: number) => {
     font-size: var(--step-0);
     margin-bottom: var(--s-2);
   }
-  .sources li + li {
+  .sources ul {
     margin-top: var(--s-1);
   }
   .sources a {
     overflow-wrap: anywhere;
+  }
+  .sources .caption {
+    margin-top: var(--s-2);
   }
   @media (max-width: 56rem) {
     .block--split,

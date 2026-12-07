@@ -160,19 +160,21 @@ data {
 }
 .stave__gap {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: 10px;
+  bottom: 10px;
   background: var(--gap-wash);
   border-inline: 1.5px solid var(--gap);
 }
-.stave__gap-label {
+/* A strip along the top says which voice parted from the official line. */
+.stave__gap::before {
+  content: '';
   position: absolute;
-  top: -2px;
-  left: 6px;
-  font-size: var(--step--1);
-  line-height: 1.4;
-  color: var(--gap-text);
-  font-weight: 600;
+  inset: -3px -1.5px auto;
+  height: 3px;
+  background: var(--voice-news);
+}
+.stave__gap--search::before {
+  background: var(--voice-search);
 }
 .stave__cursor {
   position: absolute;

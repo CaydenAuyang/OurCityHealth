@@ -4,18 +4,14 @@
 import type { IssueVM } from '../lib/data';
 import { STAVE, staveVoices, yearTicks } from '../lib/stave';
 
-interface Gap {
-  /** Months since January 2000. */
-  start: number;
-  end: number;
-}
 interface Props {
   issue: IssueVM;
   t0: number;
   t1: number;
-  gaps?: Gap[];
 }
-const { issue, t0, t1, gaps = [] } = Astro.props;
+const { issue, t0, t1 } = Astro.props;
+// A gap is drawn only for a voice that is itself drawn.
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
 const voices = staveVoices(issue, t0, t1);
 const ticks = yearTicks(t0, t1);
 const lines = [0, 1, 2, 3, 4].map((i) => STAVE.top + i * STAVE.gap);
@@ -34,9 +30,7 @@ const payload = JSON.stringify({
   </svg>
   {
     gaps.map((g) => (
-      <div class="stave__gap" style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`}>
-        <span class="stave__gap-label">Gap</span>
-      </div>
+      <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />
     ))
   }
   <div class="stave__voices">
