@@ -1,6 +1,7 @@
 """The real BigQuery client for ``och_pipeline.bq.run``. Needs ``google-cloud-bigquery`` and
-application-default credentials (on Cayden's Mac: the study's setup). Imported only when a
-pull runs, so tests and CI never need Google's libraries.
+credentials: the service-account key text in ``OCH_GCP_SA_JSON`` when that variable is set
+(a cloud session), otherwise application-default credentials (on Cayden's Mac: the study's
+setup). Imported only when a pull runs, so tests and CI never need Google's libraries.
 
 Tables are written with ``CREATE OR REPLACE TABLE ... AS``, so the byte cap applies to the
 statement that writes them. Reading a finished table back uses the table-read API, which is
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +23,14 @@ class BigQuery:
         from google.cloud import bigquery  # noqa: PLC0415
 
         self._bq = bigquery
-        self.client = bigquery.Client(project=project)
+        info = os.environ.get("OCH_GCP_SA_JSON")
+        if info:
+            from google.oauth2 import service_account  # noqa: PLC0415
+
+            creds = service_account.Credentials.from_service_account_info(json.loads(info))
+            self.client = bigquery.Client(project=project, credentials=creds)
+        else:
+            self.client = bigquery.Client(project=project)
         self.project = project
         self.location = location
 

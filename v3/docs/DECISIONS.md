@@ -1,0 +1,32 @@
+# v3 decisions
+
+Decisions made by the build threads under Cayden's standing rule of 2026-12-07: decide,
+write the decision and its reason here, keep going. Newest first within each section.
+
+## News (Thread 5)
+
+- 2026-12-07. **Outlet panels match boroughs to their city.** The first discovery run found
+  no rule outlets for New York or Hong Kong, because the gazetteer lists Brooklyn, Manhattan,
+  Queens, the Bronx, Kowloon and Victoria as cities of their own and each place went to the
+  nearest one. `config/news_city_parts.yml` lists 35 entries that lie inside another city's
+  own boundary; for news they count as that city and get no news of their own. Neighbouring
+  cities (Giza, Guarulhos, Incheon) stay separate.
+- 2026-12-07. **A place counts only inside the city's own state or province.** GDELT's
+  first-level area code must match the city's most common one, so Newark does not count as
+  New York and Shenzhen does not count as Hong Kong. Same rule in discovery and in the
+  article filter.
+- 2026-12-07. **City-states match GDELT's country entry.** GDELT often places "Hong Kong",
+  "Singapore" and "Macau" as countries, not cities, so that entry counts for the city.
+- 2026-12-07. **Home-country check, 30%.** An outlet joins a panel only if at least 30% of
+  its items that name any place name a place in the city's country. A Polish and a Spanish
+  paper topped London's first list because GDELT put many of their places in London.
+  30% is a starting value, to be checked against the test cities' second run before
+  `gates.yml` is frozen; it is a panel rule, not a publishing gate.
+- 2026-12-07. **An outlet is a registrable domain** (`hk.on.cc` and `orientaldaily.on.cc`
+  are one outlet, on.cc).
+- 2026-12-07. **Excluded hosts added:** stock-exchange announcements (investegate.co.uk),
+  share-price chatter (lse.co.uk), market data (marketscreener.com), a financial newswire
+  republisher (finanznachrichten.de) and TV listings (tvguide.co.uk). None is local news.
+- 2026-12-07. **BigQuery can run in the cloud** when the secret `OCH_GCP_SA_JSON` holds a
+  service-account key; otherwise it runs on the Mac as before. Every query still dry-runs
+  first and runs under a byte cap.
