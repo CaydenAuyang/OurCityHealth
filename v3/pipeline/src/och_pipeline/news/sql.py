@@ -119,29 +119,14 @@ UNION ALL
 SELECT a.* FROM any_city a JOIN (SELECT DISTINCT host FROM kept) USING (host)"""
 
 
-def outlet_case(outlets: Sequence[dict]) -> str:
-    """CASE expression that names the outlet an item belongs to.
-
-    outlets: ``{id, host, url_regex?}``. A host matches itself and its subdomains. Section
-    outlets (a url_regex on a national site) are listed first so they win.
-    """
-    ordered = sorted(outlets, key=lambda o: o.get("url_regex") is None)
-    lines = []
-    for o in ordered:
-        host_rx = "(^|[.])" + o["host"].replace(".", "[.]") + "$"
-        cond = f"REGEXP_CONTAINS(host, r'{host_rx}')"
-        if o.get("url_regex"):
-            cond += f" AND REGEXP_CONTAINS(url, r'{o['url_regex']}')"
-        lines.append(f"    WHEN {cond} THEN {_q(o['id'])}")
-    return "CASE\n" + "\n".join(lines) + "\n  END"
-
-
 def extract_sql(
     *, gdelt_table: str, panels: dict[str, list[dict]], first_month: str, last_month: str
 ) -> str:
     """Every panel outlet's items in the window, one row per item and city panel.
 
-    panels: city id -> outlets ``{id, host, url_regex?}``. Outlet ids are unique per city.
+    panels: city id -> outlets ``{id, host, url_regex?}``. ``host`` is GDELT's
+    SourceCommonName, as in discovery. Outlet ids are unique per city. A host in two
+    cities' panels gives one row per city; each city's own filter decides later.
     """
     rows = []
     for city, outs in sorted(panels.items()):
@@ -149,8 +134,7 @@ def extract_sql(
             rows.append(
                 f"({_q(city)}, {_q(o['id'])}, {_q(o['host'])}, {_q(o.get('url_regex') or '')})"
             )
-    hosts = sorted({o["host"] for outs in panels.values() for o in outs})
-    host_rx = "(^|[.])(" + "|".join(h.replace(".", "[.]") for h in hosts) + ")$"
+    hosts = ", ".join(_q(h) for h in sorted({o["host"] for outs in panels.values() for o in outs}))
     return f"""
 WITH panel AS (
   SELECT * FROM UNNEST(ARRAY<STRUCT<city STRING, outlet STRING, host STRING, url_regex STRING>>[
@@ -158,16 +142,15 @@ WITH panel AS (
 ),
 g AS (
   SELECT DATE(_PARTITIONTIME) AS pdate, FORMAT_TIMESTAMP('%Y-%m', _PARTITIONTIME) AS month,
-    GKGRECORDID AS rid, LOWER(NET.HOST(DocumentIdentifier)) AS host, DocumentIdentifier AS url,
+    GKGRECORDID AS rid, LOWER(SourceCommonName) AS host, DocumentIdentifier AS url,
     V2Locations, V2Themes, V2Tone, TranslationInfo
   FROM `{gdelt_table}`
   WHERE {partition_filter(first_month, last_month)}
-    AND REGEXP_CONTAINS(LOWER(NET.HOST(DocumentIdentifier)), r'{host_rx}')
+    AND LOWER(SourceCommonName) IN ({hosts})
 )
 SELECT p.city, p.outlet, g.*
-FROM g JOIN panel p
-  ON REGEXP_CONTAINS(g.host, CONCAT('(^|[.])', REPLACE(p.host, '.', '[.]'), '$'))
- AND (p.url_regex = '' OR REGEXP_CONTAINS(g.url, p.url_regex))"""
+FROM g JOIN panel p USING (host)
+WHERE p.url_regex = '' OR REGEXP_CONTAINS(g.url, p.url_regex)"""
 
 
 def articles_sql(*, extract_table: str, cities: Sequence[tuple[City, float]], seed: str) -> str:

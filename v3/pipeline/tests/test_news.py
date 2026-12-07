@@ -1,0 +1,644 @@
+"""News at scale (Thread 5): panels, SQL, model client, labeling runs, validation scoring and
+the data-file builders, on made-up inputs with known answers. No network, no model."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from och_pipeline import bq, config, contract
+from och_pipeline.news import build as B
+from och_pipeline.news import cities as C
+from och_pipeline.news import coding, panels, publish, run, sql, validation
+from och_pipeline.news import fetch as F
+from och_pipeline.news.models import Client, ModelError, RateLimited
+from och_pipeline.news.textprep import headline_words, path_segments
+from och_pipeline.news_shares import city_month
+
+LABELS = coding.LABELS
+
+
+# -- text ---------------------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "url, words",
+    [
+        (
+            "http://www.nydailynews.com/new-york/nyc-crime/ny-man-giving-food-in-queens-park-"
+            "stabbed-20210922-j4plnb6rkzbghaa45bgi624tsu-story.html",
+            "ny man giving food in queens park stabbed",
+        ),
+        ("http://orientaldaily.on.cc/cnt/china_world/20150724/00192_001.html", ""),
+        (
+            "https://www.standard.co.uk/news/politics/oliver-letwin-apologises-over-racist-"
+            "1980s-riots-memo-a3145846.html",
+            "oliver letwin apologises over racist 1980s riots memo",
+        ),
+        ("https://www.scmp.com/news/hong-kong/hong-kong-economy", "hong kong economy"),
+    ],
+)
+def test_headline_words_match_the_study(url, words):
+    assert headline_words(url) == words
+
+
+def test_path_segments():
+    assert path_segments("https://x.com/News/Crime_Courts/a-b") == ["news", "crime-courts", "a-b"]
+
+
+# -- cities and SQL -----------------------------------------------------------------------------
+def test_radius_grows_with_population_and_is_clamped():
+    rule = config.load("news")["city_match"]["radius_km"]
+    assert C.radius_km(100_000, rule) == rule["min"]
+    assert C.radius_km(50_000_000, rule) == rule["max"]
+    assert C.radius_km(1_000_000, rule) < C.radius_km(4_000_000, rule)
+
+
+def test_test_cities_are_in_the_gazetteer_with_their_published_ids():
+    ids = {c.id for c in C.load()}
+    assert set(run.TEST_CITIES) <= ids
+
+
+def test_month_bounds_and_partition_filter():
+    assert sql.month_bounds("2020-01", "2026-11") == ("2020-01-01", "2026-12-01")
+    assert sql.month_bounds("2020-01", "2026-12") == ("2020-01-01", "2027-01-01")
+    f = sql.partition_filter("2020-01", "2026-11")
+    assert "_PARTITIONTIME >= TIMESTAMP('2020-01-01')" in f
+
+
+def _cities():
+    rule = config.load("news")["city_match"]["radius_km"]
+    return [(c, C.radius_km(c.population, rule)) for c in C.load() if c.id in run.TEST_CITIES]
+
+
+def test_every_gdelt_query_filters_on_partition_time():
+    g = "gdelt-bq.gdeltv2.gkg_partitioned"
+    d = sql.discovery_sql(
+        gdelt_table=g, cities=_cities(), first_month="2020-01", last_month="2020-03"
+    )
+    e = sql.extract_sql(
+        gdelt_table=g,
+        panels={"london": [{"id": "a-com", "host": "a.com"}]},
+        first_month="2020-01",
+        last_month="2020-03",
+    )
+    for q in (d, e):
+        assert g in q and "_PARTITIONTIME >=" in q and "_PARTITIONTIME <" in q
+    assert "('london', 51.50853, -0.12574," in d
+
+
+def test_quotes_are_escaped():
+    assert sql._q("o'brien") == "'o\\'brien'"
+
+
+class FakeBQ:
+    def __init__(self, est):
+        self.est, self.caps = est, []
+
+    def dry_run(self, s):
+        return self.est
+
+    def execute(self, s, cap):
+        self.caps.append(cap)
+        return None, self.est
+
+
+def test_guard_sets_a_byte_cap_and_logs(tmp_path):
+    client = FakeBQ(2 * 1024**3)
+    log = tmp_path / "costs.csv"
+    q = "SELECT 1 FROM `gdelt-bq.gdeltv2.gkg_partitioned` WHERE _PARTITIONTIME >= TIMESTAMP('x')"
+    bq.run(client, q, "t", log=log, usd_per_tib=6.25, max_usd_per_query=15, max_usd_total=45)
+    assert client.caps == [int(2 * 1024**3 * 1.2)]
+    assert "t," in log.read_text()
+
+
+# -- panels -------------------------------------------------------------------------------------
+MONTHS = panels.months_between("2020-01", "2020-12")
+
+
+def _disc(host, city, per_month, any_city=None):
+    rows = [{"host": host, "city": city, "month": m, "n_items": per_month} for m in MONTHS]
+    if any_city is not None:
+        rows += [{"host": host, "city": "*", "month": m, "n_items": any_city} for m in MONTHS]
+    return rows
+
+
+RULE = {
+    "home_city_rank": 1,
+    "min_home_share": 0.35,
+    "min_items_present": 20,
+    "min_months_present_share": 0.9,
+    "max_outlets": 2,
+}
+
+
+def test_panel_rule():
+    rows = (
+        _disc("local.com", "london", 100, any_city=150)  # local: 67% of city items
+        + _disc("bigger.co.uk", "london", 300, any_city=400)
+        + _disc("third.co.uk", "london", 50, any_city=60)  # eligible but over max_outlets
+        + _disc("national.com", "london", 100)  # 10% home share
+        + _disc("national.com", "manchester", 200, any_city=1000)
+        + _disc("thin.com", "london", 10, any_city=12)  # never 20 a month
+        + _disc("msn.com", "london", 500, any_city=600)  # excluded host
+    )
+    cands = panels.candidates(rows, months=MONTHS, rule=RULE, exclude_hosts={"msn.com"})
+    by = {(c.host, c.city): c for c in cands}
+    assert by[("national.com", "london")].home_rank == 2
+    assert not by[("national.com", "london")].eligible
+    assert by[("national.com", "manchester")].home_share == 0.2
+    assert not by[("thin.com", "london")].eligible
+    assert by[("msn.com", "london")].reasons_out == ["excluded host"]
+    chosen = panels.select(
+        cands,
+        rule=RULE,
+        section_outlets={
+            "london": [
+                {"id": "bbc-london", "host": "bbc.co.uk", "url_regex": "x", "name": "BBC"},
+                {"id": "dup", "host": "local.com", "url_regex": "y", "name": "dup"},
+            ]
+        },
+    )
+    assert [o["host"] for o in chosen["london"]] == ["bigger.co.uk", "local.com", "bbc.co.uk"]
+    assert chosen["london"][-1]["selected_by"] == "hand"
+    assert "manchester" not in chosen  # 20% home share
+
+
+def test_outlet_id():
+    assert panels.outlet_id("www.nydailynews.com") == "nydailynews-com"
+
+
+# -- model client -------------------------------------------------------------------------------
+ROLE = {
+    "role": "t",
+    "api": "messages",
+    "endpoint": "https://example.invalid/v1",
+    "model": "m-1",
+    "key_env": "X",
+    "price_per_mtok": {"input": 1.0, "output": 2.0},
+    "requests_per_minute": 60000,
+}
+
+
+def _client(api, payload, status=200, headers=None):
+    seen = {}
+
+    def transport(url, h, body, timeout):
+        seen.update(url=url, headers=h, body=body)
+        return status, payload, headers or {}
+
+    return Client({**ROLE, "api": api}, transport=transport, key="k", sleep=lambda s: None), seen
+
+
+def test_three_api_shapes_parse():
+    c, seen = _client(
+        "messages",
+        {
+            "content": [{"type": "text", "text": "[1]"}],
+            "usage": {"input_tokens": 10, "output_tokens": 2},
+            "model": "m-1-2026",
+            "stop_reason": "end_turn",
+        },
+    )
+    r = c.complete("sys", "hi")
+    assert (r.text, r.model_version, r.input_tokens) == ("[1]", "m-1-2026", 10)
+    assert seen["body"]["system"] == "sys" and seen["body"]["temperature"] == 0
+    c, seen = _client(
+        "generate_content",
+        {
+            "candidates": [{"content": {"parts": [{"text": "[2]"}]}, "finishReason": "STOP"}],
+            "usageMetadata": {"promptTokenCount": 5, "candidatesTokenCount": 1},
+            "modelVersion": "v9",
+        },
+    )
+    assert c.complete("s", "u").text == "[2]"
+    c, _ = _client(
+        "chat_completions",
+        {
+            "choices": [{"message": {"content": "[3]"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 3, "completion_tokens": 1},
+            "model": "z",
+        },
+    )
+    r = c.complete("s", "u")
+    assert r.text == "[3]" and c.usage["input_tokens"] == 3
+    assert c.cost_usd() == round(3 / 1e6 + 2 / 1e6, 4)
+
+
+def test_rate_limit_and_errors():
+    c, _ = _client("messages", {}, status=429, headers={"retry-after": "7"})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 7
+    c, _ = _client("messages", {"error": "x"}, status=500)
+    with pytest.raises(ModelError):
+        c.complete("s", "u")
+    with pytest.raises(ModelError):
+        Client({**ROLE, "model": None}, key="k")
+
+
+def test_code_names_no_provider():
+    """Rule 5: provider names live in config, not code."""
+    import pathlib
+
+    src = pathlib.Path(coding.__file__).parent
+    for p in src.glob("*.py"):
+        text = p.read_text(encoding="utf-8").lower()
+        for name in ("anthropic.com", "claude", "gemini", "openai", "googleapis"):
+            assert name not in text, f"{p.name} names {name}"
+
+
+# -- labeling runs ------------------------------------------------------------------------------
+class FakeModel:
+    """Labels item n as LABELS[n % 13]; can drop items or fail the first call."""
+
+    def __init__(self, drop=(), fail_first=False, cost_per_call=0.0):
+        self.drop, self.fail_first, self.calls = set(drop), fail_first, 0
+        self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+        self.cost_per_call = cost_per_call
+        self.cfg = {"role": "fake", "model": "fake-1"}
+
+    def sleep(self, s):
+        pass
+
+    def cost_usd(self):
+        return self.calls * self.cost_per_call
+
+    def complete(self, system, text):
+        from och_pipeline.news.models import Reply
+
+        self.calls += 1
+        if self.fail_first and self.calls == 1:
+            raise ModelError("boom")
+        lines = [x for x in text.splitlines() if x.startswith("[")]
+        out = []
+        for line in lines:
+            n = int(line[1 : line.index("]")])
+            iid = line.split("outlet: ")[1].split(" |")[0]
+            if iid in self.drop:
+                continue
+            out.append(f"{n}:{LABELS[int(iid[1:]) % 13]}:neutral")
+        self.usage["requests"] += 1
+        return Reply(json.dumps(out), 10, 5, "fake-1-v", "end")
+
+
+def _items(n):
+    return [
+        {
+            "item_id": f"i{k}",
+            "city_name": "X",
+            "outlet_name": f"o{k}",
+            "headline": "h",
+            "themes": "",
+        }
+        for k in range(n)
+    ]
+
+
+def test_run_labels_everything_and_resumes(tmp_path):
+    out = tmp_path / "l.jsonl"
+    m = FakeModel(drop={"o3"}, fail_first=True)
+    s = coding.run(
+        m,
+        _items(40),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={"role": "labeler"},
+        workers=1,
+        log=lambda x: None,
+    )
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    got = {r["item_id"]: r["category"] for r in rows}
+    assert len(got) == 39 and "i3" not in got and s["failed"] == 1
+    assert got["i14"] == LABELS[14 % 13] and rows[0]["model_version"] == "fake-1-v"
+    s2 = coding.run(
+        FakeModel(),
+        _items(40),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+    )
+    assert s2["skipped_already_done"] == 39 and s2["labeled"] == 1
+
+
+def test_run_stops_at_budget(tmp_path):
+    s = coding.run(
+        FakeModel(cost_per_call=1.0),
+        _items(100),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=tmp_path / "l.jsonl",
+        batch=10,
+        max_usd=3,
+        tag={},
+        workers=1,
+    )
+    assert s["stopped_at_budget"] and s["labeled"] == 30
+
+
+def test_parse_validate():
+    assert coding.parse_validate("4:housing:negative:no") == (
+        4,
+        {"category": "housing", "tone": "negative", "about_city": "no"},
+    )
+    with pytest.raises(ValueError):
+        coding.parse_validate("4:sports:negative:no")
+
+
+# -- validation ---------------------------------------------------------------------------------
+def _pool(n=3000, seed=1):
+    rng = np.random.default_rng(seed)
+    p = np.array([0.2, 0.1, 0.06, 0.08, 0.04, 0.08, 0.04, 0.02, 0.1, 0.03, 0.02, 0.03, 0.2])
+    cats = rng.choice(LABELS, size=n, p=p / p.sum())
+    return [
+        {
+            "item_id": f"{k:05d}",
+            "outlet": f"o{k % 4}",
+            "month": f"{2020 + k % 7}-{1 + k % 12:02d}",
+            "category": str(c),
+            "url": "https://x.com/crime/a" if c == "safety" and k % 2 else "https://x.com/a",
+        }
+        for k, c in enumerate(cats)
+    ]
+
+
+def test_draw_meets_floors_and_is_repeatable():
+    pool = _pool()
+    a = validation.draw(pool, total=300, floor=20, oversample=3, seed=7)
+    b = validation.draw(pool, total=300, floor=20, oversample=3, seed=7)
+    assert a == b
+    need = {x["category"]: x["need"] for x in a}
+    assert all(v >= 20 for v in need.values()) and sum(need.values()) >= 300 - 13
+    took = validation.take(a, {x["item_id"] for x in a})
+    assert Counter(x["category"] for x in took) == Counter(need)
+
+
+def test_majority():
+    assert validation.majority(["a", "a", "b"]) == "a"
+    assert validation.majority(["a", "b", "c"]) is None
+    assert validation.majority(["a", None, "a"]) == "a"
+
+
+def _labeled_pool(noise, seed=3):
+    """The truth is each item's category. The labeler agrees with it except on a share
+    `noise` of Safety items, which it calls not_civic. The sample is drawn on the labeler's
+    labels, as in a real run. Coders agree with the truth, except coder_c on a share `noise`
+    of items."""
+    rng = np.random.default_rng(seed)
+    pool = []
+    for it in _pool():
+        truth = it["category"]
+        lab = "not_civic" if truth == "safety" and rng.random() < noise else truth
+        pool.append({**it, "truth": truth, "category": lab})
+    sample = []
+    for it in validation.draw(pool, total=300, floor=20, oversample=1, seed=1):
+        sample.append(
+            {
+                **it,
+                "coder_a_category": it["truth"],
+                "coder_b_category": it["truth"],
+                "coder_c_category": "governance" if rng.random() < noise else it["truth"],
+                "coder_a_about_city": "yes",
+                "coder_b_about_city": "no" if rng.random() < 0.1 else "yes",
+                "coder_c_about_city": "no" if rng.random() < 0.1 else "yes",
+            }
+        )
+    return pool, sample
+
+
+def _score(noise):
+    pool, sample = _labeled_pool(noise)
+    return validation.score(
+        sample,
+        pool_category_counts=Counter(x["category"] for x in pool),
+        pool_outlet_counts=Counter(x["outlet"] for x in pool),
+        min_kappa=0.61,
+    )
+
+
+def test_score_perfect_and_noisy():
+    perfect = _score(0.0)
+    assert perfect["overall_kappa"] == 1.0
+    assert all(c["passes"] for c in perfect["categories"].values())
+    assert perfect["categories"]["safety"]["precision"] == 1.0
+    noisy = _score(0.7)
+    safety = noisy["categories"]["safety"]
+    assert not safety["passes"] and safety["recall"] < 0.5 and safety["precision"] == 1.0
+    assert noisy["categories"]["housing"]["passes"]
+    lo, hi = safety["kappa_interval"]
+    assert lo <= safety["kappa"] <= hi
+    assert noisy["coder_pair_kappa"]["coder_a|coder_b"] == 1.0
+    assert noisy["coder_pair_kappa"]["coder_a|coder_c"] < 0.6
+    # about-city: 'no' only when two coders say no (about 1% here)
+    assert 0.95 < perfect["share_about_city"] <= 1.0
+
+
+def test_city_decision_needs_every_language():
+    a = {"categories": {k: {"passes": True} for k in LABELS}}
+    b = {"categories": {**{k: {"passes": True} for k in LABELS}, "safety": {"passes": False}}}
+    d = validation.city_decision({"eng": a, "spa": b})
+    assert d["housing"] and not d["safety"]
+
+
+def test_sections():
+    secs = {"safety": ["crime"], "economy": ["business"]}
+    assert validation.section_category("https://x.com/news/crime/a-b", secs) == "safety"
+    assert validation.section_category("https://x.com/crime", secs) is None  # last is article
+    ref = validation.section_reference(_pool(400), secs)
+    s = ref["categories"]["safety"]
+    assert s["labeled_as_section"] == 1.0 and s["n_in_section"] > 0
+
+
+# -- page reading -------------------------------------------------------------------------------
+def test_extract_page():
+    html = (
+        "<html><head><meta property='og:title' content='Rents rise again in Hackney'>"
+        "<meta name='description' content='Summary here'></head><body><nav><p>menu menu menu "
+        "menu menu menu</p></nav><p>Rents in Hackney rose for the sixth month in a row, "
+        "figures show.</p></body></html>"
+    )
+    p = F.extract(html)
+    assert p["title"] == "Rents rise again in Hackney" and p["summary"] == "Summary here"
+    assert p["opening"].startswith("Rents in Hackney") and F.readable(p)
+    assert not F.readable({"title": "Just a moment...", "opening": "x"})
+
+
+def test_fetch_falls_back_to_archive():
+    def get(url):
+        if "wayback/available" in url:
+            return 200, json.dumps(
+                {"archived_snapshots": {"closest": {"available": True, "url": "https://a/x"}}}
+            )
+        if url == "https://a/x":
+            return 200, "<title>Old headline here</title><p>One two three four five six seven</p>"
+        return 404, ""
+
+    r = F.fetch_one({"item_id": "i", "url": "https://x/y", "pdate": "2021-01-02"}, get)
+    assert r["source"] == "archive" and r["title"] == "Old headline here"
+
+
+# -- data files ---------------------------------------------------------------------------------
+def _items_for_city():
+    rng = np.random.default_rng(5)
+    months = panels.months_between("2020-01", "2021-06")
+    items = []
+    for m in months:
+        for o in ("a", "b", "c"):
+            for _ in range(int(rng.integers(100, 140))):
+                items.append({"outlet": o, "month": m, "category": str(rng.choice(LABELS))})
+    return items, months
+
+
+def test_counts_give_the_same_shares_as_items():
+    items, months = _items_for_city()
+    vol = {(o, m): 500 for o in "abc" for m in months}
+    a = city_month(items, LABELS, vol)
+    b = B.city_month_counts(B.counts_from_items(items), LABELS, vol)
+    for m in months:
+        for k in LABELS:
+            assert a[m]["share"][k] == pytest.approx(b[m]["share"][k], abs=1e-15)
+            assert a[m]["rate_per_outlet"][k] == pytest.approx(b[m]["rate_per_outlet"][k])
+
+
+def _city_val(passes=True, about=0.9):
+    cats = {
+        k: {
+            "kappa": 0.8 if passes else 0.3,
+            "kappa_interval": [0.7, 0.9],
+            "passes": passes,
+            "n_labeler": 20,
+            "n_reference": 21,
+        }
+        for k in LABELS
+    }
+    lang = {
+        "n_items": 300,
+        "n_no_majority": 3,
+        "overall_kappa": 0.8,
+        "overall_kappa_interval": [0.75, 0.85],
+        "overall_agreement": 0.85,
+        "coder_pair_kappa": {"coder_a|coder_b": 0.8},
+        "share_about_city": about,
+        "categories": cats,
+    }
+    return {
+        "by_language": {"eng": lang},
+        "decision": {k: passes for k in LABELS},
+        "share_about_city": about,
+        "sections": None,
+    }
+
+
+def test_built_files_match_the_contract():
+    items, months = _items_for_city()
+    gcfg = config.load("gates")
+    vc = config.load("release")
+    news = B.build_news(
+        city_id="london",
+        contract_version=str(vc["contract_version"]),
+        issues=config.issues(),
+        gates_cfg=gcfg,
+        panel=[{"id": o, "name": o, "host": f"{o}.com"} for o in "abc"],
+        counts=B.counts_from_items(items),
+        outlet_volume={(o, m): 500 for o in "abc" for m in months},
+        months=months,
+        city_val=_city_val(),
+        retrieved_between=["2026-12-08", "2026-12-08"],
+        labeling={
+            "model": "m",
+            "model_details": None,
+            "prompt_version": "p",
+            "labels": 13,
+            "reads": "r",
+            "items_labeled": len(items),
+        },
+        city_filter="f",
+    )
+    assert contract.validate_doc("news/london.json", json.loads(json.dumps(news))) == []
+    assert news["gate"]["passes"] and news["categories"]["safety"]["published"]
+    assert news["categories"]["safety"]["rate_per_outlet"][0] is not None
+    val = B.build_validation(
+        city_id="london",
+        contract_version=str(vc["contract_version"]),
+        threshold=0.61,
+        city_val=_city_val(),
+        coders=[{"role": "coder_a", "model": "m", "model_details": None, "reads": "r"}],
+        sample_rows=[{"outlet": "a", "period": "2020", "not_about_city": False}],
+        sections=None,
+        audit=None,
+        issues=[i["id"] for i in config.issues() if "news" in i["voices"]],
+    )
+    assert contract.validate_doc("validation/london.json", json.loads(json.dumps(val))) == []
+
+
+def test_about_city_gate_fails_below_the_line():
+    items, months = _items_for_city()
+    news = B.build_news(
+        city_id="london",
+        contract_version="1.0",
+        issues=config.issues(),
+        gates_cfg=config.load("gates"),
+        panel=[{"id": o, "name": o, "host": o} for o in "abc"],
+        counts=B.counts_from_items(items),
+        outlet_volume={},
+        months=months,
+        city_val=_city_val(about=0.848),
+        retrieved_between=["2026-12-08", "2026-12-08"],
+        labeling={},
+        city_filter="f",
+    )
+    assert not news["gate"]["passes"]
+    assert not any(c["published"] for c in news["categories"].values())
+
+
+def test_gates_table():
+    items, months = _items_for_city()
+    gcfg = config.load("gates")
+    rows = publish.gate_rows(
+        panels={"london": [{"id": o} for o in "abc"], "leeds": [{"id": "x"}]},
+        tried=["london", "leeds"],
+        labeled_counts={"london": B.counts_from_items(items)},
+        months=months,
+        scores={"london": _city_val()},
+        gcfg=gcfg,
+    )
+    md = publish.gates_markdown(rows, gcfg, {i["id"]: i["name"] for i in config.issues()})
+    assert "| london | 3 | pass 3 |" in md
+    assert "| leeds | 1 | fail 1 in panel |" in md
+    assert "Passing the news gate with at least one category: 1." in md
+
+
+# -- run guards ---------------------------------------------------------------------------------
+def test_only_test_cities_until_gates_are_frozen():
+    assert config.load("gates")["frozen"] is False
+    assert run.allowed_cities(None, ["hong-kong", "paris", "london"]) == ["hong-kong", "london"]
+    with pytest.raises(SystemExit):
+        run.allowed_cities(["paris"], ["paris"])
+
+
+def test_estimate():
+    role = {"model": "m", "price_per_mtok": {"input": 0.10, "output": 0.50}}
+    items = [
+        {
+            "city": "london",
+            "city_name": "London",
+            "outlet_name": "o",
+            "headline": "a b c",
+            "themes": "",
+        }
+    ] * 1000
+    e = run.estimate(items, role, "x" * 3500, 50)
+    assert e["requests"] == 20 and e["output_tokens"] == 8000
+    assert e["usd_at_study_rate"] == round(1000 * run.STUDY_USD_PER_ITEM, 2)
+    assert e["usd_estimate"] >= e["usd_from_tokens"]

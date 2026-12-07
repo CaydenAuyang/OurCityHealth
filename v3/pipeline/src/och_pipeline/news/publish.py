@@ -163,7 +163,10 @@ def _fmt_check(check: dict) -> str:
     if check["id"] == "outlets":
         if isinstance(m, dict):
             low, below = m.get("fewest_outlets_in_a_month"), m.get("months_below")
-            text = f"{low}" + (f" ({below} months below)" if below else "")
+            if below is None:
+                text = f"{low} in panel"
+            else:
+                text = f"{low}" + (f" ({below} months below)" if below else "")
         else:
             text = f"{m} in panel"
     elif check["id"] == "about_city":

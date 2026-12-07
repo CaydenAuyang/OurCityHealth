@@ -316,6 +316,32 @@ def estimate(items: list[dict], role_cfg: dict, system: str, batch: int) -> dict
     }
 
 
+def projection(c: dict, usd_per_item: float) -> dict:
+    """What labeling every city whose panel has enough outlets would cost, from the discovery
+    counts (items naming the city per outlet and month, before cleaning, so an upper bound)."""
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    need = config.load("gates")["news"]["min_outlets_every_month"]
+    first, last = window(c)
+    months = set(panels.months_between(first, last))
+    ok = {k: v for k, v in chosen.items() if len(v) >= need}
+    hosts = {(k, o["host"]) for k, v in ok.items() for o in v if o["selected_by"] == "rule"}
+    avail: dict[tuple[str, str, str], int] = {}
+    for r in read_csv_gz(WORK / "discovery.csv.gz"):
+        if (r["city"], r["host"]) in hosts and r["month"] in months:
+            avail[(r["city"], r["host"], r["month"])] = int(r["n_items"])
+    per_city = c["sample"]["items_per_city_month"]
+    total = 0
+    for k, v in ok.items():
+        cap = max(c["sample"]["min_items_per_outlet_month"], math.ceil(per_city / len(v)))
+        for m in months:
+            total += sum(min(cap, avail.get((k, o["host"], m), 0)) for o in v)
+    return {
+        "cities": len(ok),
+        "items_upper_bound": total,
+        "usd_upper_bound": round(total * usd_per_item, 2),
+    }
+
+
 def step_estimate(args) -> None:
     c = cfg()
     lab = c["labeling"]
@@ -324,6 +350,9 @@ def step_estimate(args) -> None:
 
     system = (PIPELINE / lab["prompt"]).read_text(encoding="utf-8")
     est = estimate(items, role(lab["role"]), system, lab["batch_items"])
+    if items:
+        per_item = est["usd_estimate"] / est["items"]
+        est["projection_all_cities"] = projection(c, per_item)
     (WORK / f"estimate_{args.tag}.json").write_text(dumps(est), encoding="utf-8")
     print(json.dumps({k: v for k, v in est.items() if k != "by_city"}, indent=1))
 
