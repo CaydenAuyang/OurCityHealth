@@ -149,6 +149,10 @@ const payload = JSON.stringify({
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.4;
+    /* Gap bands run through every panel; the title sits on top of them. */
+    z-index: 2;
+    padding-right: 0.5em;
+    background: var(--chart-bg, var(--daylight));
   }
   .panel__title svg {
     flex: none;

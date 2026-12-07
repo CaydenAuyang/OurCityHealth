@@ -22,10 +22,12 @@ const open = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.n
         const r = officialReading(o, k);
         return (
           r && (
-            <p class="official">
-              <span class="fig">
-                <Parts parts={r.figure} />
-              </span>
+            <p class:list={['official', { 'official--none': r.figure.length === 0 }]}>
+              {r.figure.length > 0 && (
+                <span class="fig">
+                  <Parts parts={r.figure} />
+                </span>
+              )}
               <Parts parts={r.rest} />
             </p>
           )

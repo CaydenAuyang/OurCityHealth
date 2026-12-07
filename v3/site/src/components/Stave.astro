@@ -16,6 +16,8 @@ const voices = staveVoices(issue, t0, t1);
 const ticks = yearTicks(t0, t1);
 const lines = [0, 1, 2, 3, 4].map((i) => STAVE.top + i * STAVE.gap);
 const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+// Vertical positions as a share of the stave, so the stave can grow with the page.
+const py = (y: number) => `${((y / STAVE.height) * 100).toFixed(2)}%`;
 const payload = JSON.stringify({
   t0,
   t1,
@@ -40,13 +42,13 @@ const payload = JSON.stringify({
     {
       voices.map((v) => (
         <>
-          <span class={`dot dot--${v.id}`} style={`left:${v.endX}%;top:${v.endY}px`} />
+          <span class={`dot dot--${v.id}`} style={`left:${v.endX}%;top:${py(v.endY)}`} />
           {Math.abs(v.labelY - v.endY) > 1 && (
-            <svg class="leader" style={`left:${v.endX}%;top:${Math.min(v.endY, v.labelY)}px;height:${Math.abs(v.labelY - v.endY)}px`} viewBox="0 0 14 10" preserveAspectRatio="none" aria-hidden="true">
+            <svg class="leader" style={`left:${v.endX}%;top:${py(Math.min(v.endY, v.labelY))};height:${py(Math.abs(v.labelY - v.endY))}`} viewBox="0 0 14 10" preserveAspectRatio="none" aria-hidden="true">
               <line x1="4" y1={v.labelY > v.endY ? 0 : 10} x2="14" y2={v.labelY > v.endY ? 10 : 0} />
             </svg>
           )}
-          <span class="end" style={`left:${v.endX}%;top:${v.labelY}px`}>
+          <span class="end" style={`left:${v.endX}%;top:${py(v.labelY)}`}>
             {v.label}
           </span>
         </>
@@ -61,7 +63,7 @@ const payload = JSON.stringify({
 <style>
   .stave {
     position: relative;
-    height: 152px;
+    height: clamp(152px, 15vw, 216px);
     margin-right: 4.25rem; /* room for the end labels */
     cursor: crosshair;
     touch-action: pan-y;
@@ -117,6 +119,7 @@ const payload = JSON.stringify({
   .stave svg.leader {
     inset: auto;
     width: 14px;
+    bottom: auto;
     stroke: var(--rule-strong);
     stroke-width: 1;
   }

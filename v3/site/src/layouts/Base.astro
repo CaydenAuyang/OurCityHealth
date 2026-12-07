@@ -116,9 +116,17 @@ const { title, description } = Astro.props;
     display: flex;
     gap: var(--s-5);
   }
+  /* On a phone the four links take their own row under the wordmark. */
   @media (max-width: 30rem) {
-    nav li:nth-child(n + 3) {
-      display: none;
+    .site-header__in {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding-top: var(--s-3);
+    }
+    nav ul {
+      justify-content: space-between;
+      gap: var(--s-3);
     }
   }
 </style>

@@ -53,7 +53,19 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   if (!k.latest) return undefined;
   const when = period(k.latest.period);
   if (o.displayKind === 'yoy') {
-    if (!k.rate) return undefined;
+    if (!k.rate) {
+      // The stored rate is missing when the same month a year before was not published.
+      // Fall back to the latest month that can be compared, worked out from the two stored values.
+      const d = k.display[k.display.length - 1];
+      if (!d) return { figure: [], rest: ['The change on a year earlier cannot be worked out for ', when, '.'] };
+      const dNum = (x: typeof d): NumPart => ({ v: x.v, from: x.from, derive: x.derive, abs: true, decimals: 1, suffix: '%' });
+      const dWhen: TextPart = { text: periodLabel(d.period), from: [d.from[0].replace(/\/value$/, '/period')] };
+      const before = k.display.find((x) => x.t === d.t - 12);
+      const rest: Part[] = [' in the year to ', dWhen];
+      if (before) rest.push(`, after ${before.v >= 0 ? 'a rise' : 'a fall'} of `, dNum(before), ' the year before');
+      rest.push('. ', when, ' cannot be compared: the same month a year before was not published.');
+      return { figure: [`${d.v >= 0 ? 'Up' : 'Down'} `, dNum(d)], rest };
+    }
     const figure: Part[] = [`${k.rate.v >= 0 ? 'Up' : 'Down'} `, num(k.rate, { abs: true, decimals: 1, suffix: '%' })];
     const rest: Part[] = [' in the year to ', when];
     if (k.rateYearAgo) rest.push(`, after ${k.rateYearAgo.v >= 0 ? 'a rise' : 'a fall'} of `, num(k.rateYearAgo, { abs: true, decimals: 1, suffix: '%' }), ' the year before');
