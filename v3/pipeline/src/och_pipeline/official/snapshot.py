@@ -11,6 +11,7 @@ import datetime as dt
 import gzip
 import hashlib
 import json
+import urllib.parse
 from functools import cache
 from pathlib import Path
 
@@ -44,23 +45,40 @@ def now_utc() -> str:
 
 
 def fetch(
-    adapter: str, key: str, url: str, *, data: bytes | None = None, accept=None, **kw
+    adapter: str,
+    key: str,
+    url: str,
+    *,
+    data: bytes | None = None,
+    accept=None,
+    secret_query: dict[str, str] | None = None,
+    secret_json: dict[str, str] | None = None,
+    **kw,
 ) -> bool:
     """Download ``url`` and store it as ``key``. Returns True on HTTP 200.
 
     A failed download keeps the previous snapshot, if any, and records the failure. ``accept``,
     if given, is called with the body; an answer it rejects counts as failed (an API that says
-    "limit reached" with status 200).
+    "limit reached" with status 200). ``secret_query`` (added to the URL) and ``secret_json``
+    (merged into a JSON body) carry API keys: they are sent but never recorded, so
+    SNAPSHOTS.json holds the URL and body without them. Empty values are left out.
     """
-    r = http.get(url, data=data, **kw)
+    send_url, send_data = url, data
+    if secret_query and any(secret_query.values()):
+        sep = "&" if "?" in url else "?"
+        send_url = url + sep + urllib.parse.urlencode({k: v for k, v in secret_query.items() if v})
+    if secret_json and any(secret_json.values()) and data is not None:
+        body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
+        send_data = json.dumps(body).encode()
+    r = http.get(send_url, data=send_data, **kw)
+    err = r.error
+    for v in [*(secret_query or {}).values(), *(secret_json or {}).values()]:
+        if v and err:
+            err = err.replace(v, "***")
+    r = http.Response(**{**r.__dict__, "url": url, "error": err})
     if r.status == 200 and accept is not None and not accept(r.body):
-        r = http.Response(
-            **{
-                **r.__dict__,
-                "status": 0,
-                "error": "answer rejected: " + r.body[:200].decode("utf-8", "replace"),
-            }
-        )
+        reason = r.body[:200].decode("utf-8", "replace")
+        r = http.Response(**{**r.__dict__, "status": 0, "error": "answer rejected: " + reason})
     idx = index(adapter)
     entry = {
         "url": url,

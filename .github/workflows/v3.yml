@@ -89,6 +89,11 @@ jobs:
       - name: Install
         run: pip install -e '.[dev]'
       - name: Run the tagged steps
+        env:
+          # free data keys (GitHub Actions secrets); a missing one leaves that source unfetched
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
         run: |
           tag=$(printf '%s' "$MSG" | grep -o '\[official:[a-z,_-]*\]' | head -1 | sed 's/\[official://; s/\]//')
           echo "steps: $tag"

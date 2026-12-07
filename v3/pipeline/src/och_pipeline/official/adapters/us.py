@@ -16,6 +16,7 @@ import csv
 import io
 import json
 import math
+import os
 import zipfile
 from functools import cache
 
@@ -183,6 +184,7 @@ def fetch() -> int:
                 c["bls_api"],
                 data=body.encode(),
                 headers={"Content-Type": "application/json"},
+                secret_json={"registrationkey": os.environ.get("BLS_API_KEY", "")},
                 accept=study_refetch.bls_succeeded,
             )
     return fails
