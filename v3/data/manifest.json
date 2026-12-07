@@ -23,6 +23,12 @@
    "synthetic_test_results.json": "fdb4011c44dc77466db4cb5b38ad7dd09d5323a66351ef74cf85962389747706",
    "validation_summary.json": "e8e50eb752bef5a363c8abbb80602acd3f8b7bd21185669fd98bcfaf58147546",
    "yearly_changes.csv": "3c3ae1cd452c104180d3b69a77366af51fa708cb172dd4471f7a7ccc75605a07"
+  },
+  "official_snapshots": {
+   "worldbank": "4180180382005111674860b8d87241df347606ec2bf533780c5cb0026cd172c8",
+   "us": "32261b2decea35411da8b44c55fa7af021c6597a2e9b9d6b3162be78a88bc102",
+   "uk": "ec4a1f01f5fdbc95cbe21863b195b5618431975808fe95ddf8bfb4e77f9f6132",
+   "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d"
   }
  },
  "files": {
@@ -30,9 +36,13 @@
    "sha256": "25ad8ff06ffb815b7652a8a94f9e8d385683958f9befeaf0f09c7a68a2455e03",
    "bytes": 33783
   },
+  "baseline.json": {
+   "sha256": "d71c2f3962e3afeef7f6559d5f281a8ff1c8c5cb18cb15ab2aeb5f3428610e13",
+   "bytes": 2366431
+  },
   "cities.json": {
-   "sha256": "df3cc20e2b2c968bdb68148c9e294309c44d446c0bc907b78edefaa2b2316916",
-   "bytes": 4630
+   "sha256": "99abfb5d92a942aceb8cc493f4db2050b4f2c873eb9fb0dc86b03144f662e94f",
+   "bytes": 105844
   },
   "gaps/hong-kong.json": {
    "sha256": "afb76cdd2744ade8d6f23cd7665efc85fd6f352081eb56860be101a02f435b92",
@@ -61,6 +71,674 @@
   "news/new-york.json": {
    "sha256": "9f40ebf9569bb1f9023763184cae56188e5f32dc8201e9f476ae5d0ebf12cff2",
    "bytes": 58195
+  },
+  "official/adana/economy.json": {
+   "sha256": "45a06efbe859ead9b248243234d7e073b11d153aae84c71da33703452b5a94ec",
+   "bytes": 3792
+  },
+  "official/adana/safety.json": {
+   "sha256": "7227b92d44a7691cae4fffa99d90acf6a4992ff15a083752af9b132997e6fac8",
+   "bytes": 3901
+  },
+  "official/albuquerque/economy.json": {
+   "sha256": "0f01087e4c154178b34d00ab63afa268589640d0d99a478b88ed1ddbacbe9605",
+   "bytes": 45278
+  },
+  "official/albuquerque/environment.json": {
+   "sha256": "261ae263d134fc334f9c6e28687e7845261dc4e19ac0755d25f8b2cd17ad4143",
+   "bytes": 7921
+  },
+  "official/amsterdam/economy.json": {
+   "sha256": "4412580ab1892e10e8cb992875f0e96c60f30f5b2b5f8bec0c659acb2a31b38c",
+   "bytes": 6806
+  },
+  "official/amsterdam/environment.json": {
+   "sha256": "0de5eb7590256fc9029e097d84b5003c147025d76154d5d596704a1d13affe2c",
+   "bytes": 14939
+  },
+  "official/amsterdam/housing.json": {
+   "sha256": "9fd1cff369bc4b8a818765842c1dd5fb4dc624b9060bcc354d11824d682d740c",
+   "bytes": 4032
+  },
+  "official/amsterdam/safety.json": {
+   "sha256": "ccf52311773246ddb59a2edf4cf5687773f3e65732926ffe6069a02873eff2c5",
+   "bytes": 5674
+  },
+  "official/amsterdam/transport.json": {
+   "sha256": "6a7553a8cdc93db730d577d1a4d4244b9e568c71d91fe4e460b474c7e71e699f",
+   "bytes": 5544
+  },
+  "official/ankara/economy.json": {
+   "sha256": "6367b6346a1b28cc567aefcc124ef2aaf47b6f75d0e0f6fca057b2fad8dd7713",
+   "bytes": 3790
+  },
+  "official/ankara/safety.json": {
+   "sha256": "edd914276b7f29548668ec590dff404e51cd52b87f92e74ffa8fa69bb1963ff3",
+   "bytes": 3907
+  },
+  "official/antalya/economy.json": {
+   "sha256": "439e88cd7be05cc6b76396b912c6070e567da1e91f5a6437983e4ead7ff54575",
+   "bytes": 3798
+  },
+  "official/antalya/safety.json": {
+   "sha256": "220a6f04cf152755afdde50ce3ca96789e80043dbfbbbb95145ca21143dbb088",
+   "bytes": 3907
+  },
+  "official/antwerpen/economy.json": {
+   "sha256": "6c45510092ff57789343aa4c856f80238ad308afbeb9af686889e0b37493c18c",
+   "bytes": 6474
+  },
+  "official/antwerpen/environment.json": {
+   "sha256": "5edb37a998d1cd262a2aa5a2b07d838a025c08da2d7cb7275d25deeee86e059b",
+   "bytes": 10827
+  },
+  "official/antwerpen/housing.json": {
+   "sha256": "cb9b739a5860fd1c058195264fbf953cb52620ad22f13be58f4b6328579f07c1",
+   "bytes": 3932
+  },
+  "official/antwerpen/safety.json": {
+   "sha256": "7908b7b91c0845df734a43b609dff49a20769f54bde072fce30d31696ffd6fa6",
+   "bytes": 6236
+  },
+  "official/antwerpen/transport.json": {
+   "sha256": "bcc887b8116820ec83bddb62db4fe1bf20b4146d49c462c8bffaa54480716c5a",
+   "bytes": 7345
+  },
+  "official/athens/safety.json": {
+   "sha256": "a3bc4693f4a0597f1dd5f852e16b303fa383a05bda8c810473dc4f10bf169048",
+   "bytes": 5183
+  },
+  "official/athens/transport.json": {
+   "sha256": "f7e62d88f2c29f54ff42b345ceb213e8ee1fd5820909483ee0ec1cf9d1e2828f",
+   "bytes": 3901
+  },
+  "official/austin/economy.json": {
+   "sha256": "c90a799a26c50b38dbee46b9cfa3fe0a83badb665446605d260a495160f27bbb",
+   "bytes": 45282
+  },
+  "official/austin/environment.json": {
+   "sha256": "6bdc2917b01186b627601a0b378b545e0dec4c05220b9e899ce439cb79e14bf5",
+   "bytes": 7943
+  },
+  "official/baltimore/cost_of_living.json": {
+   "sha256": "ae06fb6f0ed3d7e322ef03afb7c6dbf4231dc16aa578e52443fd444ab04396e2",
+   "bytes": 24790
+  },
+  "official/baltimore/economy.json": {
+   "sha256": "8784b749e007f00eed43ba9c24649fc876e06603b16fd6c84524f59dab46a08a",
+   "bytes": 45344
+  },
+  "official/baltimore/environment.json": {
+   "sha256": "08f6c73c2e38f06787a1d28d047925ed810d0743d4d419a9cb5dbbcceb3d8760",
+   "bytes": 7960
+  },
+  "official/baltimore/housing.json": {
+   "sha256": "0e737dad1dbde320ccaadc1bbf2b797994137fc750e80d763f775eaabf3021e5",
+   "bytes": 46887
+  },
+  "official/barcelona-es/economy.json": {
+   "sha256": "b44cef683e7e56cc3c282b0490931483e457e1e037ba0dfa01cc2b53162d43ee",
+   "bytes": 5850
+  },
+  "official/barcelona-es/housing.json": {
+   "sha256": "15edfa6be742597b0a9256be5423524fb508f26094d126543758bcab1d0a631a",
+   "bytes": 4246
+  },
+  "official/barcelona-es/safety.json": {
+   "sha256": "8899d523b7386e2c16517c17276b77c82400b5530ea3c6037f12364db5009512",
+   "bytes": 5233
+  },
+  "official/barcelona-es/transport.json": {
+   "sha256": "cb1803a4bfaf2303c4a5326e4ac201666d0c7992924a85fb4bd5e56f4c58931a",
+   "bytes": 5229
+  },
+  "official/berlin/economy.json": {
+   "sha256": "25b684518bd8d1438724bcc06677179796afe478762880a176a803d35f09e0b4",
+   "bytes": 7600
+  },
+  "official/berlin/education.json": {
+   "sha256": "e1ad048b9704d73d733bf22201f538eb4b2ed8b1f3e2783de26af0f2bb8bdfdf",
+   "bytes": 5070
+  },
+  "official/berlin/environment.json": {
+   "sha256": "92fecab90b5adb18aa808bf3d7e1dc16bbfa3dd1b1aac1fa61dbd8723afbca60",
+   "bytes": 13962
+  },
+  "official/berlin/housing.json": {
+   "sha256": "b9adae3570a1309a7d0d7de5ee13f3c747cd8692168f1c7b1c7632679f8b2c2b",
+   "bytes": 5492
+  },
+  "official/berlin/safety.json": {
+   "sha256": "0845f429bb8a565bf7679aee503edd4f36d16632127448ec7bb5813fe2dd6292",
+   "bytes": 7635
+  },
+  "official/berlin/transport.json": {
+   "sha256": "f727c08fd850cc73dfcdc45116468f38e0c09b95c6f47bbb1298e62c811493df",
+   "bytes": 7411
+  },
+  "official/birmingham/economy.json": {
+   "sha256": "0178990261eba4fe43c5d8a6a73c4042f35a6e27c30c41de0c68af178a1742d1",
+   "bytes": 55173
+  },
+  "official/birmingham/environment.json": {
+   "sha256": "21c226fe09d677c8ac6ecba1b676b9d53b0de6cb1f0249f95abbdd0ddb14ad95",
+   "bytes": 14276
+  },
+  "official/birmingham/health.json": {
+   "sha256": "eeea69cc2431994e9130238895fa780805bde9955d392ab1e4dbdcdd925866b9",
+   "bytes": 11406
+  },
+  "official/birmingham/safety.json": {
+   "sha256": "bfccbdf701dfa49002915fd014ba914afa6f4e7a9c9bf81bcc7d7e0d61f11d14",
+   "bytes": 4868
+  },
+  "official/birmingham/transport.json": {
+   "sha256": "bf372accb2b805610a8ebb13a9be80e4c80c990d3b3bc1b95d9d2b8756156449",
+   "bytes": 6645
+  },
+  "official/boston/cost_of_living.json": {
+   "sha256": "82bb489a39a565631f0daaabd80c520731da48d88fddbf83daa7f828720f9782",
+   "bytes": 25625
+  },
+  "official/boston/economy.json": {
+   "sha256": "3d483135126319609927aad5526fb40cdbb2bebcfe7904264d603a0764cf6e9a",
+   "bytes": 45308
+  },
+  "official/boston/environment.json": {
+   "sha256": "7919390ca22ca35782ded9555cd068ca591cec7e8261bdb714651e90714355e3",
+   "bytes": 7958
+  },
+  "official/boston/housing.json": {
+   "sha256": "9922248c954e99159f8a423c96bde5bb70325858120d0c768418e6e6bbdf530c",
+   "bytes": 46876
+  },
+  "official/bremen/economy.json": {
+   "sha256": "06afa7a8ddb25e7988ece812719224715ee26496d60071ba5ab8a0b406e27e76",
+   "bytes": 7605
+  },
+  "official/bremen/education.json": {
+   "sha256": "60ff79ca05ebd69c29b3890a96301e35dc6e730592eae9f5da47594457faa2f7",
+   "bytes": 5065
+  },
+  "official/bremen/environment.json": {
+   "sha256": "77906dd9b46254e093ff57552ceab5bd99edc8bd12eed119854ef43d7e7687d3",
+   "bytes": 13622
+  },
+  "official/bremen/housing.json": {
+   "sha256": "c66eb249d7383ff5e6dccdf76b516bdd1d5d2a3116ae758d7aa6e84ad8c6e478",
+   "bytes": 5492
+  },
+  "official/bremen/safety.json": {
+   "sha256": "6c893567c45c969229a0f6e83c75a3a3420e2f21b0da3d837e1dbe8489a7a57a",
+   "bytes": 7572
+  },
+  "official/bremen/transport.json": {
+   "sha256": "9c0994cfef15b5c26b34859eaa38ca850586791c81fa9d10cdd71f446850ac71",
+   "bytes": 7396
+  },
+  "official/brooklyn/cost_of_living.json": {
+   "sha256": "afc1afbfa8db4df05cf2a67c4132af9737100a20564c314e643f66495a4a9a33",
+   "bytes": 46839
+  },
+  "official/brooklyn/economy.json": {
+   "sha256": "e905babd12091532f8af7b604ea9bc02d84158cf7c485314c37876276f3f5f6f",
+   "bytes": 45361
+  },
+  "official/brooklyn/environment.json": {
+   "sha256": "1fb47acc956cc92ef70341a61eedb9250e7784a8a9dbcd2956e20b14c801ed0f",
+   "bytes": 7977
+  },
+  "official/brooklyn/housing.json": {
+   "sha256": "f4e33c86bd5aa751e0e4514c49aabf4e610798ad17bbb0f542fc617e905e784b",
+   "bytes": 46841
+  },
+  "official/brussels/economy.json": {
+   "sha256": "2948cf6e14e2f7386e333dc4ce93319cb63d1fafead8b1e1611b0e955b962f7a",
+   "bytes": 6514
+  },
+  "official/brussels/environment.json": {
+   "sha256": "a01986903cdc53732b930cf17251a59eb1101bc056e10bb8e356fc7b82f85cf0",
+   "bytes": 14163
+  },
+  "official/brussels/housing.json": {
+   "sha256": "f05948f9e4890fb21c4b11a08c372e2a98d03ea3c5731e7a3f11b0bc3b92e96f",
+   "bytes": 3947
+  },
+  "official/brussels/safety.json": {
+   "sha256": "61ffe156f03a0195398418879135cac982d20034a4d0140ab51bf14101affc5f",
+   "bytes": 6273
+  },
+  "official/brussels/transport.json": {
+   "sha256": "d49e0786e7c2dc6baf160a8f6b3ebf519d9918387907ab0f2335b342cc61a23a",
+   "bytes": 7371
+  },
+  "official/bucharest/economy.json": {
+   "sha256": "7caff46e1b03a4197ffb98a614629e19cb8b013c4aacfc38e9a6fb66b0ee3fae",
+   "bytes": 4015
+  },
+  "official/bucharest/environment.json": {
+   "sha256": "9644a927645c14e3378efda12765f201044279acec96d264eb10bd537681bc67",
+   "bytes": 10358
+  },
+  "official/bucharest/safety.json": {
+   "sha256": "c85f96e3320817283449ef6a02116b1edb0bcb968e5003b31342ec63cfc99fd3",
+   "bytes": 4442
+  },
+  "official/bucharest/transport.json": {
+   "sha256": "8140d72ded7f5ba5548fd38e43e492a096d7e7e242a32d19566bde4974175312",
+   "bytes": 3836
+  },
+  "official/budapest/economy.json": {
+   "sha256": "4dfdb8e9fcfe92445a8990f06949e3aa5b01adbe9c0e0d4b3d0e34a0bf59dbbe",
+   "bytes": 4505
+  },
+  "official/budapest/environment.json": {
+   "sha256": "2b9d21a253ba8d041e3c41e43d2fbd3e62f0baa3c64dc2442fe4654f768c4987",
+   "bytes": 11273
+  },
+  "official/budapest/safety.json": {
+   "sha256": "63917d39ccb8edfb9155fc84611c619c6b249354edafb71a33218ee83600e089",
+   "bytes": 5968
+  },
+  "official/budapest/transport.json": {
+   "sha256": "fd3ea3b1dafd9686d8ce135e0e05184f9d31b5e3316664e2fb7a718840652ce1",
+   "bytes": 7041
+  },
+  "official/bursa/economy.json": {
+   "sha256": "f257a5b0eb16f40d011bfe0d736ac699c0741a1da7ab705916cc23c03f168254",
+   "bytes": 3792
+  },
+  "official/bursa/safety.json": {
+   "sha256": "9c3723dde4012837758a1c40f7e2ea410a6f7082645e86c3c37bed845dd71bb3",
+   "bytes": 3901
+  },
+  "official/charlotte/economy.json": {
+   "sha256": "5db1e56461b2641c10b9fe76f47f2888f92bb78374fe529886147a54808f1d11",
+   "bytes": 45303
+  },
+  "official/charlotte/environment.json": {
+   "sha256": "5c2d96370f2112be7818ea097ee1088197343991f93f9c1c8419437de4cf3d4f",
+   "bytes": 7967
+  },
+  "official/chicago/cost_of_living.json": {
+   "sha256": "9c4ac7307c52ba727a74c7ca329b00a6a9644c2376be015c825c63d297ebcf12",
+   "bytes": 46838
+  },
+  "official/chicago/economy.json": {
+   "sha256": "643a6693d946e103e7256a5bd198ae434de5d5bd8981f085f3152caddd9a8e36",
+   "bytes": 45331
+  },
+  "official/chicago/environment.json": {
+   "sha256": "82f6f809d06cf4133dc660dd81885bf55dfda2303f53c17eda652320f94cb94f",
+   "bytes": 7960
+  },
+  "official/chicago/housing.json": {
+   "sha256": "b6a68e8916d56eda2c014b7d4aa504227319b996e86f26b3ea1a6783d651283a",
+   "bytes": 46819
+  },
+  "official/columbus/economy.json": {
+   "sha256": "1f656080fb7ebf625898b8abb7f862839bce61dc0b6daa04049e1c568a94efa8",
+   "bytes": 45291
+  },
+  "official/columbus/environment.json": {
+   "sha256": "e48be023aa86ca9e270e7c9509c865ff2b5e59737ed04fe81af58bf4bb7aea9b",
+   "bytes": 7907
+  },
+  "official/copenhagen/safety.json": {
+   "sha256": "8ccd4264d8ea75e926463437f08f8ce6066e3609eae61fd243fa5f782e2f4638",
+   "bytes": 4368
+  },
+  "official/dallas/cost_of_living.json": {
+   "sha256": "d1f5f53eea11d4f2ea5beebc58d1b54b6cb43a5ad5e72a2d8d6c8e0873709396",
+   "bytes": 25628
+  },
+  "official/dallas/economy.json": {
+   "sha256": "20a6080c88029eff67ca83fca3a2ab8358585dade77c45e7f5018a4b238f741e",
+   "bytes": 45283
+  },
+  "official/dallas/environment.json": {
+   "sha256": "1c426101c2f2d6c87ce2d7bbefc66d357fe23e31651e32480ac95a8d22b715fe",
+   "bytes": 7950
+  },
+  "official/dallas/housing.json": {
+   "sha256": "d0071118ee3e46c6939cc5ad3bf159d36af13bdeffe3dc9fe7e2b30f1a5e3b45",
+   "bytes": 46869
+  },
+  "official/denver/cost_of_living.json": {
+   "sha256": "7857fdacfbd8d7e41344230f492dc22fc2d594732e0c18ac2c0b8944ef4f586f",
+   "bytes": 12525
+  },
+  "official/denver/economy.json": {
+   "sha256": "78e49c01cfb0f3182fd9fbed85a230c36e2f60f96b638849b59821676ba32c1d",
+   "bytes": 45277
+  },
+  "official/denver/environment.json": {
+   "sha256": "4413db2d8c6a1183800e768f839f88dec80cb00a7ab328860e9c94ffa3972bd1",
+   "bytes": 7944
+  },
+  "official/denver/housing.json": {
+   "sha256": "6a953028dca7de99ce3bad74fee2479ce52e65a2a02dcf9f18ed906b6dbb6d67",
+   "bytes": 20517
+  },
+  "official/detroit/cost_of_living.json": {
+   "sha256": "c4e836cbe8d01f2aaacd9896b8d38c3f31f7f286258b63ed661d3d42d9c101e7",
+   "bytes": 25335
+  },
+  "official/detroit/economy.json": {
+   "sha256": "80ee0f7afcc9029e39ff57e50c820c7b9c84c5944cfdf816624aa0ee5fdb2bd6",
+   "bytes": 45469
+  },
+  "official/detroit/environment.json": {
+   "sha256": "bee5d46e5acce42a010e0cb555b3d329fa98db7abfa6d8c81e420d5af49b6fe9",
+   "bytes": 7961
+  },
+  "official/detroit/housing.json": {
+   "sha256": "4ed2ce33aad304b7ed5f3cfed86eacf8b6e3fc4d17572b36749525fac6df9a2f",
+   "bytes": 46873
+  },
+  "official/dortmund/economy.json": {
+   "sha256": "5391dd89d2ef9b5c480a5c8803124d12c4ee0a0c702a77750c96b8bb19b15d14",
+   "bytes": 7612
+  },
+  "official/dortmund/education.json": {
+   "sha256": "867325c084d84e97aafd92856e57469f61650c85461effd08cdc617a4784ad61",
+   "bytes": 5066
+  },
+  "official/dortmund/environment.json": {
+   "sha256": "57adc8dd6fe15707a1edcd443d581526542e3dfdd8d2bf11b6cf35ef29abbb8c",
+   "bytes": 13412
+  },
+  "official/dortmund/housing.json": {
+   "sha256": "f278264d0e0324b2397358ecd443bfd1c44d926329f6543295e3484a568b1a87",
+   "bytes": 5496
+  },
+  "official/dortmund/safety.json": {
+   "sha256": "7d9edda87326c383f36c173938263b22b770d476876c346b82285e45df910600",
+   "bytes": 7725
+  },
+  "official/dortmund/transport.json": {
+   "sha256": "0ee18a34c60d2f0c5f14d09836a8dd5e7ce4694424384c238ae705d8858ab71b",
+   "bytes": 7415
+  },
+  "official/dresden/economy.json": {
+   "sha256": "b2c92d4b9759e4d42eafc6cc1a15bb580f86b8d570f3aeaea1a47113dffdaba8",
+   "bytes": 7609
+  },
+  "official/dresden/education.json": {
+   "sha256": "647d9a61559c00382d90f8690fae76e8ae8d92d5c93377cd1b34e1cf1ea84e47",
+   "bytes": 5056
+  },
+  "official/dresden/environment.json": {
+   "sha256": "f91a40290becc8568676bcfd997c567faf5758a8f889519194cd799fc93888aa",
+   "bytes": 12367
+  },
+  "official/dresden/housing.json": {
+   "sha256": "9e1af590105397d37312409fc160e8f5ca161e212dcc025a72fb3cf10e16abda",
+   "bytes": 5490
+  },
+  "official/dresden/safety.json": {
+   "sha256": "0ef38ef4ae387adba2cd1c8d2797a2b9254f3bd16fb8a919346633833ce68a35",
+   "bytes": 7607
+  },
+  "official/dresden/transport.json": {
+   "sha256": "5c2b739d371a7cf6edbe3cb2fef65bc35d51875d35b69e2b74a81314411a7b05",
+   "bytes": 7408
+  },
+  "official/dublin/education.json": {
+   "sha256": "267f3423c90def10998faa844a89b20f77007ece4052be18f46b1cadc18df6a6",
+   "bytes": 3923
+  },
+  "official/dublin/safety.json": {
+   "sha256": "be733abd5b5f35fca21c5c7b8e5229d4796d1650c787af69aa854114b9cec6da",
+   "bytes": 3880
+  },
+  "official/dusseldorf/economy.json": {
+   "sha256": "06c453f9cdccae2c991a544ba468b9eea0d53996d6b53fd8f9036e404764d489",
+   "bytes": 7610
+  },
+  "official/dusseldorf/education.json": {
+   "sha256": "d09f12d02ac7f58253e017eaaacc9d5024477e4b02ef066e7b8d3db429a7d5c6",
+   "bytes": 5084
+  },
+  "official/dusseldorf/environment.json": {
+   "sha256": "802e2090e9798b1e59a79f63af5eba2671f5e70693ec93eccd2eb01d70a90842",
+   "bytes": 13318
+  },
+  "official/dusseldorf/housing.json": {
+   "sha256": "f27ddeba8858c85e8831d1d5b471f71a53cdf148eea5cd36edee00395bd7f0bd",
+   "bytes": 5512
+  },
+  "official/dusseldorf/safety.json": {
+   "sha256": "168ce10fe063b0c38fb377fb81e6eac18c3413b1f9f073ad9c026c41fa30fbd1",
+   "bytes": 7582
+  },
+  "official/dusseldorf/transport.json": {
+   "sha256": "84d5b0908a758152a00f6993a2a1458603cf4b494300dac8cbde7ff2c810b9e1",
+   "bytes": 7421
+  },
+  "official/el-paso/economy.json": {
+   "sha256": "abfda50c525ce14b7ee20c32421cca29f5a81dd07e1cb8d3c1d1767690caadcf",
+   "bytes": 45289
+  },
+  "official/el-paso/environment.json": {
+   "sha256": "abc1f70f9e3fe415593cd4345ec6aa602a0618dc3137bb203d1a54d4a9c17d3c",
+   "bytes": 7919
+  },
+  "official/erzurum/economy.json": {
+   "sha256": "86eba32fcddeec1fd60878f6db06cedaa35ef21a42fc044ed72fec4cb62cc821",
+   "bytes": 3793
+  },
+  "official/erzurum/safety.json": {
+   "sha256": "0f012e7418b3730d661df2a75b42b9c7ec196e55036d78bc23c962d657ec6f67",
+   "bytes": 3904
+  },
+  "official/essen/economy.json": {
+   "sha256": "4cb8b4de2eb8406c896e95b55e7b6d90dca72eb2d58e30d36767ea6e3fe85961",
+   "bytes": 7597
+  },
+  "official/essen/education.json": {
+   "sha256": "e70ad0192569d0f2cf35527bf7cf711f50b0af97f993304b000116d817753518",
+   "bytes": 5059
+  },
+  "official/essen/environment.json": {
+   "sha256": "3b6a03e2ac2f4c4696e9c2f33312ab90d97e68fc425502d4306bdbf5b941cd29",
+   "bytes": 13288
+  },
+  "official/essen/housing.json": {
+   "sha256": "7b87876442e9af3941fe87a5ec8145d5374ba8536ba6ea79b1bf576b0987107f",
+   "bytes": 5488
+  },
+  "official/essen/safety.json": {
+   "sha256": "fef95a19893323459fa983f43c12c6831ab0dc1795964f59d5a8c3a03d88bfc7",
+   "bytes": 7598
+  },
+  "official/essen/transport.json": {
+   "sha256": "7f9492646a4478a451e7085413d1be64771c4f2ddf3d2eb587e29a1a636522e0",
+   "bytes": 7399
+  },
+  "official/fort-worth/cost_of_living.json": {
+   "sha256": "8bd2569da2fc343ca0f0cff7f265fec09453fcb52586f0fb2cc27e7150419269",
+   "bytes": 25632
+  },
+  "official/fort-worth/economy.json": {
+   "sha256": "a8e00c2245753a9e5adecd3edb2b8d1be08c04e7519aa47beb135a99efca2b6b",
+   "bytes": 45294
+  },
+  "official/fort-worth/environment.json": {
+   "sha256": "0000f23df089d053f838d9d3bec632f44d5a839de7c5c1fc60760c1048bed3d6",
+   "bytes": 7954
+  },
+  "official/fort-worth/housing.json": {
+   "sha256": "d2d1e8336e653e51a2fc6ec7f30e3d9494610d379caee76d2b81c9d1bdfd8bb5",
+   "bytes": 46873
+  },
+  "official/frankfurt-am-main/economy.json": {
+   "sha256": "8ff2fbaf9c74722192da86981825c6da1915d515cd2474d5c08a44cc44fe9d39",
+   "bytes": 7626
+  },
+  "official/frankfurt-am-main/education.json": {
+   "sha256": "0047d64863a55c4df334ecf4b56e1ffe289c7e3db43949cc02f43bb261e0c4f1",
+   "bytes": 5103
+  },
+  "official/frankfurt-am-main/environment.json": {
+   "sha256": "04b711bbab9a12bd6d19259ae5681d987d92d2c2fff383f6e12cf7248e0a1a85",
+   "bytes": 13682
+  },
+  "official/frankfurt-am-main/housing.json": {
+   "sha256": "f4985bd075dce32f36f3f91275c9a2488c945b25ef0c985d6ca7579516a5709a",
+   "bytes": 5531
+  },
+  "official/frankfurt-am-main/safety.json": {
+   "sha256": "e48a617124de9d162f02f3d01079b4a406aae90284a7c233a021b1bf85c3e8e7",
+   "bytes": 7640
+  },
+  "official/frankfurt-am-main/transport.json": {
+   "sha256": "f8f43e3b628c1ebae4501ce2df307ff2a15f1f8962b47481e521b353b04f4364",
+   "bytes": 7452
+  },
+  "official/fresno/economy.json": {
+   "sha256": "d89b5df5635102d495774cf91eaa7d298ee1657d5117815151e230d5b8497f83",
+   "bytes": 45373
+  },
+  "official/fresno/environment.json": {
+   "sha256": "0ee2ae36815335fe7a6f3beeaa5ecd832561c3693d4a47649e9f252a077cf0a0",
+   "bytes": 7938
+  },
+  "official/gaziantep/economy.json": {
+   "sha256": "6b28f385442448c0bb2c0bf1ec68ee5e19337c3dbd03913ff1b2f938ef0c5392",
+   "bytes": 3804
+  },
+  "official/gaziantep/safety.json": {
+   "sha256": "a00088bf93b98affe54799d6e945d4a85b43a3557d54605e4d7aad496696f322",
+   "bytes": 3913
+  },
+  "official/genoa/economy.json": {
+   "sha256": "a10eb7ddf03241fbcbc038f49be24f5d0eb54e457183210a105f528724b48106",
+   "bytes": 5191
+  },
+  "official/genoa/environment.json": {
+   "sha256": "efc825fb56803dbe0b60dd18081db1a6bd7bf881fe3b9d58123f6e6e611003b0",
+   "bytes": 11206
+  },
+  "official/genoa/safety.json": {
+   "sha256": "1b4adb25d474a538e90c753849c5e88e9b3e5b118f3635220cd6a76b97f5c198",
+   "bytes": 5661
+  },
+  "official/genoa/transport.json": {
+   "sha256": "27b04832ff6bc5fcda397f911bac397d2e012c7e1f53c770dbd85fae9321f8a9",
+   "bytes": 6523
+  },
+  "official/glasgow/economy.json": {
+   "sha256": "b91bc93011b2523e50eec4e59bb2f117eaf5f7f0b5127909a463df9eca55e307",
+   "bytes": 55176
+  },
+  "official/glasgow/environment.json": {
+   "sha256": "fc41f3a7d760982ca7a47aa7ee77563132862cafde0b79d4f5c9d1a4d5c86b48",
+   "bytes": 13132
+  },
+  "official/glasgow/safety.json": {
+   "sha256": "c173d279205f6ca23cf2b18cf181fb0aae1c5063d7bba054063ba1555d50b905",
+   "bytes": 4912
+  },
+  "official/glasgow/transport.json": {
+   "sha256": "3020518f96165555e11f5a7d237cdb5a6360e09b22ec3747b07658a3cdda7110",
+   "bytes": 6219
+  },
+  "official/goteborg/economy.json": {
+   "sha256": "4a1996e91a95169c629aaf005fbff919d58d31f57ac60fea11e098be2b689705",
+   "bytes": 4749
+  },
+  "official/goteborg/education.json": {
+   "sha256": "35ce8422e7b5cf789cf16f837387359336e988a3c3185a5e4dc13fe3172768f4",
+   "bytes": 4200
+  },
+  "official/goteborg/environment.json": {
+   "sha256": "c39f14dce24c961cfa3aec0be2fd3fd7f58e5ad7c8bf2d9a4797f0f1ae424577",
+   "bytes": 14144
+  },
+  "official/goteborg/housing.json": {
+   "sha256": "a88f427436a6236d4f577193d3d34e81c2a3b044e396faedd061e2851a7df142",
+   "bytes": 4187
+  },
+  "official/goteborg/safety.json": {
+   "sha256": "0c4ef5b252a6c8ba0f9601a1d1a067ed91fd9108ead4d1f28b5b59546c7267f0",
+   "bytes": 4097
+  },
+  "official/goteborg/transport.json": {
+   "sha256": "721d93547bd3ff80ffc08846f9c0aaf4d686b4917a7c73f936eb634453d6dddc",
+   "bytes": 4322
+  },
+  "official/hamburg/economy.json": {
+   "sha256": "3d831fe530a4912818dff9e6665726ea80a6c4f4734c8c406c02c4e5f45672a0",
+   "bytes": 7587
+  },
+  "official/hamburg/education.json": {
+   "sha256": "ed3a20bfae80ad4c67b475fb38508f33da5de3a00483956766bb6e252d7c7762",
+   "bytes": 5062
+  },
+  "official/hamburg/environment.json": {
+   "sha256": "5b84faf877483930c3d93fae4281e9f32d34eaf9b5c79425b8ff09308e7768a5",
+   "bytes": 13616
+  },
+  "official/hamburg/housing.json": {
+   "sha256": "7d8559ac6820c872ce767d366c4b054ea118b08b216e03920d26214b5d140c3f",
+   "bytes": 5503
+  },
+  "official/hamburg/safety.json": {
+   "sha256": "a6e2ee991f25624f0e7d83a78c5d4e03de8bd869a18ba4c05e68b0596422106b",
+   "bytes": 7628
+  },
+  "official/hamburg/transport.json": {
+   "sha256": "37c5bf231387043173ccf44910434e8c13417294fc89d0bd6e823042465ec619",
+   "bytes": 7404
+  },
+  "official/hannover/economy.json": {
+   "sha256": "a588b8e1077657806f7c2acb7f7b3517bc361830b8b2dcd46902100dfd67a20a",
+   "bytes": 7602
+  },
+  "official/hannover/education.json": {
+   "sha256": "7b2aacfdefe8c8e0bc24f20b09b8dfee740f91c40db7a0ce826cd51a6af91dca",
+   "bytes": 5072
+  },
+  "official/hannover/environment.json": {
+   "sha256": "3030470e27dbdffb32a5891291f4526533e2e238b274c9dcff533d1bcb03bd54",
+   "bytes": 13808
+  },
+  "official/hannover/housing.json": {
+   "sha256": "2cd06481645544a272629f528a96f6d2554cf5db30028c3531d010a3ed91c6d2",
+   "bytes": 5499
+  },
+  "official/hannover/safety.json": {
+   "sha256": "dd7c865a762d143fb825476ff124382e9c1e96fd00f212144020be593ba292ab",
+   "bytes": 7624
+  },
+  "official/hannover/transport.json": {
+   "sha256": "314869c51d96e95e13b30a858ad515c5df3f0ad733479e0b95fd46a055bfb867",
+   "bytes": 7426
+  },
+  "official/helsinki/economy.json": {
+   "sha256": "fe001755c811ecc9073087ec3c576ee58e6ec784aedcbb51e55ab3f42083d04b",
+   "bytes": 5620
+  },
+  "official/helsinki/education.json": {
+   "sha256": "534b977e50805f47df5bd0a21947ecdd8b5ce9290594d2e854558a839d812646",
+   "bytes": 4578
+  },
+  "official/helsinki/environment.json": {
+   "sha256": "158f0b298ac07495d4ae67cb260da13065cf0606b321db90398e03ef7fb69e1e",
+   "bytes": 12386
+  },
+  "official/helsinki/housing.json": {
+   "sha256": "d1bd82d5e3e3715bddf079555146900b9ed48b351e3fc2aa24358f221e67de37",
+   "bytes": 5885
+  },
+  "official/helsinki/safety.json": {
+   "sha256": "06a0c9eb7ac907a04734bb6f86006ed2a56fe4709df0ed6d1fa7a7c4ebe867d6",
+   "bytes": 6252
+  },
+  "official/helsinki/transport.json": {
+   "sha256": "f7f13e7297ea5a724d209260ec154ba01b2f7428328ccc52570a3fb1990893bc",
+   "bytes": 5741
   },
   "official/hong-kong/cost_of_living.json": {
    "sha256": "eedc458dea9dba86f93d601df8bdcb4d64e261b3880e879221775cc62ac0930c",
@@ -94,6 +772,174 @@
    "sha256": "2188f4d9ebc3a9c0603fbcdbd1693c17def5ac2cc8480f5ddaa724db97dac431",
    "bytes": 37263
   },
+  "official/houston/cost_of_living.json": {
+   "sha256": "b2e858170524cc6ca62961709100a71d45bec48a1ee6607cc69b50ad37c31b5d",
+   "bytes": 25340
+  },
+  "official/houston/economy.json": {
+   "sha256": "4a3df48aa99b2834e22c36ebeb21f781019bb91378b3a29dd82dfc2333784826",
+   "bytes": 45282
+  },
+  "official/houston/environment.json": {
+   "sha256": "52a89924e408a16996a436b656339e6bc8c8cfbebda5cfc78bd01e0dec80181a",
+   "bytes": 7961
+  },
+  "official/houston/housing.json": {
+   "sha256": "605a4ad30900cee9c42055c3b667763b942a15b02d47902a25e1230c60c2f2e4",
+   "bytes": 46901
+  },
+  "official/indianapolis/economy.json": {
+   "sha256": "65892802f7fcbc8a3a6b6fc5604a9a7ac26248c2e0165e36a584322819eb04b8",
+   "bytes": 45337
+  },
+  "official/indianapolis/environment.json": {
+   "sha256": "ca7cf221cd5bdf40f27c08b9ced4db3a8c46dfd56102b02b82bf3ca0db46279e",
+   "bytes": 7978
+  },
+  "official/istanbul/economy.json": {
+   "sha256": "01e964c911e5b5caac62d8272d5007fce3c5925437616516bf398c5170c28db9",
+   "bytes": 3801
+  },
+  "official/istanbul/safety.json": {
+   "sha256": "2a1cdf61f7b3b8322f8f5c76a22d8ea6925667768886fa57ce6fd33414a1e456",
+   "bytes": 3916
+  },
+  "official/izmir/economy.json": {
+   "sha256": "c0e797efebdbb6366f6be4d827d1c18bbf023015aeca7c9f2e55a830dd9a3b03",
+   "bytes": 3792
+  },
+  "official/izmir/safety.json": {
+   "sha256": "fe27a163be6f262752efc885e664b3d02001a82677110e5a00eeacdc949a8002",
+   "bytes": 3904
+  },
+  "official/jacksonville/economy.json": {
+   "sha256": "966471a1d70a17616afbd0ed19bf422d318927eeb1353bcf4409beffb064c8dd",
+   "bytes": 45318
+  },
+  "official/jacksonville/environment.json": {
+   "sha256": "d6a645feee040d476d61e1aae5fb99276025de8577a238b2e8f2b95b4b96b6f8",
+   "bytes": 7933
+  },
+  "official/kayseri/economy.json": {
+   "sha256": "9d22dbd7d980dddbd1a960a8be5f93f3abfe1d5981a42cd702617b25377daa68",
+   "bytes": 3798
+  },
+  "official/kayseri/safety.json": {
+   "sha256": "7547da479faa7919c7abea0915942f578ce8fa701a4df3fb3b4987f98745e74c",
+   "bytes": 3907
+  },
+  "official/koln/economy.json": {
+   "sha256": "c2e0ab9a44ea1a006b3abd0f7cbd7279332b578cb4332f7ac3691566a9dd44e3",
+   "bytes": 7597
+  },
+  "official/koln/education.json": {
+   "sha256": "315f95c06de7b48ce4ecb9740cb53c636d49107d68e8fec0b561aff3794a6fb7",
+   "bytes": 5059
+  },
+  "official/koln/environment.json": {
+   "sha256": "72b7f8e937593ffcaa6633e48b78a93afceda8075ba0f7e6ae1cc2a1de908010",
+   "bytes": 13386
+  },
+  "official/koln/housing.json": {
+   "sha256": "6f3f889425a9541f52c48f0a2245724269e5bd18b00062753dfa2c32d6c1f4c6",
+   "bytes": 5494
+  },
+  "official/koln/safety.json": {
+   "sha256": "b60859fbed13ab79a87bde2a2a0d8c6928507b828bcdef00125207d3cc7f0c28",
+   "bytes": 7601
+  },
+  "official/koln/transport.json": {
+   "sha256": "0831deedda2c2186e3c26017a9cadf4b1a2a5d98ba75bd47aabb0ab532e52a08",
+   "bytes": 7405
+  },
+  "official/konya/economy.json": {
+   "sha256": "3177f060ccec15b0962cf7ae068378aac2713967c4fa35f761ce444bcf159778",
+   "bytes": 3792
+  },
+  "official/konya/safety.json": {
+   "sha256": "0a6f6d2de41b05ad6e2a40dd05ea04c358e3d9a49d35fd9a538b9c6757db1a62",
+   "bytes": 3901
+  },
+  "official/krakow/environment.json": {
+   "sha256": "98e792aca011fc0e2e62d3dcd2e38f02def4a280823bf512407774c005384372",
+   "bytes": 12549
+  },
+  "official/krakow/housing.json": {
+   "sha256": "8a8b82595e444574163f80c6b48c0be19c93fcbd723f2af4a2b42150ac22cabb",
+   "bytes": 3844
+  },
+  "official/krakow/safety.json": {
+   "sha256": "35d6a271b4fcebae177443b31296b7f4fc0172045d509d401c6cf5ce8e733aea",
+   "bytes": 4409
+  },
+  "official/krakow/transport.json": {
+   "sha256": "9ce66a8ea46b8679bb2283db1a05e39b019160fe8fb573ee801940c1affa2b64",
+   "bytes": 6462
+  },
+  "official/las-vegas/economy.json": {
+   "sha256": "7bf031992e8b06811a02200e6fdb63152876f23ca82d49d81c385f8e3dc8786e",
+   "bytes": 45363
+  },
+  "official/las-vegas/environment.json": {
+   "sha256": "ee5ac2c4eb236f8eb065c1c405d2deae26126854ac5e491f17cf843de0e9af46",
+   "bytes": 7968
+  },
+  "official/leeds/economy.json": {
+   "sha256": "4bd94b352a09ddea2413c340ff360363007f444ad011bcee157b44604db3ea27",
+   "bytes": 54646
+  },
+  "official/leeds/environment.json": {
+   "sha256": "0dbef3f3fbce97ac5f768e2b1c80b0dc1e0f77902436f46957e3cd063f5c82f8",
+   "bytes": 13982
+  },
+  "official/leeds/health.json": {
+   "sha256": "1ba674ca444b5f91401b6d4d0d58965298c9599fb50855a9120f0c251f3e3112",
+   "bytes": 11396
+  },
+  "official/leeds/safety.json": {
+   "sha256": "0ac67f753757a0e6795a6dce0f8af4f06eacf6660756f706add309c11b0f363f",
+   "bytes": 4856
+  },
+  "official/leeds/transport.json": {
+   "sha256": "793bac29cf0e693ed51c314711e592ca056b00c39b98b698f76aca4a32dbd7b3",
+   "bytes": 6614
+  },
+  "official/lisbon/economy.json": {
+   "sha256": "b9bcc2273be4b6c63a83de3619ecc6f2b9b0efe6c22232b31a337f21ec27a53b",
+   "bytes": 3977
+  },
+  "official/lisbon/housing.json": {
+   "sha256": "8e7b429a03d19050f76381a7b8a2d62b6978b5caecaedfe59874e8667c518c45",
+   "bytes": 5267
+  },
+  "official/lisbon/safety.json": {
+   "sha256": "f24978ab7a72b59b59082bf1e8bddcd8cf298ab37eec9d306bc7f470e2d1e34d",
+   "bytes": 7206
+  },
+  "official/lisbon/transport.json": {
+   "sha256": "7ae0ef15e89102c832024898393c6f995ca31689059d8f40d70b0b0a4bac5977",
+   "bytes": 5867
+  },
+  "official/liverpool/economy.json": {
+   "sha256": "581b15741235edf10a0b53eb3c7eef2cd6953fbaf863bba3986f0e06b505bd0e",
+   "bytes": 54717
+  },
+  "official/liverpool/environment.json": {
+   "sha256": "867fddcee6bba86549fb1ff8a4767583e19ad06bb7e80b01e665b4aefe1259db",
+   "bytes": 12352
+  },
+  "official/liverpool/health.json": {
+   "sha256": "d3e508a33db18880ebc45de520c8f762d9248bb59cf0a225e133fa1dde5f766c",
+   "bytes": 11409
+  },
+  "official/liverpool/safety.json": {
+   "sha256": "11ffd84452764cd1d783913cae58d1cbac7e41538e97ea21826af9ab5349d2a2",
+   "bytes": 4866
+  },
+  "official/liverpool/transport.json": {
+   "sha256": "00ac86194ca28229405b908184bedbfbb39626e00b19f45888e0788f9e172128",
+   "bytes": 6638
+  },
   "official/london/cost_of_living.json": {
    "sha256": "b963ce62369c98eb3beb55e70f1db4abb0dd2b8e2a4160fbdd544353c36251ea",
    "bytes": 76374
@@ -125,6 +971,186 @@
   "official/london/transport.json": {
    "sha256": "bd360d397dca74301bf2bcb77c59d9d85732b914863287c9edddf0debc66db49",
    "bytes": 71879
+  },
+  "official/los-angeles/cost_of_living.json": {
+   "sha256": "7c84ac477df1a3467c4c6a84bc0f074cc800ab5de647eab409199e99bd9f5d78",
+   "bytes": 46834
+  },
+  "official/los-angeles/economy.json": {
+   "sha256": "ce26c456cd9cda16296af0ec6ef05a01d26f00d66122348866f634d198d3c8ad",
+   "bytes": 45380
+  },
+  "official/los-angeles/environment.json": {
+   "sha256": "3fdca665cf9e7b7b98164551789c5def3fd1fd8975648a1d25d8a2646ac6c3d2",
+   "bytes": 7983
+  },
+  "official/los-angeles/housing.json": {
+   "sha256": "68ca22ee403540c61d8c2717ebd77957530e1515d3ee06034e1e7167bb7f1816",
+   "bytes": 46817
+  },
+  "official/lyon/economy.json": {
+   "sha256": "d87503f8a79f1f5f2c74c485b4145b4386d7ad881e28facea6c465c1eb6d0906",
+   "bytes": 5684
+  },
+  "official/lyon/environment.json": {
+   "sha256": "bfc6816513920de66fe69682867c152507fa1ce4662306c2d60b6717e13e95ba",
+   "bytes": 11965
+  },
+  "official/lyon/safety.json": {
+   "sha256": "9ddc9bab236fef7e96fe3536ca6eeaacb4eaf41054c7eb43221a26c0e52075b2",
+   "bytes": 5636
+  },
+  "official/lyon/transport.json": {
+   "sha256": "3d71e39b80b3ecd1520f78d458558175a97a3c8a02e070f48a84d18ab2a36fea",
+   "bytes": 5520
+  },
+  "official/madrid/economy.json": {
+   "sha256": "85a4a3a340640abf140782ff00bd757e96c91d9acfe77879319e6f02848724c8",
+   "bytes": 7879
+  },
+  "official/madrid/environment.json": {
+   "sha256": "7fdf9243d8306d4bd509b03e0831811859cc171784b2b1b10bb6a25dfe645011",
+   "bytes": 13688
+  },
+  "official/madrid/housing.json": {
+   "sha256": "214de4c8ffd404725fa30505ed6492aac8d3ac91b2dc2a60910104cd4a2506e3",
+   "bytes": 5258
+  },
+  "official/madrid/safety.json": {
+   "sha256": "928e73e63a35cc84b578214cfee4b7735dfe5465c5868d13cf0665491741c807",
+   "bytes": 7358
+  },
+  "official/madrid/transport.json": {
+   "sha256": "33faa0817af77f54e3cf20a1e389d0ea3c23f59c9a4b9236392249aa52fefd12",
+   "bytes": 7016
+  },
+  "official/malaga/economy.json": {
+   "sha256": "e5e4b853541db6766fb8309e0504968522665fc331344dc313f9eecee782b891",
+   "bytes": 6788
+  },
+  "official/malaga/environment.json": {
+   "sha256": "12c981f2a6fab840e2d5e6c05bfca0f59b5915e4b1fdac599cd9f6b63123fadc",
+   "bytes": 9846
+  },
+  "official/malaga/housing.json": {
+   "sha256": "fc43e7d598c395169c66b6a3824a94cb8ccbdafc79dad21bb76a2cb262f403ec",
+   "bytes": 5172
+  },
+  "official/malaga/safety.json": {
+   "sha256": "897bfa52090ce9b66e498a71e210e2ca0ca99cc8c5d533672388167219f2aa6c",
+   "bytes": 7238
+  },
+  "official/malaga/transport.json": {
+   "sha256": "c0b8a55edeb5af11896c2ba20da90461a45640058b9a627ab31f3ab0edaf36eb",
+   "bytes": 5772
+  },
+  "official/malatya/economy.json": {
+   "sha256": "268cebbb9c3dc684856e96be330ad3c95082585461b4e2cc21fa70157f853c78",
+   "bytes": 3798
+  },
+  "official/malatya/safety.json": {
+   "sha256": "eb34e5bd2875de6b427652eeac7913057b3b1b7950024ac22af56ddec5141f74",
+   "bytes": 3907
+  },
+  "official/manhattan/cost_of_living.json": {
+   "sha256": "ac317c12c6694472f7df34eb9a350891dc59a4ef54ef6dc35fa94bef088be816",
+   "bytes": 46840
+  },
+  "official/manhattan/economy.json": {
+   "sha256": "d82c6ad9c0ba8b47a82785dd25978f86f9d4d780141d3ec0d8293d6f8276bd9d",
+   "bytes": 45341
+  },
+  "official/manhattan/environment.json": {
+   "sha256": "e885d42191692e84166c734b20f056dc873b126e62af0879c2c4faa612aa3e87",
+   "bytes": 7978
+  },
+  "official/manhattan/housing.json": {
+   "sha256": "9f835d77402570e5beca7b46aab7efe573346a6d7bc63deec093155bd80f4463",
+   "bytes": 46842
+  },
+  "official/marseille/economy.json": {
+   "sha256": "07a74aab560511a69977bcbc8da73f39ddf3511774cf17807c0838c38b190696",
+   "bytes": 5803
+  },
+  "official/marseille/environment.json": {
+   "sha256": "2f1715d6cf1915721707c083f59ffe59ebb00759bde202ea09633e8501bac85f",
+   "bytes": 12166
+  },
+  "official/marseille/safety.json": {
+   "sha256": "d4f680051c975d33c4514bb0bc033b57926cd297153f81e0852e62bdceea3893",
+   "bytes": 5862
+  },
+  "official/marseille/transport.json": {
+   "sha256": "0ccde2f8315a9ced33cdf6b6792f88a8c8ca197aa3d0213578ad127ffedb6eb0",
+   "bytes": 5542
+  },
+  "official/memphis/economy.json": {
+   "sha256": "49f36a095898caa3034202adee73ef9a83e33798b3ef9b6a6885277731b7924c",
+   "bytes": 45347
+  },
+  "official/memphis/environment.json": {
+   "sha256": "3c018cdadef3e95d35da5462224af1e69d8307e706a601943913e2acdb229053",
+   "bytes": 7943
+  },
+  "official/milan/economy.json": {
+   "sha256": "43bf7b6edcdf48433040fe5b3984dde41a943098e71c44c4f5516d45517f785f",
+   "bytes": 5064
+  },
+  "official/milan/safety.json": {
+   "sha256": "924b095e65ff977088fd53ff4cfb74f209d652f872027c92c2bf366a41752171",
+   "bytes": 4344
+  },
+  "official/milan/transport.json": {
+   "sha256": "6f8badebcc55864362592064ac5b1e4e7904e217ca9eda6aaec885da8f8ec13f",
+   "bytes": 6608
+  },
+  "official/milwaukee/economy.json": {
+   "sha256": "f0702abae9af0514cccb7d7ea8fe156ca5ffd7fce4902200e8194a233eedee7c",
+   "bytes": 45340
+  },
+  "official/milwaukee/environment.json": {
+   "sha256": "7de3cdf84b1cc3a258aa1e3dbcaebcfa72289d92350f589507aa4df426ab23bf",
+   "bytes": 7957
+  },
+  "official/munich/economy.json": {
+   "sha256": "7f1253ad232303550c2e9eed9b4c3d53573797612584071917100d8af8a54aab",
+   "bytes": 7600
+  },
+  "official/munich/education.json": {
+   "sha256": "32145f0df02f00a6e244e18f4980f309bf779020c78116f78d2e6ff713368206",
+   "bytes": 5067
+  },
+  "official/munich/environment.json": {
+   "sha256": "b6a4c3581acb40f9e0902120b69ccb9929b161a6480b0a316de82febbb77ba30",
+   "bytes": 13250
+  },
+  "official/munich/housing.json": {
+   "sha256": "e586af8568119280e5633cf165d2c48ba639d0aa6a2bd0999fc148e419de9aa7",
+   "bytes": 5510
+  },
+  "official/munich/safety.json": {
+   "sha256": "b6654764c62911b6db4f8826b62f8a7b7b80802986251139910d75eafc4627da",
+   "bytes": 7620
+  },
+  "official/munich/transport.json": {
+   "sha256": "5b6144e1185d65548637e7a6e47ebf94e8ba8e5765654e545cdcb3255aa36070",
+   "bytes": 7418
+  },
+  "official/naples/economy.json": {
+   "sha256": "a4a4895f3b8e57048b33b5f23fa83bc3c9e06b39c5187152d7940f032683eee2",
+   "bytes": 5075
+  },
+  "official/naples/safety.json": {
+   "sha256": "02fe080f3ccc92ad2d3663bcc22a079620bf833cf08239327e2ffc2b1bb4bd1f",
+   "bytes": 4344
+  },
+  "official/naples/transport.json": {
+   "sha256": "e9dca239ef03119d19349be230ac49c782ac9a533750a45ee824a4e31a73ecbf",
+   "bytes": 6609
+  },
+  "official/nashville/environment.json": {
+   "sha256": "abd3a82640062c8ae1e7ac5378bea82fbb2d252090df8c2d305a17f77bb72fdf",
+   "bytes": 8003
   },
   "official/new-york/cost_of_living.json": {
    "sha256": "950da12980a2d00d3a23123752e7c07ce9fc7b408377ac0661bb85b0f537c133",
@@ -158,6 +1184,594 @@
    "sha256": "2183510a5257cb6828d5c0c38e1ba9e60f22f41c7406e195fc5eb3f16e87bd3e",
    "bytes": 71583
   },
+  "official/nurnberg/economy.json": {
+   "sha256": "f699f25f112d4e7b20217bd5879b8abbe67a5d320538eb82261a218a5ee27269",
+   "bytes": 7603
+  },
+  "official/nurnberg/education.json": {
+   "sha256": "aced3ae575c89f3d42a7b22bc9b098fb00d1f1c43bed66ab4f85eaba0630ba4e",
+   "bytes": 5085
+  },
+  "official/nurnberg/environment.json": {
+   "sha256": "52d95734cf932acdb12b9b2555a3a8a68a8d7f7d95d0cd165823c331101d6707",
+   "bytes": 9617
+  },
+  "official/nurnberg/housing.json": {
+   "sha256": "d0ccf39641bc1b9b000cc3c4bf1ca57f3a673dc794de38cbcdfa10386da17893",
+   "bytes": 5500
+  },
+  "official/nurnberg/safety.json": {
+   "sha256": "7393c0d560a487c6f38615ebe328dc8094323a0e1406470e02bfaa09e440a97e",
+   "bytes": 7394
+  },
+  "official/nurnberg/transport.json": {
+   "sha256": "eb48d7525535e0b04c55760c762c13cbac2f2a7b39dfae318011a72e85ab1b39",
+   "bytes": 7421
+  },
+  "official/odz/environment.json": {
+   "sha256": "f44064e2ba1c217e6d664e22b21e43fee189458a4fcdc7f87d17143909cb9cec",
+   "bytes": 12149
+  },
+  "official/odz/housing.json": {
+   "sha256": "9436afdf755f19ab53c833ab5eb88bf7a83fa55436dbf272a2444953ce6dbfbd",
+   "bytes": 3841
+  },
+  "official/odz/safety.json": {
+   "sha256": "6798d5817bb8a51104f1d697d6b8fdb7e2b498d9612f2e7af2d70e7c0cfcbdd0",
+   "bytes": 4419
+  },
+  "official/odz/transport.json": {
+   "sha256": "49fa9805c5156e18de63898cbf3a23e1844e0e9e85e8d233c17ff6205c7a5f12",
+   "bytes": 6473
+  },
+  "official/oklahoma-city/economy.json": {
+   "sha256": "50f6daa5efcdc616ec19bd82106252e6728aea7f7eb40b22a7f450596ad5eeed",
+   "bytes": 45286
+  },
+  "official/oklahoma-city/environment.json": {
+   "sha256": "1df2cfefc37c37e35d585dea33290d4c1c3e7f27e1ad23285c369f20d38f7110",
+   "bytes": 7948
+  },
+  "official/oslo/economy.json": {
+   "sha256": "18c7137f6841a12bf5ef1378e9ee4de944761f55014a4dfe5f83797ac654ce76",
+   "bytes": 4962
+  },
+  "official/oslo/environment.json": {
+   "sha256": "dd799d72e1e1dd1af0787aaa21b3cea1f49fa9c517ad74614f9a4c7f749446cc",
+   "bytes": 9765
+  },
+  "official/oslo/safety.json": {
+   "sha256": "b0f2fdb1c1680235b77a4c90a661776985566b7b94603ed419ebe473c6b54742",
+   "bytes": 3874
+  },
+  "official/oslo/transport.json": {
+   "sha256": "efc0ab9b2aac3f0582431b6a05805c818e4e5abf8c95d38a85ba51bc644ecd28",
+   "bytes": 5482
+  },
+  "official/palermo/economy.json": {
+   "sha256": "957ef72b2289af6de4ead2fa5acd65fb2ca66b9db8a54139122bbd99ef9cbfa8",
+   "bytes": 5213
+  },
+  "official/palermo/environment.json": {
+   "sha256": "9dc8381464ab56fd736d6f8401e739e11a5c26f4c33e7188e5de4ae68543297b",
+   "bytes": 10029
+  },
+  "official/palermo/safety.json": {
+   "sha256": "e3fc5d98b4267958fe330a31e869ed47b1ae034c00cab1c21886e34c49a03326",
+   "bytes": 5744
+  },
+  "official/palermo/transport.json": {
+   "sha256": "4a280694e755ad78aa12ac23b6901e07f27fd4195ec72eb1891584d3c241b134",
+   "bytes": 6540
+  },
+  "official/paris/economy.json": {
+   "sha256": "80a921684ad02952344b9d5e11c329726fbcfdddca44ee430912a5eaa99e9950",
+   "bytes": 5788
+  },
+  "official/paris/safety.json": {
+   "sha256": "cce1d71026be40771ad0b3d6f0579ab08725ae0fd8a73dbb0a77bf8c931c9c9e",
+   "bytes": 5233
+  },
+  "official/paris/transport.json": {
+   "sha256": "8d7de2f707a96fbeeeace49a8f5982a8fa913cfb0489fe7dc862cad5235eaf30",
+   "bytes": 5533
+  },
+  "official/philadelphia/cost_of_living.json": {
+   "sha256": "74b45c72e3600ae38a9385f05b82f6520aaa9f0b89ca93d01d46f1ec824d4a93",
+   "bytes": 25361
+  },
+  "official/philadelphia/economy.json": {
+   "sha256": "45e6cc87e20dc684cac2168a8008f3b040c64f242963434cae2e603aa2fd8b02",
+   "bytes": 45337
+  },
+  "official/philadelphia/environment.json": {
+   "sha256": "5efcc567299a30deab1e7513e44909c2f024ceb49a4c634178fa7e0d625147eb",
+   "bytes": 7982
+  },
+  "official/philadelphia/housing.json": {
+   "sha256": "420dc4375ac63b4497b31c9062a97ddb7d0e6c453c7b0af49492cb9d8ce61bee",
+   "bytes": 46912
+  },
+  "official/phoenix/cost_of_living.json": {
+   "sha256": "33757e18c6455741a0ea3df5923f6ea84370b849c1f54c0bf45c85db1d9c52b7",
+   "bytes": 12230
+  },
+  "official/phoenix/economy.json": {
+   "sha256": "f15d721e5dd4a86db0d38c212342955750715fae18f47e681414b53621c1b9d5",
+   "bytes": 45315
+  },
+  "official/phoenix/environment.json": {
+   "sha256": "9aae96df22ee6bf2dfe37971a6975fe766977fef2db529cf2cdba14c96c06944",
+   "bytes": 7976
+  },
+  "official/phoenix/housing.json": {
+   "sha256": "8a2fcf6e555bc5a1d806a3531f8d2f04abf414413ebfe760019ae7c698c8f472",
+   "bytes": 20557
+  },
+  "official/portland/economy.json": {
+   "sha256": "f15fbd6df8db4d7aa4fe3d1ff981f1dfe63d8aa5af1599f17a63fc3fd00c778c",
+   "bytes": 45313
+  },
+  "official/portland/environment.json": {
+   "sha256": "444ab8303ea460323b475f7dd2497c09ee8fb873e0b86186a847759193312037",
+   "bytes": 7968
+  },
+  "official/poznan/environment.json": {
+   "sha256": "c68ed26494ea8684a37fad4c83a12d562318e55c20a229b78bd59866b88d7b50",
+   "bytes": 10337
+  },
+  "official/poznan/housing.json": {
+   "sha256": "57797567d50edf0e1a9fcfd8f95a115d822429457b24630a5f0c79330fd89a23",
+   "bytes": 3844
+  },
+  "official/poznan/safety.json": {
+   "sha256": "f77f6c30b6a37f07fd0a68a33953b5aed6a791f7ce88f15e496e7fe17aba488e",
+   "bytes": 4415
+  },
+  "official/poznan/transport.json": {
+   "sha256": "4a444b4af4672461efb2ffad22359056ebad3ab0ec1cacef5110f39b37dfa556",
+   "bytes": 6473
+  },
+  "official/prague/economy.json": {
+   "sha256": "434756a7ebb1da61d3c88f52e5668695f35124e87049d7c3ebbd0c4382571cb0",
+   "bytes": 4209
+  },
+  "official/prague/environment.json": {
+   "sha256": "7240241311596b2828da5cb73c2fe322ae642926bb79e10a00dc3f4b41646e2c",
+   "bytes": 13963
+  },
+  "official/prague/housing.json": {
+   "sha256": "7f97c2961e234a38843a58b2a97cf64f26f664a1b9f8ec23b58485b7ffb2a856",
+   "bytes": 4821
+  },
+  "official/prague/safety.json": {
+   "sha256": "3488c9a89f95c570faebd50f951a2e4d83a0cea9dc047d03c1849a47135d5de1",
+   "bytes": 4788
+  },
+  "official/prague/transport.json": {
+   "sha256": "cd8fb5e7bcb384065d8c1139baf97778c3caaf55cbd82fa1376b8a535b2c786a",
+   "bytes": 5129
+  },
+  "official/queens/cost_of_living.json": {
+   "sha256": "b386706996f056eb0b4b4e8d25fafbe5d2eaade514df3a1f20fcd15c4743eea6",
+   "bytes": 46837
+  },
+  "official/queens/economy.json": {
+   "sha256": "383450bb9a2edcef4f1d4fb12c273073a66223be1930ba8cdd32ebfd1505d7e8",
+   "bytes": 45338
+  },
+  "official/queens/environment.json": {
+   "sha256": "a10d2aa6d3dcde7d8d1ad1ad530e479f402704e6c7dbd7a9a99d316766b0df25",
+   "bytes": 7975
+  },
+  "official/queens/housing.json": {
+   "sha256": "3f8983b3d747cbfa6ff6ee9fcac2a459a9832ad09307b95c74f4bca489aad427",
+   "bytes": 46839
+  },
+  "official/riga/economy.json": {
+   "sha256": "8d6cd7a3b45da4976dad9c25f1224f6584e18a1dd5953a77b76a0212110c02ee",
+   "bytes": 6756
+  },
+  "official/riga/education.json": {
+   "sha256": "d6fe967259dd23a34e6c41cb3e8ad28dd2cfb5e936774fe0e60e9fdf0d8d3cff",
+   "bytes": 4213
+  },
+  "official/riga/environment.json": {
+   "sha256": "6f32f9035908d346b80af9e599160832d334cf954ca4f5f7194d9429dbf5f6c4",
+   "bytes": 10820
+  },
+  "official/riga/housing.json": {
+   "sha256": "7bbe18d7f01522e9d79d58f69a4e082f7e80a30ce539a3f50ac5f5996c99d230",
+   "bytes": 5779
+  },
+  "official/riga/safety.json": {
+   "sha256": "55faa00961da4b0bd79cd0496c19fd86ace36e9bc6a02759bd1f584891d90b24",
+   "bytes": 6213
+  },
+  "official/riga/transport.json": {
+   "sha256": "bf9882ed68499c0054a4fe9934fa0ef030135f91da9d9eab7647347aca44581b",
+   "bytes": 7472
+  },
+  "official/rome/economy.json": {
+   "sha256": "87d7f38d4a299919fbe15da4c1db0e10f3cd309f4d5b87c68da70ad60289250b",
+   "bytes": 5198
+  },
+  "official/rome/environment.json": {
+   "sha256": "59cc5f4430e7e718b486fa7e5135fe149cc1d013d614895e4880321d69b660fc",
+   "bytes": 11922
+  },
+  "official/rome/safety.json": {
+   "sha256": "8377ad497c58ea04e7574075118bc5c18eda2f116e5995429c65dd0471cb7740",
+   "bytes": 5844
+  },
+  "official/rome/transport.json": {
+   "sha256": "775127b876e067dced81a04881304caffab27ba9ff1261ed08ed4895f3c3ba02",
+   "bytes": 6529
+  },
+  "official/rotterdam/economy.json": {
+   "sha256": "978b35c6c8891fc292a4770ed861e288cb31097c31a1f5c498dcb9e5dd220deb",
+   "bytes": 6816
+  },
+  "official/rotterdam/environment.json": {
+   "sha256": "4a92c982348d21b201a0798a96bd5d2d62c10ca82117a75232962164893c185e",
+   "bytes": 14978
+  },
+  "official/rotterdam/housing.json": {
+   "sha256": "eede9a3593be2809655ea82afa4a4c0ec9678e9071fa3f8d7e273066c041f6ae",
+   "bytes": 4035
+  },
+  "official/rotterdam/safety.json": {
+   "sha256": "2d5abf941a311beaa8ca5a159cec3a43a8eec669e2072b1bb9e772c9e7d442d1",
+   "bytes": 5677
+  },
+  "official/rotterdam/transport.json": {
+   "sha256": "96b89e2435dd58003b42e35b15749c979f14dc4a0ced0aab3e03d6507ef10275",
+   "bytes": 5546
+  },
+  "official/san-antonio/economy.json": {
+   "sha256": "4d4e3f751d048422e7f09ed02351792e7acbe711f9122b2d696a85bb4acf49d2",
+   "bytes": 45282
+  },
+  "official/san-antonio/environment.json": {
+   "sha256": "20fed4af0bf0bfb2a22a8817524c3a4bdb81a620ce893e68be7f3cf5e75dee79",
+   "bytes": 7960
+  },
+  "official/san-diego/cost_of_living.json": {
+   "sha256": "809486ad5c1beacf353d72c1b85b6a644a31e4f9fd6a70d0fac8cd8b8756a7aa",
+   "bytes": 12520
+  },
+  "official/san-diego/economy.json": {
+   "sha256": "83bc8a22469318af450a1620f8d000766af9170fb9b3d8fae91da4de94dd3b6f",
+   "bytes": 45317
+  },
+  "official/san-diego/environment.json": {
+   "sha256": "bc0ebec0e6df55954efbfd7a9935ac982781157cc92fa83a0271310703f80d8a",
+   "bytes": 7953
+  },
+  "official/san-diego/housing.json": {
+   "sha256": "bfa1af6f6e0c2d4b354666eb468d59586d5d95cb9381e02eabe98b845459d57c",
+   "bytes": 20530
+  },
+  "official/san-francisco/environment.json": {
+   "sha256": "289e3b25c40136cfd36c90813b59a8c0cb0fedb8d1d796ca3de52d95afbaf4ab",
+   "bytes": 7984
+  },
+  "official/san-jose/economy.json": {
+   "sha256": "b0fd050c8861ef177ccdbfac0cc27d5a91370d7728c35ca8a355dade5e7fae24",
+   "bytes": 45335
+  },
+  "official/san-jose/environment.json": {
+   "sha256": "f3633f34aa3a5e4d9195f2c31bd13bbb5dc3e543998fdabfc7e49928a160b54b",
+   "bytes": 7978
+  },
+  "official/seattle/cost_of_living.json": {
+   "sha256": "1c487a83c17be165c8c6b04841cc6cf5e115d6b5f20606f1caa65e5eca27c453",
+   "bytes": 25329
+  },
+  "official/seattle/economy.json": {
+   "sha256": "865ae9a7d1b869fb24caccc8009f88dcff037a99fbb3602bb2c1e1d102b93d8a",
+   "bytes": 45274
+  },
+  "official/seattle/environment.json": {
+   "sha256": "7e6cbd7b217c4105bdca1635e30dcecb77e8420f35208bdffa8d0761b7a6faab",
+   "bytes": 7951
+  },
+  "official/seattle/housing.json": {
+   "sha256": "34c441f292f65d5c46440c78acbe27a0d9edd9d80e90d2f8d9c413444d2a591b",
+   "bytes": 46864
+  },
+  "official/sevilla/economy.json": {
+   "sha256": "03e0f6ef17ef36e7a44f80c51e49c62c325954e6af3142e258d4b1d5b697f6d6",
+   "bytes": 5440
+  },
+  "official/sevilla/housing.json": {
+   "sha256": "13445319b3f18f11681f1d88970d4c35b3797236aa672e3c62d2da15ae8cbe8c",
+   "bytes": 4147
+  },
+  "official/sevilla/safety.json": {
+   "sha256": "c6648bb3a38d9b06283ec8bf38e8b77844cf7950aa6f3355126d0f30af5463fe",
+   "bytes": 4699
+  },
+  "official/sevilla/transport.json": {
+   "sha256": "f41c2495eff72afae1d3f4a34183525637a666f96d1972e9505caf077fcc3705",
+   "bytes": 5138
+  },
+  "official/sheffield/economy.json": {
+   "sha256": "51a0fd4d31000f702f9d3ec61a158033d826c8781ac021c63220a01468e94c52",
+   "bytes": 53901
+  },
+  "official/sheffield/environment.json": {
+   "sha256": "80793c074a6f9e71945176e6a160558901be7c0aafc61c5f5162083b76a85a74",
+   "bytes": 11899
+  },
+  "official/sheffield/health.json": {
+   "sha256": "a60cba94488ee198fdf25a82b201f21e17769ab774054ad9d38e3d25354775ae",
+   "bytes": 11405
+  },
+  "official/sheffield/safety.json": {
+   "sha256": "4fdce3a877dde1ca525f5dac4adc5c5c1a8a37e54e34f3b3f0fd48ed976cee32",
+   "bytes": 4862
+  },
+  "official/sheffield/transport.json": {
+   "sha256": "4d578361eed072604da3e124da44950694b4e87c57090ff85071031592d42752",
+   "bytes": 6631
+  },
+  "official/sofia/economy.json": {
+   "sha256": "20bb4863898090355eb7715cb39baaf531b548608b83c6c15386c8f15d73b97a",
+   "bytes": 6334
+  },
+  "official/sofia/education.json": {
+   "sha256": "525193d79eb58ffdc22fe86ea48fb89e7f2627b9a8d5840d4bf0460f4b9d79e0",
+   "bytes": 3923
+  },
+  "official/sofia/environment.json": {
+   "sha256": "f7a6f63ae601ce72d593f06d81626c10c2413c237cb9c59b7084a03953f936b1",
+   "bytes": 11113
+  },
+  "official/sofia/housing.json": {
+   "sha256": "749a935a6f5f7c7396a4d66dba81898434280e76472ce5b2e027511ef032d411",
+   "bytes": 4686
+  },
+  "official/sofia/safety.json": {
+   "sha256": "9ee81636c36d126942488da548fd5405edc2a9996dfa15a9b0e3f15c8251c4e2",
+   "bytes": 6533
+  },
+  "official/sofia/transport.json": {
+   "sha256": "1f8d0c363371bf571e1e0857a2a528a7e076525a40d4c63e3341bd82fedb7f1a",
+   "bytes": 7536
+  },
+  "official/stockholm/economy.json": {
+   "sha256": "dd0ec71627fa1bdb5cf9480774c400c174c3548f41e21ff780c9058f3485f6ed",
+   "bytes": 4542
+  },
+  "official/stockholm/education.json": {
+   "sha256": "3464c2e3c44275e5a18d3885dd3733c35f499ee5de69ab439a201a699927f96e",
+   "bytes": 4214
+  },
+  "official/stockholm/safety.json": {
+   "sha256": "f3c77b0f3b3140987630ba3a9f0c0deb1cdfd9301a8c911fc5ccf0c964c407af",
+   "bytes": 3994
+  },
+  "official/stockholm/transport.json": {
+   "sha256": "73edb29e3e1e69915f7f755d8bc17bbdd7349411a287adc09c129a904ff8195b",
+   "bytes": 4319
+  },
+  "official/stuttgart/economy.json": {
+   "sha256": "ae7790c9d754c273cd8d92a0daa64319ca2d4cc87de342f47a5a95fcbafd4e07",
+   "bytes": 7394
+  },
+  "official/stuttgart/education.json": {
+   "sha256": "48b42803be94824da8b08089d0fb73a6fdb245d3cd0f09c64175869ec6896362",
+   "bytes": 5070
+  },
+  "official/stuttgart/environment.json": {
+   "sha256": "7ff20509ad50e4d53c7f41e569e592cd7443d3fbbfed8f59d9fefe09d02d9985",
+   "bytes": 13534
+  },
+  "official/stuttgart/housing.json": {
+   "sha256": "b63da757d51cdf85648a708db44b92d792a08f1c917e6aac412a2faf622c9766",
+   "bytes": 5506
+  },
+  "official/stuttgart/safety.json": {
+   "sha256": "7c04115a1fe0b1fc82577fc1bb93e5ab8d925f28659680c6beadbfec987869c8",
+   "bytes": 7399
+  },
+  "official/stuttgart/transport.json": {
+   "sha256": "9de70c386d5ffb04028e2b252cce2f15f5fa3d93c9a203c0c40716417f0fde2f",
+   "bytes": 7398
+  },
+  "official/the-bronx/cost_of_living.json": {
+   "sha256": "48140c5361dfd7381dae03b267cef3ab3dbad7595fac64b97cb17a00217857f9",
+   "bytes": 46840
+  },
+  "official/the-bronx/economy.json": {
+   "sha256": "a9fc0d44e927b77ad2327c99b798ce0a2258f97b12a6bb8fb967875989c5f2cd",
+   "bytes": 45419
+  },
+  "official/the-bronx/environment.json": {
+   "sha256": "7cfcec4f96c4df35769a8484152fa4b2f5cf2bdae427fbdfe545769622f4d9a5",
+   "bytes": 7978
+  },
+  "official/the-bronx/housing.json": {
+   "sha256": "9ab03fa660d7092ab51a089cd34eee0b5c5feab4ba79b6ca75907ab48f461469",
+   "bytes": 46842
+  },
+  "official/tucson/economy.json": {
+   "sha256": "4f81bd07c31a00b620d42f7bd5f30f6379bba86a26b9b4d5e68c499b4ce8fe85",
+   "bytes": 45306
+  },
+  "official/tucson/environment.json": {
+   "sha256": "a9e594c0cf7c7e449d117b3604709fafc9190d26aa589a692b0797aed7004a23",
+   "bytes": 7924
+  },
+  "official/turin/economy.json": {
+   "sha256": "3076fe7c1502133d99ec6b54ece2b5df2ee93aa92cd92a46cbc5cea79b765b87",
+   "bytes": 5198
+  },
+  "official/turin/environment.json": {
+   "sha256": "9c2a11e188330b268d9e4b0463b6990e8f5f30c3ba4041b77a56af9dcdeacf7d",
+   "bytes": 11616
+  },
+  "official/turin/safety.json": {
+   "sha256": "9186c1511168d6464c525d8271a669d45f205b92f46d6da60a43cf9946c53353",
+   "bytes": 5664
+  },
+  "official/turin/transport.json": {
+   "sha256": "57600accd7156739bb29b717cd48aa6ec4f9f63e5ccee45bdfd9f10b81699d6a",
+   "bytes": 6547
+  },
+  "official/valencia-es/economy.json": {
+   "sha256": "1d215a24ab1e03b737c32447b2aa648111c0197278486307763b1a45b2f5c2d5",
+   "bytes": 5537
+  },
+  "official/valencia-es/housing.json": {
+   "sha256": "02dcfda634a1ec169c25bcad82b0219869c5e23cb617efdcd82f9be5b57d7667",
+   "bytes": 4235
+  },
+  "official/valencia-es/safety.json": {
+   "sha256": "b50a26d1c7342a2a23bf4007a4df0330689b838ea02affaec133eb7dd3180212",
+   "bytes": 4795
+  },
+  "official/valencia-es/transport.json": {
+   "sha256": "a1711901d7b74c17847cc2d0847e439d946939fff045d197046a30b1c5cb6514",
+   "bytes": 5217
+  },
+  "official/van/economy.json": {
+   "sha256": "994da32e2b17994726f3402b072d1916d71ac8e1d71c7ced5e173ea3b3f91b9e",
+   "bytes": 3781
+  },
+  "official/van/safety.json": {
+   "sha256": "8cceed2d258238d2d906f98b0dbb480d86a400dbe012fb1facb7aec33a2a9163",
+   "bytes": 3889
+  },
+  "official/vienna/economy.json": {
+   "sha256": "eb57adc62709558d33cc61d177041d23d10dab13e45577a74e303f094d176e00",
+   "bytes": 4665
+  },
+  "official/vienna/environment.json": {
+   "sha256": "3cac03b1dfcecf72ab6a96a2e44bede8d028338ca16b055adf493d3bdfd42e89",
+   "bytes": 13618
+  },
+  "official/vienna/housing.json": {
+   "sha256": "4735fd3f63889ac75b0a01fc6af6c50291160ef3fe863e22502b6541215fc0ee",
+   "bytes": 3919
+  },
+  "official/vienna/safety.json": {
+   "sha256": "9806372f194361c7c294172bb71f306e7a29bf17b635eaf92314eab4f4ff397f",
+   "bytes": 4498
+  },
+  "official/vienna/transport.json": {
+   "sha256": "096e30ade80b84e9031f438bece8be9eefab476e9e313eb76cf0f1fe87e0b6d0",
+   "bytes": 5145
+  },
+  "official/vilnius/economy.json": {
+   "sha256": "ae69018d0be9650414fc30ea56175bd78f9110c28021fc763da4ef82f4b7bbdd",
+   "bytes": 6485
+  },
+  "official/vilnius/environment.json": {
+   "sha256": "e7f61a4c2e387c2a74c9a0c828d0b8138412f12eb7cacbe2a67c42bab8fd46c4",
+   "bytes": 10978
+  },
+  "official/vilnius/housing.json": {
+   "sha256": "a60afb8a2d8a6e356984537e2419bc7c6ff6cd8e977bc7a45fb8b6bad0a4199b",
+   "bytes": 5344
+  },
+  "official/vilnius/safety.json": {
+   "sha256": "c8a459902d47ca1f08d7bb83374da86c6ddebd3f9d571bb7f55241bacdcf8ab4",
+   "bytes": 6352
+  },
+  "official/vilnius/transport.json": {
+   "sha256": "ffda7484a7a97e17a6436b28e92006c8dddafb996679b3d06a014bcb64e813f9",
+   "bytes": 7483
+  },
+  "official/warsaw/environment.json": {
+   "sha256": "d863ed6b89fd71b76d9869afaa7ca104cd699ca57af5837026297ca3d8e2bde0",
+   "bytes": 12434
+  },
+  "official/warsaw/housing.json": {
+   "sha256": "3c10cb46f6b4a7388c10d85e4ad2a77d1b1c97de6664c7dcd3859102341f9fd5",
+   "bytes": 3851
+  },
+  "official/warsaw/safety.json": {
+   "sha256": "02f3180b5d76b0d28cfd46d43109ac4699bf6fcf4eeac1aac1dd01d7bd05f330",
+   "bytes": 4420
+  },
+  "official/warsaw/transport.json": {
+   "sha256": "578913194b962dbeeb6b5b7220f8d3bb54484d8b13ffb9d6334473cb01eeb9a9",
+   "bytes": 6469
+  },
+  "official/washington/cost_of_living.json": {
+   "sha256": "413fc9675d2c2422df5f3cdcf57b53d015b917b41c902d9983f21fa4146d7036",
+   "bytes": 25655
+  },
+  "official/washington/economy.json": {
+   "sha256": "267d2f0bbee2d04f6905d8950180a9d28fe8eecb7c1aa9a0716687dcef7986cf",
+   "bytes": 45304
+  },
+  "official/washington/environment.json": {
+   "sha256": "fbd76acbf925efd1f04ce7f21b98267db15cf8cf94edab6ea4af6b10864f0209",
+   "bytes": 7991
+  },
+  "official/washington/housing.json": {
+   "sha256": "3c0205c31165514efb6ea492f7b4ac798a9623af2ede0c3348009ed4169861b2",
+   "bytes": 46904
+  },
+  "official/wrocaw/environment.json": {
+   "sha256": "6c49f930e84de73986caf7244e2c36052353135d69e318e7e3d9dc93ef84790d",
+   "bytes": 11872
+  },
+  "official/wrocaw/housing.json": {
+   "sha256": "2a88696dfc6893347414cd063c7fdac8d0125a4d822f46e4a2084c61f03bbc45",
+   "bytes": 3846
+  },
+  "official/wrocaw/safety.json": {
+   "sha256": "4b813ec31b82c1b8a42af82bc182e44452df792870cc8350f2cf0ba1df34c083",
+   "bytes": 4426
+  },
+  "official/wrocaw/transport.json": {
+   "sha256": "5ec44a0e88fb287e1cc91fd5ced70b02d0bf77a3aab5b28abe4c8cc45915413f",
+   "bytes": 6474
+  },
+  "official/zagreb/economy.json": {
+   "sha256": "b5ed804c4c25491a01a38f6d3e2f9e6cb6a0dde74c00bbc2789c8af46ab9d1b8",
+   "bytes": 5965
+  },
+  "official/zagreb/environment.json": {
+   "sha256": "4a0858952587434fb37b6193f58c27c6a88c78213678e5bd2bb63a834aa98464",
+   "bytes": 3819
+  },
+  "official/zagreb/housing.json": {
+   "sha256": "b2c678bc5336b4ec3aef255c2e113d297720db63c98e1387b3d274d77bc42959",
+   "bytes": 5404
+  },
+  "official/zagreb/safety.json": {
+   "sha256": "a595df396d1dc4d18246c9c7f806e2b0fd404d244c261ccbb34431d82d54e10d",
+   "bytes": 6019
+  },
+  "official/zagreb/transport.json": {
+   "sha256": "600d5cae5f4dbde16627d8bbe4ee099d1bc1302778aa89cc7b26dc45e1413a2e",
+   "bytes": 5437
+  },
+  "official/zaragoza/economy.json": {
+   "sha256": "b9575b41c0d86a35d8b1ca5225f3352dd7cb66624e97ad7ae9eaa4cf30c1bc1e",
+   "bytes": 6782
+  },
+  "official/zaragoza/environment.json": {
+   "sha256": "fef61f43a63db2f2d058f9885acb4e6ed63c92c6e48458836e80b2e2b722e9bc",
+   "bytes": 9846
+  },
+  "official/zaragoza/housing.json": {
+   "sha256": "dc02afa3dd8516637d03c3ee7a449ea23b1a5a2c65a60a7527f080617a239f48",
+   "bytes": 5171
+  },
+  "official/zaragoza/safety.json": {
+   "sha256": "b5f986aa0cc416deed3383122288e59aac3084953e8511d34500bece769f0d3d",
+   "bytes": 7144
+  },
+  "official/zaragoza/transport.json": {
+   "sha256": "fe34d1760bab5bd8cf6c8f608f9f8ca19f328b1446883b5d98e9f5a60b7156e4",
+   "bytes": 5788
+  },
   "search/hong-kong.json": {
    "sha256": "4f43ae1363fde34a9001f82216d9d90cebd0b2b56bd2c0b4031bed130ce7d0e7",
    "bytes": 92392
@@ -171,8 +1785,8 @@
    "bytes": 108632
   },
   "status.json": {
-   "sha256": "5cd1971e07905233e0474598e3740cee4019d5b9bdf1add8ccf242358d1a6c1b",
-   "bytes": 8464
+   "sha256": "370d83dde20c156baa22831152d4072a31fa0f77fd3921de69ea9b42a6f24474",
+   "bytes": 123099
   },
   "validation/hong-kong.json": {
    "sha256": "de241ad0b007857fe5190ab96413e4cba05860d4859129826d8bffe42107ad5d",

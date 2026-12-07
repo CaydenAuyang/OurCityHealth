@@ -166,3 +166,12 @@ licenses:
     evidence: https://data.worldbank.org/summary-terms-of-use
     checked: "2026-12-07"
     quote: "free to copy, distribute, adapt, display or include the data in other products for commercial and noncommercial purposes at no cost subject to certain limitations"
+  eurostat-reuse:
+    name: Eurostat copyright notice and free re-use of data
+    url: https://ec.europa.eu/eurostat/about-us/policies/copyright
+    reuse: open
+    attribution: "Source: Eurostat"
+    conditions: Indicate Eurostat as the source, and say so where the data were modified.
+    evidence: https://ec.europa.eu/eurostat/about-us/policies/copyright
+    checked: "2026-12-07"
+    quote: "can be reused without any payment or written licence provided that the source is indicated as Eurostat"

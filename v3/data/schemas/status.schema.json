@@ -182,9 +182,7 @@
      }
     },
     "required": [
-     "official",
-     "news",
-     "search"
+     "official"
     ],
     "additionalProperties": false
    }

@@ -1,0 +1,149 @@
+{
+ "contract_version": "1.2",
+ "city": "sofia",
+ "issue": "economy",
+ "issue_name": "Economy",
+ "voice": "official",
+ "published": true,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 30.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_ec1020i_bg001c",
+  "role": "main",
+  "name": "Unemployment rate, Sofia",
+  "short_title": "Unemployment rate",
+  "unit": "percent of the economically active population",
+  "unit_short": "%",
+  "worse_when": "higher",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_clma, indicator EC1020I, city BG001C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Sofia (city, Eurostat BG001C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clma/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 36.0,
+ "history_years": 30.0,
+ "freshness": {
+  "last_period_end": "2022-12-31",
+  "expected_next_by": "2026-12-31",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "1992", "period_end": "1992-12-31", "value": 87.82, "provisional": false, "break": false},
+    {"period": "2001", "period_end": "2001-12-31", "value": 4.32, "provisional": false, "break": false},
+    {"period": "2004", "period_end": "2004-12-31", "value": 3.58, "provisional": false, "break": false},
+    {"period": "2005", "period_end": "2005-12-31", "value": 2.75, "provisional": false, "break": false},
+    {"period": "2006", "period_end": "2006-12-31", "value": 1.87, "provisional": false, "break": false},
+    {"period": "2007", "period_end": "2007-12-31", "value": 1.33, "provisional": false, "break": false},
+    {"period": "2008", "period_end": "2008-12-31", "value": 1.12, "provisional": false, "break": false},
+    {"period": "2009", "period_end": "2009-12-31", "value": 2.48, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 8.15, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 5.89, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 4.93, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 3.64, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 2.49, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 1.69, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-12-31", "value": 2.38, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-12-31", "value": 4.48, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-12-31", "value": 2.11, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2022",
+     "value": 2.11
+    },
+    "year_ago": {
+     "period": "2021",
+     "value": 4.48
+    },
+    "five_years_ago": {
+     "period": "2017",
+     "value": 3.64
+    },
+    "change_1y": -2.37,
+    "change_1y_pct": -52.901786,
+    "change_5y": -1.53,
+    "change_5y_pct": -42.032967,
+    "rate_12m": -52.901786,
+    "rate_12m_year_ago": 88.235294,
+    "highest": {
+     "period": "1992",
+     "value": 87.82
+    },
+    "lowest": {
+     "period": "2008",
+     "value": 1.12
+    },
+    "first": {
+     "period": "1992",
+     "value": 87.82
+    },
+    "n_values": 17
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2005-12", "value": -0.83, "break": false},
+  {"month": "2006-12", "value": -0.88, "break": false},
+  {"month": "2007-12", "value": -0.54, "break": false},
+  {"month": "2008-12", "value": -0.21, "break": false},
+  {"month": "2009-12", "value": 1.36, "break": false},
+  {"month": "2016-12", "value": -0.96, "break": false},
+  {"month": "2017-12", "value": -1.29, "break": false},
+  {"month": "2018-12", "value": -1.15, "break": false},
+  {"month": "2019-12", "value": -0.8, "break": false},
+  {"month": "2020-12", "value": 0.69, "break": false},
+  {"month": "2021-12", "value": 2.1, "break": false},
+  {"month": "2022-12", "value": -2.37, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2022-12",
+  "value": -2.37,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

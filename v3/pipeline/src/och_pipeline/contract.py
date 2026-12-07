@@ -625,9 +625,9 @@ STATUS = obj(
                             }
                         )
                     ),
-                    "news": STATUS_VOICE,
-                    "search": STATUS_VOICE,
-                }
+                },
+                # a city has news and search entries when it has those voices (1.2)
+                {"news": STATUS_VOICE, "search": STATUS_VOICE},
             )
         ),
         "provenance": PROVENANCE,

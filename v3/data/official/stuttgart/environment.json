@@ -1,0 +1,299 @@
+{
+ "contract_version": "1.2",
+ "city": "stuttgart",
+ "issue": "environment",
+ "issue_name": "Environment",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_en2026v_de007c",
+  "role": "main",
+  "name": "Annual average concentration of NO2 (µg/m³), Stuttgart",
+  "short_title": "Nitrogen dioxide (NO2)",
+  "unit": "micrograms per cubic meter",
+  "unit_short": "µg/m³",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_cenv, indicator EN2026V, city DE007C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Stuttgart (city, Eurostat DE007C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_cenv/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 36.0,
+ "history_years": 24.0,
+ "freshness": {
+  "last_period_end": "2013-12-31",
+  "expected_next_by": "2017-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "1989", "period_end": "1989-12-31", "value": 55.6, "provisional": false, "break": false},
+    {"period": "1990", "period_end": "1990-12-31", "value": 48.2, "provisional": false, "break": false},
+    {"period": "1991", "period_end": "1991-12-31", "value": 50.4, "provisional": false, "break": false},
+    {"period": "1992", "period_end": "1992-12-31", "value": 45.6, "provisional": false, "break": false},
+    {"period": "1993", "period_end": "1993-12-31", "value": 45.1, "provisional": false, "break": false},
+    {"period": "1994", "period_end": "1994-12-31", "value": 38.0, "provisional": false, "break": false},
+    {"period": "1995", "period_end": "1995-12-31", "value": 36.1, "provisional": false, "break": false},
+    {"period": "1996", "period_end": "1996-12-31", "value": 39.3, "provisional": false, "break": false},
+    {"period": "1997", "period_end": "1997-12-31", "value": 45.2, "provisional": false, "break": false},
+    {"period": "1998", "period_end": "1998-12-31", "value": 43.8, "provisional": false, "break": false},
+    {"period": "1999", "period_end": "1999-12-31", "value": 41.6, "provisional": false, "break": false},
+    {"period": "2000", "period_end": "2000-12-31", "value": 37.0, "provisional": false, "break": false},
+    {"period": "2001", "period_end": "2001-12-31", "value": 31.0, "provisional": false, "break": false},
+    {"period": "2002", "period_end": "2002-12-31", "value": 37.1, "provisional": false, "break": false},
+    {"period": "2003", "period_end": "2003-12-31", "value": 34.9, "provisional": false, "break": false},
+    {"period": "2004", "period_end": "2004-12-31", "value": 33.3, "provisional": false, "break": false},
+    {"period": "2005", "period_end": "2005-12-31", "value": 32.5, "provisional": false, "break": false},
+    {"period": "2006", "period_end": "2006-12-31", "value": 34.2, "provisional": false, "break": false},
+    {"period": "2007", "period_end": "2007-12-31", "value": 33.1, "provisional": false, "break": false},
+    {"period": "2008", "period_end": "2008-12-31", "value": 33.4, "provisional": false, "break": false},
+    {"period": "2009", "period_end": "2009-12-31", "value": 33.8, "provisional": false, "break": false},
+    {"period": "2010", "period_end": "2010-12-31", "value": 29.4, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 31.1, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-12-31", "value": 33.1, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 31.6, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2013",
+     "value": 31.6
+    },
+    "year_ago": {
+     "period": "2012",
+     "value": 33.1
+    },
+    "five_years_ago": {
+     "period": "2008",
+     "value": 33.4
+    },
+    "change_1y": -1.5,
+    "change_1y_pct": -4.531722,
+    "change_5y": -1.8,
+    "change_5y_pct": -5.389222,
+    "rate_12m": -4.531722,
+    "rate_12m_year_ago": 6.430868,
+    "highest": {
+     "period": "1989",
+     "value": 55.6
+    },
+    "lowest": {
+     "period": "2010",
+     "value": 29.4
+    },
+    "first": {
+     "period": "1989",
+     "value": 55.6
+    },
+    "n_values": 25
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "1990-12", "value": -14.282418, "break": false},
+  {"month": "1991-12", "value": 4.463215, "break": false},
+  {"month": "1992-12", "value": -10.008346, "break": false},
+  {"month": "1993-12", "value": -1.102547, "break": false},
+  {"month": "1994-12", "value": -17.129609, "break": false},
+  {"month": "1995-12", "value": -5.129329, "break": false},
+  {"month": "1996-12", "value": 8.493165, "break": false},
+  {"month": "1997-12", "value": 13.987257, "break": false},
+  {"month": "1998-12", "value": -3.146327, "break": false},
+  {"month": "1999-12", "value": -5.153365, "break": false},
+  {"month": "2000-12", "value": -11.718225, "break": false},
+  {"month": "2001-12", "value": -17.693071, "break": false},
+  {"month": "2002-12", "value": 17.962977, "break": false},
+  {"month": "2003-12", "value": -6.113014, "break": false},
+  {"month": "2004-12", "value": -4.692943, "break": false},
+  {"month": "2005-12", "value": -2.431731, "break": false},
+  {"month": "2006-12", "value": 5.098555, "break": false},
+  {"month": "2007-12", "value": -3.269236, "break": false},
+  {"month": "2008-12", "value": 0.902262, "break": false},
+  {"month": "2009-12", "value": 1.19049, "break": false},
+  {"month": "2010-12", "value": -13.946613, "break": false},
+  {"month": "2011-12", "value": 5.621314, "break": false},
+  {"month": "2012-12", "value": 6.232546, "break": false},
+  {"month": "2013-12", "value": -4.637616, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2013-12",
+  "value": -4.637616,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": {
+  "indicator": {
+   "id": "eu_en2027v_de007c",
+   "role": "backup",
+   "name": "Annual average concentration of PM10 (µg/m³), Stuttgart",
+   "short_title": "Coarse particles (PM10)",
+   "unit": "micrograms per cubic meter",
+   "unit_short": "µg/m³",
+   "worse_when": "higher",
+   "change_rule": "pct_log",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "Eurostat dataset urb_cenv, indicator EN2027V, city DE007C, used as published.",
+   "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+  },
+  "area": {
+   "name": "Stuttgart (city, Eurostat DE007C)",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+   "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_cenv/default/table"],
+   "license": {
+    "name": "Eurostat copyright notice and free re-use of data",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+    "reuse": "open",
+    "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "fallback_used": null,
+   "attribution": "Source: Eurostat"
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  ],
+  "breaks": [],
+  "release_lag_months": 36.0,
+  "history_years": 15.0,
+  "freshness": {
+   "last_period_end": "2013-12-31",
+   "expected_next_by": "2017-12-31",
+   "as_of": "2026-12-07",
+   "stale": true
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "1998", "period_end": "1998-12-31", "value": 20.3, "provisional": false, "break": false},
+     {"period": "2001", "period_end": "2001-12-31", "value": 23.8, "provisional": false, "break": false},
+     {"period": "2003", "period_end": "2003-12-31", "value": 27.9, "provisional": false, "break": false},
+     {"period": "2004", "period_end": "2004-12-31", "value": 23.2, "provisional": false, "break": false},
+     {"period": "2005", "period_end": "2005-12-31", "value": 23.4, "provisional": false, "break": false},
+     {"period": "2006", "period_end": "2006-12-31", "value": 25.9, "provisional": false, "break": false},
+     {"period": "2007", "period_end": "2007-12-31", "value": 22.5, "provisional": false, "break": false},
+     {"period": "2008", "period_end": "2008-12-31", "value": 19.2, "provisional": false, "break": false},
+     {"period": "2009", "period_end": "2009-12-31", "value": 20.1, "provisional": false, "break": false},
+     {"period": "2010", "period_end": "2010-12-31", "value": 21.7, "provisional": false, "break": false},
+     {"period": "2011", "period_end": "2011-12-31", "value": 21.3, "provisional": false, "break": false},
+     {"period": "2012", "period_end": "2012-12-31", "value": 18.5, "provisional": false, "break": false},
+     {"period": "2013", "period_end": "2013-12-31", "value": 18.8, "provisional": false, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2013",
+      "value": 18.8
+     },
+     "year_ago": {
+      "period": "2012",
+      "value": 18.5
+     },
+     "five_years_ago": {
+      "period": "2008",
+      "value": 19.2
+     },
+     "change_1y": 0.3,
+     "change_1y_pct": 1.621622,
+     "change_5y": -0.4,
+     "change_5y_pct": -2.083333,
+     "rate_12m": 1.621622,
+     "rate_12m_year_ago": -13.14554,
+     "highest": {
+      "period": "2003",
+      "value": 27.9
+     },
+     "lowest": {
+      "period": "2012",
+      "value": 18.5
+     },
+     "first": {
+      "period": "1998",
+      "value": 20.3
+     },
+     "n_values": 13
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2004-12", "value": -18.447441, "break": false},
+   {"month": "2005-12", "value": 0.858374, "break": false},
+   {"month": "2006-12", "value": 10.150695, "break": false},
+   {"month": "2007-12", "value": -14.072766, "break": false},
+   {"month": "2008-12", "value": -15.860503, "break": false},
+   {"month": "2009-12", "value": 4.580954, "break": false},
+   {"month": "2010-12", "value": 7.659245, "break": false},
+   {"month": "2011-12", "value": -1.860519, "break": false},
+   {"month": "2012-12", "value": -14.093634, "break": false},
+   {"month": "2013-12", "value": 1.608614, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2013-12",
+   "value": 1.608614,
+   "break": false,
+   "direction": "worse"
+  },
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 15.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

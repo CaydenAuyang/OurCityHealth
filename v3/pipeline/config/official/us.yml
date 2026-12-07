@@ -6,7 +6,9 @@ first_year: 2005
 census_places: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip
 epa_aqi: https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_{year}.zip
 epa_first_year: 2000
-max_match_km: 30
+# The name must match too. 75 km because a Census interior point can sit far from the center:
+# San Francisco's is offshore, since the city includes the Farallon Islands.
+max_match_km: 75
 
 # Gazetteer entries that are New York City boroughs. Each borough is a county with the same
 # boundary, so its series come from the county (LAUS county code), and its metro is New York.

@@ -17,6 +17,7 @@ import numpy as np
 from .. import __version__, config, facts, gates
 from .. import pairs as P
 from ..jsonio import dumps, num
+from ..official import build as official_build
 from ..official import licenses
 from ..periods import add_months, month_index, month_text
 from . import CITY_NAMES, LABELS, load
@@ -780,6 +781,11 @@ def build_all() -> dict[str, str]:
                 },
             }
         )
+    # Official data at scale (Thread 4): the global baseline and cities beyond the study's.
+    extra = official_build.build_all(ctx.contract)
+    docs.update(extra["docs"])
+    city_rows.extend(extra["rows"])
+    status_cities.update(extra["status"])
     alignment = build_alignment(ctx, published)
     for row in city_rows:
         pairs = alignment["cities"].get(row["id"], {})
@@ -821,6 +827,7 @@ def build_all() -> dict[str, str]:
             "path": m["source_path"],
             "results_generated_utc": m["results_generated_utc"],
             "files": {k: v["sha256"] for k, v in m["files"].items()},
+            "official_snapshots": official_build.snapshot_hashes(),
         },
         "files": {
             name: {
