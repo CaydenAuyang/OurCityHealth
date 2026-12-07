@@ -17,6 +17,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 from functools import cache
 
 from .. import config
@@ -69,6 +70,7 @@ def fetch() -> int:
                     c["bls_api"],
                     data=json.dumps(body).encode(),
                     headers={"Content-Type": "application/json"},
+                    secret_json={"registrationkey": os.environ.get("BLS_API_KEY", "")},
                     accept=bls_succeeded,
                 )
         elif kind == "hkpf_figures":
