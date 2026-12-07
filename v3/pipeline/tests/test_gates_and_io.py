@@ -120,7 +120,9 @@ def test_what_the_three_cities_measure(built):
     ]
     assert cities["new-york"]["voices"]["official"]["issues_published"] == [
         "safety",
+        "economy",
         "housing",
+        "transport",
         "environment",
         "health",
         "cost_of_living",
@@ -132,14 +134,15 @@ def test_what_the_three_cities_measure(built):
         "education",
         "cost_of_living",
     ]
-    # Hong Kong crime: the police's terms reserve republication to written permission
+    # Hong Kong crime: the police's own open copy on DATA.GOV.HK replaced the study's (whose
+    # terms need permission); it ends in 2024, so the series is stale until 2025 is added
     d = json.loads(built["official/hong-kong/safety.json"])
-    assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["license"]
-    assert d["source"]["license"]["reuse"] == "permission_required"
-    # New York unemployment: the data.ny.gov terms could not be read, so it is not shown
+    assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["fresh"]
+    assert d["source"]["license"]["reuse"] == "open"
+    # New York unemployment: refetched from BLS, public domain
     d = json.loads(built["official/new-york/economy.json"])
-    assert "license" in [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
-    assert d["source"]["license"]["reuse"] == "unverified"
+    assert d["published"] and d["source"]["license"]["reuse"] == "open"
+    assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
 
 
 def test_canonical_json():

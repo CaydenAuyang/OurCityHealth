@@ -9,10 +9,10 @@
   "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 13.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -36,22 +36,29 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Hong Kong Examinations and Assessment Authority",
-  "links": ["https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/dseexamstatYY_3.pdf (YY = 12 to 25)"],
-  "license": null,
-  "license_note": "From HKEAA examination reports. HKEAA's terms of reuse could not be read on 2026-12-07; recent years are also on DATA.GOV.HK, but not the whole history the series uses.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "publisher": "Hong Kong Examinations and Assessment Authority, through DATA.GOV.HK (HKDSE results statistics)",
+  "links": ["https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2017", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2018", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2019", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2020", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2021", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2022", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2023", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2024", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2025"],
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Fetched again from the copy HKEAA publishes on DATA.GOV.HK; the study's copy came from HKEAA's PDFs, whose notice requires written permission. Years before 2017 are not on DATA.GOV.HK and are left out.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
   "fallback_used": "2012 read by OCR from a scanned PDF; 2026 statistics not found at the usual address.",
-  "attribution": null
+  "attribution": "Source: Hong Kong Examinations and Assessment Authority, the Government of the Hong Kong SAR, and DATA.GOV.HK"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 9 of 9 years equal the study's values; 5 years the open copy lacks are left out."}
  ],
  "breaks": [
   {"start": "2024-01", "end": "2024-12", "kind": "method", "note": "Entrance requirement changed from 3322 to 332A in 2024; the 2024 against 2023 comparison straddles it."}
  ],
  "release_lag_months": 0.0,
- "history_years": 13.0,
+ "history_years": 8.0,
  "freshness": {
   "last_period_end": "2025-08-31",
   "expected_next_by": "2026-08-31",
@@ -63,11 +70,6 @@
    "id": "value",
    "name": null,
    "values": [
-    {"period": "2012", "period_end": "2012-08-31", "value": 37.8, "provisional": false, "break": false},
-    {"period": "2013", "period_end": "2013-08-31", "value": 38.9, "provisional": false, "break": false},
-    {"period": "2014", "period_end": "2014-08-31", "value": 40.4, "provisional": false, "break": false},
-    {"period": "2015", "period_end": "2015-08-31", "value": 40.3, "provisional": false, "break": false},
-    {"period": "2016", "period_end": "2016-08-31", "value": 42.4, "provisional": false, "break": false},
     {"period": "2017", "period_end": "2017-08-31", "value": 41.1, "provisional": false, "break": false},
     {"period": "2018", "period_end": "2018-08-31", "value": 42.3, "provisional": false, "break": false},
     {"period": "2019", "period_end": "2019-08-31", "value": 42.4, "provisional": false, "break": false},
@@ -102,23 +104,18 @@
      "value": 45.2
     },
     "lowest": {
-     "period": "2012",
-     "value": 37.8
+     "period": "2017",
+     "value": 41.1
     },
     "first": {
-     "period": "2012",
-     "value": 37.8
+     "period": "2017",
+     "value": 41.1
     },
-    "n_values": 14
+    "n_values": 9
    }
   }
  ],
  "yearly_change": [
-  {"month": "2013-08", "value": -1.1, "break": false},
-  {"month": "2014-08", "value": -1.5, "break": false},
-  {"month": "2015-08", "value": 0.1, "break": false},
-  {"month": "2016-08", "value": -2.1, "break": false},
-  {"month": "2017-08", "value": 1.3, "break": false},
   {"month": "2018-08", "value": -1.2, "break": false},
   {"month": "2019-08", "value": -0.1, "break": false},
   {"month": "2020-08", "value": 0.1, "break": false},
@@ -164,7 +161,7 @@
     "conditions": "Download for personal or non-commercial internal use only; making it available to the public needs prior written authorization.",
     "checked": "2026-12-07"
    },
-   "license_note": "From an Education Bureau spreadsheet. Its notice reserves making material available to the public to written authorization. Not shown until permission is on file.",
+   "license_note": "From an Education Bureau spreadsheet. Its notice reserves making material available to the public to written authorization. DATA.GOV.HK has no copy (searched 2026-12-07). Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
    "fallback_used": null,
    "attribution": null

@@ -7,8 +7,8 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | City | Country | Safety | Economy | Housing | Transport | Environment | Health | Education | Cost of living |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | London | GB | shown (study) | shown (study) | shown (study) | hidden: stale (study) | hidden: stale (study) | not built (study) | shown (study) | shown (study) |
-| Hong Kong | HK | hidden: license (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale, license (study) | shown (study) |
-| New York | US | shown (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
+| Hong Kong | HK | hidden: stale (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) |
+| New York | US | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
 | Vienna | AT | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Antwerpen | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Brussels | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
@@ -124,7 +124,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Safety | 74 | 34 |
 | Economy | 101 | 80 |
 | Housing | 59 | 30 |
-| Transport | 59 | 40 |
+| Transport | 59 | 41 |
 | Environment | 86 | 38 |
 | Health | 6 | 6 |
 | Education | 22 | 1 |

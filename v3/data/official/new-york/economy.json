@@ -45,14 +45,14 @@
    "conditions": "Cite BLS as the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "Fetched again from BLS (series LASCT365100000000003, public domain) because the study's copy came from data.ny.gov, whose reuse terms could not be read.",
+  "license_note": "Fetched again from the original publisher of the LAUS estimate the study took from data.ny.gov.",
   "retrieved_between": ["2026-12-07", "2026-12-07"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from BLS. 608 of 608 months equal the study's values; 0 differ (BLS revisions). 1 months are new."}
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 608 of 608 months equal the study's values; 1 month added."}
  ],
  "breaks": [],
  "release_lag_months": 1.0,

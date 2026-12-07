@@ -22,7 +22,7 @@ from functools import cache
 from ... import config
 from ...gazetteer import slug
 from .. import indicator as I
-from .. import snapshot
+from .. import snapshot, study_refetch
 from ..context import Ctx
 
 ID = "us"
@@ -183,6 +183,7 @@ def fetch() -> int:
                 c["bls_api"],
                 data=body.encode(),
                 headers={"Content-Type": "application/json"},
+                accept=study_refetch.bls_succeeded,
             )
     return fails
 

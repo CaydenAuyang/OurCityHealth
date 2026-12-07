@@ -920,8 +920,14 @@
   "source": {
    "publisher": "Hong Kong Housing Authority",
    "links": ["https://www.housingauthority.gov.hk/en/about-us/publications-and-statistics/prh-applications-average-waiting-time/index.html", "https://www.hb.gov.hk/eng/publications/housing/cwt/index.html", "https://web.archive.org/ (raw captures of the two pages above, listed in the manifest)", "https://www.info.gov.hk/gia/ (press releases listed in the manifest)"],
-   "license": null,
-   "license_note": "From the Housing Authority website, whose copyright notice allows personal or non-commercial download only and reserves making it available to the public to written authorisation.",
+   "license": {
+    "name": "Hong Kong Housing Authority copyright notice",
+    "url": "https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html",
+    "reuse": "permission_required",
+    "conditions": "Reproduction or making material, data included, available to the public needs the Housing Authority's prior written authorisation; download is for personal or non-commercial use only. (Read on Cayden's Mac 2026-12-07.)",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From the Housing Authority website, whose copyright notice allows personal or non-commercial download only and reserves making it available to the public to written authorisation. DATA.GOV.HK has no copy (searched 2026-12-07). Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
    "fallback_used": "No data file exists; values read from dated copies of the official page and press releases. Three quarters missing.",
    "attribution": null

@@ -91,7 +91,8 @@ def test_license_registry_is_complete():
     study = config.load("official/study_licenses")["series"]
     assert all(v["license"] is None or v["license"] in reg for v in study.values())
     assert licenses.allows_republishing(licenses.block("laqn-terms")[0])
-    assert not licenses.allows_republishing(licenses.block("open-ny-terms")[0])
+    assert licenses.allows_republishing(licenses.block("open-ny-terms")[0])
+    assert not licenses.allows_republishing(licenses.block("hkpf-notice")[0])
     assert not licenses.allows_republishing(None)
 
 
@@ -174,3 +175,20 @@ def test_baseline_cities_carry_a_population_for_the_globe():
     assert len(doc["cities"]) == 1000
     assert all(c["population"] > 0 for c in doc["cities"].values())
     assert "GeoNames" in doc["population_source"]
+
+
+def test_refetched_study_series_equal_the_study_where_both_have_a_value():
+    from och_pipeline.official import study_refetch
+    from och_pipeline.study import load
+
+    got = {}
+    for sid in study_refetch.cfg()["series"]:
+        c = study_refetch.comparison(sid, load.series_rows(sid))
+        assert c["compared"] and not c["different"], sid
+        got[sid] = (c["compared"], len(c["only_in_refetch"]), len(c["only_in_study"]))
+    assert got == {
+        "nyc_economy_main": (608, 1, 0),  # BLS adds October 2026
+        "hk_safety_main": (12, 0, 13),  # DATA.GOV.HK has 2013 to 2024
+        "hk_safety_backup": (12, 0, 13),
+        "hk_education_main": (9, 0, 5),  # DATA.GOV.HK has 2017 to 2025
+    }

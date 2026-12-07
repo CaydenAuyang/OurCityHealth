@@ -4,15 +4,15 @@
  "issue": "transport",
  "issue_name": "Transport",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 17.3, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -39,16 +39,16 @@
   "publisher": "Metropolitan Transportation Authority",
   "links": ["https://data.ny.gov/resource/cy9b-i9w9.json", "https://data.ny.gov/resource/f6rf-2a3t.json"],
   "license": {
-   "name": "Open NY terms of use (data.ny.gov)",
-   "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52",
-   "reuse": "unverified",
-   "conditions": "The terms page could not be read on 2026-12-07. Read it before relying on it.",
+   "name": "Open NY Terms of Use (data.ny.gov)",
+   "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data",
+   "reuse": "open",
+   "conditions": "Use the data lawfully. The terms ask for no attribution, no re-posting of the license and no approval before re-use; the license is non-exclusive and revocable. (Read on Cayden's Mac 2026-12-07, PDF last modified 2013-03-08.)",
    "checked": "2026-12-07"
   },
-  "license_note": "MTA data on data.ny.gov. Not shown until permission is on file.",
+  "license_note": "MTA data on data.ny.gov, under the Open NY terms. MTA's own feed terms (mta.info/developers) cover its feeds, not data.ny.gov.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
   "fallback_used": "The file the methodology links starts in 2015; months from June 2009 to December 2014 come from the MTA Key Performance Indicators 2008-2021 file. No open file has months before June 2009.",
-  "attribution": null
+  "attribution": "Source: New York State, data.ny.gov"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}

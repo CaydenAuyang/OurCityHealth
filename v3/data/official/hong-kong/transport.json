@@ -450,8 +450,14 @@
   "source": {
    "publisher": "Legislative Council papers and government replies",
    "links": ["https://www.legco.gov.hk/research-publications/english/1718issh07-mtr-train-service-performance-20171220-e.pdf", "https://www.tlb.gov.hk/eng/legislative/transport/replies/2025/20250514c_e.pdf"],
-   "license": null,
-   "license_note": "From Legislative Council papers. The terms of reuse could not be read on 2026-12-07.",
+   "license": {
+    "name": "Transport and Logistics Bureau copyright notice",
+    "url": "https://www.tlb.gov.hk/eng/notice/index.html",
+    "reuse": "permission_required",
+    "conditions": "Reproduction, distribution or making available to the public needs the Bureau's prior written authorization. (Read on Cayden's Mac 2026-12-07, notice last revised 2022-06-23.)",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From a LegCo research paper (2008 to 2017; reuse needs a copy sent to the LegCo Library) and a Transport and Logistics Bureau reply (later years; reuse needs written authorization). DATA.GOV.HK has no copy (searched 2026-12-07). Not shown until permission is on file.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
    "fallback_used": "Two official documents joined; 2017-2019 and 2025 not found and left missing.",
    "attribution": null

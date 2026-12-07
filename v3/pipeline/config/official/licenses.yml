@@ -104,12 +104,12 @@ licenses:
     checked: "2026-12-07"
     quote: "are the property of the City of New York. All rights are reserved."
   open-ny-terms:
-    name: Open NY terms of use (data.ny.gov)
-    url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
-    reuse: unverified
-    attribution: null
-    conditions: The terms page could not be read on 2026-12-07. Read it before relying on it.
-    evidence: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+    name: Open NY Terms of Use (data.ny.gov)
+    url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data
+    reuse: open
+    attribution: "Source: New York State, data.ny.gov"
+    conditions: Use the data lawfully. The terms ask for no attribution, no re-posting of the license and no approval before re-use; the license is non-exclusive and revocable. (Read on Cayden's Mac 2026-12-07, PDF last modified 2013-03-08.)
+    evidence: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data
     checked: "2026-12-07"
     quote: null
   data-gov-hk:
@@ -175,3 +175,39 @@ licenses:
     evidence: https://ec.europa.eu/eurostat/about-us/policies/copyright
     checked: "2026-12-07"
     quote: "can be reused without any payment or written licence provided that the source is indicated as Eurostat"
+  hkeaa-notice:
+    name: HKEAA copyright notice
+    url: https://www.hkeaa.edu.hk/en/resources/publications/copyright/
+    reuse: permission_required
+    attribution: null
+    conditions: No part of HKEAA's publications may be reproduced or made available without its prior written permission, and they may not be used with AI or machine-learning tools. (Read on Cayden's Mac 2026-12-07, notice last modified 2025-02-05.) HKEAA's own tables on DATA.GOV.HK are under DATA.GOV.HK's terms instead.
+    evidence: https://www.hkeaa.edu.hk/en/resources/publications/copyright/
+    checked: "2026-12-07"
+    quote: null
+  legco-research-notice:
+    name: Legislative Council Secretariat research publications notice
+    url: https://www.legco.gov.hk/en/general/disclaimer.html
+    reuse: permission_required
+    attribution: "Source: Research Office, Legislative Council Secretariat"
+    conditions: Accurate reproduction for non-commercial use is allowed if the Research Office is credited and one copy of the reproduction is sent to the Legislative Council Library. No copy has been sent. (Read on Cayden's Mac 2026-12-07.)
+    evidence: https://www.legco.gov.hk/en/general/disclaimer.html
+    checked: "2026-12-07"
+    quote: null
+  tlb-notice:
+    name: Transport and Logistics Bureau copyright notice
+    url: https://www.tlb.gov.hk/eng/notice/index.html
+    reuse: permission_required
+    attribution: null
+    conditions: Reproduction, distribution or making available to the public needs the Bureau's prior written authorization. (Read on Cayden's Mac 2026-12-07, notice last revised 2022-06-23.)
+    evidence: https://www.tlb.gov.hk/eng/notice/index.html
+    checked: "2026-12-07"
+    quote: null
+  ha-notice:
+    name: Hong Kong Housing Authority copyright notice
+    url: https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html
+    reuse: permission_required
+    attribution: null
+    conditions: Reproduction or making material, data included, available to the public needs the Housing Authority's prior written authorisation; download is for personal or non-commercial use only. (Read on Cayden's Mac 2026-12-07.)
+    evidence: https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html
+    checked: "2026-12-07"
+    quote: null

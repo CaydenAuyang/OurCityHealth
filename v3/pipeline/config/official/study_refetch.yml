@@ -1,10 +1,13 @@
-# Study series fetched again from an open publisher, so that a series whose original source has
-# no readable reuse terms can be shown (Cayden, 2026-12-07: "Use BLS for New York unemployment").
-# The study's series definition is kept; only the values and the source change. Each refetch is
-# compared month by month with the study's values (tests/test_official.py and the revisions note).
+# Study series fetched again from an open publisher (Cayden, 2026-12-07: "Use BLS for New York
+# unemployment"; for each failing Hong Kong series, "first look for the same series on
+# DATA.GOV.HK and use it under those terms if it's there"). The study's series definition is kept;
+# the values and the source change. Each refetch is compared year by year or month by month with
+# the study's values, and the result is in the file's revisions record.
 bls_api: https://api.bls.gov/publicAPI/v2/timeseries/data/
+ckan_api: https://data.gov.hk/en-data/api/3/action/package_show?id=
 series:
   nyc_economy_main:
+    kind: bls
     # The study took New York City's seasonally adjusted LAUS rate from data.ny.gov (NYSDOL).
     # BLS publishes the same estimate for New York city (Census place 3651000), seasonally
     # adjusted, as series LASCT365100000000003.
@@ -12,3 +15,34 @@ series:
     first_year: 1976
     license: bls-public-domain
     publisher: "US Bureau of Labor Statistics, Local Area Unemployment Statistics"
+    why: "the original publisher of the LAUS estimate the study took from data.ny.gov"
+  hk_safety_main:
+    kind: hkpf_figures
+    # "Police in Figures / Crimes" on DATA.GOV.HK: overall crime per calendar year, from 2013.
+    dataset: hk-hkpf-figs-police-in-figures-crimes
+    sub_category: Overall crime
+    license: data-gov-hk
+    publisher: "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)"
+    attribution: "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+    why: "the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication"
+  hk_safety_backup:
+    kind: hkpf_figures
+    dataset: hk-hkpf-figs-police-in-figures-crimes
+    sub_category: Violent crime
+    license: data-gov-hk
+    publisher: "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)"
+    attribution: "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+    why: "the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication"
+  hk_education_main:
+    kind: hkdse
+    # HKEAA's "HKDSE results statistics" tables, one DATA.GOV.HK dataset per exam year from 2017.
+    # Table 3d, the study's own table: day school candidates, Total, the printed percentage.
+    dataset: hkeaa-hkdesstat-result-table3-{year}
+    resource_suffix: table3d_en.csv
+    first_year: 2017
+    rows: ["Core subjects at 3322 or better", "Core subjects at 332A or better"]
+    column: "Day school candidates - Total"
+    license: data-gov-hk
+    publisher: "Hong Kong Examinations and Assessment Authority, through DATA.GOV.HK (HKDSE results statistics)"
+    attribution: "Source: Hong Kong Examinations and Assessment Authority, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+    why: "the copy HKEAA publishes on DATA.GOV.HK; the study's copy came from HKEAA's PDFs, whose notice requires written permission. Years before 2017 are not on DATA.GOV.HK and are left out"

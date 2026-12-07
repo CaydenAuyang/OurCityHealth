@@ -70,7 +70,9 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
         return None
     disp = ctx.official_cfg["series"][series_id]
     rows = load.series_rows(series_id)
-    series = load.official_series(series_id)
+    if study_refetch.active(series_id):  # an open copy replaces the study's values (Thread 4)
+        rows = study_refetch.rows(series_id, rows)
+    series = load.official_series(series_id, rows)
     comp_names = sorted({r["component"] for r in rows})
     components = []
     last_end = None
@@ -166,7 +168,7 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
 
 
 def _refetch(series_id: str) -> dict:
-    return study_refetch.source(series_id, load.series_rows(series_id, study_only=True))
+    return study_refetch.source(series_id, load.series_rows(series_id))
 
 
 def _source(ctx: Context, series_id: str, disp: dict, meta: dict) -> dict:

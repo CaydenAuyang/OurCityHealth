@@ -63,7 +63,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["safety", "economy", "housing", "environment", "health", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for New York City. Each indicator states the exact area it covers."
     },

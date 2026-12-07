@@ -43,12 +43,24 @@ def now_utc() -> str:
     return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def fetch(adapter: str, key: str, url: str, *, data: bytes | None = None, **kw) -> bool:
+def fetch(
+    adapter: str, key: str, url: str, *, data: bytes | None = None, accept=None, **kw
+) -> bool:
     """Download ``url`` and store it as ``key``. Returns True on HTTP 200.
 
-    A failed download keeps the previous snapshot, if any, and records the failure.
+    A failed download keeps the previous snapshot, if any, and records the failure. ``accept``,
+    if given, is called with the body; an answer it rejects counts as failed (an API that says
+    "limit reached" with status 200).
     """
     r = http.get(url, data=data, **kw)
+    if r.status == 200 and accept is not None and not accept(r.body):
+        r = http.Response(
+            **{
+                **r.__dict__,
+                "status": 0,
+                "error": "answer rejected: " + r.body[:200].decode("utf-8", "replace"),
+            }
+        )
     idx = index(adapter)
     entry = {
         "url": url,
