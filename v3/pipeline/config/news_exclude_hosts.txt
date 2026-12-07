@@ -23,3 +23,6 @@ tvguide.co.uk        # TV listings
 nuevaalcarria.com    # Guadalajara (Spain) paper; GDELT puts many of its places in London
 1350kman.com         # Manhattan, Kansas radio; GDELT reads its Manhattan as New York
 spb.ru               # Saint Petersburg host; four months of items GDELT placed in London and New York
+aol.co.uk            # aggregator republishing wire copy
+singtaousa.com       # Sing Tao's US edition for readers abroad, not the Hong Kong paper
+alarmeringen.nl      # Dutch emergency-alert feed

@@ -1,0 +1,31 @@
+# Outlets owned by one publisher that share a content system and syndicate the same stories
+# across titles. A panel keeps at most panel.max_outlets_per_publisher of them (the largest),
+# so one newsroom is not counted as many outlets. Domains are registrable domains.
+#
+# Seeded from the 2026-12-07 London run, where 13 of 15 rule outlets were Newsquest titles
+# carrying the same London-wide feed (two of them, in Ludlow and Greater Manchester, are not
+# London papers at all). Archant's titles are listed with Newsquest, which bought Archant in
+# 2022, inside the window. Add a publisher when a panel shows the same pattern.
+newsquest:
+  - yourlocalguardian.co.uk
+  - newsshopper.co.uk
+  - surreycomet.co.uk
+  - wandsworthguardian.co.uk
+  - wimbledonguardian.co.uk
+  - times-series.co.uk
+  - messengernewspapers.co.uk
+  - richmondandtwickenhamtimes.co.uk
+  - guardian-series.co.uk
+  - enfieldindependent.co.uk
+  - thetottenhamindependent.co.uk
+  - harrowtimes.co.uk
+  - hillingdontimes.co.uk
+  - ludlowadvertiser.co.uk
+  - thisislocallondon.co.uk
+  - hamhigh.co.uk
+  - romfordrecorder.co.uk
+  - eastlondonadvertiser.co.uk
+  - hackneygazette.co.uk
+  - newhamrecorder.co.uk
+  - ilfordrecorder.co.uk
+  - islingtongazette.co.uk

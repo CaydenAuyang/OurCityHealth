@@ -272,6 +272,21 @@ def test_site_country_rule():
     assert c.reasons_out == ["site ends in a PL address, the city is in GB"]
 
 
+def test_one_outlet_per_publisher():
+    rows = [
+        {**r, "kind": "pair" if r["city"] != "*" else "any"}
+        for r in _disc("big.co.uk", "london", 300, any_city=400)
+        + _disc("small.co.uk", "london", 200, any_city=300)
+        + _disc("indie.com", "london", 100, any_city=150)
+    ]
+    cands = panels.candidates(rows, months=MONTHS, rule=RULE)
+    rule = {**RULE, "max_outlets": 5, "max_outlets_per_publisher": 1}
+    chosen = panels.select(cands, rule=rule, publishers={"chain": ["big.co.uk", "small.co.uk"]})
+    assert [o["host"] for o in chosen["london"]] == ["big.co.uk", "indie.com"]
+    small = next(c for c in cands if c.host == "small.co.uk")
+    assert "one per publisher" in small.reasons_out[0]
+
+
 def test_parts_are_matched_as_their_city():
     c = config.load("news")
     parts = run.city_parts(c)

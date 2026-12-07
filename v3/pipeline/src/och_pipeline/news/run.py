@@ -187,7 +187,14 @@ def step_panels(args) -> None:
         city_countries=country_level(c),
         city_iso={x.id: x.country_code for x in C.load()},
     )
-    chosen = panels.select(cands, rule=c["panel"], section_outlets=section_outlets(c))
+    chosen = panels.select(
+        cands,
+        rule=c["panel"],
+        section_outlets=section_outlets(c),
+        publishers=yaml.safe_load(
+            (PIPELINE / c["panel"]["publishers_file"]).read_text(encoding="utf-8")
+        ),
+    )
     for outs in chosen.values():
         for o in outs:
             o["name"] = o.get("name") or o["host"]

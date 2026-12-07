@@ -5,6 +5,17 @@ write the decision and its reason here, keep going. Newest first within each sec
 
 ## News (Thread 5)
 
+- 2026-12-07. **One outlet per publisher.** The third London run picked 13 Newsquest titles
+  out of 15, carrying one shared London feed (two are not London papers: Ludlow and Greater
+  Manchester). Counting them as 13 outlets would overstate both the 3-outlet gate and their
+  weight, so a panel keeps the largest title of each publisher in `news_publishers.yml`.
+  The map is hand-kept and grows when a panel shows the pattern.
+- 2026-12-07. **Excluded:** aol.co.uk (aggregator), singtaousa.com (Sing Tao's US edition,
+  not the Hong Kong paper), alarmeringen.nl (Dutch alert feed).
+- 2026-12-07. **Hong Kong's panel balance is described, not corrected.** Three of its five
+  rule outlets are Beijing-aligned. The rule chooses by coverage, not by stance; choosing by
+  stance would be an editorial judgment the method avoids. The method note says so and the
+  page lists the outlets.
 - 2026-12-07. **Home share lowered from 35% to 25%.** After the borough fix, the New York
   Daily News is New York's most covered city outlet with 89% of its places in the US, but
   only 26% of its city items name New York because it also covers the nation. National

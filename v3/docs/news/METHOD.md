@@ -34,7 +34,14 @@ An outlet joins a city's panel when:
 - a site with a country-code address (.pl, .nl, .com.br) is in the city's country,
 - it has 20 or more such items in at least 90% of the window's months, and
 - it is not an aggregator, wire, press-release, market-data or listings site
-  (`news_exclude_hosts.txt`).
+  (`news_exclude_hosts.txt`), and
+- no larger outlet of the same publisher is already in. Titles of one publisher that share
+  a content system carry the same stories, so they count once (`news_publishers.yml`).
+
+A panel chosen this way reflects who GDELT reads, not a balanced sample of a city's press.
+Hong Kong's rule outlets, for example, include three papers aligned with Beijing
+(Hong Kong China News Agency, Hong Kong Commercial Daily, Wen Wei Po) alongside on.cc and
+the hand-listed South China Morning Post. Each city's page lists its outlets.
 
 The 15 largest eligible hosts form the panel. Outlets that are one section of a national site
 (the New York Times N.Y. region section, BBC London) cannot be seen at host level, so a few

@@ -11,7 +11,8 @@ domain) joins a city's panel when, over the window (thresholds in ``config/news.
    the city's country, and a country-code web address (.pl, .com.br) is the city's country,
 4. the outlet has at least ``min_items_present`` such items in at least
    ``min_months_present_share`` of the window's months, and
-5. it is not on the exclusion list (aggregators, wires, press-release services).
+5. it is not on the exclusion list (aggregators, wires, press-release services), and
+6. no larger outlet of the same publisher is in already (``config/news_publishers.yml``).
 
 Eligible outlets are ranked by items about the city and the top ``max_outlets`` are kept.
 Hand-listed section outlets (one section of a national site, found by a URL pattern) are
@@ -210,8 +211,15 @@ def select(
     *,
     rule: Mapping,
     section_outlets: Mapping[str, list[dict]] | None = None,
+    publishers: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, list[dict]]:
-    """City id -> panel outlets, ranked. Each outlet records how it was chosen."""
+    """City id -> panel outlets, ranked. Each outlet records how it was chosen.
+
+    publishers: publisher -> domains. At most ``max_outlets_per_publisher`` outlets of one
+    publisher join a panel (the largest); the others get a reason in ``reasons_out``.
+    """
+    owner = {domain(h): p for p, hosts in (publishers or {}).items() for h in hosts}
+    cap = rule.get("max_outlets_per_publisher")
     by_city: dict[str, list[Candidate]] = defaultdict(list)
     for c in cands:
         if c.eligible:
@@ -219,6 +227,17 @@ def select(
     panels: dict[str, list[dict]] = {}
     for city, lst in by_city.items():
         lst.sort(key=lambda c: (-c.items, c.host))
+        if cap:
+            kept, seen = [], defaultdict(int)
+            for c in lst:
+                pub = owner.get(domain(c.host))
+                if pub and seen[pub] >= cap:
+                    c.reasons_out.append(f"a larger {pub} outlet is already in (one per publisher)")
+                    continue
+                if pub:
+                    seen[pub] += 1
+                kept.append(c)
+            lst = kept
         panels[city] = [
             {
                 "id": outlet_id(c.host),

@@ -62,6 +62,9 @@ panel:
   # Endings sold as generic names (.io, .tv, .fm, .cc) are ignored.
   site_country_must_match: true
   max_outlets: 15
+  # Titles of one publisher that syndicate the same stories count once (largest kept).
+  max_outlets_per_publisher: 1
+  publishers_file: config/news_publishers.yml
   # Hosts that are never local outlets (aggregators, wires, press-release services).
   exclude_hosts_file: config/news_exclude_hosts.txt
   # Hand-listed outlets that live in one section of a national site (a URL pattern),
