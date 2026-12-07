@@ -1,0 +1,14 @@
+# Issue list for v3 (BRIEF.md section 3). Keep the list here, not in code.
+# NOT FINAL: Cayden has not yet confirmed dropping Culture, Community and
+# Technology. Update this file and set `final: true` once he does.
+final: false
+issues:
+  - {id: safety, name: Safety, voices: [official, news, search]}
+  - {id: economy, name: Economy, voices: [official, news, search]}
+  - {id: housing, name: Housing, voices: [official, news, search]}
+  - {id: transport, name: Transport, voices: [official, news, search]}
+  - {id: environment, name: Environment, voices: [official, news, search]}
+  - {id: health, name: Health, voices: [official, news, search]}
+  - {id: education, name: Education, voices: [official, news, search]}
+  - {id: cost_of_living, name: Cost of living, voices: [official, news, search]}
+  - {id: governance, name: Governance, voices: [news, search]}  # attention only
