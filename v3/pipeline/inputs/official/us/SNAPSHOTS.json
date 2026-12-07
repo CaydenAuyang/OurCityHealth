@@ -1,0 +1,353 @@
+{
+ "bls_b00_2005-2014.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS11ASA0\", \"CUURS11ASA0L2\", \"CUURS11ASEHA\", \"CUURS12ASA0\", \"CUURS12ASA0L2\", \"CUURS12ASEHA\", \"CUURS12BSA0\", \"CUURS12BSA0L2\", \"CUURS12BSEHA\", \"CUURS23ASA0\", \"CUURS23ASA0L2\", \"CUURS23ASEHA\", \"CUURS23BSA0\", \"CUURS23BSA0L2\", \"CUURS23BSEHA\", \"CUURS35ASA0\", \"CUURS35ASA0L2\", \"CUURS35ASEHA\", \"CUURS35ESA0\", \"CUURS35ESA0L2\", \"CUURS35ESEHA\", \"CUURS37ASA0\", \"CUURS37ASA0L2\", \"CUURS37ASEHA\", \"CUURS37BSA0\"], \"startyear\": \"2005\", \"endyear\": \"2014\"}",
+  "retrieved_utc": "2026-12-07T20:10:51Z",
+  "status": 200,
+  "error": null,
+  "sha256": "658a2af84857eb83920d81e4b9c1216d6c55ebe2d562a76bb3b4756bb4b59d41",
+  "bytes": 195848
+ },
+ "bls_b00_2015-2024.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS11ASA0\", \"CUURS11ASA0L2\", \"CUURS11ASEHA\", \"CUURS12ASA0\", \"CUURS12ASA0L2\", \"CUURS12ASEHA\", \"CUURS12BSA0\", \"CUURS12BSA0L2\", \"CUURS12BSEHA\", \"CUURS23ASA0\", \"CUURS23ASA0L2\", \"CUURS23ASEHA\", \"CUURS23BSA0\", \"CUURS23BSA0L2\", \"CUURS23BSEHA\", \"CUURS35ASA0\", \"CUURS35ASA0L2\", \"CUURS35ASEHA\", \"CUURS35ESA0\", \"CUURS35ESA0L2\", \"CUURS35ESEHA\", \"CUURS37ASA0\", \"CUURS37ASA0L2\", \"CUURS37ASEHA\", \"CUURS37BSA0\"], \"startyear\": \"2015\", \"endyear\": \"2024\"}",
+  "retrieved_utc": "2026-12-07T20:10:52Z",
+  "status": 200,
+  "error": null,
+  "sha256": "c3242bbcc9f2ad5a5b3438a773b61609a10ac3c7a62a73443e206e0bd5c49f54",
+  "bytes": 196944
+ },
+ "bls_b00_2025-2026.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS11ASA0\", \"CUURS11ASA0L2\", \"CUURS11ASEHA\", \"CUURS12ASA0\", \"CUURS12ASA0L2\", \"CUURS12ASEHA\", \"CUURS12BSA0\", \"CUURS12BSA0L2\", \"CUURS12BSEHA\", \"CUURS23ASA0\", \"CUURS23ASA0L2\", \"CUURS23ASEHA\", \"CUURS23BSA0\", \"CUURS23BSA0L2\", \"CUURS23BSEHA\", \"CUURS35ASA0\", \"CUURS35ASA0L2\", \"CUURS35ASEHA\", \"CUURS35ESA0\", \"CUURS35ESA0L2\", \"CUURS35ESEHA\", \"CUURS37ASA0\", \"CUURS37ASA0L2\", \"CUURS37ASEHA\", \"CUURS37BSA0\"], \"startyear\": \"2025\", \"endyear\": \"2026\"}",
+  "retrieved_utc": "2026-12-07T20:10:52Z",
+  "status": 200,
+  "error": null,
+  "sha256": "24079ab19b9993cd572ff54e84e2fa5e9c0d22b1c86904feee3e846ac17c8a78",
+  "bytes": 38584
+ },
+ "bls_b01_2005-2014.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS37BSA0L2\", \"CUURS37BSEHA\", \"CUURS48ASA0\", \"CUURS48ASA0L2\", \"CUURS48ASEHA\", \"CUURS48BSA0\", \"CUURS48BSA0L2\", \"CUURS48BSEHA\", \"CUURS49ASA0\", \"CUURS49ASA0L2\", \"CUURS49ASEHA\", \"CUURS49DSA0\", \"CUURS49DSA0L2\", \"CUURS49DSEHA\", \"CUURS49ESA0\", \"CUURS49ESA0L2\", \"CUURS49ESEHA\", \"LAUCN360050000000003\", \"LAUCN360470000000003\", \"LAUCN360610000000003\", \"LAUCN360810000000003\", \"LAUCT045500000000003\", \"LAUCT047700000000003\", \"LAUCT062700000000003\", \"LAUCT064400000000003\"], \"startyear\": \"2005\", \"endyear\": \"2014\"}",
+  "retrieved_utc": "2026-12-07T20:10:53Z",
+  "status": 200,
+  "error": null,
+  "sha256": "aec373ed115469173c7998786995f64c0d7dfdb70407c59ae581398de74b1a28",
+  "bytes": 155612
+ },
+ "bls_b01_2015-2024.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS37BSA0L2\", \"CUURS37BSEHA\", \"CUURS48ASA0\", \"CUURS48ASA0L2\", \"CUURS48ASEHA\", \"CUURS48BSA0\", \"CUURS48BSA0L2\", \"CUURS48BSEHA\", \"CUURS49ASA0\", \"CUURS49ASA0L2\", \"CUURS49ASEHA\", \"CUURS49DSA0\", \"CUURS49DSA0L2\", \"CUURS49DSEHA\", \"CUURS49ESA0\", \"CUURS49ESA0L2\", \"CUURS49ESEHA\", \"LAUCN360050000000003\", \"LAUCN360470000000003\", \"LAUCN360610000000003\", \"LAUCN360810000000003\", \"LAUCT045500000000003\", \"LAUCT047700000000003\", \"LAUCT062700000000003\", \"LAUCT064400000000003\"], \"startyear\": \"2015\", \"endyear\": \"2024\"}",
+  "retrieved_utc": "2026-12-07T20:10:53Z",
+  "status": 200,
+  "error": null,
+  "sha256": "49cafddb598a200a6b09593bcbbfa800138921fd62bb28dd510d12e2253a3bf6",
+  "bytes": 197024
+ },
+ "bls_b01_2025-2026.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"CUURS37BSA0L2\", \"CUURS37BSEHA\", \"CUURS48ASA0\", \"CUURS48ASA0L2\", \"CUURS48ASEHA\", \"CUURS48BSA0\", \"CUURS48BSA0L2\", \"CUURS48BSEHA\", \"CUURS49ASA0\", \"CUURS49ASA0L2\", \"CUURS49ASEHA\", \"CUURS49DSA0\", \"CUURS49DSA0L2\", \"CUURS49DSEHA\", \"CUURS49ESA0\", \"CUURS49ESA0L2\", \"CUURS49ESEHA\", \"LAUCN360050000000003\", \"LAUCN360470000000003\", \"LAUCN360610000000003\", \"LAUCN360810000000003\", \"LAUCT045500000000003\", \"LAUCT047700000000003\", \"LAUCT062700000000003\", \"LAUCT064400000000003\"], \"startyear\": \"2025\", \"endyear\": \"2026\"}",
+  "retrieved_utc": "2026-12-07T20:10:53Z",
+  "status": 200,
+  "error": null,
+  "sha256": "40e60aa073f19770b34081d07362a6e5b07fcbc3c880f8349159ca42d6015f79",
+  "bytes": 42254
+ },
+ "bls_b02_2005-2014.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT066600000000003\", \"LAUCT066800000000003\", \"LAUCT082000000000003\", \"LAUCT115000000000003\", \"LAUCT123500000000003\", \"LAUCT171400000000003\", \"LAUCT183600300000003\", \"LAUCT240400000000003\", \"LAUCT250700000000003\", \"LAUCT262200000000003\", \"LAUCT324000000000003\", \"LAUCT350200000000003\", \"LAUCT371200000000003\", \"LAUCT391800000000003\", \"LAUCT405500000000003\", \"LAUCT415900000000003\", \"LAUCT426000000000003\", \"LAUCT474800000000003\", \"LAUCT475200600000003\", \"LAUCT480500000000003\", \"LAUCT481900000000003\", \"LAUCT482400000000003\", \"LAUCT482700000000003\", \"LAUCT483500000000003\", \"LAUCT486500000000003\"], \"startyear\": \"2005\", \"endyear\": \"2014\"}",
+  "retrieved_utc": "2026-12-07T20:10:54Z",
+  "status": 200,
+  "error": null,
+  "sha256": "1042e9b372e730f3acbdd154883e0ede60e37e6ec0930387f44c1e9251b9d866",
+  "bytes": 244166
+ },
+ "bls_b02_2015-2024.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT066600000000003\", \"LAUCT066800000000003\", \"LAUCT082000000000003\", \"LAUCT115000000000003\", \"LAUCT123500000000003\", \"LAUCT171400000000003\", \"LAUCT183600300000003\", \"LAUCT240400000000003\", \"LAUCT250700000000003\", \"LAUCT262200000000003\", \"LAUCT324000000000003\", \"LAUCT350200000000003\", \"LAUCT371200000000003\", \"LAUCT391800000000003\", \"LAUCT405500000000003\", \"LAUCT415900000000003\", \"LAUCT426000000000003\", \"LAUCT474800000000003\", \"LAUCT475200600000003\", \"LAUCT480500000000003\", \"LAUCT481900000000003\", \"LAUCT482400000000003\", \"LAUCT482700000000003\", \"LAUCT483500000000003\", \"LAUCT486500000000003\"], \"startyear\": \"2015\", \"endyear\": \"2024\"}",
+  "retrieved_utc": "2026-12-07T20:10:54Z",
+  "status": 200,
+  "error": null,
+  "sha256": "56be7364e3f8f78ddf1a14231fb839a79e5617dee1259eedadb04c9ceb16c30e",
+  "bytes": 243840
+ },
+ "bls_b02_2025-2026.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT066600000000003\", \"LAUCT066800000000003\", \"LAUCT082000000000003\", \"LAUCT115000000000003\", \"LAUCT123500000000003\", \"LAUCT171400000000003\", \"LAUCT183600300000003\", \"LAUCT240400000000003\", \"LAUCT250700000000003\", \"LAUCT262200000000003\", \"LAUCT324000000000003\", \"LAUCT350200000000003\", \"LAUCT371200000000003\", \"LAUCT391800000000003\", \"LAUCT405500000000003\", \"LAUCT415900000000003\", \"LAUCT426000000000003\", \"LAUCT474800000000003\", \"LAUCT475200600000003\", \"LAUCT480500000000003\", \"LAUCT481900000000003\", \"LAUCT482400000000003\", \"LAUCT482700000000003\", \"LAUCT483500000000003\", \"LAUCT486500000000003\"], \"startyear\": \"2025\", \"endyear\": \"2026\"}",
+  "retrieved_utc": "2026-12-07T20:10:55Z",
+  "status": 200,
+  "error": null,
+  "sha256": "a30c92f5248fd16893835f090771fb24f654c6137b73c481dd3446f683e253ed",
+  "bytes": 48611
+ },
+ "bls_b03_2005-2014.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT536300000000003\", \"LAUCT555300000000003\"], \"startyear\": \"2005\", \"endyear\": \"2014\"}",
+  "retrieved_utc": "2026-12-07T20:10:55Z",
+  "status": 200,
+  "error": null,
+  "sha256": "9083d7e42ead336c5d01a0564feaed3bc052339b471c5eaaef58dd8e0b97bfdc",
+  "bytes": 20426
+ },
+ "bls_b03_2015-2024.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT536300000000003\", \"LAUCT555300000000003\"], \"startyear\": \"2015\", \"endyear\": \"2024\"}",
+  "retrieved_utc": "2026-12-07T20:10:55Z",
+  "status": 200,
+  "error": null,
+  "sha256": "60c960137d5d6bbe66d552e984b959b23bea13cdb4b5b308d069765627435473",
+  "bytes": 20387
+ },
+ "bls_b03_2025-2026.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LAUCT536300000000003\", \"LAUCT555300000000003\"], \"startyear\": \"2025\", \"endyear\": \"2026\"}",
+  "retrieved_utc": "2026-12-07T20:10:56Z",
+  "status": 200,
+  "error": null,
+  "sha256": "f815b91352033f296aaf7f4a5fbaa8c632dfccf451fdff1e3df36454c24211d5",
+  "bytes": 4120
+ },
+ "census_places.zip": {
+  "url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:42Z",
+  "status": 200,
+  "error": null,
+  "sha256": "3c8b23c0dcdb15c0ebd16fee7373e032466e6b585650aa219bc1bee5ac8bd58f",
+  "bytes": 1220953
+ },
+ "epa_aqi_2000.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2000.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:42Z",
+  "status": 200,
+  "error": null,
+  "sha256": "fe1751943386f3742a3a6e697a8f0c3dc9e92b5a2f348a8bf12dec74356bea62",
+  "bytes": 16543
+ },
+ "epa_aqi_2001.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2001.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:43Z",
+  "status": 200,
+  "error": null,
+  "sha256": "27340530865fcd118ebd3a9cef34ce22e2eefe7de8d1ec4b26ff02aa0f197d89",
+  "bytes": 16574
+ },
+ "epa_aqi_2002.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2002.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:43Z",
+  "status": 200,
+  "error": null,
+  "sha256": "f9c0c98d954628ab94021cad56741bf16eb21af3384a09845a1704fee57348ff",
+  "bytes": 16637
+ },
+ "epa_aqi_2003.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2003.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:44Z",
+  "status": 200,
+  "error": null,
+  "sha256": "f229e329b95d3f45ee8e990dcf3949f6115c5c7f0fc9e6b816785719c246e73b",
+  "bytes": 16549
+ },
+ "epa_aqi_2004.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2004.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:44Z",
+  "status": 200,
+  "error": null,
+  "sha256": "fb4b386dd1acb3e6418596a7b8633fee0a0d0250e2ddbe7b1a5328a9bf5c639e",
+  "bytes": 16079
+ },
+ "epa_aqi_2005.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2005.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:44Z",
+  "status": 200,
+  "error": null,
+  "sha256": "b01e90ffac396aadf42357f8acb05660999577ab39527f6455519c13b8865ff9",
+  "bytes": 16232
+ },
+ "epa_aqi_2006.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2006.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:44Z",
+  "status": 200,
+  "error": null,
+  "sha256": "7c2ce0bbf62fcc09549163a3aca130a0894c70424753595f8a9c1f05c2278420",
+  "bytes": 15701
+ },
+ "epa_aqi_2007.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2007.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:45Z",
+  "status": 200,
+  "error": null,
+  "sha256": "8f1564ec4d86d55e1b548dad114f51d014f99aaee1eddd6beed57cb0679e5f04",
+  "bytes": 15825
+ },
+ "epa_aqi_2008.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2008.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:45Z",
+  "status": 200,
+  "error": null,
+  "sha256": "b1bf9b148ffa126d73388862b74b10b953dadafbf3923117695902a8ca255f99",
+  "bytes": 15432
+ },
+ "epa_aqi_2009.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2009.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:45Z",
+  "status": 200,
+  "error": null,
+  "sha256": "9d1650bd75577db65c1f98217a19d7d74bd7e507226d8f2d2324ea6bc014a51e",
+  "bytes": 15313
+ },
+ "epa_aqi_2010.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2010.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "7a9fcdc9a92f1ebe9831b3c0f31b91747a733dcd45308975db18a356d81ae8fc",
+  "bytes": 15298
+ },
+ "epa_aqi_2011.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2011.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "404e8cbde6a15fb191f8b9a80ddbc5df9de1324f2ee58755189ea62dfa6d5bc5",
+  "bytes": 15428
+ },
+ "epa_aqi_2012.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2012.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "53a81a17c39b97a18e5894ae82c8760047955582a9d2359f757519be32ac1c20",
+  "bytes": 15223
+ },
+ "epa_aqi_2013.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2013.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "2c471504a6b4196740eebf46fc92d50ee52137ee8199dd7dbf46809c1efc810e",
+  "bytes": 14873
+ },
+ "epa_aqi_2014.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2014.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "45e44b4ecf9a07fb2811272e7c331596fc908b7ead951ad52f47b42633f9edfd",
+  "bytes": 14716
+ },
+ "epa_aqi_2015.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2015.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:47Z",
+  "status": 200,
+  "error": null,
+  "sha256": "d1c446ef2c628e2fd5df9fe3d12000a2ccc7c9c1cc33f909687a7824d8845dff",
+  "bytes": 14883
+ },
+ "epa_aqi_2016.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2016.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:47Z",
+  "status": 200,
+  "error": null,
+  "sha256": "67494478ae2890b5417f4107fdbb0bf69bd9aa170a844590f87679bb29e31e87",
+  "bytes": 14822
+ },
+ "epa_aqi_2017.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2017.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:47Z",
+  "status": 200,
+  "error": null,
+  "sha256": "26884f59b16fc984ca0528ef8275918b3d8e2d43d05bff61b5d78dcf7e59008f",
+  "bytes": 14875
+ },
+ "epa_aqi_2018.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2018.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:47Z",
+  "status": 200,
+  "error": null,
+  "sha256": "bf04ae8597c2bd100b94607f9fbc6fb489c54cc49c17464080f70476abefba4b",
+  "bytes": 14767
+ },
+ "epa_aqi_2019.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2019.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:47Z",
+  "status": 200,
+  "error": null,
+  "sha256": "db9f7cf867e94f6bfff6bef24b513381847426c1d6d443ca19517edcd6081147",
+  "bytes": 14411
+ },
+ "epa_aqi_2020.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2020.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:48Z",
+  "status": 200,
+  "error": null,
+  "sha256": "b57b1fb7a44fd368540524506743ef62814029118be5c4d8da401fbd7de84d4a",
+  "bytes": 14523
+ },
+ "epa_aqi_2021.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2021.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:48Z",
+  "status": 200,
+  "error": null,
+  "sha256": "e8a1467b99db482843d9b8f91d7e389f5c5e640687e0a15213fd929b414ca977",
+  "bytes": 14514
+ },
+ "epa_aqi_2022.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2022.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:48Z",
+  "status": 200,
+  "error": null,
+  "sha256": "1a68d104b9306686a55b1cbe12bb86421f9ef2f5eb53e52df7224fe099230c61",
+  "bytes": 14249
+ },
+ "epa_aqi_2023.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2023.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:48Z",
+  "status": 200,
+  "error": null,
+  "sha256": "ef806630aa624e2c7f97ce69a84f5ae60ab49528afe8c0e3c5fe6e3503d6c608",
+  "bytes": 14486
+ },
+ "epa_aqi_2024.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2024.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:49Z",
+  "status": 200,
+  "error": null,
+  "sha256": "9ddc908e796ff219cc161d8c7b817ee21e6ce1950ae1ee41b5d23a9f065a8d7b",
+  "bytes": 14222
+ },
+ "epa_aqi_2025.zip": {
+  "url": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2025.zip",
+  "post": null,
+  "retrieved_utc": "2026-12-07T20:10:49Z",
+  "status": 200,
+  "error": null,
+  "sha256": "623ffb9794260cf95e2697d940ab024f200048d37cb86354a8e059a2b99b11a4",
+  "bytes": 14162
+ }
+}
