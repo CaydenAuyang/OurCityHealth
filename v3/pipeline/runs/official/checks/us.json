@@ -1,0 +1,100 @@
+{
+ "adapter": "us",
+ "run_utc": "2026-12-07T20:22:08Z",
+ "seed": 20261207,
+ "pool": 16945,
+ "drawn": 10,
+ "matched": 10,
+ "values": [
+  {
+   "label": "us_laus_ct0820000000000 2023-07",
+   "file": "official/denver/economy.json",
+   "pointer": "/components/0/values/222/value",
+   "stored": 3.3,
+   "source": 3.3,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT082000000000003\"], \"startyear\": \"2023\", \"endyear\": \"2023\"}"
+  },
+  {
+   "label": "us_laus_ct1714000000000 2009-09",
+   "file": "official/chicago/economy.json",
+   "pointer": "/components/0/values/56/value",
+   "stored": 11.4,
+   "source": 11.4,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT171400000000003\"], \"startyear\": \"2009\", \"endyear\": \"2009\"}"
+  },
+  {
+   "label": "us_cpi_s37a_seha 2021-04",
+   "file": "official/dallas/housing.json",
+   "pointer": "/components/0/values/195/value",
+   "stored": 292.179,
+   "source": 292.179,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS37ASEHA\"], \"startyear\": \"2021\", \"endyear\": \"2021\"}"
+  },
+  {
+   "label": "us_cpi_s37a_seha 2016-07",
+   "file": "official/dallas/housing.json",
+   "pointer": "/components/0/values/138/value",
+   "stored": 236.465,
+   "source": 236.465,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS37ASEHA\"], \"startyear\": \"2016\", \"endyear\": \"2016\"}"
+  },
+  {
+   "label": "us_laus_ct5553000000000 2017-04",
+   "file": "official/milwaukee/economy.json",
+   "pointer": "/components/0/values/147/value",
+   "stored": 4.4,
+   "source": 4.4,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT555300000000003\"], \"startyear\": \"2017\", \"endyear\": \"2017\"}"
+  },
+  {
+   "label": "us_cpi_s12a_seha 2013-04",
+   "file": "official/manhattan/housing.json",
+   "pointer": "/components/0/values/99/value",
+   "stored": 336.492,
+   "source": 336.492,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS12ASEHA\"], \"startyear\": \"2013\", \"endyear\": \"2013\"}"
+  },
+  {
+   "label": "us_laus_cn3606100000000 2006-09",
+   "file": "official/manhattan/economy.json",
+   "pointer": "/components/0/values/20/value",
+   "stored": 3.9,
+   "source": 3.9,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCN360610000000003\"], \"startyear\": \"2006\", \"endyear\": \"2006\"}"
+  },
+  {
+   "label": "us_laus_ct3712000000000 2005-07",
+   "file": "official/charlotte/economy.json",
+   "pointer": "/components/0/values/6/value",
+   "stored": 5.1,
+   "source": 5.1,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT371200000000003\"], \"startyear\": \"2005\", \"endyear\": \"2005\"}"
+  },
+  {
+   "label": "us_laus_ct2404000000000 2014-03",
+   "file": "official/baltimore/economy.json",
+   "pointer": "/components/0/values/110/value",
+   "stored": 8.8,
+   "source": 8.8,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT240400000000003\"], \"startyear\": \"2014\", \"endyear\": \"2014\"}"
+  },
+  {
+   "label": "us_cpi_s12a_seha 2020-06",
+   "file": "official/brooklyn/housing.json",
+   "pointer": "/components/0/values/185/value",
+   "stored": 408.318,
+   "source": 408.318,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS12ASEHA\"], \"startyear\": \"2020\", \"endyear\": \"2020\"}"
+  }
+ ]
+}

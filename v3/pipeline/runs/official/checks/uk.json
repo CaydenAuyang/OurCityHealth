@@ -1,0 +1,100 @@
+{
+ "adapter": "uk",
+ "run_utc": "2026-12-07T20:22:14Z",
+ "seed": 20261207,
+ "pool": 1630,
+ "drawn": 10,
+ "matched": 10,
+ "values": [
+  {
+   "label": "uk_life_expectancy_e08000025 male 2005",
+   "file": "official/birmingham/health.json",
+   "pointer": "/components/1/values/4/value",
+   "stored": 75.13464,
+   "source": 75.13464,
+   "matches": true,
+   "request": "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"
+  },
+  {
+   "label": "uk_life_expectancy_e08000019 male 2010",
+   "file": "official/sheffield/health.json",
+   "pointer": "/components/1/values/9/value",
+   "stored": 78.40252,
+   "source": 78.40252,
+   "matches": true,
+   "request": "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"
+  },
+  {
+   "label": "uk_claimant_rate_e08000025 value 2020-04",
+   "file": "official/birmingham/economy.json",
+   "pointer": "/backup/components/0/values/122/value",
+   "stored": 8.9,
+   "source": 8.9,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.data.csv?geography=E08000025&date=2020-04&gender=0&age=0&measure=2&measures=20100&select=date,geography_code,obs_value"
+  },
+  {
+   "label": "uk_claimant_rate_e08000019 value 2014-10",
+   "file": "official/sheffield/economy.json",
+   "pointer": "/backup/components/0/values/56/value",
+   "stored": 3.0,
+   "source": 3.0,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.data.csv?geography=E08000019&date=2014-10&gender=0&age=0&measure=2&measures=20100&select=date,geography_code,obs_value"
+  },
+  {
+   "label": "uk_life_expectancy_e08000025 female 2009",
+   "file": "official/birmingham/health.json",
+   "pointer": "/components/0/values/8/value",
+   "stored": 81.71308,
+   "source": 81.71308,
+   "matches": true,
+   "request": "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"
+  },
+  {
+   "label": "uk_life_expectancy_e08000025 female 2005",
+   "file": "official/birmingham/health.json",
+   "pointer": "/components/0/values/4/value",
+   "stored": 80.43371,
+   "source": 80.43371,
+   "matches": true,
+   "request": "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"
+  },
+  {
+   "label": "uk_aps_unemployment_e08000019 value Apr 2010-Mar 2011",
+   "file": "official/sheffield/economy.json",
+   "pointer": "/components/0/values/25/value",
+   "stored": 8.3,
+   "source": 8.3,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=E08000019&date=2011-03&variable=84&measures=20599&select=date,geography_code,obs_value"
+  },
+  {
+   "label": "uk_aps_unemployment_e08000035 value Oct 2015-Sep 2016",
+   "file": "official/leeds/economy.json",
+   "pointer": "/components/0/values/47/value",
+   "stored": 4.8,
+   "source": 4.8,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=E08000035&date=2016-09&variable=84&measures=20599&select=date,geography_code,obs_value"
+  },
+  {
+   "label": "uk_aps_unemployment_e08000035 value Jul 2006-Jun 2007",
+   "file": "official/leeds/economy.json",
+   "pointer": "/components/0/values/10/value",
+   "stored": 5.4,
+   "source": 5.4,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=E08000035&date=2007-06&variable=84&measures=20599&select=date,geography_code,obs_value"
+  },
+  {
+   "label": "uk_claimant_rate_s12000049 value 2025-10",
+   "file": "official/glasgow/economy.json",
+   "pointer": "/backup/components/0/values/188/value",
+   "stored": 4.5,
+   "source": 4.5,
+   "matches": true,
+   "request": "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.data.csv?geography=S12000049&date=2025-10&gender=0&age=0&measure=2&measures=20100&select=date,geography_code,obs_value"
+  }
+ ]
+}
