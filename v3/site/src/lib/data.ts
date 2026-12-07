@@ -123,7 +123,12 @@ export interface IssueVM {
 export interface CityVM {
   id: string;
   name: string;
+  /** Other names a reader may search for: the long name and the local name. */
+  otherNames: string[];
   country: string;
+  /** Where the city's light sits on the globe. Not shown as text. */
+  lat: number;
+  lon: number;
   areas: { official: Text; news: Text; search: Text };
   issues: IssueVM[];
   t0: number;
@@ -200,7 +205,15 @@ interface RawGaps {
 }
 interface RawCities {
   gates_frozen: boolean;
-  cities: { id: string; name: string; country: { name: string }; voices: Record<'official' | 'news' | 'search', { area: string }> }[];
+  cities: {
+    id: string;
+    name: string;
+    name_long?: string | null;
+    name_local?: string | null;
+    country: { name: string };
+    coordinates: { lat: number; lon: number };
+    voices: Record<'official' | 'news' | 'search', { area: string }>;
+  }[];
 }
 interface RawMethods {
   issues: { id: string; name: string }[];
@@ -376,7 +389,10 @@ export function loadCities(): CityVM[] {
     return {
       id: c.id,
       name: c.name,
+      otherNames: [c.name_long, c.name_local].filter((n): n is string => !!n && n !== c.name),
       country: c.country.name,
+      lat: c.coordinates.lat,
+      lon: c.coordinates.lon,
       areas: { official: area('official'), news: area('news'), search: area('search') },
       issues: vms,
       t0,

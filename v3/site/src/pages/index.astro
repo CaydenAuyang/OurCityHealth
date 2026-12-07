@@ -1,17 +1,237 @@
 ---
-// Placeholder until Thread 2 (design system) and Thread 3 (front door).
-// It states nothing about cities or scale, so there is nothing to trace yet.
+// The front door: the globe at night, the city search, and the headline that
+// wipes away to show what was measured (BRIEF.md section 6, DESIGN.md section 7).
+// The cities, their lights and everything under the headline come from v3/data.
+import Globe from '../components/Globe.astro';
+import Reveal from '../components/Reveal.astro';
+import Base from '../layouts/Base.astro';
+import { loadCities } from '../lib/data';
+import { GLOBE_START, project } from '../lib/globe';
+
+const cities = loadCities();
+const gatesFrozen = cities.every((c) => c.gatesFrozen);
+// The city under the headline at rest is the one nearest the middle of the globe.
+const first = [...cities].sort((a, b) => project(b.lon, b.lat, GLOBE_START.lon, GLOBE_START.lat).z - project(a.lon, a.lat, GLOBE_START.lon, GLOBE_START.lat).z)[0]?.id ?? '';
+const listed = [...cities].sort((a, b) => a.name.localeCompare(b.name));
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OurCityHealth</title>
-  </head>
-  <body>
-    <main>
-      <h1>OurCityHealth</h1>
-      <p>This site is being rebuilt.</p>
-    </main>
-  </body>
-</html>
+
+<Base title="How is your city doing?" description="Look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, and where the three part." night>
+  <div class="front">
+    <div class="wrap front__in">
+      <div class="front__text">
+        <Reveal cities={cities} first={first}>
+          <p class="front__lede">
+            For each issue in a city: what the official statistics say, what local news covers, and what people search for. Where they move together, and where they part.
+          </p>
+        </Reveal>
+
+        <form class="find" data-find hidden role="search">
+          <label for="find-city">Search for a city</label>
+          <div class="find__row">
+            <input id="find-city" name="city" type="search" list="find-cities" autocomplete="off" spellcheck="false" />
+            <button type="submit">Go</button>
+          </div>
+          <datalist id="find-cities">
+            {listed.map((c) => <option value={c.name} />)}
+          </datalist>
+          <p class="find__status" role="status" data-find-status></p>
+        </form>
+
+        <nav class="front__cities" aria-label="Cities with a score">
+          <p>Cities with a score so far:</p>
+          <ul>
+            {
+              listed.map((c) => (
+                <li>
+                  <a href={`/${c.id}/`}>{c.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        {!gatesFrozen && <p class="front__preview">Preview. The publishing checks are not final yet, so a voice shown now may later be hidden.</p>}
+      </div>
+
+      <div class="front__globe">
+        <Globe cities={cities} />
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/front.ts';
+</script>
+
+<style>
+  :global(body.night) {
+    background: var(--night);
+    color: var(--night-text);
+  }
+  :global(body.night .site-header) {
+    position: relative;
+    z-index: 2;
+  }
+  .front {
+    position: relative;
+    overflow-x: clip;
+  }
+  .front__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: var(--s-6);
+    min-height: calc(100svh - 3.5rem);
+    padding-block: var(--s-6) var(--s-7);
+  }
+  .front__text {
+    position: relative;
+    z-index: 1;
+    transition: opacity 360ms linear;
+  }
+  .front__globe {
+    /* The globe may run a little past its column into the page edge. */
+    margin-right: calc(var(--gutter) * -0.5);
+  }
+  .front__lede {
+    margin: var(--s-5) 0 0;
+    max-width: 30rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--night-text-2);
+  }
+
+  .find {
+    margin-top: var(--s-6);
+    max-width: 28rem;
+  }
+  .find[hidden] {
+    display: none;
+  }
+  .find label {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+    margin-bottom: var(--s-2);
+  }
+  .find__row {
+    display: flex;
+    gap: var(--s-2);
+  }
+  .find input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: var(--step-1);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    padding: 0.6rem 0.8rem 0.45rem;
+  }
+  .find input:focus-visible,
+  .find button:focus-visible {
+    outline: 2px solid var(--sodium);
+    outline-offset: 2px;
+  }
+  .find button {
+    font: inherit;
+    font-weight: 650;
+    color: var(--night);
+    background: var(--sodium);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0 1.2rem;
+    cursor: pointer;
+  }
+  .find__status {
+    min-height: 1.5em;
+    margin: var(--s-2) 0 0;
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+
+  .front__cities {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    margin-top: var(--s-3);
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+  .front__cities p {
+    margin: 0;
+  }
+  .front__cities ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .front__cities a {
+    color: var(--night-text);
+    font-weight: 600;
+  }
+  .front__cities a:focus-visible {
+    outline-color: var(--sodium);
+  }
+  .front__preview {
+    margin: var(--s-5) 0 0;
+    padding: var(--s-2) var(--s-3);
+    border-left: 3px solid var(--sodium);
+    max-width: 30rem;
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+
+  /* The dive: the live globe leaves its box and fills the window. */
+  :global(.globe__live.is-diving) {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 50;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  :global(.dive-veil) {
+    position: fixed;
+    inset: 0;
+    z-index: 51;
+    background: var(--daylight);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(html.is-diving) .front__text,
+  :global(html.is-diving .globe__lights),
+  :global(html.is-diving .globe__hint),
+  :global(html.is-diving .globe__still) {
+    opacity: 0;
+    transition: opacity 240ms linear;
+  }
+
+  @media (max-width: 56rem) {
+    .front__in {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      gap: var(--s-5);
+      padding-top: var(--s-6);
+    }
+    /* On a phone the globe comes straight after the headline. */
+    .front__text {
+      display: contents;
+    }
+    .front__in > .front__text > :global(*) {
+      grid-column: 1;
+    }
+    .front__globe {
+      grid-row: 2;
+      margin: 0 auto;
+      width: min(100%, 34rem);
+    }
+  }
+</style>

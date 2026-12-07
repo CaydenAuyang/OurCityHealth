@@ -1,0 +1,250 @@
+---
+// The liquid reveal: the headline and its standfirst are the top layer, and the pointer or a finger
+// wipes it away to show what was measured underneath. Every number underneath is
+// rendered here at build time and traced like any other on the site.
+// Without script, or with reduced motion, the two layers sit one above the other
+// (a static split). The button is the keyboard path.
+import type { CityVM, IssueVM } from '../lib/data';
+import { officialReading } from '../lib/sentence';
+import { staveVoices } from '../lib/stave';
+import { STAVE } from '../lib/stave';
+import Parts from './Parts.astro';
+import Traced from './Traced.astro';
+
+interface Props {
+  cities: CityVM[];
+  /** The city shown underneath first: the one nearest the middle of the globe at rest. */
+  first: string;
+}
+const { cities, first } = Astro.props;
+
+/** The issue shown for a city: the first with an official reading and at least one attention voice drawn. */
+function pick(c: CityVM): { issue: IssueVM; reading: NonNullable<ReturnType<typeof officialReading>> } | undefined {
+  const withReading = c.issues.flatMap((issue) => {
+    const o = issue.official;
+    const k = o?.components[0];
+    const reading = o && k ? officialReading(o, k) : undefined;
+    return reading && reading.figure.length > 0 ? [{ issue, reading }] : [];
+  });
+  return withReading.find(({ issue }) => issue.news?.drawn || issue.search?.drawn) ?? withReading[0];
+}
+const layers = cities.flatMap((c) => {
+  const p = pick(c);
+  return p ? [{ c, ...p, voices: staveVoices(p.issue, c.t0, c.t1) }] : [];
+});
+---
+
+<div class="reveal" data-reveal>
+  <div class="reveal__head">
+    <h1>How is your city doing?</h1>
+    <slot />
+  </div>
+  <div class="reveal__under" id="reveal-under" data-reveal-under>
+    {
+      layers.map(({ c, issue, reading, voices }) => (
+        <div class="layer" data-city={c.id} hidden={c.id !== first}>
+          <p class="layer__where">
+            Measured in {c.name}: {issue.name.toLowerCase()}
+          </p>
+          <p class="layer__title">{issue.official && <Traced t={issue.official.titleT} />}</p>
+          <svg class="layer__stave" viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <line class:list={['staff', { mid: i === 2 }]} x1="0" x2={STAVE.width} y1={STAVE.top + i * STAVE.gap} y2={STAVE.top + i * STAVE.gap} />
+            ))}
+            {voices.map((v) => (
+              <path class={`v v--${v.id}`} d={v.d} />
+            ))}
+          </svg>
+          <p class="layer__reading">
+            <span class="fig">
+              <Parts parts={reading.figure} />
+            </span>
+            <Parts parts={reading.rest} />
+          </p>
+          <p class="layer__key" aria-hidden="true">
+            <span class="k k--official">Official</span>
+            {issue.news?.drawn && <span class="k k--news">News</span>}
+            {issue.search?.drawn && <span class="k k--search">Search</span>}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  <svg class="reveal__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="reveal-clip" clipPathUnits="userSpaceOnUse" data-reveal-clip></clipPath>
+  </svg>
+  <button class="reveal__toggle" type="button" aria-pressed="false" aria-controls="reveal-under" data-reveal-toggle hidden>
+    <span data-when="off">Show what was measured</span><span data-when="on">Show the question</span>
+  </button>
+</div>
+
+<style>
+  .reveal {
+    position: relative;
+    display: grid;
+    gap: var(--s-5);
+  }
+  .reveal__head h1 {
+    margin: 0;
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    color: var(--night-text);
+    max-width: 11ch;
+    text-wrap: balance;
+  }
+  .reveal__under {
+    color: var(--night-text);
+    background: var(--night);
+  }
+  .layer[hidden] {
+    display: none;
+  }
+  .layer__where {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--night-text-2);
+  }
+  .layer__title {
+    margin: var(--s-1) 0 0;
+    font-size: var(--step-2);
+    line-height: var(--leading-snug);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .layer__stave {
+    display: block;
+    width: 100%;
+    height: clamp(5.5rem, 9vw, 8rem);
+    margin-block: var(--s-3);
+    overflow: visible;
+  }
+  .staff {
+    stroke: #2b3761;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .staff.mid {
+    stroke: #46557f;
+  }
+  .v {
+    fill: none;
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .v--official {
+    stroke: var(--night-official);
+  }
+  .v--news {
+    stroke: var(--night-news);
+    stroke-dasharray: 7 4;
+    stroke-linecap: butt;
+  }
+  .v--search {
+    stroke: var(--night-search);
+    stroke-width: 2.75;
+    stroke-dasharray: 0 5.5;
+  }
+  .layer__reading {
+    margin: 0;
+    max-width: 32rem;
+    font-size: var(--step-0);
+    line-height: 1.45;
+    color: var(--night-text-2);
+  }
+  .layer__reading .fig {
+    display: block;
+    font-size: var(--step-3);
+    line-height: 1.1;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--night-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .layer__key {
+    display: flex;
+    gap: var(--s-4);
+    margin: var(--s-3) 0 0;
+    font-size: var(--step--1);
+    color: var(--night-text-2);
+  }
+  .k::before {
+    content: '';
+    display: inline-block;
+    width: 1.5rem;
+    height: 0;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    border-top: 2px solid var(--night-official);
+  }
+  .k--news::before {
+    border-top: 2px dashed var(--night-news);
+  }
+  .k--search::before {
+    border-top: 3px dotted var(--night-search);
+  }
+
+  .reveal__toggle {
+    justify-self: start;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--night-text);
+    background: transparent;
+    border: 1px solid #46557f;
+    border-radius: var(--radius);
+    padding: var(--s-2) var(--s-3);
+    cursor: pointer;
+  }
+  .reveal__toggle:hover {
+    border-color: var(--night-text-2);
+  }
+  .reveal__toggle:focus-visible {
+    outline: 2px solid var(--sodium);
+    outline-offset: 2px;
+  }
+  .reveal__toggle [data-when='on'],
+  .reveal.is-open .reveal__toggle [data-when='off'] {
+    display: none;
+  }
+  .reveal.is-open .reveal__toggle [data-when='on'] {
+    display: inline;
+  }
+  .reveal__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* With script and motion allowed, the measured layer sits on top of the
+     headline in the same place, and shows only where it has been wiped. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .reveal.is-liquid {
+      grid-template-areas: 'stack' 'toggle';
+    }
+    :global(html.js) .reveal.is-liquid .reveal__head,
+    :global(html.js) .reveal.is-liquid .reveal__under {
+      grid-area: stack;
+    }
+    :global(html.js) .reveal.is-liquid .reveal__under {
+      clip-path: url(#reveal-clip);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    :global(html.js) .reveal.is-liquid .reveal__head {
+      align-self: center;
+    }
+    :global(html.js) .reveal.is-liquid .reveal__toggle {
+      grid-area: toggle;
+    }
+    :global(html.js) .reveal.is-liquid.is-open .reveal__under {
+      clip-path: none;
+    }
+  }
+</style>
