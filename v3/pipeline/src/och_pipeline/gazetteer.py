@@ -7,8 +7,9 @@ is published: each voice publishes only what passes its gate.
 
 The id rule, shared by every thread:
 
-1. Take the name, drop apostrophes, fold accents to ASCII, lowercase, and join the runs of
-   letters and digits with hyphens ("Xi’an" -> "xian", "Bogotá" -> "bogota").
+1. Take the name, drop apostrophes, spell out the few letters that have no accent to fold
+   (ı ł ß ø đ æ œ þ ð), fold accents to ASCII, lowercase, and join the runs of letters and
+   digits with hyphens ("Xi’an" -> "xian", "Bogotá" -> "bogota", "Łódź" -> "lodz").
 2. If two or more cities give the same slug, every one of them gets "-{country code}"
    ("barcelona-es", "barcelona-ve", "hyderabad-in", "hyderabad-pk").
 3. If that still repeats (two cities of the same name in one country), the most populous keeps
@@ -37,6 +38,26 @@ ID_OVERRIDES = {
 
 CITY_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")  # the contract's pattern
 _APOSTROPHES = "'’‘ʼʻ`´"
+_SPELLED = str.maketrans(
+    {
+        "ı": "i",
+        "ł": "l",
+        "Ł": "L",
+        "ß": "ss",
+        "ø": "o",
+        "Ø": "O",
+        "đ": "d",
+        "Đ": "D",
+        "æ": "ae",
+        "Æ": "AE",
+        "œ": "oe",
+        "Œ": "OE",
+        "þ": "th",
+        "Þ": "Th",
+        "ð": "d",
+        "Ð": "D",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -54,6 +75,7 @@ def slug(name: str) -> str:
     """Step 1 of the id rule."""
     for ch in _APOSTROPHES:
         name = name.replace(ch, "")
+    name = name.translate(_SPELLED)
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
 
