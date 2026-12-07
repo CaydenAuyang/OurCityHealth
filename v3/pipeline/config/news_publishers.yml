@@ -1,31 +1,65 @@
 # Outlets owned by one publisher that share a content system and syndicate the same stories
 # across titles. A panel keeps at most panel.max_outlets_per_publisher of them (the largest),
-# so one newsroom is not counted as many outlets. Domains are registrable domains.
+# so one newsroom is not counted as many outlets.
 #
-# Seeded from the 2026-12-07 London run, where 13 of 15 rule outlets were Newsquest titles
-# carrying the same London-wide feed (two of them, in Ludlow and Greater Manchester, are not
-# London papers at all). Archant's titles are listed with Newsquest, which bought Archant in
-# 2022, inside the window. Add a publisher when a panel shows the same pattern.
-newsquest:
-  - yourlocalguardian.co.uk
-  - newsshopper.co.uk
-  - surreycomet.co.uk
-  - wandsworthguardian.co.uk
-  - wimbledonguardian.co.uk
-  - times-series.co.uk
-  - messengernewspapers.co.uk
-  - richmondandtwickenhamtimes.co.uk
-  - guardian-series.co.uk
-  - enfieldindependent.co.uk
-  - thetottenhamindependent.co.uk
-  - harrowtimes.co.uk
-  - hillingdontimes.co.uk
-  - ludlowadvertiser.co.uk
-  - thisislocallondon.co.uk
-  - hamhigh.co.uk
-  - romfordrecorder.co.uk
-  - eastlondonadvertiser.co.uk
-  - hackneygazette.co.uk
-  - newhamrecorder.co.uk
-  - ilfordrecorder.co.uk
-  - islingtongazette.co.uk
+# Found two ways:
+# - signatures: `news publishers` reads each eligible outlet's home page and looks for these
+#   exact strings (publishers name themselves in the footer). The publisher with the most
+#   matches wins; a tie leaves the outlet unassigned. Results, with the date read, go to
+#   v3/docs/news/publishers_detected.csv, which `news panels` reads.
+# - domains: hand-listed, for sites whose pages do not name the publisher.
+#
+# Why: London's runs on 2026-12-07 picked 13 of 15, then 11 of 15, Newsquest titles
+# carrying one shared London feed, several of them papers from outside London (Ludlow,
+# Watford, Slough, the Isle of Wight). Archant's titles have been Newsquest's since 2022 and
+# their pages say so.
+signatures:
+  newsquest: ["Newsquest"]
+  reach: ["Reach plc", "Reach Plc"]
+  national-world: ["National World Publishing", "NationalWorld Publishing"]
+  dmg-media: ["DMG Media", "dmg media"]
+  gannett: ["Gannett"]
+  advance-local: ["Advance Local"]
+  schneps: ["Schneps Media", "Schneps Communications"]
+  tribune: ["Tribune Publishing"]
+  hearst: ["Hearst Newspapers", "Hearst Communications"]
+  lee: ["Lee Enterprises"]
+  mcclatchy: ["McClatchy"]
+  townsquare: ["Townsquare Media"]
+  audacy: ["Audacy"]
+  iheart: ["iHeartMedia"]
+  cumulus: ["Cumulus Media"]
+  postmedia: ["Postmedia Network"]
+domains:
+  newsquest:
+    - yourlocalguardian.co.uk
+    - newsshopper.co.uk
+    - surreycomet.co.uk
+    - wandsworthguardian.co.uk
+    - wimbledonguardian.co.uk
+    - times-series.co.uk
+    - messengernewspapers.co.uk
+    - richmondandtwickenhamtimes.co.uk
+    - guardian-series.co.uk
+    - enfieldindependent.co.uk
+    - thetottenhamindependent.co.uk
+    - harrowtimes.co.uk
+    - hillingdontimes.co.uk
+    - ludlowadvertiser.co.uk
+    - thisislocallondon.co.uk
+    - hamhigh.co.uk
+    - romfordrecorder.co.uk
+    - eastlondonadvertiser.co.uk
+    - hackneygazette.co.uk
+    - newhamrecorder.co.uk
+    - ilfordrecorder.co.uk
+    - islingtongazette.co.uk
+    - borehamwoodtimes.co.uk
+    - ealingtimes.co.uk
+    - eppingforestguardian.co.uk
+    - watfordobserver.co.uk
+    - sloughobserver.co.uk
+    - countypress.co.uk
+    - thurrockgazette.co.uk
+    - asianimage.co.uk
+    - kilburntimes.co.uk

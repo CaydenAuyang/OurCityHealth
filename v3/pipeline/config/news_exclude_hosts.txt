@@ -26,3 +26,8 @@ spb.ru               # Saint Petersburg host; four months of items GDELT placed 
 aol.co.uk            # aggregator republishing wire copy
 singtaousa.com       # Sing Tao's US edition for readers abroad, not the Hong Kong paper
 alarmeringen.nl      # Dutch emergency-alert feed
+ok.co.uk             # celebrity magazine, not local news
+digitalspy.com       # entertainment news, not local news
+artdaily.com         # international art news
+architectsjournal.co.uk  # national architecture trade title
+harringayonline.com  # community forum, not a news outlet

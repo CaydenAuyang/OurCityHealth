@@ -5,6 +5,17 @@ write the decision and its reason here, keep going. Newest first within each sec
 
 ## News (Thread 5)
 
+- 2026-12-07. **Presence rule lowered from 90% to 50% of months.** GDELT stopped reading
+  the Evening Standard for 24 months, amNY for 31, the Staten Island Advance for 30 and The
+  Standard (Hong Kong) for 24, so at 90% every strongest local in the three test cities was
+  out and syndicated feeds with steady volume got in. Continuity is still enforced where it
+  matters: the publishing gate needs three outlets present in every month since 2020.
+- 2026-12-07. **Publishers are read from the outlets' own home pages.** A hand list could
+  not keep up: the fourth London run picked 11 more Newsquest titles from outside London.
+  Publishers name themselves in their footers ("Newsquest", "Reach plc", "Schneps Media"),
+  so `news publishers` reads each eligible outlet's home page once and records the match.
+- 2026-12-07. **Not local news, excluded:** OK! magazine, Digital Spy, Artdaily, the
+  Architects' Journal, and Harringay Online (a community forum).
 - 2026-12-07. **One outlet per publisher.** The third London run picked 13 Newsquest titles
   out of 15, carrying one shared London feed (two are not London papers: Ludlow and Greater
   Manchester). Counting them as 13 outlets would overstate both the 3-outlet gate and their

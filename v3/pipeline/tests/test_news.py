@@ -287,6 +287,18 @@ def test_one_outlet_per_publisher():
     assert "one per publisher" in small.reasons_out[0]
 
 
+def test_detect_publisher():
+    sigs = {"newsquest": ["Newsquest"], "reach": ["Reach plc"]}
+    assert panels.detect_publisher("<footer>Newsquest Media Group</footer>", sigs) == "newsquest"
+    assert panels.detect_publisher("<p>nothing</p>", sigs) is None
+    assert panels.detect_publisher("Newsquest Reach plc", sigs) is None  # a tie
+
+
+def test_publisher_map_reads_config():
+    m = run.publisher_map(config.load("news"))
+    assert "kilburntimes.co.uk" in m["newsquest"]
+
+
 def test_parts_are_matched_as_their_city():
     c = config.load("news")
     parts = run.city_parts(c)

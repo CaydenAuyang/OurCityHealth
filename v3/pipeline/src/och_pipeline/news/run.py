@@ -1,6 +1,7 @@
 """The news pull, step by step. Runs where BigQuery and model keys exist (Cayden's Mac).
 
     python -m och_pipeline news discover   # BigQuery: which hosts write about which city
+    python -m och_pipeline news publishers # read outlets' home pages for their publisher
     python -m och_pipeline news panels     # choose outlet panels (no network)
     python -m och_pipeline news extract    # BigQuery: panel items, city filter, sample
     python -m och_pipeline news estimate   # labeling cost estimate (no network)
@@ -145,6 +146,70 @@ def city_radii(c: dict, ids: list[str] | None = None) -> list[tuple[C.City, floa
     ]
 
 
+PUBLISHERS_DETECTED = DOCS / "publishers_detected.csv"
+
+
+def publisher_map(c: dict) -> dict[str, list[str]]:
+    """Publisher -> domains: the hand list plus what ``news publishers`` found."""
+    cfg_p = yaml.safe_load((PIPELINE / c["panel"]["publishers_file"]).read_text(encoding="utf-8"))
+    out: dict[str, list[str]] = defaultdict(list)
+    for p, hosts in (cfg_p.get("domains") or {}).items():
+        out[p] += [panels.domain(h) for h in hosts]
+    if PUBLISHERS_DETECTED.exists():
+        with PUBLISHERS_DETECTED.open(encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r["publisher"]:
+                    out[r["publisher"]].append(r["host"])
+    return {p: sorted(set(h)) for p, h in sorted(out.items())}
+
+
+def step_publishers(args) -> None:
+    """Read each eligible outlet's home page and record the publisher it names (no BigQuery)."""
+    from . import fetch as F  # noqa: PLC0415
+
+    c = cfg()
+    first, last = window(c)
+    rows = read_csv_gz(WORK / "discovery.csv.gz")
+    rule = {**c["panel"]}
+    cands = panels.candidates(
+        rows,
+        months=panels.months_between(first, last),
+        rule=rule,
+        exclude_hosts=exclude_hosts(c),
+        city_countries=country_level(c),
+        city_iso={x.id: x.country_code for x in C.load()},
+    )
+    hosts = sorted({x.host for x in cands if x.eligible})
+    sigs = yaml.safe_load((PIPELINE / c["panel"]["publishers_file"]).read_text(encoding="utf-8"))[
+        "signatures"
+    ]
+    today = str(dt.date.today())
+    out = []
+    for i, h in enumerate(hosts, 1):
+        status, body = 0, ""
+        for url in (f"https://www.{h}/", f"https://{h}/"):
+            status, body = F.http_get(url)
+            if status == 200 and body:
+                break
+        out.append(
+            {
+                "host": h,
+                "publisher": panels.detect_publisher(body, sigs) or "",
+                "status": status,
+                "read": today,
+            }
+        )
+        if i % 50 == 0:
+            print(f"publishers: {i} of {len(hosts)}")
+    DOCS.mkdir(parents=True, exist_ok=True)
+    with PUBLISHERS_DETECTED.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["host", "publisher", "status", "read"])
+        w.writeheader()
+        w.writerows(out)
+    found = Counter(r["publisher"] for r in out if r["publisher"])
+    print(f"publishers: {len(out)} outlets read, {sum(found.values())} assigned: {dict(found)}")
+
+
 def country_level(c: dict) -> dict[str, str]:
     return dict(c["city_match"].get("country_level") or {})
 
@@ -191,9 +256,7 @@ def step_panels(args) -> None:
         cands,
         rule=c["panel"],
         section_outlets=section_outlets(c),
-        publishers=yaml.safe_load(
-            (PIPELINE / c["panel"]["publishers_file"]).read_text(encoding="utf-8")
-        ),
+        publishers=publisher_map(c),
     )
     for outs in chosen.values():
         for o in outs:
@@ -699,6 +762,7 @@ def add_parser(sub) -> None:
         choices=[
             "discover",
             "panels",
+            "publishers",
             "extract",
             "estimate",
             "label",
@@ -722,6 +786,7 @@ def main(args: argparse.Namespace) -> int:
     steps = {
         "discover": step_discover,
         "panels": step_panels,
+        "publishers": step_publishers,
         "extract": step_extract,
         "estimate": step_estimate,
         "label": step_label,

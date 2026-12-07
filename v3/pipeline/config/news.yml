@@ -48,7 +48,13 @@ panel:
   # it has at least this many city items in each month it counts as present,
   min_items_present: 20
   # and it is present in at least this share of the window's months.
-  min_months_present_share: 0.9
+  # 0.5, calibrated 2026-12-07 on the test cities (was 0.9). GDELT stops reading some sites
+  # for long runs (the Evening Standard for 24 months, amNY for 31), and at 0.9 every
+  # strongest local in the three cities was out while syndicated feeds with steady volume
+  # got in. A month in which an outlet is not read is missing, not zero: shares are taken
+  # over the outlets present that month, and the publishing gate still needs 3 or more
+  # outlets present in every month since January 2020.
+  min_months_present_share: 0.5
   # At least this share of the outlet's items that name any place name a place in the
   # city's country. A paper whose places are mostly in another country is not the city's
   # local news, even if GDELT put many of its places in the city: in the 2026-12-07 run a

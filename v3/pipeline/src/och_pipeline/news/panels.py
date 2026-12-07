@@ -48,6 +48,18 @@ def site_country(host: str) -> str | None:
     return "GB" if tld == "uk" else tld.upper()
 
 
+def detect_publisher(html: str, signatures: Mapping[str, Sequence[str]]) -> str | None:
+    """The publisher a home page names most often among ``signatures``; None on no match
+    or a tie."""
+    counts = {p: sum(html.count(sig) for sig in sigs) for p, sigs in signatures.items()}
+    counts = {p: n for p, n in counts.items() if n}
+    if not counts:
+        return None
+    best = max(counts.values())
+    top = [p for p, n in counts.items() if n == best]
+    return top[0] if len(top) == 1 else None
+
+
 def domain(host: str) -> str:
     """A host's registrable domain: 'hk.on.cc' -> 'on.cc', 'news.bbc.co.uk' -> 'bbc.co.uk'."""
     h = host.strip().lower()

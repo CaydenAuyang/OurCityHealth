@@ -32,11 +32,16 @@ An outlet joins a city's panel when:
   Daily News, at 26%, showed that a very large city's own daily also covers its nation),
 - at least 30% of its items that name any place name a place in the city's country,
 - a site with a country-code address (.pl, .nl, .com.br) is in the city's country,
-- it has 20 or more such items in at least 90% of the window's months, and
+- it has 20 or more such items in at least half of the window's months (90% at first;
+  GDELT stops reading some sites for long runs, and at 90% every strongest local outlet in
+  the three test cities was out). A month in which an outlet is not read is missing, not
+  zero, and the publishing gate still needs three outlets present in every month,
 - it is not an aggregator, wire, press-release, market-data or listings site
   (`news_exclude_hosts.txt`), and
 - no larger outlet of the same publisher is already in. Titles of one publisher that share
-  a content system carry the same stories, so they count once (`news_publishers.yml`).
+  a content system carry the same stories, so they count once. The publisher comes from
+  the outlet's own home page, which names it in the footer (`news publishers`, results in
+  `publishers_detected.csv`), or from a hand list (`news_publishers.yml`).
 
 A panel chosen this way reflects who GDELT reads, not a balanced sample of a city's press.
 Hong Kong's rule outlets, for example, include three papers aligned with Beijing
