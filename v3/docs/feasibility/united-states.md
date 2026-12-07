@@ -1,6 +1,6 @@
 # United States
 
-**Cities.** 39 gazetteer entries are in the US. New York City is a study city. Of the other 38, 35 have official series: 31 Census places matched by name and nearest point (within 75 km; San Francisco's Census point is offshore, which is why the radius is that wide), and the four boroughs of New York City (Brooklyn, Queens, Manhattan, the Bronx), which are counties with the same boundary and are matched in config. Three are not cities: South Boston and New South Memphis are neighborhoods, and Nashville matched its Census place but BLS publishes no unemployment series for it, so Nashville has only air quality.
+**Cities.** 39 gazetteer entries are in the US. New York City is a study city. Of the other 38, 36 have official series: 32 Census places matched by name and nearest point (within 75 km; San Francisco's Census point is offshore, which is why the radius is that wide), and the four boroughs of New York City (Brooklyn, Queens, Manhattan, the Bronx), which are counties with the same boundary and are matched in config. Two entries, South Boston and New South Memphis, are neighborhoods and get no city series.
 
 | Issue | Series | Source and route | Area | Frequency | License | Lag used | History used |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -9,9 +9,9 @@
 | Housing | CPI-U rent of primary residence | same | the metro area | monthly or every other month | public domain | 1 or 2 months | 2005 on |
 | Environment | Median daily Air Quality Index | EPA AirData annual AQI by CBSA files | the metro area | annual | public domain | 5 months | 2000 on |
 
-**Coverage.** Unemployment for 34 cities. Prices and rents for the 18 cities that lie in one of the 23 metro areas BLS prices (the others have no metro CPI). Air quality for 36.
+**Coverage.** Unemployment for 35 cities: BLS publishes no city series for Nashville ("Series does not exist"), so Nashville has only air quality. Prices and rents for the 19 cities that lie in one of the 23 metro areas BLS prices (the others have no metro CPI). Air quality for 36. All of them pass the gate.
 
-**Routes that did not work.** FRED's download link answered 404 for every local series it was asked for (it does answer for national ones). BLS's bulk files (`download.bls.gov`) answered 403 to an automated request. The BLS API answers without a key, up to 25 series and 10 years a request; the adapter splits its 77 series into batches and windows (9 requests).
+**Routes that did not work.** FRED's download link answered 404 for every local series it was asked for (it does answer for national ones). BLS's bulk files (`download.bls.gov`) answered 403 to an automated request. The BLS API answers without a key, up to 25 series and 10 years a request; the adapter splits its 81 series into batches and windows (12 requests).
 
 **Needs a key (not built yet).**
 - Safety: the FBI Crime Data Explorer has monthly crime rates by police agency since 2015 and answered with the public demo key. Its limit is about 30 requests an hour, so a key is the sound route. The 2021 values are low wherever an agency had not yet moved to the FBI's new reporting system (NIBRS); that is a break to mark.

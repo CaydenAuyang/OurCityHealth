@@ -15,6 +15,8 @@ python -m och_pipeline trace --site ../site/dist   # check the built site
 
 Hong Kong, New York and London, built from the published data of the fall 2026 study "Measuring What Matters" ([CaydenAuyang/measuring-what-matters](https://github.com/CaydenAuyang/measuring-what-matters)). No new data were pulled and no model was called. Every file says so in `provenance.basis: "study"`. Later threads replace these with fresh pulls and set `basis: "pipeline"`.
 
+Thread 4 added official data for 107 more cities (`basis: "pipeline"`): US series from BLS and EPA, UK series from ONS (through Nomis) and OHID, and Eurostat's city statistics for European and Turkish cities. These cities have official files and no news or search files yet. Every city in the gazetteer also has country values in `baseline.json` from the World Bank. Raw downloads are stored in `v3/pipeline/inputs/official/` with a hash of each; the method and what is still missing are in `v3/docs/feasibility/`.
+
 The study files the build reads are copied unchanged into `v3/pipeline/inputs/study/`, with the study commit and a hash of each file in `MANIFEST.json`.
 
 ## Rules for every file
@@ -161,7 +163,7 @@ Figures that Methods and About pages quote, so that they can be traced like any 
 
 ## Gates
 
-The thresholds are in `v3/pipeline/config/gates.yml`. They are the brief's starting values, with `frozen: false`. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), and nothing outside the three test cities should be run before the file is frozen.
+The thresholds are in `v3/pipeline/config/gates.yml`. They started as the brief's values. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), each for its own voice. The official block is calibrated and frozen (Thread 4): one value moved, `stale_grace_months` from 0 to 1, because the data are refreshed monthly and a release that lands just after a refresh cannot appear until the next one. The news, search and alignment blocks are not frozen yet.
 
 A gate is never moved just to let a test city pass. A value changes only for a reason that holds without looking at which cities pass, and the reason is written beside the value in `gates.yml`.
 
@@ -176,12 +178,12 @@ What the three cities measure against the starting values:
 | Search: the area is the city or a named metro area | Passes. | Passes. The area is the New York metro area, and pages must name it. | Fails. The area is England, a region. London publishes without search. |
 | Search: term set not sparse | Safety, Transport and Education are sparse. | Education is sparse. | Education is sparse. |
 | Official: a license that lets a free, non-commercial site show the figures | Safety fails (police terms need written permission), Education fails (HKEAA terms not read; Education Bureau needs permission) and the Housing backup fails (Housing Authority needs permission). The rest pass. | Economy and the Transport main series fail (data.ny.gov terms could not be read), Education fails (InfoHub is on NYC.gov, all rights reserved). The rest pass. | All pass. |
-| Official: updated within its expected lag (as of 2026-12-07) | Environment, Education and Cost of Living are past their expected date. | Economy is. | Housing, Transport, Environment and Cost of Living are. Health was never built. |
+| Official: updated within its expected lag plus one month of grace (as of 2026-12-07) | Education is past its expected date. Without the grace month, Environment and Cost of Living were too. | All within. Without the grace month, Economy was not. | Transport and Environment are past it. Without the grace month, Housing and Cost of Living were too. Health was never built. |
 
 Two things for whoever calibrates:
 
 - **The alignment gate counts periods, not years.** "48 or more matched periods" is four years of monthly data. An annual series cannot reach it: Hong Kong Safety has 10 matched periods, and every Education series has 9 or 10.
-- **The freshness check has no grace period.** A series is stale the day after its next value was expected. The study's data were retrieved on November 17 and 18, 2026, so a series flagged stale here may only need a new pull.
+- **Freshness.** The official gate allows one month past a series' expected date (see above). The study's data were retrieved on November 17 and 18, 2026, so a study series flagged stale may only need a new pull (Thread 9).
 
 ## Trace test
 

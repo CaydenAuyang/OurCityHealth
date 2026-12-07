@@ -7,7 +7,7 @@ How this was checked: every candidate source was asked one question from GitHub 
 | Family | Page | Adapter | Cities | Issues | License | Usual lag | History used |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | Global baseline (World Bank WDI) | [global.md](global.md) | built | every country in the gazetteer that WDI covers (134 of 135; not Taiwan) | 7 of 8 (no housing) | CC BY 4.0, read per indicator from WDI metadata | 6 to 36 months | 1990 on |
-| United States (BLS, EPA, Census) | [united-states.md](united-states.md) | built | 35 of 39 gazetteer entries | economy, cost of living, housing, environment | public domain | 1 to 5 months | 2000 or 2005 on |
+| United States (BLS, EPA, Census) | [united-states.md](united-states.md) | built | 36 of the 38 US entries beyond New York | economy, cost of living, housing, environment | public domain | 1 to 5 months | 2000 or 2005 on |
 | United Kingdom (ONS via Nomis, OHID) | [united-kingdom.md](united-kingdom.md) | built | 5 cities beyond London | economy, health | Open Government Licence | 1 to 12 months | 2004 or 2010 on |
 | Europe (Eurostat city statistics) | [europe.md](europe.md) | built | 71 cities (EU, EFTA, UK, Turkey) | economy, safety, housing, transport, environment, education | Eurostat free re-use | about 24 months | as far back as 1989, with gaps |
 | The three study cities | [study-cities.md](study-cities.md) | from the study | Hong Kong, New York, London | all 8 | read per publisher; 7 series need permission or unreadable terms | varies | varies |

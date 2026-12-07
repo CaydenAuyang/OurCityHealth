@@ -124,8 +124,16 @@ def test_every_bls_series_the_us_adapter_needs_was_downloaded():
     # A city matched after the last fetch would otherwise drop out of the data without a sound.
     from och_pipeline.official.context import Ctx
 
-    missing = set(us.bls_series_for(Ctx.load())) - set(us.bls_data())
+    # BLS answers "Series does not exist" for a city it does not publish (Nashville's LAUS series).
+    absent = set()
+    for key in snapshot.index("us"):
+        if key.startswith("bls_") and snapshot.has("us", key):
+            for msg in json.loads(snapshot.read("us", key)).get("message") or []:
+                if msg.startswith("Series does not exist for Series "):
+                    absent.add(msg.rsplit(" ", 1)[-1])
+    missing = set(us.bls_series_for(Ctx.load())) - set(us.bls_data()) - absent
     assert not missing, f"refetch with [official:fetch-us]: {sorted(missing)}"
+    assert absent == {"LAUCT475200600000003"}
 
 
 def test_uk_and_eurostat_matching():
