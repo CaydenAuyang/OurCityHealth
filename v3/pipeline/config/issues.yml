@@ -1,7 +1,8 @@
 # Issue list for v3 (BRIEF.md section 3). Keep the list here, not in code.
-# NOT FINAL: Cayden has not yet confirmed dropping Culture, Community and
-# Technology. Update this file and set `final: true` once he does.
-final: false
+# Final: confirmed by Cayden on 2026-12-07. Culture, Community and Technology
+# are dropped. Education was not in the fall study, so it goes through the same
+# gates and validation as every other issue, with no exceptions.
+final: true
 issues:
   - {id: safety, name: Safety, voices: [official, news, search]}
   - {id: economy, name: Economy, voices: [official, news, search]}

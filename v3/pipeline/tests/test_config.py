@@ -16,3 +16,20 @@ def test_every_other_issue_has_an_official_voice():
     for issue in config.issues():
         if issue["id"] != "governance":
             assert "official" in issue["voices"], issue["id"]
+
+
+def test_issue_list_is_final_and_has_nine_issues():
+    from och_pipeline.config import load
+
+    assert load("issues")["final"] is True
+    assert [i["id"] for i in config.issues()] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "education",
+        "cost_of_living",
+        "governance",
+    ]

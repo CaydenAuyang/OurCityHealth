@@ -1,0 +1,124 @@
+---
+import '../styles/global.css';
+import overpass from '@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2?url';
+import { site } from '../config/site';
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · {site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="preload" href={overpass} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="site-header">
+      <div class="wrap site-header__in">
+        <a class="wordmark" href="/"><span class="wordmark__light" aria-hidden="true"></span>{site.name}</a>
+        <nav aria-label="Site">
+          <ul>
+            <li><a href="/cities/">Cities</a></li>
+            <li><a href="/methods/">Methods</a></li>
+            <li><a href="/data/">Data</a></li>
+            <li><a href="/about/">About</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Free and non-commercial. Every number on this page is computed from a public data file by code you can read.</p>
+        <ul>
+          <li><a href="/limits/">Limits</a></li>
+          <li><a href="/status/">Status</a></li>
+          <li><a href="/report/">Report a problem</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    background: var(--night);
+    color: var(--night-text);
+  }
+  .site-header__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    min-height: 3.5rem;
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .wordmark__light {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--sodium);
+    box-shadow: 0 0 0 0.22em rgb(255 178 63 / 0.22);
+  }
+  nav ul {
+    display: flex;
+    gap: clamp(var(--s-4), 3vw, var(--s-6));
+    font-size: 0.9375rem;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--night-text-2);
+    padding-block: var(--s-3);
+    display: block;
+  }
+  nav a:hover {
+    color: var(--night-text);
+  }
+  .site-header :focus-visible {
+    outline-color: var(--sodium);
+  }
+  .site-footer {
+    margin-top: var(--s-9);
+    border-top: 1px solid var(--rule);
+    padding-block: var(--s-6) var(--s-8);
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .site-footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-7);
+  }
+  .site-footer p {
+    max-width: var(--measure);
+  }
+  .site-footer ul {
+    display: flex;
+    gap: var(--s-5);
+  }
+  @media (max-width: 30rem) {
+    nav li:nth-child(n + 3) {
+      display: none;
+    }
+  }
+</style>

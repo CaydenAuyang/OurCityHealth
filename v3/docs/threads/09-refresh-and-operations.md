@@ -4,6 +4,8 @@ Model and effort: Opus 5.5, Medium. A follow-up thread uses the same settings.
 
 Waits for: Thread 8.
 
+First, remind Cayden that no second maintainer is named yet (placeholder in the repo `CLAUDE.md`) and ask who it is.
+
 ## Before you start
 
 1. Check out branch `v3` of `CaydenAuyang/OurCityHealth` and read `v3/docs/BRIEF.md` in full. Section 2's rules apply to everything you do. The repo `CLAUDE.md` repeats them.

@@ -1,0 +1,291 @@
+---
+import Parts from '../../components/Parts.astro';
+import Stave from '../../components/Stave.astro';
+import VoiceKey from '../../components/VoiceKey.astro';
+import Base from '../../layouts/Base.astro';
+import { loadCities, type CityVM } from '../../lib/data';
+import { monthLabel } from '../../lib/format';
+import { attentionSentence, officialReading } from '../../lib/sentence';
+import { yearTicks } from '../../lib/stave';
+
+export function getStaticPaths() {
+  return loadCities().map((city) => ({ params: { city: city.id }, props: { city } }));
+}
+interface Props {
+  city: CityVM;
+}
+const { city } = Astro.props;
+const ticks = yearTicks(city.t0, city.t1);
+---
+
+<Base title={city.name} description={`${city.name}: what official statistics say, what local news covers and what residents search for, issue by issue.`}>
+  <div class="wrap">
+    <header class="city">
+      <p class="city__where">{city.country}</p>
+      <h1>{city.name}</h1>
+      <p class="city__lede">
+        Nine issues, three voices on each: what the official statistics say, what local news covers, and what people search for. Where the lines move together, attention is following the numbers. Where they part, there is a gap.
+      </p>
+      <p class="caption" data-trace-exempt="prose">Data to {monthLabel(city.t1)}.</p>
+    </header>
+
+    <section class="score" aria-labelledby="score-h" data-score>
+      <h2 id="score-h" class="visually-hidden">The city score</h2>
+      <div class="score__key">
+        <VoiceKey areas={city.areas} />
+        <p class="score__how">
+          How to read a stave: each line is drawn against its own average since the score begins, which is the middle line. Higher means the official figure is worse than usual, or attention is higher than usual. Monthly figures are drawn as 12-month averages.
+        </p>
+      </div>
+
+      <div class="score__axis" aria-hidden="true" data-trace-exempt="axis-tick">
+        <div class="score__axis-in">
+          {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
+          <b class="score__chip" data-playhead-chip hidden></b>
+        </div>
+      </div>
+
+      {
+        city.issues.map((issue) => {
+          const o = issue.official;
+          return (
+            <article class="row" id={issue.id}>
+              <div class="row__text">
+                <p class="row__issue">{issue.name}</p>
+                <h3>
+                  <a href={`/${city.id}/${issue.id}/`}>{o ? o.title : `${issue.name} in the news and in search`}</a>
+                </h3>
+                {o ? (
+                  o.components.map((k) => {
+                    const r = officialReading(o, k);
+                    return (
+                      r && (
+                        <p class="row__official">
+                          <span class="fig">
+                            <Parts parts={r.figure} />
+                          </span>
+                          <Parts parts={r.rest} />
+                        </p>
+                      )
+                    );
+                  })
+                ) : (
+                  <p class="row__official row__official--none">No official measure. This issue is followed through attention only.</p>
+                )}
+                {[issue.news, issue.search].map(
+                  (a) =>
+                    a && (
+                      <p class:list={['row__attention', `row__attention--${a.kind}`, { 'is-off': !a.published }]}>
+                        <span class="who">{a.kind === 'news' ? 'News' : 'Search'}</span>
+                        <span>
+                          <Parts parts={attentionSentence(a)} />
+                        </span>
+                      </p>
+                    ),
+                )}
+                {o?.worseWhen === 'lower' && <p class="row__note">Drawn upside down: lower is worse, so a lower figure sits higher on the stave.</p>}
+              </div>
+              <div class="row__stave">
+                <Stave issue={issue} t0={city.t0} t1={city.t1} />
+              </div>
+            </article>
+          );
+        })
+      }
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/score.ts';
+</script>
+
+<style>
+  .city {
+    padding-block: var(--s-8) var(--s-7);
+    max-width: 46rem;
+  }
+  .city__where {
+    color: var(--ink-3);
+    font-size: 0.9375rem;
+  }
+  .city h1 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+    font-weight: 650;
+    margin-block: var(--s-1) var(--s-5);
+  }
+  .city__lede {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .score {
+    --text-col: minmax(17rem, 24rem);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .score__key {
+    padding: var(--s-5) var(--s-6);
+    border-bottom: 1px solid var(--rule);
+  }
+  .score__how {
+    margin-top: var(--s-4);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 56rem;
+  }
+  .score__axis,
+  .row {
+    display: grid;
+    grid-template-columns: var(--text-col) minmax(0, 1fr);
+    column-gap: var(--s-6);
+    padding-inline: var(--s-6);
+  }
+  .score__axis {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    height: 2.25rem;
+  }
+  .score__axis-in {
+    grid-column: 2;
+    position: relative;
+    margin-right: 4.25rem;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .score__axis span {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .row {
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .row__issue {
+    font-size: 0.9375rem;
+    color: var(--ink-3);
+  }
+  .row h3 {
+    font-size: var(--step-1);
+    margin-block: 0.1em var(--s-2);
+  }
+  .row h3 a {
+    text-decoration-color: transparent;
+  }
+  .row h3 a:hover {
+    text-decoration-color: currentColor;
+  }
+  .row__official {
+    font-size: var(--step-0);
+    line-height: 1.45;
+  }
+  .fig {
+    display: block;
+    font-size: var(--step-3);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.1em;
+  }
+  .row__official--none {
+    color: var(--ink-2);
+  }
+  .row__attention {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    margin-top: var(--s-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .row__attention:first-of-type,
+  .row__official + .row__attention {
+    margin-top: var(--s-3);
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    height: 1.45em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .who::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--voice-news);
+  }
+  .row__attention--search .who::before {
+    background: var(--voice-search);
+  }
+  .row__attention.is-off .who {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  .row__attention.is-off .who::before {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+  }
+  .score__chip {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius);
+    white-space: nowrap;
+  }
+  .score__chip[hidden] {
+    display: none;
+  }
+  .row__stave {
+    position: relative;
+  }
+  .row__attention.is-off {
+    color: var(--ink-3);
+  }
+  .row__note {
+    margin-top: var(--s-2);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 56rem) {
+    .score__axis,
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: var(--s-4);
+    }
+    .score__key {
+      padding-inline: var(--s-4);
+    }
+    .score__axis-in {
+      grid-column: 1;
+    }
+    .score__axis span.alt {
+      display: none;
+    }
+    .row__stave {
+      margin-top: var(--s-4);
+    }
+  }
+</style>
