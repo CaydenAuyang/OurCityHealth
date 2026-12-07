@@ -20,6 +20,8 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--site", type=Path, required=True, help="the built site, e.g. v3/site/dist")
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
+    s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
+    s.add_argument("action", choices=["areas", "plan", "build", "status"])
     o = sub.add_parser("official", help="official statistics: probe, fetch, check, coverage")
     o.add_argument("action", choices=["probe", "fetch", "check", "coverage"])
     o.add_argument("--adapter", action="append", help="limit to these adapters")
@@ -27,6 +29,11 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
     o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
     args = ap.parse_args(argv)
+
+    if args.cmd == "search":
+        from .search import cli
+
+        return cli.run(args.action)
 
     if args.cmd == "official":
         from .official import cli

@@ -1,0 +1,13 @@
+language: tk
+name: Turkmen
+review: drafted, not checked by a speaker
+sets:
+  safety: [jenaýat, ogurlyk, galplyk]
+  economy: [işsizlik, iş, iş orunlary]
+  housing: [kärende jaý, jaý bahasy]
+  transport: [ýol heläkçiligi, dyknyşyk]
+  environment: [howanyň hapalanmagy, tozan]
+  health: [tiz kömek, dümew, hassahana]
+  education: [mekdep, mugallym, synag]
+  cost_of_living: [bahalar, benzin bahasy, gymmatçylyk]
+  governance: [häkim, korrupsiýa]

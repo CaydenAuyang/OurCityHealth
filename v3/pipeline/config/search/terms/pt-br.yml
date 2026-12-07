@@ -1,0 +1,13 @@
+language: pt-BR
+name: Portuguese (Brazil)
+review: drafted, not checked by a speaker
+sets:
+  safety: [assalto, roubo, violência, furto, golpe]
+  economy: [desemprego, vagas de emprego, demissão, seguro desemprego]
+  housing: [aluguel, despejo, moradia popular, morador de rua, preço imóvel]
+  transport: [trânsito, engarrafamento, acidente de trânsito, greve de ônibus, metrô]
+  environment: [poluição do ar, qualidade do ar, queimadas, fumaça]
+  health: [dengue, UPA, pronto socorro, gripe, saúde mental]
+  education: [greve dos professores, falta de professores, matrícula escolar, escola fechada]
+  cost_of_living: [preço da gasolina, inflação, conta de luz, preço dos alimentos, custo de vida]
+  governance: [prefeito, câmara municipal, corrupção, protesto, manifestação]

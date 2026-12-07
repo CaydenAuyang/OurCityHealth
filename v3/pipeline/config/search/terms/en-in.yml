@@ -1,0 +1,14 @@
+language: en-IN
+name: English (India)
+extends: en
+review: drafted, not checked by a speaker
+sets:
+  safety: [crime, chain snatching, robbery, murder, cyber fraud]
+  economy: [unemployment, naukri, layoffs, jobs]
+  housing: [house rent, flat for rent, property rate, demolition drive]
+  transport: [traffic jam, metro delay, accident, road closed, waterlogging]
+  environment: [AQI, pollution, air quality, smog]
+  health: [dengue, hospital, flu, mental health]
+  education: [school fees, nursery admission, school closed, teacher shortage]
+  cost_of_living: [inflation, petrol price, electricity bill, onion price]
+  governance: [CM, MCD, corruption, protest]

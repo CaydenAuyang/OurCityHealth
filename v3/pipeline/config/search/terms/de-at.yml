@@ -1,0 +1,9 @@
+language: de-AT
+name: German (Austria)
+extends: de
+review: drafted, not checked by a speaker
+sets:
+  economy: [Arbeitslosigkeit, Arbeitslosengeld, AMS, Kündigung, Jobsuche]
+  housing: [Mieterhöhung, Wohnungssuche, Gemeindewohnung, Obdachlos, Delogierung]
+  transport: [Stau, Störung U-Bahn, Wiener Linien Störung, Verspätung, Unfall]
+  governance: [Bürgermeister, Gemeinderat, Korruption, Demonstration, Demo]

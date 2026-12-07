@@ -1,0 +1,13 @@
+language: tg
+name: Tajik
+review: drafted, not checked by a speaker
+sets:
+  safety: [ҷиноят, дуздӣ, қаллобӣ]
+  economy: [бекорӣ, кор, ҷойи корӣ]
+  housing: [иҷораи хона, нархи хона]
+  transport: [садама, роҳбандӣ]
+  environment: [ифлосшавии ҳаво, чанг]
+  health: [ёрии таъҷилӣ, зуком, беморхона]
+  education: [мактаб, муаллим, имтиҳон]
+  cost_of_living: [нарх, нархи бензин, нархи барқ]
+  governance: [раиси шаҳр, коррупсия]

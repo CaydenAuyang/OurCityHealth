@@ -1,0 +1,13 @@
+language: ky
+name: Kyrgyz
+review: drafted, not checked by a speaker
+sets:
+  safety: [кылмыш, уурулук, алдамчылык]
+  economy: [жумушсуздук, жумуш]
+  housing: [батир ижарага, батирдин баасы]
+  transport: [тыгын, кырсык]
+  environment: [абанын булганышы, түтүн]
+  health: [тез жардам, сасык тумоо, оорукана]
+  education: [мугалим, мектеп, ЖРТ]
+  cost_of_living: [инфляция, баа, бензиндин баасы]
+  governance: [мэр, коррупция, митинг]

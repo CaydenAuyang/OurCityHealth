@@ -1,0 +1,13 @@
+language: uz
+name: Uzbek (Latin script)
+review: drafted, not checked by a speaker
+sets:
+  safety: [jinoyat, o'g'irlik, firibgarlik, talonchilik]
+  economy: [ishsizlik, ish, vakansiya, ish o'rinlari]
+  housing: [ijara, kvartira narxi, uy-joy]
+  transport: [tirbandlik, avariya, metro, YTH]
+  environment: [havo ifloslanishi, havo sifati, chang]
+  health: [tez yordam, gripp, shifoxona]
+  education: [test sinovlari, o'qituvchi, maktab, bog'cha]
+  cost_of_living: [inflyatsiya, narxlar, benzin narxi, elektr narxi]
+  governance: [hokim, korrupsiya, miting]

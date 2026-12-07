@@ -1,0 +1,13 @@
+language: fr-BE
+name: French (Belgium)
+extends: fr
+review: drafted, not checked by a speaker
+sets:
+  safety: [insécurité, vol, cambriolage, agression, fusillade]
+  economy: [chômage, licenciement, offre d'emploi, Actiris]
+  housing: [loyer, logement social, sans abri, expulsion, prix immobilier]
+  transport: [embouteillage, grève STIB, accident, file, travaux]
+  health: [urgences, grippe, hôpital, santé mentale]
+  education: [inscription école, pénurie d'enseignants, grève enseignants, frais scolaires]
+  cost_of_living: [inflation, prix énergie, prix carburant, facture électricité, indexation]
+  governance: [bourgmestre, gouvernement bruxellois, corruption, manifestation]

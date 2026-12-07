@@ -1,0 +1,13 @@
+language: hu
+name: Hungarian
+review: drafted, not checked by a speaker
+sets:
+  safety: [bűnözés, rablás, betörés, lopás, csalás]
+  economy: [munkanélküliség, állás, elbocsátás, álláskeresés, munkanélküli segély]
+  housing: [albérlet, lakásárak, kilakoltatás, hajléktalan, CSOK]
+  transport: [dugó, baleset, pótlóbusz, BKV, sztrájk]
+  environment: [légszennyezés, levegőminőség, szmog, szmogriadó]
+  health: [sürgősségi, influenza, kórház, várólista]
+  education: [tanárhiány, felvételi, iskolabezárás, tanársztrájk]
+  cost_of_living: [infláció, drágulás, élelmiszerárak, benzinár, rezsi]
+  governance: [főpolgármester, közgyűlés, korrupció, tüntetés]

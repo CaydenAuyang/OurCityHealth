@@ -1,0 +1,10 @@
+language: es-UY
+name: Spanish (Uruguay)
+extends: es
+review: drafted, not checked by a speaker
+sets:
+  safety: [inseguridad, rapiña, hurto, homicidio]
+  housing: [alquiler, desalojo, vivienda, situación de calle]
+  transport: [paro de ómnibus, tránsito, choque, siniestro de tránsito]
+  cost_of_living: [inflación, precio nafta, tarifa UTE, canasta básica]
+  governance: [intendente, junta departamental, corrupción, marcha]

@@ -1,0 +1,13 @@
+language: id
+name: Indonesian
+review: drafted, not checked by a speaker
+sets:
+  safety: [begal, penipuan, pencurian, perampokan, kriminal]
+  economy: [lowongan kerja, PHK, pengangguran, loker, kartu prakerja]
+  housing: [harga rumah, kontrakan, kos, penggusuran, rumah subsidi]
+  transport: [macet, kecelakaan, gangguan KRL, ganjil genap]
+  environment: [polusi udara, kualitas udara, ISPU, asap]
+  health: [demam berdarah, IGD, BPJS, rumah sakit, kesehatan mental]
+  education: [PPDB, zonasi, biaya sekolah, kekurangan guru]
+  cost_of_living: [harga beras, harga BBM, inflasi, tarif listrik, harga cabai]
+  governance: [gubernur, DPRD, korupsi, demo, pilkada]

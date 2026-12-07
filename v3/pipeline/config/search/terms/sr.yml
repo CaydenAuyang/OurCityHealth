@@ -1,0 +1,13 @@
+language: sr
+name: Serbian (Latin and Cyrillic script)
+review: drafted, not checked by a speaker. Searches in Serbia use both scripts; Latin first.
+sets:
+  safety: [kriminal, krađa, pljačka, prevara, криминал]
+  economy: [nezaposlenost, posao, otkaz, oglasi za posao, незапосленост]
+  housing: [kirija, cene stanova, beskućnici, deložacija, кирија]
+  transport: [gužva, saobraćajna nesreća, udes, GSP, саобраћај]
+  environment: [zagađenje vazduha, kvalitet vazduha, smog, загађење ваздуха]
+  health: [hitna pomoć, grip, bolnica, lista čekanja]
+  education: [mala matura, upis u srednju, štrajk prosvetara, nedostatak nastavnika]
+  cost_of_living: [inflacija, poskupljenje, cena goriva, cene, struja]
+  governance: [gradonačelnik, skupština grada, korupcija, protest, протест]

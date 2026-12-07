@@ -1,0 +1,13 @@
+language: ms
+name: Malay
+review: drafted, not checked by a speaker
+sets:
+  safety: [jenayah, rompakan, pecah rumah, ragut, scam]
+  economy: [pengangguran, kerja kosong, buang kerja, PERKESO]
+  housing: [sewa rumah, harga rumah, PPR, gelandangan, rumah mampu milik]
+  transport: [jem, kemalangan, LRT rosak, MRT]
+  environment: [jerebu, IPU, kualiti udara, pencemaran udara]
+  health: [denggi, kecemasan, klinik kesihatan, kesihatan mental]
+  education: [SPM, yuran sekolah, kekurangan guru, sekolah ditutup]
+  cost_of_living: [kos sara hidup, harga barang naik, harga minyak, bil elektrik, inflasi]
+  governance: [DBKL, datuk bandar, rasuah, demonstrasi, perhimpunan]

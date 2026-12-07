@@ -1,0 +1,10 @@
+language: es-MX
+name: Spanish (Mexico)
+extends: es
+review: drafted, not checked by a speaker
+sets:
+  housing: [renta departamento, desalojo, vivienda social, precio vivienda, Infonavit]
+  transport: [tráfico, choque, falla metro, bloqueo, accidente vial]
+  environment: [contingencia ambiental, calidad del aire, contaminación, doble hoy no circula]
+  education: [inscripciones SEP, paro docente, falta de maestros, cuotas escolares]
+  cost_of_living: [inflación, precio gasolina, canasta básica, tarifa de luz, precio tortilla]

@@ -1,0 +1,13 @@
+language: en
+name: English
+review: drafted, not checked by a speaker
+sets:
+  safety: [crime, robbery, burglary, stabbing, scam]
+  economy: [unemployment, layoffs, job search, unemployment benefits, food bank]
+  housing: [rent increase, eviction, homeless, affordable housing, house prices]
+  transport: [traffic jam, car accident, train delays, bus delays, road closure]
+  environment: [air pollution, air quality, smog]
+  health: [emergency room, flu, mental health, hospital waiting time]
+  education: [teacher shortage, school fees, school closures, teacher strike]
+  cost_of_living: [inflation, food prices, fuel prices, electricity bill, cost of living]
+  governance: [mayor, city council, corruption, protest]
