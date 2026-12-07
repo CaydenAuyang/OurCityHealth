@@ -1,10 +1,12 @@
 ---
 // The liquid reveal: the headline and its standfirst are the top layer, and the pointer or a finger
-// wipes it away to show what was measured underneath. Every number underneath is
+// wipes it away to show what was measured underneath. Both layers are clear, so the
+// globe shows through; the script (liquid.ts) cuts each to its side of the edge. Every number underneath is
 // rendered here at build time and traced like any other on the site.
 // Without script, or with reduced motion, the two layers sit one above the other
 // (a static split). The button is the keyboard path.
 import type { CityVM, IssueVM } from '../lib/data';
+import { GLOBE_START, project } from '../lib/globe';
 import { officialReading } from '../lib/sentence';
 import { staveVoices } from '../lib/stave';
 import { STAVE } from '../lib/stave';
@@ -13,12 +15,10 @@ import Traced from './Traced.astro';
 
 interface Props {
   cities: CityVM[];
-  /** The city shown underneath first: the one nearest the middle of the globe at rest. */
-  first: string;
 }
-const { cities, first } = Astro.props;
+const { cities } = Astro.props;
 
-/** The issue shown for a city: the first with an official reading and at least one attention voice drawn. */
+/** The issue shown for a city: the first with an official reading and at least one attention voice drawn. Cities with neither are not shown underneath. */
 function pick(c: CityVM): { issue: IssueVM; reading: NonNullable<ReturnType<typeof officialReading>> } | undefined {
   const withReading = c.issues.flatMap((issue) => {
     const o = issue.official;
@@ -26,12 +26,16 @@ function pick(c: CityVM): { issue: IssueVM; reading: NonNullable<ReturnType<type
     const reading = o && k ? officialReading(o, k) : undefined;
     return reading && reading.figure.length > 0 ? [{ issue, reading }] : [];
   });
-  return withReading.find(({ issue }) => issue.news?.drawn || issue.search?.drawn) ?? withReading[0];
+  // Only cities where attention is drawn too: the point underneath is the voices together.
+  return withReading.find(({ issue }) => issue.news?.drawn || issue.search?.drawn);
 }
 const layers = cities.flatMap((c) => {
   const p = pick(c);
   return p ? [{ c, ...p, voices: staveVoices(p.issue, c.t0, c.t1) }] : [];
 });
+// The city shown underneath at rest is the one nearest the middle of the globe.
+const near = (c: CityVM) => project(c.lon, c.lat, GLOBE_START.lon, GLOBE_START.lat).z;
+const first = [...layers].sort((a, b) => near(b.c) - near(a.c))[0]?.c.id;
 ---
 
 <div class="reveal" data-reveal>
@@ -70,8 +74,9 @@ const layers = cities.flatMap((c) => {
       ))
     }
   </div>
-  <svg class="reveal__defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <clipPath id="reveal-clip" clipPathUnits="userSpaceOnUse" data-reveal-clip></clipPath>
+  <svg class="reveal__rim" aria-hidden="true" focusable="false" data-reveal-rim>
+    <path class="rim rim--wide" d=""></path>
+    <path class="rim rim--fine" d=""></path>
   </svg>
   <button class="reveal__toggle" type="button" aria-pressed="false" aria-controls="reveal-under" data-reveal-toggle>
     <span data-when="off">Show what was measured</span><span data-when="on">Show the question</span>
@@ -96,7 +101,13 @@ const layers = cities.flatMap((c) => {
   }
   .reveal__under {
     color: var(--night-text);
-    background: var(--night);
+  }
+  /* Type sits on the globe: a soft night shadow keeps it readable over the lights. */
+  .reveal__head,
+  .reveal__under {
+    text-shadow:
+      0 0 0.5em rgb(3 5 13 / 0.9),
+      0 0 1.6em rgb(3 5 13 / 0.7);
   }
   .layer[hidden] {
     display: none;
@@ -214,10 +225,20 @@ const layers = cities.flatMap((c) => {
   .reveal.is-open .reveal__toggle [data-when='on'] {
     display: inline;
   }
-  .reveal__defs {
-    position: absolute;
-    width: 0;
-    height: 0;
+  .reveal__rim {
+    display: none;
+  }
+  .rim {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .rim--wide {
+    stroke: rgb(255 178 63 / 0.1);
+    stroke-width: 7;
+  }
+  .rim--fine {
+    stroke: rgb(255 214 150 / 0.55);
+    stroke-width: 1.25;
   }
 
   /* With script and motion allowed, the measured layer sits on top of the
@@ -232,7 +253,8 @@ const layers = cities.flatMap((c) => {
       grid-area: stack;
     }
     :global(html.js) .reveal .reveal__under {
-      clip-path: url(#reveal-clip);
+      /* Dry until the pointer touches it. */
+      clip-path: polygon(0 0, 0 0, 0 0);
       align-self: stretch;
       display: flex;
       flex-direction: column;
@@ -249,6 +271,17 @@ const layers = cities.flatMap((c) => {
     }
     :global(html.js) .reveal.is-open .reveal__under {
       clip-path: none;
+    }
+    :global(html.js) .reveal.is-open .reveal__head {
+      visibility: hidden;
+    }
+    :global(html.js) .reveal .reveal__rim {
+      display: block;
+      grid-area: stack;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
     }
   }
 </style>

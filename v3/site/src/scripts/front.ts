@@ -3,8 +3,10 @@
 // path (DESIGN.md section 8). The WebGL part is loaded after first paint, and
 // only where it works; until then, and wherever it does not, the still image
 // and the plain links do the same job.
-import { GLOBE_TILT_LIMIT, project, wrapLon } from '../lib/globe';
-import type { GlobeGL } from './globe-gl';
+import { GLOBE_START, GLOBE_TILT_LIMIT, LIGHT_GLOW, project, wrapLon } from '../lib/globe';
+import type { PackedLights } from '../lib/lights';
+import type { GlobeGL, GlobeView } from './globe-gl';
+import { Liquid } from './liquid';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -17,16 +19,18 @@ const smooth = (a: number, b: number, t: number) => {
 /* ------------------------------------------------------------------ globe */
 
 const root = document.querySelector<HTMLElement>('[data-globe]');
-const lights = root ? [...root.querySelectorAll<HTMLAnchorElement>('a[data-city]')] : [];
-const cityOf = (a: HTMLAnchorElement) => ({ lon: Number(a.dataset.lon), lat: Number(a.dataset.lat) });
+const box = root?.querySelector<HTMLElement>('[data-globe-box]');
+const tag = root?.querySelector<HTMLElement>('[data-globe-tag]');
+const status = root?.querySelector<HTMLElement>('[data-globe-status]');
+const rShare = Number(root?.dataset.rShare ?? 0.49);
 
 const state = {
-  lon0: Number(root?.dataset.lon0 ?? 0),
-  lat0: Number(root?.dataset.lat0 ?? 0),
-  /** Degrees per second, from a flick or an arrow key. */
+  lon0: Number(root?.dataset.lon0 ?? GLOBE_START.lon),
+  lat0: Number(root?.dataset.lat0 ?? GLOBE_START.lat),
+  /** Degrees per second, from a flick. */
   vLon: 0,
   vLat: 0,
-  /** Where an eased turn is heading (focus on a far city). */
+  /** Where an eased turn is heading (arrow keys). */
   aim: null as null | { lon: number; lat: number },
   dragging: false,
   lastTouch: 0,
@@ -38,30 +42,103 @@ let canvas: HTMLCanvasElement | null = null;
 let frame = 0;
 let last = 0;
 let visible = true;
-const rShare = Number(root?.dataset.rShare ?? 0.45);
 
 /** Idle spin, in degrees a second. Off with reduced motion, while touched, and for a while after. */
-const SPIN = 4;
+const SPIN = 3.2;
 /** How fast a flick dies away: the share of speed kept after one second. */
 const KEEP_PER_SECOND = 0.04;
 
-function placeLights() {
-  for (const a of lights) {
-    const { lon, lat } = cityOf(a);
-    const p = project(lon, lat, state.lon0, state.lat0);
-    a.style.left = `${(50 + p.x * rShare * 100).toFixed(3)}%`;
-    a.style.top = `${(50 - p.y * rShare * 100).toFixed(3)}%`;
-    const far = p.z <= 0.06;
-    if (a.classList.contains('is-far') !== far) a.classList.toggle('is-far', far);
-    // Near the rim a light dims, as it would on a real globe.
-    a.style.opacity = far ? '' : String(clamp(p.z * 4, 0.35, 1));
-  }
+interface Page {
+  id: string;
+  name: string;
+  names: string[];
+  lon: number;
+  lat: number;
+  r: number;
+}
+let pages: Page[] = [];
+const loaded: Promise<PackedLights | null> = root
+  ? fetch(root.dataset.lights ?? '/globe/lights.json')
+      .then((r) => (r.ok ? (r.json() as Promise<PackedLights>) : null))
+      .catch(() => null)
+  : Promise.resolve(null);
+void loaded.then((p) => {
+  if (!p) return;
+  pages = p.pages.map((pg) => ({ ...pg, lon: 0, lat: 0, r: 0 }));
+  for (const [lon, lat, r, i] of p.lights) if (i >= 0) Object.assign(pages[i], { lon, lat, r });
+  root?.classList.add('has-lights');
+  place();
+});
+
+/** The globe's center and radius on the stage, in CSS pixels. */
+function geometry(): { cx: number; cy: number; r: number } {
+  if (!root || !box) return { cx: 0, cy: 0, r: 0 };
+  const s = root.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  return { cx: b.left - s.left + b.width / 2, cy: b.top - s.top + b.height / 2, r: b.width * rShare };
+}
+let geo = { cx: 0, cy: 0, r: 0 };
+
+/** A page city on screen, from the current view. */
+function screen(p: Page) {
+  const q = project(p.lon, p.lat, state.lon0, state.lat0);
+  return { x: geo.cx + q.x * geo.r, y: geo.cy - q.y * geo.r, z: q.z };
 }
 
-function view(day = 0) {
-  if (!root || !canvas) return undefined;
-  const w = root.clientWidth;
-  return { lon0: state.lon0, lat0: state.lat0, cx: w / 2, cy: w / 2, r: w * rShare, day };
+/** The ringed city under a point on the stage, if any. */
+function hit(x: number, y: number): Page | undefined {
+  let best: Page | undefined;
+  let bestD = Infinity;
+  for (const p of pages) {
+    const s = screen(p);
+    if (s.z < 0.1) continue;
+    const d = Math.hypot(s.x - x, s.y - y);
+    const reach = Math.max(16, p.r * geo.r * LIGHT_GLOW * 0.8);
+    if (d < reach && d < bestD) {
+      best = p;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** The ringed city nearest the middle of the globe: what Enter opens. */
+function nearest(filter?: (p: Page) => boolean): Page | undefined {
+  let best: Page | undefined;
+  let bestZ = -Infinity;
+  for (const p of pages) {
+    if (filter && !filter(p)) continue;
+    const z = project(p.lon, p.lat, state.lon0, state.lat0).z;
+    if (z > bestZ) {
+      best = p;
+      bestZ = z;
+    }
+  }
+  return best;
+}
+
+let hovered: Page | undefined;
+let keyed: Page | undefined;
+/** The city whose measurements are under the headline. */
+let featured: string | undefined;
+
+/** Puts the name tag beside the city being pointed at, chosen with the keyboard, or shown underneath. */
+function place() {
+  if (!tag || !box) return;
+  const show = hovered ?? keyed ?? pages.find((p) => p.id === featured);
+  const s = show && screen(show);
+  if (!show || !s || s.z < 0.12) {
+    tag.hidden = true;
+    return;
+  }
+  tag.hidden = false;
+  if (tag.textContent !== show.name) tag.textContent = show.name;
+  tag.style.left = `${(s.x - (geo.cx - box.clientWidth / 2)).toFixed(1)}px`;
+  tag.style.top = `${(s.y - (geo.cy - box.clientHeight / 2)).toFixed(1)}px`;
+}
+
+function view(day = 0): GlobeView {
+  return { lon0: state.lon0, lat0: state.lat0, cx: geo.cx, cy: geo.cy, r: geo.r, day };
 }
 
 function tick(now: number) {
@@ -71,7 +148,7 @@ function tick(now: number) {
   last = now;
   const still = reduced.matches;
   if (state.aim) {
-    // An eased turn toward a city: close a share of the distance each frame.
+    // An eased turn: close a share of the distance each frame.
     const k = still ? 1 : 1 - Math.exp(-dt * 7);
     const dLon = wrapLon(state.aim.lon - state.lon0);
     const dLat = state.aim.lat - state.lat0;
@@ -84,17 +161,30 @@ function tick(now: number) {
     state.vLat *= keep;
     if (Math.abs(state.vLon) < 0.05) state.vLon = 0;
     if (Math.abs(state.vLat) < 0.05) state.vLat = 0;
-    const idle = now - state.lastTouch > 3000;
-    const spin = still || !idle ? 0 : SPIN * smooth(3000, 4500, now - state.lastTouch);
+    const idle = now - state.lastTouch;
+    const spin = still || hovered ? 0 : SPIN * smooth(3000, 4500, idle);
     state.lon0 = wrapLon(state.lon0 + (state.vLon + spin) * dt);
     state.lat0 = clamp(state.lat0 + state.vLat * dt, -GLOBE_TILT_LIMIT, GLOBE_TILT_LIMIT);
   }
-  const v = view();
-  if (v) gl.draw(v);
-  placeLights();
-  const moving = state.aim || state.dragging || state.vLon || state.vLat || !reduced.matches;
+  gl.draw(view());
+  onTurn();
+  const moving = state.aim || state.dragging || state.vLon || state.vLat || !still;
   if (moving && visible && !document.hidden) frame = requestAnimationFrame(tick);
   else last = 0;
+}
+
+/** After the globe turns: the keyboard target, the city underneath, the tag. */
+function onTurn() {
+  if (root && document.activeElement === root) {
+    const k = nearest();
+    if (k && k !== keyed) {
+      keyed = k;
+      if (status) status.textContent = `${k.name}. Press Enter to open it.`;
+    }
+  }
+  const f = nearest((p) => layerIds.has(p.id));
+  if (f) showUnder(f.id);
+  place();
 }
 
 function wake() {
@@ -102,13 +192,15 @@ function wake() {
 }
 
 function resize() {
-  if (!root || !gl) return;
-  gl.resize(root.clientWidth, root.clientWidth);
-  const v = view();
-  if (v) gl.draw(v);
+  geo = geometry();
+  if (gl && root) {
+    gl.resize(root.clientWidth, root.clientHeight);
+    gl.draw(view());
+  }
+  place();
 }
 
-/* Dragging, with momentum when let go. */
+/* Dragging, with momentum when let go; a tap on a ringed light opens its city. */
 function bindPointer(el: HTMLElement) {
   let startX = 0;
   let startY = 0;
@@ -117,8 +209,12 @@ function bindPointer(el: HTMLElement) {
   let pt = 0;
   let id = -1;
   let moved = false;
+  const local = (e: PointerEvent) => {
+    const s = el.getBoundingClientRect();
+    return { x: e.clientX - s.left, y: e.clientY - s.top };
+  };
   el.addEventListener('pointerdown', (e) => {
-    if (!gl || state.diving || e.button !== 0) return;
+    if (state.diving || e.button !== 0) return;
     id = e.pointerId;
     startX = px = e.clientX;
     startY = py = e.clientY;
@@ -129,26 +225,39 @@ function bindPointer(el: HTMLElement) {
     state.lastTouch = performance.now();
   });
   el.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== id || !gl) return;
+    if (e.pointerId !== id) {
+      // Hovering: name the ringed light under the pointer.
+      if (e.pointerType === 'mouse' && !state.dragging) {
+        const { x, y } = local(e);
+        const h = hit(x, y);
+        if (h !== hovered) {
+          hovered = h;
+          el.classList.toggle('is-over-city', !!h);
+          if (h) showUnder(h.id);
+          place();
+        }
+      }
+      return;
+    }
+    if (!gl) return; // The still image does not turn.
     if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 6) return;
     if (!moved) {
       moved = true;
       state.dragging = true;
       el.setPointerCapture(id);
       el.classList.add('is-dragging');
+      hovered = undefined;
     }
-    const r = el.clientWidth * rShare;
-    const deg = 180 / Math.PI / r;
+    const deg = 180 / Math.PI / geo.r;
     const dx = e.clientX - px;
     const dy = e.clientY - py;
     const dt = Math.max(1, e.timeStamp - pt) / 1000;
     state.lon0 = wrapLon(state.lon0 - dx * deg);
-    // Touch tilts only when the page cannot scroll that way (touch-action: pan-y).
     state.lat0 = clamp(state.lat0 + dy * deg, -GLOBE_TILT_LIMIT, GLOBE_TILT_LIMIT);
     // Speed, smoothed over the last few moves, for the flick.
     const a = Math.min(1, dt / 0.05);
-    state.vLon = state.vLon * (1 - a) + (-dx * deg) / dt * a;
-    state.vLat = state.vLat * (1 - a) + (dy * deg) / dt * a;
+    state.vLon = state.vLon * (1 - a) + ((-dx * deg) / dt) * a;
+    state.vLat = state.vLat * (1 - a) + ((dy * deg) / dt) * a;
     px = e.clientX;
     py = e.clientY;
     pt = e.timeStamp;
@@ -158,7 +267,14 @@ function bindPointer(el: HTMLElement) {
   const end = (e: PointerEvent) => {
     if (e.pointerId !== id) return;
     id = -1;
-    if (!moved) return;
+    if (!moved) {
+      if (e.type === 'pointerup') {
+        const { x, y } = local(e);
+        const h = hit(x, y);
+        if (h) dive(h);
+      }
+      return;
+    }
     state.dragging = false;
     el.classList.remove('is-dragging');
     // A pause before letting go means no flick.
@@ -170,54 +286,45 @@ function bindPointer(el: HTMLElement) {
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
-  // A drag that ends on a light is not a click on it.
-  el.addEventListener(
-    'click',
-    (e) => {
-      if (moved) {
-        e.preventDefault();
-        e.stopPropagation();
-        moved = false;
-      }
-    },
-    true,
-  );
+  el.addEventListener('pointerleave', () => {
+    if (hovered) {
+      hovered = undefined;
+      el.classList.remove('is-over-city');
+      place();
+    }
+  });
 }
 
-/* Arrow keys turn the globe. With motion, a press gives it a push; without, it steps. */
+/* Arrow keys turn the globe; Enter opens the ringed city nearest the middle. */
 function bindKeys(el: HTMLElement) {
+  el.addEventListener('focus', () => {
+    keyed = nearest();
+    if (keyed && status) status.textContent = `${keyed.name}. Press Enter to open it.`;
+    place();
+  });
+  el.addEventListener('blur', () => {
+    keyed = undefined;
+    place();
+  });
   el.addEventListener('keydown', (e) => {
-    if (!gl || state.diving || e.target !== el) return;
+    if (state.diving || e.target !== el) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      const k = keyed ?? nearest();
+      if (k) {
+        e.preventDefault();
+        dive(k);
+      }
+      return;
+    }
+    if (!gl) return;
     const step = e.shiftKey ? 45 : 15;
-    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+    const d = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] } as Record<string, number[]>)[e.key];
     if (!d) return;
     e.preventDefault();
     state.lastTouch = performance.now();
     state.aim = { lon: wrapLon(state.lon0 + d[0]), lat: clamp(state.lat0 + d[1], -GLOBE_TILT_LIMIT, GLOBE_TILT_LIMIT) };
     wake();
   });
-}
-
-/* Focus on a city that is round the back turns the globe to it. */
-function bindLights() {
-  for (const a of lights) {
-    a.addEventListener('focus', () => {
-      state.lastTouch = performance.now();
-      if (!gl) return;
-      const { lon, lat } = cityOf(a);
-      if (project(lon, lat, state.lon0, state.lat0).z < 0.5) {
-        state.aim = { lon, lat: clamp(lat * 0.6, -GLOBE_TILT_LIMIT, GLOBE_TILT_LIMIT) };
-        wake();
-      }
-    });
-    a.addEventListener('pointerenter', () => showUnder(a.dataset.city));
-    a.addEventListener('focus', () => showUnder(a.dataset.city));
-    a.addEventListener('click', (e) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      dive(a);
-    });
-  }
 }
 
 /* ------------------------------------------------------------------- dive */
@@ -227,8 +334,8 @@ function bindLights() {
  * tap skips to the city page. With reduced motion, or without the live globe,
  * it is a cut.
  */
-function dive(a: HTMLAnchorElement) {
-  const href = a.href;
+function dive(p: Page) {
+  const href = `/${p.id}/`;
   const go = () => window.location.assign(href);
   if (state.diving) return go();
   if (!gl || !canvas || !root || reduced.matches) return go();
@@ -240,13 +347,12 @@ function dive(a: HTMLAnchorElement) {
   pre.href = href;
   document.head.append(pre);
 
-  // The canvas leaves the box and covers the window, with the globe where it was.
-  const box = root.getBoundingClientRect();
+  // The canvas leaves the stage and covers the window, with the globe where it was.
+  const s = root.getBoundingClientRect();
   const W = window.innerWidth;
   const H = window.innerHeight;
-  const from = { lon: state.lon0, lat: state.lat0, cx: box.left + box.width / 2, cy: box.top + box.height / 2, r: box.width * rShare };
-  const to = cityOf(a);
-  const dLon = wrapLon(to.lon - from.lon);
+  const from = { lon: state.lon0, lat: state.lat0, cx: s.left + geo.cx, cy: s.top + geo.cy, r: geo.r };
+  const dLon = wrapLon(p.lon - from.lon);
   // Large enough that the window sits well inside the city's patch of the sphere.
   const rEnd = Math.max(W, H) * 9;
   const veil = document.createElement('div');
@@ -255,7 +361,6 @@ function dive(a: HTMLAnchorElement) {
   canvas.classList.add('is-diving');
   document.documentElement.classList.add('is-diving');
   gl.resize(W, H, 1);
-  a.classList.add('is-target');
 
   const DURATION = 1200;
   const t0 = performance.now();
@@ -273,16 +378,16 @@ function dive(a: HTMLAnchorElement) {
     const t = clamp((now - t0) / DURATION, 0, 1);
     const turn = easeInOut(clamp(t / 0.6, 0, 1));
     const zoom = smooth(0.15, 1, t) ** 1.6;
-    const v = {
+    const r = from.r * Math.exp(Math.log(rEnd / from.r) * zoom);
+    gl?.draw({
       lon0: wrapLon(from.lon + dLon * turn),
-      lat0: from.lat + (to.lat - from.lat) * turn,
+      lat0: from.lat + (p.lat - from.lat) * turn,
       cx: from.cx + (W / 2 - from.cx) * easeInOut(t),
       cy: from.cy + (H / 2 - from.cy) * easeInOut(t),
-      r: from.r * Math.exp(Math.log(rEnd / from.r) * zoom),
+      r,
       day: smooth(0.35, 0.85, t),
-    };
-    gl?.draw(v);
-    root.style.setProperty('--dive', String(t));
+      lightScale: (from.r / r) ** 0.6,
+    });
     veil.style.opacity = String(smooth(0.8, 1, t));
     if (t < 1) requestAnimationFrame(step);
     else skip();
@@ -297,8 +402,6 @@ window.addEventListener('pageshow', (e) => {
   document.querySelector('.dive-veil')?.remove();
   canvas?.classList.remove('is-diving');
   document.documentElement.classList.remove('is-diving');
-  lights.forEach((a) => a.classList.remove('is-target'));
-  root?.style.removeProperty('--dive');
   resize();
   wake();
 });
@@ -310,22 +413,16 @@ async function goLive() {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   if (saveData) return;
   const c = root.querySelector<HTMLCanvasElement>('canvas.globe__live');
-  if (!c) return;
+  const packed = await loaded;
+  if (!c || !packed) return;
   const { createGlobeGL } = await import('./globe-gl');
-  const g = await createGlobeGL(c, root.dataset.land ?? '/globe/land.svg');
+  const g = await createGlobeGL(c, root.dataset.land ?? '/globe/land.svg', packed.lights);
   if (!g) return; // WebGL is off or failed: the still image stays.
   gl = g;
   canvas = c;
   resize();
   root.classList.add('is-live');
   root.dataset.live = 'webgl';
-  // Every light can now be reached: a far one turns the globe when it takes focus.
-  for (const a of lights) {
-    a.removeAttribute('tabindex');
-    a.removeAttribute('aria-hidden');
-  }
-  bindPointer(root);
-  bindKeys(root);
   new ResizeObserver(resize).observe(root);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -333,15 +430,19 @@ async function goLive() {
   }).observe(root);
   document.addEventListener('visibilitychange', wake);
   reduced.addEventListener('change', wake);
-  root.addEventListener('pointerenter', () => (state.lastTouch = performance.now()));
-  root.addEventListener('focusin', () => (state.lastTouch = performance.now()));
   state.lastTouch = performance.now();
   wake();
 }
 
-bindLights();
+if (root) {
+  geo = geometry();
+  bindPointer(root);
+  bindKeys(root);
+  window.addEventListener('resize', () => !gl && resize());
+}
 // After first paint, and when the browser has a moment.
-const later = (fn: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+const later = (fn: () => void) =>
+  typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200);
 if (document.readyState === 'complete') later(() => void goLive());
 else window.addEventListener('load', () => later(() => void goLive()), { once: true });
 
@@ -358,18 +459,21 @@ if (form) {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
-  const names = lights.map((a) => ({ a, names: (a.dataset.names ?? '').split('|').map(fold).filter(Boolean) }));
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const q = fold(input?.value ?? '');
     if (!q) return;
-    const hit =
-      names.find((n) => n.names.includes(q)) ?? names.find((n) => n.names.some((x) => x.startsWith(q))) ?? names.find((n) => n.names.some((x) => x.includes(q)));
-    if (hit) {
+    await loaded;
+    const all = pages.map((p) => ({ p, names: p.names.map(fold) }));
+    const found =
+      all.find((n) => n.names.includes(q)) ??
+      all.find((n) => n.names.some((x) => x.startsWith(q))) ??
+      all.find((n) => n.names.some((x) => x.includes(q)));
+    if (found) {
       if (say) say.textContent = '';
-      dive(hit.a);
+      dive(found.p);
     } else if (say) {
-      say.textContent = 'That city does not have a score yet.';
+      say.textContent = 'That city does not have a page yet.';
     }
   });
 }
@@ -377,114 +481,114 @@ if (form) {
 /* --------------------------------------------------------- liquid reveal */
 
 const reveal = document.querySelector<HTMLElement>('[data-reveal]');
+const head = reveal?.querySelector<HTMLElement>('.reveal__head');
 const under = reveal?.querySelector<HTMLElement>('[data-reveal-under]');
-const clip = reveal?.querySelector<SVGClipPathElement>('[data-reveal-clip]');
+const rim = reveal?.querySelector<SVGSVGElement>('[data-reveal-rim]');
 const toggle = reveal?.querySelector<HTMLButtonElement>('[data-reveal-toggle]');
+const layers = [...(under?.querySelectorAll<HTMLElement>('[data-city]') ?? [])];
+const layerIds = new Set(layers.map((l) => l.dataset.city ?? ''));
+featured = layers.find((l) => !l.hidden)?.dataset.city;
+
+const liquid = new Liquid(6);
+let liquidFrame = 0;
+let liquidLast = 0;
+/** While the reader is looking at one city's layer, it does not change under them. */
+const revealBusy = () => liquid.busy || !!reveal?.classList.contains('is-open');
 
 /** Which city's measurements are under the headline. */
-function showUnder(id?: string) {
-  if (!under || !id || blobs.length || reveal?.classList.contains('is-open')) return;
-  const layers = [...under.querySelectorAll<HTMLElement>('[data-city]')];
-  if (!layers.some((l) => l.dataset.city === id)) return;
+function showUnder(id: string) {
+  if (!layerIds.has(id) || id === featured || revealBusy()) return;
+  featured = id;
   for (const l of layers) l.hidden = l.dataset.city !== id;
 }
 
-interface Blob {
-  x: number;
-  y: number;
-  born: number;
-  size: number;
-  el: SVGCircleElement;
-}
-const blobs: Blob[] = [];
-let revealFrame = 0;
-const NS = 'http://www.w3.org/2000/svg';
-/** How long a wiped patch stays open before the headline flows back, in ms. */
-const LIFE = 1900;
-const GROW = 260;
-
-function blobRadius(b: Blob, now: number): number {
-  const age = now - b.born;
-  if (age < GROW) {
-    // Swells past its size and settles, like a drop spreading.
-    const t = age / GROW;
-    return b.size * (1 - (1 - t) ** 3) * (1 + 0.12 * Math.sin(t * Math.PI));
+function paintLiquid(now: number) {
+  liquidFrame = 0;
+  if (!under || !head || !rim) return;
+  const dt = Math.min(0.05, (now - (liquidLast || now)) / 1000);
+  liquidLast = now;
+  liquid.step(dt, now);
+  const { fill, edge } = liquid.frame(now);
+  const w = under.clientWidth;
+  const h = under.clientHeight;
+  if (fill) {
+    under.style.clipPath = `path("${fill}")`;
+    head.style.clipPath = `path(evenodd, "M0 0H${w}V${h}H0Z${fill}")`;
+  } else {
+    under.style.clipPath = '';
+    head.style.clipPath = '';
   }
-  const close = smooth(LIFE * 0.55, LIFE, age);
-  return b.size * (1 - close);
+  for (const p of rim.querySelectorAll('path')) p.setAttribute('d', edge);
+  if (liquid.busy) liquidFrame = requestAnimationFrame(paintLiquid);
+  else liquidLast = 0;
 }
+const wakeLiquid = () => {
+  if (!liquidFrame) liquidFrame = requestAnimationFrame(paintLiquid);
+};
 
-function revealTick(now: number) {
-  revealFrame = 0;
-  for (let i = blobs.length - 1; i >= 0; i--) {
-    const b = blobs[i];
-    const r = blobRadius(b, now);
-    if (now - b.born >= LIFE) {
-      b.el.remove();
-      blobs.splice(i, 1);
-    } else b.el.setAttribute('r', r.toFixed(1));
-  }
-  if (blobs.length) revealFrame = requestAnimationFrame(revealTick);
-}
-
-function addBlob(x: number, y: number, size: number) {
-  if (!clip) return;
-  const el = document.createElementNS(NS, 'circle');
-  el.setAttribute('cx', x.toFixed(1));
-  el.setAttribute('cy', y.toFixed(1));
-  el.setAttribute('r', '0');
-  clip.append(el);
-  blobs.push({ x, y, born: performance.now(), size, el });
-  // Keep the clip small: the oldest patches go first.
-  while (blobs.length > 90) blobs.shift()?.el.remove();
-  if (!revealFrame) revealFrame = requestAnimationFrame(revealTick);
+function dry() {
+  liquid.clear();
+  if (under) under.style.clipPath = '';
+  if (head) head.style.clipPath = '';
+  if (rim) for (const p of rim.querySelectorAll('path')) p.setAttribute('d', '');
 }
 
 function bindReveal() {
-  if (!reveal || !under || !clip || !toggle) return;
-  // The layout for this was set by CSS before first paint (html.js and the motion query).
-  if (reduced.matches) return;
-  let lx = NaN;
-  let ly = NaN;
-  reveal.addEventListener('pointermove', (e) => {
-    if (reveal.classList.contains('is-open') || e.target === toggle) return;
-    const box = under.getBoundingClientRect();
-    const x = e.clientX - box.left;
-    const y = e.clientY - box.top;
-    if (x < 0 || y < 0 || x > box.width || y > box.height) {
-      lx = ly = NaN;
-      return;
-    }
-    // A drop every few pixels along the path; faster strokes leave wider drops.
-    const dist = Number.isNaN(lx) ? Infinity : Math.hypot(x - lx, y - ly);
-    if (dist < 9) return;
-    const base = clamp(box.width * 0.1, 44, 96);
-    const n = Number.isFinite(dist) ? Math.min(6, Math.floor(dist / 9)) : 1;
-    for (let i = 1; i <= n; i++) {
-      const f = Number.isFinite(dist) ? i / n : 1;
-      const px = Number.isNaN(lx) ? x : lx + (x - lx) * f;
-      const py = Number.isNaN(ly) ? y : ly + (y - ly) * f;
-      addBlob(px, py, base * (0.8 + Math.min(0.6, dist / 160)) * (0.9 + Math.random() * 0.2));
-    }
-    lx = x;
-    ly = y;
-  });
-  reveal.addEventListener('pointerleave', () => (lx = ly = NaN));
-  reveal.addEventListener('pointerdown', (e) => {
-    if (e.target === toggle || reveal.classList.contains('is-open')) return;
-    const box = under.getBoundingClientRect();
-    addBlob(e.clientX - box.left, e.clientY - box.top, clamp(box.width * 0.11, 48, 96));
-  });
+  if (!reveal || !under || !head || !toggle) return;
   toggle.addEventListener('click', () => {
     const open = !reveal.classList.contains('is-open');
-    reveal.classList.toggle('is-open', open);
     toggle.setAttribute('aria-pressed', String(open));
-    if (open) {
-      blobs.splice(0).forEach((b) => b.el.remove());
+    if (!open || reduced.matches) {
+      // With reduced motion the layout is a plain split and the button just swaps.
+      dry();
+      reveal.classList.toggle('is-open', open);
+      return;
     }
+    // The liquid floods out from the button, then the layer stays open.
+    const b = under.getBoundingClientRect();
+    const t = toggle.getBoundingClientRect();
+    liquid.floodFrom(t.left + t.width / 2 - b.left, t.top + t.height / 2 - b.top);
+    const t0 = performance.now();
+    const grow = (now: number) => {
+      liquid.flood = Math.max(0.001, smooth(0, 1, (now - t0) / 650));
+      wakeLiquid();
+      if (liquid.flood < 1) requestAnimationFrame(grow);
+      else {
+        reveal.classList.add('is-open');
+        dry();
+      }
+    };
+    requestAnimationFrame(grow);
   });
   reveal.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && reveal.classList.contains('is-open')) toggle.click();
+  });
+  if (reduced.matches) return;
+  // The layout for the liquid was set by CSS before first paint (html.js and the motion query).
+  const fit = () => liquid.resize(under.clientWidth, under.clientHeight);
+  fit();
+  new ResizeObserver(fit).observe(under);
+  const local = (e: PointerEvent) => {
+    const b = under.getBoundingClientRect();
+    return {
+      x: e.clientX - b.left,
+      y: e.clientY - b.top,
+      inside: e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom,
+    };
+  };
+  reveal.addEventListener('pointermove', (e) => {
+    if (reveal.classList.contains('is-open') || toggle.contains(e.target as Node)) return liquid.point(null);
+    const { x, y, inside } = local(e);
+    liquid.point(inside ? x : null, y);
+    if (inside) wakeLiquid();
+  });
+  reveal.addEventListener('pointerleave', () => liquid.point(null));
+  reveal.addEventListener('pointerdown', (e) => {
+    if (toggle.contains(e.target as Node) || reveal.classList.contains('is-open')) return;
+    const { x, y, inside } = local(e);
+    if (!inside) return;
+    liquid.splash(x, y, performance.now());
+    wakeLiquid();
   });
 }
 bindReveal();

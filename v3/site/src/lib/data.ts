@@ -441,3 +441,40 @@ export function loadCities(): CityVM[] {
   });
   return cache;
 }
+
+/** One urban centre on the globe: every city in the baseline layer is a light. */
+export interface GlobeLight {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  /** Sizes the light. Never shown as a number. Null where the data has none. */
+  population: number | null;
+  /** True when the city has its own page (it is in cities.json). */
+  page: boolean;
+}
+
+interface RawBaseline {
+  cities: Record<string, { name: string; country: string; lat: number; lon: number; population?: number | null }>;
+}
+
+/**
+ * The lights on the globe: every city in baseline.json, and any city with a page
+ * that the baseline does not list. Without baseline.json, only the cities with pages.
+ */
+export function loadGlobeLights(): GlobeLight[] {
+  const cities = loadCities();
+  const pages = new Set(cities.map((c) => c.id));
+  const base = readJson<RawBaseline>('baseline.json');
+  const out: GlobeLight[] = Object.entries(base?.cities ?? {}).map(([id, c]) => ({
+    id,
+    name: c.name,
+    lat: c.lat,
+    lon: c.lon,
+    population: typeof c.population === 'number' && c.population > 0 ? c.population : null,
+    page: pages.has(id),
+  }));
+  const listed = new Set(out.map((l) => l.id));
+  for (const c of cities) if (!listed.has(c.id)) out.push({ id: c.id, name: c.name, lat: c.lat, lon: c.lon, population: null, page: true });
+  return out;
+}

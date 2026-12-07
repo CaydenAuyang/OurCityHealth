@@ -7,8 +7,8 @@
 
 export const RAD = Math.PI / 180;
 
-/** Where the globe faces before anyone touches it: the Atlantic, tilted north. */
-export const GLOBE_START = { lon: -32, lat: 24 } as const;
+/** Where the globe faces before anyone touches it: Europe and the Atlantic, tilted north. */
+export const GLOBE_START = { lon: -18, lat: 30 } as const;
 
 /** How far north or south the globe can be tilted, in degrees. */
 export const GLOBE_TILT_LIMIT = 70;
@@ -36,3 +36,17 @@ export function project(lon: number, lat: number, lon0: number, lat0: number): P
 
 /** Wraps a longitude into -180..180. */
 export const wrapLon = (lon: number): number => ((((lon + 180) % 360) + 360) % 360) - 180;
+
+/**
+ * A light's core radius, as a share of the globe's radius, from the city's
+ * population. Area grows with population (radius with its square root), within
+ * limits so the smallest lights still show and the largest do not swamp a region.
+ * Cities with no population figure get the smallest size.
+ */
+export function lightRadius(population: number | null): number {
+  if (!population) return 0.0032;
+  return Math.min(0.0125, Math.max(0.0032, 0.0021 + 0.0022 * Math.sqrt(population / 1e6)));
+}
+
+/** How far a light's glow reaches, in core radii. */
+export const LIGHT_GLOW = 4.5;
