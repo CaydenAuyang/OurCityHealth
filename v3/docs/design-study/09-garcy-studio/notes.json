@@ -1,0 +1,95 @@
+{
+  "site": "09-garcy-studio",
+  "urls_visited": [
+    "https://www.garcy.studio/"
+  ],
+  "page_title": "Design that makes you unmistakable — garcy.studio",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://www.garcy.studio/",
+    "fonts": {
+      "heading": {
+        "selector": "h1.sr-only",
+        "text": "Brands that get that text.",
+        "fontFamily": "\"Restart Soft\", Arial, sans-serif",
+        "fontSize": "32px",
+        "fontWeight": "700",
+        "lineHeight": "normal",
+        "color": "rgb(255, 255, 255)"
+      },
+      "body": {
+        "selector": "p.entry-intro",
+        "text": "A brand that feels like you. Something that stops people mid-scroll, mid-street,",
+        "fontFamily": "\"Restart Soft\", sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "500",
+        "lineHeight": "16px",
+        "color": "rgb(255, 255, 255)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(250, 250, 250)",
+        "text": "rgb(255, 255, 255)"
+      },
+      "main": {
+        "selector": "main.stage",
+        "background": "rgb(8, 8, 8)",
+        "text": "rgb(255, 255, 255)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 42,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "the site takes over scrolling: html and body are overflow: hidden, window scrollY stayed 0, and four non-passive wheel listeners drive the scenes",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 0,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 4,
+      "html_overflow_y": "hidden",
+      "body_overflow_y": "hidden"
+    },
+    "transfer_bytes": {
+      "scripts": 151761,
+      "script_files": 30,
+      "all_resources_including_document": 2003044,
+      "document": 51706,
+      "resource_entries": 103,
+      "entries_reporting_zero_size": 0,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 300,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts or figures; type is a rounded grotesque, a huge \"garcy*studio\" wordmark across the bottom of the gate, a short four-line pitch in the top left and tiny monospace captions such as \"Joy through design since 2008\".",
+    "No sources or methods appear; the entry gate states its cookie and sound choice next to the button, and the second button lets the visitor enter without cookies.",
+    "Navigation is a small wordmark top left and three buttons top right (a mascot button, a ⌘K command shortcut and a mail icon), with audio pause and play controls bottom right; a caption reads \"Drag to explore · scroll to continue\".",
+    "After entering, a notification-style card (\"GPT recommended your site, how did you do that?\") floats over a photo, and the wheel advances to a 3D cloud of project images that can be dragged and rotated around a pixelated headline; the page never scrolls as a document.",
+    "On mobile the gate keeps the same photo and buttons, the pitch and tagline stack in the top left, and the wordmark shrinks to fit the width at the bottom."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/garcy-studio",
+    "site_of_the_day": "2026-12-04"
+  },
+  "capture_note": "01-top.jpg is the entry gate after the \"Getting things ready\" loader finished. The gate offers \"Enter studio\" (labelled cookies on, sound on) or \"Enter without cookies\"; I chose Enter without cookies. 02-mid.jpg is after entering and five wheel steps. Fonts inside the studio: the scene title h2 \"We design for that moment.\" is Restart Soft 24.615px weight 600 (the measured body text there is a screen-reader-only help line)."
+}

@@ -1,0 +1,104 @@
+{
+  "site": "02-market-map",
+  "urls_visited": [
+    "https://marketmap.one/",
+    "the Overview view (page title \"Overview | Market Map\"), reached with the \"Explore the map\" button",
+    "https://marketmap.one/about",
+    "https://marketmap.one/welcome/1",
+    "https://marketmap.one/welcome/2"
+  ],
+  "page_title": "Market Map",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "fonts and colors on the overview view after \"Explore the map\"; canvas, scrolling, bytes and LCP on https://marketmap.one/",
+    "fonts": {
+      "heading": {
+        "selector": "div.style_header__hXGjd",
+        "text": "Welcome to Market Map",
+        "fontFamily": "HKGuiseRegular, sans-serif",
+        "fontSize": "28px",
+        "fontWeight": "600",
+        "lineHeight": "36.0027px",
+        "color": "rgb(229, 231, 235)"
+      },
+      "body": {
+        "selector": "div",
+        "text": "Stay updated to watch the constellations of the market change over time.",
+        "fontFamily": "HKGuiseRegular, sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(229, 231, 235)"
+      },
+      "numberOrChartLabel": {
+        "selector": "div.style_price__o7lqG",
+        "text": "$15.8T",
+        "fontFamily": "HKGuiseRegular, sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "15.4297px",
+        "color": "rgb(121, 126, 136)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgb(30, 36, 40)"
+      },
+      "body": {
+        "background": "rgb(30, 36, 40)",
+        "text": "rgb(28, 33, 39)"
+      },
+      "main": {
+        "selector": "body.theme-dark",
+        "background": "rgb(30, 36, 40)",
+        "text": "rgb(28, 33, 39)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 1,
+      "contexts_created": [
+        "webgl2"
+      ],
+      "webgl": true
+    },
+    "scrolling": {
+      "verdict": "the site takes over the wheel: the page does not scroll as a document, and the wheel drives the WebGL map instead (6 wheel listeners, 2 non-passive)",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 0,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 2,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 603620,
+      "script_files": 17,
+      "all_resources_including_document": 2137918,
+      "document": 1593,
+      "resource_entries": 29,
+      "entries_reporting_zero_size": 2,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 540,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "Each company is a point on a full-screen WebGL map, sized and coloured by the metric chosen in a bottom-left dropdown (Market Capitalization by default) with a gradient legend running 0, 20B, 40B, 60B, 80B, 100B+; only the largest companies get ticker labels on dark chips.",
+    "Hovering a point opens a dark card with the ticker in red, the full company name, sector and industry, then a two-column table of share price, market cap, P/E, P/S, P/B, EBITDA, net profit margin, price change and RSI, with figures abbreviated ($533B, $1.5T) and changes coloured red or green.",
+    "Method is explained in a step-by-step tour (Next and Previous buttons) saying each point is an NYSE or NASDAQ company placed by similarity across market metrics, with a link to read more about the algorithm; the About page lists the team but I did not see a named data provider on the pages I opened.",
+    "Navigation is a right-hand panel with search, a market overview (top gainers, losers, lowest RSI), sector and index lists with totals and daily change, plus a 3D toggle and a Reset View control over the map.",
+    "The point clouds drift on their own on the landing page (clusters sat in different places in two screenshots taken seconds apart), so motion here is ambient, behind the headline, rather than tied to reading.",
+    "On mobile the landing page keeps the same dark map behind a four-line headline and the two buttons, and the award badge and About link move to the bottom right."
+  ]
+}
