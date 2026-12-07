@@ -3,7 +3,7 @@ name = "och-pipeline"
 version = "0.0.0"
 description = "OurCityHealth v3 data pipeline: writes the versioned files under v3/data/."
 requires-python = ">=3.11"
-dependencies = ["pyyaml>=6"]
+dependencies = ["pyyaml>=6", "numpy>=1.26", "jsonschema>=4.18"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

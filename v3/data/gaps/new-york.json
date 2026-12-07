@@ -1,0 +1,39 @@
+{
+ "contract_version": "1.0",
+ "city": "new-york",
+ "basis": "study",
+ "status": "provisional",
+ "method": {
+  "name": "study_opposite_runs",
+  "summary": "Runs of six or more consecutive months in which the yearly change in attention and the yearly change in the official indicator had opposite signs. This is the study's measure. It is not the v3 gap rule, which also needs a minimum size, agreement between two forms of the attention measure and false-discovery control.",
+  "thresholds_committed": false,
+  "min_months": 6
+ },
+ "gaps": [
+  {"issue": "cost_of_living", "voice": "search", "start": "2014-11", "end": "2015-09", "months": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.657549, "mean_attention_change_sd": 0.659933},
+  {"issue": "economy", "voice": "news", "start": "2017-04", "end": "2017-10", "months": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.27431, "mean_attention_change_sd": 0.635149},
+  {"issue": "economy", "voice": "news", "start": "2022-09", "end": "2023-02", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -5.440672, "mean_attention_change_sd": 1.414392},
+  {"issue": "economy", "voice": "search", "start": "2006-07", "end": "2006-12", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.759553, "mean_attention_change_sd": 0.765903},
+  {"issue": "economy", "voice": "search", "start": "2010-07", "end": "2010-12", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.514951, "mean_attention_change_sd": 1.196575},
+  {"issue": "environment", "voice": "search", "start": "2014-03", "end": "2014-10", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.276198, "mean_attention_change_sd": 0.086013},
+  {"issue": "environment", "voice": "search", "start": "2017-11", "end": "2018-06", "months": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.411183, "mean_attention_change_sd": -0.136757},
+  {"issue": "housing", "voice": "news", "start": "2019-09", "end": "2020-02", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.897038, "mean_attention_change_sd": 0.330091},
+  {"issue": "housing", "voice": "news", "start": "2021-06", "end": "2021-11", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -8.507141, "mean_attention_change_sd": 0.210769},
+  {"issue": "housing", "voice": "news", "start": "2022-01", "end": "2022-08", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.412262, "mean_attention_change_sd": 0.286428},
+  {"issue": "housing", "voice": "search", "start": "2008-10", "end": "2010-01", "months": 16, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.899309, "mean_attention_change_sd": -1.54244},
+  {"issue": "housing", "voice": "search", "start": "2018-01", "end": "2018-07", "months": 7, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.140055, "mean_attention_change_sd": -0.488385},
+  {"issue": "housing", "voice": "search", "start": "2019-04", "end": "2019-11", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.184463, "mean_attention_change_sd": 0.78129},
+  {"issue": "housing", "voice": "search", "start": "2021-03", "end": "2022-06", "months": 16, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.02868, "mean_attention_change_sd": 2.592012},
+  {"issue": "safety", "voice": "news", "start": "2023-09", "end": "2024-02", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.740741, "mean_attention_change_sd": -0.672881},
+  {"issue": "safety", "voice": "search", "start": "2007-02", "end": "2007-07", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.635166, "mean_attention_change_sd": 0.248752},
+  {"issue": "safety", "voice": "search", "start": "2010-02", "end": "2011-01", "months": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.680684, "mean_attention_change_sd": 0.947572},
+  {"issue": "safety", "voice": "search", "start": "2014-06", "end": "2015-04", "months": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.803105, "mean_attention_change_sd": 0.548323},
+  {"issue": "transport", "voice": "news", "start": "2025-04", "end": "2025-09", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.362404, "mean_attention_change_sd": 0.124052},
+  {"issue": "transport", "voice": "search", "start": "2018-11", "end": "2019-06", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.223031, "mean_attention_change_sd": 0.581347}
+ ],
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["yearly_changes.csv"]
+ }
+}

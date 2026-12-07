@@ -1,0 +1,58 @@
+# Display details for the official series the fall 2026 study built, written by hand from the
+# study's own descriptions in official_series_meta.json (indicator name and construction note).
+# The numbers themselves come from the study's files and are never typed here.
+#
+# short_title: 40 characters or fewer, the card heading.
+# unit_short: the unit as it sits next to a value.
+# area: the place the series covers, in plain words.
+# area_scope: city (the city or its administrative area), wider, or narrower.
+# publisher: the body that publishes the numbers.
+retrieved_between: ["2026-11-17", "2026-11-18"]
+series:
+  hk_safety_main: {short_title: Reported crime, unit_short: crimes, area: Hong Kong, area_scope: city, publisher: Hong Kong Police Force}
+  hk_safety_backup: {short_title: Violent crime, unit_short: crimes, area: Hong Kong, area_scope: city, publisher: Hong Kong Police Force}
+  hk_economy_main: {short_title: Unemployment rate, unit_short: "%", area: Hong Kong, area_scope: city, publisher: Census and Statistics Department}
+  hk_economy_backup: {short_title: Underemployment rate, unit_short: "%", area: Hong Kong, area_scope: city, publisher: Census and Statistics Department}
+  hk_housing_main: {short_title: Private rent index, unit_short: index, area: Hong Kong, area_scope: city, publisher: Rating and Valuation Department}
+  hk_housing_backup: {short_title: Public housing waiting time, unit_short: years, area: Hong Kong, area_scope: city, publisher: Hong Kong Housing Authority}
+  hk_transport_main: {short_title: Fatal and serious road accidents, unit_short: accidents, area: Hong Kong, area_scope: city, publisher: Transport Department}
+  hk_transport_backup: {short_title: MTR delays of 8 minutes or more, unit_short: incidents, area: "Hong Kong, MTR network", area_scope: city, publisher: Legislative Council papers and government replies}
+  hk_environment_main: {short_title: NO2 and PM10 air pollution, unit_short: "µg/m³", area: "Hong Kong, general air quality stations", area_scope: city, publisher: Environmental Protection Department}
+  hk_environment_backup: {short_title: Very hot days, unit_short: days, area: "Hong Kong, Hong Kong Observatory station", area_scope: city, publisher: Hong Kong Observatory}
+  hk_health_main: {short_title: Specialist outpatient waiting time, unit_short: weeks, area: "Hong Kong, public hospitals", area_scope: city, publisher: Hospital Authority}
+  hk_health_backup: {short_title: Infectious disease notifications, unit_short: notifications, area: Hong Kong, area_scope: city, publisher: Centre for Health Protection}
+  hk_education_main: {short_title: HKDSE core subjects at 3322 or better, unit_short: "%", area: "Hong Kong, day-school candidates", area_scope: city, publisher: Hong Kong Examinations and Assessment Authority}
+  hk_education_backup: {short_title: Teacher wastage rate, unit_short: "%", area: "Hong Kong, local primary and secondary schools", area_scope: city, publisher: Education Bureau}
+  hk_cost_of_living_main: {short_title: Consumer prices excluding housing, unit_short: index, area: Hong Kong, area_scope: city, publisher: Census and Statistics Department}
+  hk_cost_of_living_backup: {short_title: Underlying consumer prices, unit_short: index, area: Hong Kong, area_scope: city, publisher: Census and Statistics Department}
+  nyc_safety_main: {short_title: Felony complaints, unit_short: complaints, area: New York City, area_scope: city, publisher: New York City Police Department}
+  nyc_safety_backup: {short_title: Shooting incidents, unit_short: incidents, area: New York City, area_scope: city, publisher: New York City Police Department}
+  nyc_economy_main: {short_title: Unemployment rate, unit_short: "%", area: New York City, area_scope: city, publisher: New York State Department of Labor}
+  nyc_economy_backup: {short_title: Nonfarm jobs, unit_short: thousand jobs, area: New York City, area_scope: city, publisher: US Bureau of Labor Statistics}
+  nyc_housing_main: {short_title: People in city shelters, unit_short: people, area: "New York City, Department of Homeless Services shelters", area_scope: city, publisher: New York City Department of Homeless Services}
+  nyc_housing_backup: {short_title: Rent price index, unit_short: index, area: New York-Newark-Jersey City metropolitan area, area_scope: wider, publisher: US Bureau of Labor Statistics}
+  nyc_transport_main: {short_title: Subway on-time performance, unit_short: "%", area: "New York City, subway", area_scope: city, publisher: Metropolitan Transportation Authority}
+  nyc_transport_backup: {short_title: People killed or injured in crashes, unit_short: people, area: New York City, area_scope: city, publisher: New York City Police Department}
+  nyc_environment_main: {short_title: PM2.5 air pollution, unit_short: "µg/m³", area: "New York City, monitors in the five boroughs", area_scope: city, publisher: US Environmental Protection Agency}
+  nyc_environment_backup: {short_title: Air quality index, unit_short: AQI, area: "New York City, the five boroughs", area_scope: city, publisher: US Environmental Protection Agency}
+  nyc_health_main: {short_title: Deaths from all causes, unit_short: deaths, area: "New York City, deaths occurring in the city", area_scope: city, publisher: US Centers for Disease Control and Prevention}
+  nyc_health_backup: {short_title: Drug overdose deaths, unit_short: deaths, area: New York City, area_scope: city, publisher: US Centers for Disease Control and Prevention}
+  nyc_education_main: {short_title: Four-year graduation rate, unit_short: "%", area: "New York City, public schools", area_scope: city, publisher: New York City Department of Education}
+  nyc_education_backup: {short_title: School attendance rate, unit_short: "%", area: "New York City, public schools", area_scope: city, publisher: New York City Department of Education}
+  nyc_cost_of_living_main: {short_title: Consumer prices excluding shelter, unit_short: index, area: New York-Newark-Jersey City metropolitan area, area_scope: wider, publisher: US Bureau of Labor Statistics}
+  nyc_cost_of_living_backup: {short_title: Food prices, unit_short: index, area: New York-Newark-Jersey City metropolitan area, area_scope: wider, publisher: US Bureau of Labor Statistics}
+  london_safety_main: {short_title: Recorded crime, unit_short: offences, area: "London, Metropolitan Police area", area_scope: city, publisher: Metropolitan Police Service}
+  london_safety_backup: {short_title: Recorded crime (Home Office), unit_short: offences, area: "London, Metropolitan Police force area", area_scope: city, publisher: Home Office}
+  london_economy_main: {short_title: Unemployment rate, unit_short: "%", area: London region, area_scope: city, publisher: Office for National Statistics}
+  london_economy_backup: {short_title: Claimant count, unit_short: thousand people, area: London region, area_scope: city, publisher: Office for National Statistics}
+  london_housing_main: {short_title: Private rent index, unit_short: index, area: London region, area_scope: city, publisher: Office for National Statistics}
+  london_housing_backup: {short_title: Households in temporary accommodation, unit_short: households, area: London region, area_scope: city, publisher: "Ministry of Housing, Communities and Local Government"}
+  london_transport_main: {short_title: Killed or seriously injured on roads, unit_short: casualties, area: "London, Metropolitan and City of London Police areas", area_scope: city, publisher: Department for Transport}
+  london_transport_backup: {short_title: Underground lost customer hours, unit_short: hours a day, area: "London, Underground network", area_scope: city, publisher: Transport for London}
+  london_environment_main: {short_title: NO2 air pollution, unit_short: "µg/m³", area: "Two central London sites, Marylebone Road and Bloomsbury", area_scope: narrower, publisher: London Air Quality Network}
+  london_environment_backup: {short_title: PM2.5 air pollution, unit_short: "µg/m³", area: "Two central London sites, Marylebone Road and Bloomsbury", area_scope: narrower, publisher: London Air Quality Network}
+  london_health_main: {short_title: Waiting list under 18 weeks, unit_short: "%", area: London NHS region, area_scope: city, publisher: NHS England}
+  london_health_backup: {short_title: A&E four-hour performance, unit_short: "%", area: London NHS region, area_scope: city, publisher: NHS England}
+  london_education_main: {short_title: Attainment 8 average score, unit_short: points, area: "London region, state-funded schools", area_scope: city, publisher: Department for Education}
+  london_education_backup: {short_title: School absence rate, unit_short: "%", area: "London region, state-funded schools", area_scope: city, publisher: Department for Education}
+  london_cost_of_living_main: {short_title: Consumer price inflation (UK), unit_short: "%", area: United Kingdom, area_scope: wider, publisher: Office for National Statistics}
