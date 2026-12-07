@@ -1,0 +1,37 @@
+# Other countries: Eurostat city statistics (the Urban Audit), one value per city and year.
+# Covers cities in the EU and EFTA, and UK cities up to 2020. Each dataset is downloaded whole.
+api: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data
+datasets: [urb_clma, urb_clivcon, urb_cenv, urb_ctran, urb_ceduc]
+# Eurostat writes country codes EL for Greece and UK for the United Kingdom.
+country_codes: {GR: EL, GB: UK}
+# Eurostat names cities in the local language. Where the gazetteer's English name differs, the
+# Eurostat city code is given here, checked against Eurostat's own label (in the comment).
+aliases:
+  rome: IT001C          # Roma
+  bucharest: RO001C     # București
+  warsaw: PL001C        # Warszawa
+  vienna: AT001C        # Wien (greater city)
+  milan: IT002C         # Milano (greater city)
+  munich: DE003C        # München
+  prague: CZ001C        # Praha
+  copenhagen: DK001C    # København (greater city)
+  brussels: BE001C      # Bruxelles/Brussel (greater city)
+  naples: IT003C        # Napoli (greater city)
+  turin: IT004C         # Torino
+  athens: EL001C        # Athina (greater city)
+  genoa: IT006C         # Genova
+  lisbon: PT001C        # Lisboa (greater city)
+# Gazetteer entries that are neighborhoods of a larger city, not cities. Not matched.
+skip: [kleinzschocher, grosszschocher]
+# The series used, one per issue (plus a backup where one fits).
+# release_lag_months: Eurostat's city statistics for a year usually arrive within two years
+# (values for 2024 were in the November 2026 release).
+indicators:
+  - {issue: economy, role: main, dataset: urb_clma, code: EC1020I, short_title: "Unemployment rate", unit: "percent of the economically active population", unit_short: "%", worse_when: higher, change_rule: points}
+  - {issue: environment, role: main, dataset: urb_cenv, code: EN2026V, short_title: "Nitrogen dioxide (NO2)", unit: "micrograms per cubic meter, annual average", unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
+  - {issue: environment, role: backup, dataset: urb_cenv, code: EN2027V, short_title: "Coarse particles (PM10)", unit: "micrograms per cubic meter, annual average", unit_short: "µg/m³", worse_when: higher, change_rule: pct_log}
+  - {issue: transport, role: main, dataset: urb_ctran, code: TT1060I, short_title: "Road deaths per 10,000 people", unit: "people killed in road accidents per 10,000 population", unit_short: "per 10,000", worse_when: higher, change_rule: points}
+  - {issue: education, role: main, dataset: urb_ceduc, code: TE1039V, short_title: "Early school leavers", unit: "percent of 18 to 24 year olds", unit_short: "%", worse_when: higher, change_rule: points}
+  - {issue: housing, role: main, dataset: urb_clivcon, code: SA1049V, short_title: "Average rent per square meter", unit: "euros a year per square meter", unit_short: "€/m² a year", worse_when: higher, change_rule: pct_log}
+  - {issue: safety, role: main, dataset: urb_clivcon, code: SA3005V, short_title: "Murders and violent deaths", unit: "number a year", unit_short: "deaths", worse_when: higher, change_rule: pct_log}
+release_lag_months: 24

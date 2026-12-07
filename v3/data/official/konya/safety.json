@@ -1,0 +1,110 @@
+{
+ "contract_version": "1.2",
+ "city": "konya",
+ "issue": "safety",
+ "issue_name": "Safety",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": false, "measured": 3.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_sa3005v_tr018c",
+  "role": "main",
+  "name": "Number of murders and violent deaths, Konya",
+  "short_title": "Murders and violent deaths",
+  "unit": "number a year",
+  "unit_short": "deaths",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_clivcon, indicator SA3005V, city TR018C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Konya (city, Eurostat TR018C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clivcon/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 3.0,
+ "freshness": {
+  "last_period_end": "2004-12-31",
+  "expected_next_by": "2007-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2001", "period_end": "2001-12-31", "value": 28.0, "provisional": false, "break": false},
+    {"period": "2004", "period_end": "2004-12-31", "value": 24.0, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2004",
+     "value": 24.0
+    },
+    "year_ago": null,
+    "five_years_ago": null,
+    "change_1y": null,
+    "change_1y_pct": null,
+    "change_5y": null,
+    "change_5y_pct": null,
+    "rate_12m": null,
+    "rate_12m_year_ago": null,
+    "highest": {
+     "period": "2001",
+     "value": 28.0
+    },
+    "lowest": {
+     "period": "2004",
+     "value": 24.0
+    },
+    "first": {
+     "period": "2001",
+     "value": 28.0
+    },
+    "n_values": 2
+   }
+  }
+ ],
+ "yearly_change": [],
+ "latest_yearly_change": null,
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

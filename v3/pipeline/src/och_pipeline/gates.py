@@ -59,7 +59,13 @@ def official_gate(
             "Updated within its expected lag.",
         ),
         _check("source", source_recorded, source_recorded, True, "A source link is recorded."),
-        _check("license", license_recorded, license_recorded, True, "A license is recorded."),
+        _check(
+            "license",
+            license_recorded,
+            license_recorded,
+            True,
+            "A license is recorded that lets a free, non-commercial site show the figures.",
+        ),
         _check(
             "breaks",
             breaks_reviewed,
