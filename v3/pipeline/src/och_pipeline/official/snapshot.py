@@ -1,0 +1,130 @@
+"""Raw downloads, stored unchanged so that a build never needs the network.
+
+Each adapter has a folder ``inputs/official/{adapter}/``. Every file is gzip-compressed on disk
+(``{key}.gz``) and listed in ``SNAPSHOTS.json`` with its URL, when it was retrieved, the HTTP
+status, and the SHA-256 and size of the bytes as the source sent them.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import gzip
+import hashlib
+import json
+import urllib.parse
+from functools import cache
+from pathlib import Path
+
+from . import http
+
+INPUTS = Path(__file__).resolve().parents[3] / "inputs" / "official"
+
+
+def folder(adapter: str) -> Path:
+    return INPUTS / adapter
+
+
+def _index_path(adapter: str) -> Path:
+    return folder(adapter) / "SNAPSHOTS.json"
+
+
+def index(adapter: str) -> dict[str, dict]:
+    path = _index_path(adapter)
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def _write_index(adapter: str, idx: dict) -> None:
+    path = _index_path(adapter)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(dict(sorted(idx.items())), indent=1, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8")
+
+
+def now_utc() -> str:
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fetch(
+    adapter: str,
+    key: str,
+    url: str,
+    *,
+    data: bytes | None = None,
+    accept=None,
+    secret_query: dict[str, str] | None = None,
+    secret_json: dict[str, str] | None = None,
+    **kw,
+) -> bool:
+    """Download ``url`` and store it as ``key``. Returns True on HTTP 200.
+
+    A failed download keeps the previous snapshot, if any, and records the failure. ``accept``,
+    if given, is called with the body; an answer it rejects counts as failed (an API that says
+    "limit reached" with status 200). ``secret_query`` (added to the URL) and ``secret_json``
+    (merged into a JSON body) carry API keys: they are sent but never recorded, so
+    SNAPSHOTS.json holds the URL and body without them. Empty values are left out.
+    """
+    send_url, send_data = url, data
+    if secret_query and any(secret_query.values()):
+        sep = "&" if "?" in url else "?"
+        send_url = url + sep + urllib.parse.urlencode({k: v for k, v in secret_query.items() if v})
+    if secret_json and any(secret_json.values()) and data is not None:
+        body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
+        send_data = json.dumps(body).encode()
+    r = http.get(send_url, data=send_data, **kw)
+    err = r.error
+    for v in [*(secret_query or {}).values(), *(secret_json or {}).values()]:
+        if v and err:
+            err = err.replace(v, "***")
+    r = http.Response(**{**r.__dict__, "url": url, "error": err})
+    if r.status == 200 and accept is not None and not accept(r.body):
+        reason = r.body[:200].decode("utf-8", "replace")
+        r = http.Response(**{**r.__dict__, "status": 0, "error": "answer rejected: " + reason})
+    idx = index(adapter)
+    entry = {
+        "url": url,
+        "post": data.decode("utf-8") if data else None,
+        "retrieved_utc": now_utc(),
+        "status": r.status,
+        "error": r.error,
+    }
+    if r.status == 200:
+        path = folder(adapter) / f"{key}.gz"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(gzip.compress(r.body, mtime=0))
+        entry |= {"sha256": hashlib.sha256(r.body).hexdigest(), "bytes": len(r.body)}
+        idx[key] = entry
+    else:
+        old = idx.get(key, {})
+        idx[key] = {**old, "last_failure": entry}
+        print(f"  FAILED {adapter}/{key}: {r.status} {r.error} {url}")
+    _write_index(adapter, idx)
+    return r.status == 200
+
+
+@cache
+def read(adapter: str, key: str) -> bytes:
+    """The stored bytes, checked against the recorded hash."""
+    entry = index(adapter).get(key)
+    path = folder(adapter) / f"{key}.gz"
+    if entry is None or "sha256" not in entry or not path.exists():
+        raise FileNotFoundError(f"no snapshot {adapter}/{key}")
+    body = gzip.decompress(path.read_bytes())
+    if hashlib.sha256(body).hexdigest() != entry["sha256"]:
+        raise ValueError(f"snapshot {adapter}/{key} does not match its recorded hash")
+    return body
+
+
+def has(adapter: str, key: str) -> bool:
+    entry = index(adapter).get(key)
+    return bool(entry and "sha256" in entry and (folder(adapter) / f"{key}.gz").exists())
+
+
+def retrieved_dates(adapter: str, keys: list[str] | None = None) -> list[str]:
+    """[first, last] retrieval date (UTC) of the given snapshots, or all of the adapter's."""
+    idx = index(adapter)
+    dates = sorted(
+        e["retrieved_utc"][:10]
+        for k, e in idx.items()
+        if "sha256" in e and (keys is None or k in keys)
+    )
+    return [dates[0], dates[-1]] if dates else []

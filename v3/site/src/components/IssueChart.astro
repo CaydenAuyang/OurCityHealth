@@ -1,0 +1,228 @@
+---
+// The issue chart: the official series in its own units on top, the two
+// attention voices as shares below, on one shared time axis. Two panels, so
+// no line ever needs a second y-axis.
+import type { IssueVM } from '../lib/data';
+import Traced from './Traced.astro';
+import { formatNumber } from '../lib/format';
+import { BOX, linePath, scaleFor, tickDecimals } from '../lib/chart';
+import { decimalsOf } from '../lib/sentence';
+import { yearTicks } from '../lib/stave';
+
+interface Props {
+  issue: IssueVM;
+  t0: number;
+  t1: number;
+}
+const { issue, t0, t1 } = Astro.props;
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
+const o = issue.official;
+const HA = 230;
+const HB = 130;
+const inWin = <T extends { t: number }>(pts: T[]) => pts.filter((p) => p.t >= t0 && p.t <= t1);
+const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+const ticks = yearTicks(t0, t1);
+
+// Panel A: official.
+const step = o ? (o.frequency === 'A' ? 12 : o.frequency === 'Q' ? 3 : 1) : 1;
+const offValues = o ? o.components.flatMap((k) => inWin(k.display).map((p) => p.v)) : [];
+// Counts start at zero. Rates, scores and concentrations fit the data.
+const isCount = !!o && o.displayKind === 'level' && o.components.every((k) => k.raw.every((p) => Number.isInteger(p.v)));
+const sa = offValues.length ? scaleFor(offValues, isCount) : undefined;
+const offDec = sa ? tickDecimals(sa.ticks) : 0;
+const offSuffix = o && (o.displayKind === 'yoy' || o.unitShort === '%') ? '%' : '';
+
+// One panel per attention voice, as percent shares on its own axis.
+const voices = ([issue.news, issue.search].filter((a) => a && a.drawn) as NonNullable<IssueVM['news']>[]).map((a) => {
+  const raw = a.raw.map((p) => ({ t: p.t, v: p.v * 100 }));
+  const trend = a.trend.map((p) => ({ t: p.t, v: p.v * 100 }));
+  return { a, raw, trend, scale: scaleFor([...inWin(raw), ...inWin(trend)].map((p) => p.v), true) };
+});
+
+// What the playhead reads out here: the bold lines, which are the same measure as the headline.
+const play = JSON.stringify([
+  ...(o && sa
+    ? o.components.map((k, ci) => ({
+        id: 'official',
+        label: k.name ?? 'Official',
+        unit: offSuffix,
+        scale: 1,
+        decimals: decimalsOf(o, k),
+        smoothed: o.smoothed,
+        src: { file: o.file, component: ci },
+        mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
+        perYear: step === 12 ? 1 : step === 3 ? 4 : 12,
+      }))
+    : []),
+  ...voices.map(({ a }) => ({ id: a.kind, label: a.kind === 'news' ? 'News' : 'Search', unit: '%', scale: 100, decimals: 1, smoothed: true, src: { file: a.file, category: issue.id }, mode: 'mean', perYear: 12 })),
+]);
+---
+
+<div class="chart" data-score>
+  <div class="chart__plot" data-stave data-t0={t0} data-t1={t1} data-voices={play} data-reveal tabindex="0" role="group" aria-label={`${issue.name} chart. Use the left and right arrow keys to read the values month by month.`}>
+    {
+      o && sa && (
+        <div class="panel" style={`height:${HA}px`}>
+          <p class="panel__title">
+            <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class="voice voice--official" x1="1" x2="33" y1="5" y2="5" /></svg>
+            <span>
+              Official: <Traced t={o.titleT} />, {o.displayKind === 'yoy' ? 'change on a year earlier' : <Traced t={o.unitT} />}
+            </span>
+          </p>
+          <svg class="panel__grid" viewBox={`0 0 ${BOX} ${HA}`} preserveAspectRatio="none" aria-hidden="true">
+            {sa.ticks.map((v) => <line class:list={['grid', { zero: v === 0 }]} x1="0" x2={BOX} y1={sa.y(v, HA)} y2={sa.y(v, HA)} />)}
+          </svg>
+          <div class="panel__y" aria-hidden="true" data-trace-exempt="axis-tick">
+            {sa.ticks.map((v) => <span style={`top:${sa.y(v, HA)}px`}>{formatNumber(v, offDec)}{offSuffix}</span>)}
+          </div>
+          <div class="panel__lines">
+            <svg viewBox={`0 0 ${BOX} ${HA}`} preserveAspectRatio="none" aria-hidden="true">
+              {o.smoothed && o.components.map((k) => <path class="voice voice--official voice--raw" d={linePath(k.display, t0, t1, sa, HA, step)} />)}
+              {o.components.map((k) => <path class="voice voice--official" d={linePath(o.smoothed ? k.trend : k.display, t0, t1, sa, HA, step)} />)}
+            </svg>
+          </div>
+        </div>
+      )
+    }
+    {
+      voices.map(({ a, raw, trend, scale }) => (
+        <div class="panel" style={`height:${HB}px`}>
+          <p class="panel__title">
+            <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true"><line class={`voice voice--${a.kind}`} x1="1" x2="33" y1="5" y2="5" /></svg>
+            {a.kind === 'news' ? 'News: share of local stories' : 'Search: share of tracked searches'}
+          </p>
+          <svg class="panel__grid" viewBox={`0 0 ${BOX} ${HB}`} preserveAspectRatio="none" aria-hidden="true">
+            {scale.ticks.map((v) => <line class:list={['grid', { zero: v === 0 }]} x1="0" x2={BOX} y1={scale.y(v, HB)} y2={scale.y(v, HB)} />)}
+          </svg>
+          <div class="panel__y" aria-hidden="true" data-trace-exempt="axis-tick">
+            {scale.ticks.map((v) => <span style={`top:${scale.y(v, HB)}px`}>{formatNumber(v, tickDecimals(scale.ticks))}%</span>)}
+          </div>
+          <div class="panel__lines">
+            <svg viewBox={`0 0 ${BOX} ${HB}`} preserveAspectRatio="none" aria-hidden="true">
+              <path class={`voice voice--${a.kind} voice--raw`} d={linePath(raw, t0, t1, scale, HB, 1)} />
+              <path class={`voice voice--${a.kind}`} d={linePath(trend, t0, t1, scale, HB, 1)} />
+            </svg>
+          </div>
+        </div>
+      ))
+    }
+    {gaps.map((g) => <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
+    <div class="stave__cursor" hidden></div>
+    <div class="stave__readout" role="status" aria-live="polite" hidden></div>
+  </div>
+  <div class="chart__x" aria-hidden="true" data-trace-exempt="axis-tick">
+    {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
+  </div>
+  <p class="caption chart__note" data-trace-exempt="prose">Bold lines: the average of the 12 months ending at each point, where the figures are monthly. Faint lines: the monthly figures.</p>
+</div>
+
+<style>
+  .chart {
+    padding-left: 3.25rem;
+  }
+  .chart__plot {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .panel {
+    position: relative;
+    margin-top: 2rem;
+  }
+  .panel__title {
+    position: absolute;
+    top: -2rem;
+    left: -3.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    /* Gap bands run through every panel; the title sits on top of them. */
+    z-index: 2;
+    padding-right: 0.5em;
+    background: var(--chart-bg, var(--daylight));
+  }
+  .panel__title svg {
+    flex: none;
+    position: static;
+    width: 34px;
+    height: 10px;
+  }
+  .panel > svg,
+  .panel__lines,
+  .panel__lines svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--rule);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .grid.zero {
+    stroke: var(--rule-strong);
+  }
+  .panel__y span {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    transform: translateY(-50%);
+    font-size: var(--step--1);
+    line-height: 1.2;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .voice--raw {
+    stroke-width: 1 !important;
+    stroke-dasharray: none !important;
+    opacity: 0.35;
+  }
+  .chart__x {
+    position: relative;
+    height: 1.75rem;
+    margin-top: var(--s-2);
+    border-top: 1px solid var(--rule-strong);
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .chart__x span {
+    position: absolute;
+    top: 0.35rem;
+    transform: translateX(-50%);
+  }
+  .chart__x span::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.35rem;
+    height: 5px;
+    border-left: 1px solid var(--rule-strong);
+  }
+  .chart__note {
+    margin-top: var(--s-2);
+    margin-left: -3.25rem;
+  }
+  .chart__plot :global(.stave__gap) {
+    top: 0;
+    bottom: 0;
+  }
+  :global(.js) .chart__plot[data-reveal] .panel__lines {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+  :global(.js) .chart__plot[data-reveal].is-in .panel__lines {
+    clip-path: inset(-12px -12px -12px -12px);
+    transition: clip-path var(--dur-draw) var(--ease-out);
+  }
+  @media (max-width: 40rem) {
+    .chart__x span.alt {
+      display: none;
+    }
+  }
+</style>

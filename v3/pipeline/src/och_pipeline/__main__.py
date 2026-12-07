@@ -1,4 +1,4 @@
-"""Command line: ``python -m och_pipeline build | validate | trace``."""
+"""Command line: ``python -m och_pipeline build | validate | trace | official``."""
 
 from __future__ import annotations
 
@@ -22,12 +22,23 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--report", type=Path, help="write the full report as JSON")
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
     s.add_argument("action", choices=["areas", "plan", "build", "status"])
+    o = sub.add_parser("official", help="official statistics: probe, fetch, check, coverage")
+    o.add_argument("action", choices=["probe", "fetch", "check", "coverage"])
+    o.add_argument("--adapter", action="append", help="limit to these adapters")
+    o.add_argument("--n", type=int, default=10, help="values to check per adapter")
+    o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
+    o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
     args = ap.parse_args(argv)
 
     if args.cmd == "search":
         from .search import cli
 
         return cli.run(args.action)
+
+    if args.cmd == "official":
+        from .official import cli
+
+        return cli.run(args)
 
     if args.cmd == "build":
         from .study import build

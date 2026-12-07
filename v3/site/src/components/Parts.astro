@@ -1,0 +1,14 @@
+---
+import type { Part } from '../lib/sentence';
+import Num from './Num.astro';
+interface Props {
+  parts: Part[];
+}
+const { parts } = Astro.props;
+---
+
+{
+  parts.map((p) =>
+    typeof p === 'string' ? <Fragment set:text={p} /> : 'text' in p ? <span data-trace={p.from.join(' ')}>{p.text}</span> : <Num n={p} />,
+  )
+}

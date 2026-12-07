@@ -1,0 +1,162 @@
+{
+  "site": "06-city-health-dashboard",
+  "urls_visited": [
+    "https://www.cityhealthdashboard.com/",
+    "https://www.cityhealthdashboard.com/NY/New%20York (reached through the home page city search, choosing \"New York, NY\")",
+    "https://www.cityhealthdashboard.com/NY/New%20York/metric-detail?metricId=11&dataPeriod=2024 (Rent Burden)"
+  ],
+  "page_title": "City Health Dashboard",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://www.cityhealthdashboard.com/ (home page); the New York metric page is measured separately under metric_page_measured",
+    "fonts": {
+      "heading": {
+        "selector": "h2",
+        "text": "Explore health in your city",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "40px",
+        "fontWeight": "500",
+        "lineHeight": "52px",
+        "color": "rgb(17, 38, 89)"
+      },
+      "body": {
+        "selector": "p",
+        "text": "The City Health Dashboard offers data on over 45 measures of health and drivers ",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "24px",
+        "fontWeight": "400",
+        "lineHeight": "33.6px",
+        "color": "rgb(88, 88, 90)"
+      },
+      "numberOrChartLabel": {
+        "selector": "strong",
+        "text": "45+",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "64px",
+        "fontWeight": "400",
+        "lineHeight": "64px",
+        "color": "rgb(17, 38, 89)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(88, 88, 90)"
+      },
+      "main": {
+        "selector": "main#main.main",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(88, 88, 90)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "native: the wheel scrolls the document directly",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 400,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 0,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 487490,
+      "script_files": 39,
+      "all_resources_including_document": 889030,
+      "document": 12683,
+      "resource_entries": 90,
+      "entries_reporting_zero_size": 8,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 888,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "The metric page leads with the metric name, a plain definition (\"Percentage of households where ≥30% of income is spent on rent\") and a generated sentence that puts the city value next to the average (\"an estimated 52.4% of households ... compared to an average of 52.1% across the Dashboard's cities\").",
+    "The main chart is a horizontal 0% to 100% scale bar in ten blue steps with the city marked above in large bold type (52.4), the cross-city average marked below with a triangle, and a check-mark note saying \"Lower values indicate better outcomes\"; below it a census-tract map shades each tract on the same scale and a click opens a popup with the tract number, ZIP code and value.",
+    "Sources sit behind a \"Data Details\" panel that names the source (American Community Survey, U.S. Census Bureau, 5-year estimate), the geographic availability and \"Tips & Cautions\" on comparing overlapping multi-year estimates, with a link to the complete metric information.",
+    "Navigation is a dark left icon rail (Find a City, Data, Impact, Blog & Media, Events, About) plus, on city pages, a tab row (City Overview, Metric Detail, Demographic Detail, Compare Cities, Compare Metrics, Take Action, City Highlights) and header switches for city, metric and year.",
+    "Very little moves: the header shrinks to a compact wordmark once the page scrolls, the map pans and zooms with Leaflet controls, and I saw no animated charts.",
+    "On mobile the icon rail disappears behind the Menu button, the headline and intro stack full width, and the U.S. dot map fades behind the search box."
+  ],
+  "metric_page_measured": {
+    "url": "https://www.cityhealthdashboard.com/NY/New%20York/metric-detail?metricId=11&dataPeriod=2024",
+    "page_title": "New York, NY - Rent Burden Metric Detail | City Health Dashboard",
+    "fonts": {
+      "heading": {
+        "selector": "span.metric-control_metric-control__value__nu1TZ",
+        "text": "Rent Burden",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "32px",
+        "fontWeight": "700",
+        "lineHeight": "44.8px",
+        "color": "rgb(17, 38, 89)"
+      },
+      "body": {
+        "selector": "div.sense-making_sense-making__e_C2n.sense-making_sense-making--in-metric-details__ElPZ4",
+        "text": "In New York, an estimated 52.4% of households experienced high rent burden in 20",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "22.4px",
+        "color": "rgb(88, 88, 90)"
+      },
+      "numberOrChartLabel": {
+        "selector": "text",
+        "text": "52.4",
+        "fontFamily": "\"Atlas Grotesk Web\", sans-serif",
+        "fontSize": "24px",
+        "fontWeight": "700",
+        "lineHeight": "33.6px",
+        "color": "rgb(88, 88, 90)"
+      },
+      "scaleCaption": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(88, 88, 90)"
+      },
+      "main": {
+        "selector": "main#main.main",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(88, 88, 90)"
+      }
+    },
+    "canvas": {
+      "count_on_load": 0,
+      "webgl": false
+    },
+    "transfer_bytes": {
+      "scripts": 1170569,
+      "all_resources_including_document": 2257785,
+      "document": 22311,
+      "resource_entries": 202,
+      "entries_reporting_zero_size": 50,
+      "when": "after several map interactions on the page, including a reload"
+    },
+    "largest_contentful_paint_ms": 3448
+  },
+  "detail_note": "Hovering a census tract showed no tooltip; the value popup in 03-detail.jpg opened on click. One earlier click landed on the popup's \"Add tract to customized area\" link, which I cleared with Remove All before reloading the page. Nothing was submitted."
+}

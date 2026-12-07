@@ -1,0 +1,96 @@
+{
+  "site": "08-pda-architecture",
+  "urls_visited": [
+    "https://pda.archi/en"
+  ],
+  "page_title": "Architecture firm in Paris: renovation, refurbishment — PDA",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://pda.archi/en",
+    "fonts": {
+      "heading": {
+        "selector": "h1.lines.relative",
+        "text": "PDA, Partners & Dalous Architecture, an architecture and interior architecture f",
+        "fontFamily": "SequelSans, sans-serif",
+        "fontSize": "53.3333px",
+        "fontWeight": "600",
+        "lineHeight": "53.3333px",
+        "color": "rgb(22, 22, 22)"
+      },
+      "body": {
+        "selector": "p.lines",
+        "text": "Offices, hotels, housing, retail: in Paris and its inner suburbs, we support pro",
+        "fontFamily": "SequelSans, sans-serif",
+        "fontSize": "13.3333px",
+        "fontWeight": "500",
+        "lineHeight": "14.6667px",
+        "color": "rgb(22, 22, 22)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(236, 234, 229)",
+        "text": "rgb(22, 22, 22)"
+      },
+      "main": {
+        "selector": "main#main.page-inner",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(22, 22, 22)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "the site takes over scrolling: html and body are overflow: hidden and the Lenis library scrolls a div.lenis wrapper (window scrollY stayed 0; the wrapper's scrollTop moved to 799 after one wheel step)",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 0,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [
+        "lenis",
+        "lenis-global"
+      ],
+      "non_passive_wheel_listeners": 1,
+      "html_overflow_y": "hidden",
+      "body_overflow_y": "hidden"
+    },
+    "transfer_bytes": {
+      "scripts": 338217,
+      "script_files": 34,
+      "all_resources_including_document": 467442,
+      "document": 58089,
+      "resource_entries": 51,
+      "entries_reporting_zero_size": 10,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 780,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts or figures on the home page; text is a large heavy grotesque headline (\"Transform uses, keep the identity.\") over a full-bleed video, with the firm name split into four words spread across the width of the frame.",
+    "No sources or methods appear; project pages are reached through three small round thumbnails in the bottom-left corner of the hero and a \"Discover\" link at bottom right.",
+    "The top navigation is a row of plain text links (Projects, Expertise, Studio, Team, Digital Lab, News) with a pill-shaped Contact us button; after scrolling it collapses to the logo, Contact us and a menu button.",
+    "The hero is a playing video, and scrolling moves through a staggered two-column layout of large project images with a lot of empty space between them, driven by Lenis smooth scrolling.",
+    "On mobile the nav becomes a menu button, the four name words sit on one line across the middle, and the headline, thumbnails and Discover link stack at the bottom of the video."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/pda-architecture",
+    "site_of_the_day": "2026-12-05"
+  },
+  "capture_note": "The cookie banner was declined on the first visit. A first run clicked the hero's \"Discover\" link by mistake and landed on /en/projects; those captures were replaced by a clean run on https://pda.archi/en."
+}

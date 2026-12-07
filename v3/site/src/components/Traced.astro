@@ -1,0 +1,10 @@
+---
+// A stored string shown as it is, pointing back at where it is stored.
+import type { Text } from '../lib/data';
+interface Props {
+  t: Text;
+}
+const { t } = Astro.props;
+---
+
+<span data-trace={t.ptr}>{t.text}</span>
