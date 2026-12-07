@@ -1,0 +1,91 @@
+{
+  "site": "10-kiss-branding",
+  "urls_visited": [
+    "https://kissbranding.co.uk/"
+  ],
+  "page_title": "Kiss | Brands that Kiss",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://kissbranding.co.uk/",
+    "fonts": {
+      "heading": {
+        "selector": "div.pl-70.lg:pl-110",
+        "text": "Brands that Kiss",
+        "fontFamily": "\"PP Migra\", serif",
+        "fontSize": "33.7778px",
+        "fontWeight": "400",
+        "lineHeight": "37.1556px",
+        "color": "rgb(255, 255, 255)"
+      },
+      "body": null,
+      "numberOrChartLabel": null,
+      "linkLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgb(0, 0, 0)"
+      },
+      "body": {
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(0, 0, 0)"
+      },
+      "main": {
+        "selector": "body.no-scroll",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(0, 0, 0)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 1,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "the site takes over scrolling: body has class no-scroll and overflow: hidden, the document is one screen tall (800 px), and the wheel (five non-passive listeners, Lenis present) rotates the menu wheel instead of scrolling",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 0,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [
+        "lenis",
+        "lenis-global"
+      ],
+      "non_passive_wheel_listeners": 5,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "hidden"
+    },
+    "transfer_bytes": {
+      "scripts": 203999,
+      "script_files": 5,
+      "all_resources_including_document": 14843968,
+      "document": 7113,
+      "resource_entries": 62,
+      "entries_reporting_zero_size": 3,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 2416,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts or numbers; the landing is a full-screen video reel with one line of serif type (\"Brands that Kiss\", PP Migra), a cherub logo and a small \"Watch film\" link.",
+    "No sources or methods are shown; the cookie bar names its purpose in one sentence and its Customise panel lists Google Analytics as the only optional service.",
+    "Navigation is a vertical word wheel in large serif type (Watch film, What We Do, Our Studio, Selected Work) on a flat red screen, with the active item in white, the others faded, and Get in touch plus a script \"Kiss\" logo on the right.",
+    "Motion carries the whole site: the intro is a sequence of video title cards, the landing background cycles through video clips, and the mouse wheel spins the menu wheel rather than moving down a page.",
+    "On mobile the same video fills the tall screen and the logo, \"Brands that Kiss\" and Watch film stack at the left edge, mid-height."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/kiss-branding",
+    "site_of_the_day": "2026-12-03"
+  },
+  "capture_note": "The site opens with about 14 seconds of full-screen video title cards (\"From soul to society\") before the landing settles; 01-top.jpg was taken after that. The cookie bar offered Accept or Customise; I opened Customise and chose Refuse. The only measurable text on the landing is the \"Brands that Kiss\" line, so body and number fonts are null."
+}

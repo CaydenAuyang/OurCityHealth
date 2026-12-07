@@ -1,0 +1,106 @@
+{
+  "site": "13-where-opportunity-takes-root",
+  "urls_visited": [
+    "https://opportunity.waltonfamilyfoundation.org/"
+  ],
+  "page_title": "Access to Opportunity: Gallup Research | Walton Family Foundation",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://opportunity.waltonfamilyfoundation.org/",
+    "fonts": {
+      "heading": {
+        "selector": "h1.z-3.col-span-full",
+        "text": "WHERE OPPORTUNITY TAKES ROOT",
+        "fontFamily": "SerrifCompressed, \"SerrifCompressed Fallback\"",
+        "fontSize": "188.989px",
+        "fontWeight": "400",
+        "lineHeight": "170.09px",
+        "color": "rgb(18, 17, 14)"
+      },
+      "body": {
+        "selector": "p.sr-only",
+        "text": "To build choice-filled lives. Our work helps create access to opportunity so peo",
+        "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "24px",
+        "color": "rgb(18, 17, 14)"
+      },
+      "numberOrChartLabel": {
+        "selector": "div.[i>:first-child_&]:pr-[0.2em]-mask",
+        "text": "67%",
+        "fontFamily": "\"Mona Sans\", \"Mona Sans Fallback\"",
+        "fontSize": "50.9054px",
+        "fontWeight": "400",
+        "lineHeight": "50.9054px",
+        "color": "rgb(231, 231, 43)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(18, 17, 14)"
+      },
+      "main": {
+        "selector": "main.pb-(--footer-height)",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(18, 17, 14)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 15,
+      "contexts_created": [
+        "2d"
+      ],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "the document scrolls, but Lenis intercepts the wheel: one 400 px wheel step moved scrollY to 800",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 800,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [
+        "lenis",
+        "lenis-global"
+      ],
+      "non_passive_wheel_listeners": 1,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 339977,
+      "script_files": 13,
+      "all_resources_including_document": 1556682,
+      "document": 63349,
+      "resource_entries": 90,
+      "entries_reporting_zero_size": 3,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 3300,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "Survey findings are shown one per screen as a large yellow figure with the unit in italics (\"67% of Americans\"), a two-line serif caption under it and a Share link, laid over a full-bleed photo; some are written as ratios instead (\"About 7 in 10 adults\").",
+    "The source is named in the copy (\"Our partners at Gallup asked the American people...\") with a black GALLUP pill and a plus button that opens an About Gallup note; in the page text I found no sample size, survey dates or margin of error.",
+    "Navigation is a round menu button top right and a small W logo with three coloured squares; sections are numbered in brackets (\"[01]\", \"( 03 )\") and joined by a thin vertical line with dots at each end.",
+    "The opening headline is set in a huge compressed serif with photos scattered over it, and photos drift and resize as the page scrolls; one wheel step moves a full screen through Lenis.",
+    "On mobile the headline and photo collage shrink to a small block in the middle of the screen with a lot of empty space above and below, and the menu button stays top right."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/where-opportunity-takes-root",
+    "site_of_the_day": "2026-11-28"
+  },
+  "capture_note": "Arc's Portfolio (Site of the Day November 29, 2026) was skipped because https://www.arcmarumo.com/ did not load from this network (net::ERR_CERT_AUTHORITY_INVALID; the certificate presented was issued by the network's Fortinet firewall), so this is the next winner. The measured body paragraph is a screen-reader-only copy; the visible body text is set in a serif. numberOrChartLabel is the \"67%\" statistic."
+}
