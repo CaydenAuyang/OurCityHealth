@@ -6,6 +6,10 @@ keeps its own section, so merges don't collide.
 
 ## Search (Thread 6)
 
+- **2026-12-07 · Trends pulls stay on Cayden's Mac.** With full network access the cloud reaches
+  trends.google.com, but Google answered 429 to the data request on the first try and again
+  75 seconds later (Tokyo and Seoul, request A). A home connection gets through. The pulls
+  move off the Mac only if the Trends API application is accepted.
 - **2026-12-07 · Trends comparisons capped at 100 characters.** Google answered Error 400 to
   Brussels request B, whose longest comparison was 122 characters; every request that worked
   had 100 or fewer. Terms are dropped from the end of a set until it fits (`max_item_chars`).
