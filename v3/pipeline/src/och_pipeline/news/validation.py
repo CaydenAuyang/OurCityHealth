@@ -122,6 +122,18 @@ def _bootstrap_kappa(a, b, w, label, seed: int, reps: int = 400) -> list[float] 
     return [round(float(np.quantile(vals, 0.025)), 6), round(float(np.quantile(vals, 0.975)), 6)]
 
 
+def _bootstrap_overall(a, b, w, labels, seed: int, reps: int = 400) -> list[float]:
+    rng = np.random.default_rng(seed)
+    n = len(a)
+    vals = []
+    for _ in range(reps):
+        idx = rng.integers(0, n, n)
+        k = weighted_kappa(a[idx], b[idx], w[idx], labels)
+        if not np.isnan(k):
+            vals.append(k)
+    return [round(float(np.quantile(vals, 0.025)), 6), round(float(np.quantile(vals, 0.975)), 6)]
+
+
 def _weighted_pr(c1: np.ndarray, ref: np.ndarray, w: np.ndarray, label: str):
     tp = w[(c1 == label) & (ref == label)].sum()
     pred = w[c1 == label].sum()
@@ -169,6 +181,7 @@ def score(
         pool_outlet_counts,
     )
     out["overall_kappa"] = round(weighted_kappa(c1, ref, w, labels), 6)
+    out["overall_kappa_interval"] = _bootstrap_overall(c1, ref, w, labels, seed)
     out["overall_agreement"] = round(float((w * (c1 == ref)).sum() / w.sum()), 6)
 
     # coders with each other, unweighted, over every row

@@ -1,0 +1,587 @@
+"""The news pull, step by step. Runs where BigQuery and model keys exist (Cayden's Mac).
+
+    python -m och_pipeline news discover   # BigQuery: which hosts write about which city
+    python -m och_pipeline news panels     # choose outlet panels (no network)
+    python -m och_pipeline news extract    # BigQuery: panel items, city filter, sample
+    python -m och_pipeline news estimate   # labeling cost estimate (no network)
+    python -m och_pipeline news label --approved-usd N
+    python -m och_pipeline news draw       # validation candidates (no network)
+    python -m och_pipeline news fetch      # real headlines and opening lines
+    python -m och_pipeline news code --role coder_a   (then coder_b, coder_c)
+    python -m och_pipeline news score      # agreement, about-city share (no network)
+    python -m och_pipeline news build       # v3/data/news, v3/data/validation, docs/news
+
+``--cities`` limits a step to some cities. Until ``gates.yml`` says ``frozen: true``, steps
+that cost money run only for the three test cities (BRIEF.md section 5: calibrate on them,
+freeze, then run the rest).
+
+Working files (article-level, not published) go to ``v3/pipeline/work/news/``. The BigQuery
+cost log is ``v3/pipeline/logs/bigquery_costs.csv`` and the model cost log
+``v3/pipeline/logs/model_costs.csv``; both are committed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import gzip
+import json
+import math
+import random
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import yaml
+
+from .. import bq, config
+from ..jsonio import dumps
+from . import cities as C
+from . import coding, panels, sql, validation
+from .textprep import headline_words, item_id
+
+PIPELINE = Path(__file__).resolve().parents[3]
+V3 = PIPELINE.parent
+WORK = PIPELINE / "work" / "news"
+DATA = V3 / "data"
+DOCS = V3 / "docs" / "news"
+TEST_CITIES = ("hong-kong", "new-york", "london")
+STUDY_USD_PER_ITEM = 0.0000627  # fall 2026 study, same labeler and prompt shape
+
+
+# -- small helpers -------------------------------------------------------------------------------
+def cfg() -> dict:
+    return config.load("news")
+
+
+def last_full_month(today: dt.date | None = None) -> str:
+    t = today or dt.date.today()
+    y, m = (t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12)
+    return f"{y:04d}-{m:02d}"
+
+
+def window(c: dict) -> tuple[str, str]:
+    return c["window"]["first_month"], c["window"]["last_month"] or last_full_month()
+
+
+def read_csv_gz(path: Path) -> list[dict]:
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8") as fh:
+        return [json.loads(x) for x in fh if x.strip()]
+
+
+def exclude_hosts(c: dict) -> set[str]:
+    path = PIPELINE / c["panel"]["exclude_hosts_file"]
+    out = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        h = line.split("#", 1)[0].strip().lower()
+        if h:
+            out.add(h)
+    return out
+
+
+def section_outlets(c: dict) -> dict:
+    return yaml.safe_load((PIPELINE / c["panel"]["sections_file"]).read_text(encoding="utf-8"))
+
+
+def allowed_cities(requested: list[str] | None, all_ids: list[str]) -> list[str]:
+    frozen = bool(config.load("gates").get("frozen"))
+    ids = requested or all_ids
+    if not frozen:
+        outside = [i for i in ids if i not in TEST_CITIES]
+        if outside and requested:
+            raise SystemExit(
+                "gates.yml is not frozen: only the three test cities may be pulled "
+                f"(asked for {outside[:5]})"
+            )
+        ids = [i for i in ids if i in TEST_CITIES]
+    return ids
+
+
+def bq_client(c: dict):
+    from .bqclient import BigQuery  # noqa: PLC0415  (Google libraries only when pulling)
+
+    return BigQuery(c["bigquery"]["billing_project"])
+
+
+def guarded(client, sqltext: str, label: str, c: dict):
+    b = c["bigquery"]
+    return bq.run(
+        client,
+        sqltext,
+        label,
+        log=V3.parent / b["cost_log"],
+        usd_per_tib=b["usd_per_tib"],
+        max_usd_per_query=b["max_usd_per_query"],
+        max_usd_total=b["max_usd_total"],
+    )
+
+
+def table(c: dict, name: str) -> str:
+    return f"{c['bigquery']['billing_project']}.{c['bigquery']['dataset']}.{name}"
+
+
+def city_radii(c: dict, ids: list[str] | None = None) -> list[tuple[C.City, float]]:
+    rule = c["city_match"]["radius_km"]
+    return [
+        (city, C.radius_km(city.population, rule))
+        for city in C.load()
+        if ids is None or city.id in ids
+    ]
+
+
+# -- steps ---------------------------------------------------------------------------------------
+def step_discover(args) -> None:
+    c = cfg()
+    first, last = window(c)
+    client = bq_client(c)
+    client.ensure_dataset(c["bigquery"]["dataset"])
+    body = sql.discovery_sql(
+        gdelt_table=c["bigquery"]["gdelt_table"],
+        cities=city_radii(c),
+        first_month=first,
+        last_month=last,
+        location_types=c["city_match"]["location_types"],
+        grid_degrees=c["city_match"]["grid_degrees"],
+    )
+    guarded(
+        client,
+        f"CREATE OR REPLACE TABLE `{table(c, 'discovery')}` AS {body}",
+        f"news discovery {first}..{last}",
+        c,
+    )
+    n = client.download(table(c, "discovery"), WORK / "discovery.csv.gz")
+    print(f"discovery: {n} rows")
+
+
+def step_panels(args) -> None:
+    c = cfg()
+    first, last = window(c)
+    months = panels.months_between(first, last)
+    rows = read_csv_gz(WORK / "discovery.csv.gz")
+    cands = panels.candidates(rows, months=months, rule=c["panel"], exclude_hosts=exclude_hosts(c))
+    chosen = panels.select(cands, rule=c["panel"], section_outlets=section_outlets(c))
+    for outs in chosen.values():
+        for o in outs:
+            o["name"] = o.get("name") or o["host"]
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / "panels.json").write_text(dumps(chosen), encoding="utf-8")
+    DOCS.mkdir(parents=True, exist_ok=True)
+    with (DOCS / "panel_candidates.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(
+            [
+                "city",
+                "host",
+                "items_about_city",
+                "home_share",
+                "home_rank",
+                "months_present",
+                "months_in_window",
+                "in_panel",
+                "why_not",
+            ]
+        )
+        in_panel = {(city, o["host"]) for city, outs in chosen.items() for o in outs}
+        for x in sorted(cands, key=lambda x: (x.city, -x.items)):
+            if x.items < c["panel"]["min_items_present"] * 12:
+                continue  # keep the file to plausible candidates
+            w.writerow(
+                [
+                    x.city,
+                    x.host,
+                    x.items,
+                    x.home_share,
+                    x.home_rank,
+                    x.months_present,
+                    x.months_in_window,
+                    (x.city, x.host) in in_panel,
+                    "; ".join(x.reasons_out),
+                ]
+            )
+    need = config.load("gates")["news"]["min_outlets_every_month"]
+    ok = sum(1 for outs in chosen.values() if len(outs) >= need)
+    print(f"panels: {len(chosen)} cities with any outlet, {ok} with {need} or more")
+
+
+def step_extract(args) -> None:
+    c = cfg()
+    first, last = window(c)
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    need = config.load("gates")["news"]["min_outlets_every_month"]
+    ids = allowed_cities(args.cities, sorted(k for k, v in chosen.items() if len(v) >= need))
+    if not ids:
+        raise SystemExit("no city has enough panel outlets")
+    pnl = {k: chosen[k] for k in ids}
+    client = bq_client(c)
+    tag = "test" if set(ids) <= set(TEST_CITIES) else "all"
+    ext, art, smp = (table(c, f"{n}_{tag}") for n in ("extract", "articles", "sample"))
+    guarded(
+        client,
+        f"CREATE OR REPLACE TABLE `{ext}` AS "
+        + sql.extract_sql(
+            gdelt_table=c["bigquery"]["gdelt_table"], panels=pnl, first_month=first, last_month=last
+        ),
+        f"news extract ({len(ids)} cities)",
+        c,
+    )
+    guarded(
+        client,
+        f"CREATE OR REPLACE TABLE `{art}` AS "
+        + sql.articles_sql(extract_table=ext, cities=city_radii(c, ids), seed=c["sample"]["seed"]),
+        "news articles: city filter, cleaning, duplicates",
+        c,
+    )
+    per_city = c["sample"]["items_per_city_month"]
+    caps = {
+        k: max(c["sample"]["min_items_per_outlet_month"], math.ceil(per_city / len(v)))
+        for k, v in pnl.items()
+    }
+    guarded(
+        client,
+        f"CREATE OR REPLACE TABLE `{smp}` AS " + sql.sample_sql(articles_table=art, caps=caps),
+        "news sample: seeded draw per outlet per month",
+        c,
+    )
+    guarded(
+        client,
+        f"CREATE OR REPLACE TABLE `{table(c, f'monthly_{tag}')}` AS "
+        + sql.monthly_counts_sql(extract_table=ext, articles_table=art),
+        "news monthly counts",
+        c,
+    )
+    n = client.download(smp, WORK / f"sample_{tag}.csv.gz")
+    client.download(table(c, f"monthly_{tag}"), WORK / f"monthly_{tag}.csv.gz")
+    meta = {"cities": ids, "caps": caps, "window": [first, last], "retrieved": str(dt.date.today())}
+    (WORK / f"sample_{tag}.json").write_text(dumps(meta), encoding="utf-8")
+    print(f"sample: {n} items for {len(ids)} cities")
+
+
+def _label_items(tag: str) -> list[dict]:
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    names = {(k, o["id"]): o["name"] for k, v in chosen.items() for o in v}
+    city_names = {x.id: x.name for x in C.load()}
+    out = []
+    for r in read_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+        out.append(
+            {
+                "item_id": item_id(f"{r['city']}|{r['akey']}"),
+                "city": r["city"],
+                "city_name": city_names.get(r["city"], r["city"]),
+                "outlet": r["outlet"],
+                "outlet_name": names.get((r["city"], r["outlet"]), r["outlet"]),
+                "month": r["month"],
+                "pdate": r["pdate"],
+                "url": r["url"],
+                "lang": r["lang"],
+                "headline": headline_words(r["url"]),
+                "themes": r["themes40"],
+            }
+        )
+    return out
+
+
+def estimate(items: list[dict], role_cfg: dict, system: str, batch: int) -> dict:
+    """Labeling cost from the items themselves: characters to tokens, plus the system prompt
+    once per request. Characters / 3.5 for Latin script and one token per CJK character.
+    Output is about 8 tokens an item. Also gives the study's measured cost per item."""
+
+    def tokens(text: str) -> float:
+        cjk = sum(1 for ch in text if "㐀" <= ch <= "鿿")
+        return cjk + (len(text) - cjk) / 3.5
+
+    n = len(items)
+    item_tokens = sum(tokens(coding.fmt_label_item(1, it)) for it in items)
+    requests = math.ceil(n / batch)
+    tin = item_tokens + requests * tokens(system)
+    tout = 8 * n
+    p = role_cfg["price_per_mtok"]
+    usd = tin / 1e6 * p["input"] + tout / 1e6 * p["output"]
+    return {
+        "items": n,
+        "requests": requests,
+        "input_tokens": round(tin),
+        "output_tokens": tout,
+        "usd_from_tokens": round(usd, 2),
+        "usd_at_study_rate": round(n * STUDY_USD_PER_ITEM, 2),
+        "usd_estimate": round(max(usd, n * STUDY_USD_PER_ITEM) * 1.15, 2),
+        "model": role_cfg["model"],
+        "by_city": dict(Counter(it["city"] for it in items)),
+    }
+
+
+def step_estimate(args) -> None:
+    c = cfg()
+    lab = c["labeling"]
+    items = _label_items(args.tag)
+    from .models import role  # noqa: PLC0415
+
+    system = (PIPELINE / lab["prompt"]).read_text(encoding="utf-8")
+    est = estimate(items, role(lab["role"]), system, lab["batch_items"])
+    (WORK / f"estimate_{args.tag}.json").write_text(dumps(est), encoding="utf-8")
+    print(json.dumps({k: v for k, v in est.items() if k != "by_city"}, indent=1))
+
+
+def step_label(args) -> None:
+    from .models import Client, role  # noqa: PLC0415
+
+    c = cfg()
+    lab = c["labeling"]
+    est = json.loads((WORK / f"estimate_{args.tag}.json").read_text(encoding="utf-8"))
+    if est["usd_estimate"] > 50 and (args.approved_usd or 0) < est["usd_estimate"]:
+        raise SystemExit(
+            f"estimate ${est['usd_estimate']} is above $50: needs Cayden's go-ahead "
+            "(pass --approved-usd with the amount he approved)"
+        )
+    cap = min(args.approved_usd or lab["max_usd_total"], max(est["usd_estimate"] * 1.3, 1))
+    items = _label_items(args.tag)
+    cl = Client(role(lab["role"]))
+    system = (PIPELINE / lab["prompt"]).read_text(encoding="utf-8")
+    stats = coding.run(
+        cl,
+        items,
+        system=system,
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=WORK / f"labels_{args.tag}.jsonl",
+        batch=lab["batch_items"],
+        max_usd=cap,
+        tag={"role": lab["role"], "prompt_version": lab["prompt_version"]},
+    )
+    _log_model_cost("label", args.tag, cl, stats)
+    print(json.dumps(stats, indent=1))
+
+
+def _log_model_cost(job: str, tag: str, cl, stats: dict) -> None:
+    path = PIPELINE / "logs" / "model_costs.csv"
+    new = not path.exists()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        if new:
+            w.writerow(
+                [
+                    "when_utc",
+                    "job",
+                    "tag",
+                    "role",
+                    "model",
+                    "items",
+                    "requests",
+                    "input_tokens",
+                    "output_tokens",
+                    "usd",
+                ]
+            )
+        w.writerow(
+            [
+                dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                job,
+                tag,
+                cl.cfg["role"],
+                cl.cfg["model"],
+                stats.get("labeled"),
+                stats.get("requests"),
+                stats.get("input_tokens"),
+                stats.get("output_tokens"),
+                stats.get("cost_usd"),
+            ]
+        )
+
+
+def _labeled(tag: str) -> list[dict]:
+    items = {it["item_id"]: it for it in _label_items(tag)}
+    out = []
+    for r in read_jsonl(WORK / f"labels_{tag}.jsonl"):
+        if r["item_id"] in items:
+            out.append({**items[r["item_id"]], "category": r["category"], "tone": r["tone"]})
+    return out
+
+
+def step_draw(args) -> None:
+    v = cfg()["validation"]
+    items = _labeled(args.tag)
+    by_city: dict[str, list] = defaultdict(list)
+    for it in items:
+        by_city[it["city"]].append(it)
+    out = []
+    for city, pool in sorted(by_city.items()):
+        groups = validation.language_groups(pool, v["min_language_items"])
+        by_lang: dict[str, list] = defaultdict(list)
+        for it in pool:
+            by_lang[groups[it["lang"]]].append(it)
+        for lang, lp in sorted(by_lang.items()):
+            seed = v["seed"] + sum(ord(ch) for ch in f"{city}|{lang}")
+            for cand in validation.draw(
+                lp,
+                total=v["items_per_city_language"],
+                floor=v["min_items_per_category"],
+                oversample=v["oversample"],
+                seed=seed,
+            ):
+                out.append({**cand, "lang_group": lang})
+    (WORK / f"validation_candidates_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
+    print(f"validation candidates: {len(out)}")
+
+
+def step_fetch(args) -> None:
+    from .fetch import fetch_all, readable  # noqa: PLC0415
+
+    cands = json.loads((WORK / f"validation_candidates_{args.tag}.json").read_text("utf-8"))
+    pages = WORK / f"pages_{args.tag}.jsonl"
+    # Fetch in candidate order, only as far as each label still needs readable pages.
+    got: Counter = Counter()
+    have = {r["item_id"]: r for r in read_jsonl(pages)}
+    queue = []
+    for cnd in cands:
+        key = (cnd["city"], cnd["lang_group"], cnd["category"])
+        if got[key] >= cnd["need"]:
+            continue
+        if cnd["item_id"] in have:
+            got[key] += readable(have[cnd["item_id"]])
+            continue
+        queue.append(cnd)
+        got[key] += 1  # optimistic; a failed page is topped up on the next run
+    n = fetch_all(queue, pages)
+    print(f"fetched {n} pages; run again to top up labels whose pages could not be read")
+
+
+def _validation_sample(tag: str) -> list[dict]:
+    from .fetch import readable  # noqa: PLC0415
+
+    cands = json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
+    pages = {r["item_id"]: r for r in read_jsonl(WORK / f"pages_{tag}.jsonl")}
+    ok = {k for k, r in pages.items() if readable(r)}
+    out = []
+    for key in sorted({(x["city"], x["lang_group"]) for x in cands}):
+        sub = [x for x in cands if (x["city"], x["lang_group"]) == key]
+        for row in validation.take(sub, ok):
+            p = pages[row["item_id"]]
+            out.append(
+                {**row, "page_title": p["title"], "summary": p["summary"], "opening": p["opening"]}
+            )
+    return out
+
+
+def step_code(args) -> None:
+    from .models import Client, role  # noqa: PLC0415
+
+    v = cfg()["validation"]
+    if args.role not in v["roles"]:
+        raise SystemExit(f"--role must be one of {v['roles']}")
+    sample = _validation_sample(args.tag)
+    r = role(args.role)
+    cl = Client(r)
+    system = (PIPELINE / v["prompt"]).read_text(encoding="utf-8")
+    # Coders are blind: the item text carries no other label.
+    blind = [
+        {
+            k: x[k]
+            for k in ("item_id", "city_name", "outlet_name", "page_title", "summary", "opening")
+        }
+        for x in sample
+    ]
+    random.Random(v["seed"]).shuffle(blind)
+    stats = coding.run(
+        cl,
+        blind,
+        system=system,
+        fmt=coding.fmt_validate_item,
+        parse=coding.parse_validate,
+        out=WORK / f"coder_{args.role}_{args.tag}.jsonl",
+        batch=25,
+        max_usd=args.max_usd,
+        tag={"role": args.role, "prompt_version": v["prompt_version"]},
+    )
+    _log_model_cost("validate", args.tag, cl, stats)
+    print(json.dumps(stats, indent=1))
+
+
+def step_score(args) -> None:
+    v = cfg()["validation"]
+    min_kappa = config.load("gates")["news"]["min_kappa"]
+    sample = _validation_sample(args.tag)
+    coder_rows = {
+        role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
+        for role in v["roles"]
+    }
+    for row in sample:
+        for role, rows in coder_rows.items():
+            got = rows.get(row["item_id"], {})
+            row[f"{role}_category"] = got.get("category")
+            row[f"{role}_about_city"] = got.get("about_city")
+    labeled = _labeled(args.tag)
+    out = {}
+    for city in sorted({x["city"] for x in sample}):
+        pool = [x for x in labeled if x["city"] == city]
+        groups = validation.language_groups(pool, v["min_language_items"])
+        lang_n = Counter(groups[x["lang"]] for x in pool)
+        by_lang = {}
+        for lang in sorted({x["lang_group"] for x in sample if x["city"] == city}):
+            lp = [x for x in pool if groups[x["lang"]] == lang]
+            by_lang[lang] = validation.score(
+                [x for x in sample if x["city"] == city and x["lang_group"] == lang],
+                pool_category_counts=Counter(x["category"] for x in lp),
+                pool_outlet_counts=Counter(x["outlet"] for x in lp),
+                min_kappa=min_kappa,
+                coders=v["roles"],
+                seed=v["seed"],
+            )
+        sections = yaml.safe_load((PIPELINE / v["sections_file"]).read_text("utf-8"))["sections"]
+        out[city] = {
+            "by_language": by_lang,
+            "decision": validation.city_decision(by_lang),
+            "share_about_city": validation.share_about_city(by_lang, lang_n),
+            "sections": validation.section_reference(pool, sections),
+        }
+    (WORK / f"scores_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
+    print(f"scored {len(out)} cities")
+
+
+def add_parser(sub) -> None:
+    p = sub.add_parser("news", help="news at scale: GDELT pulls, labeling, validation")
+    p.add_argument(
+        "step",
+        choices=[
+            "discover",
+            "panels",
+            "extract",
+            "estimate",
+            "label",
+            "draw",
+            "fetch",
+            "code",
+            "score",
+            "build",
+        ],
+    )
+    p.add_argument("--cities", type=lambda s: s.split(","), default=None)
+    p.add_argument("--tag", default="test", help="test (three test cities) or all")
+    p.add_argument("--role", default=None)
+    p.add_argument("--approved-usd", type=float, default=None)
+    p.add_argument("--max-usd", type=float, default=10.0)
+
+
+def main(args: argparse.Namespace) -> int:
+    from . import publish  # noqa: PLC0415
+
+    steps = {
+        "discover": step_discover,
+        "panels": step_panels,
+        "extract": step_extract,
+        "estimate": step_estimate,
+        "label": step_label,
+        "draw": step_draw,
+        "fetch": step_fetch,
+        "code": step_code,
+        "score": step_score,
+        "build": publish.step_build,
+    }
+    steps[args.step](args)
+    return 0

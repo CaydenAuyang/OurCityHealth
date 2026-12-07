@@ -20,6 +20,9 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--site", type=Path, required=True, help="the built site, e.g. v3/site/dist")
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
+    from .news import run as news_run
+
+    news_run.add_parser(sub)
     args = ap.parse_args(argv)
 
     if args.cmd == "build":
@@ -28,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
         written = build.write_all(args.out)
         print(f"wrote {len(written)} files to {args.out}")
         return 0
+    if args.cmd == "news":
+        return news_run.main(args)
     if args.cmd == "validate":
         from . import contract
 
