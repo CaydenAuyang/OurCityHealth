@@ -1,0 +1,593 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/news.schema.json",
+ "title": "news/{city}.json: local news coverage by month and category",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.1"
+  },
+  "city": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "voice": {
+   "const": "news"
+  },
+  "published": {
+   "type": "boolean"
+  },
+  "gate": {
+   "type": "object",
+   "properties": {
+    "passes": {
+     "type": "boolean"
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "passes": {
+        "type": "boolean"
+       },
+       "measured": {},
+       "required": {},
+       "rule": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "passes",
+       "measured",
+       "required",
+       "rule"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "passes",
+    "checks"
+   ],
+   "additionalProperties": false
+  },
+  "area": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "scope": {
+     "enum": [
+      "city",
+      "metro",
+      "region",
+      "country",
+      "wider",
+      "narrower",
+      "panel"
+     ]
+    },
+    "trends_geo": {
+     "type": "string"
+    },
+    "trends_label": {
+     "type": "string"
+    },
+    "must_be_named": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name",
+    "scope"
+   ],
+   "additionalProperties": false
+  },
+  "panel": {
+   "type": "object",
+   "properties": {
+    "outlets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "domain": {
+        "type": "string"
+       },
+       "number_only_addresses": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "id",
+       "name",
+       "domain",
+       "number_only_addresses"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 1
+    },
+    "city_filter": {
+     "type": "string"
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "outlets",
+    "city_filter",
+    "note"
+   ],
+   "additionalProperties": false
+  },
+  "method": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string"
+    },
+    "retrieved_between": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "share": {
+     "type": "string"
+    },
+    "rate_per_outlet": {
+     "type": "string"
+    },
+    "log_ratio": {
+     "type": "string"
+    },
+    "labeling": {
+     "type": "object",
+     "properties": {
+      "model": {
+       "type": "string"
+      },
+      "model_details": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "listed_name": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "version": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "listed_on": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "listed_name",
+          "version",
+          "listed_on"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "prompt_version": {
+       "type": "string"
+      },
+      "labels": {
+       "type": "integer"
+      },
+      "reads": {
+       "type": "string"
+      },
+      "items_labeled": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "model",
+      "model_details",
+      "prompt_version",
+      "labels",
+      "reads",
+      "items_labeled"
+     ],
+     "additionalProperties": false
+    },
+    "breaks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "years": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "note": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "years",
+       "note"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "source",
+    "retrieved_between",
+    "share",
+    "rate_per_outlet",
+    "log_ratio",
+    "labeling",
+    "breaks"
+   ],
+   "additionalProperties": false
+  },
+  "months": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+   },
+   "minItems": 1
+  },
+  "n_items": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "n_outlets": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "outlets_missing": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "propertyNames": {
+    "pattern": "^\\d{4}-\\d{2}$"
+   }
+  },
+  "categories": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "published": {
+      "type": "boolean"
+     },
+     "validation": {
+      "type": "object",
+      "properties": {
+       "passes": {
+        "type": "boolean"
+       },
+       "decision": {
+        "enum": [
+         "kept",
+         "dropped"
+        ]
+       },
+       "kappa": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "kappa_ci_low": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "kappa_ci_high": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "passed_first_test": {
+        "type": "boolean"
+       },
+       "kappa_retest": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "kappa_fresh_sample": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "caution": {
+        "type": "boolean"
+       },
+       "threshold": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "passes",
+       "decision",
+       "kappa",
+       "kappa_ci_low",
+       "kappa_ci_high",
+       "passed_first_test",
+       "kappa_retest",
+       "kappa_fresh_sample",
+       "caution",
+       "threshold"
+      ],
+      "additionalProperties": false
+     },
+     "share": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "rate_per_outlet": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "log_ratio": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "facts": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {
+         "latest": {
+          "type": "object",
+          "properties": {
+           "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+           },
+           "value": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "month",
+           "value"
+          ],
+          "additionalProperties": false
+         },
+         "mean_latest_12m": {
+          "type": "number"
+         },
+         "months_in_latest_12m": {
+          "type": "integer"
+         },
+         "mean_prior_12m": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "change": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "mean_all": {
+          "type": "number"
+         },
+         "peak": {
+          "type": "object",
+          "properties": {
+           "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+           },
+           "value": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "month",
+           "value"
+          ],
+          "additionalProperties": false
+         },
+         "first_month": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+         },
+         "n_months": {
+          "type": "integer"
+         },
+         "rank_latest_12m": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         }
+        },
+        "required": [
+         "latest",
+         "mean_latest_12m",
+         "months_in_latest_12m",
+         "mean_prior_12m",
+         "change",
+         "mean_all",
+         "peak",
+         "first_month",
+         "n_months",
+         "rank_latest_12m"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "name",
+     "published",
+     "validation",
+     "share",
+     "rate_per_outlet",
+     "log_ratio",
+     "facts"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "not_shown": {
+   "type": "object",
+   "properties": {
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "share": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   },
+   "required": [
+    "labels",
+    "note",
+    "share"
+   ],
+   "additionalProperties": false
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "city",
+  "voice",
+  "published",
+  "gate",
+  "area",
+  "panel",
+  "method",
+  "months",
+  "n_items",
+  "n_outlets",
+  "outlets_missing",
+  "categories",
+  "not_shown",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

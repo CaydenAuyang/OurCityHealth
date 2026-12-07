@@ -1,0 +1,229 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/status.schema.json",
+ "title": "status.json: freshness and gate results for every series",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.1"
+  },
+  "data_version": {
+   "type": "string"
+  },
+  "as_of": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "gates_frozen": {
+   "type": "boolean"
+  },
+  "note": {
+   "type": "string"
+  },
+  "cities": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "official": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "indicator": {
+         "type": "string"
+        },
+        "published": {
+         "type": "boolean"
+        },
+        "failed_checks": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "freshness": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "last_period_end": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "expected_next_by": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "as_of": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "stale": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "last_period_end",
+            "expected_next_by",
+            "as_of",
+            "stale"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "indicator",
+        "published",
+        "failed_checks",
+        "freshness"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "news": {
+      "type": "object",
+      "properties": {
+       "published": {
+        "type": "boolean"
+       },
+       "failed_checks": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "freshness": {
+        "type": "object",
+        "properties": {
+         "last_month": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+         },
+         "expected_next_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "stale": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "last_month",
+         "expected_next_by",
+         "as_of",
+         "stale"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "published",
+       "failed_checks",
+       "freshness"
+      ],
+      "additionalProperties": false
+     },
+     "search": {
+      "type": "object",
+      "properties": {
+       "published": {
+        "type": "boolean"
+       },
+       "failed_checks": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "freshness": {
+        "type": "object",
+        "properties": {
+         "last_month": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+         },
+         "expected_next_by": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "stale": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "last_month",
+         "expected_next_by",
+         "as_of",
+         "stale"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "published",
+       "failed_checks",
+       "freshness"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "official",
+     "news",
+     "search"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "data_version",
+  "as_of",
+  "gates_frozen",
+  "note",
+  "cities",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,136 @@
+"""Gates, the canonical JSON writer, and what the three test cities measure against the gates."""
+
+import json
+
+import pytest
+
+from och_pipeline import gates, jsonio
+
+
+def test_official_gate_needs_every_check():
+    ok = dict(
+        has_values=True,
+        history_years=6.0,
+        stale=False,
+        source_recorded=True,
+        license_recorded=True,
+        breaks_reviewed=True,
+    )
+    assert gates.official_gate(**ok)["passes"]
+    for change, failed in (
+        ({"history_years": 4.9}, "history"),
+        ({"stale": True}, "fresh"),
+        ({"license_recorded": False}, "license"),
+        ({"source_recorded": False}, "source"),
+        ({"breaks_reviewed": False}, "breaks"),
+        ({"has_values": False}, "has_values"),
+    ):
+        g = gates.official_gate(**{**ok, **change})
+        assert not g["passes"]
+        assert failed in [c["id"] for c in g["checks"] if not c["passes"]]
+
+
+def test_news_gate_uses_the_starting_values():
+    g = gates.news_gate(min_outlets=3, months_below=0, median_items=300, share_about_city=0.85)
+    assert g["passes"]
+    g = gates.news_gate(min_outlets=2, months_below=1, median_items=299, share_about_city=0.849)
+    assert [c["id"] for c in g["checks"] if not c["passes"]] == ["outlets", "items", "about_city"]
+    assert gates.category_validation_passes(0.61) and not gates.category_validation_passes(0.6099)
+    assert not gates.category_validation_passes(None)
+
+
+def test_search_and_alignment_checks():
+    # The city matches, and so does a metro area the page names. A region or country does not.
+    assert gates.search_area_check("city")["passes"]
+    assert gates.search_area_check("metro")["passes"]
+    for scope in ("region", "country", "wider"):
+        assert not gates.search_area_check(scope)["passes"]
+    assert gates.search_sparse_check(0.10)["passes"]
+    assert not gates.search_sparse_check(0.101)["passes"]
+    assert gates.alignment_check(48)["passes"] and not gates.alignment_check(47)["passes"]
+    assert not gates.alignment_check(None)["passes"]
+
+
+def test_gates_are_the_briefs_starting_values_and_not_frozen():
+    t = gates.thresholds()
+    assert t["frozen"] is False
+    assert t["official"]["min_history_years"] == 5
+    assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")
+    assert t["news"]["min_median_items_per_month"] == 300
+    assert t["news"]["min_share_about_city"] == 0.85 and t["news"]["min_kappa"] == 0.61
+    assert t["alignment"]["min_matched_periods"] == 48
+
+
+def test_what_the_three_cities_measure(built):
+    """Pinned so that a change in the gate results is seen and explained, not silent."""
+    cities = {c["id"]: c for c in json.loads(built["cities.json"])["cities"]}
+    news = {cid: json.loads(built[f"news/{cid}.json"]) for cid in cities}
+    failed = {
+        cid: [c["id"] for c in d["gate"]["checks"] if not c["passes"]] for cid, d in news.items()
+    }
+    assert failed == {"hong-kong": ["outlets", "about_city"], "new-york": ["outlets"], "london": []}
+    measured = {c["id"]: c["measured"] for c in news["new-york"]["gate"]["checks"]}
+    assert measured["outlets"] == {"fewest_outlets_in_a_month": 2, "months_below": 4}
+    assert measured["items"] == 400.0
+    assert news["hong-kong"]["gate"]["checks"][2]["measured"] == 0.848426
+    assert cities["london"]["voices"]["news"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "education",
+        "governance",
+    ]
+    # search: Hong Kong's area is the city, New York's is a named metro area, and London's
+    # is England, a region, which does not match
+    assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
+        "economy",
+        "housing",
+        "environment",
+        "health",
+        "cost_of_living",
+        "governance",
+    ]
+    assert cities["new-york"]["voices"]["search"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+        "governance",
+    ]
+    assert not cities["london"]["voices"]["search"]["published"]
+    assert cities["london"]["voices"]["search"]["issues_published"] == []
+    # official: no license is recorded for any study series, so none is published yet
+    for cid in cities:
+        assert cities[cid]["voices"]["official"]["issues_published"] == []
+        assert not cities[cid]["voices"]["alignment"]["published"]
+    d = json.loads(built["official/new-york/safety.json"])
+    assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["license"]
+
+
+def test_canonical_json():
+    doc = {"a": [1, 2.5, None, "x"], "b": [{"k": 1, "v": [1, 2]}, {"k": 2, "v": []}], "c": {}}
+    text = jsonio.dumps(doc)
+    assert json.loads(text) == doc
+    assert '"a": [1, 2.5, null, "x"]' in text
+    assert '{"k": 1, "v": [1, 2]}' in text
+    assert text.endswith("}\n")
+    with pytest.raises(ValueError):
+        jsonio.dumps({"x": float("nan")})
+    assert jsonio.num(float("nan")) is None and jsonio.num(1.23456789) == 1.234568
+
+
+def test_json_pointers():
+    doc = {"a": {"b": [10, {"c/d": 5, "e~f": 6}]}}
+    assert jsonio.resolve(doc, "/a/b/0") == 10
+    assert jsonio.resolve(doc, "/a/b/1/c~1d") == 5
+    assert jsonio.resolve(doc, "/a/b/1/e~0f") == 6
+    assert jsonio.resolve(doc, "") == doc
+    for bad in ("a/b", "/a/x", "/a/b/7", "/a/b/0/z"):
+        with pytest.raises((KeyError, IndexError, ValueError)):
+            jsonio.resolve(doc, bad)

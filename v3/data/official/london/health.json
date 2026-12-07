@@ -1,0 +1,107 @@
+{
+ "contract_version": "1.1",
+ "city": "london",
+ "issue": "health",
+ "issue_name": "Health",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": false, "measured": false, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": false, "measured": null, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": null, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "london_health_main",
+  "role": "main",
+  "name": "Waiting list: share waiting under 18 weeks, London region (NHS England RTT)",
+  "short_title": "Waiting list under 18 weeks",
+  "unit": "percent",
+  "unit_short": "%",
+  "worse_when": "lower",
+  "change_rule": "points",
+  "frequency": "M",
+  "window_months": 1,
+  "status": "missing",
+  "construction": "Not built. The plan was total incomplete pathways within 18 weeks divided by total incomplete pathways for the London region row of each monthly commissioner workbook.",
+  "caveats": "NHS England's statistics pages answer scripted requests with a browser challenge, so the collection stopped there. The backup comes from the same site, so London has no official Health series tonight."
+ },
+ "area": {
+  "name": "London NHS region",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "NHS England",
+  "links": ["https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/"],
+  "license": null,
+  "license_note": "The study did not record a license for this source.",
+  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "fallback_used": "None possible: the backup is published on the same site and is also missing."
+ },
+ "revisions": [],
+ "breaks": [],
+ "release_lag_months": 2.0,
+ "history_years": null,
+ "freshness": null,
+ "components": [],
+ "yearly_change": [],
+ "latest_yearly_change": null,
+ "backup": {
+  "indicator": {
+   "id": "london_health_backup",
+   "role": "backup",
+   "name": "A&E four-hour performance, London region (NHS England)",
+   "short_title": "A&E four-hour performance",
+   "unit": "percent",
+   "unit_short": "%",
+   "worse_when": "lower",
+   "change_rule": "points",
+   "frequency": "M",
+   "window_months": 1,
+   "status": "missing",
+   "construction": "Not built. The plan was attendances seen within four hours divided by all attendances for providers in the London region, from the monthly provider files.",
+   "caveats": "Same site and same browser challenge as the main Health indicator."
+  },
+  "area": {
+   "name": "London NHS region",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "NHS England",
+   "links": ["https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/"],
+   "license": null,
+   "license_note": "The study did not record a license for this source.",
+   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "fallback_used": null
+  },
+  "revisions": [],
+  "breaks": [],
+  "release_lag_months": 1.0,
+  "history_years": null,
+  "freshness": null,
+  "components": [],
+  "yearly_change": [],
+  "latest_yearly_change": null,
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": false, "measured": false, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": false, "measured": null, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": null, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
+ }
+}

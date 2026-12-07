@@ -1,0 +1,134 @@
+{
+ "contract_version": "1.1",
+ "gates_frozen": false,
+ "cities": [
+  {
+   "id": "hong-kong",
+   "name": "Hong Kong",
+   "name_long": "Hong Kong",
+   "name_local": "香港",
+   "country": {
+    "code": "HK",
+    "name": "Hong Kong SAR, China"
+   },
+   "coordinates": {
+    "lat": 22.27832,
+    "lon": 114.17469,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "study",
+   "study_name": "Hong Kong",
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
+     "area": "Official statistics for Hong Kong. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "3 Hong Kong outlets: South China Morning Post, Oriental Daily and HK China News Agency"
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Hong Kong"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "new-york",
+   "name": "New York",
+   "name_long": "New York City",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 40.71427,
+    "lon": -74.00597,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "study",
+   "study_name": "New York City",
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
+     "area": "Official statistics for New York City. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "3 New York City outlets: Daily News, NBC New York and Gothamist"
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the New York metro area"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "london",
+   "name": "London",
+   "name_long": "London",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 51.50853,
+    "lon": -0.12574,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "study",
+   "study_name": "London",
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education", "cost_of_living"],
+     "area": "Official statistics for London. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "15 London borough newspapers"
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in England"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  }
+ ],
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["outlets.csv", "search_term_sets.json"]
+ }
+}

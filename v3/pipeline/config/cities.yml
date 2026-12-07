@@ -1,0 +1,26 @@
+# Cities the pipeline builds. For now the three test cities from the fall 2026 study.
+# `id` is the URL slug and the folder name under v3/data/. Once published an id never changes.
+# Coordinates are the ones the v2 gazetteer holds for the same city
+# (v2_engine/frontend_v2/public/snapshot/cities.json).
+cities:
+  - id: hong-kong
+    name: Hong Kong
+    name_long: Hong Kong
+    name_local: 香港
+    country: {code: HK, name: "Hong Kong SAR, China"}
+    coordinates: {lat: 22.27832, lon: 114.17469}
+    study_code: hk
+  - id: new-york
+    name: New York
+    name_long: New York City
+    name_local: null
+    country: {code: US, name: United States}
+    coordinates: {lat: 40.71427, lon: -74.00597}
+    study_code: nyc
+  - id: london
+    name: London
+    name_long: London
+    name_local: null
+    country: {code: GB, name: United Kingdom}
+    coordinates: {lat: 51.50853, lon: -0.12574}
+    study_code: london

@@ -1,0 +1,877 @@
+"""Build ``v3/data/`` for Hong Kong, New York and London from the study's published data.
+
+No API is called and no model is called. Every figure is either copied from a study file or
+computed here from one. The same inputs and config always give the same bytes.
+
+Run it with ``python -m och_pipeline build``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from pathlib import Path
+
+import numpy as np
+
+from .. import __version__, config, facts, gates
+from .. import pairs as P
+from ..jsonio import dumps, num
+from ..periods import add_months, month_index, month_text
+from . import CITY_NAMES, LABELS, load
+from . import reproduce as RP
+
+BASIS = "study"
+BASIS_NOTE = (
+    "Built from the published data of the fall 2026 study Measuring What Matters. "
+    "No new data were pulled and no model was called."
+)
+STEP_MONTHS = {"M": 1, "Q": 3, "A": 12}
+
+
+class Context:
+    """Config the builders share."""
+
+    def __init__(self) -> None:
+        self.release = config.load("release")
+        self.contract = str(self.release["contract_version"])
+        self.as_of = str(self.release["as_of"])
+        self.gates = config.load("gates")
+        self.cities = config.load("cities")["cities"]
+        self.issues = config.issues()
+        self.official_cfg = config.load("study_official")
+        self.attention_cfg = config.load("study_attention")
+        self.by_code = {c["study_code"]: c for c in self.cities}
+
+    def issue_ids(self, voice: str) -> list[str]:
+        return [i["id"] for i in self.issues if voice in i["voices"]]
+
+    def issue_name(self, issue: str) -> str:
+        return next(i["name"] for i in self.issues if i["id"] == issue)
+
+    def provenance(self, *files: str) -> dict:
+        return {"basis": BASIS, "note": BASIS_NOTE, "inputs": list(files)}
+
+
+# ------------------------------------------------------------------ official
+def _expected_next_by(last_end: int, frequency: str, lag_months: float) -> str:
+    """The day the next value is expected: one period after the latest, plus the release lag."""
+    months = STEP_MONTHS[frequency] + int(math.ceil(lag_months))
+    return add_months(month_text(last_end) + "-01", months)
+
+
+def _indicator(ctx: Context, series_id: str) -> dict | None:
+    """One official indicator (main or backup) in contract shape, without gate or backup."""
+    meta = load.official_meta().get(series_id)
+    if meta is None:
+        return None
+    disp = ctx.official_cfg["series"][series_id]
+    rows = load.series_rows(series_id)
+    series = load.official_series(series_id)
+    comp_names = sorted({r["component"] for r in rows})
+    components = []
+    last_end = None
+    first_end = None
+    for comp in comp_names:
+        crow = sorted((r for r in rows if r["component"] == comp), key=lambda r: r["end"])
+        level = {r["end"]: r["value"] for r in crow}
+        labels = {r["end"]: r["period"] for r in crow}
+        last_end = max(last_end or 0, crow[-1]["end"])
+        first_end = min(first_end or 10**9, crow[0]["end"])
+        components.append(
+            {
+                "id": comp or "value",
+                "name": comp.upper() if comp in ("no2", "pm10") else (comp or None),
+                "values": [
+                    {
+                        "period": r["period"],
+                        "period_end": r["period_end_date"],
+                        "value": r["value"],
+                        "provisional": bool(r["provisional"]),
+                        "break": bool(r["break_flag"]),
+                    }
+                    for r in crow
+                ],
+                "facts": facts.level_facts(level, labels),
+            }
+        )
+    yearly = []
+    latest_change = None
+    if series is not None:
+        ch, fl = P.official_change(series)
+        yearly = [
+            {"month": month_text(t), "value": num(ch[t]), "break": bool(fl.get(t, 0))}
+            for t in sorted(ch)
+        ]
+        if yearly:
+            v = yearly[-1]["value"]
+            direction = "worse" if v > 0 else ("better" if v < 0 else "same")
+            latest_change = {**yearly[-1], "direction": direction}
+    lag = float(meta.get("release_lag_months") or 0)
+    freshness = None
+    if last_end is not None:
+        expected = _expected_next_by(last_end, meta["frequency"], lag)
+        grace = int(ctx.gates["official"]["stale_grace_months"])
+        deadline = add_months(expected, grace)
+        freshness = {
+            "last_period_end": max(r["period_end_date"] for r in rows),
+            "expected_next_by": expected,
+            "as_of": ctx.as_of,
+            "stale": ctx.as_of > deadline,
+        }
+    years = None if last_end is None else num((last_end - first_end) / 12, 1)
+    return {
+        "indicator": {
+            "id": series_id,
+            "role": meta["role"],
+            "name": meta["indicator_name"],
+            "short_title": disp["short_title"],
+            "unit": meta["unit"],
+            "unit_short": disp["unit_short"],
+            "worse_when": meta["worse_when"],
+            "change_rule": meta["change_rule"],
+            "frequency": meta["frequency"],
+            "window_months": int(meta["window_months"]),
+            "status": meta["status"],
+            "construction": meta.get("construction"),
+            "caveats": meta.get("caveats"),
+        },
+        "area": {"name": disp["area"], "scope": disp["area_scope"]},
+        "source": {
+            "publisher": disp["publisher"],
+            "links": list(meta.get("source_urls") or []),
+            "license": None,
+            "license_note": "The study did not record a license for this source.",
+            "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
+            "fallback_used": meta.get("fallback_used"),
+        },
+        "revisions": [
+            {
+                "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
+                "note": "First retrieval, by the study. No later revision has been compared.",
+            }
+        ]
+        if rows
+        else [],
+        "breaks": [
+            {"start": b.get("start"), "end": b.get("end"), "kind": b.get("kind"), "note": b["note"]}
+            for b in (meta.get("breaks") or [])
+        ],
+        "release_lag_months": lag,
+        "history_years": years,
+        "freshness": freshness,
+        "components": components,
+        "yearly_change": yearly,
+        "latest_yearly_change": latest_change,
+    }
+
+
+def _official_gate(ctx: Context, ind: dict) -> dict:
+    fresh = ind["freshness"]
+    return gates.official_gate(
+        has_values=bool(ind["components"]),
+        history_years=ind["history_years"],
+        stale=None if fresh is None else fresh["stale"],
+        source_recorded=bool(ind["source"]["links"]),
+        license_recorded=ind["source"]["license"] is not None,
+        breaks_reviewed=True,  # the study kept a breaks table for every series it built
+        cfg=ctx.gates,
+    )
+
+
+def build_official(ctx: Context, code: str, issue: str) -> dict:
+    city = ctx.by_code[code]
+    main = _indicator(ctx, f"{code}_{issue}_main")
+    backup = _indicator(ctx, f"{code}_{issue}_backup")
+    if main is None:
+        raise KeyError(f"the study planned no main indicator for {code} {issue}")
+    gate = _official_gate(ctx, main)
+    if backup is not None:
+        backup["gate"] = _official_gate(ctx, backup)
+    return {
+        "contract_version": ctx.contract,
+        "city": city["id"],
+        "issue": issue,
+        "issue_name": ctx.issue_name(issue),
+        "voice": "official",
+        "published": gate["passes"],
+        "gate": gate,
+        **main,
+        "backup": backup,
+        "provenance": ctx.provenance("official_series.csv", "official_series_meta.json"),
+    }
+
+
+# ------------------------------------------------------------------ news
+def _log_ratio(share: float | None) -> float | None:
+    """Natural log of the share over the rest: ln(share / (1 - share))."""
+    if share is None or not 0 < share < 1:
+        return None
+    return num(math.log(share / (1 - share)), 9)
+
+
+def _rank(values: dict[str, float | None]) -> dict[str, int | None]:
+    order = sorted((k for k, v in values.items() if v is not None), key=lambda k: -values[k])
+    return {k: (order.index(k) + 1 if k in order else None) for k in values}
+
+
+def _category_validation(ctx: Context, code: str, issue: str) -> dict:
+    v = load.validation_summary()["cities"][code]
+    cat = v["categories"][issue]
+    revised = (v.get("revised") or {}).get(issue)
+    fresh = (v.get("fresh_sample_kappa_revised_codebook") or {}).get(issue)
+    kept = issue in v["kept"]
+    return {
+        "passes": kept,
+        "decision": "kept" if kept else "dropped",
+        "kappa": cat["kappa"],
+        "kappa_ci_low": cat["ci_low"],
+        "kappa_ci_high": cat["ci_high"],
+        "passed_first_test": bool(cat["pass"]),
+        "kappa_retest": revised["kappa_after_revision"] if revised else None,
+        "kappa_fresh_sample": fresh,
+        "caution": issue in (v.get("kept_but_under_threshold_on_fresh_sample") or {}),
+        "threshold": ctx.gates["news"]["min_kappa"],
+    }
+
+
+def build_news(ctx: Context, code: str) -> dict:
+    city = ctx.by_code[code]
+    cfg = ctx.attention_cfg["news"]
+    rows = [r for r in load.news_rows("main") if r["city"] == code]
+    months = sorted({r["month"] for r in rows})
+    pos = {m: i for i, m in enumerate(months)}
+    per_month = {r["month"]: r for r in rows}
+    share: dict[str, list] = {k: [None] * len(months) for k in LABELS}
+    for r in rows:
+        share[r["category"]][pos[r["month"]]] = r["share"]
+    issues = ctx.issue_ids("news")
+    panel = [o for o in load.outlets() if o["city"] == code and o["panel"] == "main"]
+    names = [o["name"] for o in panel]
+    kind = cfg["panel_kind"][code]
+    if len(names) <= 4:
+        area = f"{len(names)} {kind}: {', '.join(names[:-1])} and {names[-1]}"
+    else:
+        area = f"{len(names)} {kind}"
+    since = ctx.gates["news"]["outlets_since"]
+    recent = [per_month[m] for m in months if m >= since]
+    need = ctx.gates["news"]["min_outlets_every_month"]
+    val = load.validation_summary()["cities"][code]
+    about = num(1 - val["not_about_city_share"], 6)
+    gate = gates.news_gate(
+        min_outlets=min(r["n_outlets"] for r in recent),
+        months_below=sum(1 for r in recent if r["n_outlets"] < need),
+        median_items=float(np.median([r["n_items"] for r in recent])),
+        share_about_city=about,
+        cfg=ctx.gates,
+    )
+    series = {
+        k: {month_index(m): v for m, v in zip(months, share[k], strict=True) if v is not None}
+        for k in issues
+    }
+    fct = {k: facts.share_facts(series[k]) for k in issues}
+    ranks = _rank({k: (fct[k] or {}).get("mean_latest_12m") for k in issues})
+    categories = {}
+    for k in issues:
+        validation = _category_validation(ctx, code, k)
+        f = fct[k]
+        if f is not None:
+            f["rank_latest_12m"] = ranks[k]
+        categories[k] = {
+            "name": ctx.issue_name(k),
+            "published": gate["passes"] and validation["passes"],
+            "validation": validation,
+            "share": share[k],
+            "rate_per_outlet": None,
+            "log_ratio": [_log_ratio(v) for v in share[k]],
+            "facts": f,
+        }
+    rest = [k for k in LABELS if k not in issues]
+    sizes = [r for r in load.sample_sizes() if r["city"] == code and r["panel"] == "main"]
+    return {
+        "contract_version": ctx.contract,
+        "city": city["id"],
+        "voice": "news",
+        "published": gate["passes"] and any(c["published"] for c in categories.values()),
+        "gate": gate,
+        "area": {"name": area, "scope": "panel"},
+        "panel": {
+            "outlets": [
+                {
+                    "id": o["key"],
+                    "name": o["name"],
+                    "domain": o["domain"],
+                    "number_only_addresses": o["number_only"],
+                }
+                for o in panel
+            ],
+            "city_filter": cfg["city_filter"][code],
+            "note": " ".join(cfg["panel_notes"][code].split())
+            if cfg["panel_notes"][code]
+            else None,
+        },
+        "method": {
+            "source": cfg["source"],
+            "retrieved_between": list(cfg["retrieved_between"]),
+            "share": (
+                "Each category's share of labeled items, computed per outlet per month and "
+                "averaged across outlets with equal weights. The denominator is every labeled "
+                "item, including items that describe no civic problem."
+            ),
+            "rate_per_outlet": (
+                "Estimated items about the category per outlet per month. Not available for "
+                "this city: it needs outlet-level counts, and the study published city averages."
+            ),
+            "log_ratio": "The natural log of the share over one minus the share.",
+            "labeling": {
+                "model": cfg["labeling"]["first_coder_model"],
+                "model_details": _model_details(cfg["labeling"]["first_coder_model"]),
+                "prompt_version": cfg["labeling"]["prompt_version"],
+                "labels": cfg["labeling"]["labels"],
+                "reads": cfg["labeling"]["reads"],
+                "items_labeled": sum(r["n_labeled_main"] for r in sizes),
+            },
+            "breaks": _attention_breaks(ctx, code, "news"),
+        },
+        "months": months,
+        "n_items": [per_month[m]["n_items"] for m in months],
+        "n_outlets": [per_month[m]["n_outlets"] for m in months],
+        "outlets_missing": {
+            m: per_month[m]["missing_main_outlets"]
+            for m in months
+            if per_month[m]["missing_main_outlets"]
+        },
+        "categories": categories,
+        "not_shown": {
+            "labels": rest,
+            "note": (
+                "Labels the study used that v3 does not show. Their shares are part of the "
+                "denominator, so the shares above do not sum to one."
+            ),
+            "share": [num(sum(share[k][i] or 0.0 for k in rest), 9) for i in range(len(months))],
+        },
+        "provenance": ctx.provenance(
+            "news_attention_monthly.csv",
+            "outlets.csv",
+            "sample_sizes.csv",
+            "validation_summary.json",
+            "model_versions.json",
+        ),
+    }
+
+
+def _model_details(model_id: str) -> dict | None:
+    """What the provider's API listed for the model when the study ran."""
+    mv = load.model_versions()
+    for block in mv.values():
+        if not isinstance(block, dict):
+            continue
+        for m in block.get("models", []):
+            ident = m.get("id") or str(m.get("name", "")).removeprefix("models/")
+            if ident == model_id:
+                return {
+                    "listed_name": m.get("display_name") or m.get("displayName"),
+                    "version": m.get("version") or m.get("created"),
+                    "listed_on": block.get("retrieved") or block.get("retrieved_utc"),
+                }
+    return None
+
+
+def _attention_breaks(ctx: Context, code: str, source: str) -> list[dict]:
+    out = []
+    for b in ctx.attention_cfg["news"]["breaks"]:
+        if b["city"] in (code, "*") and source in b["sources"]:
+            out.append({"years": list(b["years"]), "note": b["note"]})
+    return out
+
+
+# ------------------------------------------------------------------ search
+def build_search(ctx: Context, code: str) -> dict:
+    city = ctx.by_code[code]
+    cfg = ctx.attention_cfg["search"]
+    terms = load.search_term_sets()
+    rows = [r for r in load.search_rows() if r["city"] == code]
+    months = sorted({r["month"] for r in rows})
+    pos = {m: i for i, m in enumerate(months)}
+    cats = sorted({r["category"] for r in rows})
+    share: dict[str, list] = {k: [None] * len(months) for k in cats}
+    ratio: dict[str, list] = {k: [None] * len(months) for k in cats}
+    zero: dict[str, int] = {k: 0 for k in cats}
+    request: dict[str, str] = {}
+    for r in rows:
+        i = pos[r["month"]]
+        share[r["category"]][i] = None if math.isnan(r["share"]) else r["share"]
+        ratio[r["category"]][i] = (
+            None if math.isnan(r["ratio_to_economy"]) else r["ratio_to_economy"]
+        )
+        zero[r["category"]] += r["zero_month_flag"]
+        request[r["category"]] = r["source_request"]
+    area = cfg["area"][code]
+    area_check = gates.search_area_check(area["scope"], ctx.gates)
+    issues = ctx.issue_ids("search")
+    series = {
+        k: {month_index(m): v for m, v in zip(months, share[k], strict=True) if v is not None}
+        for k in issues
+    }
+    fct = {k: facts.share_facts(series[k]) for k in issues}
+    ranks = _rank({k: (fct[k] or {}).get("mean_latest_12m") for k in issues})
+    categories = {}
+    for k in issues:
+        zshare = num(zero[k] / len(months), 6)
+        sparse = gates.search_sparse_check(zshare, ctx.gates)
+        g = gates.gate([area_check, sparse])
+        f = fct[k]
+        if f is not None:
+            f["rank_latest_12m"] = ranks[k]
+        raw = terms["sets"][code][k]
+        categories[k] = {
+            "name": ctx.issue_name(k),
+            "published": g["passes"],
+            "gate": g,
+            "terms": [t.strip() for t in raw.split(" + ")],
+            "sparse": not sparse["passes"],
+            "zero_month_share": zshare,
+            "request": request[k],
+            "share": share[k],
+            "ratio_to_reference": ratio[k],
+            "facts": f,
+        }
+    rest = [k for k in cats if k not in issues]
+    downloads = max(r["n_downloads"] for r in rows)
+    return {
+        "contract_version": ctx.contract,
+        "city": city["id"],
+        "voice": "search",
+        "published": any(c["published"] for c in categories.values()),
+        "gate": gates.gate([area_check]),
+        "area": {
+            "name": area["name"],
+            "scope": area["scope"],
+            "must_be_named": area["scope"] != "city",
+            "trends_geo": terms["geos"][code],
+            "trends_label": terms["geo_labels"][code],
+        },
+        "method": {
+            "source": cfg["source"],
+            "retrieved_between": list(cfg["retrieved_between"]),
+            "date_range": terms["date"],
+            "pulls_averaged": downloads,
+            "reference_set": cfg["reference_set"],
+            "share": (
+                "Each term set's Trends value is divided by the Economy set's value in the same "
+                "request and averaged across downloads. A share is that ratio over the sum of "
+                "the ratios of all the study's term sets."
+            ),
+            "term_sets_in_denominator": len(cats),
+            "breaks": _attention_breaks(ctx, code, "search"),
+        },
+        "months": months,
+        "categories": categories,
+        "not_shown": {
+            "labels": rest,
+            "note": (
+                "Term sets the study pulled that v3 does not show. They are part of the "
+                "denominator, so the shares above do not sum to one."
+            ),
+            "share": [
+                None
+                if any(share[k][i] is None for k in rest)
+                else num(sum(share[k][i] for k in rest), 9)
+                for i in range(len(months))
+            ],
+        },
+        "provenance": ctx.provenance("search_attention_monthly.csv", "search_term_sets.json"),
+    }
+
+
+# ------------------------------------------------------------------ validation
+def build_validation(ctx: Context, code: str) -> dict:
+    city = ctx.by_code[code]
+    vs = load.validation_summary()
+    v = vs["cities"][code]
+    lab = ctx.attention_cfg["news"]["labeling"]
+    issues = ctx.issue_ids("news")
+    cons = vs["consistency"]
+    return {
+        "contract_version": ctx.contract,
+        "city": city["id"],
+        "basis": BASIS,
+        "status": vs["status"],
+        "what_this_measures": vs["what_this_measures"],
+        "note": (
+            "The study checked labels with a second AI coder and a third pass. v3 asks for "
+            "three coders from different model families and for publishers' own sections as a "
+            "reference. Neither is in this file yet."
+        ),
+        "threshold": vs["threshold"],
+        "coders": [
+            {
+                "role": "first",
+                "model": lab["first_coder_model"],
+                "model_details": _model_details(lab["first_coder_model"]),
+                "reads": vs["first_coder"],
+            },
+            {
+                "role": "second",
+                "model": lab["second_coder_model"],
+                "model_details": _model_details(lab["second_coder_model"]),
+                "reads": vs["second_coder"],
+            },
+            {
+                "role": "third pass",
+                "model": lab["third_pass_model"],
+                "model_details": _model_details(lab["third_pass_model"]),
+                "reads": cons["third_pass"]["model_note"],
+            },
+        ],
+        "sample": {
+            "n_items": v["n_items"],
+            "effective_n": num(v["effective_n"], 3),
+            "by_language": v["spread"].get("by_language"),
+            "by_period": v["spread"].get("by_period"),
+            "by_outlet": v["spread"].get("by_outlet"),
+        },
+        "overall": {
+            "kappa": v["overall_kappa"],
+            "kappa_ci_low": v["overall_ci_low"],
+            "kappa_ci_high": v["overall_ci_high"],
+            "agreement": v["overall_agreement"],
+        },
+        "about_city": {
+            "share_about_city": num(1 - v["not_about_city_share"], 6),
+            "share_not_about_city": v["not_about_city_share"],
+            "by_outlet": v["not_about_city_by_outlet"],
+        },
+        "categories": {
+            k: {
+                **_category_validation(ctx, code, k),
+                "n_first": v["categories"][k]["n_first"],
+                "n_second": v["categories"][k]["n_second"],
+            }
+            for k in issues
+        },
+        "consistency": {
+            "first_coder_vs_larger_model": cons["first_coder_vs_larger_model"],
+            "third_pass_kappa_vs_first": cons["third_pass"]["kappa_vs_first_all"],
+            "third_pass_kappa_vs_second": cons["third_pass"]["kappa_vs_second_all"],
+            "third_pass_n": cons["third_pass"]["n_all"],
+        },
+        "reference_sections": None,
+        "audit_sample": None,
+        "provenance": ctx.provenance("validation_summary.json", "model_versions.json"),
+    }
+
+
+# ------------------------------------------------------------------ alignment and gaps
+def build_alignment(ctx: Context, published: dict) -> dict:
+    """published: (city id, issue, voice) -> bool, from the voice files."""
+    table = RP.pair_table()
+    cities: dict = {}
+    for row in table:
+        cid = ctx.by_code[row["city"]]["id"]
+        issue, voice = row["category"], row["source"]
+        if issue not in ctx.issue_ids("official"):
+            continue
+        n = int(row["n"]) if row.get("n") is not None else None
+        check = gates.alignment_check(n, ctx.gates)
+        both = bool(published.get((cid, issue, "official")) and published.get((cid, issue, voice)))
+        entry = {
+            "published": check["passes"] and both and not row["excluded"],
+            "gate": gates.gate([check]),
+            "excluded": row["excluded"],
+            "indicator": row["indicator"],
+            "frequency": row["freq"],
+            "n": n,
+            "n_eff_years": row.get("n_eff_years"),
+            "first": row.get("first"),
+            "last": row.get("last"),
+            "r": row.get("r"),
+            "r_ci_low": row.get("r_ci_low"),
+            "r_ci_high": row.get("r_ci_high"),
+            "slope": row.get("slope_sd"),
+            "p": row.get("p"),
+            "p_adjusted": row.get("p_bh"),
+            "opposite_share": row.get("opposite_share"),
+            "opposite_n": int(row["opposite_n"]) if row.get("opposite_n") is not None else None,
+            "band": None,
+        }
+        cities.setdefault(cid, {}).setdefault(issue, {})[voice] = entry
+    return {
+        "contract_version": ctx.contract,
+        "basis": BASIS,
+        "method": {
+            "summary": (
+                "Yearly change in the official indicator, signed so that positive means worse, "
+                "against the yearly change in the attention share over the same window. Both "
+                "are in standard deviations. r is their correlation, with a 95% interval from "
+                "a block bootstrap. slope is attention change per unit of official change."
+            ),
+            "interval_caution": (
+                "On unrelated made-up series the study's intervals excluded zero more often "
+                "than they should, so these intervals are likely too narrow."
+            ),
+            "bootstrap_reps": RP.CHECK_REPS,
+            "bands": "Not set yet. Thread 7 defines bands and reliability.",
+        },
+        "cities": cities,
+        "provenance": ctx.provenance("yearly_changes.csv", "results.json"),
+    }
+
+
+def build_gaps(ctx: Context, code: str) -> dict:
+    city = ctx.by_code[code]
+    runs = [r for r in RP.h3_block()["runs"] if r["city"] == code]
+    official_issues = ctx.issue_ids("official")
+    return {
+        "contract_version": ctx.contract,
+        "city": city["id"],
+        "basis": BASIS,
+        "status": "provisional",
+        "method": {
+            "name": "study_opposite_runs",
+            "summary": (
+                "Runs of six or more consecutive months in which the yearly change in "
+                "attention and the yearly change in the official indicator had opposite signs. "
+                "This is the study's measure. It is not the v3 gap rule, which also needs a "
+                "minimum size, agreement between two forms of the attention measure and "
+                "false-discovery control."
+            ),
+            "thresholds_committed": False,
+            "min_months": 6,
+        },
+        "gaps": [
+            {
+                "issue": r["category"],
+                "voice": r["source"],
+                "start": r["start"],
+                "end": r["end"],
+                "months": r["months"],
+                "official_direction": r["official_direction"],
+                "attention_direction": r["attention_direction"],
+                "mean_official_change_sd": r["mean_official_change_sd"],
+                "mean_attention_change_sd": r["mean_attention_change_sd"],
+            }
+            for r in sorted(runs, key=lambda r: (r["category"], r["source"], r["start"]))
+            if r["category"] in official_issues
+        ],
+        "provenance": ctx.provenance("yearly_changes.csv"),
+    }
+
+
+# ------------------------------------------------------------------ whole build
+def _monthly_freshness(ctx: Context, last_month: str, lag: int) -> dict:
+    expected = add_months(last_month + "-01", 1 + lag)
+    return {
+        "last_month": last_month,
+        "expected_next_by": expected,
+        "as_of": ctx.as_of,
+        "stale": ctx.as_of > expected,
+    }
+
+
+def build_all() -> dict[str, str]:
+    """Every data file as canonical text, keyed by its path under ``v3/data/``."""
+    ctx = Context()
+    docs: dict[str, dict] = {}
+    published: dict[tuple[str, str, str], bool] = {}
+    status_cities: dict = {}
+    city_rows = []
+    for city in ctx.cities:
+        code, cid = city["study_code"], city["id"]
+        official = {k: build_official(ctx, code, k) for k in ctx.issue_ids("official")}
+        news = build_news(ctx, code)
+        search = build_search(ctx, code)
+        for k, doc in official.items():
+            docs[f"official/{cid}/{k}.json"] = doc
+            published[(cid, k, "official")] = doc["published"]
+        docs[f"news/{cid}.json"] = news
+        docs[f"search/{cid}.json"] = search
+        docs[f"validation/{cid}.json"] = build_validation(ctx, code)
+        docs[f"gaps/{cid}.json"] = build_gaps(ctx, code)
+        for k, c in news["categories"].items():
+            published[(cid, k, "news")] = c["published"]
+        for k, c in search["categories"].items():
+            published[(cid, k, "search")] = c["published"]
+        news_fresh = _monthly_freshness(
+            ctx, news["months"][-1], ctx.gates["news"]["release_lag_months"]
+        )
+        search_fresh = _monthly_freshness(
+            ctx, search["months"][-1], ctx.gates["search"]["release_lag_months"]
+        )
+        status_cities[cid] = {
+            "official": {
+                k: {
+                    "indicator": doc["indicator"]["id"],
+                    "published": doc["published"],
+                    "failed_checks": [c["id"] for c in doc["gate"]["checks"] if not c["passes"]],
+                    "freshness": doc["freshness"],
+                }
+                for k, doc in official.items()
+            },
+            "news": {
+                "published": news["published"],
+                "failed_checks": [c["id"] for c in news["gate"]["checks"] if not c["passes"]],
+                "freshness": news_fresh,
+            },
+            "search": {
+                "published": search["published"],
+                "failed_checks": [c["id"] for c in search["gate"]["checks"] if not c["passes"]],
+                "freshness": search_fresh,
+            },
+        }
+        city_rows.append(
+            {
+                "id": cid,
+                "name": city["name"],
+                "name_long": city["name_long"],
+                "name_local": city["name_local"],
+                "country": city["country"],
+                "coordinates": {
+                    **city["coordinates"],
+                    "source": "GeoNames, as held in the v2 gazetteer",
+                },
+                "boundary_source": None,
+                "basis": BASIS,
+                "study_name": CITY_NAMES[code],
+                "voices": {
+                    "official": {
+                        "published": any(d["published"] for d in official.values()),
+                        "issues_published": [k for k, d in official.items() if d["published"]],
+                        "issues_with_data": [k for k, d in official.items() if d["components"]],
+                        "area": (
+                            f"Official statistics for {city['name_long']}. "
+                            "Each indicator states the exact area it covers."
+                        ),
+                    },
+                    "news": {
+                        "published": news["published"],
+                        "issues_published": [
+                            k for k, c in news["categories"].items() if c["published"]
+                        ],
+                        "issues_with_data": list(news["categories"]),
+                        "area": news["area"]["name"],
+                    },
+                    "search": {
+                        "published": search["published"],
+                        "issues_published": [
+                            k for k, c in search["categories"].items() if c["published"]
+                        ],
+                        "issues_with_data": list(search["categories"]),
+                        "area": "Google searches in "
+                        + ("the " if search["area"]["scope"] == "metro" else "")
+                        + search["area"]["name"],
+                    },
+                },
+            }
+        )
+    alignment = build_alignment(ctx, published)
+    for row in city_rows:
+        pairs = alignment["cities"].get(row["id"], {})
+        row["voices"]["alignment"] = {
+            "published": any(e["published"] for v in pairs.values() for e in v.values()),
+        }
+    docs["alignment.json"] = alignment
+    docs["cities.json"] = {
+        "contract_version": ctx.contract,
+        "gates_frozen": bool(ctx.gates["frozen"]),
+        "cities": city_rows,
+        "provenance": ctx.provenance("outlets.csv", "search_term_sets.json"),
+    }
+    docs["status.json"] = {
+        "contract_version": ctx.contract,
+        "data_version": str(ctx.release["data_version"]),
+        "as_of": ctx.as_of,
+        "gates_frozen": bool(ctx.gates["frozen"]),
+        "note": (
+            "A series is stale when as_of is past the day its next value was expected. "
+            "The gates are the brief's starting values and are not frozen, so `published` "
+            "here is provisional."
+        ),
+        "cities": status_cities,
+        "provenance": ctx.provenance(),
+    }
+    docs["methods.json"] = build_methods(ctx)
+    texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
+    m = load.manifest()
+    manifest = {
+        "contract_version": ctx.contract,
+        "data_version": str(ctx.release["data_version"]),
+        "as_of": ctx.as_of,
+        "pipeline_version": __version__,
+        "basis": BASIS,
+        "inputs": {
+            "repository": m["source_repository"],
+            "commit": m["commit"],
+            "path": m["source_path"],
+            "results_generated_utc": m["results_generated_utc"],
+            "files": {k: v["sha256"] for k, v in m["files"].items()},
+        },
+        "files": {
+            name: {
+                "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "bytes": len(text.encode("utf-8")),
+            }
+            for name, text in texts.items()
+        },
+    }
+    texts["manifest.json"] = dumps(manifest)
+    return texts
+
+
+def build_methods(ctx: Context) -> dict:
+    """Thresholds and study results that Methods and About pages quote."""
+    m = load.manifest()
+    lab = ctx.attention_cfg["news"]["labeling"]
+    return {
+        "contract_version": ctx.contract,
+        "gates": {k: v for k, v in ctx.gates.items() if k != "frozen"},
+        "gates_frozen": bool(ctx.gates["frozen"]),
+        "issues": [
+            {"id": i["id"], "name": i["name"], "voices": list(i["voices"])} for i in ctx.issues
+        ],
+        "study": {
+            "title": "Measuring What Matters",
+            "repository": m["source_repository"],
+            "commit": m["commit"],
+            "results_generated_utc": m["results_generated_utc"],
+            "note": (
+                "Slopes are in standard deviations of attention change per standard deviation "
+                "of official worsening. Recomputed here from the study's published yearly "
+                "changes; tests check them against the study's results file."
+            ),
+            "bootstrap_reps": RP.REPS,
+            "pooled": RP.main_block(),
+            "pooled_without_2020_to_2022": RP.checks_block_subset("without_covid"),
+            "counts": RP.counts_block(),
+            "false_positive_check": load.results()["synthetic_tests"]["false_positive_check"],
+        },
+        "labeling": {
+            "first_coder": {
+                "model": lab["first_coder_model"],
+                "model_details": _model_details(lab["first_coder_model"]),
+                "prompt_version": lab["prompt_version"],
+            },
+            "second_coder": {
+                "model": lab["second_coder_model"],
+                "model_details": _model_details(lab["second_coder_model"]),
+            },
+            "third_pass": {
+                "model": lab["third_pass_model"],
+                "model_details": _model_details(lab["third_pass_model"]),
+            },
+        },
+        "provenance": ctx.provenance("yearly_changes.csv", "results.json", "model_versions.json"),
+    }
+
+
+def write_all(out_dir: Path) -> list[str]:
+    """Build and write every file. Returns the paths written, relative to out_dir."""
+    texts = build_all()
+    for name, text in texts.items():
+        path = out_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    from .. import contract
+
+    schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
+    return sorted(texts) + schemas

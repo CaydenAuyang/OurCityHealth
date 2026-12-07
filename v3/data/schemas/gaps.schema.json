@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/gaps.schema.json",
+ "title": "gaps/{city}.json: periods where the voices part",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.1"
+  },
+  "city": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "basis": {
+   "enum": [
+    "study",
+    "pipeline"
+   ]
+  },
+  "status": {
+   "enum": [
+    "provisional",
+    "final"
+   ]
+  },
+  "method": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "summary": {
+     "type": "string"
+    },
+    "thresholds_committed": {
+     "type": "boolean"
+    },
+    "min_months": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "summary",
+    "thresholds_committed",
+    "min_months"
+   ],
+   "additionalProperties": false
+  },
+  "gaps": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "issue": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+     },
+     "voice": {
+      "enum": [
+       "news",
+       "search"
+      ]
+     },
+     "start": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+     },
+     "end": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+     },
+     "months": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "official_direction": {
+      "enum": [
+       "worsening",
+       "improving"
+      ]
+     },
+     "attention_direction": {
+      "enum": [
+       "rising",
+       "falling"
+      ]
+     },
+     "mean_official_change_sd": {
+      "type": "number"
+     },
+     "mean_attention_change_sd": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "issue",
+     "voice",
+     "start",
+     "end",
+     "months",
+     "official_direction",
+     "attention_direction",
+     "mean_official_change_sd",
+     "mean_attention_change_sd"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "city",
+  "basis",
+  "status",
+  "method",
+  "gaps",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,6 @@
+# What a build of v3/data/ is stamped with. The build reads the date from here and never from
+# the clock, so the same inputs always give the same files. Thread 9 moves these on each refresh.
+data_version: "2026.12.0"
+# The date the stale-data rule is judged on.
+as_of: "2026-12-07"
+contract_version: "1.1"

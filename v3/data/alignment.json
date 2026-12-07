@@ -1,0 +1,1271 @@
+{
+ "contract_version": "1.1",
+ "basis": "study",
+ "method": {
+  "summary": "Yearly change in the official indicator, signed so that positive means worse, against the yearly change in the attention share over the same window. Both are in standard deviations. r is their correlation, with a 95% interval from a block bootstrap. slope is attention change per unit of official change.",
+  "interval_caution": "On unrelated made-up series the study's intervals excluded zero more often than they should, so these intervals are likely too narrow.",
+  "bootstrap_reps": 1000,
+  "bands": "Not set yet. Thread 7 defines bands and reliability."
+ },
+ "cities": {
+  "hong-kong": {
+   "safety": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 10, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Overall reported crime, annual total",
+     "frequency": "A",
+     "n": 10,
+     "n_eff_years": 10.0,
+     "first": "2016-12",
+     "last": "2025-12",
+     "r": -0.138157,
+     "r_ci_low": -0.734104,
+     "r_ci_high": 0.375914,
+     "slope": -0.068863,
+     "p": 0.458,
+     "p_adjusted": 0.576194,
+     "opposite_share": 0.7,
+     "opposite_n": 10,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "search set too sparse to test (zero in more than 10% of months)",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "economy": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 127, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, seasonally adjusted, 3-month moving average",
+     "frequency": "M",
+     "n": 127,
+     "n_eff_years": 10.6,
+     "first": "2016-04",
+     "last": "2026-10",
+     "r": 0.11121,
+     "r_ci_low": -0.441736,
+     "r_ci_high": 0.480677,
+     "slope": 0.056914,
+     "p": 0.586,
+     "p_adjusted": 0.692545,
+     "opposite_share": 0.587719,
+     "opposite_n": 114,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 260, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, seasonally adjusted, 3-month moving average",
+     "frequency": "M",
+     "n": 260,
+     "n_eff_years": 21.7,
+     "first": "2005-03",
+     "last": "2026-10",
+     "r": 0.570145,
+     "r_ci_low": 0.297089,
+     "r_ci_high": 0.735812,
+     "slope": 0.451266,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.386266,
+     "opposite_n": 233,
+     "band": null
+    }
+   },
+   "housing": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 128, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Private domestic rental index, all classes (1999 = 100)",
+     "frequency": "M",
+     "n": 128,
+     "n_eff_years": 10.7,
+     "first": "2016-02",
+     "last": "2026-09",
+     "r": 0.346774,
+     "r_ci_low": 0.116611,
+     "r_ci_high": 0.536435,
+     "slope": 0.401725,
+     "p": 0.002,
+     "p_adjusted": 0.007091,
+     "opposite_share": 0.365079,
+     "opposite_n": 126,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 261, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Private domestic rental index, all classes (1999 = 100)",
+     "frequency": "M",
+     "n": 261,
+     "n_eff_years": 21.8,
+     "first": "2005-01",
+     "last": "2026-09",
+     "r": 0.151379,
+     "r_ci_low": -0.045172,
+     "r_ci_high": 0.269903,
+     "slope": 0.196089,
+     "p": 0.09,
+     "p_adjusted": 0.195,
+     "opposite_share": 0.478599,
+     "opposite_n": 257,
+     "band": null
+    }
+   },
+   "transport": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 127, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Fatal and serious road traffic accidents",
+     "frequency": "M",
+     "n": 127,
+     "n_eff_years": 10.6,
+     "first": "2016-02",
+     "last": "2026-08",
+     "r": -0.130575,
+     "r_ci_low": -0.397021,
+     "r_ci_high": 0.188307,
+     "slope": -0.109254,
+     "p": 0.282,
+     "p_adjusted": 0.418889,
+     "opposite_share": 0.544,
+     "opposite_n": 125,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "search set too sparse to test (zero in more than 10% of months)",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "environment": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 124, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "NO2 and PM10 (respirable suspended particulates), monthly mean across general stations running since 2005",
+     "frequency": "M",
+     "n": 124,
+     "n_eff_years": 10.3,
+     "first": "2016-02",
+     "last": "2026-05",
+     "r": 0.015606,
+     "r_ci_low": -0.114836,
+     "r_ci_high": 0.119809,
+     "slope": 0.016254,
+     "p": 0.856,
+     "p_adjusted": 0.90227,
+     "opposite_share": 0.455285,
+     "opposite_n": 123,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 257, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "NO2 and PM10 (respirable suspended particulates), monthly mean across general stations running since 2005",
+     "frequency": "M",
+     "n": 257,
+     "n_eff_years": 21.4,
+     "first": "2005-01",
+     "last": "2026-05",
+     "r": 0.177514,
+     "r_ci_low": 0.102958,
+     "r_ci_high": 0.328697,
+     "slope": 0.159981,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.394531,
+     "opposite_n": 256,
+     "band": null
+    }
+   },
+   "health": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 29, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Median waiting time for stable new specialist outpatient cases, mean over cluster and specialty pairs",
+     "frequency": "Q",
+     "n": 29,
+     "n_eff_years": 7.2,
+     "first": "2019-09",
+     "last": "2026-09",
+     "r": -0.250069,
+     "r_ci_low": -0.828855,
+     "r_ci_high": 0.349308,
+     "slope": -0.324252,
+     "p": 0.336,
+     "p_adjusted": 0.451862,
+     "opposite_share": 0.586207,
+     "opposite_n": 29,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 29, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Median waiting time for stable new specialist outpatient cases, mean over cluster and specialty pairs",
+     "frequency": "Q",
+     "n": 29,
+     "n_eff_years": 7.2,
+     "first": "2019-09",
+     "last": "2026-09",
+     "r": -0.29724,
+     "r_ci_low": -0.755709,
+     "r_ci_high": 0.084713,
+     "slope": -0.256967,
+     "p": 0.108,
+     "p_adjusted": 0.221684,
+     "opposite_share": 0.517241,
+     "opposite_n": 29,
+     "band": null
+    }
+   },
+   "education": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 9, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Share of day-school HKDSE candidates with core subjects at 3322 or better (332A from 2024)",
+     "frequency": "A",
+     "n": 9,
+     "n_eff_years": 9.0,
+     "first": "2017-08",
+     "last": "2025-08",
+     "r": -0.121148,
+     "r_ci_low": -0.745403,
+     "r_ci_high": 0.426261,
+     "slope": -0.150592,
+     "p": 0.564,
+     "p_adjusted": 0.687375,
+     "opposite_share": 0.555556,
+     "opposite_n": 9,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "search set too sparse to test (zero in more than 10% of months)",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "cost_of_living": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "dropped: agreement between the two AI coders below 0.61",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 240, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Composite CPI excluding the housing section (Oct 2019 to Sep 2020 = 100)",
+     "frequency": "M",
+     "n": 240,
+     "n_eff_years": 20.0,
+     "first": "2006-10",
+     "last": "2026-09",
+     "r": 0.513673,
+     "r_ci_low": 0.140105,
+     "r_ci_high": 0.706401,
+     "slope": 0.506184,
+     "p": 0.004,
+     "p_adjusted": 0.013,
+     "opposite_share": 0.45,
+     "opposite_n": 240,
+     "band": null
+    }
+   }
+  },
+  "new-york": {
+   "safety": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 128, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Felony complaints, NYPD, by report month",
+     "frequency": "M",
+     "n": 128,
+     "n_eff_years": 10.7,
+     "first": "2016-02",
+     "last": "2026-09",
+     "r": 0.381477,
+     "r_ci_low": 0.042275,
+     "r_ci_high": 0.591467,
+     "slope": 0.182162,
+     "p": 0.032,
+     "p_adjusted": 0.078,
+     "opposite_share": 0.445312,
+     "opposite_n": 128,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 237, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Felony complaints, NYPD, by report month",
+     "frequency": "M",
+     "n": 237,
+     "n_eff_years": 19.8,
+     "first": "2007-01",
+     "last": "2026-09",
+     "r": 0.490949,
+     "r_ci_low": 0.239748,
+     "r_ci_high": 0.660406,
+     "slope": 0.366935,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.410256,
+     "opposite_n": 234,
+     "band": null
+    }
+   },
+   "economy": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 127, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, seasonally adjusted, New York City",
+     "frequency": "M",
+     "n": 127,
+     "n_eff_years": 10.6,
+     "first": "2016-02",
+     "last": "2026-09",
+     "r": 0.347443,
+     "r_ci_low": -0.16703,
+     "r_ci_high": 0.537455,
+     "slope": 0.060398,
+     "p": 0.156,
+     "p_adjusted": 0.276545,
+     "opposite_share": 0.466102,
+     "opposite_n": 118,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 260, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, seasonally adjusted, New York City",
+     "frequency": "M",
+     "n": 260,
+     "n_eff_years": 21.7,
+     "first": "2005-01",
+     "last": "2026-09",
+     "r": 0.827884,
+     "r_ci_low": 0.559123,
+     "r_ci_high": 0.897292,
+     "slope": 0.743293,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.275304,
+     "opposite_n": 247,
+     "band": null
+    }
+   },
+   "housing": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 129, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "People in DHS shelters, monthly average of the daily census",
+     "frequency": "M",
+     "n": 129,
+     "n_eff_years": 10.8,
+     "first": "2016-02",
+     "last": "2026-10",
+     "r": 0.198723,
+     "r_ci_low": -0.189146,
+     "r_ci_high": 0.385524,
+     "slope": 0.027877,
+     "p": 0.242,
+     "p_adjusted": 0.37752,
+     "opposite_share": 0.55814,
+     "opposite_n": 129,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 260, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "People in DHS shelters, monthly average of the daily census",
+     "frequency": "M",
+     "n": 260,
+     "n_eff_years": 21.7,
+     "first": "2005-01",
+     "last": "2026-10",
+     "r": -0.003143,
+     "r_ci_low": -0.268703,
+     "r_ci_high": 0.292707,
+     "slope": -0.002454,
+     "p": 0.976,
+     "p_adjusted": 0.992,
+     "opposite_share": 0.453125,
+     "opposite_n": 256,
+     "band": null
+    }
+   },
+   "transport": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 129, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Subway weekday terminal on-time performance, system-wide",
+     "frequency": "M",
+     "n": 129,
+     "n_eff_years": 10.8,
+     "first": "2016-02",
+     "last": "2026-10",
+     "r": 0.359904,
+     "r_ci_low": 0.15406,
+     "r_ci_high": 0.591994,
+     "slope": 0.351389,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.341085,
+     "opposite_n": 129,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 193, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Subway weekday terminal on-time performance, system-wide",
+     "frequency": "M",
+     "n": 193,
+     "n_eff_years": 16.1,
+     "first": "2010-06",
+     "last": "2026-10",
+     "r": 0.377658,
+     "r_ci_low": 0.070637,
+     "r_ci_high": 0.668809,
+     "slope": 0.494388,
+     "p": 0.014,
+     "p_adjusted": 0.039,
+     "opposite_share": 0.361257,
+     "opposite_n": 191,
+     "band": null
+    }
+   },
+   "environment": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 124, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "PM2.5, monthly mean of daily readings across the five boroughs",
+     "frequency": "M",
+     "n": 124,
+     "n_eff_years": 10.3,
+     "first": "2016-02",
+     "last": "2026-05",
+     "r": 0.333555,
+     "r_ci_low": 0.171526,
+     "r_ci_high": 0.502107,
+     "slope": 0.298973,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.41129,
+     "opposite_n": 124,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 251, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "PM2.5, monthly mean of daily readings across the five boroughs",
+     "frequency": "M",
+     "n": 251,
+     "n_eff_years": 20.9,
+     "first": "2005-01",
+     "last": "2026-05",
+     "r": 0.477344,
+     "r_ci_low": 0.140133,
+     "r_ci_high": 0.660203,
+     "slope": 1.098157,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.473684,
+     "opposite_n": 247,
+     "band": null
+    }
+   },
+   "health": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 70, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Deaths from all causes occurring in New York City, by month",
+     "frequency": "M",
+     "n": 70,
+     "n_eff_years": 5.8,
+     "first": "2021-01",
+     "last": "2026-10",
+     "r": 0.587316,
+     "r_ci_low": 0.042014,
+     "r_ci_high": 0.619862,
+     "slope": 0.557221,
+     "p": 0.008,
+     "p_adjusted": 0.024,
+     "opposite_share": 0.442857,
+     "opposite_n": 70,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 70, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Deaths from all causes occurring in New York City, by month",
+     "frequency": "M",
+     "n": 70,
+     "n_eff_years": 5.8,
+     "first": "2021-01",
+     "last": "2026-10",
+     "r": -0.057274,
+     "r_ci_low": -0.130883,
+     "r_ci_high": 0.551357,
+     "slope": -0.029449,
+     "p": 0.694,
+     "p_adjusted": 0.773314,
+     "opposite_share": 0.428571,
+     "opposite_n": 70,
+     "band": null
+    }
+   },
+   "education": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 9, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Four-year graduation rate as of June, NYC public schools",
+     "frequency": "A",
+     "n": 9,
+     "n_eff_years": 9.0,
+     "first": "2017-08",
+     "last": "2025-08",
+     "r": -0.301636,
+     "r_ci_low": -0.764674,
+     "r_ci_high": 0.458253,
+     "slope": -0.571547,
+     "p": 0.21,
+     "p_adjusted": 0.35425,
+     "opposite_share": 0.666667,
+     "opposite_n": 9,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "search set too sparse to test (zero in more than 10% of months)",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "cost_of_living": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 127, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "CPI all items less shelter, New York metro area",
+     "frequency": "M",
+     "n": 127,
+     "n_eff_years": 10.6,
+     "first": "2016-02",
+     "last": "2026-09",
+     "r": 0.086087,
+     "r_ci_low": -0.068909,
+     "r_ci_high": 0.266735,
+     "slope": 0.078723,
+     "p": 0.218,
+     "p_adjusted": 0.35425,
+     "opposite_share": 0.417582,
+     "opposite_n": 91,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 260, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "CPI all items less shelter, New York metro area",
+     "frequency": "M",
+     "n": 260,
+     "n_eff_years": 21.7,
+     "first": "2005-01",
+     "last": "2026-09",
+     "r": 0.612774,
+     "r_ci_low": 0.423391,
+     "r_ci_high": 0.731759,
+     "slope": 0.650445,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.40856,
+     "opposite_n": 257,
+     "band": null
+    }
+   }
+  },
+  "london": {
+   "safety": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 129, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Recorded crime, all offences, Metropolitan Police",
+     "frequency": "M",
+     "n": 129,
+     "n_eff_years": 10.8,
+     "first": "2016-02",
+     "last": "2026-10",
+     "r": 0.45466,
+     "r_ci_low": 0.274445,
+     "r_ci_high": 0.623569,
+     "slope": 0.187881,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.341085,
+     "opposite_n": 129,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 187, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Recorded crime, all offences, Metropolitan Police",
+     "frequency": "M",
+     "n": 187,
+     "n_eff_years": 15.6,
+     "first": "2011-04",
+     "last": "2026-10",
+     "r": 0.306921,
+     "r_ci_low": -0.043068,
+     "r_ci_high": 0.537208,
+     "slope": 0.18497,
+     "p": 0.114,
+     "p_adjusted": 0.2223,
+     "opposite_share": 0.411765,
+     "opposite_n": 187,
+     "band": null
+    }
+   },
+   "economy": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 126, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, London, aged 16 and over, seasonally adjusted (ONS YCNI)",
+     "frequency": "M",
+     "n": 126,
+     "n_eff_years": 10.5,
+     "first": "2016-04",
+     "last": "2026-09",
+     "r": 0.437775,
+     "r_ci_low": 0.085671,
+     "r_ci_high": 0.610001,
+     "slope": 0.470382,
+     "p": 0.024,
+     "p_adjusted": 0.0624,
+     "opposite_share": 0.44,
+     "opposite_n": 125,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 259, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Unemployment rate, London, aged 16 and over, seasonally adjusted (ONS YCNI)",
+     "frequency": "M",
+     "n": 259,
+     "n_eff_years": 21.6,
+     "first": "2005-03",
+     "last": "2026-09",
+     "r": 0.060041,
+     "r_ci_low": -0.203055,
+     "r_ci_high": 0.317754,
+     "slope": 0.049073,
+     "p": 0.662,
+     "p_adjusted": 0.759353,
+     "opposite_share": 0.395257,
+     "opposite_n": 253,
+     "band": null
+    }
+   },
+   "housing": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 128, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Private rents index, London (ONS PIPR, with IPHRP joined on before 2015)",
+     "frequency": "M",
+     "n": 128,
+     "n_eff_years": 10.7,
+     "first": "2016-02",
+     "last": "2026-09",
+     "r": -0.178214,
+     "r_ci_low": -0.494178,
+     "r_ci_high": 0.17307,
+     "slope": -0.203004,
+     "p": 0.35,
+     "p_adjusted": 0.455,
+     "opposite_share": 0.585938,
+     "opposite_n": 128,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 237, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Private rents index, London (ONS PIPR, with IPHRP joined on before 2015)",
+     "frequency": "M",
+     "n": 237,
+     "n_eff_years": 19.8,
+     "first": "2007-01",
+     "last": "2026-09",
+     "r": 0.105617,
+     "r_ci_low": -0.116016,
+     "r_ci_high": 0.298681,
+     "slope": 0.112686,
+     "p": 0.324,
+     "p_adjusted": 0.451286,
+     "opposite_share": 0.459916,
+     "opposite_n": 237,
+     "band": null
+    }
+   },
+   "transport": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 119, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Killed or seriously injured road casualties, London, severity-adjusted (DfT)",
+     "frequency": "M",
+     "n": 119,
+     "n_eff_years": 9.9,
+     "first": "2016-02",
+     "last": "2025-12",
+     "r": 0.166893,
+     "r_ci_low": -0.133226,
+     "r_ci_high": 0.517632,
+     "slope": 0.07881,
+     "p": 0.29,
+     "p_adjusted": 0.418889,
+     "opposite_share": 0.428571,
+     "opposite_n": 119,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 252, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Killed or seriously injured road casualties, London, severity-adjusted (DfT)",
+     "frequency": "M",
+     "n": 252,
+     "n_eff_years": 21.0,
+     "first": "2005-01",
+     "last": "2025-12",
+     "r": 0.101539,
+     "r_ci_low": -0.008983,
+     "r_ci_high": 0.198891,
+     "slope": 0.077308,
+     "p": 0.08,
+     "p_adjusted": 0.183529,
+     "opposite_share": 0.488095,
+     "opposite_n": 252,
+     "band": null
+    }
+   },
+   "environment": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 85, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Nitrogen dioxide, mean of Marylebone Road and Bloomsbury (London Air Quality Network)",
+     "frequency": "M",
+     "n": 85,
+     "n_eff_years": 7.1,
+     "first": "2016-02",
+     "last": "2026-05",
+     "r": 0.178973,
+     "r_ci_low": -0.050883,
+     "r_ci_high": 0.473586,
+     "slope": 0.154873,
+     "p": 0.122,
+     "p_adjusted": 0.226571,
+     "opposite_share": 0.482353,
+     "opposite_n": 85,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 206, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Nitrogen dioxide, mean of Marylebone Road and Bloomsbury (London Air Quality Network)",
+     "frequency": "M",
+     "n": 206,
+     "n_eff_years": 17.2,
+     "first": "2005-01",
+     "last": "2026-05",
+     "r": 0.020685,
+     "r_ci_low": -0.132803,
+     "r_ci_high": 0.122147,
+     "slope": 0.015385,
+     "p": 0.992,
+     "p_adjusted": 0.992,
+     "opposite_share": 0.524272,
+     "opposite_n": 206,
+     "band": null
+    }
+   },
+   "health": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "no official series",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "no official series",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "education": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": 10, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "Attainment 8 average score, London region, state-funded schools (DfE)",
+     "frequency": "A",
+     "n": 10,
+     "n_eff_years": 10.0,
+     "first": "2017-08",
+     "last": "2026-08",
+     "r": -0.138179,
+     "r_ci_low": -0.774549,
+     "r_ci_high": 0.788518,
+     "slope": -0.135799,
+     "p": 0.72,
+     "p_adjusted": 0.78,
+     "opposite_share": 0.4,
+     "opposite_n": 10,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "search set too sparse to test (zero in more than 10% of months)",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    }
+   },
+   "cost_of_living": {
+    "news": {
+     "published": false,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": "dropped: agreement between the two AI coders below 0.61",
+     "indicator": null,
+     "frequency": null,
+     "n": null,
+     "n_eff_years": null,
+     "first": null,
+     "last": null,
+     "r": null,
+     "r_ci_low": null,
+     "r_ci_high": null,
+     "slope": null,
+     "p": null,
+     "p_adjusted": null,
+     "opposite_share": null,
+     "opposite_n": null,
+     "band": null
+    },
+    "search": {
+     "published": false,
+     "gate": {
+      "passes": true,
+      "checks": [
+       {"id": "matched_periods", "passes": true, "measured": 261, "required": 48, "rule": "48 or more matched periods."}
+      ]
+     },
+     "excluded": null,
+     "indicator": "CPI 12-month rate, all items, UK (ONS D7G7)",
+     "frequency": "M",
+     "n": 261,
+     "n_eff_years": 21.8,
+     "first": "2005-01",
+     "last": "2026-09",
+     "r": 0.607913,
+     "r_ci_low": 0.360225,
+     "r_ci_high": 0.805931,
+     "slope": 0.599806,
+     "p": 0.000999,
+     "p_adjusted": 0.003896,
+     "opposite_share": 0.352713,
+     "opposite_n": 258,
+     "band": null
+    }
+   }
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["yearly_changes.csv", "results.json"]
+ }
+}

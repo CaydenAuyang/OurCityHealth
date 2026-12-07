@@ -1,0 +1,225 @@
+# Data contract
+
+Contract version 1.1. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
+
+The pipeline is the only writer. Nothing under `v3/data/` is edited by hand, and a test fails if a file on disk differs from what the pipeline builds. The machine-readable form of this contract is the JSON Schemas in `v3/data/schemas/`, which the pipeline writes from `v3/pipeline/src/och_pipeline/contract.py`.
+
+```sh
+cd v3/pipeline
+python -m och_pipeline build       # write v3/data/
+python -m och_pipeline validate    # check v3/data/ against this contract
+python -m och_pipeline trace --site ../site/dist   # check the built site
+```
+
+## What is in v3/data/ today
+
+Hong Kong, New York and London, built from the published data of the fall 2026 study "Measuring What Matters" ([CaydenAuyang/measuring-what-matters](https://github.com/CaydenAuyang/measuring-what-matters)). No new data were pulled and no model was called. Every file says so in `provenance.basis: "study"`. Later threads replace these with fresh pulls and set `basis: "pipeline"`.
+
+The study files the build reads are copied unchanged into `v3/pipeline/inputs/study/`, with the study commit and a hash of each file in `MANIFEST.json`.
+
+## Rules for every file
+
+- **Cities** are named by `id`, which is also the URL slug and the folder name: `hong-kong`, `new-york`, `london`. An id never changes once published.
+- **Issues** are named by the ids in `v3/pipeline/config/issues.yml`: `safety`, `economy`, `housing`, `transport`, `environment`, `health`, `education`, `cost_of_living`, and `governance` (attention only, so it has no official file).
+- **Months** are `YYYY-MM`. Dates are `YYYY-MM-DD`.
+- **Shares** are numbers between 0 and 1. A page multiplies by 100 to show a percent.
+- **Missing is `null`.** A value is never filled in, carried forward or estimated. NaN is not allowed.
+- **Figures copied from a source keep the source's precision.** Figures the pipeline computes are rounded to six decimals (nine for shares).
+- **Every file has** `contract_version` and `provenance` (`basis`, a note, and the input files it was built from).
+- **`published`** says whether a voice passed its gate. The data stay in the file either way, so a page can show a voice as unpublished with the reason.
+- **`gate`** is `{passes, checks: [{id, passes, measured, required, rule}]}`. Each check carries what was measured and what was required.
+- **`facts`** are plain figures for sentences (latest value, a year earlier, the change). They are computed by the pipeline so that a page does not do arithmetic that cannot be checked.
+- **Key order is fixed** and lists of numbers sit on one line, so diffs between data versions are readable.
+
+## The files
+
+### `cities.json`
+
+One entry per city.
+
+| Field | Meaning |
+| :-- | :-- |
+| `id`, `name`, `name_long`, `name_local` | Slug, short name ("New York"), long name ("New York City"), local-script name or null. |
+| `country` | `{code, name}`. Two-letter code. |
+| `coordinates` | `{lat, lon, source}`. |
+| `boundary_source` | Where the city boundary comes from. Null for the three study cities: the study did not use one. |
+| `voices.official`, `.news`, `.search` | `published`, `issues_published`, `issues_with_data`, and `area`: one plain line naming the place the voice covers. |
+| `voices.alignment.published` | True when at least one pair in `alignment.json` is published. |
+| `gates_frozen` (top level) | False until the gates are calibrated and frozen. |
+
+### `official/{city}/{issue}.json`
+
+One official indicator for one issue, with its backup indicator.
+
+| Field | Meaning |
+| :-- | :-- |
+| `indicator.id`, `.role` | Series id and `main` or `backup`. |
+| `indicator.name`, `.short_title` | Full name, and a card heading of 40 characters or fewer. |
+| `indicator.unit`, `.unit_short` | The unit in full and as it sits beside a value. |
+| `indicator.worse_when` | `higher`, `lower`, or `faster` (a price or rent index: the problem is how fast it rises). |
+| `indicator.change_rule` | How the yearly change is taken: `pct_log` (100 times the log of the ratio), `points` (difference), `inflation_points` (change in the 12-month rate). |
+| `indicator.frequency`, `.window_months` | `M`, `Q` or `A`, and how many months each value covers. |
+| `indicator.status` | `ok`, `partial`, or `missing` (planned but not built; `components` is empty). |
+| `indicator.construction`, `.caveats` | How the series was built and what to watch for. |
+| `area` | `{name, scope}`. Scope is `city`, `wider` or `narrower`. Every official indicator states its own area. |
+| `source` | `publisher`, `links`, `license` (`{name, url}` or null), `license_note`, `retrieved_between`, `fallback_used`. |
+| `revisions` | One entry per retrieval that changed a value. The study retrieved once. |
+| `breaks` | Marked breaks: `{start, end, kind, note}`. |
+| `release_lag_months`, `history_years`, `freshness` | The usual lag, years between first and last value, and `{last_period_end, expected_next_by, as_of, stale}`. |
+| `components[]` | `{id, name, values, facts}`. Most indicators have one component with id `value`. Hong Kong air quality has two (`no2`, `pm10`). |
+| `components[].values[]` | `{period, period_end, value, provisional, break}`, in date order. |
+| `components[].facts` | `latest`, `year_ago`, `five_years_ago` (each `{period, value}` or null), `change_1y`, `change_1y_pct`, `change_5y`, `change_5y_pct`, `rate_12m`, `rate_12m_year_ago`, `highest`, `lowest`, `first`, `n_values`. |
+| `yearly_change[]` | `{month, value, break}`. Change from the same period a year earlier, signed so that positive means worse. With several components it is their mean. |
+| `latest_yearly_change` | The last entry of `yearly_change` plus `direction`: `worse`, `better` or `same`. |
+| `backup` | The backup indicator in the same shape with its own `gate`, or null. |
+
+For a `faster` indicator show `rate_12m` (the percent rise over 12 months), not the index level. Annual Education series are matched to the school year, so their `yearly_change` month is August.
+
+### `news/{city}.json`
+
+Monthly news coverage. Column layout: `months` is one list and every series is a list of the same length.
+
+| Field | Meaning |
+| :-- | :-- |
+| `area` | The outlet panel in one line. |
+| `panel.outlets[]` | `{id, name, domain, number_only_addresses}`. |
+| `panel.city_filter`, `panel.note` | How items were limited to the city, and anything unusual about the panel. |
+| `method` | Source, retrieval dates, how each form is computed, the labeling model with its listed version and prompt version, and marked breaks. |
+| `months`, `n_items`, `n_outlets` | The months, labeled items in each, outlets present in each. |
+| `outlets_missing` | Month to the panel outlets with no items that month. |
+| `categories.{issue}.share` | The issue's share of labeled items: computed per outlet, then averaged across outlets with equal weights. |
+| `categories.{issue}.rate_per_outlet` | Estimated items about the issue per outlet per month. Null for the three study cities: it needs outlet-level counts, and the study published city averages. |
+| `categories.{issue}.log_ratio` | `ln(share / (1 - share))`. Null where the share is 0, 1 or missing. |
+| `categories.{issue}.validation` | `passes`, `decision` (`kept` or `dropped`), `kappa` with its interval, `kappa_retest`, `kappa_fresh_sample`, `caution`, `threshold`. |
+| `categories.{issue}.facts` | `latest`, `mean_latest_12m`, `mean_prior_12m`, `change`, `mean_all`, `peak`, `rank_latest_12m` (1 is the most covered of the nine issues). |
+| `not_shown` | Labels in the denominator that v3 does not show, with their summed share. The issues plus `not_shown` sum to 1 in every month. |
+
+A category is published when the city passes the news gate and the category passes validation.
+
+### `search/{city}.json`
+
+Monthly search interest, in the same column layout.
+
+| Field | Meaning |
+| :-- | :-- |
+| `area` | `{name, scope, must_be_named, trends_geo, trends_label}`. Scope is `city`, `metro`, `region` or `country`. The city and a metro area pass the area check. A region or a country does not. When `must_be_named` is true, a page that shows this voice has to name the area. |
+| `method` | Source, retrieval dates, date range, `pulls_averaged`, the reference term set, and how a share is computed. |
+| `categories.{issue}.terms` | The search terms, one string each, for search pills. |
+| `categories.{issue}.share` | The term set's share of search interest across all the term sets pulled. |
+| `categories.{issue}.ratio_to_reference` | The set's Trends value over the reference set's value in the same request, averaged across pulls. |
+| `categories.{issue}.sparse`, `.zero_month_share` | Whether the set reads zero in too many months, and the share of months in which it read zero in at least one pull. |
+| `categories.{issue}.gate`, `.facts`, `.request` | The area and sparseness checks, the same facts as news, and which request the set came from. |
+
+### `validation/{city}.json`
+
+How the news labels were checked: the coders and the exact models, the sample, overall agreement, the share of items about the city, and kappa per category. For the three study cities this is the study's record: a second AI coder and a third pass. v3 asks for three coders from different model families and for publishers' own sections as a reference. `reference_sections` and `audit_sample` are null until Thread 5 adds them.
+
+### `alignment.json`
+
+`cities.{city}.{issue}.{news|search}`: how closely the yearly change in attention moved with the yearly change in the official indicator.
+
+| Field | Meaning |
+| :-- | :-- |
+| `published`, `gate`, `indicator` | Whether the pair is shown, the matched-period check, and the official indicator's name. A pair is published only when both of its voices are. |
+| `n`, `n_eff_years`, `first`, `last`, `frequency` | Matched periods, independent years, the span, and the official series' frequency. |
+| `r`, `r_ci_low`, `r_ci_high` | Correlation with a 95% block-bootstrap interval. |
+| `slope` | Attention change per unit of official change, both in standard deviations. |
+| `p`, `p_adjusted` | Bootstrap p-value, and adjusted across all pairs (Benjamini-Hochberg). |
+| `opposite_share`, `opposite_n` | Share of periods in which the two moved in opposite directions. |
+| `excluded` | Why a pair was not computed, or null. |
+| `band` | Null for now. Thread 7 defines bands. |
+
+These are the study's pair-level results. The study found that its intervals are too narrow on persistent series (7 of 40 intervals on unrelated made-up series excluded zero), and `method.interval_caution` says so.
+
+### `gaps/{city}.json`
+
+Periods where the voices part. For now this holds the study's runs of six or more months in which attention and the official indicator moved in opposite directions, with `status: "provisional"` and `method.thresholds_committed: false`. It is not the v3 gap rule. Thread 7 commits thresholds first and then replaces this file. The study's proposed causes were written by a model and are left out.
+
+### `status.json`
+
+For every city and voice: `published`, the gate checks that failed, and `freshness`. `as_of` is the date the stale rule is judged on. It comes from `v3/pipeline/config/release.yml`, not the clock, so that a build is repeatable.
+
+### `methods.json`
+
+Figures that Methods and About pages quote, so that they can be traced like any other number: the gate thresholds, the issue list, the labeling models, and the study's pooled results and counts.
+
+### `manifest.json`
+
+`data_version`, `as_of`, the study commit and input hashes, and a SHA-256 for every data file. The validator fails if a file does not match its hash or is not listed.
+
+## Gates
+
+The thresholds are in `v3/pipeline/config/gates.yml`. They are the brief's starting values, with `frozen: false`. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), and nothing outside the three test cities should be run before the file is frozen.
+
+A gate is never moved just to let a test city pass. A value changes only for a reason that holds without looking at which cities pass, and the reason is written beside the value in `gates.yml`.
+
+What the three cities measure against the starting values:
+
+| Voice | Hong Kong | New York | London |
+| :-- | :-- | :-- | :-- |
+| News: three or more outlets every month since January 2020 | Fails. One month has two (October 2026, South China Morning Post missing). | Fails. Four months have two (November 2022 to February 2023, Gothamist missing). | Passes. 15 every month. |
+| News: median of 300 or more labeled items a month | Passes (713.5). | Passes (400). | Passes (775.5). |
+| News: 85% or more of sampled items about the city | Fails narrowly (84.8%). | Passes (92.4%). | Passes (91.2%). |
+| News: categories at kappa 0.61 or higher | Cost of Living dropped. | All nine kept. | Cost of Living dropped. |
+| Search: the area is the city or a named metro area | Passes. | Passes. The area is the New York metro area, and pages must name it. | Fails. The area is England, a region. London publishes without search. |
+| Search: term set not sparse | Safety, Transport and Education are sparse. | Education is sparse. | Education is sparse. |
+| Official: license recorded | Fails for every series. The study did not record licenses. | Same. | Same. |
+| Official: updated within its expected lag (as of 2026-12-07) | Environment, Education and Cost of Living are past their expected date. | Economy is. | Housing, Transport, Environment and Cost of Living are. Health was never built. |
+
+Two things for whoever calibrates:
+
+- **The alignment gate counts periods, not years.** "48 or more matched periods" is four years of monthly data. An annual series cannot reach it: Hong Kong Safety has 10 matched periods, and every Education series has 9 or 10.
+- **The freshness check has no grace period.** A series is stale the day after its next value was expected. The study's data were retrieved on November 17 and 18, 2026, so a series flagged stale here may only need a new pull.
+
+## Trace test
+
+BRIEF.md section 2, rule 1: a build test fails if any rendered number cannot be traced to a data file. The harness is `v3/pipeline/src/och_pipeline/trace.py`. It reads the built HTML, so it checks what a visitor gets.
+
+A page marks each number:
+
+```html
+<data value="24.5636312"
+      data-trace="news/new-york.json#/categories/safety/facts/mean_latest_12m"
+      data-derive="percent">24.6%</data>
+```
+
+| Attribute | Meaning |
+| :-- | :-- |
+| `data-trace` | One or more pointers, `FILE#/json/pointer`, space separated. FILE is relative to `v3/data/`. |
+| `value` or `data-value` | The raw figure. Use `data-value` on SVG text. With one pointer and no `data-derive` it must equal the stored value. With `data-derive` it must equal the result. |
+| `data-derive` | `percent` (times 100), `diff` (first minus second), `pct_change` (first against second), `ratio`, `mean`, `sum`. Required when there are several pointers. |
+| `data-scale` | Multiply before comparing with the text, such as `0.001` to show thousands. |
+| `data-abs` | The text drops the sign because the direction is said in words ("fell 1.5 points"). |
+| `data-round` | The text is rounded to this many decimals. `-3` means thousands. |
+| `data-trace-exempt` | On an element whose digits are not measurements. The reason must be one of those in `v3/pipeline/config/trace.yml`: `axis-tick`, `ui`, `prose`, `name`. |
+
+What the harness checks:
+
+1. Any digit in visible text outside a traced or exempt element fails.
+2. A traced number's `value` must match the data, and the text must be that figure rounded to the decimals it shows. A traced element shows exactly one number.
+3. A pointer to a string traces a name or a period. The text must equal the string, or every run of digits in the text must appear in it ("Mar 2024" against `2024-03`).
+4. Digits in the page title, meta descriptions, and `aria-label`, `alt` and `title` attributes must repeat a number a traced element on the same page shows.
+5. A `<script type="application/json">` or `application/ld+json` block must carry `data-trace` (its content must equal the pointed value) or an exemption.
+6. Every exemption is listed in the report, so the audit thread can read them.
+
+What it cannot see: numbers written as words ("three outlets"), numbers a script draws in the browser, and numbers inside images. Render every number in the HTML at build time, and do not put measurements in images.
+
+CI runs it on the built site after `npm run build`.
+
+## What the study data can and cannot give
+
+- **News changes come from the study's published yearly changes.** The study computed news changes on a matched panel of outlets and published city averages. Search pairs rebuild from the level series exactly. News pairs rebuild exactly for London and for most of Hong Kong and New York, but 160 of 1,994 rows differ where the outlet panel changed. `tests/test_study_reproduction.py` pins this.
+- **The rate per outlet is missing** for the same reason.
+- **One published count is not restated.** The study reports 429,081 labeled items across all listed outlets. Its public sample-size table adds up to 429,065, so v3 does not repeat that figure.
+- **London has no official Health series.** The study could not collect it.
+- **The study recorded no license for any official source.** That is why no official indicator is published yet.
+
+## Changing the contract
+
+| Version | Change |
+| :-- | :-- |
+| 1.0 | First version. |
+| 1.1 | Search area scope gains `metro`, `region` and `country`. Search files gain `area.must_be_named`. The search area check passes for the city or a metro area. |
+
+
+Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.

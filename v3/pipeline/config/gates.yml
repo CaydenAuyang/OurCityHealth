@@ -1,0 +1,42 @@
+# Quality gates (BRIEF.md section 5). A voice is published for a city only when it passes.
+#
+# These are the brief's STARTING values. They are not calibrated and not frozen.
+# The three test cities were measured against them by the data spine; the measurements are in
+# each data file's `gate` block and summed up in v3/docs/DATA_CONTRACT.md.
+# Calibrate on the three test cities, set `frozen: true`, and only then run other cities.
+#
+# Calibration rule (Cayden, 2026-12-07): a gate is never moved just to let a test city pass.
+# Hong Kong news at 84.8% about the city fails the 85% rule, and stays failed. Change a value
+# only for a reason that holds without looking at which cities pass, and write that reason
+# in a comment beside the value.
+frozen: false
+
+official:
+  min_history_years: 5
+  # A series is stale when the build date is past the day its next value was expected:
+  # the end of the latest period, plus one period, plus the usual release lag.
+  stale_grace_months: 0
+  require_source: true
+  require_license: true
+  require_breaks_reviewed: true
+
+news:
+  outlets_since: "2020-01"
+  min_outlets_every_month: 3
+  min_median_items_per_month: 300
+  min_share_about_city: 0.85
+  min_kappa: 0.61
+  # A month of news is expected within this many months of the month's end.
+  release_lag_months: 1
+
+search:
+  # The area Google Trends reports for must match the city (Cayden, 2026-12-07). The city
+  # itself matches. A metro area matches if the page names it. A region or a country does
+  # not: England is not London. A city whose area does not match publishes without search.
+  area_scopes_that_match: [city, metro]
+  # A term set is sparse when it reads zero in more than this share of months.
+  max_zero_month_share: 0.10
+  release_lag_months: 1
+
+alignment:
+  min_matched_periods: 48

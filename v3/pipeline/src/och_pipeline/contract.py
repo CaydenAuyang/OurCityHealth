@@ -1,0 +1,817 @@
+"""The data contract: a schema for every file under ``v3/data/`` and a validator.
+
+The schemas are JSON Schema (draft 2020-12), built here from shared pieces and written to
+``v3/data/schemas/`` by the build so the site and outside readers can use them. The validator
+also checks what a schema cannot: that arrays line up with their months, that hashes in the
+manifest match the files, and that nothing is marked published without passing its gate.
+
+The contract in words is ``v3/docs/DATA_CONTRACT.md``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+from . import config
+from .periods import month_index
+
+VERSION = "1.1"
+
+# ------------------------------------------------------------------ shared pieces
+MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
+DATE = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"}
+NUM = {"type": "number"}
+NUM_OR_NULL = {"type": ["number", "null"]}
+STR_OR_NULL = {"type": ["string", "null"]}
+SHARE = {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+BOOL = {"type": "boolean"}
+CITY_ID = {"type": "string", "pattern": r"^[a-z][a-z0-9-]*$"}
+ISSUE_ID = {"type": "string", "pattern": r"^[a-z][a-z_]*$"}
+
+
+def obj(required: dict[str, Any], optional: dict[str, Any] | None = None, extra=False) -> dict:
+    """An object schema. Every key in `required` must be present."""
+    props = {**required, **(optional or {})}
+    return {
+        "type": "object",
+        "properties": props,
+        "required": list(required),
+        "additionalProperties": extra,
+    }
+
+
+def arr(items: dict, **kw) -> dict:
+    return {"type": "array", "items": items, **kw}
+
+
+def nullable(schema: dict) -> dict:
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
+def map_of(values: dict, keys: str | None = None) -> dict:
+    out: dict = {"type": "object", "additionalProperties": values}
+    if keys:
+        out["propertyNames"] = {"pattern": keys}
+    return out
+
+
+CHECK = obj(
+    {
+        "id": {"type": "string"},
+        "passes": BOOL,
+        "measured": {},
+        "required": {},
+        "rule": {"type": "string"},
+    }
+)
+GATE = obj({"passes": BOOL, "checks": arr(CHECK)})
+PROVENANCE = obj(
+    {
+        "basis": {"enum": ["study", "pipeline"]},
+        "note": {"type": "string"},
+        "inputs": arr({"type": "string"}),
+    }
+)
+AREA = obj(
+    {
+        "name": {"type": "string"},
+        "scope": {"enum": ["city", "metro", "region", "country", "wider", "narrower", "panel"]},
+    },
+    {
+        "trends_geo": {"type": "string"},
+        "trends_label": {"type": "string"},
+        "must_be_named": {"type": "boolean"},
+    },
+)
+DATE_PAIR = arr(DATE, minItems=2, maxItems=2)
+MODEL_DETAILS = nullable(
+    obj({"listed_name": STR_OR_NULL, "version": STR_OR_NULL, "listed_on": STR_OR_NULL})
+)
+POINT = nullable(obj({"period": {"type": "string"}, "value": NUM}))
+MONTH_POINT = obj({"month": MONTH, "value": NUM})
+BREAKS_ATTENTION = arr(obj({"years": arr({"type": "integer"}), "note": {"type": "string"}}))
+
+LEVEL_FACTS = nullable(
+    obj(
+        {
+            "latest": POINT,
+            "year_ago": POINT,
+            "five_years_ago": POINT,
+            "change_1y": NUM_OR_NULL,
+            "change_1y_pct": NUM_OR_NULL,
+            "change_5y": NUM_OR_NULL,
+            "change_5y_pct": NUM_OR_NULL,
+            "rate_12m": NUM_OR_NULL,
+            "rate_12m_year_ago": NUM_OR_NULL,
+            "highest": POINT,
+            "lowest": POINT,
+            "first": POINT,
+            "n_values": {"type": "integer"},
+        }
+    )
+)
+SHARE_FACTS = nullable(
+    obj(
+        {
+            "latest": MONTH_POINT,
+            "mean_latest_12m": NUM,
+            "months_in_latest_12m": {"type": "integer"},
+            "mean_prior_12m": NUM_OR_NULL,
+            "change": NUM_OR_NULL,
+            "mean_all": NUM,
+            "peak": MONTH_POINT,
+            "first_month": MONTH,
+            "n_months": {"type": "integer"},
+            "rank_latest_12m": {"type": ["integer", "null"]},
+        }
+    )
+)
+FRESHNESS_OFFICIAL = nullable(
+    obj({"last_period_end": DATE, "expected_next_by": DATE, "as_of": DATE, "stale": BOOL})
+)
+FRESHNESS_MONTHLY = obj(
+    {"last_month": MONTH, "expected_next_by": DATE, "as_of": DATE, "stale": BOOL}
+)
+
+INDICATOR_BODY = {
+    "indicator": obj(
+        {
+            "id": {"type": "string"},
+            "role": {"enum": ["main", "backup"]},
+            "name": {"type": "string"},
+            "short_title": {"type": "string", "maxLength": 40},
+            "unit": {"type": "string"},
+            "unit_short": {"type": "string"},
+            "worse_when": {"enum": ["higher", "lower", "faster"]},
+            "change_rule": {"enum": ["pct_log", "points", "inflation_points"]},
+            "frequency": {"enum": ["M", "Q", "A"]},
+            "window_months": {"type": "integer", "minimum": 1},
+            "status": {"enum": ["ok", "partial", "missing"]},
+            "construction": STR_OR_NULL,
+            "caveats": STR_OR_NULL,
+        }
+    ),
+    "area": AREA,
+    "source": obj(
+        {
+            "publisher": {"type": "string"},
+            "links": arr({"type": "string", "pattern": "^https?://"}),
+            "license": nullable(obj({"name": {"type": "string"}, "url": {"type": "string"}})),
+            "license_note": STR_OR_NULL,
+            "retrieved_between": DATE_PAIR,
+            "fallback_used": STR_OR_NULL,
+        }
+    ),
+    "revisions": arr(obj({"retrieved_between": DATE_PAIR, "note": {"type": "string"}})),
+    "breaks": arr(
+        obj(
+            {
+                "start": STR_OR_NULL,
+                "end": STR_OR_NULL,
+                "kind": STR_OR_NULL,
+                "note": {"type": "string"},
+            }
+        )
+    ),
+    "release_lag_months": NUM,
+    "history_years": NUM_OR_NULL,
+    "freshness": FRESHNESS_OFFICIAL,
+    "components": arr(
+        obj(
+            {
+                "id": {"type": "string"},
+                "name": STR_OR_NULL,
+                "values": arr(
+                    obj(
+                        {
+                            "period": {"type": "string"},
+                            "period_end": DATE,
+                            "value": NUM,
+                            "provisional": BOOL,
+                            "break": BOOL,
+                        }
+                    )
+                ),
+                "facts": LEVEL_FACTS,
+            }
+        )
+    ),
+    "yearly_change": arr(obj({"month": MONTH, "value": NUM, "break": BOOL})),
+    "latest_yearly_change": nullable(
+        obj(
+            {
+                "month": MONTH,
+                "value": NUM,
+                "break": BOOL,
+                "direction": {"enum": ["worse", "better", "same"]},
+            }
+        )
+    ),
+}
+
+OFFICIAL = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "city": CITY_ID,
+        "issue": ISSUE_ID,
+        "issue_name": {"type": "string"},
+        "voice": {"const": "official"},
+        "published": BOOL,
+        "gate": GATE,
+        **INDICATOR_BODY,
+        "backup": nullable(obj({**INDICATOR_BODY, "gate": GATE})),
+        "provenance": PROVENANCE,
+    }
+)
+
+CATEGORY_VALIDATION = {
+    "passes": BOOL,
+    "decision": {"enum": ["kept", "dropped"]},
+    "kappa": NUM_OR_NULL,
+    "kappa_ci_low": NUM_OR_NULL,
+    "kappa_ci_high": NUM_OR_NULL,
+    "passed_first_test": BOOL,
+    "kappa_retest": NUM_OR_NULL,
+    "kappa_fresh_sample": NUM_OR_NULL,
+    "caution": BOOL,
+    "threshold": NUM,
+}
+
+NOT_SHOWN = obj(
+    {"labels": arr({"type": "string"}), "note": {"type": "string"}, "share": arr(SHARE)}
+)
+
+NEWS = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "city": CITY_ID,
+        "voice": {"const": "news"},
+        "published": BOOL,
+        "gate": GATE,
+        "area": AREA,
+        "panel": obj(
+            {
+                "outlets": arr(
+                    obj(
+                        {
+                            "id": {"type": "string"},
+                            "name": {"type": "string"},
+                            "domain": {"type": "string"},
+                            "number_only_addresses": BOOL,
+                        }
+                    ),
+                    minItems=1,
+                ),
+                "city_filter": {"type": "string"},
+                "note": STR_OR_NULL,
+            }
+        ),
+        "method": obj(
+            {
+                "source": {"type": "string"},
+                "retrieved_between": DATE_PAIR,
+                "share": {"type": "string"},
+                "rate_per_outlet": {"type": "string"},
+                "log_ratio": {"type": "string"},
+                "labeling": obj(
+                    {
+                        "model": {"type": "string"},
+                        "model_details": MODEL_DETAILS,
+                        "prompt_version": {"type": "string"},
+                        "labels": {"type": "integer"},
+                        "reads": {"type": "string"},
+                        "items_labeled": {"type": "integer"},
+                    }
+                ),
+                "breaks": BREAKS_ATTENTION,
+            }
+        ),
+        "months": arr(MONTH, minItems=1),
+        "n_items": arr({"type": "integer", "minimum": 0}),
+        "n_outlets": arr({"type": "integer", "minimum": 0}),
+        "outlets_missing": map_of(arr({"type": "string"}), r"^\d{4}-\d{2}$"),
+        "categories": map_of(
+            obj(
+                {
+                    "name": {"type": "string"},
+                    "published": BOOL,
+                    "validation": obj(CATEGORY_VALIDATION),
+                    "share": arr(SHARE),
+                    "rate_per_outlet": nullable(arr(NUM_OR_NULL)),
+                    "log_ratio": arr(NUM_OR_NULL),
+                    "facts": SHARE_FACTS,
+                }
+            )
+        ),
+        "not_shown": NOT_SHOWN,
+        "provenance": PROVENANCE,
+    }
+)
+
+SEARCH = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "city": CITY_ID,
+        "voice": {"const": "search"},
+        "published": BOOL,
+        "gate": GATE,
+        "area": AREA,
+        "method": obj(
+            {
+                "source": {"type": "string"},
+                "retrieved_between": DATE_PAIR,
+                "date_range": {"type": "string"},
+                "pulls_averaged": {"type": "integer", "minimum": 1},
+                "reference_set": {"type": "string"},
+                "share": {"type": "string"},
+                "term_sets_in_denominator": {"type": "integer"},
+                "breaks": BREAKS_ATTENTION,
+            }
+        ),
+        "months": arr(MONTH, minItems=1),
+        "categories": map_of(
+            obj(
+                {
+                    "name": {"type": "string"},
+                    "published": BOOL,
+                    "gate": GATE,
+                    "terms": arr({"type": "string"}, minItems=1),
+                    "sparse": BOOL,
+                    "zero_month_share": NUM_OR_NULL,
+                    "request": {"type": "string"},
+                    "share": arr(SHARE),
+                    "ratio_to_reference": arr(NUM_OR_NULL),
+                    "facts": SHARE_FACTS,
+                }
+            )
+        ),
+        "not_shown": NOT_SHOWN,
+        "provenance": PROVENANCE,
+    }
+)
+
+VOICE_SUMMARY = obj(
+    {
+        "published": BOOL,
+        "issues_published": arr(ISSUE_ID),
+        "issues_with_data": arr(ISSUE_ID),
+        "area": {"type": "string"},
+    }
+)
+
+CITIES = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "gates_frozen": BOOL,
+        "cities": arr(
+            obj(
+                {
+                    "id": CITY_ID,
+                    "name": {"type": "string"},
+                    "name_long": {"type": "string"},
+                    "name_local": STR_OR_NULL,
+                    "country": obj(
+                        {
+                            "code": {"type": "string", "pattern": "^[A-Z]{2}$"},
+                            "name": {"type": "string"},
+                        }
+                    ),
+                    "coordinates": obj(
+                        {
+                            "lat": {"type": "number", "minimum": -90, "maximum": 90},
+                            "lon": {"type": "number", "minimum": -180, "maximum": 180},
+                            "source": {"type": "string"},
+                        }
+                    ),
+                    "boundary_source": STR_OR_NULL,
+                    "basis": {"enum": ["study", "pipeline"]},
+                    "study_name": STR_OR_NULL,
+                    "voices": obj(
+                        {
+                            "official": VOICE_SUMMARY,
+                            "news": VOICE_SUMMARY,
+                            "search": VOICE_SUMMARY,
+                            "alignment": obj({"published": BOOL}),
+                        }
+                    ),
+                }
+            ),
+            minItems=1,
+        ),
+        "provenance": PROVENANCE,
+    }
+)
+
+VALIDATION = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "city": CITY_ID,
+        "basis": {"enum": ["study", "pipeline"]},
+        "status": {"type": "string"},
+        "what_this_measures": {"type": "string"},
+        "note": {"type": "string"},
+        "threshold": NUM,
+        "coders": arr(
+            obj(
+                {
+                    "role": {"type": "string"},
+                    "model": {"type": "string"},
+                    "model_details": MODEL_DETAILS,
+                    "reads": {"type": "string"},
+                }
+            ),
+            minItems=1,
+        ),
+        "sample": obj(
+            {
+                "n_items": {"type": "integer"},
+                "effective_n": NUM_OR_NULL,
+                "by_language": nullable(map_of({"type": "integer"})),
+                "by_period": nullable(map_of({"type": "integer"})),
+                "by_outlet": nullable(map_of({"type": "integer"})),
+            }
+        ),
+        "overall": obj({"kappa": NUM, "kappa_ci_low": NUM, "kappa_ci_high": NUM, "agreement": NUM}),
+        "about_city": obj(
+            {
+                "share_about_city": NUM,
+                "share_not_about_city": NUM,
+                "by_outlet": map_of(obj({"n": {"type": "integer"}, "share_not_about_city": NUM})),
+            }
+        ),
+        "categories": map_of(
+            obj(
+                {
+                    **CATEGORY_VALIDATION,
+                    "n_first": {"type": "integer"},
+                    "n_second": {"type": "integer"},
+                }
+            )
+        ),
+        "consistency": {"type": "object"},
+        "reference_sections": nullable({"type": "object"}),
+        "audit_sample": nullable({"type": "object"}),
+        "provenance": PROVENANCE,
+    }
+)
+
+ALIGNMENT_ENTRY = obj(
+    {
+        "published": BOOL,
+        "gate": GATE,
+        "excluded": STR_OR_NULL,
+        "indicator": STR_OR_NULL,
+        "frequency": {"enum": ["M", "Q", "A", None]},
+        "n": {"type": ["integer", "null"]},
+        "n_eff_years": NUM_OR_NULL,
+        "first": nullable(MONTH),
+        "last": nullable(MONTH),
+        "r": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+        "r_ci_low": NUM_OR_NULL,
+        "r_ci_high": NUM_OR_NULL,
+        "slope": NUM_OR_NULL,
+        "p": NUM_OR_NULL,
+        "p_adjusted": NUM_OR_NULL,
+        "opposite_share": SHARE,
+        "opposite_n": {"type": ["integer", "null"]},
+        "band": STR_OR_NULL,
+    }
+)
+
+ALIGNMENT = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "basis": {"enum": ["study", "pipeline"]},
+        "method": obj(
+            {
+                "summary": {"type": "string"},
+                "interval_caution": {"type": "string"},
+                "bootstrap_reps": {"type": "integer"},
+                "bands": {"type": "string"},
+            }
+        ),
+        "cities": map_of(map_of(map_of(ALIGNMENT_ENTRY, "^(news|search)$"))),
+        "provenance": PROVENANCE,
+    }
+)
+
+GAPS = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "city": CITY_ID,
+        "basis": {"enum": ["study", "pipeline"]},
+        "status": {"enum": ["provisional", "final"]},
+        "method": obj(
+            {
+                "name": {"type": "string"},
+                "summary": {"type": "string"},
+                "thresholds_committed": BOOL,
+                "min_months": {"type": "integer"},
+            }
+        ),
+        "gaps": arr(
+            obj(
+                {
+                    "issue": ISSUE_ID,
+                    "voice": {"enum": ["news", "search"]},
+                    "start": MONTH,
+                    "end": MONTH,
+                    "months": {"type": "integer", "minimum": 1},
+                    "official_direction": {"enum": ["worsening", "improving"]},
+                    "attention_direction": {"enum": ["rising", "falling"]},
+                    "mean_official_change_sd": NUM,
+                    "mean_attention_change_sd": NUM,
+                }
+            )
+        ),
+        "provenance": PROVENANCE,
+    }
+)
+
+STATUS_VOICE = obj(
+    {"published": BOOL, "failed_checks": arr({"type": "string"}), "freshness": FRESHNESS_MONTHLY}
+)
+STATUS = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "data_version": {"type": "string"},
+        "as_of": DATE,
+        "gates_frozen": BOOL,
+        "note": {"type": "string"},
+        "cities": map_of(
+            obj(
+                {
+                    "official": map_of(
+                        obj(
+                            {
+                                "indicator": {"type": "string"},
+                                "published": BOOL,
+                                "failed_checks": arr({"type": "string"}),
+                                "freshness": FRESHNESS_OFFICIAL,
+                            }
+                        )
+                    ),
+                    "news": STATUS_VOICE,
+                    "search": STATUS_VOICE,
+                }
+            )
+        ),
+        "provenance": PROVENANCE,
+    }
+)
+
+METHODS = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "gates": {"type": "object"},
+        "gates_frozen": BOOL,
+        "issues": arr(
+            obj(
+                {
+                    "id": ISSUE_ID,
+                    "name": {"type": "string"},
+                    "voices": arr({"enum": ["official", "news", "search"]}),
+                }
+            )
+        ),
+        "study": {"type": "object"},
+        "labeling": {"type": "object"},
+        "provenance": PROVENANCE,
+    }
+)
+
+HASHED = obj(
+    {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}}
+)
+MANIFEST = obj(
+    {
+        "contract_version": {"const": VERSION},
+        "data_version": {"type": "string"},
+        "as_of": DATE,
+        "pipeline_version": {"type": "string"},
+        "basis": {"enum": ["study", "pipeline"]},
+        "inputs": {"type": "object"},
+        "files": map_of(HASHED),
+    }
+)
+
+SCHEMAS: dict[str, dict] = {
+    "cities": CITIES,
+    "official": OFFICIAL,
+    "news": NEWS,
+    "search": SEARCH,
+    "validation": VALIDATION,
+    "alignment": ALIGNMENT,
+    "gaps": GAPS,
+    "status": STATUS,
+    "methods": METHODS,
+    "manifest": MANIFEST,
+}
+
+TITLES = {
+    "cities": "cities.json: the cities and which voices are published for each",
+    "official": "official/{city}/{issue}.json: one official indicator and its backup",
+    "news": "news/{city}.json: local news coverage by month and category",
+    "search": "search/{city}.json: search interest by month and category",
+    "validation": "validation/{city}.json: how the news labels were checked",
+    "alignment": "alignment.json: how closely the voices move together",
+    "gaps": "gaps/{city}.json: periods where the voices part",
+    "status": "status.json: freshness and gate results for every series",
+    "methods": "methods.json: thresholds and reference results that pages quote",
+    "manifest": "manifest.json: version, inputs and a hash of every data file",
+}
+
+
+def schema(name: str) -> dict:
+    """A standalone JSON Schema document for one kind of file."""
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": f"schemas/{name}.schema.json",
+        "title": TITLES[name],
+        **SCHEMAS[name],
+    }
+
+
+def kind_of(rel_path: str) -> str | None:
+    """Which schema a file under v3/data/ must match, from its path."""
+    if re.fullmatch(r"official/[a-z0-9-]+/[a-z_]+\.json", rel_path):
+        return "official"
+    for kind in ("news", "search", "validation", "gaps"):
+        if re.fullmatch(rf"{kind}/[a-z0-9-]+\.json", rel_path):
+            return kind
+    top = {
+        "cities.json": "cities",
+        "alignment.json": "alignment",
+        "status.json": "status",
+        "methods.json": "methods",
+        "manifest.json": "manifest",
+    }
+    return top.get(rel_path)
+
+
+# ------------------------------------------------------------------ validation
+def _schema_problems(rel: str, doc: Any, kind: str) -> list[str]:
+    validator = Draft202012Validator(schema(kind))
+    out = []
+    for e in sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path)):
+        where = "/" + "/".join(str(p) for p in e.absolute_path)
+        out.append(f"{rel}#{where}: {e.message[:200]}")
+    return out
+
+
+def _consecutive(months: list[str]) -> bool:
+    idx = [month_index(m) for m in months]
+    return all(b - a == 1 for a, b in zip(idx, idx[1:], strict=False))
+
+
+def _series_problems(rel: str, doc: dict) -> list[str]:
+    """Checks on a news or search file that a schema cannot express."""
+    out = []
+    months = doc["months"]
+    n = len(months)
+    if not _consecutive(months):
+        out.append(f"{rel}: months are not consecutive and in order")
+    for key in ("n_items", "n_outlets"):
+        if key in doc and len(doc[key]) != n:
+            out.append(f"{rel}#/{key}: {len(doc[key])} values for {n} months")
+    if len(doc["not_shown"]["share"]) != n:
+        out.append(f"{rel}#/not_shown/share: wrong length")
+    for cat, c in doc["categories"].items():
+        for key in ("share", "log_ratio", "rate_per_outlet", "ratio_to_reference"):
+            if c.get(key) is not None and len(c[key]) != n:
+                out.append(f"{rel}#/categories/{cat}/{key}: {len(c[key])} values for {n} months")
+        gate = c.get("gate") or doc["gate"]
+        if c["published"] and not gate["passes"]:
+            out.append(f"{rel}#/categories/{cat}: published without passing its gate")
+        if c["published"] and "validation" in c and not c["validation"]["passes"]:
+            out.append(f"{rel}#/categories/{cat}: published without passing validation")
+    for i in range(n):
+        total = sum(c["share"][i] or 0 for c in doc["categories"].values())
+        rest = doc["not_shown"]["share"][i]
+        if rest is not None and all(c["share"][i] is not None for c in doc["categories"].values()):
+            if abs(total + rest - 1) > 1e-6:
+                out.append(f"{rel}: shares in {months[i]} sum to {total + rest:.6f}, not 1")
+    return out
+
+
+def _official_problems(rel: str, doc: dict) -> list[str]:
+    out = []
+    if doc["published"] and not doc["gate"]["passes"]:
+        out.append(f"{rel}: published without passing its gate")
+    for block, where in ((doc, ""), (doc.get("backup") or {}, "/backup")):
+        for i, comp in enumerate(block.get("components", [])):
+            ends = [v["period_end"] for v in comp["values"]]
+            if ends != sorted(ends) or len(set(ends)) != len(ends):
+                out.append(f"{rel}#{where}/components/{i}: values are not in date order")
+            if not comp["values"]:
+                out.append(f"{rel}#{where}/components/{i}: a component with no values")
+    return out
+
+
+def validate_doc(rel: str, doc: Any) -> list[str]:
+    """Problems with one file, given its path under v3/data/ and its parsed content."""
+    kind = kind_of(rel)
+    if kind is None:
+        return [f"{rel}: not a file the contract knows"]
+    problems = _schema_problems(rel, doc, kind)
+    if problems:
+        return problems
+    if kind in ("news", "search"):
+        problems += _series_problems(rel, doc)
+    if kind == "official":
+        problems += _official_problems(rel, doc)
+    return problems
+
+
+def validate_dir(data_dir: Path) -> list[str]:
+    """Problems with a whole data folder. An empty list means it matches the contract."""
+    problems: list[str] = []
+    files = sorted(
+        p.relative_to(data_dir).as_posix()
+        for p in data_dir.rglob("*.json")
+        if "schemas" not in p.relative_to(data_dir).parts
+    )
+    docs: dict[str, Any] = {}
+    for rel in files:
+        try:
+            parsed = json.loads((data_dir / rel).read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            problems.append(f"{rel}: not valid JSON ({e})")
+            continue
+        kind = kind_of(rel)
+        shape = [f"{rel}: not a file the contract knows"] if kind is None else []
+        shape = shape or _schema_problems(rel, parsed, kind)
+        problems += shape or validate_doc(rel, parsed)
+        if not shape:
+            docs[rel] = parsed  # only well-shaped files take part in the cross-checks
+    for name in ("manifest.json", "cities.json", "status.json", "alignment.json", "methods.json"):
+        if name not in files:
+            problems.append(f"{name}: missing")
+    manifest = docs.get("manifest.json")
+    if manifest is not None:
+        listed = set(manifest["files"])
+        on_disk = set(files) - {"manifest.json"}
+        for rel in sorted(on_disk - listed):
+            problems.append(f"{rel}: on disk but not in manifest.json")
+        for rel in sorted(listed - on_disk):
+            problems.append(f"{rel}: in manifest.json but not on disk")
+        for rel in sorted(listed & on_disk):
+            digest = hashlib.sha256((data_dir / rel).read_bytes()).hexdigest()
+            if digest != manifest["files"][rel]["sha256"]:
+                problems.append(f"{rel}: content does not match the hash in manifest.json")
+    if "cities.json" not in docs:
+        return problems
+    issues = {i["id"]: i for i in config.issues()}
+    for city in docs["cities.json"]["cities"]:
+        cid = city["id"]
+        for kind in ("news", "search", "validation", "gaps"):
+            rel = f"{kind}/{cid}.json"
+            if rel not in files:
+                problems.append(f"{rel}: missing for a city in cities.json")
+            elif rel in docs and docs[rel]["city"] != cid:
+                problems.append(f"{rel}: says city {docs[rel]['city']!r}")
+        for issue, spec in issues.items():
+            rel = f"official/{cid}/{issue}.json"
+            if "official" in spec["voices"]:
+                if rel not in files:
+                    problems.append(f"{rel}: missing")
+                elif rel not in docs:
+                    continue
+                elif (docs[rel]["city"], docs[rel]["issue"]) != (cid, issue):
+                    problems.append(f"{rel}: city or issue does not match its path")
+            elif rel in files:
+                problems.append(f"{rel}: {issue} has no official voice")
+        for voice in ("news", "search"):
+            doc = docs.get(f"{voice}/{cid}.json")
+            if doc is None:
+                continue
+            want = [i for i, spec in issues.items() if voice in spec["voices"]]
+            if list(doc["categories"]) != want:
+                problems.append(f"{voice}/{cid}.json: categories do not match the issue list")
+            summary = city["voices"][voice]
+            pub = [k for k, c in doc["categories"].items() if c["published"]]
+            if summary["issues_published"] != pub or summary["published"] != doc["published"]:
+                problems.append(f"cities.json: {cid} {voice} summary does not match {voice} file")
+    known = {c["id"] for c in docs["cities.json"]["cities"]}
+    for rel, doc in docs.items():
+        if isinstance(doc, dict) and "city" in doc and doc["city"] not in known:
+            problems.append(f"{rel}: city {doc['city']!r} is not in cities.json")
+    return problems
+
+
+def write_schemas(out_dir: Path) -> list[str]:
+    """Write every schema to ``<out_dir>/schemas/``. Returns the file names."""
+    target = out_dir / "schemas"
+    target.mkdir(parents=True, exist_ok=True)
+    names = []
+    for name in SCHEMAS:
+        path = target / f"{name}.schema.json"
+        path.write_text(json.dumps(schema(name), indent=1) + "\n", encoding="utf-8")
+        names.append(path.name)
+    return names
