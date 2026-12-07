@@ -136,6 +136,106 @@ data {
   color: var(--ink-3);
 }
 
+/* Voices, gap bands, the playhead and its readout: shared by the stave and the issue chart. */
+.voice {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.voice--official {
+  stroke: var(--voice-official);
+  stroke-width: 2.25;
+}
+.voice--news {
+  stroke: var(--voice-news);
+  stroke-width: 2.25;
+  stroke-dasharray: 7 4;
+  stroke-linecap: butt;
+}
+.voice--search {
+  stroke: var(--voice-search);
+  stroke-width: 2.75;
+  stroke-dasharray: 0.1 5.2;
+}
+.stave__gap {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  background: var(--gap-wash);
+  border-inline: 1.5px solid var(--gap);
+}
+.stave__gap-label {
+  position: absolute;
+  top: -2px;
+  left: 6px;
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--gap-text);
+  font-weight: 600;
+}
+.stave__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.stave__readout {
+  position: absolute;
+  z-index: 3;
+  top: 0.25rem;
+  display: grid;
+  gap: 0.1rem;
+  transform: translate(-50%, -100%);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.stave__readout strong {
+  font-weight: 600;
+  color: var(--night-text-2);
+}
+.stave__readout .r {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  color: var(--night-text-2);
+}
+.stave__readout .r b {
+  color: var(--paper);
+  font-weight: 600;
+  min-width: 4.5em;
+}
+.stave__readout .r::before {
+  content: '';
+  width: 12px;
+  height: 0;
+  align-self: center;
+  border-top: 2px solid var(--night-official);
+}
+.stave__readout .r--news::before {
+  border-top: 2px dashed var(--night-news);
+}
+.stave__readout .r--search::before {
+  border-top: 2.5px dotted var(--night-search);
+}
+.stave__readout[hidden],
+.stave__cursor[hidden] {
+  display: none;
+}
+
+.stave__readout small {
+  color: var(--night-text-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
