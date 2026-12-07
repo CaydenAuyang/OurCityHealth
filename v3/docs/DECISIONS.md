@@ -5,6 +5,20 @@ write the decision and its reason here, keep going. Newest first within each sec
 
 ## News (Thread 5)
 
+- 2026-12-07. **Home share lowered from 35% to 25%.** After the borough fix, the New York
+  Daily News is New York's most covered city outlet with 89% of its places in the US, but
+  only 26% of its city items name New York because it also covers the nation. National
+  papers stay out at 25% (Mirror 25%, Guardian 23%, Daily Mail 23% for London). This is a
+  panel rule, not a publishing gate; the 85% about-city gate is unchanged.
+- 2026-12-07. **Country-code addresses must match the city's country.** The second run
+  still put a Polish, a Brazilian and two Dutch sites in London's panel with 50-69% of their
+  places in the UK; GDELT's place matching cannot catch that, the web address can. Endings
+  sold as generic names (.io, .tv, .fm, .cc) are ignored. Raising the home-country bar to
+  75% instead was rejected: it would drop Hong Kong's own papers, which name mainland places
+  often.
+- 2026-12-07. **Three more excluded hosts:** a Guadalajara (Spain) paper and a Manhattan,
+  Kansas radio station that GDELT places in London and New York, and a Saint Petersburg host
+  with four months of items placed in London and New York.
 - 2026-12-07. **Outlet panels match boroughs to their city.** The first discovery run found
   no rule outlets for New York or Hong Kong, because the gazetteer lists Brooklyn, Manhattan,
   Queens, the Bronx, Kowloon and Victoria as cities of their own and each place went to the

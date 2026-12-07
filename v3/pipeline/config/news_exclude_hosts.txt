@@ -20,3 +20,6 @@ lse.co.uk            # share-price news and forum posts
 marketscreener.com   # market data and company filings
 finanznachrichten.de # financial newswire republisher
 tvguide.co.uk        # TV listings
+nuevaalcarria.com    # Guadalajara (Spain) paper; GDELT puts many of its places in London
+1350kman.com         # Manhattan, Kansas radio; GDELT reads its Manhattan as New York
+spb.ru               # Saint Petersburg host; four months of items GDELT placed in London and New York

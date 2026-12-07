@@ -249,6 +249,29 @@ def test_home_country_rule_and_city_states():
     assert c.reasons_out[0] == "excluded host"
 
 
+@pytest.mark.parametrize(
+    "host, country",
+    [
+        ("hkcna.hk", "HK"),
+        ("bbc.co.uk", "GB"),
+        ("bonde.com.br", "BR"),
+        ("nytimes.com", None),
+        ("on.cc", None),
+        ("example.io", None),
+    ],
+)
+def test_site_country(host, country):
+    assert panels.site_country(host) == country
+
+
+def test_site_country_rule():
+    rows = [{**r, "kind": "pair"} for r in _disc("dziennik.pl", "london", 100)]
+    rows += [{**r, "kind": "any", "city": "*"} for r in _disc("dziennik.pl", "*", 120)]
+    rule = {**RULE, "site_country_must_match": True}
+    c = panels.candidates(rows, months=MONTHS, rule=rule, city_iso={"london": "GB"})[0]
+    assert c.reasons_out == ["site ends in a PL address, the city is in GB"]
+
+
 def test_parts_are_matched_as_their_city():
     c = config.load("news")
     parts = run.city_parts(c)

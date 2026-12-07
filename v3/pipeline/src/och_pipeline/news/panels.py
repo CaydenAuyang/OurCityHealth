@@ -8,7 +8,7 @@ domain) joins a city's panel when, over the window (thresholds in ``config/news.
 1. the city is the outlet's most covered city,
 2. at least ``min_home_share`` of the outlet's city-tagged items name the city,
 3. at least ``min_home_country_share`` of its items that name any place name a place in
-   the city's country,
+   the city's country, and a country-code web address (.pl, .com.br) is the city's country,
 4. the outlet has at least ``min_items_present`` such items in at least
    ``min_months_present_share`` of the window's months, and
 5. it is not on the exclusion list (aggregators, wires, press-release services).
@@ -31,6 +31,20 @@ from dataclasses import dataclass, field
 _DOMAIN = re.compile(
     r"([a-z0-9-]+[.](?:(?:co|com|net|org|gov|edu|ac|or|ne|go|gob)[.][a-z]{2}|[a-z0-9-]+))$"
 )
+
+
+# Country-code endings that are sold as generic names, so they say nothing about where a
+# site is (.io, .tv, .fm and so on).
+GENERIC_CC = frozenset("ac ai am cc co eu fm gg io la ly me nu sh to tv vc ws".split())
+
+
+def site_country(host: str) -> str | None:
+    """The ISO country of a host's country-code ending, or None: 'hkcna.hk' -> 'HK',
+    'bbc.co.uk' -> 'GB', 'nytimes.com' -> None, 'on.cc' -> None."""
+    tld = host.strip().lower().rsplit(".", 1)[-1]
+    if len(tld) != 2 or not tld.isalpha() or tld in GENERIC_CC:
+        return None
+    return "GB" if tld == "uk" else tld.upper()
 
 
 def domain(host: str) -> str:
@@ -105,11 +119,13 @@ def candidates(
     rule: Mapping,
     exclude_hosts: set[str] = frozenset(),
     city_countries: Mapping[str, str] | None = None,
+    city_iso: Mapping[str, str] | None = None,
 ) -> list[Candidate]:
     """Every host-city pair in the discovery rows, with what was measured and why it is out.
 
     city_countries: city -> GDELT country code. Cities missing here take the code from their
     first-level area in the discovery rows (its first two letters).
+    city_iso: city -> ISO country code (the gazetteer's), for the site-country check.
     """
     window = set(months)
     d = split_rows(rows)
@@ -161,6 +177,10 @@ def candidates(
                 f"{c.home_share:.0%} of its city items name the city "
                 f"(needs {rule['min_home_share']:.0%})"
             )
+        sc = site_country(host)
+        iso = (city_iso or {}).get(city)
+        if rule.get("site_country_must_match") and sc and iso and sc != iso:
+            c.reasons_out.append(f"site ends in a {sc} address, the city is in {iso}")
         need = rule.get("min_home_country_share")
         if need and c.home_country_share is not None and c.home_country_share < need:
             c.reasons_out.append(

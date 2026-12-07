@@ -41,7 +41,10 @@ panel:
   # this city is the outlet's most covered city among items that name any city,
   home_city_rank: 1
   # at least this share of the outlet's city-tagged items name this city,
-  min_home_share: 0.35
+  # 0.25, calibrated 2026-12-07 on the test cities (was 0.35): the main daily of a very
+  # large city also covers its nation, and at 0.35 the New York Daily News (26%) was out.
+  # National papers stay out at 0.25 (Mirror 25%, Guardian 23%, Daily Mail 23% for London).
+  min_home_share: 0.25
   # it has at least this many city items in each month it counts as present,
   min_items_present: 20
   # and it is present in at least this share of the window's months.
@@ -50,7 +53,14 @@ panel:
   # city's country. A paper whose places are mostly in another country is not the city's
   # local news, even if GDELT put many of its places in the city: in the 2026-12-07 run a
   # Polish and a Spanish paper led London's candidates that way.
+  # 0.3 and not higher because Hong Kong's own papers name mainland places often
+  # (on.cc 55%, Sing Tao 38% Hong Kong).
   min_home_country_share: 0.3
+  # A site with a country-code address (.pl, .nl, .com.br) must be in the city's country.
+  # The second run on 2026-12-07 still put Polish, Dutch and Brazilian sites in London's
+  # panel with 50-69% of their places in the UK, which GDELT's place matching cannot catch.
+  # Endings sold as generic names (.io, .tv, .fm, .cc) are ignored.
+  site_country_must_match: true
   max_outlets: 15
   # Hosts that are never local outlets (aggregators, wires, press-release services).
   exclude_hosts_file: config/news_exclude_hosts.txt

@@ -28,8 +28,10 @@ That gives, for every outlet, how many of its items name each city and each coun
 An outlet joins a city's panel when:
 
 - the city is the outlet's most covered city,
-- at least 35% of the outlet's city-tagged items name the city,
+- at least 25% of the outlet's city-tagged items name the city (35% at first; the New York
+  Daily News, at 26%, showed that a very large city's own daily also covers its nation),
 - at least 30% of its items that name any place name a place in the city's country,
+- a site with a country-code address (.pl, .nl, .com.br) is in the city's country,
 - it has 20 or more such items in at least 90% of the window's months, and
 - it is not an aggregator, wire, press-release, market-data or listings site
   (`news_exclude_hosts.txt`).

@@ -185,6 +185,7 @@ def step_panels(args) -> None:
         rule=c["panel"],
         exclude_hosts=exclude_hosts(c),
         city_countries=country_level(c),
+        city_iso={x.id: x.country_code for x in C.load()},
     )
     chosen = panels.select(cands, rule=c["panel"], section_outlets=section_outlets(c))
     for outs in chosen.values():
