@@ -1,17 +1,33 @@
 ---
-// Placeholder until Thread 2 (design system) and Thread 3 (front door).
-// It states nothing about cities or scale, so there is nothing to trace yet.
+// The front door is not chosen yet. Until it is, the root lists the three directions.
+// Whichever Cayden picks moves here, and the other two are removed.
+import '../styles/chooser.css';
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const doors = [
+  { id: 'a', name: 'Earth at night', say: 'Find your city on the night side of the Earth, and go in through its light.' },
+  { id: 'b', name: 'One sentence', say: 'A finding from the data, set as large as the window, with the lines it is about behind it.' },
+  { id: 'c', name: 'The score', say: 'One city, every stave edge to edge, playing through time.' },
+];
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OurCityHealth</title>
-  </head>
-  <body>
-    <main>
-      <h1>OurCityHealth</h1>
-      <p>This site is being rebuilt.</p>
-    </main>
-  </body>
-</html>
+
+<Base title="Three front doors" description="OurCityHealth: what official statistics say, what local news covers and what people search for, city by city." theme="night" how={`${base}/b/#how`}>
+  <section class="chooser">
+    <h1 class="label">OurCityHealth is being rebuilt. Three ways in are being tried.</h1>
+    <ol>
+      {
+        doors.map((d, i) => (
+          <li>
+            <a href={`${base}/${d.id}/`}>
+              <span class="label chooser__letter" data-trace-exempt="ui">{d.id.toUpperCase()}</span>
+              <span class="display chooser__name">{d.name}</span>
+              <span class="chooser__say">{d.say}</span>
+              <span class="chooser__mark" aria-hidden="true"><i class:list={['mark', { 'mark--news': i === 1, 'mark--search': i === 2 }]} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>

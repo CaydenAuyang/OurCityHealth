@@ -187,7 +187,7 @@
 }
 [data-arrive='dive'] .arrive.is-live {
   background-color: transparent;
-  transition: background-color 0.45s linear;
+  transition: background-color 0.16s linear;
   animation: none;
 }
 [data-arrive='dive'] .arrive.is-over {

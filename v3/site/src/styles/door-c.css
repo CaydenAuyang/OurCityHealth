@@ -1,0 +1,237 @@
+/* Front door C: the stage. Staves edge to edge on top, a band of words under them. */
+.stage__band,
+.stage__hint {
+  display: none;
+}
+.stage__noscript {
+  padding: var(--s-6) var(--gutter);
+  color: var(--fg-2);
+  max-width: 40rem;
+}
+.js .stage {
+  --band-h: clamp(13.5rem, 30svh, 19rem);
+  --band-read-x: 31%;
+  --band-read-w: 37%;
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  display: grid;
+  grid-template-rows: var(--mast-h) minmax(0, 1fr) var(--band-h);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.js .stage__scores {
+  grid-row: 2;
+  min-height: 0;
+  position: relative;
+}
+.js .stage__band {
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: var(--band-read-x) var(--band-read-w) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  min-height: 0;
+}
+.js .stage__id {
+  padding: var(--s-5) var(--s-5) var(--s-4) var(--gutter);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stage__kicker {
+  color: var(--fg-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.stage__kicker span {
+  white-space: nowrap;
+}
+.stage__kicker .mark {
+  width: 1.3rem;
+  margin: 0 0.45rem 0 0;
+  vertical-align: 0.3em;
+  border-top-width: 2px;
+}
+.js .stage__name {
+  font-size: clamp(3.25rem, min(7.4vw, 15svh), 9rem);
+  margin-top: auto;
+  white-space: nowrap;
+  margin-left: -0.03em;
+}
+.stage__name [hidden] {
+  display: none;
+}
+.stage__pick {
+  margin-top: var(--s-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  color: var(--fg-3);
+}
+.stage__pick button,
+.stage__pick a {
+  padding-block: 0.3rem;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.stage__pick button:hover,
+.stage__pick a:hover,
+.stage__pick [aria-pressed='true'] {
+  color: var(--fg);
+}
+.js .stage__clock {
+  position: relative;
+  padding: var(--s-5) var(--gutter) var(--s-4) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-width: 0;
+}
+.stage__year {
+  font-size: clamp(5.5rem, min(15vw, 24svh), 17rem);
+  line-height: 0.74;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sodium);
+  padding-right: 0.06em;
+  min-height: 0.74em;
+}
+.stage__controls {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem 1.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  color: var(--fg-2);
+}
+.stage__controls [data-stage-month] {
+  min-width: 5.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stage__play,
+.stage__open {
+  color: var(--fg);
+  text-decoration: none;
+  padding-block: 0.3rem;
+}
+.stage__open[hidden] {
+  display: none;
+}
+.stage__open span:last-child {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-swift);
+}
+.stage__open:hover span:last-child {
+  transform: translateX(4px);
+}
+/* A hint that fades once the visitor has taken the playhead. */
+.js .stage__hint {
+  display: block;
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--mast-h) + 2.6rem);
+  z-index: 3;
+  color: var(--fg-2);
+  padding: 0.22rem 0.62rem 0.18rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.js .stage.is-touched .stage__hint {
+  opacity: 0;
+}
+/* The whole stage waits behind the loader, then the staves rule themselves in. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .stage .stave__staff .line,
+  .js .stage .stave__staff .bar {
+    transition:
+      opacity 0.9s var(--ease-out),
+      transform 1.2s var(--ease-swift);
+    transform-origin: left center;
+  }
+  .js .stage:not(.is-open) .stave__staff .line {
+    transform: scaleX(0);
+  }
+  .js .stage:not(.is-open) .stave__staff .bar,
+  .js .stage:not(.is-open) .stave__ghost,
+  .js .stage:not(.is-open) .stave__name,
+  .js .stage:not(.is-open) .gapband {
+    opacity: 0 !important;
+  }
+  .js .stage .stave__ghost,
+  .js .stage .stave__name,
+  .js .stage .gapband {
+    transition: opacity 0.9s var(--ease-out) 0.5s;
+  }
+  .js .stage .stave:nth-child(n) .stave__staff .line {
+    transition-delay: calc(var(--k, 0) * 45ms);
+  }
+  .js .stage:not(.is-open) .stage__band > * {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  .js .stage__band > * {
+    transition:
+      opacity 0.8s var(--ease-out) 0.35s,
+      transform 1s var(--ease-swift) 0.35s;
+  }
+}
+
+@media (max-width: 60rem) {
+  .js .stage {
+    --band-h: 44svh;
+    grid-template-rows: var(--mast-h) minmax(0, 1fr) var(--band-h);
+  }
+  .js .stage__band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .js .stage__id {
+    grid-column: 1;
+    grid-row: 1;
+    padding: var(--s-3) 0 0 var(--gutter);
+  }
+  .stage__kicker {
+    display: none;
+  }
+  .js .stage__name {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    margin-top: 0;
+  }
+  .stage__pick {
+    margin-top: var(--s-1);
+    gap: 0 0.9rem;
+  }
+  .js .stage__slot {
+    display: none;
+  }
+  .js .stage__clock {
+    grid-column: 2;
+    grid-row: 1;
+    padding: var(--s-3) var(--gutter) 0 0;
+  }
+  .stage__year {
+    font-size: clamp(3.5rem, 20vw, 6rem);
+  }
+  .stage__controls {
+    position: absolute;
+    right: var(--gutter);
+    top: calc(100% + 0.2rem);
+    width: 60vw;
+    gap: 0 1rem;
+    display: none;
+  }
+  /* On a phone the reading takes the lower part of the band. */
+  .js .stage .score--stage .stave__reading {
+    top: calc(100% + 7.2rem);
+    height: calc(var(--band-h) - 7.2rem);
+  }
+  .js .stage__hint {
+    top: auto;
+    bottom: calc(var(--band-h) + 0.5rem);
+  }
+}

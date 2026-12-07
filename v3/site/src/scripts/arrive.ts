@@ -29,7 +29,7 @@ void main() {
   float open = smoothstep(0.0, 0.3, u_t);
   gl_PointSize = mix(mix(30.0, 5.0, open), mix(1.4, 2.3, lands), e) * u_dpr;
   v_col = mix(vec3(1.0, 0.87, 0.66), a_col, smoothstep(0.15, 0.85, e));
-  v_a = mix(mix(0.34, 0.2, open), 0.92, e) * mix(1.0 - smoothstep(0.5, 1.0, t), 1.0, lands);
+  v_a = mix(mix(0.5, 0.24, open), 0.92, e) * mix(1.0 - smoothstep(0.5, 1.0, t), 1.0, lands);
 }`;
 const FRAG = `
 precision mediump float;

@@ -10,7 +10,7 @@ import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
 import { BOX } from '../lib/score';
 import { periodLabel } from '../lib/format';
 import { sound } from './audio';
-import { clamp, dataUrl, monthLong, monthShort, onFrame, reduced } from './core';
+import { clamp, dataFile, monthLong, monthShort, onFrame, reduced } from './core';
 
 interface Play {
   id: 'official' | 'news' | 'search';
@@ -37,6 +37,7 @@ interface Voice {
   pts: Vertex[];
   tick: HTMLElement;
   values?: Map<number, { v: number; period: string }>;
+  last?: { v: number; period: string; t: number };
 }
 interface Stave {
   el: HTMLElement;
@@ -53,19 +54,6 @@ interface AttentionFile {
   months: string[];
   categories: Record<string, { share: (number | null)[] }>;
 }
-
-const files = new Map<string, Promise<unknown>>();
-const dataFile = <T,>(file: string): Promise<T> => {
-  let hit = files.get(file);
-  if (!hit) {
-    hit = fetch(dataUrl(file)).then((r) => {
-      if (!r.ok) throw new Error(`${file}: ${r.status}`);
-      return r.json();
-    });
-    files.set(file, hit);
-  }
-  return hit as Promise<T>;
-};
 
 async function loadValues(v: Voice): Promise<void> {
   if (v.values) return;
@@ -84,6 +72,8 @@ async function loadValues(v: Voice): Promise<void> {
   }
   const pts = p.mode === 'mean' ? trailingMean(obs, p.perYear) : p.mode === 'yoy' ? yearOnYear(obs) : obs;
   v.values = new Map(pts.map((d) => [d.t, { v: d.v, period: d.period }]));
+  const end = pts[pts.length - 1];
+  if (end) v.last = { v: end.v, period: end.period, t: end.t };
 }
 
 const fmt = (v: number, d: number): string => v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -115,6 +105,8 @@ function reading(v: Voice, t: number): { v: number; period: string; t: number } 
     const hit = v.values.get(t + k);
     if (hit) return { ...hit, t: t + k };
   }
+  // Past a voice's latest period, its latest figure stands, said with its own date.
+  if (v.last && t > v.last.t) return v.last;
   return undefined;
 }
 
@@ -150,7 +142,9 @@ export class ScoreView {
     this.live.setAttribute('aria-live', 'polite');
     el.append(this.live);
 
-    this.staves = [...el.querySelectorAll<HTMLElement>('[data-stave]')].map((li) => {
+    // The stage plays the staves that have an official measure.
+    const items = [...el.querySelectorAll<HTMLElement>('[data-stave]')].filter((li) => this.mode === 'sheet' || !li.classList.contains('stave--coda'));
+    this.staves = items.map((li) => {
       const plays = JSON.parse(li.dataset.voices ?? '[]') as Play[];
       const paths = [...li.querySelectorAll<SVGPathElement>('path[data-voice]')];
       const holder = li.querySelector<HTMLElement>('.stave__voices')!;

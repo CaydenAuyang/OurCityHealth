@@ -93,3 +93,37 @@ export const monthShort = (t: number): string => `${MONTHS[((t % 12) + 12) % 12]
 /** Tell the rest of the page something happened (the loader finished, a door is ready). */
 export const emit = (name: string, detail?: unknown): void => void document.dispatchEvent(new CustomEvent(name, { detail }));
 export const once = (name: string): Promise<void> => new Promise((r) => document.addEventListener(name, () => r(), { once: true }));
+
+/** Resolves when the loader has gone (at once if there is none, or it already has). */
+export const ready = (): Promise<void> => ((window as unknown as { ochReady?: boolean }).ochReady ? Promise.resolve() : once('och:ready'));
+
+/** Where a page of the site is. A preview served as plain files needs the file named. */
+export const pageUrl = (path: string): string => `${base()}${path}${document.documentElement.dataset.index ?? ''}`;
+
+const files = new Map<string, Promise<unknown>>();
+const get = (url: string): Promise<unknown> => {
+  let hit = files.get(url);
+  if (!hit) {
+    hit = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return r.json();
+    });
+    files.set(url, hit);
+  }
+  return hit;
+};
+/**
+ * One of the public data files under /data/, fetched once. A preview may ship each
+ * city's files as one pack (data/pack/{city}.json, a map from file name to content).
+ */
+export function dataFile<T>(file: string): Promise<T> {
+  if (document.documentElement.dataset.pack !== undefined) {
+    const city = (file.split('/')[1] ?? '').replace(/\.json$/, '');
+    return get(dataUrl(`pack/${city}.json`)).then((pack) => {
+      const hit = (pack as Record<string, T>)[file];
+      if (hit === undefined) throw new Error(`${file}: not in the pack`);
+      return hit;
+    });
+  }
+  return get(dataUrl(file)) as Promise<T>;
+}

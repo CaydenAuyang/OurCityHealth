@@ -459,3 +459,27 @@ html.is-locked {
     display: none;
   }
 }
+
+/* ---------- The dive: a front door ends in light, and the city page begins in it ---------- */
+.bloom {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  pointer-events: none;
+  visibility: hidden;
+  background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), #fff 0, var(--sodium-hot) 28vmax);
+  clip-path: circle(0 at var(--bx, 50%) var(--by, 50%));
+}
+.bloom[data-shape='bar'] {
+  background: linear-gradient(90deg, var(--sodium-hot), #fff var(--bx, 50%), var(--sodium-hot));
+  clip-path: inset(0 calc(100% - var(--bx, 50%)) 0 var(--bx, 50%));
+}
+.is-diving .bloom {
+  visibility: visible;
+  clip-path: circle(150vmax at var(--bx, 50%) var(--by, 50%));
+  transition: clip-path 0.8s cubic-bezier(0.7, 0, 0.84, 0);
+}
+.is-diving .bloom[data-shape='bar'] {
+  clip-path: inset(0 0 0 0);
+  transition-duration: 0.7s;
+}

@@ -104,47 +104,6 @@
 .stave__ghost {
   display: none;
 }
-.halo {
-  display: none;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-[data-theme='night'] .halo {
-  display: block;
-  stroke-width: 9;
-  opacity: 0.16;
-}
-.halo--official {
-  stroke: var(--c-official);
-}
-.halo--news {
-  stroke: var(--c-news);
-}
-.halo--search {
-  stroke: var(--c-search);
-}
-
-.gapband {
-  position: absolute;
-  top: 22%;
-  bottom: 22%;
-  background: var(--c-gap-wash);
-  border-inline: 1.5px solid var(--c-gap);
-}
-/* A strip along the top says which voice parted from the official line. */
-.gapband::before {
-  content: '';
-  position: absolute;
-  inset: -3px -1.5px auto;
-  height: 3px;
-  background: var(--c-news);
-}
-.gapband--search::before {
-  background: var(--c-search);
-}
-
 .score .dot {
   position: absolute;
   width: 9px;
@@ -434,10 +393,15 @@
   }
 }
 
-/* ---------- The stage: all staves in one screen, by night, playing through time. ---------- */
+.score[hidden] {
+  display: none !important;
+}
+
+/* ---------- The stage: every stave in one screen, edge to edge, by night, playing through time.
+   Only with script. Without it the same markup reads as the sheet above. ---------- */
 .js .score--stage {
-  --reading-w: clamp(19rem, 30vw, 31rem);
-  --label-room: 1.5rem;
+  --reading-w: 0px;
+  --label-room: 0px;
   --stave-h: 0px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -445,6 +409,8 @@
 }
 .js .score--stage .score__axis {
   position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  height: 2.1rem;
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -458,28 +424,83 @@
 .js .score--stage .score__system {
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
+  cursor: ew-resize;
 }
 .js .score--stage .stave {
   position: static;
   display: block;
   min-height: 0;
-  padding-right: var(--reading-w);
-  transition: opacity 0.5s var(--ease-out);
+  cursor: inherit;
+  outline-offset: -3px;
 }
 .js .score--stage .stave__plot {
   height: 100%;
   min-height: 0;
+  touch-action: none;
+}
+.js .score--stage .stave__field {
+  inset: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+/* The stage shows the staves that have an official measure; the coda is on the city page. */
+.js .score--stage .stave--coda {
+  display: none;
+}
+/* A stave is drawn taller than its row, so a line that leaves the staff crosses into the
+   next one, as notes do on a printed page. Staff and voices keep the same scale. */
+.js .score--stage .stave__field .stave__staff,
+.js .score--stage .stave__voices {
+  top: -36%;
+  bottom: -36%;
+  height: auto;
+}
+.js .score--stage .stave__field .stave__staff {
+  height: 172%;
+}
+.js .score--stage .stave__staff .bar {
+  opacity: 0.5;
+  /* Bar lines keep to the row while the staff is drawn taller. */
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.5814);
 }
 .js .score--stage .stave__ghost {
   display: block;
-  opacity: 0.2;
+  opacity: 0.26;
 }
 .js .score--stage .stave__ghost .voice {
-  stroke-width: 1.25;
+  stroke-width: 1;
+}
+/* What has been played is inked in; what is still to come stays faint. */
+.js .score--stage .stave[data-reveal] .stave__live {
+  clip-path: inset(-40px calc((1 - var(--play, 1)) * 100%) -40px -2px);
+  transition: none;
+}
+.js .score--stage .voice--official {
+  stroke-width: 2;
+}
+.js .score--stage .voice--news {
+  stroke-width: 2;
+  stroke-dasharray: 6 3.5;
+}
+.js .score--stage .voice--search {
+  stroke-width: 2.4;
+  stroke-dasharray: 0.1 4.6;
+}
+.js .score--stage .halo {
+  stroke-width: 7;
+  opacity: 0.14;
 }
 .js .score--stage .end,
 .js .score--stage .dot {
   display: none;
+}
+.js .score--stage .tick {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-width: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 0%, var(--bg));
 }
 .js .score--stage .stave__name {
   display: block;
@@ -488,74 +509,105 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  color: var(--fg);
-  padding: 0.2rem 0.6rem 0.16rem;
-  margin-left: -0.6rem;
+  color: var(--fg-2);
+  padding: 0.22rem 0.62rem 0.18rem;
+  margin-left: -0.62rem;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   transition:
-    color 0.4s,
-    background-color 0.4s;
+    color 0.35s,
+    background-color 0.35s;
 }
 .js .score--stage .stave.is-active .stave__name {
   background: var(--fg);
   color: var(--bg);
 }
 .js .score--stage.has-active .stave:not(.is-active) .stave__field {
-  opacity: 0.42;
-}
-.js .score--stage .stave__field {
-  transition: opacity 0.5s var(--ease-out);
+  opacity: 0.5;
 }
 .js .score--stage .gapband {
-  top: 12%;
-  bottom: 12%;
+  top: 14%;
+  bottom: 14%;
+  opacity: 0.8;
 }
-/* One reading at a time, in large type, beside the staves. */
+.js .score--stage .gapband::before {
+  display: none;
+}
+.js .score--stage .score__playhead {
+  background: var(--sodium);
+  box-shadow: 0 0 14px 1px rgb(255 178 63 / 0.6);
+}
+.js .score--stage .score__chip {
+  background: var(--sodium);
+  color: var(--night);
+}
+.js .score--stage .stave--first-coda::before {
+  display: none;
+}
+
+/* One reading at a time. It sits in the band under the staves (see door-c.css for the band). */
 .js .score--stage .stave__reading {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: var(--reading-w);
+  top: 100%;
+  left: var(--band-read-x, 32%);
+  width: var(--band-read-w, 36%);
+  height: var(--band-h, 16rem);
   border: 0;
-  padding: 0 var(--gutter) var(--s-5) var(--s-6);
-  justify-content: flex-end;
+  padding: var(--s-5) var(--s-5) var(--s-4) 0;
+  justify-content: flex-start;
+  overflow: hidden;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(0.75rem);
+  transform: translateY(0.6rem);
   transition:
-    opacity 0.35s var(--ease-out),
+    opacity 0.3s var(--ease-out),
     transform 0.6s var(--ease-swift),
-    visibility 0s 0.35s;
+    visibility 0s 0.3s;
 }
 .js .score--stage .stave.is-active .stave__reading {
   visibility: visible;
   opacity: 1;
   transform: none;
-  transition-delay: 0.08s, 0.08s, 0s;
+  transition-delay: 0.06s, 0.06s, 0s;
 }
 .js .score--stage .stave__issue {
-  font-size: var(--t-small);
   color: var(--fg-2);
 }
+.js .score--stage .stave__title {
+  font-size: var(--t-small);
+  color: var(--fg-2);
+  font-weight: 500;
+}
+.js .score--stage .reading {
+  margin-top: var(--s-2);
+}
+.js .score--stage .reading + .reading {
+  display: none;
+}
 .js .score--stage .reading__fig {
-  font-size: clamp(3.75rem, 7.4vw, 8.5rem);
+  font-size: clamp(3.25rem, 5.4vw, 6rem);
+}
+.js .score--stage .reading__rest {
+  font-size: clamp(1.15rem, 1.5vw, 1.6rem);
+  max-width: 26em;
+}
+.js .score--stage .atts {
+  margin-top: var(--s-3);
+  font-size: var(--t-micro);
+  gap: 0.15rem;
+}
+.js .score--stage .stave__note,
+.js .score--stage .att--gap {
+  display: none;
 }
 .js .score--stage .stave[data-reveal] .stave__reading > * {
   opacity: 1;
   transform: none;
 }
-.js .score--stage .stave[data-reveal] .stave__live {
-  clip-path: none;
-  transition: none;
-}
 .js .score--stage .stave[data-reveal] .dot,
 .js .score--stage .stave[data-reveal] .gapband {
   clip-path: none;
-  opacity: 1;
+  opacity: 0.55;
 }
 .js .score--stage .stave[data-reveal] .stave__staff .line {
   stroke-dasharray: none;
@@ -564,29 +616,20 @@
 }
 
 @media (max-width: 60rem) {
-  .js .score--stage {
-    --reading-w: 0px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-  .js .score--stage .stave {
-    padding-right: 0;
-  }
-  .js .score--stage .stave__reading {
-    position: fixed;
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    height: var(--stage-reading-h, 38svh);
-    padding: var(--s-4) var(--gutter) var(--s-5);
-    justify-content: flex-start;
-    overflow: hidden;
-  }
-  .js .score--stage .reading__fig {
-    font-size: clamp(3.25rem, 15vw, 5rem);
+  .js .score--stage .score__axis span.alt {
+    display: none;
   }
   .js .score--stage .stave__name {
+    font-size: 0.6875rem;
+    padding: 0.12rem 0.45rem 0.1rem;
+    margin-left: -0.45rem;
+  }
+  .js .score--stage .stave__reading {
     left: var(--gutter);
+    width: calc(100% - 2 * var(--gutter));
+    padding-top: var(--s-3);
+  }
+  .js .score--stage .reading__fig {
+    font-size: clamp(2.75rem, 13vw, 4rem);
   }
 }

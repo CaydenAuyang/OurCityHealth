@@ -10,8 +10,12 @@ const still = reduced();
 /* ---------- Loader: the staff draws while the years run ---------- */
 function runLoader(): void {
   const el = document.querySelector<HTMLElement>('[data-loader]');
-  if (!el || !root.classList.contains('is-loading')) {
+  const go = (): void => {
+    (window as unknown as { ochReady?: boolean }).ochReady = true;
     emit('och:ready');
+  };
+  if (!el || !root.classList.contains('is-loading')) {
+    go();
     return;
   }
   const years = (el.dataset.years ?? '').split(',').filter(Boolean);
@@ -28,7 +32,7 @@ function runLoader(): void {
     el.style.setProperty('--p', '1');
     if (out && years.length) out.textContent = years[years.length - 1];
     el.classList.add('is-out');
-    emit('och:ready');
+    go();
     window.setTimeout(() => {
       root.classList.remove('is-loading');
       el.remove();
@@ -37,12 +41,7 @@ function runLoader(): void {
     el.removeEventListener('pointerdown', end);
   };
   // The page's own work (a texture, a data file) can hold the last tenth of the line.
-  const hold: Promise<unknown> = (window as unknown as { ochHold?: Promise<unknown> }).ochHold ?? Promise.resolve();
   let held = false;
-  hold.then(
-    () => (held = true),
-    () => (held = true),
-  );
   window.setTimeout(() => (held = true), 4500);
   const run = tween(
     1900,
@@ -53,6 +52,11 @@ function runLoader(): void {
     ease.io,
   );
   run.done.then(() => {
+    const hold: Promise<unknown> = (window as unknown as { ochHold?: Promise<unknown> }).ochHold ?? Promise.resolve();
+    hold.then(
+      () => (held = true),
+      () => (held = true),
+    );
     const wait = (): void => {
       if (ended) return;
       if (held) end();
@@ -87,7 +91,56 @@ function turnTo(href: string, kind = 'turn'): void {
   } else turnTo(href);
 };
 
+/**
+ * A front door's way into a city: light opens from a point (or from the playhead's line),
+ * fills the window, and the city page picks it up (scripts/arrive.ts).
+ */
+(window as unknown as { ochDive?: (href: string, at?: { x: number; y: number; shape?: 'point' | 'bar' }) => void }).ochDive = (href, at) => {
+  if (still) {
+    location.href = href;
+    return;
+  }
+  const el = document.querySelector<HTMLElement>('[data-bloom]');
+  const x = at ? at.x / innerWidth : 0.5;
+  const y = at ? at.y / innerHeight : 0.5;
+  if (el) {
+    el.dataset.shape = at?.shape ?? 'point';
+    el.style.setProperty('--bx', `${(x * 100).toFixed(2)}%`);
+    el.style.setProperty('--by', `${(y * 100).toFixed(2)}%`);
+  }
+  try {
+    sessionStorage.setItem('och:arrive', 'dive');
+    sessionStorage.setItem('och:from', `${x.toFixed(4)},${y.toFixed(4)}`);
+  } catch {}
+  sound.ui('turn');
+  // One frame so the starting shape is painted before it opens.
+  requestAnimationFrame(() => root.classList.add('is-diving'));
+  window.setTimeout(() => {
+    location.href = href;
+  }, 840);
+};
+
+/** Fetch a page the visitor is about to open, so the turn lands on a ready page. */
+const fetched = new Set<string>();
+function prefetch(href: string): void {
+  if (fetched.has(href)) return;
+  fetched.add(href);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = href;
+  document.head.append(link);
+}
+(window as unknown as { ochPrefetch?: (href: string) => void }).ochPrefetch = prefetch;
+
 function pageTurns(): void {
+  document.addEventListener(
+    'pointerenter',
+    (e) => {
+      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (a && a.origin === location.origin && a.pathname !== location.pathname && !/\.\w+$/.test(a.pathname)) prefetch(a.href);
+    },
+    true,
+  );
   if (root.dataset.arrive === 'turn') {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -101,7 +154,7 @@ function pageTurns(): void {
   }
   // A page restored from the back/forward cache must not come back with its curtain closed.
   addEventListener('pageshow', (e) => {
-    if (e.persisted) root.classList.remove('is-leaving');
+    if (e.persisted) root.classList.remove('is-leaving', 'is-diving');
   });
   if (still) return;
   document.addEventListener('click', (e) => {
@@ -113,7 +166,10 @@ function pageTurns(): void {
     if (url.pathname === location.pathname && url.search === location.search) return;
     if (/\.(json|csv|pdf|png|jpg|svg|xml|txt)$/i.test(url.pathname)) return;
     e.preventDefault();
-    turnTo(a.href, a.dataset.arrive ?? 'turn');
+    if (a.dataset.dive !== undefined) {
+      const r = a.getBoundingClientRect();
+      (window as unknown as { ochDive: (href: string, at: { x: number; y: number }) => void }).ochDive(a.href, { x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 });
+    } else turnTo(a.href);
   });
 }
 

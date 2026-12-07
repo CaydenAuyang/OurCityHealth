@@ -264,6 +264,49 @@ data {
   background: var(--c-gap-wash);
 }
 
+/* A soft glow under a line by night, and the band that marks a gap. Shared by the score and the strips. */
+.halo {
+  display: none;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='night'] .halo {
+  display: block;
+  stroke-width: 9;
+  opacity: 0.16;
+}
+.halo--official {
+  stroke: var(--c-official);
+}
+.halo--news {
+  stroke: var(--c-news);
+}
+.halo--search {
+  stroke: var(--c-search);
+}
+
+.gapband {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  background: var(--c-gap-wash);
+  border-inline: 1.5px solid var(--c-gap);
+}
+/* A strip along the top says which voice parted from the official line. */
+.gapband::before {
+  content: '';
+  position: absolute;
+  inset: -3px -1.5px auto;
+  height: 3px;
+  background: var(--c-news);
+}
+.gapband--search::before {
+  background: var(--c-search);
+}
+
+
 /* Gap bands, the playhead and its readout on the issue page's stave. */
 .stave__gap {
   position: absolute;

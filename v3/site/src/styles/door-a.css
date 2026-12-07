@@ -1,0 +1,325 @@
+/* Front door A: the Earth at night fills the window. The words sit on it. */
+.earth {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+  background: var(--night);
+  outline-offset: -3px;
+}
+.earth__still,
+.earth__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.earth__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.earth__canvas {
+  opacity: 0;
+  transition: opacity 0.8s linear;
+  touch-action: none;
+  cursor: grab;
+}
+.earth.is-live .earth__canvas {
+  opacity: 1;
+}
+.earth.is-live .earth__still {
+  visibility: hidden;
+}
+.earth.is-dragging .earth__canvas {
+  cursor: grabbing;
+}
+@media (hover: hover) and (pointer: fine) {
+  .earth.is-live .earth__canvas {
+    cursor: none;
+  }
+}
+/* Night under the words, so they read against the lights. */
+.earth__shade {
+  position: absolute;
+  inset: 38% 0 0 0;
+  background: linear-gradient(to top, rgb(5 7 13 / 0.92) 0, rgb(5 7 13 / 0.66) 34%, transparent 100%);
+  pointer-events: none;
+}
+
+.earth__words {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--s-5);
+  pointer-events: none;
+}
+.earth__say {
+  font-size: clamp(2.7rem, min(7.2vw, 12.6svh), 9.25rem);
+  line-height: 1.03;
+  margin-left: -0.03em;
+}
+.earth__say .rise {
+  display: block;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.earth__say .v {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.034em;
+  text-underline-offset: 0.11em;
+  text-decoration-skip-ink: auto;
+}
+.earth__say .v--official {
+  text-decoration-color: var(--c-official);
+}
+.earth__say .v--news {
+  text-decoration-style: dashed;
+  text-decoration-color: var(--c-news);
+}
+.earth__say .v--search {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.05em;
+  text-decoration-color: var(--c-search);
+}
+.earth__lede {
+  margin-top: var(--s-5);
+  max-width: 27rem;
+  color: var(--fg-2);
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+
+/* Find a city: the box is a line of type. */
+.earth__find[hidden] {
+  display: none;
+}
+.earth__find {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--s-5) + 1.9rem);
+  width: min(24rem, 30vw);
+  display: grid;
+}
+.earth__find label {
+  color: var(--fg-2);
+}
+.earth__find input {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  color: var(--fg);
+  font-size: clamp(1.9rem, 2.9vw, 3rem);
+  line-height: 1.1;
+  padding: 0.1em 0 0.16em;
+  width: 100%;
+  transition: border-color 0.3s;
+}
+.earth__find input::placeholder {
+  color: var(--fg-3);
+  opacity: 0.75;
+  font-style: italic;
+}
+.earth__find input:focus {
+  outline: none;
+  border-bottom-color: var(--sodium);
+  box-shadow: 0 1px 0 var(--sodium);
+}
+.earth__hits {
+  display: grid;
+  margin-bottom: var(--s-4);
+}
+.earth__hits button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-4);
+  width: 100%;
+  text-align: left;
+  padding: 0.28rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--fg-2);
+}
+.earth__hits b {
+  font-family: var(--font-display);
+  font-stretch: 62.5%;
+  font-weight: 340;
+  font-size: clamp(1.6rem, 2.2vw, 2.3rem);
+  line-height: 1.05;
+  color: var(--fg);
+  transition: transform 0.5s var(--ease-swift);
+}
+.earth__hits button:hover b,
+.earth__hits button[aria-selected='true'] b {
+  font-style: italic;
+  transform: translateX(0.2em);
+  color: var(--sodium);
+}
+.earth__hits .none {
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: var(--t-small);
+}
+.earth__credit {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--s-5);
+  color: var(--fg-3);
+}
+
+/* Names set on the globe, for the cities with the most to read. */
+.earth__pin[hidden] {
+  display: none;
+}
+.earth__pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0;
+  margin: -1.05rem 0 0 -0.4rem;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+  will-change: transform;
+  transition: opacity 0.4s;
+  text-shadow:
+    0 0 6px var(--night),
+    0 0 14px var(--night),
+    0 0 2px var(--night);
+}
+.earth__pin i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--sodium);
+  transition: transform 0.5s var(--ease-swift);
+}
+.earth__pin:hover i,
+.earth__pin:focus-visible i {
+  transform: scale(1.8);
+}
+.earth.is-diving .earth__pin,
+.earth.is-diving .earth__words,
+.earth.is-diving .earth__find,
+.earth.is-diving .earth__credit,
+.earth.is-diving .earth__tag,
+.earth.is-diving .earth__lens {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+/* The lens: a ring of glass that trails the pointer, and the name of what is under it. */
+.earth__lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 0 30px rgb(255 255 255 / 0.06);
+  will-change: transform, width, height;
+  transition: opacity 0.4s;
+}
+.earth.has-lens .earth__lens {
+  opacity: 1;
+}
+.earth__tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: 0.15rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  will-change: transform;
+  white-space: nowrap;
+}
+.earth__tag.is-on {
+  opacity: 1;
+}
+.earth__tag b {
+  font-size: clamp(1.8rem, 2.6vw, 2.8rem);
+  line-height: 1;
+}
+.earth__tag span {
+  color: var(--fg-2);
+}
+.earth__tag.is-page span {
+  color: var(--sodium);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .earth .rise > span {
+    display: block;
+    animation: rise 1.2s var(--ease-swift) both;
+    animation-delay: calc(0.2s + var(--i, 0) * 0.11s);
+    animation-play-state: paused;
+  }
+  .js .earth.is-open .rise > span {
+    animation-play-state: running;
+  }
+  .js .earth .earth__lede,
+  .js .earth .earth__find,
+  .js .earth .earth__credit {
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-out) 1s;
+  }
+  .js .earth.is-open .earth__lede,
+  .js .earth.is-open .earth__find,
+  .js .earth.is-open .earth__credit {
+    opacity: 1;
+  }
+}
+.earth .rise {
+  overflow: hidden;
+}
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+@media (max-width: 46rem) {
+  .earth__words {
+    right: var(--gutter);
+    bottom: 8.6rem;
+  }
+  .earth__say {
+    font-size: clamp(2.3rem, 11.4vw, 4.2rem);
+  }
+  .earth__lede {
+    display: none;
+  }
+  .earth__find {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    bottom: 2.9rem;
+  }
+  .earth__find input {
+    font-size: 1.9rem;
+  }
+  .earth__credit {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--s-3);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .earth__shade {
+    inset: 30% 0 0 0;
+  }
+}

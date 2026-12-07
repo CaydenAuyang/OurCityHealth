@@ -1,0 +1,322 @@
+/* Front door B: one sentence, set as large as the window allows, over the lines it is about. */
+.finds {
+  position: relative;
+}
+.find {
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--mast-h) + 2.6rem) var(--gutter) var(--s-5);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-6);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.find__axis {
+  position: absolute;
+  inset: var(--mast-h) 0 auto 0;
+  height: 2rem;
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  border-block: 1px solid var(--line);
+}
+.find__axis span {
+  position: absolute;
+  top: 50%;
+  transform: translate(0.45rem, -50%);
+}
+.find__chip {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 0.14rem 0.55rem 0.1rem;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.find__chip[hidden] {
+  display: none;
+}
+/* The lines sit behind the words: faint everywhere, at full strength over the months the
+   sentence is about, and wherever the pointer is. */
+.find__lines {
+  position: absolute;
+  inset: calc(var(--mast-h) + 2rem) 0 0 0;
+  pointer-events: none;
+}
+.find__lines .strip {
+  position: absolute;
+  inset: 12% 0 20% 0;
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.26)), linear-gradient(90deg, transparent var(--g0), #000 var(--g0), #000 var(--g1), transparent var(--g1)),
+    radial-gradient(circle 17rem at var(--mx, -50rem) var(--my, -50rem), #000 20%, transparent 100%);
+  mask-image: linear-gradient(rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.26)), linear-gradient(90deg, transparent var(--g0), #000 var(--g0), #000 var(--g1), transparent var(--g1)),
+    radial-gradient(circle 17rem at var(--mx, -50rem) var(--my, -50rem), #000 20%, transparent 100%);
+}
+.find__lines .gapband {
+  top: -6%;
+  bottom: -10%;
+  border-inline-width: 1px;
+}
+.find__lines .voice--official {
+  stroke-width: 3;
+}
+.find__lines .voice--news {
+  stroke-width: 3;
+  stroke-dasharray: 9 5;
+}
+.find__lines .voice--search {
+  stroke-width: 3.5;
+  stroke-dasharray: 0.1 7;
+}
+
+.find__say {
+  position: relative;
+  align-self: center;
+  font-size: clamp(3.1rem, min(8.9vw, 17.5svh), 11.5rem);
+  line-height: 0.9;
+  max-width: 13.6em;
+  text-wrap: balance;
+  margin-left: -0.03em;
+}
+/* Each word sits in its own slot so it can rise into place. */
+.find__say .w {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.1em 0.14em 0.16em 0;
+  margin: -0.1em 0 -0.16em 0;
+  vertical-align: bottom;
+}
+.find__say .w > span {
+  display: inline-block;
+}
+.find__say .em > span {
+  font-style: italic;
+  font-weight: 300;
+}
+/* A voice's words carry its line: solid, dashed or dotted. The rule is drawn under each
+   word and the space after it, so it runs through the phrase and breaks with the line. */
+.find__say .v .w {
+  background-repeat: repeat-x;
+  background-position: 0 calc(100% - 0.105em);
+  background-size: 0.3em 0.034em;
+}
+.find__say .v .w:last-child {
+  padding-right: 0;
+  margin-right: 0.14em;
+}
+.find__say .v--official .w {
+  background-image: linear-gradient(var(--c-official), var(--c-official));
+}
+.find__say .v--news .w {
+  background-image: linear-gradient(90deg, var(--c-news) 64%, transparent 64%);
+  background-size: 0.3em 0.04em;
+}
+.find__say .v--search .w {
+  background-image: radial-gradient(circle at 50% 50%, var(--c-search) 0.027em, transparent 0.031em);
+  background-size: 0.125em 0.07em;
+  background-position: 0 calc(100% - 0.09em);
+}
+.find__say data {
+  font-variant-numeric: lining-nums;
+}
+
+.find__foot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) auto;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--s-5) var(--s-7);
+}
+.find__when {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--fg-2);
+}
+.find__when > span:first-child {
+  color: var(--fg);
+  font-weight: 600;
+}
+.find__when > span:last-child {
+  color: var(--fg-3);
+  font-stretch: 100%;
+  font-weight: 400;
+}
+.find__open {
+  display: grid;
+  justify-items: end;
+  gap: 0.9rem;
+  text-decoration: none;
+  text-align: right;
+}
+.find__open .display {
+  font-size: clamp(2.5rem, 5vw, 5.5rem);
+  transition: transform 0.6s var(--ease-swift);
+  transform-origin: right bottom;
+}
+.find__open:hover .display,
+.find__open:focus-visible .display {
+  font-style: italic;
+  transform: translateX(-0.12em);
+}
+.find__open .label span:last-child {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-swift);
+}
+.find__open:hover .label span:last-child {
+  transform: translateX(4px);
+}
+
+/* With script: one finding at a time, in one screen, and they turn. */
+.js .finds {
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+}
+.js .find {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  border: 0;
+  padding-bottom: 4.4rem;
+  visibility: hidden;
+}
+.js .find.is-on,
+.js .find.is-off {
+  visibility: visible;
+}
+.js .find.is-off {
+  pointer-events: none;
+}
+.finds__nav[hidden] {
+  display: none;
+}
+.finds__nav {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  color: var(--fg-3);
+  z-index: 2;
+}
+.finds__nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.4rem;
+  transition: color 0.3s;
+}
+.finds__nav a {
+  margin-left: auto;
+  text-decoration: none;
+  color: var(--fg);
+}
+.finds__nav button:hover,
+.finds__nav [aria-pressed='true'] {
+  color: var(--fg);
+}
+.finds__bar {
+  width: 2.6rem;
+  height: 1px;
+  background: var(--line-strong);
+  position: relative;
+  overflow: hidden;
+}
+.finds__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--fg);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .find .w > span {
+    transform: translateY(115%);
+  }
+  .js .find.is-on .w > span {
+    transform: none;
+    transition: transform 1s var(--ease-swift);
+    transition-delay: calc(0.25s + var(--k) * 28ms);
+  }
+  .js .find.is-off .w > span {
+    transform: translateY(-115%);
+    transition: transform 0.55s var(--ease-io);
+    transition-delay: calc(var(--k) * 10ms);
+  }
+  .js .find .strip__live {
+    clip-path: inset(-40px 100% -40px 0);
+  }
+  .js .find.is-on .strip__live {
+    clip-path: inset(-40px -1% -40px 0);
+    transition: clip-path 1.6s var(--ease-io) 0.2s;
+  }
+  .js .find.is-off .strip__live {
+    clip-path: inset(-40px 0 -40px 100%);
+    transition: clip-path 0.6s var(--ease-io);
+  }
+  .js .find .gapband,
+  .js .find .find__foot,
+  .js .find .find__axis span,
+  .js .find .strip__staff {
+    opacity: 0;
+    transition: opacity 0.4s linear;
+  }
+  .js .find.is-on .gapband,
+  .js .find.is-on .find__foot,
+  .js .find.is-on .find__axis span,
+  .js .find.is-on .strip__staff {
+    opacity: 1;
+    transition: opacity 0.9s var(--ease-out) 0.9s;
+  }
+  /* Nothing moves until the loader has gone. */
+  .js.is-loading .find.is-on .w > span {
+    transform: translateY(115%);
+  }
+  .js.is-loading .find.is-on .strip__live {
+    clip-path: inset(-40px 100% -40px 0);
+  }
+}
+@media (max-width: 60rem) {
+  .find {
+    padding-top: calc(var(--mast-h) + 2.4rem);
+  }
+  .find__say {
+    font-size: clamp(2.6rem, 12.6vw, 5.5rem);
+    line-height: 0.92;
+    align-self: start;
+    margin-top: var(--s-4);
+  }
+  .find__axis span.alt {
+    display: none;
+  }
+  .find__lines .strip {
+    inset: 46% 0 16% 0;
+  }
+  .find__foot {
+    grid-template-columns: 1fr;
+  }
+  .find__when > span:last-child {
+    display: none;
+  }
+  .find__open {
+    justify-items: start;
+    text-align: left;
+  }
+  .find__open .display {
+    display: none;
+  }
+  .finds__nav {
+    gap: var(--s-3);
+  }
+  .finds__bar {
+    width: 1.2rem;
+  }
+  .finds__nav a {
+    display: none;
+  }
+}
