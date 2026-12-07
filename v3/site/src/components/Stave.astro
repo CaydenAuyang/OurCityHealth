@@ -1,0 +1,241 @@
+---
+// One stave: five lines, three voices. Lines are SVG stretched to the column
+// width with non-scaling strokes; dots and labels are HTML so they stay crisp.
+import type { IssueVM } from '../lib/data';
+import { STAVE, staveVoices, yearTicks } from '../lib/stave';
+
+interface Gap {
+  /** Months since January 2000. */
+  start: number;
+  end: number;
+}
+interface Props {
+  issue: IssueVM;
+  t0: number;
+  t1: number;
+  gaps?: Gap[];
+}
+const { issue, t0, t1, gaps = [] } = Astro.props;
+const voices = staveVoices(issue, t0, t1);
+const ticks = yearTicks(t0, t1);
+const lines = [0, 1, 2, 3, 4].map((i) => STAVE.top + i * STAVE.gap);
+const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+const payload = JSON.stringify({
+  t0,
+  t1,
+  voices: voices.map((v) => ({ id: v.id, label: v.label, unit: v.unit, scale: v.scale, decimals: v.decimals, smoothed: v.smoothed, pts: v.pts })),
+});
+---
+
+<div class="stave" data-stave data-reveal tabindex="0" role="group" aria-label={`${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}>
+  <svg class="stave__staff" viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
+    {ticks.map((t) => <line class="bar" x1={t.x * 10} x2={t.x * 10} y1={STAVE.top} y2={STAVE.top + 4 * STAVE.gap} />)}
+    {lines.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={STAVE.width} y1={y} y2={y} />)}
+  </svg>
+  {
+    gaps.map((g) => (
+      <div class="stave__gap" style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`}>
+        <span class="stave__gap-label">Gap</span>
+      </div>
+    ))
+  }
+  <div class="stave__voices">
+    <svg viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
+      {voices.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
+    </svg>
+    {
+      voices.map((v) => (
+        <>
+          <span class={`dot dot--${v.id}`} style={`left:${v.endX}%;top:${v.endY}px`} />
+          {Math.abs(v.labelY - v.endY) > 1 && (
+            <svg class="leader" style={`left:${v.endX}%;top:${Math.min(v.endY, v.labelY)}px;height:${Math.abs(v.labelY - v.endY)}px`} viewBox="0 0 14 10" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="4" y1={v.labelY > v.endY ? 0 : 10} x2="14" y2={v.labelY > v.endY ? 10 : 0} />
+            </svg>
+          )}
+          <span class="end" style={`left:${v.endX}%;top:${v.labelY}px`}>
+            {v.label}
+          </span>
+        </>
+      ))
+    }
+  </div>
+  <div class="stave__cursor" hidden></div>
+  <div class="stave__readout" role="status" aria-live="polite" hidden></div>
+  <script type="application/json" set:html={payload} />
+</div>
+
+<style>
+  .stave {
+    position: relative;
+    height: 152px;
+    margin-right: 4.25rem; /* room for the end labels */
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .stave:focus-visible {
+    outline-offset: 6px;
+  }
+  .stave svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .line,
+  .bar {
+    stroke: var(--staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .line.mid {
+    stroke: var(--staff-mid);
+  }
+  .stave__voices {
+    position: absolute;
+    inset: 0;
+  }
+  .voice {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .voice--official {
+    stroke: var(--voice-official);
+    stroke-width: 2.25;
+  }
+  .voice--news {
+    stroke: var(--voice-news);
+    stroke-width: 2.25;
+    stroke-dasharray: 7 4;
+    stroke-linecap: butt;
+  }
+  .voice--search {
+    stroke: var(--voice-search);
+    stroke-width: 2.75;
+    stroke-dasharray: 0.1 5.2;
+  }
+  .dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+  .dot--official {
+    background: var(--voice-official);
+  }
+  .dot--news {
+    background: var(--voice-news);
+  }
+  .dot--search {
+    background: var(--voice-search);
+  }
+  .end {
+    position: absolute;
+    transform: translate(14px, -50%);
+    font-size: var(--step--1);
+    line-height: 1;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .stave svg.leader {
+    inset: auto;
+    width: 14px;
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+  }
+  .leader line {
+    vector-effect: non-scaling-stroke;
+  }
+  .stave__gap {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    background: var(--gap-wash);
+    border-inline: 1.5px solid var(--gap);
+  }
+  .stave__gap-label {
+    position: absolute;
+    top: -2px;
+    left: 6px;
+    font-size: var(--step--1);
+    line-height: 1.4;
+    color: var(--gap-text);
+    font-weight: 600;
+  }
+  .stave__cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+  /* Draw-in: lines wipe in from the left, then gap bands open. Script adds .is-in. */
+  :global(.js) .stave[data-reveal] .stave__voices {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+  :global(.js) .stave[data-reveal] .stave__gap {
+    clip-path: inset(0 50%);
+  }
+  :global(.js) .stave[data-reveal].is-in .stave__voices {
+    clip-path: inset(-12px -6rem -12px -12px);
+    transition: clip-path var(--dur-draw) var(--ease-out);
+  }
+  :global(.js) .stave[data-reveal].is-in .stave__gap {
+    clip-path: inset(0 0);
+    transition: clip-path var(--dur-wipe) var(--ease-out) calc(var(--dur-draw) * 0.7);
+  }
+  .stave__readout {
+    position: absolute;
+    z-index: 3;
+    top: 0.25rem;
+    display: grid;
+    gap: 0.1rem;
+    transform: translate(-50%, -100%);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--step--1);
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .stave__readout :global(strong) {
+    font-weight: 600;
+    color: var(--night-text-2);
+  }
+  .stave__readout :global(.r) {
+    display: flex;
+    gap: 0.5em;
+    align-items: baseline;
+    color: var(--night-text-2);
+  }
+  .stave__readout :global(.r b) {
+    color: var(--paper);
+    font-weight: 600;
+    min-width: 4.5em;
+  }
+  .stave__readout :global(.r)::before {
+    content: '';
+    width: 12px;
+    height: 0;
+    align-self: center;
+    border-top: 2px solid var(--night-official);
+  }
+  .stave__readout :global(.r--news)::before {
+    border-top: 2px dashed var(--night-news);
+  }
+  .stave__readout :global(.r--search)::before {
+    border-top: 2.5px dotted var(--night-search);
+  }
+  .stave__readout[hidden],
+  .stave__cursor[hidden] {
+    display: none;
+  }
+</style>
