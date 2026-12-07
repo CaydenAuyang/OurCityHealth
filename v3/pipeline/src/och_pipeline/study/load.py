@@ -150,9 +150,13 @@ def series_rows(series_id: str) -> list[dict]:
     ]
 
 
-def official_series(series_id: str) -> OfficialSeries | None:
-    """The series as the pairing code wants it, or None when it has no values."""
-    rows = series_rows(series_id)
+def official_series(series_id: str, rows: list[dict] | None = None) -> OfficialSeries | None:
+    """The series as the pairing code wants it, or None when it has no values.
+
+    ``rows`` replaces the study's rows (Thread 4's refetched series); the study reproduction
+    never passes it.
+    """
+    rows = series_rows(series_id) if rows is None else rows
     if not rows:
         return None
     meta = official_meta().get(series_id, {})

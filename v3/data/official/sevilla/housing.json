@@ -1,0 +1,120 @@
+{
+ "contract_version": "1.2",
+ "city": "sevilla",
+ "issue": "housing",
+ "issue_name": "Housing",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": false, "measured": 1.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_sa1049v_es004c",
+  "role": "main",
+  "name": "Average annual rent for housing per m² - EUR, Sevilla",
+  "short_title": "Average rent per square meter",
+  "unit": "euros a year per square meter",
+  "unit_short": "€/m² a year",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_clivcon, indicator SA1049V, city ES004C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Sevilla (city, Eurostat ES004C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clivcon/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 1.0,
+ "freshness": {
+  "last_period_end": "2024-12-31",
+  "expected_next_by": "2027-12-31",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2023", "period_end": "2023-12-31", "value": 108.5, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-12-31", "value": 115.3, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2024",
+     "value": 115.3
+    },
+    "year_ago": {
+     "period": "2023",
+     "value": 108.5
+    },
+    "five_years_ago": null,
+    "change_1y": 6.8,
+    "change_1y_pct": 6.267281,
+    "change_5y": null,
+    "change_5y_pct": null,
+    "rate_12m": 6.267281,
+    "rate_12m_year_ago": null,
+    "highest": {
+     "period": "2024",
+     "value": 115.3
+    },
+    "lowest": {
+     "period": "2023",
+     "value": 108.5
+    },
+    "first": {
+     "period": "2023",
+     "value": 108.5
+    },
+    "n_values": 2
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2024-12", "value": 6.078725, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2024-12",
+  "value": 6.078725,
+  "break": false,
+  "direction": "worse"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

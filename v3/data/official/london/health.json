@@ -1,5 +1,5 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "london",
  "issue": "health",
  "issue_name": "Health",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": false, "measured": null, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": null, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "NHS England",
   "links": ["https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Open Government Licence v3.0",
+   "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "reuse": "open",
+   "conditions": "Acknowledge the source.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "NHS England statistics, published under OGL v3 unless stated otherwise. Not yet built.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "None possible: the backup is published on the same site and is also missing."
+  "fallback_used": "None possible: the backup is published on the same site and is also missing.",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [],
  "breaks": [],
@@ -74,10 +81,17 @@
   "source": {
    "publisher": "NHS England",
    "links": ["https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "reuse": "open",
+    "conditions": "Acknowledge the source.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "NHS England statistics, published under OGL v3 unless stated otherwise. Not yet built.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
   },
   "revisions": [],
   "breaks": [],
@@ -94,7 +108,7 @@
     {"id": "history", "passes": false, "measured": null, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": false, "measured": null, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

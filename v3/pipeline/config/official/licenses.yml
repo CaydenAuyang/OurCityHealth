@@ -1,0 +1,213 @@
+# Terms under which each official source lets us republish its figures.
+#
+# reuse:
+#   open                 anyone may republish, commercial or not, usually with attribution.
+#   non_commercial       republishing is allowed for non-commercial use. OurCityHealth is free and
+#                        non-commercial, so these pass the license check, with the conditions kept.
+#   permission_required  the terms reserve republication to written permission. Fails the check
+#                        until permission is on file.
+#   unverified           we could not read the terms. Fails the check.
+#
+# A license passes the official gate's license check when reuse is open or non_commercial.
+# `checked` is the date the terms were read at `evidence`; `quote` is the clause relied on.
+# `attribution` is the credit line a page must show next to the figures (null: credit the
+# publisher by name).
+licenses:
+  ogl-v3:
+    name: Open Government Licence v3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    reuse: open
+    attribution: "Contains public sector information licensed under the Open Government Licence v3.0."
+    conditions: Acknowledge the source.
+    evidence: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    checked: "2026-12-07"
+    quote: null
+  ogl-v2:
+    name: Open Government Licence v2.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/
+    reuse: open
+    attribution: "Contains public sector information licensed under the Open Government Licence v2.0."
+    conditions: Acknowledge the source.
+    evidence: https://data.london.gov.uk/dataset/mps-recorded-crime-geographic-breakdown-exy3m
+    checked: "2026-12-07"
+    quote: "The dataset page names the licence: Open Government Licence v2."
+  tfl-open-data:
+    name: Transport for London open data licence (based on Open Government Licence v2.0)
+    url: https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service
+    reuse: open
+    attribution: "Powered by TfL Open Data"
+    conditions: Show the attribution line.
+    evidence: https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service
+    checked: "2026-12-07"
+    quote: "based on version 2.0 of the Open Government Licence with specific amendments for Transport for London"
+  laqn-terms:
+    name: London Air Quality Network terms of use
+    url: https://londonair.org.uk/london/asp/copyright.asp
+    reuse: non_commercial
+    attribution: "London Air Quality Network, Imperial College London"
+    conditions: Informational and educational use only, not operational or commercial.
+    evidence: https://londonair.org.uk/london/asp/copyright.asp
+    checked: "2026-12-07"
+    quote: "limited to informational and educational purposes only ... NOT for operational or commercial purposes"
+  bls-public-domain:
+    name: Public domain (US Bureau of Labor Statistics)
+    url: https://www.bls.gov/opub/copyright-information.htm
+    reuse: open
+    attribution: "Source: US Bureau of Labor Statistics"
+    conditions: Cite BLS as the source.
+    evidence: https://www.bls.gov/opub/copyright-information.htm
+    checked: "2026-12-07"
+    quote: "everything that we publish, both in hard copy and electronically, is in the public domain"
+  fred-public-domain:
+    name: Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)
+    url: https://fred.stlouisfed.org/legal/terms_of_use.html
+    reuse: open
+    attribution: "Source: US Bureau of Labor Statistics via FRED"
+    conditions: Cite the original source and FRED. Applies only to series FRED marks as public domain.
+    evidence: https://fred.stlouisfed.org/legal/terms_of_use.html
+    checked: "2026-12-07"
+    quote: "may be used without permission, provided you do not engage in any prohibited use ... cite the data source and acknowledge that you obtained the data from FRED"
+  us-federal-public-domain:
+    name: Public domain (work of the US federal government, 17 U.S.C. section 105)
+    url: https://www.copyright.gov/title17/92chap1.html#105
+    reuse: open
+    attribution: null
+    conditions: Credit the agency.
+    evidence: https://www.copyright.gov/title17/92chap1.html#105
+    checked: "2026-12-07"
+    quote: "Copyright protection under this title is not available for any work of the United States Government"
+  census-public-domain:
+    name: Public domain (US Census Bureau, work of the US federal government)
+    url: https://www.copyright.gov/title17/92chap1.html#105
+    reuse: open
+    attribution: "Source: US Census Bureau"
+    conditions: Credit the Census Bureau. The API terms ask users not to imply endorsement.
+    evidence: https://www.copyright.gov/title17/92chap1.html#105
+    checked: "2026-12-07"
+    quote: null
+  nyc-open-data-law:
+    name: NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)
+    url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577
+    reuse: open
+    attribution: null
+    conditions: None stated. Credit the agency.
+    evidence: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577
+    checked: "2026-12-07"
+    quote: "Such public data sets shall be made available without any restrictions on their use"
+  nyc-gov-terms:
+    name: NYC.gov terms of use (all rights reserved)
+    url: https://www.nyc.gov/main/terms-of-use
+    reuse: permission_required
+    attribution: null
+    conditions: Material on NYC.gov outside NYC Open Data is the City's property; permission is requested from the agency.
+    evidence: https://www.nyc.gov/main/terms-of-use
+    checked: "2026-12-07"
+    quote: "are the property of the City of New York. All rights are reserved."
+  open-ny-terms:
+    name: Open NY Terms of Use (data.ny.gov)
+    url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data
+    reuse: open
+    attribution: "Source: New York State, data.ny.gov"
+    conditions: Use the data lawfully. The terms ask for no attribution, no re-posting of the license and no approval before re-use; the license is non-exclusive and revocable. (Read on Cayden's Mac 2026-12-07, PDF last modified 2013-03-08.)
+    evidence: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data
+    checked: "2026-12-07"
+    quote: null
+  data-gov-hk:
+    name: DATA.GOV.HK Terms and Conditions of Use
+    url: https://data.gov.hk/en/terms-and-conditions
+    reuse: open
+    attribution: "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
+    conditions: Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.
+    evidence: https://data.gov.hk/en/terms-and-conditions
+    checked: "2026-12-07"
+    quote: "browse, download, distribute, reproduce, hyperlink to, and print the Data for both commercial and non-commercial purposes on a free-of-charge basis"
+  hkpf-notice:
+    name: Hong Kong Police Force website copyright notice
+    url: https://www.police.gov.hk/ppp_en/11_useful_info/disclaimer.html
+    reuse: permission_required
+    attribution: null
+    conditions: Reproduction or making available to the public needs prior written authorization from the Hong Kong Police Force.
+    evidence: https://www.police.gov.hk/ppp_en/11_useful_info/disclaimer.html
+    checked: "2026-12-07"
+    quote: "strictly prohibited unless prior written authorization is obtained from HKPF"
+  hko-non-commercial:
+    name: Hong Kong Observatory conditions for non-commercial use
+    url: https://www.hko.gov.hk/en/publica/non-commercialuse.htm
+    reuse: non_commercial
+    attribution: "© The Government of the Hong Kong SAR. Material from Hong Kong Observatory publications."
+    conditions: Acknowledge the Government as owner, say the material is from an Observatory publication, show the Observatory's disclaimer and intellectual property notice. Permission can be withdrawn.
+    evidence: https://www.hko.gov.hk/en/publica/non-commercialuse.htm
+    checked: "2026-12-07"
+    quote: "The Government must be acknowledged as the intellectual property rights owner of the Materials"
+  epd-non-commercial:
+    name: Environmental Protection Department copyright statement
+    url: https://www.epd.gov.hk/eia/english/copyright/index.html
+    reuse: non_commercial
+    attribution: "Source: Environmental Protection Department, Hong Kong"
+    conditions: Acknowledge EPD as the source; non-commercial use only.
+    evidence: https://www.epd.gov.hk/eia/english/copyright/index.html
+    checked: "2026-12-07"
+    quote: "may be re-disseminated or reproduced, provided that the Environmental Protection Department (EPD), as the source of information, is acknowledged and that the re-dissemination or reproduction is for non-commercial use"
+  edb-notice:
+    name: Education Bureau website copyright notice
+    url: https://www.edb.gov.hk/en/important-notices/index.html
+    reuse: permission_required
+    attribution: null
+    conditions: Download for personal or non-commercial internal use only; making it available to the public needs prior written authorization.
+    evidence: https://www.edb.gov.hk/en/important-notices/index.html
+    checked: "2026-12-07"
+    quote: "solely for personal or non-commercial internal use"
+  world-bank-cc-by-4:
+    name: Creative Commons Attribution 4.0 International (World Bank data)
+    url: https://creativecommons.org/licenses/by/4.0/
+    reuse: open
+    attribution: "The World Bank: World Development Indicators"
+    conditions: Attribute the World Bank and the dataset. Indicators whose metadata names another license are recorded with that license instead.
+    evidence: https://data.worldbank.org/summary-terms-of-use
+    checked: "2026-12-07"
+    quote: "free to copy, distribute, adapt, display or include the data in other products for commercial and noncommercial purposes at no cost subject to certain limitations"
+  eurostat-reuse:
+    name: Eurostat copyright notice and free re-use of data
+    url: https://ec.europa.eu/eurostat/about-us/policies/copyright
+    reuse: open
+    attribution: "Source: Eurostat"
+    conditions: Indicate Eurostat as the source, and say so where the data were modified.
+    evidence: https://ec.europa.eu/eurostat/about-us/policies/copyright
+    checked: "2026-12-07"
+    quote: "can be reused without any payment or written licence provided that the source is indicated as Eurostat"
+  hkeaa-notice:
+    name: HKEAA copyright notice
+    url: https://www.hkeaa.edu.hk/en/resources/publications/copyright/
+    reuse: permission_required
+    attribution: null
+    conditions: No part of HKEAA's publications may be reproduced or made available without its prior written permission, and they may not be used with AI or machine-learning tools. (Read on Cayden's Mac 2026-12-07, notice last modified 2025-02-05.) HKEAA's own tables on DATA.GOV.HK are under DATA.GOV.HK's terms instead.
+    evidence: https://www.hkeaa.edu.hk/en/resources/publications/copyright/
+    checked: "2026-12-07"
+    quote: null
+  legco-research-notice:
+    name: Legislative Council Secretariat research publications notice
+    url: https://www.legco.gov.hk/en/general/disclaimer.html
+    reuse: permission_required
+    attribution: "Source: Research Office, Legislative Council Secretariat"
+    conditions: Accurate reproduction for non-commercial use is allowed if the Research Office is credited and one copy of the reproduction is sent to the Legislative Council Library. No copy has been sent. (Read on Cayden's Mac 2026-12-07.)
+    evidence: https://www.legco.gov.hk/en/general/disclaimer.html
+    checked: "2026-12-07"
+    quote: null
+  tlb-notice:
+    name: Transport and Logistics Bureau copyright notice
+    url: https://www.tlb.gov.hk/eng/notice/index.html
+    reuse: permission_required
+    attribution: null
+    conditions: Reproduction, distribution or making available to the public needs the Bureau's prior written authorization. (Read on Cayden's Mac 2026-12-07, notice last revised 2022-06-23.)
+    evidence: https://www.tlb.gov.hk/eng/notice/index.html
+    checked: "2026-12-07"
+    quote: null
+  ha-notice:
+    name: Hong Kong Housing Authority copyright notice
+    url: https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html
+    reuse: permission_required
+    attribution: null
+    conditions: Reproduction or making material, data included, available to the public needs the Housing Authority's prior written authorisation; download is for personal or non-commercial use only. (Read on Cayden's Mac 2026-12-07.)
+    evidence: https://www.housingauthority.gov.hk/en/global-elements/copyright-notice/index.html
+    checked: "2026-12-07"
+    quote: null

@@ -1,0 +1,252 @@
+{
+ "contract_version": "1.2",
+ "city": "zaragoza",
+ "issue": "environment",
+ "issue_name": "Environment",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_en2026v_es005c",
+  "role": "main",
+  "name": "Annual average concentration of NO2 (µg/m³), Zaragoza",
+  "short_title": "Nitrogen dioxide (NO2)",
+  "unit": "micrograms per cubic meter, annual average",
+  "unit_short": "µg/m³",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_cenv, indicator EN2026V, city ES005C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Zaragoza (city, Eurostat ES005C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_cenv/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 8.0,
+ "freshness": {
+  "last_period_end": "2013-12-31",
+  "expected_next_by": "2016-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2005", "period_end": "2005-12-31", "value": 31.8, "provisional": false, "break": false},
+    {"period": "2007", "period_end": "2007-12-31", "value": 21.2, "provisional": false, "break": false},
+    {"period": "2008", "period_end": "2008-12-31", "value": 24.5, "provisional": false, "break": false},
+    {"period": "2009", "period_end": "2009-12-31", "value": 25.4, "provisional": false, "break": false},
+    {"period": "2010", "period_end": "2010-12-31", "value": 26.3, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 26.7, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-12-31", "value": 22.0, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 21.1, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2013",
+     "value": 21.1
+    },
+    "year_ago": {
+     "period": "2012",
+     "value": 22.0
+    },
+    "five_years_ago": {
+     "period": "2008",
+     "value": 24.5
+    },
+    "change_1y": -0.9,
+    "change_1y_pct": -4.090909,
+    "change_5y": -3.4,
+    "change_5y_pct": -13.877551,
+    "rate_12m": -4.090909,
+    "rate_12m_year_ago": -17.602996,
+    "highest": {
+     "period": "2005",
+     "value": 31.8
+    },
+    "lowest": {
+     "period": "2013",
+     "value": 21.1
+    },
+    "first": {
+     "period": "2005",
+     "value": 31.8
+    },
+    "n_values": 8
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2008-12", "value": 14.467194, "break": false},
+  {"month": "2009-12", "value": 3.607606, "break": false},
+  {"month": "2010-12", "value": 3.481977, "break": false},
+  {"month": "2011-12", "value": 1.509463, "break": false},
+  {"month": "2012-12", "value": -19.362111, "break": false},
+  {"month": "2013-12", "value": -4.176941, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2013-12",
+  "value": -4.176941,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": {
+  "indicator": {
+   "id": "eu_en2027v_es005c",
+   "role": "backup",
+   "name": "Annual average concentration of PM10 (µg/m³), Zaragoza",
+   "short_title": "Coarse particles (PM10)",
+   "unit": "micrograms per cubic meter, annual average",
+   "unit_short": "µg/m³",
+   "worse_when": "higher",
+   "change_rule": "pct_log",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "Eurostat dataset urb_cenv, indicator EN2027V, city ES005C, used as published.",
+   "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+  },
+  "area": {
+   "name": "Zaragoza (city, Eurostat ES005C)",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+   "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_cenv/default/table"],
+   "license": {
+    "name": "Eurostat copyright notice and free re-use of data",
+    "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+    "reuse": "open",
+    "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "fallback_used": null,
+   "attribution": "Source: Eurostat"
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  ],
+  "breaks": [],
+  "release_lag_months": 24.0,
+  "history_years": 8.0,
+  "freshness": {
+   "last_period_end": "2013-12-31",
+   "expected_next_by": "2016-12-31",
+   "as_of": "2026-12-07",
+   "stale": true
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "2005", "period_end": "2005-12-31", "value": 32.2, "provisional": false, "break": false},
+     {"period": "2006", "period_end": "2006-12-31", "value": 42.9, "provisional": false, "break": false},
+     {"period": "2007", "period_end": "2007-12-31", "value": 45.9, "provisional": false, "break": false},
+     {"period": "2009", "period_end": "2009-12-31", "value": 31.2, "provisional": false, "break": false},
+     {"period": "2010", "period_end": "2010-12-31", "value": 25.6, "provisional": false, "break": false},
+     {"period": "2011", "period_end": "2011-12-31", "value": 22.4, "provisional": false, "break": false},
+     {"period": "2012", "period_end": "2012-12-31", "value": 18.7, "provisional": false, "break": false},
+     {"period": "2013", "period_end": "2013-12-31", "value": 16.3, "provisional": false, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2013",
+      "value": 16.3
+     },
+     "year_ago": {
+      "period": "2012",
+      "value": 18.7
+     },
+     "five_years_ago": null,
+     "change_1y": -2.4,
+     "change_1y_pct": -12.834225,
+     "change_5y": null,
+     "change_5y_pct": null,
+     "rate_12m": -12.834225,
+     "rate_12m_year_ago": -16.517857,
+     "highest": {
+      "period": "2007",
+      "value": 45.9
+     },
+     "lowest": {
+      "period": "2013",
+      "value": 16.3
+     },
+     "first": {
+      "period": "2005",
+      "value": 32.2
+     },
+     "n_values": 8
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2006-12", "value": 28.690537, "break": false},
+   {"month": "2007-12", "value": 6.759329, "break": false},
+   {"month": "2010-12", "value": -19.782574, "break": false},
+   {"month": "2011-12", "value": -13.353139, "break": false},
+   {"month": "2012-12", "value": -18.053744, "break": false},
+   {"month": "2013-12", "value": -13.735842, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2013-12",
+   "value": -13.735842,
+   "break": false,
+   "direction": "better"
+  },
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

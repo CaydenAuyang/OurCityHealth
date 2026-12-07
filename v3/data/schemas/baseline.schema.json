@@ -1,0 +1,588 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/baseline.schema.json",
+ "title": "baseline.json: country-level indicators behind every city on the globe",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.2"
+  },
+  "as_of": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "note": {
+   "type": "string"
+  },
+  "indicators": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "issue": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "short_title": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "unit": {
+      "type": "string"
+     },
+     "unit_short": {
+      "type": "string"
+     },
+     "worse_when": {
+      "enum": [
+       "higher",
+       "lower",
+       "faster"
+      ]
+     },
+     "frequency": {
+      "const": "A"
+     },
+     "area_scope": {
+      "const": "country"
+     },
+     "construction": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "caveats": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "type": "object",
+      "properties": {
+       "publisher": {
+        "type": "string"
+       },
+       "links": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^https?://"
+        }
+       },
+       "license": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "url": {
+            "type": "string"
+           },
+           "reuse": {
+            "enum": [
+             "open",
+             "non_commercial",
+             "permission_required",
+             "unverified"
+            ]
+           },
+           "conditions": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+           }
+          },
+          "required": [
+           "name",
+           "url"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "license_note": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "retrieved_between": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "fallback_used": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "attribution": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "publisher",
+       "links",
+       "license",
+       "license_note",
+       "retrieved_between",
+       "fallback_used"
+      ],
+      "additionalProperties": false
+     },
+     "release_lag_months": {
+      "type": "number"
+     },
+     "countries": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "published": {
+         "type": "boolean"
+        },
+        "gate": {
+         "type": "object",
+         "properties": {
+          "passes": {
+           "type": "boolean"
+          },
+          "checks": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "passes": {
+              "type": "boolean"
+             },
+             "measured": {},
+             "required": {},
+             "rule": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "passes",
+             "measured",
+             "required",
+             "rule"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "passes",
+          "checks"
+         ],
+         "additionalProperties": false
+        },
+        "periods": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^\\d{4}$"
+         }
+        },
+        "values": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "history_years": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "freshness": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "last_period_end": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "expected_next_by": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "as_of": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "stale": {
+             "type": "boolean"
+            }
+           },
+           "required": [
+            "last_period_end",
+            "expected_next_by",
+            "as_of",
+            "stale"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "facts": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "latest": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "year_ago": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "five_years_ago": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "change_1y": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "change_1y_pct": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "change_5y": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "change_5y_pct": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "rate_12m": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "rate_12m_year_ago": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "highest": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "lowest": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "first": {
+             "anyOf": [
+              {
+               "type": "object",
+               "properties": {
+                "period": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "number"
+                }
+               },
+               "required": [
+                "period",
+                "value"
+               ],
+               "additionalProperties": false
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "n_values": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "latest",
+            "year_ago",
+            "five_years_ago",
+            "change_1y",
+            "change_1y_pct",
+            "change_5y",
+            "change_5y_pct",
+            "rate_12m",
+            "rate_12m_year_ago",
+            "highest",
+            "lowest",
+            "first",
+            "n_values"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "published",
+        "gate",
+        "periods",
+        "values",
+        "history_years",
+        "freshness",
+        "facts"
+       ],
+       "additionalProperties": false
+      },
+      "propertyNames": {
+       "pattern": "^[A-Z]{2}$"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "issue",
+     "name",
+     "short_title",
+     "unit",
+     "unit_short",
+     "worse_when",
+     "frequency",
+     "area_scope",
+     "construction",
+     "caveats",
+     "source",
+     "release_lag_months",
+     "countries"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "cities": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "lon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "population": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "name",
+     "country",
+     "lat",
+     "lon",
+     "population"
+    ],
+    "additionalProperties": false
+   },
+   "propertyNames": {
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "population_source": {
+   "type": "string"
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "as_of",
+  "note",
+  "indicators",
+  "cities",
+  "population_source",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

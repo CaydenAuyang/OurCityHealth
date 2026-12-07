@@ -1,18 +1,18 @@
 {
- "contract_version": "1.1",
+ "contract_version": "1.2",
  "city": "new-york",
  "issue": "health",
  "issue_name": "Health",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 6.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "US Centers for Disease Control and Prevention",
   "links": ["https://data.cdc.gov/resource/r8kw-7aab.json"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
+   "url": "https://www.copyright.gov/title17/92chap1.html#105",
+   "reuse": "open",
+   "conditions": "Credit the agency.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "CDC data on data.cdc.gov.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "CDC WONDER needs a data-use agreement form, which this run may not accept. The open CDC file that lists New York City by month starts in January 2020 and counts deaths by place of occurrence, not residence."
+  "fallback_used": "CDC WONDER needs a data-use agreement form, which this run may not accept. The open CDC file that lists New York City by month starts in January 2020 and counts deaths by place of occurrence, not residence.",
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -279,10 +286,17 @@
   "source": {
    "publisher": "US Centers for Disease Control and Prevention",
    "links": ["https://data.cdc.gov/resource/xkb8-kh2a.json"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
+    "url": "https://www.copyright.gov/title17/92chap1.html#105",
+    "reuse": "open",
+    "conditions": "Credit the agency.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "CDC data on data.cdc.gov.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -610,13 +624,13 @@
    "direction": "better"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 11.4, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }
