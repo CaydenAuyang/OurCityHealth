@@ -61,7 +61,9 @@ jobs:
   official-data:
     # Thread 4 (official data at scale). The cloud sandboxes cannot reach statistics sites, so
     # downloads run here. Runs only on a push whose commit message carries a tag such as
-    # "[official:probe]", "[official:fetch]" or "[official:fetch,check]". It downloads, rebuilds
+    # "[official:probe]", "[official:fetch]" or "[official:fetch,check]". "fetch-us" or "check-us"
+    # limits a step to one adapter; "build" and "coverage" rebuild v3/data and the coverage table.
+    # It downloads, rebuilds
     # and commits the snapshots, logs and data files back to the same branch. Pushes made with
     # GITHUB_TOKEN do not start new workflow runs, so this cannot loop.
     if: github.event_name == 'push' && contains(github.event.head_commit.message, '[official:')
@@ -91,7 +93,8 @@ jobs:
           echo "steps: $tag"
           for step in $(echo "$tag" | tr ',' ' '); do
             case "$step" in
-              probe|fetch|check) python -m och_pipeline official "$step" ;;
+              probe|fetch|check|coverage) python -m och_pipeline official "$step" ;;
+              fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
               build) python -m och_pipeline build && python -m och_pipeline validate ;;
               *) echo "::error::unknown step $step"; exit 1 ;;
             esac

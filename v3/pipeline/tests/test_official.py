@@ -120,6 +120,14 @@ def test_us_cities_match_the_right_census_place():
     assert us.match(cities["brooklyn"])["laus_area"] == "CN3604700000000"
 
 
+def test_every_bls_series_the_us_adapter_needs_was_downloaded():
+    # A city matched after the last fetch would otherwise drop out of the data without a sound.
+    from och_pipeline.official.context import Ctx
+
+    missing = set(us.bls_series_for(Ctx.load())) - set(us.bls_data())
+    assert not missing, f"refetch with [official:fetch-us]: {sorted(missing)}"
+
+
 def test_uk_and_eurostat_matching():
     cities = gazetteer.by_id()
     assert uk.match(cities["glasgow"])["gss"] == "S12000049"
