@@ -4,7 +4,8 @@
     python -m och_pipeline news panels     # choose outlet panels (no network)
     python -m och_pipeline news extract    # BigQuery: panel items, city filter, sample
     python -m och_pipeline news estimate   # labeling cost estimate (no network)
-    python -m och_pipeline news label --approved-usd N
+    python -m och_pipeline news label --approved-usd N   # submits batches
+    python -m och_pipeline news collect    # collects finished batches; rerun until done
     python -m och_pipeline news draw       # validation candidates (no network)
     python -m och_pipeline news fetch      # real headlines and opening lines
     python -m och_pipeline news code --role coder_a   (then coder_b, coder_c)
@@ -302,7 +303,9 @@ def estimate(items: list[dict], role_cfg: dict, system: str, batch: int) -> dict
     tin = item_tokens + requests * tokens(system)
     tout = 8 * n
     p = role_cfg["price_per_mtok"]
-    usd = tin / 1e6 * p["input"] + tout / 1e6 * p["output"]
+    usd = (tin / 1e6 * p["input"] + tout / 1e6 * p["output"]) * float(
+        role_cfg.get("batch_discount", 1.0)
+    )
     return {
         "items": n,
         "requests": requests,
@@ -310,7 +313,12 @@ def estimate(items: list[dict], role_cfg: dict, system: str, batch: int) -> dict
         "output_tokens": tout,
         "usd_from_tokens": round(usd, 2),
         "usd_at_study_rate": round(n * STUDY_USD_PER_ITEM, 2),
-        "usd_estimate": round(max(usd, n * STUDY_USD_PER_ITEM) * 1.15, 2),
+        # The study paid full price; batch labeling is billed at the discount.
+        "usd_estimate": round(
+            max(usd, n * STUDY_USD_PER_ITEM * float(role_cfg.get("batch_discount", 1.0))) * 1.15,
+            2,
+        ),
+        "batch_discount": float(role_cfg.get("batch_discount", 1.0)),
         "model": role_cfg["model"],
         "by_city": dict(Counter(it["city"] for it in items)),
     }
@@ -358,36 +366,106 @@ def step_estimate(args) -> None:
 
 
 def step_label(args) -> None:
+    """Submit labeling. Needs --approved-usd: Cayden sees the estimate before any labeling.
+
+    With a batch endpoint configured, whole cities are submitted largest first while the
+    estimate fits the approved amount; the rest wait for the next run. Collect with
+    ``news collect``. Without one, items are labeled one request at a time.
+    """
+    from . import batches  # noqa: PLC0415
     from .models import Client, role  # noqa: PLC0415
 
     c = cfg()
     lab = c["labeling"]
+    if args.approved_usd is None:
+        raise SystemExit("labeling needs --approved-usd: the amount Cayden approved")
     est = json.loads((WORK / f"estimate_{args.tag}.json").read_text(encoding="utf-8"))
-    if est["usd_estimate"] > 50 and (args.approved_usd or 0) < est["usd_estimate"]:
-        raise SystemExit(
-            f"estimate ${est['usd_estimate']} is above $50: needs Cayden's go-ahead "
-            "(pass --approved-usd with the amount he approved)"
-        )
-    cap = min(args.approved_usd or lab["max_usd_total"], max(est["usd_estimate"] * 1.3, 1))
-    items = _label_items(args.tag)
-    cl = Client(role(lab["role"]))
+    r = role(lab["role"])
     system = (PIPELINE / lab["prompt"]).read_text(encoding="utf-8")
+    out = WORK / f"labels_{args.tag}.jsonl"
+    skip = coding.done_ids(out) | batches.pending_item_ids(WORK)
+    items = [it for it in _label_items(args.tag) if it["item_id"] not in skip]
+    if not items:
+        print("nothing left to label")
+        return
+    per_item = est["usd_estimate"] / max(1, est["items"])
+    tag = {"role": lab["role"], "prompt_version": lab["prompt_version"]}
+    if r.get("batch_endpoint"):
+        spent = sum(float(x.get("usd") or 0) for x in _model_cost_rows() if x["job"] == "label")
+        todo, take, left = batches.plan_by_city(items, per_item, args.approved_usd - spent)
+        if not todo:
+            raise SystemExit(f"the approved amount does not cover the next city ({left[:1]})")
+        ids = batches.submit(
+            todo,
+            cfg=r,
+            system=system,
+            fmt=coding.fmt_label_item,
+            per_request=lab["batch_items"],
+            work=WORK,
+            tag=tag,
+        )
+        print(
+            json.dumps(
+                {
+                    "submitted_batches": ids,
+                    "items": len(todo),
+                    "cities": take,
+                    "left_for_later": left,
+                },
+                indent=1,
+            )
+        )
+        return
+    cap = min(args.approved_usd, max(est["usd_estimate"] * 1.3, 1))
+    cl = Client(r)
     stats = coding.run(
         cl,
         items,
         system=system,
         fmt=coding.fmt_label_item,
         parse=coding.parse_label,
-        out=WORK / f"labels_{args.tag}.jsonl",
+        out=out,
         batch=lab["batch_items"],
         max_usd=cap,
-        tag={"role": lab["role"], "prompt_version": lab["prompt_version"]},
+        tag=tag,
     )
-    _log_model_cost("label", args.tag, cl, stats)
+    _log_model_cost("label", args.tag, cl.cfg, stats)
     print(json.dumps(stats, indent=1))
 
 
-def _log_model_cost(job: str, tag: str, cl, stats: dict) -> None:
+def step_collect(args) -> None:
+    from . import batches  # noqa: PLC0415
+    from .models import role  # noqa: PLC0415
+
+    r = role(cfg()["labeling"]["role"])
+    s = batches.collect(
+        cfg=r, parse=coding.parse_label, work=WORK, out=WORK / f"labels_{args.tag}.jsonl"
+    )
+    if s["labeled"] or s["ended"]:
+        _log_model_cost(
+            "label",
+            args.tag,
+            r,
+            {
+                "labeled": s["labeled"],
+                "requests": None,
+                "input_tokens": s["input_tokens"],
+                "output_tokens": s["output_tokens"],
+                "cost_usd": s["usd"],
+            },
+        )
+    print(json.dumps(s, indent=1))
+
+
+def _model_cost_rows() -> list[dict]:
+    path = PIPELINE / "logs" / "model_costs.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _log_model_cost(job: str, tag: str, role_cfg: dict, stats: dict) -> None:
     path = PIPELINE / "logs" / "model_costs.csv"
     new = not path.exists()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -413,8 +491,8 @@ def _log_model_cost(job: str, tag: str, cl, stats: dict) -> None:
                 dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 job,
                 tag,
-                cl.cfg["role"],
-                cl.cfg["model"],
+                role_cfg["role"],
+                role_cfg["model"],
                 stats.get("labeled"),
                 stats.get("requests"),
                 stats.get("input_tokens"),
@@ -528,7 +606,7 @@ def step_code(args) -> None:
         max_usd=args.max_usd,
         tag={"role": args.role, "prompt_version": v["prompt_version"]},
     )
-    _log_model_cost("validate", args.tag, cl, stats)
+    _log_model_cost("validate", args.tag, cl.cfg, stats)
     print(json.dumps(stats, indent=1))
 
 
@@ -606,6 +684,7 @@ def main(args: argparse.Namespace) -> int:
         "extract": step_extract,
         "estimate": step_estimate,
         "label": step_label,
+        "collect": step_collect,
         "draw": step_draw,
         "fetch": step_fetch,
         "code": step_code,

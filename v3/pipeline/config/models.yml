@@ -14,6 +14,9 @@ roles:
     family: family-a
     api: messages
     endpoint: https://api.anthropic.com/v1/messages
+    # Bulk labeling goes through the batch endpoint at batch_discount times the price.
+    batch_endpoint: https://api.anthropic.com/v1/messages/batches
+    batch_discount: 0.5
     model: claude-haiku-5-5
     key_env: ANTHROPIC_API_KEY
     price_per_mtok: {input: 0.10, output: 0.50, checked: "2026-11-17"}

@@ -642,3 +642,83 @@ def test_estimate():
     assert e["requests"] == 20 and e["output_tokens"] == 8000
     assert e["usd_at_study_rate"] == round(1000 * run.STUDY_USD_PER_ITEM, 2)
     assert e["usd_estimate"] >= e["usd_from_tokens"]
+
+
+# -- batch labeling -----------------------------------------------------------------------------
+def test_batch_submit_and_collect(tmp_path):
+    from och_pipeline.news import batches
+
+    cfg = {**ROLE, "batch_endpoint": "https://example.invalid/v1/b", "batch_discount": 0.5}
+    calls = []
+    store = {}
+
+    def http_fn(method, url, headers, body):
+        calls.append((method, url))
+        if method == "POST":
+            store["reqs"] = body["requests"]
+            return 200, json.dumps({"id": "B1", "processing_status": "in_progress"}).encode()
+        if url.endswith("/B1"):
+            st = "ended" if store.get("done") else "in_progress"
+            return 200, json.dumps({"processing_status": st, "results_url": "https://r/1"}).encode()
+        lines = []
+        for r in store["reqs"]:
+            n = len(
+                [x for x in r["params"]["messages"][0]["content"].splitlines() if x.startswith("[")]
+            )
+            labels = [f"{k}:housing:neutral" for k in range(1, n + 1)]
+            if r["custom_id"].startswith("r00000010"):
+                lines.append({"custom_id": r["custom_id"], "result": {"type": "errored"}})
+                continue
+            lines.append(
+                {
+                    "custom_id": r["custom_id"],
+                    "result": {
+                        "type": "succeeded",
+                        "message": {
+                            "model": "m-1-v",
+                            "content": [{"type": "text", "text": json.dumps(labels)}],
+                            "usage": {"input_tokens": 100, "output_tokens": 10},
+                        },
+                    },
+                }
+            )
+        return 200, "\n".join(json.dumps(x) for x in lines).encode()
+
+    items = _items(25)
+    ids = batches.submit(
+        items,
+        cfg=cfg,
+        system="s",
+        fmt=coding.fmt_label_item,
+        per_request=10,
+        work=tmp_path,
+        tag={"role": "labeler"},
+        http_fn=http_fn,
+        key="k",
+    )
+    assert ids == ["B1"] and len(store["reqs"]) == 3
+    assert batches.pending_item_ids(tmp_path) == {it["item_id"] for it in items}
+    out = tmp_path / "labels.jsonl"
+    s = batches.collect(
+        cfg=cfg, parse=coding.parse_label, work=tmp_path, out=out, http_fn=http_fn, key="k"
+    )
+    assert s["in_progress"] == 1 and not out.exists()
+    store["done"] = True
+    s = batches.collect(
+        cfg=cfg, parse=coding.parse_label, work=tmp_path, out=out, http_fn=http_fn, key="k"
+    )
+    assert s["labeled"] == 15 and s["failed_requests"] == 1
+    assert s["usd"] == round(0.5 * (200 / 1e6 * 1.0 + 20 / 1e6 * 2.0), 4)
+    assert batches.pending_item_ids(tmp_path) == set()
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert {r["item_id"] for r in rows} == {f"i{k}" for k in list(range(10)) + list(range(20, 25))}
+
+
+def test_plan_takes_whole_cities_largest_first():
+    from och_pipeline.news import batches
+
+    items = [{"city": "a"}] * 50 + [{"city": "b"}] * 100 + [{"city": "c"}] * 30
+    todo, take, left = batches.plan_by_city(items, 0.01, 1.6)
+    assert take == ["b", "a"] and left == ["c"] and len(todo) == 150
+    todo, take, left = batches.plan_by_city(items, 0.01, 0.5)
+    assert take == [] and left == ["b", "a", "c"]
