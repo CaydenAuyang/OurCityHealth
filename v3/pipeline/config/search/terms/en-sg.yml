@@ -1,0 +1,14 @@
+language: en-SG
+name: English (Singapore)
+extends: en
+review: drafted, not checked by a speaker
+sets:
+  safety: [scam, crime, theft, loan shark, robbery]
+  economy: [retrenchment, unemployment, job search, layoffs]
+  housing: [HDB resale price, BTO, rental, rent increase, homeless]
+  transport: [MRT breakdown, MRT delay, traffic jam, accident, COE price]
+  environment: [haze, PSI, air quality, air pollution]
+  health: [polyclinic, A&E, dengue, flu, mental health]
+  education: [PSLE, tuition, school fees, teacher shortage]
+  cost_of_living: [inflation, cost of living, GST, petrol price, electricity tariff]
+  governance: [parliament, minister, corruption, election, CPIB]

@@ -1,0 +1,13 @@
+language: hr
+name: Croatian
+review: drafted, not checked by a speaker
+sets:
+  safety: [kriminal, krađa, pljačka, provala, prijevara]
+  economy: [nezaposlenost, posao, otkaz, HZZ, oglasi za posao]
+  housing: [najam stana, cijene stanova, podstanarstvo, beskućnici, deložacija]
+  transport: [gužva, prometna nesreća, ZET, tramvaj]
+  environment: [onečišćenje zraka, kvaliteta zraka, smog, zagađenje]
+  health: [hitna, gripa, bolnica, liste čekanja]
+  education: [nedostatak učitelja, upisi u srednju, štrajk učitelja, vrtić]
+  cost_of_living: [inflacija, cijene, cijena goriva, poskupljenja, struja]
+  governance: [gradonačelnik, gradska skupština, korupcija, prosvjed]

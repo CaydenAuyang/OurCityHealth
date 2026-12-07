@@ -1,0 +1,13 @@
+language: es
+name: Spanish
+review: drafted, not checked by a speaker
+sets:
+  safety: [robo, asalto, inseguridad, delincuencia, extorsión]
+  economy: [desempleo, bolsa de trabajo, despidos, ofertas de empleo]
+  housing: [alquiler, desalojo, vivienda social, precio vivienda, personas sin hogar]
+  transport: [tráfico, choque, accidente de tránsito, paro de transporte, bloqueo]
+  environment: [contaminación, calidad del aire, contaminación del aire, smog]
+  health: [dengue, urgencias, gripe, salud mental]
+  education: [paro docente, huelga de maestros, falta de maestros, cierre de escuelas]
+  cost_of_living: [inflación, canasta básica, precio gasolina, tarifa de luz, aumento de precios]
+  governance: [alcalde, corrupción, marcha, protesta]

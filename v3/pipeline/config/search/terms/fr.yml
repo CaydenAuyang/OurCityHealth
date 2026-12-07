@@ -1,0 +1,13 @@
+language: fr
+name: French
+review: drafted, not checked by a speaker
+sets:
+  safety: [insécurité, vol, cambriolage, agression, arnaque]
+  economy: [chômage, licenciement, offre d'emploi, recrutement]
+  housing: [loyer, expulsion, logement social, sans abri, prix immobilier]
+  transport: [embouteillage, accident de la route, grève transport, bouchon]
+  environment: [pollution de l'air, qualité de l'air, pollution, smog]
+  health: [urgences, paludisme, grippe, hôpital, santé mentale]
+  education: [grève des enseignants, frais de scolarité, pénurie d'enseignants, fermeture école]
+  cost_of_living: [vie chère, prix carburant, inflation, prix des denrées, facture électricité]
+  governance: [maire, gouverneur, corruption, manifestation, marche]

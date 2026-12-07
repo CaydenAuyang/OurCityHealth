@@ -1,0 +1,13 @@
+language: vi
+name: Vietnamese
+review: drafted, not checked by a speaker
+sets:
+  safety: [lừa đảo, trộm, cướp, tội phạm, giết người]
+  economy: [việc làm, thất nghiệp, sa thải, trợ cấp thất nghiệp, tuyển dụng]
+  housing: [giá nhà, thuê nhà, giá chung cư, nhà ở xã hội, giải tỏa]
+  transport: [tắc đường, tai nạn giao thông, kẹt xe, phạt nguội]
+  environment: [ô nhiễm không khí, chất lượng không khí, bụi mịn, AQI]
+  health: [sốt xuất huyết, cấp cứu, cúm, bệnh viện quá tải]
+  education: [thi vào 10, học phí, tuyển sinh, thiếu giáo viên]
+  cost_of_living: [giá xăng, giá điện, lạm phát, giá cả, giá thực phẩm]
+  governance: [tham nhũng, khởi tố, bầu cử, chủ tịch UBND]

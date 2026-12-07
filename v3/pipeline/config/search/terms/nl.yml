@@ -1,0 +1,13 @@
+language: nl
+name: Dutch
+review: drafted, not checked by a speaker
+sets:
+  safety: [criminaliteit, inbraak, overval, diefstal, oplichting]
+  economy: [werkloosheid, ontslag, vacatures, werkloosheidsuitkering]
+  housing: [huurprijs, uithuiszetting, sociale woning, dakloos, huizenprijzen]
+  transport: [file, staking, vertraging trein, ongeval, MIVB]
+  environment: [luchtvervuiling, luchtkwaliteit, fijnstof, smog]
+  health: [spoed, griep, wachtlijst, mentale gezondheid]
+  education: [lerarentekort, inschrijving school, staking leerkrachten, schoolsluiting]
+  cost_of_living: [inflatie, energieprijzen, benzineprijs, voedselprijzen]
+  governance: [burgemeester, gemeenteraad, corruptie, betoging]

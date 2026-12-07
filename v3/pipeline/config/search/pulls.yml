@@ -1,0 +1,26 @@
+# How search data are pulled from Google Trends for cities outside the fall study.
+# The three study cities keep the study's data and its 12-set requests until Thread 9.
+
+source: Google Trends, downloaded from the website as CSV files
+# Every pull of a request uses exactly this range, so pulls can be averaged.
+# Trends returns monthly values for ranges longer than five years.
+date_range: "2004-01-01 2026-11-30"
+hl: en-US
+# Each request compares five term sets (Trends' limit). Every request carries the reference
+# set, and each set's value is divided by the reference in the same request (the study's
+# Appendix B). Every search issue appears in exactly one request besides the reference.
+reference_set: economy
+requests:
+  A: [economy, safety, housing, transport, environment]
+  B: [economy, health, education, cost_of_living, governance]
+# Trends samples its data, so the same request gives slightly different numbers on different
+# days. Each request is pulled on separate days and the ratios averaged (the study used 2).
+pulls_target: 3
+pulls_min: 2
+min_hours_between_pulls: 20
+max_terms_per_set: 6
+# Pause between requests in one round on the Mac, in seconds (random in this range).
+wait_seconds: [20, 40]
+# Marked breaks for every Trends series (the study's breaks table).
+breaks_all:
+  - {years: [2011, 2016, 2022], note: "Google changed how Trends collects data on 1 January of these years."}

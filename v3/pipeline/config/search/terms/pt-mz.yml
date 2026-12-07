@@ -1,0 +1,12 @@
+language: pt-MZ
+name: Portuguese (Mozambique)
+extends: pt-br
+review: drafted, not checked by a speaker
+sets:
+  housing: [renda de casa, casa para arrendar, preço de terreno, despejo]
+  transport: [acidente, chapa, engarrafamento, transporte]
+  environment: [poluição, lixo, cheias, qualidade do ar]
+  health: [malária, cólera, hospital, centro de saúde]
+  education: [escola, propinas, professores, exames]
+  cost_of_living: [custo de vida, preço do combustível, preço do pão, inflação]
+  governance: [presidente do município, corrupção, manifestação, greve]

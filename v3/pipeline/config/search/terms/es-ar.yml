@@ -1,0 +1,10 @@
+language: es-AR
+name: Spanish (Argentina)
+extends: es
+review: drafted, not checked by a speaker
+sets:
+  safety: [inseguridad, robo, motochorros, asalto, entradera]
+  economy: [desempleo, despidos, bolsa de trabajo, ofertas de empleo]
+  housing: [alquiler, ley de alquileres, desalojo, personas en situación de calle, precio departamento]
+  transport: [paro de colectivos, tránsito, choque, subte, piquete]
+  cost_of_living: [inflación, precio nafta, aumento de luz, canasta básica, dólar blue]

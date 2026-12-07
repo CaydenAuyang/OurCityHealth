@@ -20,7 +20,14 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--site", type=Path, required=True, help="the built site, e.g. v3/site/dist")
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
+    s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
+    s.add_argument("action", choices=["areas", "plan", "build", "status"])
     args = ap.parse_args(argv)
+
+    if args.cmd == "search":
+        from .search import cli
+
+        return cli.run(args.action)
 
     if args.cmd == "build":
         from .study import build

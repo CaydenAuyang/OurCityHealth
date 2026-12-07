@@ -1,0 +1,251 @@
+# Search areas: which Google Trends area, if any, stands for each candidate city.
+#
+# The search gate (BRIEF.md section 5) publishes search only where "the search area matches the
+# city". Cayden's rule (2026-12-07): a metro area counts as a match if the page names it (New
+# York metro is fine). A country or a region does not (England for London fails).
+#
+# Google Trends offers three levels of area: countries, regions (first-level subdivisions,
+# mostly the ISO 3166-2 codes), and, in the United States only, metros (Nielsen media markets,
+# "US-NY-501"). It has no city level. So a city matches in one of three ways:
+#
+#   city    The Trends area IS the city: a city-state (Singapore, Macau), or a region whose
+#           boundary is the city's own boundary and whose government is the city's own
+#           government (Berlin, Seoul, Tokyo Metropolis, Bogotá Capital District). Not a
+#           province or emirate that merely contains the city.
+#   metro   A US metro the city gives its name to. The page must name the metro.
+#
+# Everything else does not match:
+#   region  A region wider than the city (England for London, a Turkish province).
+#   country The country only.
+#   narrower The Trends area is only part of the city.
+#   part    The gazetteer entry is a district of a bigger gazetteer city (Brooklyn, Kowloon).
+#           Its search belongs to that city.
+#
+# Every candidate not listed here is `country`: Trends has no area for it smaller than its
+# country, as far as this list was checked. Codes and labels are checked against Google's own
+# list of Trends areas (inputs/search/trends_geos.json, fetched on Cayden's Mac) before any
+# pull; until that file exists every match is marked `geo_checked: false` in the report.
+#
+# Languages: the term-set packs (config/search/terms/<language>.yml) the city's sets are built
+# from, in order. `sets` replaces whole issues for one city. `breaks` are dates where the area's
+# boundary or the search behaviour inside it changed, shown on the page as marked breaks.
+#
+# The three study cities keep the study's pre-registered term sets and data until Thread 9
+# refreshes them; they are listed for the report only (`study: true`).
+
+excluded_countries:
+  CN: >-
+    Google Search has been blocked in mainland China since 2010, so Trends does not measure what
+    residents search for.
+  KP: The public internet is not available in North Korea.
+
+areas:
+  # ---- the three study cities -------------------------------------------------------------
+  - {city: hong-kong, geo: HK, kind: country, scope: city, area: Hong Kong, study: true}
+  - {city: new-york, geo: US-NY-501, kind: metro, scope: metro, area: New York metro area, study: true}
+  - {city: london, geo: GB-ENG, kind: region, scope: region, area: England, study: true,
+     note: Trends has no area for London; the smallest is England.}
+
+  # ---- city-states and territories ----------------------------------------------------------
+  - {city: singapore, geo: SG, kind: country, scope: city, area: Singapore, languages: [en-sg]}
+  - {city: macau, geo: MO, kind: country, scope: city, area: Macau, languages: [zh-hant-mo]}
+
+  # ---- regions that are the city ------------------------------------------------------------
+  # Europe
+  - {city: berlin, geo: DE-BE, kind: region, scope: city, area: Berlin, languages: [de]}
+  - {city: hamburg, geo: DE-HH, kind: region, scope: city, area: Hamburg, languages: [de]}
+  - {city: vienna, geo: AT-9, kind: region, scope: city, area: Vienna, languages: [de-at]}
+  - {city: brussels, geo: BE-BRU, kind: region, scope: city, area: Brussels-Capital Region,
+     languages: [fr-be, nl]}
+  - {city: prague, geo: CZ-10, kind: region, scope: city, area: Prague, languages: [cs]}
+  - {city: budapest, geo: HU-BU, kind: region, scope: city, area: Budapest, languages: [hu]}
+  - {city: bucharest, geo: RO-B, kind: region, scope: city, area: Bucharest, languages: [ro]}
+  - {city: sofia, geo: BG-22, kind: region, scope: city, area: Sofia City, languages: [bg]}
+  - {city: belgrade, geo: RS-00, kind: region, scope: city, area: City of Belgrade, languages: [sr]}
+  - {city: zagreb, geo: HR-21, kind: region, scope: city, area: City of Zagreb, languages: [hr]}
+  - {city: riga, geo: LV-RIX, kind: region, scope: city, area: Riga, languages: [lv, ru]}
+  - {city: oslo, geo: NO-03, kind: region, scope: city, area: Oslo, languages: [nb]}
+  - {city: kyiv, geo: UA-30, kind: region, scope: city, area: Kyiv, languages: [uk, ru],
+     breaks: [{years: [2022], note: "Russia's full-scale invasion began in February 2022."}]}
+  - {city: sevastopol, geo: UA-40, kind: region, scope: city, area: Sevastopol, languages: [ru],
+     breaks: [{years: [2014], note: Russia annexed Crimea in March 2014.}]}
+  - {city: minsk, geo: BY-HM, kind: region, scope: city, area: Minsk, languages: [ru]}
+  - {city: chisinau, geo: MD-CU, kind: region, scope: city, area: Chișinău, languages: [ro, ru]}
+  - {city: moscow, geo: RU-MOW, kind: region, scope: city, area: Moscow, languages: [ru],
+     breaks: [{years: [2012], note: Moscow's boundary was extended to the south-west in July 2012.}]}
+  - {city: saint-petersburg, geo: RU-SPE, kind: region, scope: city, area: Saint Petersburg,
+     languages: [ru]}
+  # Caucasus and Central Asia
+  - {city: tbilisi, geo: GE-TB, kind: region, scope: city, area: Tbilisi, languages: [ka, ru]}
+  - {city: yerevan, geo: AM-ER, kind: region, scope: city, area: Yerevan, languages: [hy, ru]}
+  - {city: baku, geo: AZ-BA, kind: region, scope: city, area: Baku, languages: [az, ru]}
+  - {city: tashkent, geo: UZ-TK, kind: region, scope: city, area: Tashkent, languages: [ru, uz]}
+  - {city: almaty, geo: KZ-75, kind: region, scope: city, area: Almaty, languages: [ru, kk],
+     note: "ISO changed Almaty's code from KZ-ALA to KZ-75 in 2024; use whichever Trends lists."}
+  - {city: shymkent, geo: KZ-79, kind: region, scope: city, area: Shymkent, languages: [ru, kk],
+     breaks: [{years: [2018], note: Shymkent became a city of republican significance in June 2018.}]}
+  - {city: bishkek, geo: KG-GB, kind: region, scope: city, area: Bishkek, languages: [ru, ky]}
+  - {city: dushanbe, geo: TJ-DU, kind: region, scope: city, area: Dushanbe, languages: [ru, tg]}
+  - {city: ashgabat, geo: TM-S, kind: region, scope: city, area: Ashgabat, languages: [ru, tk]}
+  - {city: ulan-bator, geo: MN-1, kind: region, scope: city, area: Ulaanbaatar, languages: [mn]}
+  # East and South-East Asia
+  - {city: tokyo, geo: JP-13, kind: region, scope: city, area: Tokyo Metropolis, languages: [ja],
+     sets: {governance: [都知事, 都議会, 汚職, デモ, 都知事選]},
+     note: Tokyo Metropolis is Tokyo's own government; there is no separate city of Tokyo.}
+  - {city: seoul, geo: KR-11, kind: region, scope: city, area: Seoul, languages: [ko],
+     sets: {governance: [서울시장, 서울시의회, 부패, 집회, 시위]}}
+  - {city: busan, geo: KR-26, kind: region, scope: city, area: Busan, languages: [ko],
+     sets: {governance: [부산시장, 부산시의회, 부패, 집회, 시위]}}
+  - {city: daegu, geo: KR-27, kind: region, scope: city, area: Daegu, languages: [ko],
+     sets: {governance: [대구시장, 대구시의회, 부패, 집회, 시위]}}
+  - {city: incheon, geo: KR-28, kind: region, scope: city, area: Incheon, languages: [ko],
+     sets: {governance: [인천시장, 인천시의회, 부패, 집회, 시위]}}
+  - {city: gwangju, geo: KR-29, kind: region, scope: city, area: Gwangju, languages: [ko],
+     sets: {governance: [광주시장, 광주시의회, 부패, 집회, 시위]}}
+  - {city: daejeon, geo: KR-30, kind: region, scope: city, area: Daejeon, languages: [ko],
+     sets: {governance: [대전시장, 대전시의회, 부패, 집회, 시위]}}
+  - {city: ulsan, geo: KR-31, kind: region, scope: city, area: Ulsan, languages: [ko],
+     sets: {governance: [울산시장, 울산시의회, 부패, 집회, 시위]}}
+  - {city: taipei, geo: TW-TPE, kind: region, scope: city, area: Taipei City, languages: [zh-hant-tw]}
+  - {city: kaohsiung, geo: TW-KHH, kind: region, scope: city, area: Kaohsiung, languages: [zh-hant-tw],
+     breaks: [{years: [2010], note: Kaohsiung City and Kaohsiung County merged in December 2010.}]}
+  - {city: taichung, geo: TW-TXG, kind: region, scope: city, area: Taichung, languages: [zh-hant-tw],
+     breaks: [{years: [2010], note: Taichung City and Taichung County merged in December 2010.}]}
+  - {city: tainan, geo: TW-TNN, kind: region, scope: city, area: Tainan, languages: [zh-hant-tw],
+     breaks: [{years: [2010], note: Tainan City and Tainan County merged in December 2010.}]}
+  - {city: jakarta, geo: ID-JK, kind: region, scope: city, area: Jakarta, languages: [id]}
+  - {city: kuala-lumpur, geo: MY-14, kind: region, scope: city, area: Kuala Lumpur,
+     languages: [ms, en]}
+  - {city: bangkok, geo: TH-10, kind: region, scope: city, area: Bangkok, languages: [th]}
+  - {city: hanoi, geo: VN-HN, kind: region, scope: city, area: Hanoi, languages: [vi],
+     breaks: [{years: [2008], note: Hà Tây province was merged into Hanoi in August 2008.}]}
+  - {city: phnom-penh, geo: KH-12, kind: region, scope: city, area: Phnom Penh, languages: [km, en]}
+  # South Asia
+  - {city: delhi, geo: IN-DL, kind: region, scope: city, area: Delhi (National Capital Territory),
+     languages: [en-in, hi]}
+  - {city: islamabad, geo: PK-IS, kind: region, scope: city, area: Islamabad Capital Territory,
+     languages: [en-pk, ur]}
+  # Middle East and Africa
+  - {city: dubai, geo: AE-DU, kind: region, scope: city, area: Dubai, languages: [en, ar],
+     note: The emirate is governed as one city; Hatta and the desert interior are inside it.}
+  - {city: cairo, geo: EG-C, kind: region, scope: city, area: Cairo Governorate, languages: [ar-eg],
+     note: Cairo is an urban governorate with no rural districts.}
+  - {city: alexandria, geo: EG-ALX, kind: region, scope: city, area: Alexandria Governorate,
+     languages: [ar-eg]}
+  - {city: port-said, geo: EG-PTS, kind: region, scope: city, area: Port Said Governorate,
+     languages: [ar-eg]}
+  - {city: suez, geo: EG-SUZ, kind: region, scope: city, area: Suez Governorate, languages: [ar-eg]}
+  - {city: beirut, geo: LB-BA, kind: region, scope: city, area: Beirut, languages: [ar, fr]}
+  - {city: damascus, geo: SY-DI, kind: region, scope: city, area: Damascus, languages: [ar]}
+  - {city: sanaa, geo: YE-SA, kind: region, scope: city, area: Amanat Al Asimah (Sanaa),
+     languages: [ar]}
+  - {city: addis-ababa, geo: ET-AA, kind: region, scope: city, area: Addis Ababa, languages: [am, en]}
+  - {city: nairobi, geo: KE-30, kind: region, scope: city, area: Nairobi City County,
+     languages: [en-ke, sw]}
+  - {city: mombasa, geo: KE-28, kind: region, scope: city, area: Mombasa County,
+     languages: [en-ke, sw]}
+  - {city: kampala, geo: UG-102, kind: region, scope: city, area: Kampala, languages: [en]}
+  - {city: kigali, geo: RW-01, kind: region, scope: city, area: City of Kigali, languages: [en, fr]}
+  - {city: bujumbura, geo: BI-BM, kind: region, scope: city, area: Bujumbura Mairie, languages: [fr]}
+  - {city: kinshasa, geo: CD-KN, kind: region, scope: city, area: Kinshasa, languages: [fr]}
+  - {city: brazzaville, geo: CG-BZV, kind: region, scope: city, area: Brazzaville, languages: [fr]}
+  - {city: abidjan, geo: CI-AB, kind: region, scope: city, area: Abidjan Autonomous District,
+     languages: [fr]}
+  - {city: conakry, geo: GN-C, kind: region, scope: city, area: Conakry, languages: [fr]}
+  - {city: bamako, geo: ML-BKO, kind: region, scope: city, area: Bamako, languages: [fr]}
+  - {city: ndjamena, geo: TD-ND, kind: region, scope: city, area: N'Djamena, languages: [fr, ar]}
+  - {city: niamey, geo: NE-8, kind: region, scope: city, area: Niamey, languages: [fr]}
+  - {city: bangui, geo: CF-BGF, kind: region, scope: city, area: Bangui, languages: [fr]}
+  - {city: cotonou, geo: BJ-LI, kind: region, scope: city, area: Littoral (Cotonou), languages: [fr]}
+  - {city: djibouti, geo: DJ-DJ, kind: region, scope: city, area: Djibouti, languages: [fr, ar]}
+  - {city: mogadishu, geo: SO-BN, kind: region, scope: city, area: Banaadir (Mogadishu),
+     languages: [so, en]}
+  - {city: harare, geo: ZW-HA, kind: region, scope: city, area: Harare, languages: [en]}
+  - {city: bulawayo, geo: ZW-BU, kind: region, scope: city, area: Bulawayo, languages: [en]}
+  - {city: maputo, geo: MZ-MPM, kind: region, scope: city, area: Maputo City, languages: [pt-mz]}
+  # Americas
+  - {city: washington, geo: US-DC, kind: region, scope: city, area: District of Columbia,
+     languages: [en-us], sets: {governance: [DC mayor, DC council, corruption, protest, DC statehood]}}
+  - {city: mexico-city, geo: MX-CMX, kind: region, scope: city, area: Mexico City,
+     languages: [es-mx], sets: {governance: [jefa de gobierno, alcaldía, corrupción, marcha, protesta]},
+     note: "ISO code was MX-DIF until 2017; use whichever Trends lists."}
+  - {city: buenos-aires, geo: AR-C, kind: region, scope: city, area: City of Buenos Aires,
+     languages: [es-ar], sets: {governance: [jefe de gobierno, legislatura porteña, corrupción, marcha, protesta]}}
+  - {city: bogota, geo: CO-DC, kind: region, scope: city, area: Bogotá Capital District,
+     languages: [es]}
+  - {city: lima, geo: PE-LMA, kind: region, scope: city, area: Lima Metropolitan Municipality,
+     languages: [es]}
+  - {city: callao, geo: PE-CAL, kind: region, scope: city, area: Callao, languages: [es]}
+  - {city: montevideo, geo: UY-MO, kind: region, scope: city, area: Montevideo, languages: [es-uy]}
+  - {city: asuncion, geo: PY-ASU, kind: region, scope: city, area: Asunción, languages: [es]}
+  - {city: santo-domingo, geo: DO-01, kind: region, scope: city, area: Distrito Nacional,
+     languages: [es]}
+  - {city: havana, geo: CU-03, kind: region, scope: city, area: Havana, languages: [es]}
+  - {city: brasilia, geo: BR-DF, kind: region, scope: city, area: Federal District (Brasília),
+     languages: [pt-br], sets: {governance: [governador, câmara legislativa, corrupção, protesto, manifestação]}}
+
+  # ---- US metros (Trends "metro" level; the page names the metro) --------------------------
+  - {city: los-angeles, geo: US-CA-803, kind: metro, scope: metro, area: Los Angeles metro area, languages: [en-us]}
+  - {city: chicago, geo: US-IL-602, kind: metro, scope: metro, area: Chicago metro area, languages: [en-us]}
+  - {city: houston, geo: US-TX-618, kind: metro, scope: metro, area: Houston metro area, languages: [en-us]}
+  - {city: phoenix, geo: US-AZ-753, kind: metro, scope: metro, area: Phoenix metro area, languages: [en-us]}
+  - {city: philadelphia, geo: US-PA-504, kind: metro, scope: metro, area: Philadelphia metro area, languages: [en-us]}
+  - {city: san-antonio, geo: US-TX-641, kind: metro, scope: metro, area: San Antonio metro area, languages: [en-us]}
+  - {city: san-diego, geo: US-CA-825, kind: metro, scope: metro, area: San Diego metro area, languages: [en-us]}
+  - {city: dallas, geo: US-TX-623, kind: metro, scope: metro, area: Dallas-Fort Worth metro area, languages: [en-us]}
+  - {city: fort-worth, geo: US-TX-623, kind: metro, scope: metro, area: Dallas-Fort Worth metro area, languages: [en-us]}
+  - {city: san-francisco, geo: US-CA-807, kind: metro, scope: metro, area: San Francisco-Oakland-San Jose metro area, languages: [en-us]}
+  - {city: san-jose, geo: US-CA-807, kind: metro, scope: metro, area: San Francisco-Oakland-San Jose metro area, languages: [en-us]}
+  - {city: jacksonville, geo: US-FL-561, kind: metro, scope: metro, area: Jacksonville metro area, languages: [en-us]}
+  - {city: austin, geo: US-TX-635, kind: metro, scope: metro, area: Austin metro area, languages: [en-us]}
+  - {city: columbus, geo: US-OH-535, kind: metro, scope: metro, area: Columbus metro area, languages: [en-us]}
+  - {city: indianapolis, geo: US-IN-527, kind: metro, scope: metro, area: Indianapolis metro area, languages: [en-us]}
+  - {city: charlotte, geo: US-NC-517, kind: metro, scope: metro, area: Charlotte metro area, languages: [en-us]}
+  - {city: seattle, geo: US-WA-819, kind: metro, scope: metro, area: Seattle-Tacoma metro area, languages: [en-us]}
+  - {city: denver, geo: US-CO-751, kind: metro, scope: metro, area: Denver metro area, languages: [en-us]}
+  - {city: nashville, geo: US-TN-659, kind: metro, scope: metro, area: Nashville metro area, languages: [en-us]}
+  - {city: el-paso, geo: US-TX-765, kind: metro, scope: metro, area: El Paso metro area, languages: [en-us, es-mx]}
+  - {city: oklahoma-city, geo: US-OK-650, kind: metro, scope: metro, area: Oklahoma City metro area, languages: [en-us]}
+  - {city: detroit, geo: US-MI-505, kind: metro, scope: metro, area: Detroit metro area, languages: [en-us]}
+  - {city: boston, geo: US-MA-506, kind: metro, scope: metro, area: Boston metro area, languages: [en-us]}
+  - {city: portland, geo: US-OR-820, kind: metro, scope: metro, area: Portland metro area, languages: [en-us]}
+  - {city: memphis, geo: US-TN-640, kind: metro, scope: metro, area: Memphis metro area, languages: [en-us]}
+  - {city: las-vegas, geo: US-NV-839, kind: metro, scope: metro, area: Las Vegas metro area, languages: [en-us]}
+  - {city: milwaukee, geo: US-WI-617, kind: metro, scope: metro, area: Milwaukee metro area, languages: [en-us]}
+  - {city: baltimore, geo: US-MD-512, kind: metro, scope: metro, area: Baltimore metro area, languages: [en-us]}
+  - {city: albuquerque, geo: US-NM-790, kind: metro, scope: metro, area: Albuquerque-Santa Fe metro area, languages: [en-us]}
+  - {city: tucson, geo: US-AZ-789, kind: metro, scope: metro, area: Tucson metro area, languages: [en-us]}
+  - {city: fresno, geo: US-CA-866, kind: metro, scope: metro, area: Fresno-Visalia metro area, languages: [en-us]}
+
+  # ---- looked at and not matched (kept so the reason is on record) --------------------------
+  - {city: bremen, geo: DE-HB, kind: region, scope: region, area: Free Hanseatic City of Bremen,
+     note: The state also holds Bremerhaven, a separate city 60 km away.}
+  - {city: caracas, geo: VE-A, kind: region, scope: narrower, area: Capital District,
+     note: The Capital District is Libertador only; four of Caracas's five municipalities are in Miranda.}
+  - {city: ho-chi-minh-city, geo: VN-SG, kind: region, scope: region, area: Ho Chi Minh City,
+     note: Merged with Bình Dương and Bà Rịa–Vũng Tàu in July 2025; the region is now far wider than the city.}
+  - {city: haiphong, geo: VN-HP, kind: region, scope: region, area: Haiphong,
+     note: Merged with Hải Dương in July 2025.}
+  - {city: da-nang, geo: VN-DN, kind: region, scope: region, area: Da Nang,
+     note: Merged with Quảng Nam in July 2025.}
+  - {city: can-tho, geo: VN-CT, kind: region, scope: region, area: Can Tho,
+     note: Merged with Sóc Trăng and Hậu Giang in July 2025.}
+  - {city: nay-pyi-taw, geo: MM-18, kind: region, scope: region, area: Nay Pyi Taw Union Territory,
+     note: "The union territory is far wider than the city, and Burmese searches are split between two
+       text encodings (Zawgyi and Unicode), so a term set cannot cover them."}
+  - {city: istanbul, geo: TR-34, kind: region, scope: region, area: Istanbul Province,
+     note: "Turkish metropolitan municipalities have covered their whole province since 2012, but the
+       area is a province, so it counts as a region. The same holds for every Turkish city in the list."}
+  - {city: ankara, geo: TR-06, kind: region, scope: region, area: Ankara Province,
+     note: As Istanbul.}
+  - {city: kowloon, geo: HK, kind: country, scope: part, area: Hong Kong, note: Part of Hong Kong.}
+  - {city: victoria, geo: HK, kind: country, scope: part, area: Hong Kong, note: Part of Hong Kong.}
+  - {city: camayenne, geo: GN-C, kind: region, scope: part, area: Conakry, note: A neighbourhood of Conakry.}
+  - {city: najafgarh, geo: IN-DL, kind: region, scope: part, area: Delhi, note: Inside Delhi.}
+  - {city: banqiao, geo: TW-NWT, kind: region, scope: part, area: New Taipei, note: A district of New Taipei.}
+  - {city: brooklyn, geo: US-NY-501, kind: metro, scope: part, area: New York metro area, note: A borough of New York City.}
+  - {city: queens, geo: US-NY-501, kind: metro, scope: part, area: New York metro area, note: A borough of New York City.}
+  - {city: manhattan, geo: US-NY-501, kind: metro, scope: part, area: New York metro area, note: A borough of New York City.}
+  - {city: the-bronx, geo: US-NY-501, kind: metro, scope: part, area: New York metro area, note: A borough of New York City.}
+  - {city: south-boston, geo: US-MA-506, kind: metro, scope: part, area: Boston metro area, note: A neighbourhood of Boston.}
+  - {city: new-south-memphis, geo: US-TN-640, kind: metro, scope: part, area: Memphis metro area, note: Part of Memphis.}
