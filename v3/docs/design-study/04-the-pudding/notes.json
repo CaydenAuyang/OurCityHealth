@@ -1,0 +1,170 @@
+{
+  "site": "04-the-pudding",
+  "urls_visited": [
+    "https://pudding.cool/",
+    "https://pudding.cool/2026/12/santa (newest story on the home page: #230, Dear Santa, December 2026)"
+  ],
+  "page_title": "The Pudding",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://pudding.cool/ (home page); the story is measured separately under story_measured",
+    "fonts": {
+      "heading": {
+        "selector": "h3.short.svelte-fihy9t",
+        "text": "dear santa",
+        "fontFamily": "\"Gooper SemiCondensed\", \"Iowan Old Style\", \"Times New Roman\", Times, serif",
+        "fontSize": "32px",
+        "fontWeight": "500",
+        "lineHeight": "32px",
+        "color": "rgb(239, 239, 239)"
+      },
+      "body": {
+        "selector": "p.tease.svelte-fihy9t",
+        "text": "An analysis of 52,109 letters to Santa.",
+        "fontFamily": "\"Atlas Grotesk\", -apple-system, \"system-ui\", Helvetica, Arial, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "22.4px",
+        "color": "rgb(168, 168, 168)"
+      },
+      "numberOrChartLabel": {
+        "selector": "p.id.svelte-fihy9t",
+        "text": "#230",
+        "fontFamily": "\"Atlas Typewriter\", Menlo, Consolas, Monaco, monospace",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "19.6px",
+        "color": "rgb(239, 239, 239)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(25, 25, 25)",
+        "text": "rgb(239, 239, 239)"
+      },
+      "main": {
+        "selector": "main#content",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(239, 239, 239)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "native: the wheel scrolls the document directly",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 400,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 0,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 68024,
+      "script_files": 22,
+      "all_resources_including_document": 3858395,
+      "document": 33510,
+      "resource_entries": 84,
+      "entries_reporting_zero_size": 2,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 916,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "Story cards on the home page are numbered (#230) with the month in a typewriter face, a large condensed serif title and a one-line grey teaser; in the Dear Santa story the bar chart has an all-caps monospace title that states the base (\"across 11,228 mentions\"), a subtitle saying who the data covers (\"kids ages 6 to 18\"), category labels left of the bars and the value printed only on the top bar (3,207).",
+    "Hovering a bar in that chart showed no tooltip; the numbers the reader needs are in the chart title, the one labelled bar and the sentence after it.",
+    "Sources and methods are a \"Data and Methods\" section at the end of the story that names the source archive, states the count and its limits, names the model used to transcribe the scans and says what was checked by hand and how ages and gender were counted.",
+    "The home page has a search box, a row of icon filters (Our Faves, Popular, Updating, Your Input, Video, Audio) and a grid of story cards; in the story there is no site menu, only the article, with Previous and Next letter buttons inside some sections.",
+    "In the story the left text column is position: sticky while the right half scrolls past cut-outs of real letters, so motion pairs each paragraph with the evidence it describes; the opening drawings animate and have a Pause animation button.",
+    "On mobile the home page shows the logo, a More button, the search box and an All dropdown in place of the icon filters, and the card grid becomes a single column."
+  ],
+  "story_measured": {
+    "url": "https://pudding.cool/2026/12/santa",
+    "page_title": "Dear Santa",
+    "fonts": {
+      "heading": {
+        "selector": "span.sr-only.svelte-juboms",
+        "text": "Dear Santa",
+        "fontFamily": "\"Tiempos Text\", \"Iowan Old Style\", \"Times New Roman\", Times, serif",
+        "fontSize": "48px",
+        "fontWeight": "500",
+        "lineHeight": "48px",
+        "color": "rgb(0, 0, 0)"
+      },
+      "chartTitle": null,
+      "numberOrChartLabel": {
+        "selector": "span.count.svelte-1lhx6fd",
+        "text": "3,207mentions",
+        "fontFamily": "Menlo, Consolas, Monaco, monospace",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "12px",
+        "color": "rgb(0, 0, 0)"
+      },
+      "chartCategory": {
+        "selector": "span.label.svelte-1lhx6fd",
+        "text": "Helping family:",
+        "fontFamily": "Menlo, Consolas, Monaco, monospace",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "12px",
+        "color": "rgb(0, 0, 0)"
+      },
+      "body": {
+        "selector": "p.svelte-1ny5jny",
+        "text": "Many writers opened by justifying their spot on the “nice list.” The evidence fe",
+        "fontFamily": "\"Tiempos Text\", \"Iowan Old Style\", \"Times New Roman\", Times, serif",
+        "fontSize": "18px",
+        "fontWeight": "400",
+        "lineHeight": "25.2px",
+        "color": "rgb(0, 0, 0)"
+      }
+    },
+    "fonts_note": "The visible story title is hand-lettered artwork; the measured \"Dear Santa\" heading is a screen-reader-only span. No element matched the chart title text as a leaf, so chartTitle is null.",
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 252, 244)",
+        "text": "rgb(0, 0, 0)"
+      },
+      "main": {
+        "selector": "main#content",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(0, 0, 0)"
+      }
+    },
+    "canvas": {
+      "count_on_load": 0,
+      "webgl": false
+    },
+    "transfer_bytes": {
+      "scripts": 84202,
+      "all_resources_including_document": 4876774,
+      "document": 75684,
+      "resource_entries": 250,
+      "when": "after scrolling programmatically to about 29,000 px, so later images had loaded"
+    },
+    "largest_contentful_paint_ms": null,
+    "lcp_note": "The browser reported 23,924 ms, but only because programmatic scrolling (no user input) kept LCP candidates updating; it is not a load figure."
+  }
+}
