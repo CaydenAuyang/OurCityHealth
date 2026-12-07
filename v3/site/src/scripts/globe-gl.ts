@@ -17,7 +17,8 @@ export interface GlobeView {
 }
 
 export interface GlobeGL {
-  resize(width: number, height: number): void;
+  /** maxDpr caps device pixels per CSS pixel: 2 at rest, 1 for the dive, where everything moves too fast to need more. */
+  resize(width: number, height: number, maxDpr?: number): void;
   draw(v: GlobeView): void;
   destroy(): void;
 }
@@ -169,11 +170,11 @@ export async function createGlobeGL(canvas: HTMLCanvasElement, landUrl: string):
   const uDpr = u('uDpr');
   gl.uniform1i(u('uLand'), 0);
 
-  // Two device pixels per CSS pixel at most: sharper than that costs fill rate for nothing.
+  // Two device pixels per CSS pixel at most at rest: sharper than that costs fill rate for nothing.
   let dpr = 1;
   return {
-    resize(width, height) {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+    resize(width, height, maxDpr = 2) {
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);

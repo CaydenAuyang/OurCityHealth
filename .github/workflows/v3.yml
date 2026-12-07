@@ -88,3 +88,9 @@ jobs:
           pip install -e ../pipeline
           python -m och_pipeline validate
           python -m och_pipeline trace --site dist
+      # The front door's keyboard path, reduced motion, WebGL off and no script
+      # (DESIGN.md section 8). See v3/docs/front-door/README.md.
+      - name: Front door checks
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:front

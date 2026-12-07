@@ -254,7 +254,7 @@ function dive(a: HTMLAnchorElement) {
   document.body.append(veil);
   canvas.classList.add('is-diving');
   document.documentElement.classList.add('is-diving');
-  gl.resize(W, H);
+  gl.resize(W, H, 1);
   a.classList.add('is-target');
 
   const DURATION = 1200;
