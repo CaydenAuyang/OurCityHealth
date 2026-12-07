@@ -49,5 +49,5 @@ cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.
 
 ## Settled decisions
 
-- Design concept (signed off 2026-12-07): the city score in `v3/docs/DESIGN.md`, as built, with no sound. A card's headline always uses the same measure as the line on its chart (12-month averages where the line shows them).
+- Design concept (2026-12-07): the idea is signed off, three voices drawn as a score, as described in `v3/docs/DESIGN.md`. How the pages look is not: Cayden reset the visual design the same day and an art direction thread is redrawing the city page and the front door (see DESIGN.md section 14). A card's headline always uses the same measure as the line on its chart (12-month averages where the line shows them).
 - Issue list (final, 2026-12-07): Safety, Economy, Housing, Transport, Environment, Health, Education and Cost of Living, plus Governance as attention only. Culture, Community and Technology are dropped. Education was in the fall study (corrected 2026-12-07). It goes through the same gates and validation as the others, with no exceptions. Source of truth: `v3/pipeline/config/issues.yml`.

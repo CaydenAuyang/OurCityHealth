@@ -436,7 +436,9 @@ CI fails a pull request that breaks a budget. Two steps in `.github/workflows/v3
 
 ## 14. Sign-off
 
-Cayden, 7 December 2026:
+**Changed later on 7 December 2026.** Cayden kept the sign-off for the idea (three voices as a score) and withdrew it for how the pages look. The city page and the front door are being redrawn in an art direction thread: one large full-width score with eight staves on one shared time axis, no cards, the plain sentence in large type. Treat the layout, cards, wireframes and motion in this document as the first version, not as approved. What stays as the base: the tokens and their test results, the stave rule, the headline rule, the trace convention, the budgets and the checks. He also lifted two limits where the design earns it: WebGL is allowed in a city page's first screen if it loads after first paint and has a still fallback, and the front door's script budget is 300 KB. Reduced motion, keyboard and no-script fallbacks stay.
+
+The first sign-off, Cayden, 7 December 2026:
 
 1. The concept is signed off as built: the score, the stave rule (up means worse or louder, lower-is-worse lines drawn upside down with a note) and the day page with the Night strip.
 2. No sound.
