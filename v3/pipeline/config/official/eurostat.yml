@@ -1,0 +1,9 @@
+# Other countries: Eurostat city statistics (the Urban Audit), one value per city and year.
+# Covers cities in the EU and EFTA (and the UK up to 2020). `datasets` are downloaded whole;
+# `indicators` are the series used, chosen after reading each dataset's labels.
+api: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data
+datasets: [urb_clma, urb_clivcon, urb_cenv, urb_ctran, urb_ceduc]
+# Eurostat writes city names in the local language. Where that differs from the gazetteer's
+# name, the Eurostat city code is given here.
+aliases: {}
+indicators: []
