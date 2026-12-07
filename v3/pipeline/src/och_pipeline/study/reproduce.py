@@ -420,7 +420,9 @@ def signal_only_block() -> dict:
                 s = {t: v * 100 for t, v in share.items() if t >= start}
                 months = sorted(s)
                 years = sorted({year_of(t) for t in months})
-                yearly = {y: float(np.mean([s[t] for t in months if year_of(t) == y])) for y in years}
+                yearly = {
+                    y: float(np.mean([s[t] for t in months if year_of(t) == y])) for y in years
+                }
                 peak = max(months, key=lambda t: (s[t], -t))
                 early = [s[t] for t in months if year_of(t) <= 2019]
                 late = [s[t] for t in months if year_of(t) >= 2023]
@@ -452,9 +454,7 @@ def counts_block() -> dict:
     planned = {f"{c}_{k}_{role}" for c in CITIES for k in COMPARED for role in ("main", "backup")}
     main = {i for i in ids if i in planned and i.endswith("_main")}
     backup = {i for i in ids if i in planned and i.endswith("_backup")}
-    labeled_main = {
-        c: sum(r["n_labeled_main"] for r in sizes if r["city"] == c) for c in CITIES
-    }
+    labeled_main = {c: sum(r["n_labeled_main"] for r in sizes if r["city"] == c) for c in CITIES}
     return {
         "cities": len(CITIES),
         "city_list": list(CITIES),

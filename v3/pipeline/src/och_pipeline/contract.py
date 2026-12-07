@@ -236,7 +236,9 @@ CATEGORY_VALIDATION = {
     "threshold": NUM,
 }
 
-NOT_SHOWN = obj({"labels": arr({"type": "string"}), "note": {"type": "string"}, "share": arr(SHARE)})
+NOT_SHOWN = obj(
+    {"labels": arr({"type": "string"}), "note": {"type": "string"}, "share": arr(SHARE)}
+)
 
 NEWS = obj(
     {
@@ -428,9 +430,7 @@ VALIDATION = obj(
                 "by_outlet": nullable(map_of({"type": "integer"})),
             }
         ),
-        "overall": obj(
-            {"kappa": NUM, "kappa_ci_low": NUM, "kappa_ci_high": NUM, "agreement": NUM}
-        ),
+        "overall": obj({"kappa": NUM, "kappa_ci_low": NUM, "kappa_ci_high": NUM, "agreement": NUM}),
         "about_city": obj(
             {
                 "share_about_city": NUM,
@@ -439,7 +439,13 @@ VALIDATION = obj(
             }
         ),
         "categories": map_of(
-            obj({**CATEGORY_VALIDATION, "n_first": {"type": "integer"}, "n_second": {"type": "integer"}})
+            obj(
+                {
+                    **CATEGORY_VALIDATION,
+                    "n_first": {"type": "integer"},
+                    "n_second": {"type": "integer"},
+                }
+            )
         ),
         "consistency": {"type": "object"},
         "reference_sections": nullable({"type": "object"}),
@@ -573,7 +579,9 @@ METHODS = obj(
     }
 )
 
-HASHED = obj({"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}})
+HASHED = obj(
+    {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "bytes": {"type": "integer"}}
+)
 MANIFEST = obj(
     {
         "contract_version": {"const": VERSION},
@@ -725,44 +733,52 @@ def validate_dir(data_dir: Path) -> list[str]:
     docs: dict[str, Any] = {}
     for rel in files:
         try:
-            docs[rel] = json.loads((data_dir / rel).read_text(encoding="utf-8"))
+            parsed = json.loads((data_dir / rel).read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
             problems.append(f"{rel}: not valid JSON ({e})")
             continue
-        problems += validate_doc(rel, docs[rel])
+        kind = kind_of(rel)
+        shape = [f"{rel}: not a file the contract knows"] if kind is None else []
+        shape = shape or _schema_problems(rel, parsed, kind)
+        problems += shape or validate_doc(rel, parsed)
+        if not shape:
+            docs[rel] = parsed  # only well-shaped files take part in the cross-checks
     for name in ("manifest.json", "cities.json", "status.json", "alignment.json", "methods.json"):
-        if name not in docs:
+        if name not in files:
             problems.append(f"{name}: missing")
-    if problems:
+    manifest = docs.get("manifest.json")
+    if manifest is not None:
+        listed = set(manifest["files"])
+        on_disk = set(files) - {"manifest.json"}
+        for rel in sorted(on_disk - listed):
+            problems.append(f"{rel}: on disk but not in manifest.json")
+        for rel in sorted(listed - on_disk):
+            problems.append(f"{rel}: in manifest.json but not on disk")
+        for rel in sorted(listed & on_disk):
+            digest = hashlib.sha256((data_dir / rel).read_bytes()).hexdigest()
+            if digest != manifest["files"][rel]["sha256"]:
+                problems.append(f"{rel}: content does not match the hash in manifest.json")
+    if "cities.json" not in docs:
         return problems
-    manifest = docs["manifest.json"]
-    listed = set(manifest["files"])
-    on_disk = set(files) - {"manifest.json"}
-    for rel in sorted(on_disk - listed):
-        problems.append(f"{rel}: on disk but not in manifest.json")
-    for rel in sorted(listed - on_disk):
-        problems.append(f"{rel}: in manifest.json but not on disk")
-    for rel in sorted(listed & on_disk):
-        digest = hashlib.sha256((data_dir / rel).read_bytes()).hexdigest()
-        if digest != manifest["files"][rel]["sha256"]:
-            problems.append(f"{rel}: content does not match the hash in manifest.json")
     issues = {i["id"]: i for i in config.issues()}
     for city in docs["cities.json"]["cities"]:
         cid = city["id"]
         for kind in ("news", "search", "validation", "gaps"):
             rel = f"{kind}/{cid}.json"
-            if rel not in docs:
+            if rel not in files:
                 problems.append(f"{rel}: missing for a city in cities.json")
-            elif docs[rel]["city"] != cid:
+            elif rel in docs and docs[rel]["city"] != cid:
                 problems.append(f"{rel}: says city {docs[rel]['city']!r}")
         for issue, spec in issues.items():
             rel = f"official/{cid}/{issue}.json"
             if "official" in spec["voices"]:
-                if rel not in docs:
+                if rel not in files:
                     problems.append(f"{rel}: missing")
+                elif rel not in docs:
+                    continue
                 elif (docs[rel]["city"], docs[rel]["issue"]) != (cid, issue):
                     problems.append(f"{rel}: city or issue does not match its path")
-            elif rel in docs:
+            elif rel in files:
                 problems.append(f"{rel}: {issue} has no official voice")
         for voice in ("news", "search"):
             doc = docs.get(f"{voice}/{cid}.json")
