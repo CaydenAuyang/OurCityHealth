@@ -6,7 +6,6 @@ import '../styles/story.css';
 import { loadCities } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks } from '../lib/score';
 import { capital, countWord } from '../lib/words';
-import Strip from './Strip.astro';
 import Traced from './Traced.astro';
 
 // The stave shown: the first issue, in data order, that has an official line, the most
@@ -22,7 +21,13 @@ const has = (id: string) => voices.some((v) => v.id === id);
 const gaps = pick ? pick.i.gaps.filter((g) => pick.i[g.voice]?.drawn) : [];
 const pct = (t: number) => (pick ? ((t - pick.c.t0) / (pick.c.t1 - pick.c.t0)) * 100 : 0);
 // The last step sets this stave back among the city's others: the whole score, one row each.
-const rows = pick ? pick.c.issues.map((i, row) => ({ i, row })) : [];
+// A closed stave draws one line: the official figure, or the first voice where there is none.
+const rows = pick
+  ? pick.c.issues.map((i, row) => {
+      const vs = scoreVoices(i, pick.c.t0, pick.c.t1);
+      return { i, row, line: vs.find((v) => v.id === 'official') ?? vs[0] };
+    })
+  : [];
 const mine = rows.find((r) => r.i === pick?.i)?.row ?? 0;
 const steps = [
   { id: 'official', say: ['Start with what is', 'measured.'], more: 'The solid line is an official statistic for the city, drawn against its own average. Higher means worse than usual.' },
@@ -53,7 +58,7 @@ const steps = [
               {s.more && <p class="story__more">{s.more}</p>}
               {s.id === 'all' && (
                 <p class="story__more">
-                  <a class="story__go label" href="#cities" data-cities-open><span class="ul">Choose a city</span><i class="go" aria-hidden="true" /></a>
+                  <a class="story__go" href="#cities" data-cities-open><span class="ul">Choose a city</span></a>
                 </p>
               )}
             </li>
@@ -66,7 +71,10 @@ const steps = [
           <div class="story__area" style={`--n:${rows.length};--k:${mine}`}>
           {rows.filter((r) => r.row !== mine).map((r) => (
             <div class="story__row" style={`--r:${r.row}`}>
-              <Strip issue={r.i} t0={pick.c.t0} t1={pick.c.t1} ends={false} />
+              <svg class="story__closed" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+                <line class="mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
+                {r.line && <path class={`voice voice--${r.line.id}`} d={r.line.d} />}
+              </svg>
               <span class="label story__name">{r.i.name}</span>
             </div>
           ))}

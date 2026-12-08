@@ -4,6 +4,18 @@
   background: var(--bg);
   color: var(--fg);
   border-top: 1px solid var(--line);
+  /* The column the staves' names stand in at the last step, as on a city page. */
+  --name-room: 8.5rem;
+}
+@media (max-width: 60rem) {
+  .story {
+    --name-room: 7.25rem;
+  }
+}
+@media (max-width: 44rem) {
+  .story {
+    --name-room: 5.75rem;
+  }
 }
 .story__pin {
   padding: var(--s-8) 0 var(--s-8);
@@ -27,7 +39,7 @@
   gap: var(--s-6);
 }
 .story__say {
-  font-size: clamp(2.4rem, min(6.2vw, 11svh), 7.5rem);
+  font-size: var(--d-say);
   line-height: 0.92;
   margin-left: -0.03em;
 }
@@ -43,20 +55,21 @@
 }
 .story__more {
   margin-top: var(--s-4);
-  max-width: 27em;
-  font-family: var(--font-display);
-  font-stretch: 78%;
-  font-weight: 400;
-  font-size: var(--t-read);
-  line-height: 1.26;
+  max-width: 30em;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  line-height: 1.36;
   color: var(--fg-2);
 }
 .story__go {
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem;
   color: var(--fg);
   text-decoration: none;
-  font-size: var(--t-small);
+  font-weight: 600;
+}
+.story__go .ul {
+  background-size: 100% 1px;
 }
 .story__stave {
   position: relative;
@@ -94,26 +107,32 @@
   height: calc(100% / var(--n));
   opacity: var(--all, 0);
 }
-.story__row .strip {
+.story__closed {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: -25%;
+  width: 100%;
+  height: 150%;
+  overflow: visible;
 }
-.story__row .strip__staff .line:not(.mid) {
-  display: none;
+.story__closed .mid {
+  stroke: var(--c-staff);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
-.story__row .voice {
-  stroke-width: 1.75;
+.story__closed .voice {
+  stroke-width: 2;
 }
 .story__name {
   position: absolute;
-  left: var(--gutter);
+  left: calc(var(--gutter) - var(--name-room));
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
   padding: 0.16rem 0.5rem 0.12rem;
   margin-left: -0.5rem;
   color: var(--fg-2);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  white-space: nowrap;
   opacity: var(--all, 0);
 }
 .story__name--mine {
@@ -215,9 +234,6 @@
     opacity: 1;
     transition: opacity 0.7s var(--ease-out) 0.55s;
   }
-  .js .story.is-live .story__say {
-    font-size: clamp(2.6rem, min(7.6vw, 12.5svh), 9.5rem);
-  }
   /* The stave takes all the room the words leave, down to the foot of the window. */
   .js .story.is-live .story__stave {
     display: grid;
@@ -245,19 +261,33 @@
   }
   .js .story.is-live .gapband {
     clip-path: inset(0 calc((1 - var(--gap, 0)) * 50%));
-    opacity: calc(0.3 + var(--gap, 0) * 0.7);
+    opacity: calc((0.3 + var(--gap, 0) * 0.7) * (1 - var(--all, 0)));
   }
 }
-.story__row .halo {
-  display: none;
-}
-.story__row .voice {
-  stroke-width: 1.4;
-}
-.story__row .voice--news {
+.story__closed .voice--news {
   stroke-dasharray: 5 3.5;
 }
-.story__row .voice--search {
-  stroke-width: 1.9;
+.story__closed .voice--search {
   stroke-dasharray: 0.1 4;
+}
+/* The last step closes the stave that was read: news, search, the gap bands and the outer
+   staff lines go, and it stands as one line among the city's others, names in a column
+   on the left as on a city page. */
+.story__voice--news,
+.story__voice--search,
+.story__field .gapband,
+.story__staff .line:not(.mid),
+.story__what {
+  opacity: calc(1 - var(--all, 0));
+}
+.story__field .story__voice .halo {
+  stroke-opacity: calc(1 - var(--all, 0));
+}
+/* Closed, its line is the weight of the lines around it. */
+.story__voice--official .voice {
+  stroke-width: calc(2.75px - var(--all, 0) * 0.75px);
+}
+.story__axis,
+.story__area {
+  margin-left: calc(var(--all, 0) * var(--name-room));
 }

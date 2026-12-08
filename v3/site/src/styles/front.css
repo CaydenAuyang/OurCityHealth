@@ -7,7 +7,7 @@
   min-height: 36rem;
   overflow: hidden;
   background: var(--night);
-  --say: clamp(2.5rem, min(6.5vw, 10.2svh), 8.4rem);
+  --say: var(--d-say);
 }
 .earth__globe {
   outline: none;

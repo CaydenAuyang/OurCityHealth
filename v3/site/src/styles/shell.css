@@ -230,7 +230,7 @@ button:focus-visible > .ul {
   margin-top: var(--s-10);
 }
 .foot__line {
-  font-size: clamp(3rem, 10.4vw, 12rem);
+  font-size: var(--d-say);
 }
 .foot__line span {
   white-space: nowrap;
@@ -244,11 +244,8 @@ button:focus-visible > .ul {
   color: var(--fg-2);
 }
 .foot__cols > p {
-  font-family: var(--font-display);
-  font-stretch: 78%;
-  font-weight: 400;
-  font-size: var(--t-read);
-  line-height: 1.26;
+  font-size: var(--t-body);
+  line-height: 1.5;
 }
 /* The score ends: the three lines run to the edge and stop at a final double bar. */
 .foot__end {

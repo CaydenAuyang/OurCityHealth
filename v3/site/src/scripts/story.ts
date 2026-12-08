@@ -7,7 +7,6 @@ if (story && !reduced()) {
   const items = [...story.querySelectorAll<HTMLElement>('[data-step]')];
   const voice = (id: string): HTMLElement | null => story.querySelector<HTMLElement>(`.story__voice--${id}`);
   const field = story.querySelector<HTMLElement>('.story__field');
-  const area = story.querySelector<HTMLElement>('.story__area');
   let on = -1;
   story.classList.add('is-live');
 
@@ -34,7 +33,7 @@ if (story && !reduced()) {
       }
       if (id === 'gap') field?.style.setProperty('--gap', d.toFixed(3));
       // The last step: this stave takes its place among the city's others.
-      if (id === 'all') area?.style.setProperty('--all', ease.io(d).toFixed(4));
+      if (id === 'all') story.style.setProperty('--all', ease.io(d).toFixed(4));
     });
   };
   let queued = false;

@@ -191,7 +191,7 @@
 }
 .key .key__line {
   grid-column: 1;
-  font-size: clamp(2rem, min(4vw, 6.2svh), 4rem);
+  font-size: min(var(--d-quote), 4vw, 6.2svh);
   line-height: 1;
   max-width: 16em;
   text-wrap: pretty;

@@ -55,12 +55,12 @@
   /* Kept so older components keep working: quoted headlines now use the grotesque, condensed. */
   --font-serif: var(--font-display);
 
-  --d-hero: clamp(4.25rem, 16.5vw, 19rem); /* a front door's one line */
-  --d-city: clamp(4rem, 14vw, 15rem); /* the city name */
-  --d-figure: clamp(3.25rem, 6.4vw, 7.25rem); /* the figure a stave ends in */
-  --d-say: clamp(2.75rem, 6.4vw, 7rem); /* a statement set large: an issue's title */
-  --d-quote: clamp(2rem, 4.6vw, 4.75rem); /* a statement in the story */
-  --t-lead: clamp(1.375rem, 1.05rem + 1.05vw, 2rem); /* the plain sentence */
+  /* The display serif is kept for the few big moments (DESIGN.md section 24): a city's name,
+     a statement, and a statement at reading distance. Everything else, and every number,
+     is in the grotesque. */
+  --d-city: clamp(4rem, 14vw, 27rem); /* a city's name (the page fits it to the window) */
+  --d-say: clamp(2.5rem, min(6.5vw, 10.2svh), 8.4rem); /* a statement: the front door's headline, the story's lines, an issue's title, the footer's line */
+  --d-quote: clamp(2rem, 4.6vw, 4.75rem); /* at reading distance: the key to the score, a closing section's heading */
   --t-read: clamp(1.1875rem, 1.02rem + 0.62vw, 1.625rem); /* text meant to be read: 19 to 26px */
   --t-body: 1.0625rem; /* 17px */
   --t-small: 0.9375rem; /* 15px */
