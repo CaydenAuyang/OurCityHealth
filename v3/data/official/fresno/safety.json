@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-07", "2026-12-08"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2021-01", "end": null, "kind": "method", "note": "Fresno Police Department moved to the FBI's incident-based reporting (NIBRS) from 2021-01; counts before and after are not fully comparable."}
