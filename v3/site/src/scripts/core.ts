@@ -127,3 +127,31 @@ export function dataFile<T>(file: string): Promise<T> {
   }
   return get(dataUrl(file)) as Promise<T>;
 }
+
+/**
+ * Resolves once the page has been painted for the first time. Anything heavy that the first
+ * view does not need (a WebGL context above all) starts after this, so it cannot hold the
+ * first paint back.
+ */
+export const afterPaint = (): Promise<void> =>
+  new Promise((done) => {
+    let over = false;
+    const end = (): void => {
+      if (over) return;
+      over = true;
+      done();
+    };
+    try {
+      const seen = new PerformanceObserver((list) => {
+        if (list.getEntries().length === 0) return;
+        seen.disconnect();
+        end();
+      });
+      seen.observe({ type: 'paint', buffered: true });
+      // A tab opened in the background paints nothing until it is shown; do not wait for ever.
+      setTimeout(end, 2500);
+    } catch {
+      // No paint timing: the second frame comes after the first one was shown.
+      requestAnimationFrame(() => requestAnimationFrame(end));
+    }
+  });

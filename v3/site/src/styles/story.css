@@ -14,7 +14,7 @@
 }
 @media (max-width: 44rem) {
   .story {
-    --name-room: 5.75rem;
+    --name-room: 6.75rem;
   }
 }
 .story__pin {

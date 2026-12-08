@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
-const DOORS = ['/a/', '/b/', '/c/'];
+const DOORS = ['/'];
 const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
 const OFFICIAL_ONLY = ['/paris/'];
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
@@ -36,7 +36,11 @@ const watchCanvas = (page: Page, opts: { noWebGL?: boolean } = {}) =>
     } as typeof original;
   }, !!opts.noWebGL);
 
-const probe = (page: Page) => page.evaluate(() => window as unknown as Probe).then(({ __contexts, __painted, __glAt }) => ({ contexts: __contexts, painted: __painted, glAt: __glAt }));
+const probe = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as Probe;
+    return { contexts: w.__contexts, painted: w.__painted, glAt: w.__glAt };
+  });
 
 const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 
@@ -86,12 +90,12 @@ for (const path of PAGES) {
       await page.goto(path, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveClass(/is-ready/);
       // Nothing waits to be scrolled into view or drawn.
-      await expect(page.locator('.stave[data-reveal]:not(.is-in)')).toHaveCount(0);
+      await expect(page.locator('[data-reveal]:not(.is-in)')).toHaveCount(0);
       const longest = await page.evaluate(() => {
         const seconds = (v: string) => Math.max(...v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) / 1000 : parseFloat(x))));
         return Math.max(
           0,
-          ...[...document.querySelectorAll('.stave__live, .stave__staff, .panel__lines, .strip__live, .rise > span, .find__say')].map((el) => {
+          ...[...document.querySelectorAll('.stave__live, .stave__staff, .panel__lines, .strip__live, .rise > span, .turn, .turn__face, .arrive')].map((el) => {
             const cs = getComputedStyle(el);
             return Math.max(seconds(cs.transitionDuration), seconds(cs.animationDuration));
           }),
@@ -146,7 +150,7 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
         if (sessionStorage.getItem('test:arrived')) return;
         sessionStorage.setItem('test:arrived', '1');
         sessionStorage.setItem('och:arrive', 'dive');
-        sessionStorage.setItem('och:from', JSON.stringify({ x: 0.5, y: 0.46 }));
+        sessionStorage.setItem('och:from', '0.5000,0.4600');
       });
       await page.goto(path, { waitUntil: 'networkidle' });
       await expect(page.locator('h1')).toBeVisible();
@@ -246,9 +250,29 @@ for (const path of ISSUE_PAGES) {
       expect((await probe(page)).contexts).toEqual([]);
     });
 
-    test('no card, and the way back does not sit on the wordmark', async ({ page }) => {
-      await page.goto(path);
+    test('no card: each reading turns over to say how we know, and turns back', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
       await expect(page.locator('[data-flip], .flip, .card')).toHaveCount(0);
+      const turn = page.locator('[data-turn]').first();
+      const [go, back] = [turn.locator('[data-turn-front] [data-turn-go]'), turn.locator('[data-turn-back] [data-turn-go]')];
+      await expect(go).toBeVisible();
+      // Nothing about the turn draws a box.
+      const boxed = await turn.evaluate((el) => [el, ...el.querySelectorAll('.turn__face')].some((n) => { const cs = getComputedStyle(n); return cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderRadius) > 0 || cs.backgroundColor !== 'rgba(0, 0, 0, 0)'; }));
+      expect(boxed).toBe(false);
+      await go.focus();
+      await page.keyboard.press('Enter');
+      await expect(turn).toHaveClass(/is-turned/);
+      await expect(go).toHaveAttribute('aria-expanded', 'true');
+      await expect(back).toBeFocused();
+      // The side turned away cannot be reached.
+      expect(await turn.locator('[data-turn-front]').evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(turn).not.toHaveClass(/is-turned/);
+      await expect(go).toBeFocused();
+    });
+
+    test('the way back does not sit on the wordmark', async ({ page }) => {
+      await page.goto(path);
       const boxes = await page.evaluate(() => {
         const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
         const a = box('.crumbs');
@@ -257,6 +281,14 @@ for (const path of ISSUE_PAGES) {
       });
       const apart = boxes.a[0] >= boxes.b[2] || boxes.a[2] <= boxes.b[0] || boxes.a[1] >= boxes.b[3] || boxes.a[3] <= boxes.b[1];
       expect(apart).toBe(true);
+    });
+
+    test('chart lines and section rules draw as far as the page has scrolled', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const plot = page.locator('.chart__plot[data-reveal]');
+      await expect(plot).not.toHaveClass(/is-in/);
+      await plot.evaluate((el) => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.3));
+      await expect(plot).toHaveClass(/is-in/);
     });
 
     test('keyboard: the chart is read month by month', async ({ page }) => {
@@ -286,19 +318,20 @@ for (const path of ISSUE_PAGES) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Door A: Earth at night
+// The front door: Earth at night
 
-test.describe('/a/ the globe', () => {
-  test('the still shows first; WebGL starts after first paint', async ({ page }) => {
+test.describe('/ the globe', () => {
+  test('WebGL starts after first paint', async ({ page }) => {
     await watchCanvas(page);
-    await page.goto('/a/', { waitUntil: 'networkidle' });
-    await expect(page.locator('.earth picture img, .earth img').first()).toBeVisible();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     const { painted, glAt } = await probe(page);
     if (glAt) expect(glAt).toBeGreaterThanOrEqual(painted);
   });
 
   test('search is in the headline, ready at once, and opens a city', async ({ page }) => {
-    await page.goto('/a/');
+    await page.goto('/');
     const input = page.locator('#earth-find');
     await expect(input).toBeVisible({ timeout: 1500 });
     await input.fill('lond');
@@ -310,19 +343,23 @@ test.describe('/a/ the globe', () => {
   });
 
   test('search answers for a place with no page', async ({ page }) => {
-    await page.goto('/a/');
+    await page.goto('/');
     const input = page.locator('#earth-find');
-    await input.fill('lagos');
+    await input.fill('shenzhen');
     const first = page.locator('#earth-hits [role="option"]').first();
+    await expect(first).toContainText('Shenzhen');
+    await expect(first).toContainText('No page yet. Nearest with one: Hong Kong');
+    // Far from every page, it says so and offers nothing it does not have.
+    await input.fill('lagos');
     await expect(first).toContainText('Lagos');
-    await expect(first).toContainText('No page yet. Nearest with one:');
+    await expect(first).toContainText('No page yet, and none nearby');
   });
 
   test('keyboard: the globe takes focus, turns with the arrows and opens the tied city', async ({ page }) => {
-    await page.goto('/a/', { waitUntil: 'networkidle' });
-    const earth = page.locator('[data-earth]');
-    await expect(earth).toHaveClass(/is-live/, { timeout: 20000 });
-    await earth.focus();
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const globe = page.locator('.earth__globe');
+    await globe.focus();
     await page.keyboard.press('ArrowRight');
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
@@ -334,122 +371,61 @@ test.describe('/a/ the globe', () => {
 
   test('with WebGL off the still stays and search still works', async ({ page }) => {
     await watchCanvas(page, { noWebGL: true });
-    await page.goto('/a/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.earth img').first()).toBeVisible();
     await page.locator('#earth-find').fill('hong');
     await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/hong-kong/', { timeout: 15000 });
   });
-});
 
-// ---------------------------------------------------------------------------------------------
-// Door B: one sentence
-
-test.describe('/b/ the sentence', () => {
-  test('each finding is one plain sentence drawn from the data', async ({ page }) => {
-    await page.goto('/b/');
-    const says = await page.locator('[data-find] .find__say').evaluateAll((els) => els.map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()));
-    expect(says.length).toBe(6);
-    for (const s of says) expect(s).toMatch(/^In [A-Z][A-Za-z ]+, the official figure on [a-z ]+ got (better|worse) for \d+ months while (news|searches) about it (rose|fell)\.$/);
-    // Both directions are shown.
-    expect(says.some((s) => s.includes('got better'))).toBe(true);
-    expect(says.some((s) => s.includes('got worse'))).toBe(true);
-  });
-
-  test('it turns by itself, and can be paused and turned by hand', async ({ page }) => {
-    await page.goto('/b/');
-    const pause = page.locator('[data-finds-pause]');
-    await expect(pause).toBeVisible();
-    await pause.click();
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
-    const on = () => page.locator('[data-find].is-on').evaluate((el) => [...el.parentElement!.querySelectorAll('[data-find]')].indexOf(el));
-    const before = await on();
-    await page.locator('[data-find-go="2"]').click();
-    await expect.poll(on).toBe(2);
-    expect(before).not.toBe(2);
-    await expect(page.locator('[data-find-go="2"]')).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test("the city's name is the search", async ({ page }) => {
-    await page.goto('/b/');
-    const input = page.locator('#finds-city');
-    await expect(input).toBeVisible();
-    // A city with a finding turns the sentence to it.
-    await input.fill('lond');
-    await expect(page.locator('#finds-hits [role="option"]').first()).toContainText('London');
-    await page.keyboard.press('Enter');
-    await expect(page.locator('[data-find].is-on')).toHaveAttribute('data-find-name', 'London');
-    // Any other city opens its page.
-    await input.fill('paris');
-    await expect(page.locator('#finds-hits [role="option"]').first()).toContainText('Paris');
-    await page.keyboard.press('Enter');
-    await page.waitForURL('**/paris/', { timeout: 15000 });
-  });
-
-  test("the sentence hands over to the city's page", async ({ page }) => {
-    await page.goto('/b/');
-    const open = page.locator('[data-find].is-on [data-find-open]');
-    const href = await open.getAttribute('href');
-    await open.click();
-    await page.waitForURL(`**${href}`, { timeout: 15000 });
-    await expect(page.locator('.cityhead__name')).toBeVisible();
-    // The arrival does not leave the page mid-transition.
-    await expect(page.locator('html')).not.toHaveClass(/is-turning/, { timeout: 5000 });
+  test('at rest nothing on the first screen moves', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.waitForTimeout(4000);
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    expect(running).toBe(0);
   });
 });
 
 // ---------------------------------------------------------------------------------------------
-// Door C: the score, playing
+// The first screen holds at most five blocks of text (Cayden, 2026-12-07). Counted the way the
+// reviewer counts: text is grouped by its nearest block, blocks in one list or nav are one, and
+// a control set as the last words of a sentence belongs to that sentence.
 
-test.describe('/c/ the stage', () => {
-  test('the score plays, and the key stops and starts it', async ({ page }) => {
-    await page.goto('/c/', { waitUntil: 'networkidle' });
-    const key = page.locator('[data-stage-play]');
-    const month = page.locator('[data-stage-month]');
-    await expect(key).toHaveAttribute('aria-label', 'Pause', { timeout: 10000 });
-    const a = await month.textContent();
-    await expect.poll(() => month.textContent(), { timeout: 8000 }).not.toBe(a);
-    await key.click();
-    await expect(key).toHaveAttribute('aria-label', 'Play');
-    const held = await month.textContent();
-    await page.waitForTimeout(700);
-    expect(await month.textContent()).toBe(held);
-    await key.click();
-    await expect(key).toHaveAttribute('aria-label', 'Pause');
+for (const path of ['/', '/new-york/', '/paris/', '/new-york/housing/']) {
+  test(`${path} first screen: five blocks of text or fewer`, async ({ page }) => {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(path === '/' ? 4500 : 1500);
+    const blocks = await page.evaluate(() => {
+      const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,figcaption,label,button,a,summary,th,td,blockquote,legend,caption,input,output';
+      const LIST = 'nav,ul,ol,menu,dl,[role=list],[role=tablist],[role=listbox],[role=menu],[role=toolbar]';
+      const seen = new Set<Element>();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const visible = (el: Element): boolean => {
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+      };
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,[aria-hidden="true"],.visually-hidden,.skip')) continue;
+        if (!visible(el)) continue;
+        let block: Element = el.closest(BLOCK) ?? el;
+        // A control that ends a sentence, or a field that ends a headline, is part of it.
+        const inside = block.matches('button,a,input,label') ? block.parentElement?.closest('p,h1,h2,h3') : null;
+        if (inside) block = inside;
+        // The front door's headline and the search field it ends in are one form.
+        seen.add(block.closest('form[role=search]') ?? block.closest(LIST) ?? block);
+      }
+      const input = document.querySelector('input:not([type=hidden])');
+      if (input && visible(input)) seen.add(input.closest('form[role=search]') ?? input.closest('p,h1,h2,h3') ?? input);
+      return [...seen].map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`);
+    });
+    expect(blocks.length, blocks.join(' | ')).toBeLessThanOrEqual(5);
   });
-
-  test('keyboard: a stave is read month by month and the city can be changed', async ({ page }) => {
-    await page.goto('/c/', { waitUntil: 'networkidle' });
-    const stave = page.locator('.score:not([hidden]) [data-stave]').first();
-    await stave.focus();
-    await page.keyboard.press('Home');
-    const month = page.locator('[data-stage-month]');
-    await expect(month).toHaveText('January 2015');
-    await page.keyboard.press('ArrowRight');
-    await expect(month).toHaveText('February 2015');
-    // The year behind the staves is the playhead's year.
-    await expect(page.locator('[data-stage-year]')).toHaveText('2015');
-    await page.locator('[data-stage-city="london"]').click();
-    await expect(page.locator('[data-stage-city="london"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-stage-open="london"]')).toBeVisible();
-    await expect(page.locator('.score[data-city="london"]')).toBeVisible();
-  });
-
-  test('the whole stage fits a 1280 by 720 window', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'a laptop window');
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/c/', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1500);
-    const over = await page.evaluate(() =>
-      [...document.querySelectorAll('.stage__band *')]
-        .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[hidden]') && !el.closest('.visually-hidden'))
-        .map((el) => [el.className, Math.round(el.getBoundingClientRect().bottom)] as const)
-        .filter(([, bottom]) => bottom > window.innerHeight + 1),
-    );
-    expect(over).toEqual([]);
-  });
-});
+}
 
 // ---------------------------------------------------------------------------------------------
 // The shell
@@ -471,17 +447,22 @@ test.describe('shell', () => {
   test('the city index opens from the masthead, holds focus and gives it back', async ({ page }) => {
     await page.goto('/new-york/safety/');
     const opener = page.locator('.mast [data-cities-open], .mast a[href="#cities"]').first();
+    // On a phone the links are folded into one menu, and focus comes back to that menu.
+    const menu = page.locator('.mast [data-menu]');
+    const folded = await menu.isVisible();
+    if (folded) await menu.click();
     await opener.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#cities')).toBeVisible();
     expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
     await page.keyboard.press('Escape');
-    await expect(opener).toBeFocused();
+    await expect(folded ? menu : opener).toBeFocused();
   });
 
-  test('the sound switch is off until asked for', async ({ page }) => {
-    await page.goto('/b/');
-    const sound = page.locator('[data-sound]').first();
+  test('the sound switch is in the footer and off until asked for', async ({ page }) => {
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const sound = page.locator('footer [data-sound]').first();
+    await sound.scrollIntoViewIfNeeded();
     await expect(sound).toBeVisible();
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
   });

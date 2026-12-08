@@ -3,7 +3,7 @@
 // light. One thing moves by itself, once: the lights coming on. Everything after that moves
 // because the visitor moved it (DESIGN.md section 20).
 import { sound } from './audio';
-import { Spring, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
+import { Spring, afterPaint, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
 import { GLOW, LIGHT } from './arrive-light';
 import { DIST, Globe, aim, cast, cross, geo, homeCamera, place, project, projectPoint, unit, type Camera, type Vec3, type View } from './globe';
@@ -39,7 +39,9 @@ function region(): { lat: number; lon: number } {
 
 const el = document.querySelector<HTMLElement>('[data-earth]');
 const canvas = el?.querySelector<HTMLCanvasElement>('[data-earth-canvas]');
-if (el && canvas) {
+// The globe starts once the page has been painted, so the first view never waits for it.
+const begin = (): void => {
+  if (!el || !canvas) return;
   const host: HTMLElement = el;
   const globe = new Globe(canvas);
   const still = reduced();
@@ -677,4 +679,5 @@ if (el && canvas) {
   });
 
   if (globe.ok) onFrame(frame);
-}
+};
+void afterPaint().then(begin);

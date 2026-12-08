@@ -72,7 +72,9 @@ function cityIndex(): void {
     } else {
       panel.removeAttribute('role');
       panel.removeAttribute('aria-modal');
-      from?.focus({ preventScroll: true });
+      // On a phone the link that opened the index is back inside the folded menu: focus goes to the menu.
+      const shown = from && from.getClientRects().length > 0 && getComputedStyle(from).visibility !== 'hidden';
+      (shown ? from : document.querySelector<HTMLElement>('[data-menu]'))?.focus({ preventScroll: true });
     }
   };
   openers.forEach((o) =>

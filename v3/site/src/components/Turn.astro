@@ -82,10 +82,18 @@ const { id } = Astro.props;
     .js .turn.is-ready {
       transition: height var(--dur-flip) var(--ease-io);
     }
+    /* The side going away is hidden once it has turned; the side coming in is there at once
+       (it shows nothing until it faces the reader), so the keyboard can follow it. */
     .js .turn.is-ready .turn__face {
       transition:
         transform var(--dur-flip) var(--ease-io),
-        visibility 0s linear calc(var(--dur-flip) / 2);
+        visibility 0s linear var(--dur-flip);
+    }
+    .js .turn.is-ready:not(.is-turned) .turn__face--front,
+    .js .turn.is-ready.is-turned .turn__face--back {
+      transition:
+        transform var(--dur-flip) var(--ease-io),
+        visibility 0s;
     }
   }
 </style>
