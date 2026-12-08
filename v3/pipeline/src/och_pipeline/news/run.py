@@ -796,7 +796,7 @@ def step_fetch(args) -> None:
             continue
         queue.append(cnd)
         got[key] += 1  # optimistic; a failed page is topped up on the next run
-    n = fetch_all(queue, pages)
+    n = fetch_all(queue, pages, workers=args.workers)
     print(f"fetched {n} pages; run again to top up labels whose pages could not be read")
 
 
@@ -933,7 +933,12 @@ def add_parser(sub) -> None:
     p.add_argument(
         "--retry-unreadable", action="store_true", help="fetch: read unreadable pages again"
     )
-    p.add_argument("--workers", type=int, default=24, help="publishers: hosts read at once")
+    p.add_argument(
+        "--workers",
+        type=int,
+        default=24,
+        help="publishers, fetch: hosts read at once (each host still gets one request a second)",
+    )
 
 
 def main(args: argparse.Namespace) -> int:
