@@ -14,6 +14,8 @@ export interface PageRef {
   id: string;
   name: string;
   country: string;
+  /** How many of the three voices the page carries. */
+  voices: number;
 }
 export interface Places {
   places: Place[];

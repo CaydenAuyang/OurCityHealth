@@ -9,14 +9,20 @@ const DATA_DIR = path.resolve(process.env.OCH_DATA_DIR ?? path.join(process.cwd(
 export interface Lights {
   /** One row per light: latitude, longitude, drawn size in pixels, index into `pages` or -1, name. */
   lights: [number, number, number, number, string][];
-  pages: { id: string; name: string; country: string }[];
+  /** `voices` is how many of the three voices the page carries: 3 where it has figures, news and search. */
+  pages: { id: string; name: string; country: string; voices: number }[];
 }
 
 const size = (population: number): number => Math.round(Math.min(19, 3.6 + Math.sqrt(Math.max(0, population) / 1e6) * 4.4) * 10) / 10;
 
 export function loadLights(): Lights {
   const cities = loadCities();
-  const pages = cities.map((c) => ({ id: c.id, name: c.name, country: c.country }));
+  const pages = cities.map((c) => ({
+    id: c.id,
+    name: c.name,
+    country: c.country,
+    voices: (['official', 'news', 'search'] as const).filter((v) => c.issues.some((i) => i[v])).length,
+  }));
   const lights: Lights['lights'] = [];
   const seen = new Set<string>();
   const file = path.join(DATA_DIR, 'baseline.json');

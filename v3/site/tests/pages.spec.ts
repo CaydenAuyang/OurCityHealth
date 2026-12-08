@@ -403,18 +403,56 @@ test.describe('/ the globe', () => {
     await expect(first).toContainText('No page yet, and none nearby');
   });
 
-  test('keyboard: the globe takes focus, turns with the arrows and opens the tied city', async ({ page }) => {
+  test('keyboard: the arrow keys step from city to city, the lines never let go, and Enter opens the tied city', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     const globe = page.locator('.earth__globe');
-    await globe.focus();
-    await page.keyboard.press('ArrowRight');
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
-    const href = await tag.getAttribute('href');
-    expect(href).toMatch(/^\/[a-z-]+\/$/);
+    await globe.focus();
+    const seen = [await tag.getAttribute('href')];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('ArrowRight');
+      // Each press moves the lines to another city with a page, and they are tied again when the turn ends.
+      await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== seen[seen.length - 1], { timeout: 15000 }).toBe(true);
+      const href = await tag.getAttribute('href');
+      expect(href).toMatch(/^\/[a-z-]+\/$/);
+      seen.push(href);
+      await expect(page.locator('[data-earth]')).not.toHaveClass(/is-empty/);
+    }
+    const href = seen[seen.length - 1]!;
     await page.keyboard.press('Enter');
     await page.waitForURL(`**${href}`, { timeout: 15000 });
+  });
+
+  test('turned to a view with no page, it says so and offers the nearest city', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const earth = page.locator('[data-earth]');
+    await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.locator('.earth__globe').focus();
+    // Shift with an arrow turns the Earth freely. From any opening view a few turns reach open water.
+    await expect
+      .poll(
+        async () => {
+          await page.keyboard.press('Shift+ArrowRight');
+          await page.waitForTimeout(2500);
+          return ((await earth.getAttribute('class')) ?? '').includes('is-empty');
+        },
+        { timeout: 60000, intervals: [100] },
+      )
+      .toBe(true);
+    const none = page.locator('.earth__hint-none');
+    await expect(none).toBeVisible();
+    await expect(none).toContainText('No city with a page in this view yet');
+    const nearest = page.locator('[data-earth-nearest]');
+    const name = (await nearest.textContent())?.trim() ?? '';
+    expect(name.length).toBeGreaterThan(1);
+    await nearest.click();
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await expect(earth).not.toHaveClass(/is-empty/);
+    await expect(page.locator('[data-earth-tag-name]')).toHaveText(name);
   });
 
   test('with WebGL off the still stays and search still works', async ({ page }) => {
@@ -535,6 +573,55 @@ for (const path of ['/', '/new-york/', '/paris/', '/new-york/housing/']) {
       expect(blocks.length, blocks.join(' | ')).toBeLessThanOrEqual(5);
     });
   }
+}
+
+// The opening view is chosen, not found: wherever the visitor is, the label names a city whose page
+// has all three voices, it stands clear of the headline and inside the window, and the lines reach it.
+for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australia/Sydney', 'Africa/Johannesburg']) {
+  test.describe(`/ opening view from ${zone}`, () => {
+    test.use({ timezoneId: zone });
+    test('the label names a city with all three voices and stands clear', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+      const tag = page.locator('[data-earth-tag]');
+      await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+      expect(['/new-york/', '/london/', '/hong-kong/']).toContain(await tag.getAttribute('href'));
+      await page.waitForTimeout(2500);
+      const seen = await page.evaluate(() => {
+        const box = (el: Element | null): DOMRect => el!.getBoundingClientRect();
+        const t = box(document.querySelector('[data-earth-tag]'));
+        const lines = [...document.querySelectorAll('.earth__line, .earth__in--find')].filter((el) => (el as HTMLElement).offsetParent).map(box);
+        const ends = [...document.querySelectorAll<SVGPathElement>('.tie')].map((path) => {
+          const n = path.getTotalLength();
+          const a = path.getPointAtLength(0);
+          const b = path.getPointAtLength(n);
+          return { n, ax: a.x, ay: a.y, bx: b.x, by: b.y };
+        });
+        return {
+          w: innerWidth,
+          h: innerHeight,
+          tag: { l: t.left, t: t.top, r: t.right, b: t.bottom },
+          over: lines.some((r) => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top),
+          ends,
+        };
+      });
+      // Inside the window with room to spare, and below the masthead.
+      expect(seen.tag.l).toBeGreaterThanOrEqual(8);
+      expect(seen.tag.r).toBeLessThanOrEqual(seen.w - 8);
+      expect(seen.tag.t).toBeGreaterThanOrEqual(56);
+      expect(seen.tag.b).toBeLessThanOrEqual(seen.h - 8);
+      expect(seen.over).toBe(false);
+      // Three lines, each of some length, all meeting at one city that is well inside the window.
+      expect(seen.ends).toHaveLength(3);
+      for (const e of seen.ends) expect(e.n).toBeGreaterThan(40);
+      const city = seen.ends[0]!;
+      for (const e of seen.ends) expect(Math.hypot(e.bx - city.bx, e.by - city.by)).toBeLessThan(24);
+      expect(city.bx).toBeGreaterThan(seen.w * 0.06);
+      expect(city.bx).toBeLessThan(seen.w * 0.94);
+      expect(city.by).toBeGreaterThan(64);
+      expect(city.by).toBeLessThan(seen.h * 0.9);
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------------------------

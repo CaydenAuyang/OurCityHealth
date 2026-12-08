@@ -70,8 +70,11 @@
   pointer-events: none;
   font-size: var(--say);
 }
-/* No words sit on lights unprotected: the night is brought up under the headline, from the corner it sits in. */
-.earth__words::before {
+/* No words sit on lights unprotected. On the live globe the lamps under the words are put out in
+   the picture itself (scripts/globe.ts), so the ground stays and nothing is greyed. The still is a
+   flat image, so there the night is brought up under the headline from the corner it sits in. */
+.earth.is-still .earth__words::before,
+html:not(.js) .earth__words::before {
   content: '';
   position: absolute;
   left: calc(-1 * var(--gutter));
@@ -194,6 +197,31 @@ html:not(.js) .earth__hint span {
 .earth.is-still .earth__hint .earth__hint-still {
   display: inline !important;
 }
+/* No city with a page in view: the instruction says so, and names the nearest one, which turns the Earth to it. */
+.earth.is-empty:not(.is-still) .earth__hint span,
+.earth.is-empty:has(.earth__globe:focus-visible):not(.is-still) .earth__hint .earth__hint-keys {
+  display: none !important;
+}
+.earth.is-empty:not(.is-still) .earth__hint span.earth__hint-none {
+  display: inline !important;
+}
+.earth__hint button {
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  padding: 0.7rem 0;
+  margin: -0.7rem 0;
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.earth__hint button:focus-visible {
+  outline: 2px solid var(--sodium);
+  outline-offset: 3px;
+}
 
 /* The matches rise from the field, over the headline, which steps back for them. */
 .earth__hits {
@@ -296,7 +324,7 @@ html:not(.js) .earth__hint span {
 .earth__tag[hidden] {
   display: none;
 }
-/* The one city label. It is a label, so it is set in the sans, and the lights under it are put out. */
+/* The one city label. It is a label, so it is set in the sans. The lamps under it are put out in the picture. */
 .earth__tag {
   position: absolute;
   left: 0;
@@ -310,16 +338,8 @@ html:not(.js) .earth__hint span {
   white-space: nowrap;
   visibility: hidden;
   will-change: transform;
-}
-.earth__tag::before {
-  content: '';
-  position: absolute;
-  inset: 0.1rem 0.2rem;
-  z-index: -1;
-  border-radius: 0.6rem;
-  background: rgb(5 7 13 / 0.88);
-  box-shadow: 0 0 1.1rem 0.9rem rgb(5 7 13 / 0.88);
-  pointer-events: none;
+  /* The fall is the answer to a tap. A phone's own grey flash over the label would be a second one. */
+  -webkit-tap-highlight-color: transparent;
 }
 .earth__tag.is-on {
   visibility: visible;

@@ -523,12 +523,13 @@ Reduced motion: no fall, no arrival, no draw, no turn animation, no view transit
 
 A raw WebGL globe of the Earth at night (NASA Black Marble 2016), 300 KB script budget, started after first paint. Without WebGL or script the same view is a still image and the search still works.
 
-- Framing: it opens on the night side centred on a dense region. The region comes from the browser's time zone, read locally and sent nowhere; without one it is Europe to Asia. The globe is larger than the window so the lit surface fills it, the city glow is lifted from the Black Marble image, and the limb has a thin line of atmosphere. A phone has its own framing with the lights above the headline.
+- Framing: it opens on the night side, on a city chosen on purpose. The visitor's region comes from the browser's time zone, read locally and sent nowhere; without one it is Europe to Asia. The city is the page with the most voices nearest that region (today New York, London or Hong Kong), and it is seated where the most light is in the clear and the least is under the headline. The globe is larger than the window so the lit surface fills it, the city glow is lifted from the Black Marble image, and the limb has a thin line of atmosphere. A phone has its own framing with the lights above the headline.
 - Load moment: the lights come on region by region over about a second and a half. No loader.
 - Headline: three lines, each ruled with its voice's line style, and the three rules run on to one city's light. The fourth line is the search field ("in your city").
 - Search: answers for cities with a page, and for places without one it names the nearest page when one is near, or says there is none nearby.
-- Lights with a page are ringed. One city label is shown at a time, on a dark backing, and it moves aside when it would sit on lights. The picture is dimmed under the headline.
-- The drop, the drag and the fall are in section 19. Keyboard: the globe takes focus, the arrow keys turn it, Enter opens the labelled city.
+- Lights with a page are ringed. One city label is shown at a time. No text sits on lights: under the headline, the instruction and the label the lamps are put out in the picture itself, with a soft edge and no shade laid over them, and the label takes the darkest side of its city.
+- The lines stay attached. After a turn they take the nearest page in view, a city clear of the limb before one seen edge on. With no page in view the instruction says so and names the nearest as a button that turns to it.
+- The drop, the drag and the fall are in section 19. Close to the ground the image is read as a smooth surface, so the end of the fall is soft light and never blocks. Keyboard: the globe takes focus, the arrow keys step from city to city, Shift with an arrow turns the Earth freely, Enter opens the labelled city or turns to the nearest one when none is in view.
 
 ## 21. Daylight and the arrival
 

@@ -6,7 +6,7 @@ import { sound } from './audio';
 import { Spring, afterPaint, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
 import { GLOW, LIGHT } from './arrive-light';
-import { DIST, Globe, aim, cast, cross, geo, homeCamera, place, project, projectPoint, unit, type Camera, type Vec3, type View } from './globe';
+import { DIST, Globe, aim, cast, cross, geo, homeCamera, place, project, projectPoint, unit, unturn, type Camera, type Seen, type Vec3, type View } from './globe';
 
 /** A dense part of the Earth to open on: the visitor's own where the device's time zone names it,
     otherwise Europe to Asia. The time zone is read on the device and goes nowhere. */
@@ -33,8 +33,29 @@ function region(): { lat: number; lon: number } {
   }
   if (area === 'Indian') return { lat: 18, lon: 76 };
   if (area === 'Australia') return { lat: -30, lon: clamp(lon, 134, 150) };
-  if (area === 'Pacific' && east >= 10) return { lat: -34, lon: 156 };
+  if (area === 'Pacific') return east >= 10 ? { lat: -34, lon: 156 } : { lat: 20, lon: clamp(lon, -160, -120) };
   return { lat: 28, lon: 96 };
+}
+
+/** The city the page opens on, chosen on purpose and never by nearness alone: of the pages that carry
+    the most voices, the one nearest the visitor's part of the world. Where every page carries the
+    same, the largest city in that part of the world, or failing that the nearest. */
+function pickHome(lights: Place[], pages: PageRef[], from: { lat: number; lon: number }): Place | undefined {
+  const paged = lights.filter((l) => l.page >= 0);
+  if (!paged.length) return undefined;
+  const a = geo(from.lat, from.lon);
+  const far = (l: Place): number => {
+    const b = geo(l.lat, l.lon);
+    return Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
+  };
+  const voices = (l: Place): number => pages[l.page]?.voices ?? 1;
+  const most = Math.max(...paged.map(voices));
+  const full = paged.filter((l) => voices(l) === most);
+  if (full.length === paged.length) {
+    const near = paged.filter((l) => far(l) < 0.52);
+    if (near.length) return near.reduce((x, y) => (y.size > x.size ? y : x));
+  }
+  return full.reduce((x, y) => (far(y) < far(x) ? y : x));
 }
 
 const el = document.querySelector<HTMLElement>('[data-earth]');
@@ -55,6 +76,9 @@ const begin = (): void => {
   const form = q<HTMLFormElement>('[data-earth-find]');
   const input = q<HTMLInputElement>('#earth-find');
   const hits = q<HTMLElement>('[data-earth-hits]');
+  const hint = q<HTMLElement>('[data-earth-hint]');
+  const fieldRow = q<HTMLElement>('.earth__in--find');
+  const nearest = q<HTMLButtonElement>('[data-earth-nearest]');
   const status = q<HTMLElement>('[data-earth-status]');
   const ties = VOICES.map((v) => q<SVGPathElement>(`[data-tie="${v}"]`));
   const lineEls = VOICES.map((v) => q<HTMLElement>(`[data-earth-line="${v}"]`));
@@ -85,9 +109,15 @@ const begin = (): void => {
   // Set once the place list is in. Until then no frame is asked for.
   let armed = false;
   let hover: Place | undefined;
-  /** The city the three lines run to, and one the visitor asked for by name. */
+  /** The city the three lines run to, and one the visitor asked for by name or stepped to with the keys. */
   let tie: Place | undefined;
   let asked: Place | undefined;
+  /** The city the page opens on. */
+  let homeCity: Place | undefined;
+  /** Where the label stands beside its city: right or left of it, and level with it, below or above. */
+  let spot: [number, number] = [1, 0];
+  /** The words' boxes, where the lamps are put out (x0, y0, x1, y1 each). */
+  let wordBoxes: number[] = [];
   let anchors: { x: number; y: number }[] = [];
   let words = { right: 0, top: 0 };
   let tiesOk = false;
@@ -120,15 +150,31 @@ const begin = (): void => {
     });
     const f = form.getBoundingClientRect();
     words = { right: f.right - box.left, top: (lineEls[0]?.getBoundingClientRect().top ?? f.top) - box.top };
+    // The lamps go out under each line of the words that is showing, from the window's edge to a little past its end.
+    wordBoxes = [];
+    for (const el of [...lineEls, fieldRow, hint, hits]) {
+      if (wordBoxes.length >= 20 || !el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      wordBoxes.push(-80, r.top - box.top - 6, r.right - box.left + Math.max(14, size * 0.3), el === hint ? h + 80 : r.bottom - box.top + 6);
+    }
   };
   // A place the lines may run to: on the near side, clear of the words and the edges.
   // On a wide window it is also to the right of the headline's line ends, so no line doubles back over the words.
-  const usable = (p: { x: number; y: number; front: boolean }, slack = 0): boolean =>
+  const usable = (p: Seen, slack = 0): boolean =>
     p.front &&
     p.x > (tall() ? w * 0.07 : Math.max(...anchors.map((a) => a.x), w * 0.3) + 24) - slack &&
     p.x < w * (tall() ? 0.72 : 0.86) + slack &&
     p.y > 104 - slack &&
     p.y < (p.x < words.right + 30 ? words.top - 46 : h * 0.8) + slack;
+  // After the Earth has been turned the lines may reach further: anywhere in view that is not under the words.
+  // A city well clear of the limb is taken before one seen edge on along it (see the choice of city in the frame).
+  const inView = (p: Seen, slack = 0): boolean =>
+    p.front && p.x > w * 0.06 - slack && p.x < w * 0.94 + slack && p.y > 96 - slack && p.y < (p.x < words.right + 30 ? words.top - 46 : h * 0.86) + slack;
+  const reach = (p: Seen, slack = 0): boolean => (touched ? inView(p, slack) : usable(p, slack));
+  // A city to the left of the headline's line ends is met from its right, so no line doubles back over the words.
+  const fromRight = (x: number): boolean => !tall() && anchors.length > 0 && x < Math.max(...anchors.map((a) => a.x)) + 24;
   // The middle of the lit picture: where the opening region is centred, and where a city asked for is brought.
   const focusY = (): number => h * (tall() ? 0.3 : 0.42);
   const focusX = (): number => w * (tall() ? 0.5 : 0.6);
@@ -145,21 +191,50 @@ const begin = (): void => {
     measure();
     if (!touched) frameOn();
   };
-  // The opening view: the region is centred on the middle of the lit picture. If no city with a
-  // page falls where the lines can reach it, the nearest one to the region is brought there instead.
+  // The opening view is composed, not found: the opening city takes a seat in the lit part of the
+  // picture, and of a few seats the one that leaves the least light under the words and the most
+  // in the open is taken. Before the places are in, the visitor's part of the world stands in.
   const frameOn = (): void => {
-    const at = cast(focusX(), focusY(), home);
-    if (!at) return;
-    Object.assign(view, aim(open.lat, open.lon, at));
-    const paged = lights.filter((l) => l.page >= 0);
-    if (!paged.length || !anchors.length || paged.some((l) => usable(project(l.lat, l.lon, view, home)))) return;
-    const near = nearestPage({ name: '', lat: open.lat, lon: open.lon, size: 0, page: -1 }, lights);
-    if (near) Object.assign(view, aim(near.lat, near.lon, at));
-    view.lat = clamp(view.lat, -80, 52);
+    const c = homeCity ?? open;
+    const T = tall();
+    const xs = T ? [0.42, 0.5, 0.58, 0.66] : [0.58, 0.62, 0.66, 0.7, 0.74];
+    const ys = T ? [0.2, 0.24, 0.28, 0.32] : [0.26, 0.3, 0.34, 0.38, 0.42];
+    let best = Infinity;
+    let pick: View | undefined;
+    for (const fx of xs) {
+      for (const fy of ys) {
+        const at = cast(w * fx, h * fy, home);
+        if (!at) continue;
+        const v = aim(c.lat, c.lon, at);
+        v.lat = clamp(v.lat, -80, 52);
+        if (anchors.length && !usable(project(c.lat, c.lon, v, home))) continue;
+        let under = 0;
+        let clear = 0;
+        for (const l of lights) {
+          const p = project(l.lat, l.lon, v, home);
+          if (!p.front || p.x < 0 || p.x > w || p.y < 60 || p.y > h) continue;
+          const m = Math.pow(l.size, 1.5);
+          if (p.x < words.right + 40 && p.y > words.top - 30) under += m;
+          else clear += m;
+        }
+        // The picture is for looking at: light in the open counts for most, light lost under the words against.
+        const score = 0.35 * under - clear;
+        if (score < best) {
+          best = score;
+          pick = v;
+        }
+      }
+    }
+    if (!pick) {
+      const at = cast(focusX(), focusY(), home);
+      if (!at) return;
+      pick = aim(c.lat, c.lon, at);
+      pick.lat = clamp(pick.lat, -80, 52);
+    }
+    Object.assign(view, pick);
   };
-
-  host.classList.add('is-open');
   globe.focus = geo(open.lat, open.lon);
+  globe.hushOn = 1;
   if (!globe.ok) {
     // No WebGL: the still stays, and the search and the city index open every city.
     host.classList.add('is-still');
@@ -189,6 +264,9 @@ const begin = (): void => {
       pages = f.pages;
       lights = f.places;
       globe.setLights(lights);
+      homeCity = pickHome(lights, pages, open);
+      // The lights come on outward from the opening city.
+      if (homeCity) globe.focus = geo(homeCity.lat, homeCity.lon);
       if (!touched && globe.ok) frameOn();
     })
     .catch(() => undefined);
@@ -238,6 +316,56 @@ const begin = (): void => {
       (t) => t,
     );
   });
+
+  /* ---------- The label's place beside its city ---------- */
+  /** The nearest city with a page, named in the instruction when none is in view. */
+  let way: Place | undefined;
+  // The label's box for a city at (cx, cy): right or left of it, and level with it, below or above.
+  const tagAt = (cx: number, cy: number, [sx, sy]: [number, number]): number[] => {
+    const tw = tag.offsetWidth;
+    const th = tag.offsetHeight;
+    // On a narrow window the label may also stand over its city, as near centred on it as the window allows.
+    const x = sx === 0 ? clamp(cx - tw / 2, 8, Math.max(8, w - tw - 8)) : sx > 0 ? cx + (sy ? 16 : 26) : cx - (sy ? 16 : 26) - tw;
+    const y = sy === 0 ? cy - th * 0.42 : sy > 0 ? cy + 10 : cy - th - (sx === 0 ? 16 : 10);
+    return [x, y, x + tw, y + th];
+  };
+  const fits = (b: number[]): boolean => b[0] >= 8 && b[2] <= w - 8 && b[1] >= 64 && b[3] <= h - 8 && !(b[0] < words.right + 24 && b[3] > words.top - 20);
+  // The label stands on the dark side of its city: of the places it could take, the one with the
+  // least light under it. The plain place, to the right and level, is taken where it is as dark as any.
+  const seatTag = (l: Place): void => {
+    const c = project(l.lat, l.lon, view, cam);
+    const side = fromRight(c.x);
+    const near = lights
+      .map((o) => ({ o, p: project(o.lat, o.lon, view, cam) }))
+      .filter(({ o, p }) => o !== l && p.front && Math.abs(p.x - c.x) < 420 && Math.abs(p.y - c.y) < 160 && Math.hypot(p.x - c.x, p.y - c.y) > 9);
+    let best = Infinity;
+    spot = [0, -1];
+    for (const at of [
+      [1, 0],
+      [1, 1],
+      [-1, 0],
+      [1, -1],
+      [-1, -1],
+      [-1, 1],
+      [0, -1],
+    ] as [number, number][]) {
+      // Not where the lines come in: from below as a rule, from the right for a city left of the words.
+      if (side ? at[0] > 0 && at[1] === 0 : at[0] < 0 && at[1] > 0) continue;
+      const b = tagAt(c.x, c.y, at);
+      if (!fits(b)) continue;
+      let lit = at[0] > 0 && at[1] === 0 ? 0 : at[0] === 0 ? 400 : 40;
+      for (const { o, p } of near) {
+        const dx = Math.max(b[0] - p.x, 0, p.x - b[2]);
+        const dy = Math.max(b[1] - p.y, 0, p.y - b[3]);
+        const d = Math.hypot(dx, dy);
+        if (d < 30) lit += o.size * o.size * (1 - d / 30);
+      }
+      if (lit < best) {
+        best = lit;
+        spot = at;
+      }
+    }
+  };
 
   /* ---------- The frame ---------- */
   // The loop runs only while something is changing. At rest it stops, and the page asks the
@@ -315,20 +443,23 @@ const begin = (): void => {
       note.style.transform = `translate3d(${(hx + R + 18).toFixed(1)}px,${(hy - 9).toFixed(1)}px,0)`;
     }
 
-    // Which city the three lines run to: the one under the drop, the one asked for by name,
-    // or else the lit page nearest the middle of the picture, kept until it turns out of reach.
+    // Which city the three lines run to: the one under the drop, the one asked for by name or
+    // stepped to with the keys, the city the page opened on, or else the lit page nearest the
+    // middle of the picture. Whichever it is, it is kept until it turns out of reach.
     let next = tie;
     if (!flying) {
-      const pick = asked ?? (hover && hover.page >= 0 ? hover : undefined);
-      if (pick && usable(project(pick.lat, pick.lon, view, cam), 40)) next = pick;
-      else if (!next || !usable(project(next.lat, next.lon, view, cam), 24)) {
+      const pick = (hover && hover.page >= 0 ? hover : undefined) ?? asked ?? (tie || touched ? undefined : homeCity);
+      const held = next && project(next.lat, next.lon, view, cam);
+      if (pick && reach(project(pick.lat, pick.lon, view, cam), 40)) next = pick;
+      else if (!held || !reach(held, 24) || !held.clear) {
         next = undefined;
         let best = Infinity;
         for (const l of lights) {
           if (l.page < 0) continue;
           const p = project(l.lat, l.lon, view, cam);
-          if (!usable(p)) continue;
-          const d = Math.hypot(p.x - focusX(), (p.y - focusY()) * 1.4);
+          if (!reach(p)) continue;
+          // A page with more voices is worth a longer reach. A city seen edge on along the limb is taken only when no other is in view.
+          const d = Math.hypot(p.x - focusX(), (p.y - focusY()) * 1.4) - ((pages[l.page]?.voices ?? 1) - 1) * 90 + (p.clear ? 0 : 4000);
           if (d < best) {
             best = d;
             next = l;
@@ -345,8 +476,23 @@ const begin = (): void => {
         tagName.textContent = tie.name;
         tagWhere.textContent = page.country ? `${page.country} · ` : '';
         tag.href = pageUrl(`${page.id}/`);
+        seatTag(tie);
         if (!first) sound.ui('take');
       }
+    }
+    // No city with a page in view once the Earth has come to rest: the instruction says so and names the nearest.
+    // The last degree of a glide takes seconds to run out, and the instruction does not wait for it.
+    const gliding = Math.abs(velLon) + Math.abs(velLat) > 1.5;
+    const empty = !tie && touched && !dragging && !flying && !gliding && !turning && lights.length > 0;
+    if (empty !== host.classList.contains('is-empty')) {
+      if (empty) {
+        const at = cast(focusX(), focusY(), cam);
+        const here = at && unturn(at, view);
+        way = here ? nearestPage({ name: '', lat: here.lat, lon: here.lon, size: 0, page: -1 }, lights) : undefined;
+        nearest.textContent = way?.name ?? '';
+      }
+      host.classList.toggle('is-empty', empty && Boolean(way));
+      measure();
     }
     const end = tie && !flying ? project(tie.lat, tie.lon, view, cam) : undefined;
     if (end) {
@@ -365,26 +511,44 @@ const begin = (): void => {
     ties.forEach((path, i) => {
       const a = anchors[i];
       if (!a || !shown) return path.setAttribute('d', '');
-      const tx = ex.x;
+      if (fromRight(ex.x)) {
+        // Round the end of the words and in from the right.
+        const tx = ex.x + 13;
+        const ty = ey.x;
+        const out = clamp(64 + (a.x - tx) * 0.1, 64, 130);
+        const back = clamp((a.x + out - tx) * 0.5, 70, 420);
+        path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${(tx + back).toFixed(1)} ${ty.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+        return;
+      }
+      // On a narrow window the three would run up as one braid, so each keeps its own track into the city.
+      const tx = ex.x + (tall() ? (i - 1) * 5 : 0);
       const ty = ey.x + 13;
       const out = Math.max(70, Math.abs(tx - a.x) * 0.5);
       const up = Math.max(46, (a.y - ty) * 0.55);
       path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${tx.toFixed(1)} ${(ty + up).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
     });
     tag.classList.toggle('is-on', shown);
-    if (end) {
-      // The label sits to the right of its light, or to the left where there is no room, and never leaves the window.
-      const off = 22;
-      const wide = tag.offsetWidth;
-      const left = ex.x + off + wide > w - 12;
-      const x = clamp(left ? ex.x - off - wide : ex.x + off, 8, Math.max(8, w - wide - 8));
-      tag.style.transform = `translate3d(${x.toFixed(1)}px,${(ey.x - tag.offsetHeight * 0.42).toFixed(1)}px,0)`;
+    let tagBox: number[] = [0, 0, 0, 0];
+    if (end && tie) {
+      // The label keeps the place it took beside its city, unless that would take it out of the window or onto the lines.
+      if (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x))) seatTag(tie);
+      const b = tagAt(ex.x, ey.x, spot);
+      const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
+      tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
+      if (shown && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
     }
+    // Under the words and the label the lamps are out. The fall brings them back as the words leave.
+    globe.hush.fill(0);
+    globe.hush.set(wordBoxes.slice(0, 20));
+    globe.hush.set(tagBox, 20);
+    globe.soft.fill(tall() ? 40 : 64);
+    globe.soft[5] = 22;
 
     // Draw only when the picture has changed, so a page at rest costs nothing.
-    const now = [view.lat, view.lon, cam.f, cam.px, cam.py, cam.eye[0], cam.eye[1], cam.eye[2], globe.on, globe.fall, globe.bloom.v, globe.lift, globe.out, hx, hy, chain[3].x.x, chain[3].y.x, w, h, quality]
-      .map((n) => n.toFixed(3))
-      .join();
+    const now =
+      [view.lat, view.lon, cam.f, cam.px, cam.py, cam.eye[0], cam.eye[1], cam.eye[2], globe.on, globe.fall, globe.bloom.v, globe.lift, globe.out, hx, hy, chain[3].x.x, chain[3].y.x, w, h, quality, globe.hushOn]
+        .map((n) => n.toFixed(3))
+        .join() + Array.from(globe.hush, (n) => n.toFixed(0)).join();
     if (now === drawn) {
       // The picture has held still for most of a second and nothing is in hand. Counted in
       // time, not frames, so a slow machine goes to rest as soon as a fast one.
@@ -417,6 +581,9 @@ const begin = (): void => {
     dragging = true;
     moved = 0;
     velLon = velLat = 0;
+    // A hand on the Earth takes over from a city stepped to with the keys.
+    if (!host.classList.contains('is-finding')) asked = undefined;
+    turning?.stop();
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     host.classList.add('is-dragging');
@@ -482,11 +649,48 @@ const begin = (): void => {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   host.addEventListener('pointerleave', () => (pointer.in = false));
-  // The arrow keys give the Earth a push, and it comes to rest a step further round, as it does after a drag.
+  // The arrow keys step from city to city: the nearest city with a page that lies the way the
+  // arrow points, so the lines always have a city and Enter always has one to open. With Shift
+  // they give the Earth a push instead, and it comes to rest a step further round, as after a drag.
+  const stepTo = (dx: number, dy: number): void => {
+    const at = cast(focusX(), focusY(), cam);
+    const here = asked ?? tie ?? (at ? { ...unturn(at, view) } : undefined);
+    if (!here) return;
+    const a = geo(here.lat, here.lon);
+    const sub = (u: Vec3, v: Vec3): Vec3 => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+    const north = unit(sub(geo(Math.min(89.5, here.lat + 0.5), here.lon), a));
+    const east = unit(sub(geo(here.lat, here.lon + 0.5), a));
+    let best = Infinity;
+    let pick: Place | undefined;
+    for (const l of lights) {
+      if (l.page < 0 || l === here) continue;
+      const b = geo(l.lat, l.lon);
+      const far = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
+      // Too near to tell apart on the globe.
+      if (far < 0.012) continue;
+      const e = b[0] * east[0] + b[1] * east[1] + b[2] * east[2];
+      const n = b[0] * north[0] + b[1] * north[1] + b[2] * north[2];
+      const along = (e * dx + n * dy) / (Math.hypot(e, n) || 1);
+      // Within sixty degrees of the way the arrow points, and straight ahead is preferred.
+      if (along < 0.5) continue;
+      const score = far / (along * along);
+      if (score < best) {
+        best = score;
+        pick = l;
+      }
+    }
+    if (!pick) return;
+    asked = pick;
+    turnTo(pick);
+  };
   globeEl.addEventListener('keydown', (e) => {
     if (e.target !== globeEl || flying) return;
-    const step = e.shiftKey ? 24 : 8;
     const push = (lon: number, lat: number): void => {
+      if (!e.shiftKey) return stepTo(Math.sign(lon), Math.sign(lat));
+      asked = undefined;
+      turning?.stop();
+      // A free turn takes the view in hand, as a drag does.
+      touched = true;
       if (still) {
         view.lon += lon;
         view.lat = clamp(view.lat + lat, -80, 52);
@@ -495,16 +699,25 @@ const begin = (): void => {
         velLat += lat * GLIDE;
       }
     };
-    if (e.key === 'ArrowLeft') push(-step, 0);
-    else if (e.key === 'ArrowRight') push(step, 0);
-    else if (e.key === 'ArrowUp') push(0, step);
-    else if (e.key === 'ArrowDown') push(0, -step);
-    else if (e.key === 'Enter' && tie) {
+    if (e.key === 'ArrowLeft') push(-24, 0);
+    else if (e.key === 'ArrowRight') push(24, 0);
+    else if (e.key === 'ArrowUp') push(0, 24);
+    else if (e.key === 'ArrowDown') push(0, -24);
+    else if (e.key === 'Enter' && (tie || way)) {
       e.preventDefault();
-      return dive(tie);
+      if (tie) return dive(tie);
+      // Nothing to open in this view: Enter turns to the nearest city that has a page.
+      asked = way;
+      if (way) turnTo(way);
+      return;
     } else return;
     used();
     e.preventDefault();
+  });
+  nearest.addEventListener('click', () => {
+    if (!way) return;
+    asked = way;
+    turnTo(way);
   });
   tag.addEventListener('click', (e) => {
     if (!tie || e.metaKey || e.ctrlKey) return;
@@ -558,10 +771,12 @@ const begin = (): void => {
       (v) => {
         view.lon = from.lon + dLon * v;
         view.lat = lerp(from.lat, to.lat, v);
+        globe.hushOn = 1 - v;
       },
       ease.io,
     )
       .done.then(() => {
+        globe.hushOn = 0;
         host.classList.add('is-falling');
         const city = place(l.lat, l.lon, view);
         const start: Vec3 = [0, 0, DIST];
@@ -592,7 +807,7 @@ const begin = (): void => {
             globe.fall = clamp((v - 0.3) / 0.45, 0, 1);
             globe.gain = 1 + v * 0.9;
             // The last third: the city's light opens, and at the very end it is the whole picture.
-            const open = clamp((v - 0.68) / 0.32, 0, 1);
+            const open = clamp((v - 0.64) / 0.36, 0, 1);
             globe.bloom = { x: fx, y: fy, v: open * open * GLOW.a, r: lerp(40, reach * GLOW.r, open * open) };
             globe.light = reach * LIGHT.r;
             globe.out = clamp((v - 0.86) / 0.14, 0, 1);
@@ -621,6 +836,7 @@ const begin = (): void => {
     globe.fall = 0;
     globe.bloom.v = 0;
     globe.out = 0;
+    globe.hushOn = 1;
     host.classList.remove('is-diving', 'is-falling');
     layout();
     wake();
@@ -647,7 +863,7 @@ const begin = (): void => {
     const to = aim(l.lat, l.lon, seat);
     to.lat = clamp(to.lat, -80, 52);
     const dLon = ((((to.lon - from.lon) % 360) + 540) % 360) - 180;
-    turning = tween(
+    const t = tween(
       900,
       (v) => {
         if (flying || dragging) return;
@@ -656,6 +872,11 @@ const begin = (): void => {
       },
       ease.io,
     );
+    turning = t;
+    void t.done.then(() => {
+      if (turning === t) turning = undefined;
+      wake();
+    });
   };
   const choose = (i: number, turn = true): void => {
     sel = i;
@@ -700,6 +921,7 @@ const begin = (): void => {
     if (!text) status.textContent = '';
     input.setAttribute('aria-expanded', String(found.length > 0));
     host.classList.toggle('is-finding', Boolean(text));
+    measure();
     choose(0);
   };
   function find(): void {

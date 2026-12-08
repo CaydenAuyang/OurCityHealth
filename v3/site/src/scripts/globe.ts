@@ -81,13 +81,28 @@ export function place(lat: number, lon: number, view: View): Vec3 {
   return [m[0] * g[0] + m[3] * g[1] + m[6] * g[2], m[1] * g[0] + m[4] * g[1] + m[7] * g[2], m[2] * g[0] + m[5] * g[1] + m[8] * g[2]];
 }
 /** Where a point of the sphere is in the window, and whether the camera can see it. */
-export function projectPoint(v: Vec3, cam: Camera): { x: number; y: number; front: boolean } {
+export interface Seen {
+  x: number;
+  y: number;
+  /** On the near side of the Earth. */
+  front: boolean;
+  /** Well clear of the limb: the camera stands at least 17 degrees above this point's horizon, so it is not seen edge on. */
+  clear: boolean;
+}
+export function projectPoint(v: Vec3, cam: Camera): Seen {
   const rel: Vec3 = [v[0] - cam.eye[0], v[1] - cam.eye[1], v[2] - cam.eye[2]];
   const z = dot(rel, cam.fwd);
   const s = cam.f / Math.max(z, 1e-6);
-  return { x: cam.px + dot(rel, cam.right) * s, y: cam.py - dot(rel, cam.up) * s, front: z > 0 && dot(v, cam.eye) > 1.05 };
+  const over = dot(v, cam.eye);
+  return { x: cam.px + dot(rel, cam.right) * s, y: cam.py - dot(rel, cam.up) * s, front: z > 0 && over > 1.05, clear: z > 0 && (over - 1) / Math.hypot(...rel) > 0.3 };
 }
-export const project = (lat: number, lon: number, view: View, cam: Camera): { x: number; y: number; front: boolean } => projectPoint(place(lat, lon, view), cam);
+/** The place on the Earth that a point of the turned sphere is: the other way round from `place`. */
+export function unturn(v: Vec3, view: View): { lat: number; lon: number } {
+  const m = rotation(view.lat, view.lon);
+  const g: Vec3 = [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+  return { lat: Math.asin(Math.max(-1, Math.min(1, g[1]))) / RAD, lon: Math.atan2(g[0], g[2]) / RAD };
+}
+export const project = (lat: number, lon: number, view: View, cam: Camera): Seen => projectPoint(place(lat, lon, view), cam);
 /** The point of the sphere under a point of the window, if the sphere is there. */
 export function cast(x: number, y: number, cam: Camera): Vec3 | undefined {
   const dx = x - cam.px;
@@ -138,6 +153,23 @@ float lit(vec3 g) {
   return smoothstep(0.0, 0.14, u_on - turn(g));
 }`;
 
+// Where words stand, the lamps are put out with a soft edge, so type lies on dark ground and
+// never on a greyed light. Up to six boxes, in the picture's CSS pixels, each with its own edge.
+const HUSH = `
+uniform vec4 u_hush[6]; uniform float u_soft[6]; uniform float u_hushOn;
+float keep(vec2 p) {
+  float n = 4.0;
+  for (int i = 0; i < 6; i++) {
+    vec4 b = u_hush[i];
+    vec2 e = (b.zw - b.xy) * 0.5;
+    if (e.x > 0.0) {
+      vec2 q = abs(p - (b.xy + b.zw) * 0.5) - e;
+      n = min(n, (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)) / max(u_soft[i], 1.0));
+    }
+  }
+  float k = smoothstep(0.0, 1.0, n);
+  return mix(1.0, k * k, u_hushOn);
+}`;
 const QUAD_VS = `attribute vec2 a_p; void main(){ gl_Position = vec4(a_p, 0.0, 1.0); }`;
 const GLOBE_FS = (derivatives: boolean): string => `
 ${derivatives ? '#extension GL_OES_standard_derivatives : enable' : ''}
@@ -147,10 +179,37 @@ uniform float u_h; uniform float u_dpr; uniform float u_aa;
 uniform mat3 u_inv; uniform sampler2D u_tex;
 uniform float u_gain; uniform float u_on; uniform float u_body; uniform float u_fall; uniform vec3 u_focus;
 uniform vec3 u_drop[4]; uniform float u_lift;
-uniform vec4 u_bloom; uniform float u_out; uniform float u_light;
+uniform vec4 u_bloom; uniform float u_out; uniform float u_light; uniform float u_blur; uniform vec2 u_size;
 const vec3 NIGHT = vec3(0.0196, 0.0275, 0.051);
 const vec3 AIR = vec3(0.34, 0.55, 1.0);
 ${TURN}
+${HUSH}
+// The image read as a smooth surface (a cubic B-spline over sixteen texels, taken as four
+// samples). Drawn many times its size, a plainly sampled image shows each texel as a block.
+vec4 cubic(float v) {
+  vec4 n = vec4(1.0, 2.0, 3.0, 4.0) - v;
+  vec4 s = n * n * n;
+  float x = s.x;
+  float y = s.y - 4.0 * s.x;
+  float z = s.z - 4.0 * s.y + 6.0 * s.x;
+  return vec4(x, y, z, 6.0 - x - y - z) / 6.0;
+}
+vec3 smoothTex(vec2 uv) {
+  vec2 st = uv * u_size - 0.5;
+  vec2 f = fract(st);
+  st -= f;
+  vec4 xc = cubic(f.x);
+  vec4 yc = cubic(f.y);
+  vec4 s = vec4(xc.xz + xc.yw, yc.xz + yc.yw);
+  vec4 off = (st.xxyy + vec2(-0.5, 1.5).xyxy + vec4(xc.yw, yc.yw) / s) / u_size.xxyy;
+  float sx = s.x / (s.x + s.y);
+  float sy = s.z / (s.z + s.w);
+  return mix(
+    mix(texture2D(u_tex, off.yw, -8.0).rgb, texture2D(u_tex, off.xw, -8.0).rgb, sx),
+    mix(texture2D(u_tex, off.yz, -8.0).rgb, texture2D(u_tex, off.xz, -8.0).rgb, sx),
+    sy
+  );
+}
 void main() {
   vec2 p = vec2(gl_FragCoord.x, u_h - gl_FragCoord.y) / u_dpr;
   vec3 rd = normalize(u_cam * vec3(p.x - u_pp.x, u_pp.y - p.y, u_f));
@@ -178,6 +237,15 @@ void main() {
       ${derivatives ? 'float ub = fract(uv.x + 0.5) - 0.5; if (fwidth(uv.x) > fwidth(ub)) uv.x = ub;' : ''}
       vec3 tex = texture2D(u_tex, uv).rgb;
       vec3 soft = texture2D(u_tex, uv, 3.4).rgb;
+      // Close to the ground the image is drawn many times its size, and is read as a smooth surface.
+      if (u_blur > 0.0) {
+        vec3 near = smoothTex(uv);
+        tex = mix(tex, near, u_blur);
+        soft = mix(soft, near, u_blur);
+      }
+      // Where words stand the lamps are out, and the pale mark each one leaves in the image of the ground goes with it.
+      float quiet = keep(p);
+      vec3 land = mix(min(tex, vec3(0.085, 0.1, 0.15)), tex, quiet);
       float facing = clamp(dot(n, -rd), 0.0, 1.0);
       // In the image the ground is blue and a lamp is not, which is how the two are told apart.
       float bright = smoothstep(0.01, 0.3, min(tex.r, tex.g) - 0.62 * tex.b);
@@ -188,9 +256,9 @@ void main() {
       vec3 lights = (warm * (bright * 2.0 + halo * 0.8) + vec3(1.0, 0.93, 0.8) * pow(bright, 3.0) * 0.85) * on;
       float shade = mix(0.52, 1.0, pow(facing, 0.5));
       // The ground stays close to the page's night; the lights go warm.
-      vec3 ground = (tex * vec3(0.5, 0.62, 0.9) * (0.72 + 1.5 * lift) + NIGHT * 0.5 + vec3(0.012, 0.02, 0.04) * lift) * shade;
+      vec3 ground = (land * vec3(0.5, 0.62, 0.9) * (0.72 + 1.5 * lift) + NIGHT * 0.5 + vec3(0.012, 0.02, 0.04) * lift) * shade;
       // A lamp is far brighter than the picture can show, so its light is rolled off, not cut off.
-      vec3 lamps = 1.0 - exp(-lights * shade * (u_gain + lift * 0.4) * 1.25);
+      vec3 lamps = 1.0 - exp(-lights * quiet * shade * (u_gain + lift * 0.4) * 1.25);
       // Falling towards a city, the ground goes out and only the lights are left.
       vec3 surf = mix(NIGHT, ground, u_body * (1.0 - u_fall)) + lamps;
       // Air, seen edge on: a wide soft band, and a thin bright line where the limb is.
@@ -213,8 +281,9 @@ const LIGHT_VS = `
 attribute vec3 a_pos; attribute float a_size; attribute float a_kind;
 uniform mat3 u_rot; uniform vec2 u_pp; uniform float u_f; uniform vec3 u_eye; uniform mat3 u_cam;
 uniform float u_dpr; uniform vec2 u_res; uniform float u_on; uniform float u_scale; uniform float u_near; uniform vec3 u_focus; uniform float u_out;
-varying float v_a; varying float v_kind;
+varying float v_a; varying float v_kind; varying float v_ring;
 ${TURN}
+${HUSH}
 void main() {
   vec3 v = u_rot * a_pos;
   vec3 rel = v - u_eye;
@@ -223,22 +292,25 @@ void main() {
   vec2 p = u_pp + u_f * vec2(cc.x, -cc.y) / z;
   float vis = smoothstep(0.0, 0.25, (dot(v, u_eye) - 1.0) / (length(u_eye) - 1.0)) * step(0.0, cc.z);
   // Nearer lights are drawn larger, so falling past them reads as depth.
-  float size = a_size * u_scale * 2.1 * clamp(u_near / length(rel), 0.7, 26.0);
+  float grow = clamp(u_near / length(rel), 0.7, 26.0);
+  float size = a_size * u_scale * 2.1 * grow;
+  // A light passed close by keeps its glow and loses its ring, which would otherwise swell into a hoop.
+  v_ring = 1.0 - smoothstep(1.25, 2.4, grow);
   gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0);
   gl_PointSize = size * u_dpr * (0.55 + 0.45 * vis);
-  v_a = vis * lit(a_pos) * mix(0.6, 1.0, a_kind) * (1.0 - u_out);
+  v_a = vis * lit(a_pos) * mix(0.6, 1.0, a_kind) * (1.0 - u_out) * keep(p);
   v_kind = a_kind;
 }`;
 const LIGHT_FS = `
 precision mediump float;
-varying float v_a; varying float v_kind;
+varying float v_a; varying float v_kind; varying float v_ring;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float core = smoothstep(0.3, 0.0, r);
   float glow = pow(max(0.0, 1.0 - r), 2.2);
   vec3 col = mix(vec3(1.0, 0.6, 0.22), vec3(1.0, 0.94, 0.8), core * mix(0.5, 1.0, v_kind)) * (glow * mix(0.36, 0.7, v_kind) + core * mix(0.3, 1.0, v_kind));
   // A light with a page behind it wears a thin ring.
-  col += vec3(1.0, 0.78, 0.46) * smoothstep(0.07, 0.0, abs(r - 0.7)) * 0.34 * v_kind;
+  col += vec3(1.0, 0.78, 0.46) * smoothstep(0.07, 0.0, abs(r - 0.7)) * 0.34 * v_kind * v_ring;
   gl_FragColor = vec4(col * v_a, 1.0);
 }`;
 // The drop. Four round bodies make one field; where it is strong the picture is seen through
@@ -294,6 +366,14 @@ export class Globe {
   focus: Vec3 = [0, 0, 1];
   /** 0 to 1 as the camera falls towards a city: the ground fades and only lights are left. */
   fall = 0;
+  /** Boxes where words stand (x0, y0, x1, y1 in CSS pixels), six of them; a box of no width is unused. */
+  hush = new Float32Array(24);
+  /** How far from each box the lamps take to come back, in CSS pixels. */
+  soft = new Float32Array(6).fill(60);
+  /** 0 to 1: how far the lamps under the words are put out. */
+  hushOn = 0;
+  /** The night image's size in texels. */
+  private size: [number, number] = [1, 1];
   /** The city's light at the end of the fall: where, how strong, how wide. */
   bloom = { x: 0, y: 0, v: 0, r: 1 };
   /** 0 to 1 as that light takes the whole window (scripts/arrive-light.ts). */
@@ -391,6 +471,7 @@ export class Globe {
     gl.activeTexture(gl.TEXTURE0);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+    this.size = [img.width, img.height];
     // Smaller copies of the image keep far lights from shimmering as the Earth turns, and one
     // of them is the soft glow around the cities.
     const pow2 = (n: number): boolean => (n & (n - 1)) === 0;
@@ -498,6 +579,14 @@ export class Globe {
     gl.uniform4f(G('u_bloom'), this.bloom.x, this.bloom.y, this.bloom.v, this.bloom.r);
     gl.uniform1f(G('u_out'), this.out);
     gl.uniform1f(G('u_light'), this.light);
+    gl.uniform4fv(G('u_hush[0]'), this.hush);
+    gl.uniform1fv(G('u_soft[0]'), this.soft);
+    gl.uniform1f(G('u_hushOn'), this.hushOn);
+    // How many screen pixels one texel of the image covers under the camera. Past about five the
+    // image is read as a smooth surface, so the end of the fall has soft lights and no blocks.
+    const mag = (2 * Math.PI * cam.f) / (Math.max(far - 1, 1e-4) * this.size[0]);
+    gl.uniform1f(G('u_blur'), Math.min(1, Math.max(0, (mag - 5) / 4)));
+    gl.uniform2f(G('u_size'), this.size[0], this.size[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disableVertexAttribArray(ap);
 
@@ -532,6 +621,9 @@ export class Globe {
       gl.uniform1f(P('u_near'), (cam.f / this.f0) * 1.9);
       gl.uniform3fv(P('u_focus'), this.focus);
       gl.uniform1f(P('u_out'), this.out);
+      gl.uniform4fv(P('u_hush[0]'), this.hush);
+      gl.uniform1fv(P('u_soft[0]'), this.soft);
+      gl.uniform1f(P('u_hushOn'), this.hushOn);
       gl.drawArrays(gl.POINTS, 0, this.count);
       used.forEach((l) => gl.disableVertexAttribArray(l));
     }
