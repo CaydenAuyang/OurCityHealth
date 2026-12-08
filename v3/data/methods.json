@@ -1,5 +1,5 @@
 {
- "contract_version": "1.2",
+ "contract_version": "1.3",
  "gates": {
   "official": {
    "frozen": true,
@@ -30,7 +30,9 @@
    "release_lag_months": 1
   },
   "alignment": {
-   "min_matched_periods": 48
+   "frozen": true,
+   "min_matched_months": 48,
+   "min_matched_periods": 8
   }
  },
  "gates_frozen": false,
@@ -270,6 +272,94 @@
     "listed_name": "Gemini 3.1 Flash Lite",
     "version": "3.1-flash-lite-05-2026",
     "listed_on": "2026-11-17T23:08:50Z"
+   }
+  }
+ },
+ "alignment": {
+  "thresholds_file": "v3/pipeline/config/thresholds.yml",
+  "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
+  "thresholds": {
+   "version": 1,
+   "committed": "2026-12-08",
+   "forms": {
+    "news": {
+     "primary": "share",
+     "level": "rate_per_outlet",
+     "reported": ["log_ratio"]
+    },
+    "search": {
+     "primary": "share",
+     "level": "index",
+     "reported": ["ratio_to_reference", "log_ratio"]
+    }
+   },
+   "matching": {
+    "window_min_share": 0.75
+   },
+   "interval": {
+    "level": 0.95,
+    "draws": 2000,
+    "seed": 20261208
+   },
+   "bands": {
+    "strong": 0.5,
+    "min_reliability_for_low": 0.6
+   },
+   "reliability": {
+    "moderate": 0.6,
+    "high": 0.8
+   },
+   "gaps": {
+    "min_months": 6,
+    "min_size": 0.5,
+    "fdr": 0.05,
+    "enough_exceedances": 10,
+    "max_draws": 100000
+   },
+   "gaps_v2": {
+    "smooth_months": 12,
+    "min_months": 6,
+    "min_size": 0.5,
+    "fdr": 0.025,
+    "enough_exceedances": 10,
+    "max_draws": 100000
+   },
+   "city_level": {
+    "min_pairs": 3
+   }
+  },
+  "calibration": {
+   "thresholds_values_sha256": "2e8e054730f56a578fda6498dd5873abf51942ecf140761bacb3a942bb31b4ff",
+   "draws": 2000,
+   "block_reps": 1000,
+   "trials": 400,
+   "summary": {
+    "unrelated_cases": 42,
+    "interval_excludes_zero": {
+     "min": 0.025,
+     "max": 0.0775,
+     "mean": 0.0496
+    },
+    "block_bootstrap_excludes_zero": {
+     "min": 0.0675,
+     "max": 0.2325,
+     "mean": 0.1542
+    },
+    "gap_p_below_05": {
+     "min": 0.025,
+     "max": 0.0725,
+     "mean": 0.0464
+    },
+    "gap_v2_p_below_05": {
+     "min": 0.015,
+     "max": 0.0675,
+     "mean": 0.0428
+    },
+    "interval_holds_truth": {
+     "min": 0.935,
+     "max": 0.9975,
+     "mean": 0.9694
+    }
    }
   }
  },

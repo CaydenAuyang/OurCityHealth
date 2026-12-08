@@ -146,11 +146,35 @@ def search_sparse_check(zero_month_share: float | None, cfg: dict | None = None)
     )
 
 
-def alignment_check(n_matched: int | None, cfg: dict | None = None) -> dict:
+def alignment_checks(
+    n_matched: int | None, months_covered: int | None, cfg: dict | None = None
+) -> list[dict]:
+    """Two checks, so that a yearly series is judged in years and not in a count it can never
+    reach: the matched periods must span enough months, and there must be enough of them."""
     c = (cfg or thresholds())["alignment"]
-    need = c["min_matched_periods"]
-    ok = n_matched is not None and n_matched >= need
-    return _check("matched_periods", ok, n_matched, need, f"{need} or more matched periods.")
+    months, periods = c["min_matched_months"], c["min_matched_periods"]
+    return [
+        _check(
+            "matched_months",
+            months_covered is not None and months_covered >= months,
+            months_covered,
+            months,
+            f"The matched periods cover {months} or more months.",
+        ),
+        _check(
+            "matched_periods",
+            n_matched is not None and n_matched >= periods,
+            n_matched,
+            periods,
+            f"{periods} or more matched periods.",
+        ),
+    ]
+
+
+def alignment_gate(
+    n_matched: int | None, months_covered: int | None, cfg: dict | None = None
+) -> dict:
+    return _gate(alignment_checks(n_matched, months_covered, cfg))
 
 
 def gate(checks: list[dict]) -> dict:

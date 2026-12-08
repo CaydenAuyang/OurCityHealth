@@ -12,6 +12,8 @@ import shutil
 import pytest
 
 from och_pipeline import config, contract, jsonio
+from och_pipeline.alignment import build as alignment_build
+from och_pipeline.alignment import rules
 from och_pipeline.official import study_refetch
 from och_pipeline.study import load
 from och_pipeline.study import reproduce as RP
@@ -199,42 +201,149 @@ def test_every_search_share_is_the_studys(built):
     assert n == 3 * 274 * 9
 
 
-def test_alignment_is_the_studys_pair_table(built):
-    theirs = {r["pair"]: r for r in load.results()["pair_level"]}
-    cities = doc(built, "alignment.json")["cities"]
+def _attention_cities(built):
+    return [
+        c
+        for c in doc(built, "cities.json")["cities"]
+        if c["voices"]["news"]["issues_with_data"] or c["voices"]["search"]["issues_with_data"]
+    ]
+
+
+def test_alignment_exists_for_every_city_with_an_attention_voice(built):
+    a = doc(built, "alignment.json")
+    assert a["basis"] == "pipeline"
+    assert a["method"]["thresholds_sha256"] == rules.thresholds_sha256()
+    official_issues = [i["id"] for i in config.issues() if "official" in i["voices"]]
+    cities = _attention_cities(built)
+    assert {c["id"] for c in cities} >= set(CODES)
     n = 0
-    for cid, code in CODES.items():
-        for issue, voices in cities[cid].items():
-            for voice, e in voices.items():
-                want = theirs[f"{code}|{issue}|{voice}"]
-                assert e["excluded"] == want["excluded"]
-                for mine, study in (
-                    ("r", "r"),
-                    ("r_ci_low", "r_ci_low"),
-                    ("r_ci_high", "r_ci_high"),
-                    ("slope", "slope_sd"),
-                    ("p", "p"),
-                    ("p_adjusted", "p_bh"),
-                    ("opposite_share", "opposite_share"),
-                    ("n", "n"),
-                ):
-                    assert e[mine] == want.get(study), (cid, issue, voice, mine)
+    for c in cities:
+        cid = c["id"]
+        assert f"gaps/{cid}.json" in built
+        for voice in ("news", "search"):
+            for issue in c["voices"][voice]["issues_with_data"]:
+                if issue not in official_issues or f"official/{cid}/{issue}.json" not in built:
+                    continue
+                e = a["cities"][cid][issue][voice]
+                off = doc(built, f"official/{cid}/{issue}.json")
+                shown = off["published"] and issue in c["voices"][voice]["issues_published"]
+                assert e["published"] == bool(shown and e["excluded"] is None), (cid, issue, voice)
+                assert e["indicator_id"] == off["indicator"]["id"]
                 n += 1
-    assert n == 48
+        assert c["voices"]["alignment"]["published"] == any(
+            e["published"] for cell in a["cities"].get(cid, {}).values() for e in cell.values()
+        )
+    assert n >= 45
+    # A city with official data only has no alignment and no gaps file.
+    assert not set(a["cities"]) - {c["id"] for c in cities}
 
 
-def test_gaps_are_the_studys_runs(built):
-    runs = load.results()["h3"]["runs"]
-    for cid, code in CODES.items():
-        mine = doc(built, f"gaps/{cid}.json")
-        assert mine["status"] == "provisional" and mine["method"]["thresholds_committed"] is False
-        want = {
-            (r["category"], r["source"], r["start"], r["end"]) for r in runs if r["city"] == code
-        }
-        got = {(g["issue"], g["voice"], g["start"], g["end"]) for g in mine["gaps"]}
-        assert got == want
-        assert all(g["months"] >= 6 for g in mine["gaps"])
-        assert "proposed_cause" not in json.dumps(mine)  # causes written by a model stay out
+def test_alignment_entries_follow_the_committed_rules(built):
+    a = doc(built, "alignment.json")
+    th = rules.thresholds()
+    seen = 0
+    for cid, issues in a["cities"].items():
+        for issue, cell in issues.items():
+            for pairing, e in cell.items():
+                where = (cid, issue, pairing)
+                if e["excluded"] is not None:
+                    assert e["r"] is None and e["band"] is None and not e["published"], where
+                    continue
+                seen += 1
+                assert e["gate"]["passes"], where
+                assert -1 <= e["r_ci_low"] <= e["r"] <= e["r_ci_high"] <= 1, where
+                assert e["n"] >= 8 and e["n_eff"] <= e["n"], where
+                assert e["p_adjusted"] >= e["p"], where
+                voice = "news" if pairing == "news_search" else pairing
+                forms = th["forms"][voice]
+                primary = e["forms"][forms["primary"]]
+                assert (primary["r"], primary["r_ci_low"]) == (e["r"], e["r_ci_low"]), where
+                level = e["forms"].get(forms["level"])
+                assert e["single_form"] == (level is None), where
+                band, reason = rules.pair_band(
+                    {
+                        "ci_low": primary["r_ci_low"],
+                        "ci_high": primary["r_ci_high"],
+                        "reliability": primary["reliability"],
+                    },
+                    level and {"ci_low": level["r_ci_low"], "ci_high": level["r_ci_high"]},
+                    strong=th["bands"]["strong"],
+                    min_reliability_for_low=th["bands"]["min_reliability_for_low"],
+                )
+                assert (e["band"], e["band_reason"]) == (band, reason), where
+                if e["rank"] is not None:
+                    assert e["published"] and e["reliability_class"] in ("moderate", "high")
+                if pairing == "search":
+                    # A search gap is tested only where the file carries the set's own index.
+                    cat = doc(built, f"search/{cid}.json")["categories"][issue]
+                    assert e["single_form"] == ("index" not in cat), where
+                    assert e["gap_test"]["tested"] == (not e["single_form"]), where
+    assert seen >= 30
+
+
+def test_one_alignment_figure_recomputed_by_hand(built):
+    """New York Economy, news: a monthly indicator, so the attention change is the share
+    minus the share twelve months earlier, and r is their plain correlation."""
+    e = doc(built, "alignment.json")["cities"]["new-york"]["economy"]["news"]
+    off = doc(built, "official/new-york/economy.json")
+    news = doc(built, "news/new-york.json")
+    assert off["indicator"]["frequency"] == "M" and off["indicator"]["window_months"] == 1
+    share = dict(zip(news["months"], news["categories"]["economy"]["share"], strict=True))
+    xs, ys = [], []
+    for y in off["yearly_change"]:
+        year, month = y["month"].split("-")
+        before = f"{int(year) - 1}-{month}"
+        if y["break"] or share.get(y["month"]) is None or share.get(before) is None:
+            continue
+        xs.append(y["value"])
+        ys.append(share[y["month"]] - share[before])
+    assert len(xs) == e["n"] and e["first"] <= e["last"]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True))
+    r = cov / math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
+    assert abs(r - e["r"]) < 1e-6
+
+
+def test_gaps_follow_the_committed_rule(built):
+    # Version 2 is the rule in force. Version 1 stays in thresholds.yml, on record.
+    th = alignment_build.gap_rule(rules.thresholds())
+    assert th == rules.thresholds()["gaps_v2"]
+    a = doc(built, "alignment.json")
+    tested = flagged = 0
+    for c in _attention_cities(built):
+        g = doc(built, f"gaps/{c['id']}.json")
+        assert g["status"] == "final" and g["method"]["thresholds_committed"] is True
+        assert g["method"]["thresholds_sha256"] == rules.thresholds_sha256()
+        assert g["method"]["min_months"] == th["min_months"] == 6
+        assert g["method"]["version"] == alignment_build.GAP_RULE_VERSION == 2
+        assert g["method"]["smooth_months"] == th["smooth_months"] == 12
+        assert g["method"]["fdr"] == th["fdr"] == 0.025
+        assert "second version" in g["method"]["history"]
+        by_pair = {(t["issue"], t["voice"]): t for t in g["tests"]}
+        for t in g["tests"]:
+            entry = a["cities"][c["id"]][t["issue"]][t["voice"]]
+            assert {k: t[k] for k in entry["gap_test"]} == entry["gap_test"]
+            tested += t["tested"]
+            flagged += t["flagged"]
+            for run in t["runs"]:
+                assert run["months"] >= th["min_months"] and run["size"] >= th["min_size"]
+                assert run["start"] <= run["end"] and 0 < run["p"] <= 1
+                up, falling = (
+                    run["mean_official_change_sd"] > 0,
+                    run["mean_attention_change_sd"] < 0,
+                )
+                assert up == falling  # opposite directions
+            if t["flagged"]:
+                assert t["p_adjusted"] <= th["fdr"]
+        for gap in g["gaps"]:
+            t = by_pair[(gap["issue"], gap["voice"])]
+            assert t["flagged"] and any(r["start"] == gap["start"] for r in t["runs"])
+        if not any(t["flagged"] for t in g["tests"]):
+            assert g["gaps"] == []
+        assert g["method"]["pairs_tested"] == a["method"]["gap_tests"]
+        assert "cause" not in json.dumps(g)  # a gap says what moved, never why
+    assert tested == a["method"]["gap_tests"]
+    assert flagged == doc(built, "gaps/new-york.json")["method"]["pairs_flagged"]
 
 
 def test_methods_quotes_the_studys_main_results(built):
