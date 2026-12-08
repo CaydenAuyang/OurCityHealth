@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import json
+import re
 import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
@@ -66,9 +67,18 @@ def fmt_validate_item(n: int, it: Mapping) -> str:
 
 
 # -- reply parsing ----------------------------------------------------------------------------
+_LINE = re.compile(r"^\s*\d+\s*:[^:\n]+:[^:\n]+(?::[^:\n]+)?\s*$")
+
+
 def parse_array(text: str) -> list:
+    """The reply's JSON array of "n:label:tone" strings. A reply that gives the same
+    entries one per line without the array (the labeler does this on some requests) is
+    read line by line."""
     a, b = text.find("["), text.rfind("]")
     if a < 0 or b <= a:
+        lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
+        if lines:
+            return lines
         raise ValueError("no JSON array in reply")
     arr = json.loads(text[a : b + 1])
     if not isinstance(arr, list):

@@ -1017,3 +1017,15 @@ def test_guard_respects_an_approved_cap(tmp_path):
             max_usd_total=45,
             max_bytes=11 * 1024**3,
         )
+
+
+def test_parse_array_reads_line_replies():
+    assert coding.parse_array("1:governance:neutral\n2:economy:negative") == [
+        "1:governance:neutral",
+        "2:economy:negative",
+    ]
+    assert coding.parse_label(coding.parse_array("1: safety : negative")[0])[1]["category"] == (
+        "safety"
+    )
+    with pytest.raises(ValueError):
+        coding.parse_array("no labels here")
