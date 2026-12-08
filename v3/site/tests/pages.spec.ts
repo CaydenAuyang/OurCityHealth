@@ -229,6 +229,56 @@ for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
   });
 }
 
+// A phone, at the heights its browser leaves the page with the bars showing. Nine rows and an
+// opening that holds a chart and its words are a lot for 660 px, so the rows thin and the chart
+// gives up height: every row keeps its name, and the stave being read is whole at one scroll position.
+for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) {
+  test(`/new-york/ on a phone at ${w} by ${h}: an open stave is whole between the rows, and every row keeps its name`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a narrow, short screen is a phone');
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const staves = page.locator('.score--open .stave');
+    await expect(staves).toHaveCount(9);
+    for (let i = 0; i < 9; i++) {
+      const at = await staves.nth(i).evaluate(async (stave) => {
+        stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const box = (el: Element | null | undefined) => el!.getBoundingClientRect();
+        const lip = parseFloat(getComputedStyle(stave.querySelector('.stave__title')!).paddingTop) - 8;
+        const next = stave.nextElementSibling?.querySelector('.stave__plot') ?? document.querySelector('.score__end');
+        const rows = [...document.querySelectorAll('.score--open .stave')].map((row) => ({
+          name: box(row.querySelector('.stave__name')),
+          plot: box(row.querySelector('.stave__plot')),
+        }));
+        return {
+          id: (stave as HTMLElement).dataset.stave,
+          top: box(stave.querySelector('.stave__plot')).bottom + lip,
+          foot: Math.min(box(next).top - lip, innerHeight),
+          title: box(stave.querySelector('.stave__title a')),
+          chart: box(stave.querySelector('.stave__open')),
+          words: box(stave.querySelector('.stave__now')),
+          rows,
+          tall: innerHeight,
+        };
+      });
+      expect(at.title.top, `${at.id}: the name is under its row`).toBeGreaterThanOrEqual(at.top - 1);
+      expect(at.chart.top, `${at.id}: the chart starts under the name`).toBeGreaterThanOrEqual(at.title.bottom - 1);
+      expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(80);
+      expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
+      expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
+      // The nine rows are all on the screen, none thinner than 13 px, each name inside its own row
+      // and clear of the one before.
+      at.rows.forEach((row, k) => {
+        expect(row.plot.top, `${at.id}: row ${k + 1} is on the screen`).toBeGreaterThanOrEqual(0);
+        expect(row.plot.bottom, `${at.id}: row ${k + 1} is on the screen`).toBeLessThanOrEqual(at.tall + 1);
+        expect(row.plot.height, `${at.id}: row ${k + 1} keeps a height a name fits`).toBeGreaterThanOrEqual(13);
+        expect(row.name.height, `${at.id}: name ${k + 1} keeps inside its row`).toBeLessThanOrEqual(row.plot.height + 0.5);
+        if (k > 0) expect(row.name.top, `${at.id}: name ${k + 1} is clear of the one before`).toBeGreaterThanOrEqual(at.rows[k - 1]!.name.bottom - 0.5);
+      });
+    }
+  });
+}
+
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
 test.describe('official figures only', () => {
