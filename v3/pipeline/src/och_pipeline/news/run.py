@@ -549,8 +549,8 @@ def step_label(args) -> None:
         ]
         if carried:
             with out.open("a", encoding="utf-8") as fh:
-                for r in carried:
-                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+                for row in carried:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"carried over {len(carried)} labels from the test run")
     skip = coding.done_ids(out) | batches.pending_item_ids(WORK)
     items = [it for it in all_items if it["item_id"] not in skip]
