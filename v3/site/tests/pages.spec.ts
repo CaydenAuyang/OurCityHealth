@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
@@ -11,7 +12,7 @@ const OFFICIAL_ONLY = ['/paris/'];
 const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
 // City pages where news or search is drawn, so the playhead has their figures to read.
 const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
-// A city with official figures only and nothing recent enough to draw: 18 of the 110 today.
+// A city with official figures only and nothing recent enough to draw.
 const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
@@ -23,7 +24,8 @@ const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUE
 // Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
 const PAGE_BUDGET = 150 * 1024;
 const DOOR_BUDGET = 300 * 1024;
-const CITY_COUNT = 110;
+// Every city in the data, read from it so the check follows the place list.
+const CITY_COUNT: number = JSON.parse(readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8')).cities.length;
 
 type Probe = { __contexts: string[]; __painted: number; __glAt: number };
 
