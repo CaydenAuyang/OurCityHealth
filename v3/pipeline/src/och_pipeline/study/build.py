@@ -17,6 +17,7 @@ import numpy as np
 from .. import __version__, config, facts, gates
 from .. import pairs as P
 from ..alignment import build as alignment_build
+from ..alignment import calibrate as alignment_calibrate
 from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
 from ..news import publish as news_publish
@@ -824,6 +825,12 @@ def build_methods(ctx: Context) -> dict:
             "thresholds_file": "v3/pipeline/config/thresholds.yml",
             "thresholds_sha256": alignment_rules.thresholds_sha256(),
             "thresholds": alignment_rules.thresholds(),
+            # What the method scored on made-up series, for pages that quote it.
+            "calibration": {
+                k: v
+                for k, v in alignment_calibrate.load().items()
+                if k in ("thresholds_values_sha256", "draws", "block_reps", "trials", "summary")
+            },
         },
         "provenance": ctx.provenance("yearly_changes.csv", "results.json", "model_versions.json"),
     }

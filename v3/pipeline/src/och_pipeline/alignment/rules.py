@@ -5,6 +5,7 @@ ranks. Each takes plain numbers and the thresholds, so each can be tested by han
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Mapping, Sequence
 from functools import lru_cache
 
@@ -25,6 +26,12 @@ def thresholds() -> dict:
 @lru_cache(maxsize=1)
 def thresholds_sha256() -> str:
     return hashlib.sha256((config.CONFIG_DIR / "thresholds.yml").read_bytes()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def thresholds_values_sha256() -> str:
+    """A hash of the values alone, so that rewording a comment does not look like a change."""
+    return hashlib.sha256(json.dumps(thresholds(), sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def band_from_interval(ci_low: float | None, ci_high: float | None, strong: float) -> str:

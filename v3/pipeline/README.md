@@ -46,6 +46,7 @@ python -m och_pipeline trace --site ../site/dist    # every number on the site t
 | `jsonio.py` | Canonical JSON writing and JSON pointers. | New |
 | `gazetteer.py` | The 1,000 candidate cities (v2 gazetteer) and the shared id rule. | New |
 | `search/` | Search areas, term sets, the Trends pull plan, CSV reading, averaging into search files. See `v3/docs/SEARCH.md`. | `trends/build_trends.py` (parsing) |
+| `alignment/` | Alignment and gaps, computed from the built voice files: surrogate intervals, reliability, bands, ranks, the gap test, and made-up series with known answers. Thresholds in `config/thresholds.yml`. See `v3/docs/ALIGNMENT.md`. | New. Replaces the study's pair-level intervals, which were too narrow. |
 | `study/load.py` | Reads the study's published files. | |
 | `study/pairs.py` | Rebuilds the study's matched pairs from its level series. | `pairs.py` |
 | `study/reproduce.py` | Recomputes the study's results for comparison with its `results.json`. | `analysis.py` |

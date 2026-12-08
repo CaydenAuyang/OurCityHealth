@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 
-from och_pipeline.alignment import core, rules
+from och_pipeline.alignment import calibrate, core, rules
 from och_pipeline.alignment import made_up as MU
 
 
@@ -302,3 +302,24 @@ def test_same_series_same_figures_and_other_pairs_do_not_matter():
     c = core.analyse(off, att, primary="share", level="rate", settings=cfg, seed_key=78)
     assert a["forms"]["share"]["r"] == c["forms"]["share"]["r"]
     assert a["forms"]["share"]["ci_low"] != c["forms"]["share"]["ci_low"]
+
+
+# ------------------------------------------------------------------ the stored calibration
+def test_the_stored_calibration_is_current_and_meets_the_bar():
+    """`python -m och_pipeline alignment calibrate` scores the method on thousands of made-up
+    pairs and stores the result. The page is written from the stored numbers, the numbers
+    belong to the thresholds in force, and they have to be good enough."""
+    res = calibrate.load()
+    assert calibrate.OUT.read_text(encoding="utf-8") == calibrate.markdown(res)
+    assert res["thresholds_values_sha256"] == rules.thresholds_values_sha256()
+    assert res["draws"] == rules.thresholds()["interval"]["draws"]
+    s = res["summary"]
+    assert s["unrelated_cases"] == 42 and res["trials"] >= 400
+    # Unrelated series: about one in twenty, and never far from it in any case.
+    assert 0.035 <= s["interval_excludes_zero"]["mean"] <= 0.065
+    assert s["interval_excludes_zero"]["max"] <= 0.09
+    assert s["gap_p_below_05"]["mean"] <= 0.06 and s["gap_p_below_05"]["max"] <= 0.09
+    # The study's method on the same pairs is clearly worse.
+    assert s["block_bootstrap_excludes_zero"]["mean"] >= 2 * s["interval_excludes_zero"]["mean"]
+    # Related series: the interval holds the truth about as often as it claims.
+    assert s["interval_holds_truth"]["min"] >= 0.92

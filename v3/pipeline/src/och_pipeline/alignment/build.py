@@ -618,8 +618,26 @@ def city_level(cities: Mapping, raw: Mapping, docs: Mapping, th: Mapping) -> dic
     return out
 
 
+def interval_caution(th: Mapping) -> str:
+    """What the made-up series showed, in a sentence. The figures are read from the stored
+    calibration results (inputs/alignment/calibration.json), never typed."""
+    from . import calibrate
+
+    s = calibrate.load()["summary"]
+    ours, block = s["interval_excludes_zero"], s["block_bootstrap_excludes_zero"]
+    level = float(th["interval"]["level"])
+    return (
+        f"Across {s['unrelated_cases']} sets of unrelated made-up series this interval wrongly "
+        f"excluded zero {ours['mean']:.1%} of the time on average ({ours['min']:.1%} to "
+        f"{ours['max']:.1%}), where a {level:.0%} interval should do so {1 - level:.0%} of the "
+        f"time. The block bootstrap the fall study used did so {block['mean']:.1%} of the time "
+        "on the same series. It is still an approximation on short series."
+    )
+
+
 def method_block(th: Mapping, n_pairs: int, n_gap_tests: int) -> dict:
     b = th["bands"]
+    level = float(th["interval"]["level"])
     return {
         "summary": (
             "For each city, issue and attention voice: the yearly change in the official "
@@ -629,16 +647,13 @@ def method_block(th: Mapping, n_pairs: int, n_gap_tests: int) -> dict:
             "news with search directly."
         ),
         "interval": (
-            "The 95% interval comes from surrogates: the attention series is redrawn with the "
-            "same persistence and noise and with its timing shuffled, and the spread of the "
-            "correlation across the redraws is how far chance alone carries it. The interval "
-            "is never narrower than it would be for the same number of independent points."
+            f"The {level:.0%} interval comes from surrogates: the attention series is redrawn "
+            "with the same persistence and noise and with its timing shuffled, and the spread "
+            "of the correlation across the redraws is how far chance alone carries it. The "
+            "interval is never narrower than it would be for the same number of independent "
+            "points."
         ),
-        "interval_caution": (
-            "On unrelated made-up series this interval wrongly excludes zero about 5% of the "
-            "time (2% to 9% across the cases tested), against 8% to 31% for the block "
-            "bootstrap the fall study used. It is still an approximation on short series."
-        ),
+        "interval_caution": interval_caution(th),
         "draws": int(th["interval"]["draws"]),
         "bands": (
             f"Read off the interval. high: all of it at or above {b['strong']}. middle: all of "

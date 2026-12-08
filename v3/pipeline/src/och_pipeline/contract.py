@@ -769,7 +769,9 @@ METHODS = obj(
         ),
         "study": {"type": "object"},
         "labeling": {"type": "object"},
-        "alignment": obj({**THRESHOLDS_REF, "thresholds": {"type": "object"}}),
+        "alignment": obj(
+            {**THRESHOLDS_REF, "thresholds": {"type": "object"}, "calibration": {"type": "object"}}
+        ),
         "provenance": PROVENANCE,
     }
 )

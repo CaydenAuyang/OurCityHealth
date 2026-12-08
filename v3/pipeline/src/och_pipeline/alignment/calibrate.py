@@ -1,8 +1,9 @@
 """Score the alignment and gap code on made-up series and write the table.
 
-``python -m och_pipeline alignment calibrate`` writes v3/docs/alignment/calibration.md. It
-takes several minutes. Every series is made up (made_up.py) and the seeds are fixed, so the
-same code gives the same table.
+``python -m och_pipeline alignment calibrate`` writes the numbers to
+v3/pipeline/inputs/alignment/calibration.json and the page v3/docs/alignment/calibration.md.
+It takes about twenty minutes on four cores. Every series is made up (made_up.py) and the
+seeds are fixed, so the same code gives the same table.
 """
 
 from __future__ import annotations
@@ -13,10 +14,12 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import jsonio
 from . import core, rules
 from . import made_up as MU
 
 OUT = Path(__file__).resolve().parents[4] / "docs" / "alignment" / "calibration.md"
+STORE = Path(__file__).resolve().parents[3] / "inputs" / "alignment" / "calibration.json"
 NULL_CASES = [("M", 83), ("M", 142), ("M", 274), ("Q", 83), ("Q", 274), ("A", 142), ("A", 274)]
 COVER_CASES = [("M", 83), ("M", 274), ("Q", 142), ("A", 274)]
 PLANTED = [
@@ -91,7 +94,20 @@ def _planted(job: tuple) -> dict:
     }
 
 
+def _rounded(row: dict) -> dict:
+    return {k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()}
+
+
+def _span(values: list[float]) -> dict:
+    return {
+        "min": round(min(values), 4),
+        "max": round(max(values), 4),
+        "mean": round(float(np.mean(values)), 4),
+    }
+
+
 def run(trials: int = 400, workers: int | None = None) -> dict:
+    """Every table, as plain rounded numbers that can be stored and read back."""
     null_jobs = [
         (kind, freq, months, trials, 1000 + i, BLOCK_REPS)
         for i, (kind, (freq, months)) in enumerate((k, c) for c in NULL_CASES for k in MU.KINDS)
@@ -112,13 +128,36 @@ def run(trials: int = 400, workers: int | None = None) -> dict:
         null = pool.map(_null, null_jobs)
         cover = pool.map(_cover, cover_jobs)
         planted = pool.map(_planted, planted_jobs)
-        return {
-            "trials": trials,
-            "null": list(null),
-            "cover": list(cover),
-            "planted": list(planted),
-            "tail": list(tail),
-        }
+        null, cover, planted, tail = (
+            [_rounded(r) for r in rows] for rows in (null, cover, planted, tail)
+        )
+    th = rules.thresholds()
+    return {
+        "note": (
+            "Written by `python -m och_pipeline alignment calibrate` from made-up series. "
+            "Do not edit by hand."
+        ),
+        "thresholds_values_sha256": rules.thresholds_values_sha256(),
+        "draws": int(th["interval"]["draws"]),
+        "block_reps": BLOCK_REPS,
+        "trials": trials,
+        "summary": {
+            "unrelated_cases": len(null),
+            "interval_excludes_zero": _span([r["interval_excludes_zero"] for r in null]),
+            "block_bootstrap_excludes_zero": _span([r["block_excludes_zero"] for r in null]),
+            "gap_p_below_05": _span([r["gap_p_below_05"] for r in null]),
+            "interval_holds_truth": _span([r["covers_truth"] for r in cover]),
+        },
+        "null": null,
+        "tail": tail,
+        "cover": cover,
+        "planted": planted,
+    }
+
+
+def load() -> dict:
+    """The stored results of the last run."""
+    return jsonio.read(STORE)
 
 
 def _pct(x: float) -> str:
@@ -126,18 +165,21 @@ def _pct(x: float) -> str:
 
 
 def markdown(res: dict) -> str:
-    th = rules.thresholds()
-    rates = [r["interval_excludes_zero"] for r in res["null"]]
-    gaps = [r["gap_p_below_05"] for r in res["null"]]
-    block = [r["block_excludes_zero"] for r in res["null"]]
+    s = res["summary"]
+    ours, block, gaps = (
+        s["interval_excludes_zero"],
+        s["block_bootstrap_excludes_zero"],
+        s["gap_p_below_05"],
+    )
     lines = [
         "# Alignment and gaps on made-up series",
         "",
         "Written by `python -m och_pipeline alignment calibrate`. Do not edit by hand. Every "
         "series here is made up, so the right answer is known. The method is in "
         "`v3/docs/ALIGNMENT.md` and the settings are the committed ones in "
-        f"`v3/pipeline/config/thresholds.yml` (SHA-256 `{rules.thresholds_sha256()[:12]}`, "
-        f"{th['interval']['draws']} redraws).",
+        f"`v3/pipeline/config/thresholds.yml` ({res['draws']} redraws). The numbers are stored "
+        "in `v3/pipeline/inputs/alignment/calibration.json`, and a test fails if this page "
+        "differs from them.",
         "",
         "## Unrelated series",
         "",
@@ -146,12 +188,12 @@ def markdown(res: dict) -> str:
         "p below 0.05 about 5% of the time. With this many pairs a rate between about 3% and "
         "7% is what a true 5% looks like.",
         "",
-        f"Across the rows the interval wrongly excluded zero {_pct(min(rates))} to "
-        f"{_pct(max(rates))} of the time (mean {_pct(float(np.mean(rates)))}), and the gap test "
-        f"gave p below 0.05 {_pct(min(gaps))} to {_pct(max(gaps))} of the time (mean "
-        f"{_pct(float(np.mean(gaps)))}). The fall study's 12-month block bootstrap, run on the "
-        f"same pairs ({BLOCK_REPS} resamples), excluded zero {_pct(min(block))} to "
-        f"{_pct(max(block))} of the time (mean {_pct(float(np.mean(block)))}).",
+        f"Across the {s['unrelated_cases']} rows the interval wrongly excluded zero "
+        f"{_pct(ours['min'])} to {_pct(ours['max'])} of the time (mean {_pct(ours['mean'])}), "
+        f"and the gap test gave p below 0.05 {_pct(gaps['min'])} to {_pct(gaps['max'])} of the "
+        f"time (mean {_pct(gaps['mean'])}). The fall study's 12-month block bootstrap, run on "
+        f"the same pairs ({res['block_reps']} resamples), excluded zero {_pct(block['min'])} to "
+        f"{_pct(block['max'])} of the time (mean {_pct(block['mean'])}).",
         "",
         "| Official series | Months of attention | Matched periods | Kind of series | "
         "Interval excludes zero | Study's block bootstrap excludes zero | Gap p below 0.05 | "
@@ -235,7 +277,8 @@ def markdown(res: dict) -> str:
 
 def main(out: Path = OUT, trials: int = 400) -> int:
     res = run(trials)
+    jsonio.write(STORE, res)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(markdown(res), encoding="utf-8")
-    print(f"wrote {out}")
+    print(f"wrote {STORE} and {out}")
     return 0

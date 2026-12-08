@@ -121,7 +121,7 @@ The full table is `v3/docs/alignment/calibration.md`, written by `python -m och_
 
 Search files carry `share` and `ratio_to_reference`. Neither is a second form: the ratio is the set over the Economy set, so it falls whenever Economy searches rise and is constant for Economy itself.
 
-Until search files carry a level form, search pairs are computed with bands marked `single_form: true`, and no search gap is tested or flagged. The slot is `forms.search.level: index` in `thresholds.yml`. When each category in `search/{city}.json` gains a monthly `index` (the term set's own Trends index, averaged across pulls), the same code tests search gaps with no other change. `tests/test_alignment_build.py` runs that case on a made-up city.
+Until search files carry a level form, search pairs are computed with bands marked `single_form: true`, and no search gap is tested or flagged. The search files for Hong Kong, New York and London come from the study, whose raw downloads were not published, so they have no `index` until the pipeline's own pulls for those cities replace them. The slot is `forms.search.level: index` in `thresholds.yml`. When each category in `search/{city}.json` gains a monthly `index` (the term set's own Trends index, averaged across pulls), the same code tests search gaps with no other change. `tests/test_alignment_build.py` runs that case on a made-up city.
 
 ## What changed from the study
 
