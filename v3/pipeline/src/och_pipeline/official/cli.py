@@ -14,6 +14,10 @@ def run(args) -> int:
 
         print(f"wrote {coverage.write()}")
         return 0
+    if args.action == "jumps":
+        from . import jumps
+
+        return jumps.main()
     if args.action == "stale":
         from . import stale
 

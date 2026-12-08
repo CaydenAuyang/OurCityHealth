@@ -53,7 +53,9 @@
  "revisions": [
   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
- "breaks": [],
+ "breaks": [
+  {"start": "2019", "end": null, "kind": "definition", "note": "Eurostat's murders and violent deaths for Amsterdam and Rotterdam go from 12 and 14 in 2011 to 305 and 375 in 2019, twenty-five times as many, with no flag. Counts that size do not match the cities' homicides, so the 2019 figures count something wider. Not confirmed at Statistics Netherlands; marked as a change of definition from 2019."}
+ ],
  "release_lag_months": 24.0,
  "history_years": 21.0,
  "freshness": {
@@ -75,7 +77,7 @@
     {"period": "2009", "period_end": "2009-12-31", "value": 24.0, "provisional": false, "break": false},
     {"period": "2010", "period_end": "2010-12-31", "value": 10.0, "provisional": false, "break": false},
     {"period": "2011", "period_end": "2011-12-31", "value": 12.0, "provisional": false, "break": false},
-    {"period": "2019", "period_end": "2019-12-31", "value": 305.0, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 305.0, "provisional": false, "break": true},
     {"period": "2020", "period_end": "2020-12-31", "value": 310.0, "provisional": false, "break": false},
     {"period": "2021", "period_end": "2021-12-31", "value": 295.0, "provisional": false, "break": false},
     {"period": "2022", "period_end": "2022-12-31", "value": 340.0, "provisional": false, "break": false}

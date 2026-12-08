@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Los Angeles Police Department (ORI CA0194200), as the Crime Data Explorer gives them. The FBI's City agency named Los Angeles Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Los Angeles city, CA (Los Angeles Police Department)",
@@ -59,8 +59,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -198,38 +198,37 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 2287.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 2184.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 2103.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 1994.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 716.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 1994.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 716.0
+     "period": "2026-10",
+     "value": 1994.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 2079.0
+     "period": "2025-10",
+     "value": 2089.0
     },
     "five_years_ago": null,
-    "change_1y": -1363.0,
-    "change_1y_pct": -65.560366,
+    "change_1y": -95.0,
+    "change_1y_pct": -4.54763,
     "change_5y": null,
     "change_5y_pct": null,
-    "rate_12m": -65.560366,
-    "rate_12m_year_ago": -1.0,
+    "rate_12m": -4.54763,
+    "rate_12m_year_ago": -10.111876,
     "highest": {
      "period": "2023-07",
      "value": 2964.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 716.0
+     "period": "2015-02",
+     "value": 1712.0
     },
     "first": {
      "period": "2015-01",
      "value": 1934.0
     },
-    "n_values": 131
+    "n_values": 130
    }
   }
  ],
@@ -339,12 +338,11 @@
   {"month": "2026-07", "value": -5.238583, "break": false},
   {"month": "2026-08", "value": -4.783035, "break": false},
   {"month": "2026-09", "value": 0.142755, "break": false},
-  {"month": "2026-10", "value": -4.654281, "break": false},
-  {"month": "2026-11", "value": -106.596212, "break": false}
+  {"month": "2026-10", "value": -4.654281, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -106.596212,
+  "month": "2026-10",
+  "value": -4.654281,
   "break": false,
   "direction": "better"
  },

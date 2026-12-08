@@ -4,13 +4,13 @@
  "issue": "environment",
  "issue_name": "Environment",
  "voice": "official",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 25.0, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
@@ -28,7 +28,7 @@
   "frequency": "A",
   "window_months": 12,
   "status": "ok",
-  "construction": "The Median AQI column for CBSA 41860 in EPA's annual AQI by CBSA files, used as published.",
+  "construction": "The Median AQI column for CBSA 41860 in EPA's annual AQI by CBSA files, used as published. A year with an index on fewer than 274 days is left out as a part year.",
   "caveats": "Covers the metro area. The index combines ozone, fine particles and other pollutants, so a change can come from any of them. Monitors open and close, and smoke from wildfires can lift single years."
  },
  "area": {
@@ -37,7 +37,7 @@
  },
  "source": {
   "publisher": "US Environmental Protection Agency (AirData)",
-  "links": ["https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2025.zip", "https://aqs.epa.gov/aqsweb/airdata/download_files.html"],
+  "links": ["https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2024.zip", "https://aqs.epa.gov/aqsweb/airdata/download_files.html"],
   "license": {
    "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
    "url": "https://www.copyright.gov/title17/92chap1.html#105",
@@ -55,12 +55,12 @@
  ],
  "breaks": [],
  "release_lag_months": 5.0,
- "history_years": 25.0,
+ "history_years": 24.0,
  "freshness": {
-  "last_period_end": "2025-12-31",
-  "expected_next_by": "2027-05-31",
+  "last_period_end": "2024-12-31",
+  "expected_next_by": "2026-05-31",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {
@@ -91,41 +91,40 @@
     {"period": "2021", "period_end": "2021-12-31", "value": 54.0, "provisional": false, "break": false},
     {"period": "2022", "period_end": "2022-12-31", "value": 53.0, "provisional": false, "break": false},
     {"period": "2023", "period_end": "2023-12-31", "value": 54.0, "provisional": false, "break": false},
-    {"period": "2024", "period_end": "2024-12-31", "value": 53.0, "provisional": false, "break": false},
-    {"period": "2025", "period_end": "2025-12-31", "value": 21.0, "provisional": false, "break": false}
+    {"period": "2024", "period_end": "2024-12-31", "value": 53.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2025",
-     "value": 21.0
-    },
-    "year_ago": {
      "period": "2024",
      "value": 53.0
     },
-    "five_years_ago": {
-     "period": "2020",
-     "value": 53.0
+    "year_ago": {
+     "period": "2023",
+     "value": 54.0
     },
-    "change_1y": -32.0,
-    "change_1y_pct": -60.377358,
-    "change_5y": -32.0,
-    "change_5y_pct": -60.377358,
-    "rate_12m": -60.377358,
-    "rate_12m_year_ago": -1.851852,
+    "five_years_ago": {
+     "period": "2019",
+     "value": 51.0
+    },
+    "change_1y": -1.0,
+    "change_1y_pct": -1.851852,
+    "change_5y": 2.0,
+    "change_5y_pct": 3.921569,
+    "rate_12m": -1.851852,
+    "rate_12m_year_ago": 1.886792,
     "highest": {
      "period": "2018",
      "value": 58.0
     },
     "lowest": {
-     "period": "2025",
-     "value": 21.0
+     "period": "2019",
+     "value": 51.0
     },
     "first": {
      "period": "2000",
      "value": 52.0
     },
-    "n_values": 26
+    "n_values": 25
    }
   }
  ],
@@ -153,12 +152,11 @@
   {"month": "2021-12", "value": 1.0, "break": false},
   {"month": "2022-12", "value": -1.0, "break": false},
   {"month": "2023-12", "value": 1.0, "break": false},
-  {"month": "2024-12", "value": -1.0, "break": false},
-  {"month": "2025-12", "value": -32.0, "break": false}
+  {"month": "2024-12", "value": -1.0, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2025-12",
-  "value": -32.0,
+  "month": "2024-12",
+  "value": -1.0,
   "break": false,
   "direction": "better"
  },

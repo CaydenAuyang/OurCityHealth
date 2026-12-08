@@ -211,7 +211,9 @@
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
   ],
-  "breaks": [],
+  "breaks": [
+   {"start": "2023-02", "end": null, "kind": "definition", "note": "From 30 January 2023 people who tested positive for COVID-19 no longer had to report it and doctors reported only severe cases and deaths (Hong Kong government press release, 19 January 2023), so the monthly total of notifications no longer includes most COVID-19 cases from February 2023."}
+  ],
   "release_lag_months": 1.0,
   "history_years": 29.7,
   "freshness": {
@@ -538,7 +540,7 @@
      {"period": "2022-11", "period_end": "2022-11-30", "value": 200872.0, "provisional": false, "break": false},
      {"period": "2022-12", "period_end": "2022-12-31", "value": 508741.0, "provisional": false, "break": false},
      {"period": "2023-01", "period_end": "2023-01-31", "value": 251549.0, "provisional": false, "break": false},
-     {"period": "2023-02", "period_end": "2023-02-28", "value": 897.0, "provisional": false, "break": false},
+     {"period": "2023-02", "period_end": "2023-02-28", "value": 897.0, "provisional": false, "break": true},
      {"period": "2023-03", "period_end": "2023-03-31", "value": 686.0, "provisional": false, "break": false},
      {"period": "2023-04", "period_end": "2023-04-30", "value": 775.0, "provisional": false, "break": false},
      {"period": "2023-05", "period_end": "2023-05-31", "value": 1704.0, "provisional": false, "break": false},
@@ -920,7 +922,7 @@
    {"month": "2022-11", "value": 559.435798, "break": false},
    {"month": "2022-12", "value": 650.901094, "break": false},
    {"month": "2023-01", "value": 481.175113, "break": false},
-   {"month": "2023-02", "value": -567.605488, "break": false},
+   {"month": "2023-02", "value": -567.605488, "break": true},
    {"month": "2023-03", "value": -715.829163, "break": false},
    {"month": "2023-04", "value": -522.206317, "break": false},
    {"month": "2023-05", "value": -354.438951, "break": false},

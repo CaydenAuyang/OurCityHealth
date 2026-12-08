@@ -9,7 +9,7 @@
   "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 21.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 17.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -29,7 +29,7 @@
   "window_months": 12,
   "status": "ok",
   "construction": "Eurostat dataset urb_clivcon, indicator SA1049V, city DE009C, used as published.",
-  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs. Eurostat's average annual rent per square meter for German cities in 2022 (Berlin 9.3, Munich 14.8) is about a twelfth of every earlier year (88.9 and 144.3 in 2018), under the same yearly label, so it is a monthly rent (7.7 to 14.8 euros per square meter a month, the range German city rents are quoted in). The 2022 values are left out rather than converted."
  },
  "area": {
   "name": "Dresden (city, Eurostat DE009C)",
@@ -55,10 +55,10 @@
  ],
  "breaks": [],
  "release_lag_months": 24.0,
- "history_years": 21.0,
+ "history_years": 17.0,
  "freshness": {
-  "last_period_end": "2022-12-31",
-  "expected_next_by": "2025-12-31",
+  "last_period_end": "2018-12-31",
+  "expected_next_by": "2021-12-31",
   "as_of": "2026-12-07",
   "stale": true
  },
@@ -77,13 +77,12 @@
     {"period": "2009", "period_end": "2009-12-31", "value": 70.06, "provisional": false, "break": false},
     {"period": "2010", "period_end": "2010-12-31", "value": 86.2, "provisional": false, "break": false},
     {"period": "2014", "period_end": "2014-12-31", "value": 70.1, "provisional": false, "break": false},
-    {"period": "2018", "period_end": "2018-12-31", "value": 78.2, "provisional": false, "break": false},
-    {"period": "2022", "period_end": "2022-12-31", "value": 8.4, "provisional": false, "break": false}
+    {"period": "2018", "period_end": "2018-12-31", "value": 78.2, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2022",
-     "value": 8.4
+     "period": "2018",
+     "value": 78.2
     },
     "year_ago": null,
     "five_years_ago": null,
@@ -98,14 +97,14 @@
      "value": 86.2
     },
     "lowest": {
-     "period": "2022",
-     "value": 8.4
+     "period": "2004",
+     "value": 65.0
     },
     "first": {
      "period": "2001",
      "value": 65.0
     },
-    "n_values": 12
+    "n_values": 11
    }
   }
  ],

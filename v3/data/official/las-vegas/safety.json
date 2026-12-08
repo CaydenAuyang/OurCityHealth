@@ -4,13 +4,13 @@
  "issue": "safety",
  "issue_name": "Safety",
  "voice": "official",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 11.6, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "history", "passes": true, "measured": 11.5, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Las Vegas Metropolitan Police Department (ORI NV0020100), as the Crime Data Explorer gives them. Las Vegas Metropolitan Police Department also covers unincorporated Clark County.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Las Vegas city, NV (Las Vegas Metropolitan Police Department)",
@@ -57,12 +57,12 @@
   {"start": "2020-09", "end": null, "kind": "method", "note": "Las Vegas Metropolitan Police Department moved to the FBI's incident-based reporting (NIBRS) from 2020-09; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 11.6,
+ "history_years": 11.5,
  "freshness": {
-  "last_period_end": "2026-08-31",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-07-31",
+  "expected_next_by": "2026-10-31",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {
@@ -207,41 +207,40 @@
     {"period": "2026-04", "period_end": "2026-04-30", "value": 510.0, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 601.0, "provisional": false, "break": false},
     {"period": "2026-06", "period_end": "2026-06-30", "value": 533.0, "provisional": false, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 550.0, "provisional": false, "break": false},
-    {"period": "2026-08", "period_end": "2026-08-31", "value": 373.0, "provisional": false, "break": false}
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 550.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-08",
-     "value": 373.0
+     "period": "2026-07",
+     "value": 550.0
     },
     "year_ago": {
-     "period": "2025-08",
-     "value": 629.0
+     "period": "2025-07",
+     "value": 595.0
     },
     "five_years_ago": {
-     "period": "2021-08",
-     "value": 771.0
+     "period": "2021-07",
+     "value": 666.0
     },
-    "change_1y": -256.0,
-    "change_1y_pct": -40.699523,
-    "change_5y": -398.0,
-    "change_5y_pct": -51.621271,
-    "rate_12m": -40.699523,
-    "rate_12m_year_ago": -1.100629,
+    "change_1y": -45.0,
+    "change_1y_pct": -7.563025,
+    "change_5y": -116.0,
+    "change_5y_pct": -17.417417,
+    "rate_12m": -7.563025,
+    "rate_12m_year_ago": -3.252033,
     "highest": {
      "period": "2015-07",
      "value": 1471.0
     },
     "lowest": {
-     "period": "2026-08",
-     "value": 373.0
+     "period": "2026-02",
+     "value": 476.0
     },
     "first": {
      "period": "2015-01",
      "value": 953.0
     },
-    "n_values": 140
+    "n_values": 139
    }
   }
  ],
@@ -372,12 +371,11 @@
   {"month": "2026-04", "value": -25.022451, "break": false},
   {"month": "2026-05", "value": -15.533847, "break": false},
   {"month": "2026-06", "value": -4.044669, "break": false},
-  {"month": "2026-07", "value": -7.864313, "break": false},
-  {"month": "2026-08", "value": -52.255284, "break": false}
+  {"month": "2026-07", "value": -7.864313, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-08",
-  "value": -52.255284,
+  "month": "2026-07",
+  "value": -7.864313,
   "break": false,
   "direction": "better"
  },

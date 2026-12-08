@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Memphis Police Department (ORI TNMPD0000), as the Crime Data Explorer gives them. The FBI's City agency named Memphis Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Memphis city, TN (Memphis Police Department)",
@@ -57,8 +57,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -208,41 +208,40 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 858.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 753.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 741.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 733.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 146.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 733.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 146.0
+     "period": "2026-10",
+     "value": 733.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 595.0
+     "period": "2025-10",
+     "value": 548.0
     },
     "five_years_ago": {
-     "period": "2021-11",
-     "value": 1151.0
+     "period": "2021-10",
+     "value": 1442.0
     },
-    "change_1y": -449.0,
-    "change_1y_pct": -75.462185,
-    "change_5y": -1005.0,
-    "change_5y_pct": -87.315378,
-    "rate_12m": -75.462185,
-    "rate_12m_year_ago": -47.761194,
+    "change_1y": 185.0,
+    "change_1y_pct": 33.759124,
+    "change_5y": -709.0,
+    "change_5y_pct": -49.167822,
+    "rate_12m": 33.759124,
+    "rate_12m_year_ago": -57.354086,
     "highest": {
      "period": "2020-08",
      "value": 1662.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 146.0
+     "period": "2025-10",
+     "value": 548.0
     },
     "first": {
      "period": "2015-01",
      "value": 855.0
     },
-    "n_values": 143
+    "n_values": 142
    }
   }
  ],
@@ -376,14 +375,13 @@
   {"month": "2026-07", "value": -29.204318, "break": false},
   {"month": "2026-08", "value": -24.182585, "break": false},
   {"month": "2026-09", "value": -7.66111, "break": false},
-  {"month": "2026-10", "value": 29.087041, "break": false},
-  {"month": "2026-11", "value": -140.495478, "break": false}
+  {"month": "2026-10", "value": 29.087041, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -140.495478,
+  "month": "2026-10",
+  "value": 29.087041,
   "break": false,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": null,
  "provenance": {

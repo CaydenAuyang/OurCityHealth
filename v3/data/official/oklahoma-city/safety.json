@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 11.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 11.7, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Oklahoma City Police Department (ORI OK0550600), as the Crime Data Explorer gives them. The FBI's City agency named Oklahoma City Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Oklahoma City city, OK (Oklahoma City Police Department)",
@@ -57,10 +57,10 @@
   {"start": "2019-05", "end": null, "kind": "method", "note": "Oklahoma City Police Department moved to the FBI's incident-based reporting (NIBRS) from 2019-05; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 11.8,
+ "history_years": 11.7,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
+  "last_period_end": "2026-09-30",
+  "expected_next_by": "2026-12-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -209,41 +209,40 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 379.0, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 459.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 431.0, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 389.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 154.0, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 389.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 154.0
+     "period": "2026-09",
+     "value": 389.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 448.0
+     "period": "2025-09",
+     "value": 393.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 342.0
+     "period": "2021-09",
+     "value": 348.0
     },
-    "change_1y": -294.0,
-    "change_1y_pct": -65.625,
-    "change_5y": -188.0,
-    "change_5y_pct": -54.97076,
-    "rate_12m": -65.625,
-    "rate_12m_year_ago": 5.660377,
+    "change_1y": -4.0,
+    "change_1y_pct": -1.017812,
+    "change_5y": 41.0,
+    "change_5y_pct": 11.781609,
+    "rate_12m": -1.017812,
+    "rate_12m_year_ago": -16.204691,
     "highest": {
      "period": "2018-08",
      "value": 574.0
     },
     "lowest": {
-     "period": "2026-10",
-     "value": 154.0
+     "period": "2021-02",
+     "value": 284.0
     },
     "first": {
      "period": "2015-01",
      "value": 419.0
     },
-    "n_values": 142
+    "n_values": 141
    }
   }
  ],
@@ -376,12 +375,11 @@
   {"month": "2026-06", "value": -19.1514, "break": false},
   {"month": "2026-07", "value": 7.22662, "break": false},
   {"month": "2026-08", "value": 6.9656, "break": false},
-  {"month": "2026-09", "value": -1.023027, "break": false},
-  {"month": "2026-10", "value": -106.784063, "break": false}
+  {"month": "2026-09", "value": -1.023027, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": -106.784063,
+  "month": "2026-09",
+  "value": -1.023027,
   "break": false,
   "direction": "better"
  },

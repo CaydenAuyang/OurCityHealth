@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Albuquerque Police Department (ORI NM0010100), as the Crime Data Explorer gives them. The FBI's City agency named Albuquerque Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Albuquerque city, NM (Albuquerque Police Department)",
@@ -151,7 +151,6 @@
     {"period": "2021-08", "period_end": "2021-08-31", "value": 741.0, "provisional": false, "break": false},
     {"period": "2021-09", "period_end": "2021-09-30", "value": 724.0, "provisional": false, "break": false},
     {"period": "2021-10", "period_end": "2021-10-31", "value": 780.0, "provisional": false, "break": false},
-    {"period": "2021-11", "period_end": "2021-11-30", "value": 422.0, "provisional": false, "break": false},
     {"period": "2021-12", "period_end": "2021-12-31", "value": 649.0, "provisional": false, "break": false},
     {"period": "2022-01", "period_end": "2022-01-31", "value": 601.0, "provisional": false, "break": false},
     {"period": "2022-02", "period_end": "2022-02-28", "value": 654.0, "provisional": false, "break": false},
@@ -243,7 +242,7 @@
      "period": "2015-01",
      "value": 454.0
     },
-    "n_values": 142
+    "n_values": 141
    }
   }
  ],
@@ -318,7 +317,6 @@
   {"month": "2021-08", "value": -3.709034, "break": false},
   {"month": "2021-09", "value": 22.176329, "break": false},
   {"month": "2021-10", "value": 9.121601, "break": false},
-  {"month": "2021-11", "value": -38.632577, "break": false},
   {"month": "2021-12", "value": 8.687131, "break": false},
   {"month": "2022-01", "value": -11.166341, "break": false},
   {"month": "2022-02", "value": 7.457856, "break": false},
@@ -330,7 +328,6 @@
   {"month": "2022-08", "value": -1.222011, "break": false},
   {"month": "2022-09", "value": 6.029958, "break": false},
   {"month": "2022-10", "value": -30.145165, "break": false},
-  {"month": "2022-11", "value": 29.182042, "break": false},
   {"month": "2022-12", "value": -3.608235, "break": false},
   {"month": "2023-01", "value": -8.143025, "break": false},
   {"month": "2023-02", "value": -31.559086, "break": false},
