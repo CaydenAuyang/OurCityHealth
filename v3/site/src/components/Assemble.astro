@@ -42,7 +42,11 @@ const news = voices.find((v) => v.id === 'news');
 const search = voices.find((v) => v.id === 'search');
 const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn);
 const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
-const ticks = yearTicks(t0, t1).filter((_, i, a) => i % 2 === 0 || i === a.length - 1);
+// Every other year, and the last; a year that would sit too close to the last is left out, so no
+// two labels touch on a phone.
+const ticks = yearTicks(t0, t1)
+  .filter((_, i, a) => i % 2 === 0 || i === a.length - 1)
+  .filter((t, i, a) => i === a.length - 1 || a[a.length - 1].x - t.x >= 12);
 const unit = o.displayKind === 'yoy' ? '%' : o.unitShort === '%' ? '%' : '';
 const dec = tickDecimals(sc.ticks);
 const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
@@ -267,6 +271,29 @@ const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
       background: var(--bg);
       padding: var(--s-3) 0 var(--s-2) 2.6rem;
       border-bottom: 1px solid var(--line);
+    }
+    /* Paper from the top of the screen down to the drawing, and from edge to edge, so no words show
+       above it while they pass under it. */
+    .asm__fig::before {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--gutter));
+      right: calc(-1 * var(--gutter));
+      bottom: 0;
+      height: calc(100% + var(--mast-h));
+      background: var(--bg);
+      z-index: -1;
+    }
+    /* A soft edge under the drawing: words fade as they reach it, never cut through a line. */
+    .asm__fig::after {
+      content: '';
+      position: absolute;
+      left: calc(-1 * var(--gutter));
+      right: calc(-1 * var(--gutter));
+      top: 100%;
+      height: 2.5rem;
+      background: linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
+      pointer-events: none;
     }
     .asm__plot {
       height: 30svh;

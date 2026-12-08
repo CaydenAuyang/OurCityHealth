@@ -12,7 +12,7 @@ import { periodPtr, type Derived } from './series';
  * cannot be put in order by it. These units are counts: murders a year, offences reported in a
  * month, people in shelters. A rate, a share, an average or an index of change can be ranked.
  */
-const COUNT_UNIT = /^number\b|reported to the police|^offences per month$|^crimes$|^accidents$|^deaths$|^complaints$|^people$|^casualties\b/;
+export const COUNT_UNIT = /^number\b|reported to the police|^offences per month$|^crimes$|^accidents$|^deaths$|^complaints$|^people$|^casualties\b/;
 export const isCount = (o: OfficialVM): boolean => COUNT_UNIT.test(o.unit);
 
 /** Fewer cities than this with a figure for the same period make no ranking. */

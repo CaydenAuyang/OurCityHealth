@@ -10,7 +10,7 @@ import Parts from '../../components/Parts.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
 import { periodEndLabel, periodLabel } from '../../lib/format';
-import { answerWords, loadQuestions, questionsOf, type QuestionVM } from '../../lib/questions';
+import { answerWords, chanceRange, loadQuestions, questionsOf, withinWords, type QuestionVM } from '../../lib/questions';
 import { rankingFor } from '../../lib/rankings';
 import { ownWindow } from '../../lib/score';
 import { decimalsOf, type NumPart } from '../../lib/sentence';
@@ -31,6 +31,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const only = { ...issue, news: undefined, search: undefined, gaps: [] };
 const win = o.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
 const word = answerWords(q.answer, q.parts.length);
+const rule = chanceRange(o, o.components[0], 1, 1)?.rule;
+const countRule = rule === 'chance';
+const rareRule = rule === 'swing';
 const suffix = o.displayKind === 'yoy' || o.unitShort === '%' ? '%' : '';
 const ranking = rankingFor(city.id, issue.id);
 const others = questionsOf(city.id).filter((x) => x !== q);
@@ -67,6 +70,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
             </>
           ))
         }
+        {q.parts.map((p) => p.answer && withinWords(p.answer)).filter(Boolean).slice(0, 1).map((w) => <span class="qa__open">{w}</span>)}
         {!o.published && <span class="qa__open">Check still open: this figure has not passed every publishing check yet.</span>}
       </p>
       {/* The figure's own line across the foot of the first screen: what the chart below draws. */}
@@ -121,7 +125,9 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
         <dd><Traced t={o.caveatsT} /></dd>
       </dl>
       <p class="pg-note">
-        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight.
+        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight. {
+          countRule ? 'For a count of events, a change is called only when it is larger than twice the square root of the two years’ counts added together, the usual range of chance in a count; otherwise the answer is “Not clearly”.' : rareRule ? 'For a rate of rare events, a change is called only when it is larger than the figure’s usual change from one year to the next (the middle of every year-on-year change in the table); otherwise the answer is “Not clearly”.' : ''
+        }
       </p>
     </section>
 
