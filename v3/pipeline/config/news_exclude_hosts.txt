@@ -1,0 +1,124 @@
+# Hosts that are never a city's local outlet, whatever discovery finds: aggregators, wire and
+# press-release services, and sites that republish other outlets' items. One host per line.
+# Each entry needs a reason in a comment. A subdomain of a listed host is excluded too.
+msn.com              # aggregator
+yahoo.com            # aggregator
+newsbreak.com        # aggregator
+ground.news          # aggregator
+inkl.com             # aggregator
+newsnow.co.uk        # aggregator
+headtopics.com       # aggregator
+prnewswire.com       # press releases
+businesswire.com     # press releases
+globenewswire.com    # press releases
+einpresswire.com     # press releases
+openpr.com           # press releases
+apnews.com           # wire
+reuters.com          # wire
+investegate.co.uk    # stock-exchange announcements
+lse.co.uk            # share-price news and forum posts
+marketscreener.com   # market data and company filings
+finanznachrichten.de # financial newswire republisher
+tvguide.co.uk        # TV listings
+nuevaalcarria.com    # Guadalajara (Spain) paper; GDELT puts many of its places in London
+1350kman.com         # Manhattan, Kansas radio; GDELT reads its Manhattan as New York
+spb.ru               # Saint Petersburg host; four months of items GDELT placed in London and New York
+aol.co.uk            # aggregator republishing wire copy
+singtaousa.com       # Sing Tao's US edition for readers abroad, not the Hong Kong paper
+alarmeringen.nl      # Dutch emergency-alert feed
+ok.co.uk             # celebrity magazine, not local news
+digitalspy.com       # entertainment news, not local news
+artdaily.com         # international art news
+architectsjournal.co.uk  # national architecture trade title
+harringayonline.com  # community forum, not a news outlet
+7thspace.com         # syndicated content aggregator, not a Hong Kong news outlet
+squarefoot.com.hk    # Hong Kong property listings portal, not news
+commercialobserver.com  # commercial real estate trade title
+hyperallergic.com    # art magazine, not local news
+westfaironline.com   # Westchester and Fairfield County business journal, not New York City
+hellomagazine.com    # celebrity magazine, not local news
+britainnews.net      # Big News Network aggregator republishing wire copy
+proactiveinvestors.co.uk  # investor news for listed companies, trade
+thisismoney.co.uk    # personal finance section site, not local news
+lfpress.com          # London Free Press, London, Ontario, not London, England
+hitc.com             # football and entertainment gossip, not local news
+acessa.com           # Brazilian portal (Juiz de Fora); GDELT places some of its items in London
+unwire.hk            # consumer tech and gadget site, not local news
+thehardtackle.com    # football news site, not local news
+nme.com              # music magazine, not local news
+theuknews.com        # Big News Network aggregator republishing wire copy
+stereoboard.com      # music news site, not local news
+timeout.com          # listings and entertainment guide, not news
+norfolkandtillsonburgnews.com  # Norfolk County, Ontario paper; GDELT reads London, Ontario as London
+spectator.co.uk      # national opinion weekly, not local news
+news.gov.hk          # Hong Kong government press-release portal, not a news outlet
+dezeen.com           # architecture and design trade magazine
+newstatesman.com     # national politics weekly, not local news
+theconstructionindex.co.uk  # construction trade title
+artnet.com           # art market trade site
+building.co.uk       # construction trade title
+campaignlive.co.uk   # advertising trade title
+finet.hk             # stock quotes and market data site, trade
+wallpaper.com        # design and lifestyle magazine
+qxmagazine.com       # nightlife and entertainment magazine, not news
+theartnewspaper.com  # art world trade paper
+radiotimes.com       # TV listings and entertainment
+lawgazette.co.uk     # legal trade title
+eprice.com.hk        # gadget price comparison site, not news
+publishingperspectives.com  # book publishing trade title
+dazeddigital.com     # fashion and culture magazine
+thisisanfield.com    # Liverpool FC fan site
+drapersonline.com    # fashion retail trade title
+womanandhome.com     # lifestyle magazine
+biglychee.com        # expat lifestyle site, not a news outlet
+whatsonstage.com     # theatre listings and reviews
+bdonline.co.uk       # Building Design, architecture trade title
+atvtoday.co.uk       # TV history and schedules site
+thegrocer.co.uk      # grocery trade title
+fool.co.uk           # retail investing advice site
+thetab.com           # national student news network, not London local news
+c21media.net         # TV industry trade title
+constructionnews.co.uk  # construction trade title
+vogue.co.uk          # fashion magazine
+justarsenal.com      # Arsenal FC fan site
+countrylife.co.uk    # country lifestyle and property magazine
+restaurantonline.co.uk  # restaurant trade title
+gtreview.com         # trade finance industry title
+prolificnorth.co.uk  # northern England media and marketing trade title
+arsenal.com          # football club's own site
+londontheatre1.com   # theatre listings and reviews
+moneymarketing.co.uk # financial advisers trade title
+chortle.co.uk        # comedy listings and reviews
+retailtimes.co.uk    # retail trade title
+efinancialcareers.com  # finance jobs site
+thepinknews.com      # national LGBT news site, not London local news
+newcivilengineer.com # civil engineering trade title
+thedrinksbusiness.com  # drinks trade title
+directorstalkinterviews.com  # investor interviews site
+theartsdesk.com      # arts reviews site
+undertheradarmag.com # music magazine
+marieclaire.co.uk    # fashion magazine
+propertyweek.com     # property trade title
+mortgagestrategy.co.uk  # mortgage trade title
+djmag.com            # dance music magazine
+thespiritsbusiness.com  # spirits trade title
+thequietus.com       # music magazine
+diymag.com           # music magazine
+businessoffashion.com  # fashion trade title
+theweek.co.uk        # national news digest magazine, not local news
+thedrum.com          # marketing trade title
+radiox.co.uk         # national music radio station
+morningadvertiser.co.uk  # pub trade title
+computerweekly.com   # IT trade title
+music-news.com       # music news site
+pressgazette.co.uk   # journalism trade title
+gq-magazine.co.uk    # men's lifestyle magazine
+investmentweek.co.uk # investment trade title
+attitude.co.uk       # national LGBT lifestyle magazine
+bmmagazine.co.uk     # small business magazine
+bigissue.com         # national social affairs magazine
+socialistworker.co.uk  # party newspaper, national
+express.co.uk        # national daily, not local news (as the Mail, Mirror and Guardian)
+telegraph.co.uk      # national daily, not local news
+thesun.co.uk         # national daily, not local news
+metro.co.uk          # national free daily, not local news

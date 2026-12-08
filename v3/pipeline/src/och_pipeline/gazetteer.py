@@ -16,6 +16,9 @@ The id rule, shared by every thread:
    it and the others get "-2", "-3" in order of population, then name, then gazetteer id.
 4. ``ID_OVERRIDES`` keeps the ids the data spine already published ("new-york" for New York
    City). Once published an id never changes.
+
+``NAME_FIXES`` corrects a gazetteer row whose name is a district, not the city its population
+and position describe. The fixed name goes through the rule like any other.
 """
 
 from __future__ import annotations
@@ -34,6 +37,12 @@ GAZETTEER_PATH = REPO_ROOT / "v2_engine" / "frontend_v2" / "public" / "snapshot"
 # gazetteer id -> v3 id, for ids already published under v3/data/.
 ID_OVERRIDES = {
     "281d9924-4e9a-4aac-a8a2-d29514b032e2": "new-york",  # New York City
+}
+
+# gazetteer id -> the city's name, where the v2 gazetteer names a district instead.
+NAME_FIXES = {
+    # "Großzschocher", a district of Leipzig, carrying Leipzig's population (597,493).
+    "b7384aa9-3d4c-47d5-a57f-101136ca5a30": "Leipzig",
 }
 
 CITY_ID_RE = re.compile(r"^[a-z][a-z0-9-]*$")  # the contract's pattern
@@ -106,7 +115,10 @@ def assign_ids(rows: list[dict]) -> dict[str, str]:
 @cache
 def load(path: Path = GAZETTEER_PATH) -> tuple[City, ...]:
     """Every candidate city, in gazetteer order, with its v3 id."""
-    rows = json.loads(path.read_text(encoding="utf-8"))
+    rows = [
+        {**r, "name": NAME_FIXES.get(r["id"], r["name"])}
+        for r in json.loads(path.read_text(encoding="utf-8"))
+    ]
     ids = assign_ids(rows)
     return tuple(
         City(

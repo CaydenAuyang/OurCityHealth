@@ -22,7 +22,7 @@ aliases:
   genoa: IT006C         # Genova
   lisbon: PT001C        # Lisboa (greater city)
 # Gazetteer entries that are neighborhoods of a larger city, not cities. Not matched.
-skip: [kleinzschocher, grosszschocher]
+skip: [kleinzschocher]  # Großzschocher is Leipzig's own row (gazetteer.NAME_FIXES)
 # The series used, one per issue (plus a backup where one fits).
 # release_lag_months: Eurostat's city statistics for a year usually arrive within two years
 # (values for 2024 were in the November 2026 release).

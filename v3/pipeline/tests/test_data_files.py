@@ -3,6 +3,8 @@ study's published data value for value. This is the data side of the trace test:
 ``v3/data/`` either is a number in a study file or is computed from one by tested code.
 """
 
+import csv
+import gzip
 import json
 import math
 import shutil
@@ -142,27 +144,41 @@ def test_official_yearly_changes_are_the_studys(built):
     assert checked == 3980
 
 
-def test_every_news_share_is_the_studys(built):
-    rows = load.news_rows("main")
+def _news_inputs():
+    from och_pipeline.news import publish  # noqa: PLC0415
+
+    if not publish.available():
+        pytest.skip("news inputs not in the repo")
+    counts: dict = {}
+    with gzip.open(publish.INPUTS / "counts.csv.gz", "rt", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            key = (r["city"], r["month"], r["outlet"])
+            counts.setdefault(key, {})[r["category"]] = int(r["n"])
+    scores = json.loads((publish.INPUTS / "scores.json").read_text(encoding="utf-8"))
+    meta = json.loads((publish.INPUTS / "meta.json").read_text(encoding="utf-8"))
+    return counts, scores, meta
+
+
+def test_every_news_share_comes_from_the_label_counts(built):
+    """Recomputed here, independently of the build: per month, each outlet's share of its own
+    labeled items, averaged over the outlets present that month."""
+    counts, _, meta = _news_inputs()
     n = 0
-    for cid, code in CODES.items():
+    for cid in CODES:
         d = doc(built, f"news/{cid}.json")
-        pos = {m: i for i, m in enumerate(d["months"])}
-        for r in rows:
-            if r["city"] != code:
-                continue
-            i = pos[r["month"]]
-            assert d["n_items"][i] == r["n_items"] and d["n_outlets"][i] == r["n_outlets"]
-            if r["category"] in d["categories"]:
-                assert d["categories"][r["category"]]["share"][i] == r["share"]
+        assert d["months"] == meta["months"]
+        mine = {k: v for k, v in counts.items() if k[0] == cid}
+        for i, m in enumerate(d["months"]):
+            outlets = {o: c for (_, mm, o), c in mine.items() if mm == m and sum(c.values())}
+            assert d["n_items"][i] == sum(sum(c.values()) for c in outlets.values())
+            assert d["n_outlets"][i] == len(outlets)
+            for k, cat in d["categories"].items():
+                want = sum(c.get(k, 0) / sum(c.values()) for c in outlets.values()) / len(outlets)
+                assert math.isclose(cat["share"][i], want, abs_tol=1e-9)
                 n += 1
-        assert len(d["months"]) == 141
-        assert (
-            d["method"]["labeling"]["items_labeled"]
-            == (RP.counts_block()["articles_labeled_main_panel"][code])
-        )
-        assert len(d["panel"]["outlets"]) == RP.counts_block()["outlets_main_panel"][code]
-    assert n == 3 * 141 * 9
+        labeled = sum(sum(c.values()) for c in mine.values())
+        assert d["method"]["labeling"]["items_labeled"] == labeled
+    assert n == 3 * len(meta["months"]) * 9
 
 
 def test_every_search_share_is_the_studys(built):
@@ -235,15 +251,20 @@ def test_methods_quotes_the_studys_main_results(built):
     assert [i["id"] for i in m["issues"]] == [i["id"] for i in config.issues()]
 
 
-def test_validation_files_carry_the_studys_kappas(built):
-    val = load.validation_summary()["cities"]
-    for cid, code in CODES.items():
+def test_validation_files_carry_the_scored_kappas(built):
+    """Each category shows the lowest kappa across the languages that decide the city."""
+    _, scores, _ = _news_inputs()
+    for cid in CODES:
+        sv = scores[cid]
         d = doc(built, f"validation/{cid}.json")
+        deciding = [v for v in sv["by_language"].values() if v.get("decides", True)]
         for k, c in d["categories"].items():
-            assert c["kappa"] == val[code]["categories"][k]["kappa"]
-            assert c["passes"] == (k in val[code]["kept"])
-        assert d["about_city"]["share_not_about_city"] == val[code]["not_about_city_share"]
-        assert d["sample"]["n_items"] == val[code]["n_items"]
+            kaps = [v["categories"][k]["kappa"] for v in deciding]
+            assert c["kappa"] == (None if None in kaps else min(kaps))
+            assert c["passes"] == sv["decision"][k]
+        about = sv["share_about_city"]
+        assert math.isclose(d["about_city"]["share_not_about_city"], 1 - about, abs_tol=1e-6)
+        assert d["sample"]["n_items"] == sum(v["n_items"] for v in sv["by_language"].values())
         news = doc(built, f"news/{cid}.json")
         for k, c in news["categories"].items():
             assert c["validation"]["kappa"] == d["categories"][k]["kappa"]

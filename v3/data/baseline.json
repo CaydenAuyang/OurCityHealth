@@ -53915,13 +53915,6 @@
    "lon": 126.835,
    "population": 1073069
   },
-  "grosszschocher": {
-   "name": "Großzschocher",
-   "country": "DE",
-   "lat": 51.30147,
-   "lon": 12.32322,
-   "population": 597493
-  },
   "guadalajara": {
    "name": "Guadalajara",
    "country": "MX",
@@ -55272,6 +55265,13 @@
    "lat": 53.79648,
    "lon": -1.54785,
    "population": 516298
+  },
+  "leipzig": {
+   "name": "Leipzig",
+   "country": "DE",
+   "lat": 51.30147,
+   "lon": 12.32322,
+   "population": 597493
   },
   "leon-de-los-aldama": {
    "name": "León de los Aldama",

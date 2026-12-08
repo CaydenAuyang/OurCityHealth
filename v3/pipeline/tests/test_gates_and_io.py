@@ -51,9 +51,11 @@ def test_search_and_alignment_checks():
     assert not gates.alignment_check(None)["passes"]
 
 
-def test_gates_are_the_briefs_starting_values_and_not_frozen():
+def test_gates_are_the_briefs_starting_values_and_news_is_frozen():
+    """News frozen 2026-12-08 after the test cities, with no news threshold moved."""
     t = gates.thresholds()
-    assert t["frozen"] is False
+    assert t["frozen"] is False and t["official"]["frozen"] is True
+    assert t["news"]["frozen"] is True
     assert t["official"]["min_history_years"] == 5
     assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")
     assert t["news"]["min_median_items_per_month"] == 300
@@ -70,21 +72,19 @@ def test_what_the_three_cities_measure(built):
     failed = {
         cid: [c["id"] for c in d["gate"]["checks"] if not c["passes"]] for cid, d in news.items()
     }
-    assert failed == {"hong-kong": ["outlets", "about_city"], "new-york": ["outlets"], "london": []}
+    assert failed == {"hong-kong": ["about_city"], "new-york": [], "london": ["about_city"]}
     measured = {c["id"]: c["measured"] for c in news["new-york"]["gate"]["checks"]}
-    assert measured["outlets"] == {"fewest_outlets_in_a_month": 2, "months_below": 4}
-    assert measured["items"] == 400.0
-    assert news["hong-kong"]["gate"]["checks"][2]["measured"] == 0.848426
-    assert cities["london"]["voices"]["news"]["issues_published"] == [
-        "safety",
+    assert measured["outlets"] == {"fewest_outlets_in_a_month": 5, "months_below": 0}
+    assert measured["items"] == 476.0
+    assert news["hong-kong"]["gate"]["checks"][2]["measured"] == 0.818734
+    assert news["london"]["gate"]["checks"][2]["measured"] == 0.832517
+    assert cities["new-york"]["voices"]["news"]["issues_published"] == [
         "economy",
         "housing",
         "transport",
-        "environment",
-        "health",
-        "education",
         "governance",
     ]
+    assert cities["london"]["voices"]["news"]["issues_published"] == []
     # search: Hong Kong's area is the city, New York's is a named metro area, and London's
     # is England, a region, which does not match
     assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
