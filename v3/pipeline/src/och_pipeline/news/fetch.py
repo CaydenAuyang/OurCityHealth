@@ -27,6 +27,15 @@ BAD_TITLE = re.compile(
     re.I,
 )
 OPENING_WORDS = 90
+# Chinese, Japanese and Korean text has no spaces between words. Two characters count as
+# one word, so an opening is about 180 characters and a paragraph needs 12 or more.
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+
+
+def units(text: str) -> float:
+    """Words, counting two CJK characters as one word."""
+    cjk = len(_CJK.findall(text))
+    return len(_CJK.sub(" ", text).split()) + cjk / 2
 
 
 class _Page(HTMLParser):
@@ -63,7 +72,7 @@ class _Page(HTMLParser):
                 self.title = text
             elif tag == "h1" and not self.h1:
                 self.h1 = text
-            elif tag == "p" and len(text.split()) >= 6:
+            elif tag == "p" and units(text) >= 6:
                 self.paras.append(text)
             self._in = None
 
@@ -80,15 +89,28 @@ def extract(html: str) -> dict:
     except Exception:  # broken HTML: keep what was read
         pass
     title = p.og_title or p.h1 or p.title
-    words: list[str] = []
+    parts: list[str] = []
+    have = 0.0
     for para in p.paras:
-        words.extend(para.split())
-        if len(words) >= OPENING_WORDS:
-            break
+        if have + units(para) <= OPENING_WORDS:
+            parts.append(para)
+            have += units(para)
+            continue
+        # Cut the last paragraph at the word (or character, for CJK) that reaches the limit.
+        cut = []
+        for tok in re.findall(
+            r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]|\S+|\s+", para
+        ):
+            if have >= OPENING_WORDS:
+                break
+            cut.append(tok)
+            have += 0.5 if _CJK.fullmatch(tok) else (0 if tok.isspace() else 1)
+        parts.append("".join(cut).strip())
+        break
     return {
         "title": title[:300],
         "summary": p.desc[:400],
-        "opening": " ".join(words[:OPENING_WORDS]),
+        "opening": " ".join(x for x in parts if x),
     }
 
 

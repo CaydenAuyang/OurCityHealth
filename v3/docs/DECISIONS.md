@@ -97,3 +97,7 @@ write the decision and its reason here, keep going. Newest first within each sec
 - 2026-12-07. **BigQuery can run in the cloud** when the secret `OCH_GCP_SA_JSON` holds a
   service-account key; otherwise it runs on the Mac as before. Every query still dry-runs
   first and runs under a byte cap.
+
+### 2026-12-08: Chinese pages count characters, not spaces
+
+The validation fetch kept a paragraph only if it had six or more space-separated words, and cut openings at 90 words. Chinese has no spaces, so almost every Hong Kong Chinese-language page came back with no opening and counted as unreadable (on.cc 0 of 78, takungpao 0 of 67). Reason for the change: the rule measured the script, not the page. Now two CJK characters count as one word, close to the usual ratio for Chinese text, so a Chinese opening is about 180 characters. `news fetch --retry-unreadable` drops the stored unreadable rows and fetches them again. hket.com and news.mingpao.com refuse the request (403) and stay short; if their cells stay below the sample size, the validation report says so.

@@ -1029,3 +1029,14 @@ def test_parse_array_reads_line_replies():
     )
     with pytest.raises(ValueError):
         coding.parse_array("no labels here")
+
+
+def test_chinese_pages_have_an_opening():
+    html = (
+        "<html><head><title>西貢萬宜水庫東壩試行預約 - 報</title></head><body><p>"
+        + "特區政府漁農自然護理署自今年九月起於特定日子在西貢萬宜水庫東壩試行預約制度" * 10
+        + "</p></body></html>"
+    )
+    pg = F.extract(html)
+    assert F.readable(pg)
+    assert 170 <= len(pg["opening"]) <= 182

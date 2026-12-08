@@ -709,6 +709,13 @@ def step_fetch(args) -> None:
 
     cands = json.loads((WORK / f"validation_candidates_{args.tag}.json").read_text("utf-8"))
     pages = WORK / f"pages_{args.tag}.jsonl"
+    if args.retry_unreadable and pages.exists():
+        rows = read_jsonl(pages)
+        keep = [r for r in rows if readable(r)]
+        with pages.open("w", encoding="utf-8") as fh:
+            for r in keep:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"retrying {len(rows) - len(keep)} unreadable pages")
     # Fetch in candidate order, only as far as each label still needs readable pages.
     got: Counter = Counter()
     have = {r["item_id"]: r for r in read_jsonl(pages)}
@@ -848,6 +855,9 @@ def add_parser(sub) -> None:
     p.add_argument("--max-usd", type=float, default=10.0)
     p.add_argument(
         "--cap-usd", type=float, default=None, help="extract: cap bytes billed at this list price"
+    )
+    p.add_argument(
+        "--retry-unreadable", action="store_true", help="fetch: read unreadable pages again"
     )
     p.add_argument("--workers", type=int, default=24, help="publishers: hosts read at once")
 
