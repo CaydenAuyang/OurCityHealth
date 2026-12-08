@@ -552,15 +552,21 @@ def step_label(args) -> None:
                 for row in carried:
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"carried over {len(carried)} labels from the test run")
-    skip = coding.done_ids(out) | batches.pending_item_ids(WORK)
+    pending = batches.pending_item_ids(WORK)
+    skip = coding.done_ids(out) | pending
     items = [it for it in all_items if it["item_id"] not in skip]
+    if args.cities:
+        items = [it for it in items if it["city"] in set(args.cities)]
     if not items:
         print("nothing left to label")
         return
     per_item = est["usd_estimate"] / max(1, est["items"])
     tag = {"role": lab["role"], "prompt_version": lab["prompt_version"]}
     if r.get("batch_endpoint"):
+        # Spent = labels already collected + batches still running (at the estimate), so a
+        # second run against the same approved amount cannot spend it twice.
         spent = sum(float(x.get("usd") or 0) for x in _model_cost_rows() if x["job"] == "label")
+        spent += len(pending) * per_item
         from .. import gazetteer  # noqa: PLC0415
 
         pop = {k: v.population for k, v in gazetteer.by_id().items()}
