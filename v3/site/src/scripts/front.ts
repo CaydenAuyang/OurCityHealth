@@ -82,6 +82,8 @@ const begin = (): void => {
   let flying = false;
   let visible = true;
   let touched = false;
+  // Set once the place list is in. Until then no frame is asked for.
+  let armed = false;
   let hover: Place | undefined;
   /** The city the three lines run to, and one the visitor asked for by name. */
   let tie: Place | undefined;
@@ -178,6 +180,24 @@ const begin = (): void => {
     if (!touched && globe.ok) frameOn();
     wake();
   });
+  // The place list comes first. The search is the way in for anyone who never touches the globe,
+  // so it does not wait behind the Earth's picture or behind the first frame, which are the two
+  // heavy things here: nothing is drawn, and the picture is not put up, until the list is in
+  // (or has failed). The canvas is hidden until the lights come on, so nothing is lost by it.
+  const data = loadPlaces()
+    .then((f) => {
+      pages = f.pages;
+      lights = f.places;
+      globe.setLights(lights);
+      if (!touched && globe.ok) frameOn();
+    })
+    .catch(() => undefined);
+  void data.then(() => {
+    armed = true;
+    wake();
+    // A name typed before the places arrived is looked up now.
+    if (lights.length && input.value.trim()) find();
+  });
   const image = (async (): Promise<void> => {
     if (!globe.ok) return;
     const big = globe.maxTexture >= 4096 && Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) > 1100;
@@ -185,29 +205,23 @@ const begin = (): void => {
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error('no image');
-      globe.setImage(await createImageBitmap(await res.blob()));
+      const picture = await createImageBitmap(await res.blob());
+      await data;
+      globe.setImage(picture);
     } catch {
       await new Promise<void>((resolve) => {
         const img = new Image();
         img.decoding = 'async';
-        img.onload = () => {
-          globe.setImage(img);
-          resolve();
-        };
+        img.onload = () =>
+          void data.then(() => {
+            globe.setImage(img);
+            resolve();
+          });
         img.onerror = () => resolve();
         img.src = url;
       });
     }
   })();
-  const data = loadPlaces()
-    .then((f) => {
-      pages = f.pages;
-      lights = f.places;
-      globe.setLights(lights);
-      if (!touched && globe.ok) frameOn();
-      wake();
-    })
-    .catch(() => undefined);
   // The one thing that moves by itself: the lights come on, region by region, in a second and a half.
   void Promise.all([image, data]).then(() => {
     if (!globe.ok) return;
@@ -236,7 +250,7 @@ const begin = (): void => {
   };
   const wake = (): void => {
     quiet = 0;
-    if (!stop && globe.ok) stop = onFrame(frame);
+    if (armed && !stop && globe.ok) stop = onFrame(frame);
   };
   let drawn = '';
   const frame = (dt: number): void => {
@@ -372,8 +386,10 @@ const begin = (): void => {
       .map((n) => n.toFixed(3))
       .join();
     if (now === drawn) {
-      // The picture has held still for most of a second and nothing is in hand.
-      if (++quiet > 45 && !dragging && !flying && (!end || (ex.resting && ey.resting))) sleep();
+      // The picture has held still for most of a second and nothing is in hand. Counted in
+      // time, not frames, so a slow machine goes to rest as soon as a fast one.
+      quiet += dt;
+      if (quiet > 0.75 && !dragging && !flying && (!end || (ex.resting && ey.resting))) sleep();
       return;
     }
     quiet = 0;
@@ -686,11 +702,12 @@ const begin = (): void => {
     host.classList.toggle('is-finding', Boolean(text));
     choose(0);
   };
-  input.addEventListener('input', () => {
+  function find(): void {
     used();
     found = match(input.value, lights, tall() ? 3 : 4).map((place) => ({ place, open: place.page >= 0 ? place : nearestPage(place, lights, NEAR) }));
     paint();
-  });
+  }
+  input.addEventListener('input', find);
   input.addEventListener('focus', () => (pointer.in = false));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

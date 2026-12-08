@@ -336,10 +336,56 @@ test.describe('/ the globe', () => {
     await expect(input).toBeVisible({ timeout: 1500 });
     await input.fill('lond');
     const first = page.locator('#earth-hits [role="option"]').first();
-    await expect(first).toContainText('London');
+    await expect(first).toContainText('London', { timeout: 15000 });
     await page.keyboard.press('Enter');
     await page.waitForURL('**/london/', { timeout: 15000 });
     await expect(page.locator('h1')).toHaveText(/London/);
+  });
+
+  test('a name typed before the places have arrived is still found, and nothing heavy goes ahead of the list', async ({ page }) => {
+    // Count what the globe draws and the pictures it puts up.
+    await page.addInitScript(() => {
+      const count = { draws: 0, pictures: 0 };
+      (window as unknown as { ochHeavy: typeof count }).ochHeavy = count;
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          count.draws++;
+          return draw.apply(this, a);
+        };
+        const put = C.prototype.texImage2D as (...a: unknown[]) => void;
+        (C.prototype as unknown as { texImage2D: typeof put }).texImage2D = function (this: unknown, ...a: unknown[]) {
+          // The form that takes a picture has six parts. The others set up empty textures.
+          if (a.length === 6) count.pictures++;
+          return put.apply(this, a);
+        };
+      }
+    });
+    const heavy = (): Promise<{ draws: number; pictures: number }> => page.evaluate(() => ({ ...(window as unknown as { ochHeavy: { draws: number; pictures: number } }).ochHeavy }));
+    // Hold the list of places back, type, then let it through.
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/globe/lights.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    const picture = page.waitForResponse('**/globe/night-*.webp', { timeout: 30000 });
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    await input.fill('london');
+    // The Earth's picture has arrived by now, and the list has not.
+    await (await picture).finished();
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#earth-hits [role="option"]')).toHaveCount(0);
+    expect(await heavy(), 'drawn or put up before the place list was in').toEqual({ draws: 0, pictures: 0 });
+    release();
+    await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('London', { timeout: 15000 });
+    // Then the globe goes on as it always did.
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const after = await heavy();
+    expect(after.pictures, 'the picture was put up').toBeGreaterThan(0);
+    expect(after.draws, 'the globe was drawn').toBeGreaterThan(0);
   });
 
   test('search answers for a place with no page', async ({ page }) => {
@@ -347,7 +393,9 @@ test.describe('/ the globe', () => {
     const input = page.locator('#earth-find');
     await input.fill('shenzhen');
     const first = page.locator('#earth-hits [role="option"]').first();
-    await expect(first).toContainText('Shenzhen');
+    // The first answer on a page just opened waits for the page's script to start, which a busy
+    // machine can hold back for seconds. This test is about what the answer says.
+    await expect(first).toContainText('Shenzhen', { timeout: 15000 });
     await expect(first).toContainText('No page yet. Nearest with one: Hong Kong');
     // Far from every page, it says so and offers nothing it does not have.
     await input.fill('lagos');
@@ -374,7 +422,7 @@ test.describe('/ the globe', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.earth img').first()).toBeVisible();
     await page.locator('#earth-find').fill('hong');
-    await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong');
+    await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong', { timeout: 15000 });
     await page.keyboard.press('Enter');
     await page.waitForURL('**/hong-kong/', { timeout: 15000 });
   });
@@ -409,9 +457,20 @@ test.describe('/ the globe', () => {
     const read = (): Promise<{ frames: number; draws: number }> => page.evaluate(() => ({ ...(window as unknown as { ochCount: { frames: number; draws: number } }).ochCount }));
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
-    // The lights take a second and a half to come on, then the loop gives itself up to a second and a half more.
-    await page.waitForTimeout(6000);
-    const before = await read();
+    // The lights take a second and a half to come on, and the loop stops most of a second after
+    // the picture last changed. A slow machine takes longer to get there, so wait for it.
+    let before = await read();
+    await expect
+      .poll(
+        async () => {
+          const earlier = before;
+          await page.waitForTimeout(1000);
+          before = await read();
+          return before.frames - earlier.frames;
+        },
+        { message: 'frames asked for in a second, once the lights are on', timeout: 30000 },
+      )
+      .toBeLessThanOrEqual(1);
     expect(before.draws, 'the globe was drawn').toBeGreaterThan(0);
     await page.waitForTimeout(1500);
     const rest = await read();
