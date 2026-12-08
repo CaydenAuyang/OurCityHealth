@@ -448,3 +448,180 @@ export function loadCities(): CityVM[] {
 
 /** The cities that get pages (see `CityVM.listed`). Every page, list and file that names cities reads this. */
 export const listedCities = (): CityVM[] => loadCities().filter((c) => c.listed);
+
+/* ---------- What the pages about the site read: methods, status, files ---------- */
+
+const at = (obj: unknown, pointer: string): unknown =>
+  pointer
+    .split('/')
+    .slice(1)
+    .reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k.replace(/~1/g, '/').replace(/~0/g, '~')] : undefined), obj);
+/** A stored number at `file#pointer`, with its pointer, or nothing where the file has none. */
+export function factAt(file: string, pointer: string): Fact | undefined {
+  const v = at(readJson(file), pointer);
+  return typeof v === 'number' ? { v, ptr: `${file}#${pointer}` } : undefined;
+}
+/** A stored string at `file#pointer`, with its pointer, or nothing where the file has none. */
+export function textAt(file: string, pointer: string): Text | undefined {
+  const v = at(readJson(file), pointer);
+  return typeof v === 'string' && v ? { text: v, ptr: `${file}#${pointer}` } : undefined;
+}
+
+export interface CoderVM {
+  role: Text;
+  name: Text;
+  version?: Text;
+  reads?: Text;
+}
+export interface MethodsVM {
+  gatesFrozen: boolean;
+  official: { years?: Fact; grace?: Fact };
+  news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact };
+  search: { zeroShare?: Fact; scopes: Text[] };
+  alignment: { periods?: Fact; summary?: Text; caution?: Text };
+  study: {
+    title?: Text;
+    repository?: string;
+    news?: { est: Fact; lo: Fact; hi: Fact; pairs?: Fact };
+    search?: { est: Fact; lo: Fact; hi: Fact; pairs?: Fact };
+    fp?: { trials: Fact; wrong: Fact; nominal?: Fact };
+  };
+  /** Per city with a validation file: which models labelled the news and what the agreement figure measures. */
+  validation: { city: string; what?: Text; note?: Text; kappa?: Fact; coders: CoderVM[] }[];
+}
+
+export function loadMethods(): MethodsVM {
+  const m = 'methods.json';
+  const g = '/gates';
+  const pooled = (voice: string) => {
+    const b = `/study/pooled/${voice}/h1`;
+    const est = factAt(m, `${b}/est`);
+    const lo = factAt(m, `${b}/ci_low`);
+    const hi = factAt(m, `${b}/ci_high`);
+    return est && lo && hi ? { est, lo, hi, pairs: factAt(m, `${b}/n_pairs`) } : undefined;
+  };
+  const scopes = (at(readJson(m), `${g}/search/area_scopes_that_match`) as string[] | undefined) ?? [];
+  const fpTrials = factAt(m, '/study/false_positive_check/trials');
+  const fpWrong = factAt(m, '/study/false_positive_check/intervals_that_wrongly_excluded_zero');
+  const validation = loadCities().flatMap((c) => {
+    const file = `validation/${c.id}.json`;
+    const raw = readJson<{ coders?: { role: string; model_details?: { listed_name?: string; version?: string }; model: string; reads?: string }[] }>(file);
+    if (!raw) return [];
+    return [
+      {
+        city: c.name,
+        what: textAt(file, '/what_this_measures'),
+        note: textAt(file, '/note'),
+        kappa: factAt(file, '/overall/kappa'),
+        coders: (raw.coders ?? []).map((k, i) => ({
+          role: { text: k.role, ptr: `${file}#/coders/${i}/role` },
+          name: k.model_details?.listed_name ? { text: k.model_details.listed_name, ptr: `${file}#/coders/${i}/model_details/listed_name` } : { text: k.model, ptr: `${file}#/coders/${i}/model` },
+          version: k.model_details?.version ? { text: k.model_details.version, ptr: `${file}#/coders/${i}/model_details/version` } : undefined,
+          reads: textAt(file, `/coders/${i}/reads`),
+        })),
+      },
+    ];
+  });
+  return {
+    gatesFrozen: Boolean(at(readJson(m), '/gates_frozen')),
+    official: { years: factAt(m, `${g}/official/min_history_years`), grace: factAt(m, `${g}/official/stale_grace_months`) },
+    news: {
+      since: textAt(m, `${g}/news/outlets_since`),
+      outlets: factAt(m, `${g}/news/min_outlets_every_month`),
+      items: factAt(m, `${g}/news/min_median_items_per_month`),
+      aboutCity: factAt(m, `${g}/news/min_share_about_city`),
+      kappa: factAt(m, `${g}/news/min_kappa`),
+    },
+    search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
+    alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution') },
+    study: {
+      title: textAt(m, '/study/title'),
+      repository: textAt(m, '/study/repository')?.text,
+      news: pooled('news'),
+      search: pooled('search'),
+      fp: fpTrials && fpWrong ? { trials: fpTrials, wrong: fpWrong, nominal: factAt(m, '/study/false_positive_check/nominal_rate') } : undefined,
+    },
+    validation,
+  };
+}
+
+export interface StatusCell {
+  issue: string;
+  published: boolean;
+  stale: boolean;
+  /** The ids of the checks that did not pass. */
+  failed: string[];
+  last?: Text;
+  expected?: Text;
+}
+export interface StatusVM {
+  asOf?: Text;
+  dataVersion?: Text;
+  gatesFrozen: boolean;
+  cities: { city: CityVM; official: StatusCell[]; news?: StatusCell; search?: StatusCell }[];
+}
+
+interface RawFresh {
+  last_period_end?: string;
+  last_month?: string;
+  expected_next_by?: string;
+  stale?: boolean;
+}
+interface RawStatusVoice {
+  published: boolean;
+  failed_checks: string[];
+  freshness?: RawFresh;
+}
+
+/** status.json: which voices are published for each city, which checks failed, and which series are past their expected update. */
+export function loadStatus(): StatusVM {
+  const f = 'status.json';
+  const raw = readJson<{ gates_frozen: boolean; cities: Record<string, { official?: Record<string, RawStatusVoice>; news?: RawStatusVoice; search?: RawStatusVoice }> }>(f);
+  const cell = (r: RawStatusVoice, issue: string, base: string): StatusCell => {
+    const lastKey = r.freshness?.last_period_end !== undefined ? 'last_period_end' : 'last_month';
+    return {
+      issue,
+      published: r.published,
+      stale: !!r.freshness?.stale,
+      failed: r.failed_checks,
+      last: textAt(f, `${base}/freshness/${lastKey}`),
+      expected: textAt(f, `${base}/freshness/expected_next_by`),
+    };
+  };
+  return {
+    asOf: textAt(f, '/as_of'),
+    dataVersion: textAt(f, '/data_version'),
+    gatesFrozen: !!raw?.gates_frozen,
+    cities: listedCities().map((city) => {
+      const s = raw?.cities[city.id];
+      const b = `/cities/${city.id}`;
+      return {
+        city,
+        official: Object.entries(s?.official ?? {}).map(([issue, r]) => cell(r, issue, `${b}/official/${issue}`)),
+        news: s?.news && cell(s.news, 'news', `${b}/news`),
+        search: s?.search && cell(s.search, 'search', `${b}/search`),
+      };
+    }),
+  };
+}
+
+export interface ManifestVM {
+  dataVersion?: Text;
+  asOf?: Text;
+  contract?: Text;
+  pipeline?: Text;
+  /** Every file under v3/data the manifest lists, with its size in bytes. */
+  files: { path: string; bytes: Fact }[];
+}
+
+export function loadManifest(): ManifestVM {
+  const f = 'manifest.json';
+  const raw = readJson<{ files?: Record<string, { bytes: number }> }>(f);
+  return {
+    dataVersion: textAt(f, '/data_version'),
+    asOf: textAt(f, '/as_of'),
+    contract: textAt(f, '/contract_version'),
+    pipeline: textAt(f, '/pipeline_version'),
+    files: Object.entries(raw?.files ?? {}).map(([path, x]) => ({ path, bytes: { v: x.bytes, ptr: `${f}#/files/${path.replace(/~/g, '~0').replace(/\//g, '~1')}/bytes` } })),
+  };
+}

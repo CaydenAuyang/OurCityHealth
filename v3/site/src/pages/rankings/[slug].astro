@@ -10,6 +10,7 @@ import { scaleFor, tickDecimals } from '../../lib/chart';
 import { formatNumber } from '../../lib/format';
 import { loadRankings, rankPeriodWords, type RankingVM } from '../../lib/rankings';
 import { decimalsOf } from '../../lib/sentence';
+import { rankingCard } from '../../lib/share';
 
 export function getStaticPaths() {
   return loadRankings().map((r) => ({ params: { slug: r.slug }, props: { r } }));
@@ -35,7 +36,7 @@ const others = loadRankings().filter((x) => x !== r && x.issueId === r.issueId);
 const unpublished = r.rows.some((row) => !row.published);
 ---
 
-<Base title={r.title} description={`${r.title}: every city measured the same way by ${o.publisher}, in order, for one period.`} opened="opened">
+<Base title={r.metaTitle} description={`${r.metaTitle}: every city measured the same way by ${o.publisher}, in order, for one period.`} opened="opened" share={rankingCard(r.slug)}>
   <div class="pg">
     <header class="pg-head">
       <nav class="pg-crumbs" aria-label="Where you are">

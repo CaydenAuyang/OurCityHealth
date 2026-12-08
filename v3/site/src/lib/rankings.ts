@@ -34,6 +34,8 @@ export interface RankingVM {
   /** The measure's name and where, as plain text (for the page's title) and in parts (to show it traced). */
   title: string;
   titleT: Text;
+  /** For the page's title and description, which the trace test reads: the title, or where it holds a digit ("per 10,000"), the title without the digits ("Road deaths"). */
+  metaTitle: string;
   /** One member's indicator: the shared title, unit, publisher, direction and kind. */
   o: OfficialVM;
   issueId: string;
@@ -122,6 +124,7 @@ export function loadRankings(): RankingVM[] {
       slug: '',
       title: `${o.title} across ${place}`,
       titleT: o.titleT,
+      metaTitle: /\d/.test(o.title) ? `${o.title.replace(/\s*\bper [\d,]+.*$/, '').replace(/\d/g, '')} across ${place}`.trim() : `${o.title} across ${place}`,
       o,
       issueId: members[0].issueId,
       issueName: members[0].issueName,

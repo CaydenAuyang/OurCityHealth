@@ -1,0 +1,27 @@
+---
+// The head of a page about the site: where you are, a statement in the display serif and one
+// short paragraph. Ends with the marker the first frame waits for (layouts/Base.astro).
+interface Props {
+  title: string;
+  crumbs?: { href?: string; label: string }[];
+}
+const { title, crumbs = [] } = Astro.props;
+---
+
+<header class="pg-head">
+  {
+    crumbs.length > 0 && (
+      <nav class="pg-crumbs" aria-label="Where you are">
+        {crumbs.map((c, i) => (
+          <>
+            {i > 0 && <span class="pg-crumbs__sep" aria-hidden="true">/</span>}
+            {c.href ? <a href={c.href}><span class="ul">{c.label}</span></a> : <span aria-current="page">{c.label}</span>}
+          </>
+        ))}
+      </nav>
+    )
+  }
+  <h1 class="display pg-title">{title}</h1>
+  <div class="pg-lede"><slot /></div>
+  <span id="opened" hidden></span>
+</header>

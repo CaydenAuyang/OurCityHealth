@@ -14,6 +14,7 @@ import { rankingFor } from '../../lib/rankings';
 import { ownWindow } from '../../lib/score';
 import { decimalsOf, type NumPart } from '../../lib/sentence';
 import { periodPtr } from '../../lib/series';
+import { questionCard } from '../../lib/share';
 
 export function getStaticPaths() {
   return loadQuestions().map((q) => ({ params: { city: q.city.id, question: q.slug }, props: { q } }));
@@ -42,7 +43,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
 });
 ---
 
-<Base title={q.text} description={`${q.text} The official figure, which way it is going, and the chart, from ${o.publisher}.`} opened="opened">
+<Base title={q.text} description={`${q.text} The official figure, which way it is going, and the chart, from ${o.publisher}.`} opened="opened" share={questionCard(city.id, q.slug)}>
   <div class="pg">
     <header class="pg-head qhead">
       <nav class="pg-crumbs" aria-label="Where you are">

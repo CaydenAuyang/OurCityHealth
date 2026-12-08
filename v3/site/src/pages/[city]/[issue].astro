@@ -11,6 +11,9 @@ import { monthLabel } from '../../lib/format';
 import { BOX, ownWindow, scoreVoices } from '../../lib/score';
 import { attentionSentence, decimalsOf, gapParts, officialReading, type Part } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
+import { loadQuestions } from '../../lib/questions';
+import { rankingFor } from '../../lib/rankings';
+import { cityCard } from '../../lib/share';
 
 export function getStaticPaths() {
   return listedCities().flatMap((city) => city.issues.map((issue) => ({ params: { city: city.id, issue: issue.id }, props: { city, issue } })));
@@ -76,10 +79,13 @@ const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : 'Quarter') : 'Mon
 const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
 // A source's own name for a table or a column (urb_clivcon, total_individuals_in_shelter) is part of the
 // stored text. It is set as what it is, a reference someone checking the figure can look up.
+// The short answer for this issue, and the ranking it is in, where there are ones (lib/questions.ts, lib/rankings.ts).
+const question = loadQuestions().find((q) => q.city.id === city.id && q.issue.id === issue.id);
+const ranking = rankingFor(city.id, issue.id);
 const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)+)\b/);
 ---
 
-<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`} opened="opened">
+<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`} opened="opened" share={cityCard(city.id)}>
   <div class="issue">
     <header class="ihead" data-ihead>
       <nav class="crumbs" aria-label="Where you are">
@@ -303,6 +309,18 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
             {search.terms.map((term) => (
               <li data-trace-exempt="ui">{term}</li>
             ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      (question || ranking) && (
+        <section class="block" aria-labelledby="short-h" data-reveal>
+          <h2 id="short-h">In short</h2>
+          <ul class="short">
+            {question && <li><a href={`${base}/${city.id}/${question.slug}/`}><span class="ul">{question.text}</span></a></li>}
+            {ranking && <li><a href={`${base}/rankings/${ranking.slug}/`}><span class="ul"><Traced t={ranking.titleT} />: {city.name} beside other {ranking.place}</span></a></li>}
           </ul>
         </section>
       )
@@ -692,6 +710,16 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
   }
   .table {
     margin-top: var(--s-5);
+  }
+  .short {
+    display: grid;
+    gap: var(--s-3);
+    font-size: calc(var(--read) * 0.8);
+    line-height: 1.3;
+  }
+  .short a {
+    color: var(--fg);
+    text-decoration: none;
   }
   .table summary {
     cursor: pointer;

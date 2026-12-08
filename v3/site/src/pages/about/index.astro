@@ -1,0 +1,57 @@
+---
+import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadMethods } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+---
+
+<Base title="About" description="OurCityHealth is a free and non-commercial site that sets what official statistics say beside what local news covers and what people search for, city by city.">
+  <div class="pg">
+    <PageHead title="About">
+      A free and non-commercial site where anyone can look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, and where the three part.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="why-h">
+      <h2 id="why-h">Why three voices</h2>
+      <div class="prose">
+        <p>Official statistics are careful and slow. News is fast and chooses what to cover. Searches show what people want to know, whether or not it makes the news. None of them is the whole picture of how a city is doing, and each can be read wrongly on its own.</p>
+        <p>Putting them side by side shows when attention follows the figures, when it runs ahead of them, and when a problem grows with little attention at all. The site describes those gaps. It does not say why they happen, and it never blames anyone for them.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="from-h">
+      <h2 id="from-h">Where it came from</h2>
+      <div class="prose">
+        <p>
+          An earlier version of this project scored cities from the news alone. A pre-registered independent study,{' '}
+          {m.study.title ? (m.study.repository ? <a href={m.study.repository} rel="noopener"><Traced t={m.study.title} /></a> : <Traced t={m.study.title} />) : 'Measuring What Matters'}, tested that method against official statistics in Hong Kong, New York and London. It found that news and searches move with the official figures only loosely, so a score built from news alone cannot say how a city is doing.
+        </p>
+        <p>This site is the rebuild that followed. It keeps the official figures at the centre, shows attention beside them rather than in their place, and publishes every number with the file it came from. The study's own data and code are public, and the <a href={`${base}/methods/technical/`}>full methods</a> report its results.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="rules-h">
+      <h2 id="rules-h">How it is run</h2>
+      <div class="prose">
+        <ul>
+          <li>Free and non-commercial. No ads, no accounts and no tracking. The front door reads your time zone in your browser to choose where the globe opens, and sends it nowhere.</li>
+          <li>Every number is computed by code from a public data file, and a test fails the build if any number on a page cannot be traced back to one. No number is written by a language model.</li>
+          <li>A voice is shown for a city only when it passes checks set before any city was scored, and the site says why where one is missing.</li>
+          <li>The code and the data are public. Anyone can check a figure, and anyone can <a href={`${base}/report/`}>report a problem</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="who-h">
+      <h2 id="who-h">Who makes it</h2>
+      <div class="prose">
+        <p>An independent project, made and kept up by one person. It is not part of any company, government or newsroom, and no one pays for what it shows.</p>
+        <p>The code is on <a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener">GitHub</a>, where questions and corrections are welcome.</p>
+      </div>
+    </section>
+  </div>
+</Base>
