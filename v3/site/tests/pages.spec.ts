@@ -5,6 +5,12 @@ import { expect, test, type Page } from '@playwright/test';
 const DOORS = ['/'];
 const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
 const OFFICIAL_ONLY = ['/paris/'];
+// Staves with a line on each city page. London draws official figures only: its search area is
+// England, and its news fails the share-about-the-city rule (83.3% against 85%), both checks
+// Cayden has ruled on, so neither voice is drawn even in preview.
+const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
+// City pages where news or search is drawn, so the playhead has their figures to read.
+const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
 // A city with official figures only and nothing recent enough to draw: 18 of the 110 today.
 const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
@@ -149,8 +155,7 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
       await page.goto(path);
       const score = page.locator('.score--open');
       await expect(score).toHaveCount(1);
-      // The three cities with every voice draw all nine issues. Paris has figures to draw on three.
-      const staves = OFFICIAL_ONLY.includes(path) ? 3 : 9;
+      const staves = STAVES[path];
       await expect(score.locator('.stave')).toHaveCount(staves);
       // No row stands empty. The issues without a line are named once, in the key, each a link to its page.
       await expect(score.locator('.stave__plot path.voice')).toHaveCount(staves);
@@ -395,6 +400,7 @@ for (const path of CITY_PAGES) {
     });
 
     test('the playhead at the latest month reads the same figures as the sentences', async ({ page }) => {
+      test.skip(!WITH_ATTENTION.includes(path), 'no news or search line on this page');
       await page.goto(path);
       const staves = page.locator('.score--open [data-stave]');
       const count = await staves.count();

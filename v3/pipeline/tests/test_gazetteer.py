@@ -23,6 +23,7 @@ def test_examples():
     assert by["hyderabad-in"].name == "Hyderābād"
     assert by["hyderabad-pk"].country_code == "PK"
     assert {"suzhou-cn", "suzhou-cn-2"} <= set(by)
+    assert by["leipzig"].name == "Leipzig" and "grosszschocher" not in by
     assert by["suzhou-cn"].population > by["suzhou-cn-2"].population
 
 

@@ -17,6 +17,7 @@ import numpy as np
 from .. import __version__, config, facts, gates
 from .. import pairs as P
 from ..jsonio import dumps, num
+from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
@@ -716,14 +717,20 @@ def build_all() -> dict[str, str]:
     for city in ctx.cities:
         code, cid = city["study_code"], city["id"]
         official = {k: build_official(ctx, code, k) for k in ctx.issue_ids("official")}
-        news = build_news(ctx, code)
+        # The v3 news pull replaces the study's news and validation for a city once it has
+        # been labeled and scored (inputs under v3/pipeline/inputs/news/); until then the
+        # study's own published figures stand.
+        pulled = news_publish.load_city(cid, ctx.contract)
+        news = pulled["news"] if pulled else build_news(ctx, code)
         search = build_search(ctx, code)
         for k, doc in official.items():
             docs[f"official/{cid}/{k}.json"] = doc
             published[(cid, k, "official")] = doc["published"]
         docs[f"news/{cid}.json"] = news
         docs[f"search/{cid}.json"] = search
-        docs[f"validation/{cid}.json"] = build_validation(ctx, code)
+        docs[f"validation/{cid}.json"] = (
+            pulled["validation"] if pulled else build_validation(ctx, code)
+        )
         docs[f"gaps/{cid}.json"] = build_gaps(ctx, code)
         for k, c in news["categories"].items():
             published[(cid, k, "news")] = c["published"]

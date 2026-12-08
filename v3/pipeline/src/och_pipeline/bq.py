@@ -74,9 +74,11 @@ def run(
     max_usd_per_query: float,
     max_usd_total: float,
     dry_only: bool = False,
+    max_bytes: int | None = None,
     now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
 ) -> tuple[Any, int]:
-    """Dry run, check the limits, run under a cap of 1.2 times the estimate, and log.
+    """Dry run, check the limits, run under a cap of 1.2 times the estimate (or
+    ``max_bytes`` if lower), and log.
 
     Returns (result, estimated bytes). result is None for a dry run.
     """
@@ -105,7 +107,12 @@ def run(
             f"{label}: ${spent:.2f} already billed; "
             f"${est_usd:.2f} more would pass ${max_usd_total:.2f}"
         )
+    if max_bytes is not None and est > max_bytes:
+        _append(log, {**base, "label": f"{label} (refused)", "billed_bytes": 0, "billed_usd": 0})
+        raise QueryRefused(f"{label}: estimated {est} bytes is above the cap of {max_bytes}")
     cap = max(int(est * 1.2), 10 * 1024**2)
+    if max_bytes is not None:
+        cap = min(cap, int(max_bytes))
     result, billed = client.execute(sql, cap)
     _append(
         log,
