@@ -8,7 +8,11 @@ const OFFICIAL_ONLY = ['/paris/'];
 // A city with official figures only and nothing recent enough to draw: 18 of the 110 today.
 const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
-const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES];
+// Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
+const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
+const RANKING_PAGES = ['/rankings/', '/rankings/median-rent/'];
+const SITE_PAGES = ['/methods/', '/methods/technical/', '/find/', '/about/', '/limits/', '/data/', '/status/', '/changelog/', '/report/', '/add-your-city/'];
+const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES];
 
 // Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
 const PAGE_BUDGET = 150 * 1024;
@@ -935,7 +939,7 @@ test.describe('/ arrow keys with the pointer at rest', () => {
 // held upright and a tall desktop among them.
 const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [820, 1180], [1440, 1440]];
 
-for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/']) {
+for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', QUESTION_PAGES[0], RANKING_PAGES[1], '/methods/']) {
   for (const size of WINDOWS) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
     test(`${path} first screen${at}: five blocks of text or fewer`, async ({ page }, info) => {
@@ -1127,5 +1131,111 @@ test.describe('shell', () => {
     await sound.scrollIntoViewIfNeeded();
     await expect(sound).toBeVisible();
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Pages at scale (Thread 8)
+
+test.describe('short answers', () => {
+  test('the answer is one of the fixed words and its figures are traced', async ({ page }) => {
+    for (const path of QUESTION_PAGES) {
+      await page.goto(path);
+      const word = (await text(page, '.qa__word')).replace(/\.$/, '');
+      expect(['Yes', 'Slightly', 'No change', 'No, slightly down', 'No, down', 'Mixed'], `${path} answers "${word}"`).toContain(word);
+      // Every figure in the answer comes from a data file.
+      expect(await page.locator('.qa data[data-trace]').count(), path).toBeGreaterThan(0);
+      // The chart is the official line alone: a question is answered by the figure.
+      await expect(page.locator('.voice--news, .voice--search')).toHaveCount(0);
+    }
+  });
+
+  test('the city page and the issue page link to the answer', async ({ page }) => {
+    await page.goto('/new-york/');
+    await expect(page.locator(`a[href$="${QUESTION_PAGES[0]}"]`).first()).toBeAttached();
+    await page.goto('/new-york/cost_of_living/');
+    await expect(page.locator(`.short a[href$="${QUESTION_PAGES[0]}"]`)).toHaveCount(1);
+  });
+});
+
+test.describe('rankings', () => {
+  test('a ranking lists at least three cities, worst first, with no rank numbers', async ({ page }) => {
+    await page.goto(RANKING_PAGES[1]);
+    const values = await page.locator('.rank__v data[data-trace]').evaluateAll((els) => els.map((el) => Number(el.getAttribute('value'))));
+    expect(values.length).toBeGreaterThanOrEqual(3);
+    const lowestFirst = (await text(page, '.pg-lede')).includes('lowest first');
+    const sorted = [...values].sort((a, b) => (lowestFirst ? a - b : b - a));
+    expect(values).toEqual(sorted);
+    // Places are not numbered: the order is shown by the list itself.
+    expect(await page.locator('.rank__rows').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
+  });
+});
+
+test.describe('/methods/ the stave that assembles itself', () => {
+  test('scrolling to the end draws every part and turns the units into the staff', async ({ page }) => {
+    await page.goto('/methods/', { waitUntil: 'networkidle' });
+    const parts = await page.locator('[data-asm] [data-step]').count();
+    expect(parts).toBeGreaterThanOrEqual(3);
+    // The last part waits to be read.
+    const before = await page.locator('[data-asm]').evaluate((el, n) => getComputedStyle(el).getPropertyValue(`--p${n}`).trim(), parts);
+    expect(Number(before || 0)).toBe(0);
+    await page.locator('[data-asm] [data-step]').last().scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(400);
+    const p = await page.locator('[data-asm]').evaluate((el, n) => Array.from({ length: n }, (_, i) => Number(getComputedStyle(el).getPropertyValue(`--p${i + 1}`))), parts);
+    expect(p.every((v) => v === 1), p.join(', ')).toBe(true);
+    expect(Number(await page.locator('.asm__staff').evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
+  });
+
+  test('with reduced motion a part is in or out, never part way', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/methods/', { waitUntil: 'networkidle' });
+    for (const step of [0, 1, 2]) {
+      await page.locator('[data-asm] [data-step]').nth(step).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      const p = await page.locator('[data-asm]').evaluate((el) => [1, 2, 3, 4, 5, 6].map((i) => getComputedStyle(el).getPropertyValue(`--p${i}`).trim()).filter(Boolean).map(Number));
+      expect(p.every((v) => v === 0 || v === 1), p.join(', ')).toBe(true);
+    }
+  });
+
+  test('without script the drawing is the finished stave', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/methods/');
+    await expect(page.locator('.asm__units')).toBeHidden();
+    expect(Number(await page.locator('.asm__staff').evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
+    const clipped = await page.locator('.asm__wipe').evaluateAll((els) => els.filter((el) => getComputedStyle(el).clipPath !== 'none').length);
+    expect(clipped).toBe(0);
+    await context.close();
+  });
+});
+
+test.describe('/find/ site search', () => {
+  test('a few letters find the city, and Enter goes to the first result', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    await page.locator('[data-find-q]').fill('chic');
+    await expect(page.locator('[data-find-results] a').first()).toHaveAttribute('href', /\/chicago\/$/);
+    await page.locator('[data-find-q]').press('Enter');
+    await expect(page).toHaveURL(/\/chicago\/$/);
+  });
+
+  test('without script it is the full directory', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/find/');
+    await expect(page.locator('[data-find]')).toBeHidden();
+    expect(await page.locator('[data-find-all] a').count()).toBeGreaterThan(CITY_COUNT);
+    await context.close();
+  });
+});
+
+test.describe('sitemap and share pictures', () => {
+  test('the sitemap lists the new pages and every page names a share picture', async ({ page, request }) => {
+    const map = await (await request.get('/sitemap.xml')).text();
+    for (const path of [...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) expect(map, path).toContain(`${path}</loc>`);
+    for (const path of [QUESTION_PAGES[0], RANKING_PAGES[1], '/methods/']) {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https?:\/\/.+\/share\/.+\.png$/);
+    }
   });
 });

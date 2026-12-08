@@ -52,18 +52,22 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
         <a href={`${base}/${city.id}/${issue.id}/`}><span class="ul">{issue.name}</span></a>
       </nav>
       <h1 class="display pg-title">{q.text}</h1>
-      <div class="qa">
-        <p class="qa__word">{word}.</p>
+      {/* The answer, its reading and any note are one block of text: the first screen holds five
+          (Cayden, 2026-12-07), and the masthead, crumbs and question are three of them. */}
+      <p class="qa">
+        <span class="qa__word">{word}.</span>{' '}
         {
           q.parts.map((p) => (
-            <p class:list={['qa__say', { 'qa__say--two': q.parts.length > 1 }]}>
-              <span class="qa__fig"><Parts parts={p.reading.figure} /></span>
-              <Parts parts={p.reading.rest} />
-            </p>
+            <>
+              <span class:list={['qa__say', { 'qa__say--two': q.parts.length > 1 }]}>
+                <span class="qa__fig"><Parts parts={p.reading.figure} /></span>
+                <Parts parts={p.reading.rest} />
+              </span>{' '}
+            </>
           ))
         }
-        {!o.published && <p class="qa__open">Check still open: this figure has not passed every publishing check yet.</p>}
-      </div>
+        {!o.published && <span class="qa__open">Check still open: this figure has not passed every publishing check yet.</span>}
+      </p>
       {/* The first frame waits for this (Base.astro): the whole head is in it. */}
       <span id="opened" hidden></span>
     </header>
@@ -160,13 +164,20 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
 </script>
 
 <style>
+  /* The answer is the whole first screen at every window height, so the chart below never joins
+     it there (five things at most, Cayden 2026-12-07). */
   .qhead {
-    min-height: min(100svh, 52rem);
-    align-content: start;
+    min-height: 100svh;
+    align-content: center;
   }
   .qa {
     max-width: 40rem;
     margin-top: var(--s-4);
+  }
+  .qa__word,
+  .qa__say,
+  .qa__open {
+    display: block;
   }
   .qa__word {
     font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.5rem);

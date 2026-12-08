@@ -38,23 +38,20 @@ const unpublished = r.rows.some((row) => !row.published);
 
 <Base title={r.metaTitle} description={`${r.metaTitle}: every city measured the same way by ${o.publisher}, in order, for one period.`} opened="opened" share={rankingCard(r.slug)}>
   <div class="pg">
+    <div class="rank-first">
     <header class="pg-head">
-      <nav class="pg-crumbs" aria-label="Where you are">
-        <a href={`${base}/rankings/`}><span class="ul">Rankings</span></a>
-        <span class="pg-crumbs__sep" aria-hidden="true">/</span>
-        <span aria-current="page">{r.issueName}</span>
-      </nav>
+      {/* No crumbs here: the first screen holds five things (Cayden, 2026-12-07), and the list is
+          one of them. The way back to every ranking is the last block and the footer. */}
       <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
       <p class="pg-lede">
-        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first. {worseHigh ? 'A higher' : 'A lower'} figure is worse.
+        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first{!yoy && <>, in <Traced t={o.unitT} /></>}. {worseHigh ? 'A higher' : 'A lower'} figure is worse.
       </p>
       <span id="opened" hidden></span>
     </header>
 
     <section class="pg-block pg-block--first" aria-labelledby="list-h">
-      <h2 id="list-h">In order</h2>
+      <h2 id="list-h" class="visually-hidden">In order</h2>
       <div class="rank">
-        <p class="rank__unit pg-note">{yoy ? 'Change on a year earlier, %' : <Traced t={o.unitT} />}</p>
         <ol class="rank__rows">
           {
             r.rows.map((row) => (
@@ -86,6 +83,8 @@ const unpublished = r.rows.some((row) => !row.published);
         </div>
       </div>
     </section>
+
+    </div>
 
     {
       r.missing.length > 0 && (
@@ -124,18 +123,15 @@ const unpublished = r.rows.some((row) => !row.published);
       </dl>
     </section>
 
-    {
-      others.length > 0 && (
-        <section class="pg-block" aria-labelledby="also-h" data-reveal>
-          <h2 id="also-h">Also on {r.issueName.toLowerCase()}</h2>
-          <ul class="pg-list">
-            {others.map((x) => (
-              <li><a href={`${base}/rankings/${x.slug}/`}><span class="ul"><Traced t={x.titleT} /> across {x.place}</span></a></li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
+    <section class="pg-block" aria-labelledby="also-h" data-reveal>
+      <h2 id="also-h">More rankings</h2>
+      <ul class="pg-list">
+        {others.map((x) => (
+          <li><a href={`${base}/rankings/${x.slug}/`}><span class="ul"><Traced t={x.titleT} /> across {x.place}</span></a></li>
+        ))}
+        <li><a href={`${base}/rankings/`}><span class="ul">Every ranking</span></a><span class="pg-list__meta">What is ranked, by issue, and what is not.</span></li>
+      </ul>
+    </section>
   </div>
 </Base>
 
@@ -148,8 +144,10 @@ const unpublished = r.rows.some((row) => !row.published);
   .rank {
     max-width: 56rem;
   }
-  .rank__unit {
-    margin-bottom: var(--s-3);
+  /* The head and the list fill the first screen, so nothing else joins them there (five things at
+     most, Cayden 2026-12-07). */
+  .rank-first {
+    min-height: 100svh;
   }
   .rank__rows {
     display: grid;
