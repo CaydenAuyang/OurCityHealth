@@ -1,154 +1,123 @@
-/* A city page: the name by night, then the score by day. */
+/* A city page, by day: the name over one issue's lines, then the score. */
 
-/* ---------- First screen ---------- */
+/* ---------- First screen: five things. The wordmark and the menu, the name, one line that
+   says what is drawn, and the way down. ---------- */
 .cityhead {
-  position: sticky;
-  top: 0;
-  z-index: 0;
+  position: relative;
   height: 100svh;
   min-height: 34rem;
-  background: var(--bg);
-  color: var(--fg);
-  overflow: hidden;
+  max-height: 70rem;
+  padding: calc(var(--mast-h) + var(--s-2)) var(--gutter) var(--s-4);
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--s-6);
+  overflow: clip;
 }
-.cityhead__lines {
-  position: absolute;
-  inset: 17% 0 40% 0;
+/* The name, as large as its length allows. */
+.cityhead .cityhead__name {
+  grid-column: 1 / -1;
+  position: relative;
   z-index: 1;
+  font-size: min(calc(90vw / (var(--n) * 0.46)), 44svh, 27rem);
+  line-height: 0.8;
+  margin-left: -0.035em;
+  text-wrap: nowrap;
+}
+/* One issue's lines, edge to edge, under the name. */
+.cityhead__lines {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: stretch;
+  position: relative;
+  margin: var(--s-5) calc(-1 * var(--gutter)) var(--s-5);
 }
 .cityhead__lines .strip {
   position: absolute;
-  inset: 0;
+  inset: 8% 0;
 }
-.cityhead__top {
-  position: relative;
-  padding: calc(var(--mast-h) + var(--s-4)) var(--gutter) 0;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-5);
-  color: var(--fg-2);
+.cityhead .strip .voice--official {
+  stroke-width: 3;
 }
-.cityhead__where {
-  display: grid;
-  gap: 0.2rem;
-  font-variant-numeric: tabular-nums;
+.cityhead .strip .voice--news {
+  stroke-width: 2.5;
 }
-.cityhead__where data + data {
-  margin-left: 0.6em;
-}
-.cityhead__what {
-  text-align: right;
+.cityhead .strip .voice--search {
+  stroke-width: 3;
 }
 .cityhead__foot {
-  position: relative;
-  align-self: end;
-  padding: 0 var(--gutter) var(--s-5);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(13rem, 18rem);
-  align-items: end;
-  gap: var(--s-6);
+  display: contents;
 }
-.cityhead__name {
-  font-size: min(calc(90vw / (var(--n) * 0.46)), 43svh, 27rem);
-  line-height: 0.8;
-  margin-left: -0.035em;
-  margin-bottom: -0.05em;
-  text-wrap: nowrap;
-}
-.cityhead__name .rise {
-  margin-right: 0.2em;
-}
-.cityhead__lede {
-  padding-bottom: var(--s-3);
-  font-size: var(--t-body);
-  line-height: 1.4;
+.cityhead__what {
+  grid-row: 3;
+  grid-column: 1;
+  align-self: center;
+  font-size: var(--t-small);
+  line-height: 1.5;
   color: var(--fg-2);
+  text-wrap: pretty;
 }
-.cityhead__local {
-  font-size: var(--t-lead);
-  color: var(--fg);
-  margin-bottom: var(--s-3);
+.cityhead__voice {
+  white-space: nowrap;
 }
+.cityhead__what .mark {
+  width: 1.6rem;
+  border-top-width: 2px;
+  vertical-align: 0.3em;
+  margin-inline: 0 0.45rem;
+}
+.cityhead__what .mark--search {
+  border-top-width: 2.5px;
+}
+/* A full touch target, set on the text's own baseline. */
 .cityhead__down {
+  grid-row: 3;
+  grid-column: 2;
   display: inline-flex;
   align-items: center;
-  margin-top: var(--s-4);
-  color: var(--fg);
+  min-height: 2.75rem;
+  font-stretch: 108%;
+  font-weight: 600;
+  font-size: var(--t-small);
   text-decoration: none;
 }
+.cityhead__down .ul {
+  background-size: 100% 1px;
+}
 @media (max-width: 60rem) {
-  .cityhead__foot {
-    grid-template-columns: 1fr;
-    gap: var(--s-4);
+  .cityhead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
   }
-  .cityhead__lines {
-    inset: 16% 0 52% 0;
-  }
-  .cityhead__name {
+  .cityhead .cityhead__name {
     font-size: min(calc(88vw / (var(--w) * 0.47)), calc(34svh / var(--rows)), 14rem);
     line-height: 0.84;
   }
-  .cityhead__name .rise {
+  .cityhead__name span {
     display: block;
-    margin-right: 0;
   }
-  .strip__end {
-    display: none;
+  .cityhead__lines {
+    margin-block: var(--s-4);
   }
-  .cityhead .halo {
-    stroke-width: 5;
+  .cityhead__what {
+    max-width: 26rem;
+  }
+  .cityhead__down {
+    grid-row: 4;
+    grid-column: 1;
+    justify-self: start;
   }
 }
 
-/* Words that rise into place, one line at a time. */
-.rise {
-  display: inline-block;
-  overflow: hidden;
-  padding: 0.12em 0.06em 0.16em 0.04em;
-  margin: -0.12em -0.06em -0.16em -0.04em;
-  vertical-align: bottom;
-}
-.rise > span {
-  display: inline-block;
-}
+/* On a plain load the lines draw once, from the left: this page's load moment. Nothing else
+   on the first screen moves. Arriving from the front door, the light does it instead (below). */
 @media (prefers-reduced-motion: no-preference) {
-  .js .cityhead .rise > span {
-    animation: rise 1.1s var(--ease-swift) both;
-    animation-delay: calc(0.12s + var(--i, 0) * 0.09s);
+  .js:not([data-arrive]) .cityhead .strip__live {
+    animation: draw 1.1s var(--ease-io) 0.1s both;
   }
-  .js .cityhead .strip__live {
-    animation: draw 1.7s var(--ease-io) 0.15s both;
-  }
-  .js .cityhead .gapband,
-  .js .cityhead .strip__end,
-  .js .cityhead__top,
-  .js .cityhead__lede {
-    animation: fade 0.9s var(--ease-out) 0.9s both;
-  }
-  /* Arriving through a front door's light: the canvas draws the lines first, then hands over. */
-  .js[data-arrive='dive'] .cityhead .strip__live {
-    animation: none;
-    opacity: 0;
-  }
-  .js[data-arrive='dive'] .cityhead.is-landed .strip__live {
-    opacity: 1;
-    transition: opacity 0.5s linear;
-  }
-  .js[data-arrive='dive'] .cityhead .rise > span {
-    animation-delay: calc(1.25s + var(--i, 0) * 0.09s);
-  }
-  .js[data-arrive='dive'] .cityhead .gapband,
-  .js[data-arrive='dive'] .cityhead .strip__end,
-  .js[data-arrive='dive'] .cityhead__top,
-  .js[data-arrive='dive'] .cityhead__lede {
-    animation-delay: 2s;
-  }
-}
-@keyframes rise {
-  from {
-    transform: translateY(112%);
+  .js[data-arrive='dive'] .cityhead:not(.is-landed) .strip__live {
+    visibility: hidden;
   }
 }
 @keyframes draw {
@@ -159,35 +128,34 @@
     clip-path: inset(-30px -2% -30px 0);
   }
 }
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
 
-/* The arrival canvas. Without script, or if WebGL is missing, it simply fades. */
+/* The arrival's light, over the whole window. It starts as the light the front door ended in
+   (scripts/arrive-light.ts: the same two colours and the same falloff, as six stops), and the
+   canvas takes over from its first frame. If the script never comes, the light just lifts. */
 .arrive {
   display: none;
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 60;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-/* The fall on the front door ends in night with only lights left, so this starts as night. */
-[data-arrive='dive'] .arrive {
-  display: block;
-  background: var(--night);
-  animation: arrive-out 0.9s var(--ease-out) 1.4s both;
-}
-[data-arrive='dive'] .arrive.is-live {
-  background-color: transparent;
-  transition: background-color 0.5s linear;
-  animation: none;
-}
-[data-arrive='dive'] .arrive.is-over {
-  opacity: 0;
-  transition: opacity 0.6s linear;
+@media (prefers-reduced-motion: no-preference) {
+  .js[data-arrive='dive'] .arrive {
+    display: block;
+    background: radial-gradient(circle farthest-corner at 50% 46%, #fff6e2, #fff4dd 20%, #ffefd0 40%, #ffe7be 60%, #ffe0ae 80%, #ffdba0);
+    animation: arrive-out 0.5s linear 2.5s both;
+  }
+  .js[data-arrive='dive'] .arrive.is-live {
+    background: none;
+    animation: none;
+  }
+  .js[data-arrive='dive'] .arrive.is-over {
+    opacity: 0;
+    transition: opacity 0.4s linear;
+    animation: none;
+  }
 }
 @keyframes arrive-out {
   to {
@@ -196,7 +164,7 @@
   }
 }
 
-/* ---------- The sheet slides over the night ---------- */
+/* ---------- The score ---------- */
 .sheet {
   position: relative;
   z-index: 1;
@@ -293,16 +261,4 @@
   .colophon__cols {
     grid-template-columns: 1fr;
   }
-}
-
-/* Arriving from the sentence door: the lines and the name are carried over from it. */
-html[data-arrive='lines']:not(.is-arrived) .cityhead .strip {
-  view-transition-name: lead-lines;
-}
-html[data-arrive='lines']:not(.is-arrived) .cityhead__name {
-  view-transition-name: lead-name;
-}
-.js[data-arrive='lines'] .cityhead .strip__live,
-.js[data-arrive='lines'] .cityhead .rise > span {
-  animation: none;
 }

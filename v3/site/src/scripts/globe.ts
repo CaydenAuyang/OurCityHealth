@@ -2,6 +2,8 @@
 // camera that can stand anywhere outside it and reads NASA's Black Marble image. One pass
 // of point lights marks the urban centres. On pointer devices a last pass lays a drop of
 // liquid over the picture: it lifts the ground under it and bends what it covers.
+import { LIGHT, vec3 } from './arrive-light';
+
 export interface Light {
   lat: number;
   lon: number;
@@ -145,7 +147,7 @@ uniform float u_h; uniform float u_dpr; uniform float u_aa;
 uniform mat3 u_inv; uniform sampler2D u_tex;
 uniform float u_gain; uniform float u_on; uniform float u_body; uniform float u_fall; uniform vec3 u_focus;
 uniform vec3 u_drop[4]; uniform float u_lift;
-uniform vec4 u_bloom; uniform float u_out;
+uniform vec4 u_bloom; uniform float u_out; uniform float u_light;
 const vec3 NIGHT = vec3(0.0196, 0.0275, 0.051);
 const vec3 AIR = vec3(0.34, 0.55, 1.0);
 ${TURN}
@@ -202,8 +204,10 @@ void main() {
   // The end of the fall: the city's own light opens until it is all there is. The page the
   // visitor lands on starts from this same light (scripts/arrive.ts), so the two must agree.
   vec2 db = p - u_bloom.xy;
-  col = mix(col, NIGHT, u_out) + vec3(1.0, 0.87, 0.66) * u_bloom.z * exp(-dot(db, db) / max(u_bloom.w * u_bloom.w, 1.0));
-  gl_FragColor = vec4(col, 1.0);
+  float dd = dot(db, db);
+  col += vec3(1.0, 0.87, 0.66) * u_bloom.z * exp(-dd / max(u_bloom.w * u_bloom.w, 1.0));
+  vec3 light = mix(${vec3(LIGHT.edge)}, ${vec3(LIGHT.core)}, exp(-dd / max(u_light * u_light, 1.0)));
+  gl_FragColor = vec4(mix(col, light, u_out), 1.0);
 }`;
 const LIGHT_VS = `
 attribute vec3 a_pos; attribute float a_size; attribute float a_kind;
@@ -292,8 +296,10 @@ export class Globe {
   fall = 0;
   /** The city's light at the end of the fall: where, how strong, how wide. */
   bloom = { x: 0, y: 0, v: 0, r: 1 };
-  /** 0 to 1 as everything but that light goes out. */
+  /** 0 to 1 as that light takes the whole window (scripts/arrive-light.ts). */
   out = 0;
+  /** How far that light reaches before it has fallen to 1/e, in pixels. */
+  light = 1;
   /** The drop under the pointer: up to four bodies, how far it has opened, and how much it magnifies. */
   drops: Drop[] = [];
   lift = 0;
@@ -491,6 +497,7 @@ export class Globe {
     if (drops) gl.uniform3fv(G('u_drop[0]'), drops);
     gl.uniform4f(G('u_bloom'), this.bloom.x, this.bloom.y, this.bloom.v, this.bloom.r);
     gl.uniform1f(G('u_out'), this.out);
+    gl.uniform1f(G('u_light'), this.light);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disableVertexAttribArray(ap);
 

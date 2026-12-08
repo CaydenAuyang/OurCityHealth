@@ -41,7 +41,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · {site.name}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f2eee5'} />
+    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline>
@@ -55,8 +55,6 @@ const voicesOf = (c: (typeof cities)[number]) => ({
           if (a) {
             d.dataset.arrive = a;
             sessionStorage.removeItem('och:arrive');
-            // Where there is no page transition to carry the lines, the page opens in its own way.
-            if (a === 'lines' && !('onpagereveal' in window)) delete d.dataset.arrive;
           }
         } catch (e) {}
         // The page turn (styles/shell.css) is the browser's own, where it has one. A door that
@@ -72,12 +70,6 @@ const voicesOf = (c: (typeof cities)[number]) => ({
           t.finished.catch(done);
           if (t.updateCallbackDone) t.updateCallbackDone.catch(done);
           if (d.dataset.arrive === 'dive') return t.skipTransition();
-          if (d.dataset.arrive === 'lines') {
-            var over = function () {
-              d.classList.add('is-arrived');
-            };
-            return t.finished.then(over, over);
-          }
           d.classList.add('is-turning');
           t.finished.then(done, done);
         });
@@ -170,7 +162,6 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     </footer>
 
     <i class="turnline" aria-hidden="true"></i>
-    <div class="grain" aria-hidden="true"></div>
   </body>
 </html>
 

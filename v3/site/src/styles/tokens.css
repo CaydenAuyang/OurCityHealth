@@ -6,30 +6,36 @@
   --night-2: #0b1026; /* the brief's night: raised surfaces by night */
   --sodium: #ffb23f;
   --sodium-hot: #ffe3b3;
-  /* Day is the paper a score is printed on, and its ink: warm, against the cold of the night. */
-  --daylight: #f2eee5;
-  --ink: #14120e;
-  --search-blue: #2a6fd4; /* 4.2:1 on daylight */
-  --gap-rose: #d63a71; /* 3.9:1 on daylight */
+  /* Day is a cool daylight, in the family of the brief's #F3F6FA, with a blue-black ink.
+     Falling from the night of the front door into a city page reads as dawn (DESIGN.md section 21). */
+  --daylight: #f3f6fa;
+  --ink: #0c1524;
+  --search-blue: #2466cc; /* 5.0:1 on daylight */
+  --gap-rose: #d63a71; /* 4.1:1 on daylight */
 
   /* Day surfaces and text */
-  --paper: #fbf9f4;
-  --ink-2: #46413a; /* secondary text, 8.7:1 on daylight */
-  --ink-3: #655f55; /* captions and axis text, 5.5:1 on daylight */
-  --rule: #d9d2c4; /* hairlines */
-  --rule-strong: #b0a793;
-  --staff: #cdc5b4; /* the five stave lines */
-  --staff-mid: #9c927e; /* the middle line: each voice's own average */
-  --wash: #e9e3d6; /* quiet fills */
+  --paper: #fbfcfe;
+  --ink-2: #3b4759; /* secondary text, 8.7:1 on daylight */
+  --ink-3: #566275; /* captions and axis text, 5.7:1 on daylight */
+  --rule: #d3dbe6; /* hairlines */
+  --rule-strong: #a3afc0;
+  --staff: #c6d0dd; /* the five stave lines */
+  --staff-mid: #8794a8; /* the middle line: each voice's own average */
+  --wash: #e6ecf3; /* quiet fills */
 
   /* Voices by day. Marks only: text stays in ink. */
   --voice-official: var(--ink);
-  --voice-news: #b87400; /* Sodium stepped down to 3.3:1 on daylight */
+  --voice-news: #b06e00; /* Sodium stepped down to 3.8:1 on daylight */
   --voice-search: var(--search-blue);
   --gap: var(--gap-rose);
-  --gap-wash: rgb(214 58 113 / 0.13);
-  --gap-text: #b40e57; /* 5.8:1 on daylight */
+  --gap-wash: rgb(214 58 113 / 0.12);
+  --gap-text: #b40e57; /* 6.2:1 on daylight */
   --focus: #0f64cc;
+
+  /* The light a visitor falls through on the front door and lands in on a city page:
+     sodium light, hot at the city's point (scripts/arrive-light.ts holds the same two colours). */
+  --light-core: #fff6e2;
+  --light-edge: #ffd48f;
 
   /* Voices by night */
   --night-text: #ffffff;

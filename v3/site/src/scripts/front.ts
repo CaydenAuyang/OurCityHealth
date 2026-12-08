@@ -5,7 +5,7 @@
 import { sound } from './audio';
 import { Spring, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
-import { GLOW } from './arrive-light';
+import { GLOW, LIGHT } from './arrive-light';
 import { DIST, Globe, aim, cast, cross, geo, homeCamera, place, project, projectPoint, unit, type Camera, type Vec3, type View } from './globe';
 
 /** A dense part of the Earth to open on: the visitor's own where the device's time zone names it,
@@ -546,6 +546,7 @@ if (el && canvas) {
             // The last third: the city's light opens, and at the very end it is the whole picture.
             const open = clamp((v - 0.68) / 0.32, 0, 1);
             globe.bloom = { x: fx, y: fy, v: open * open * GLOW.a, r: lerp(40, reach * GLOW.r, open * open) };
+            globe.light = reach * LIGHT.r;
             globe.out = clamp((v - 0.86) / 0.14, 0, 1);
           },
           (t) => t,

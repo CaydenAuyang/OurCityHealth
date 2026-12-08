@@ -1,9 +1,7 @@
 ---
-// A city: its name by night, then the score by day. One graphic, every issue on one
-// shared time axis, open at the stave being read with its plain sentence set large
-// in the opening (DESIGN.md section 16).
+// A city, by day: its name over one issue's lines, then the score. One graphic, every issue
+// on one shared time axis, open at the stave being read (DESIGN.md sections 16 and 21).
 import '../../styles/city.css';
-import Num from '../../components/Num.astro';
 import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
@@ -30,46 +28,45 @@ const heard = [has.news && 'what local news covers', has.search && 'what people 
 // One credit line per source, in the source's own wording where it sets one. Each issue page repeats its own beside the figure.
 const credits = [...new Map(city.issues.flatMap((i) => (i.official ? [i.official] : [])).map((o) => [o.creditT.text, o])).values()];
 const words = city.name.split(' ');
+// What the lines behind the name are, said once, with each line's own mark.
+const drawn = lead
+  ? [
+      { id: 'official', words: 'the official figure' },
+      ...(lead.issue.news?.drawn ? [{ id: 'news', words: 'local news' }] : []),
+      ...(lead.issue.search?.drawn ? [{ id: 'search', words: 'what people search for' }] : []),
+    ]
+  : [];
 // The name is set as large as its length allows: by its whole length on a wide screen, by its longest word on a phone.
 const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
-<Base
-  title={city.name}
-  description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`}
-  mast="night"
-  sound
-  how="#how"
->
-  <header class="cityhead" data-theme="night" data-cityhead>
+<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how="#how">
+  <header class="cityhead" data-cityhead>
     {
       lead && (
         <div class="cityhead__lines" data-own-pointer>
-          <Strip issue={lead.issue} t0={city.t0} t1={city.t1} gap={lead.gap} />
+          <Strip issue={lead.issue} t0={city.t0} t1={city.t1} ends={false} />
         </div>
       )
     }
-    <div class="cityhead__top">
-      <p class="label cityhead__where">
-        <span>{city.country}</span>
-        <span>
-          <Num n={{ v: city.lat.v, from: [city.lat.ptr], derive: 'identity', abs: true, decimals: 2, suffix: city.lat.v >= 0 ? '° N' : '° S' }} />
-          <Num n={{ v: city.lon.v, from: [city.lon.ptr], derive: 'identity', abs: true, decimals: 2, suffix: city.lon.v >= 0 ? '° E' : '° W' }} />
-        </span>
-      </p>
-      {lead && <p class="label cityhead__what">Drawn here: {lead.issue.name}</p>}
-    </div>
+    <h1 class="display cityhead__name" style={nameSize}>
+      {words.map((w, i) => <span>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
+    </h1>
     <div class="cityhead__foot">
-      <h1 class="display cityhead__name" aria-label={city.name} style={nameSize}>
-        {words.map((w, i) => <span class="rise" style={`--i:${i}`} aria-hidden="true"><span>{w}{i < words.length - 1 ? ' ' : ''}</span></span>)}
-      </h1>
-      <div class="cityhead__lede">
-        {city.nameLocal && <p class="cityhead__local" lang="und"><Traced t={city.nameLocal} /></p>}
-        <p>
-          What the official figures say{heard.length ? `, ${listOf(heard)}` : ''}. {capital(countWord(city.issues.length))} issues on one score.
-        </p>
-        <a class="label cityhead__down" href="#score"><span class="ul">Read the score</span><i class="go go--down" aria-hidden="true" /></a>
-      </div>
+      {
+        lead && (
+          <p class="cityhead__what">
+            {drawn.length > 1 ? 'These lines are' : 'This line is'} {lead.issue.name.toLowerCase()}:{' '}
+            {drawn.map((v, i) => (
+              <>
+                {i > 0 && (i === drawn.length - 1 ? ' and ' : ', ')}
+                <span class="cityhead__voice"><i class={`mark mark--${v.id}`} aria-hidden="true" />{v.words}</span>
+              </>
+            ))}.
+          </p>
+        )
+      }
+      <a class="cityhead__down" href="#score"><span class="ul">Read the score</span></a>
     </div>
     <canvas class="arrive" data-arrive-canvas aria-hidden="true"></canvas>
   </header>
@@ -115,6 +112,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
             {city.areas.search && (<><dt><i class="mark mark--search" aria-hidden="true" />Search</dt><dd><Traced t={city.areas.search} /></dd></>)}
           </dl>
           {!has.news && !has.search && <p class="colophon__note">No news or search figures for this city yet.</p>}
+          {city.nameLocal && <p class="colophon__note">{city.name} is also written <span lang="und"><Traced t={city.nameLocal} /></span>.</p>}
         </div>
         {
           credits.length > 0 && (
