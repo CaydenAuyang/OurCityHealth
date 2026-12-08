@@ -385,7 +385,9 @@ def _fbi_series(ctx: Ctx, city_id: str, m: dict, out: dict) -> None:
     a = us_fbi.agency_for(cfg(), city_id, m)
     if a is None:
         return
-    months = us_fbi.violent(a["ori"])
+    months = us_fbi.complete_months(
+        us_fbi.violent(a["ori"]), ctx.as_of, cfg()["fbi_release_lag_months"]
+    )
     if not months:
         return
     obs = [
@@ -430,8 +432,10 @@ def _fbi_series(ctx: Ctx, city_id: str, m: dict, out: dict) -> None:
         ),
         caveats=(
             "Counts crimes reported to and recorded by the police, not all crime. A month the "
-            "agency did not report (no value, or zero) is left out. The latest months can be "
-            "revised as late reports arrive."
+            "agency did not report (no value, or zero) is left out, and so is a month it "
+            "reported only in part (under 40% of its usual month, or under 70% of it and of "
+            "the months either side) and the newest months, which the FBI is still filling "
+            "in. Earlier months can be revised as late reports arrive."
         ),
         release_lag_months=float(cfg()["fbi_release_lag_months"]),
         breaks=breaks,
@@ -581,6 +585,9 @@ def build(ctx: Ctx) -> dict:
                 I.Obs(period=str(y), period_end=f"{y}-12-31", value=float(r["Median AQI"]))
                 for y, r in sorted(years.items())
                 if r.get("Median AQI") not in (None, "")
+                # a year with an index on fewer days than this is a part year (San Francisco's
+                # 2025 file has 95 days), not a yearly median
+                and int(r.get("Days with AQI") or 0) >= cfg()["epa_min_days"]
             ]
             if obs:
                 spec = I.Spec(
@@ -605,7 +612,8 @@ def build(ctx: Ctx) -> dict:
                     license_note="EPA data are a work of the US federal government.",
                     construction=(
                         f"The Median AQI column for CBSA {cb[0]} in EPA's annual AQI by CBSA "
-                        "files, used as published."
+                        "files, used as published. A year with an index on fewer than "
+                        f"{cfg()['epa_min_days']} days is left out as a part year."
                     ),
                     caveats=(
                         "Covers the metro area. The index combines ozone, fine particles and "

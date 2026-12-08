@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Milwaukee Police Department (ORI WIMPD0000), as the Crime Data Explorer gives them. The FBI's City agency named Milwaukee Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Milwaukee city, WI (Milwaukee Police Department)",
@@ -201,8 +201,6 @@
     {"period": "2025-12", "period_end": "2025-12-31", "value": 458.0, "provisional": false, "break": false},
     {"period": "2026-01", "period_end": "2026-01-31", "value": 414.0, "provisional": false, "break": false},
     {"period": "2026-02", "period_end": "2026-02-28", "value": 396.0, "provisional": false, "break": false},
-    {"period": "2026-03", "period_end": "2026-03-31", "value": 132.0, "provisional": false, "break": false},
-    {"period": "2026-04", "period_end": "2026-04-30", "value": 262.0, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 609.0, "provisional": false, "break": false},
     {"period": "2026-06", "period_end": "2026-06-30", "value": 567.0, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 547.0, "provisional": false, "break": false},
@@ -233,14 +231,14 @@
      "value": 1040.0
     },
     "lowest": {
-     "period": "2026-03",
-     "value": 132.0
+     "period": "2025-02",
+     "value": 378.0
     },
     "first": {
      "period": "2015-01",
      "value": 705.0
     },
-    "n_values": 141
+    "n_values": 139
    }
   }
  ],
@@ -367,8 +365,6 @@
   {"month": "2025-12", "value": -20.463267, "break": false},
   {"month": "2026-01", "value": -26.570317, "break": false},
   {"month": "2026-02", "value": 4.652002, "break": false},
-  {"month": "2026-03", "value": -144.691898, "break": false},
-  {"month": "2026-04", "value": -76.493512, "break": false},
   {"month": "2026-05", "value": 2.831163, "break": false},
   {"month": "2026-06", "value": -12.110887, "break": false},
   {"month": "2026-07", "value": -13.968245, "break": false},

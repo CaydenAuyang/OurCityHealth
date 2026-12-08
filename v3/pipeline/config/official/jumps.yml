@@ -1,0 +1,172 @@
+# The jump screen (src/och_pipeline/official/jumps.py): thresholds, then verdicts.
+#
+# Thresholds, set on 2026-12-08 before any verdict was written. Reason: across the 37,655
+# neighbouring pairs in v3/data/official on that day, a move of 3 times or more happened 139
+# times, and every case read so far was a pandemic month, a change at the publisher or a fault.
+# A series' ordinary year-to-year move is a few percent, so 8 times its usual move catches a
+# step like San Francisco's air index (53 to 21, 2.5 times, 46 times its usual move) that the
+# 3x rule misses, while 1.5x keeps noisy series from flagging on small moves.
+rule:
+  ratio: 3            # level series: one value 3 times the other or more
+  min_ratio: 1.5      # ...or at least 1.5 times and
+  usual_multiple: 8   # 8 times the series' median move
+  points: 25          # rate series: a move of 25 points or more (an air index moving 10 is weather)
+  min_points: 2       # ...or at least 2 points and 8 times the median move
+  poisson_z: 3        # counts: moves within 3 standard deviations of chance are not flagged
+  # A flag with no verdict holds its series back from this year on. Pages compare the latest
+  # figure with one and five years earlier; older flags are listed in docs/feasibility/jumps.md
+  # but do not hide today's figure.
+  review_from: 2015
+
+# Verdicts. series and periods are shell patterns. Each verdict names what was checked.
+# verdict: real | definition | method | series | drop
+reviewed:
+  # --- Values left out (drop) ---
+  - series: eu_sa1049v_de*
+    periods: ["2022"]
+    verdict: drop
+    note: >-
+      Eurostat's average annual rent per square meter for German cities in 2022 (Berlin 9.3,
+      Munich 14.8) is about a twelfth of every earlier year (88.9 and 144.3 in 2018), under the
+      same yearly label, so it is a monthly rent (7.7 to 14.8 euros per square meter a month,
+      the range German city rents are quoted in). The 2022 values are left out rather than
+      converted.
+  - series: eu_sa1049v_es00[156]c
+    periods: ["2018"]
+    verdict: drop
+    note: >-
+      Eurostat's 2018 rent for Madrid, Zaragoza and Malaga (15.0, 7.7, 8.6) is about a twelfth
+      of 2017 and 2023 under the same yearly label, so it is a monthly figure. Left out.
+  - series: eu_sa1049v_pt001c
+    periods: ["2022", "2023", "2024"]
+    verdict: drop
+    note: >-
+      Eurostat's rent for Lisbon falls from 80.2 in 2021 to 11.57 in 2022 under the same
+      yearly label; 11.57 to 14.0 euros per square meter is a monthly rent, and times twelve
+      it would be a 73% rise in one year, so the source may also have changed. 2022 to 2024 are
+      left out.
+  - series: eu_sa1049v_cz001c
+    periods: ["2005"]
+    verdict: drop
+    note: >-
+      Eurostat's 2005 rent for Prague (4.92) is about a fourteenth of 2012 (69.1) under the same
+      yearly label, so it is a monthly figure. Left out.
+  # --- Changes at the publisher (break marked) ---
+  - series: hk_transport_main
+    periods: ["2022"]
+    test: years
+    verdict: method
+    note: >-
+      Fatal and serious road accidents fall from about 1,900 a year in 2019 to 2021 to 1,135 in
+      2022 and keep falling, while slight accidents rise. The Police's Road Traffic Accident
+      Statistics for 2022 give the same definition of a serious accident (in hospital for more
+      than 12 hours) and no reason for the fall, so this is marked as a change in how accidents
+      are recorded from 2022, not a like-for-like change.
+  - series: hk_health_backup
+    periods: ["2023-02"]
+    verdict: definition
+    note: >-
+      From 30 January 2023 people who tested positive for COVID-19 no longer had to report it
+      and doctors reported only severe cases and deaths (Hong Kong government press release,
+      19 January 2023), so the monthly total of notifications no longer includes most COVID-19
+      cases from February 2023.
+  - series: eu_sa3005v_nl0*
+    periods: ["2019"]
+    verdict: definition
+    note: >-
+      Eurostat's murders and violent deaths for Amsterdam and Rotterdam go from 12 and 14 in
+      2011 to 305 and 375 in 2019, twenty-five times as many, with no flag. Counts that size do
+      not match the cities' homicides, so the 2019 figures count something wider. Not confirmed
+      at Statistics Netherlands; marked as a change of definition from 2019.
+  # --- What happened (real) ---
+  - series: us_laus_*
+    periods: ["2020-*", "2020", "2021"]
+    verdict: real
+    note: >-
+      The pandemic: unemployment in every US city rose in March and April 2020 and fell back
+      over the rest of the year and 2021 (BLS Local Area Unemployment Statistics).
+  - series: uk_claimant_rate_*
+    periods: ["2020-*", "2020"]
+    verdict: real
+    note: >-
+      The pandemic: the claimant count rose sharply from April 2020 (ONS), also because more
+      people in work could claim Universal Credit.
+  - series: nyc_economy_main
+    periods: ["2020-*", "2020"]
+    verdict: real
+    note: The pandemic; New York City unemployment rose from April 2020 (BLS).
+  - series: london_economy_backup
+    periods: ["2020-*", "2020"]
+    verdict: real
+    note: The pandemic; the London claimant count rose from April 2020 (ONS).
+  - series: nyc_health_main
+    periods: ["2020-0[3-5]"]
+    verdict: real
+    note: The pandemic; deaths in New York City in spring 2020.
+  - series: nyc_transport_backup
+    periods: ["2020-0[4-5]"]
+    verdict: real
+    note: The pandemic; travel in New York City collapsed in April 2020.
+  - series: nyc_safety_backup
+    periods: ["2020"]
+    verdict: real
+    note: Shootings in New York City about doubled in 2020 (NYPD).
+  - series: nyc_environment_main
+    periods: ["2023-06"]
+    verdict: real
+    note: Smoke from Canadian wildfires reached New York City in June 2023.
+  - series: nyc_housing_main
+    periods: ["2023"]
+    verdict: real
+    note: The shelter census rose in 2022 and 2023 as asylum seekers arrived in New York City.
+  - series: uk_life_expectancy_*
+    periods: ["2020"]
+    verdict: real
+    note: The pandemic; life expectancy fell in 2020 (ONS).
+  - series: us_acs_uninsured_*
+    periods: ["2014"]
+    verdict: real
+    note: >-
+      The Affordable Care Act's coverage expansion took effect in 2014; the uninsured share
+      fell in every large US city (Census Bureau).
+  - series: london_cost_of_living_main
+    periods: ["2022-*", "2022", "2023-*"]
+    verdict: real
+    note: UK inflation rose to 11.1% in October 2022 and fell back in 2023 (ONS).
+  - series: london_education_backup
+    periods: ["2022"]
+    verdict: real
+    note: >-
+      School absence in England rose after the pandemic, from about 4.5% before it to 6.7% in
+      2021/22 (Department for Education); 2020 has no figure.
+  - series: hk_health_backup
+    periods: ["2020-07", "2022-0[2-4]", "2022", "2023", "2024"]
+    verdict: real
+    note: >-
+      COVID-19 waves: the third wave in July 2020 and the fifth, the largest, from February to
+      April 2022. The yearly totals for 2023 and 2024 move across the change marked from
+      February 2023.
+  - series: hk_environment_backup
+    periods: ["2007"]
+    verdict: real
+    note: Very hot days are weather; 3 in 2006 and 25 in 2007 are as the Observatory counted.
+  - series: hk_education_main
+    periods: ["2024"]
+    verdict: real
+    note: A 2.7 point move in the share of candidates meeting the requirement; the series moves little, so it is flagged, but it is the published result.
+  - series: eu_te1039v_de013c
+    periods: ["2016"]
+    verdict: real
+    note: >-
+      A 2.8 point move in a city's early leavers share, which Eurostat takes from a survey with
+      a small sample in one city; the series moves little otherwise.
+  - series: eu_sa1049v_lv001c
+    periods: ["2008"]
+    verdict: real
+    note: >-
+      Riga's rents rise steadily from 3.09 in 2001 to 69.24 in 2023 on one scale; the 2004 to
+      2008 step spans four years of that rise.
+  - series: eu_sa1049v_lt001c
+    periods: ["2019"]
+    verdict: real
+    note: Vilnius's rents double between 2011 and 2019, eight years apart; later years continue the rise.

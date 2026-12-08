@@ -62,6 +62,42 @@ def expected_next_by(last_end: int, frequency: str, lag_months: float) -> str:
     return add_months(month_text(last_end) + "-01", months)
 
 
+def _screen(spec: Spec, components: dict[str, list[Obs]]) -> tuple[Spec, dict[str, list[Obs]]]:
+    """Apply the jump screen (official/jumps.py): drop what a verdict drops, mark the breaks it
+    finds, and leave the breaks check failing while a flagged move has no verdict."""
+    import dataclasses
+
+    from . import jumps
+
+    res = jumps.review(
+        spec.id,
+        spec.unit,
+        spec.change_rule,
+        spec.frequency,
+        {c: [(o.period, o.value) for o in rows] for c, rows in components.items()},
+        marked={b.get("start") for b in spec.breaks},
+    )
+    have = {b.get("start") for b in spec.breaks}
+    new = [b for b in res.breaks if b["start"] not in have]
+    starts = {b["start"] for b in new}
+    comps = {
+        c: [
+            dataclasses.replace(o, brk=o.brk or o.period in starts)
+            for o in rows
+            if (c, o.period) not in res.drop
+        ]
+        for c, rows in components.items()
+    }
+    caveats = " ".join(x for x in (spec.caveats, res.caveat()) if x) or None
+    spec = dataclasses.replace(
+        spec,
+        breaks=[*spec.breaks, *new],
+        caveats=caveats,
+        breaks_reviewed=spec.breaks_reviewed and not res.unreviewed,
+    )
+    return spec, comps
+
+
 def build(
     spec: Spec,
     components: dict[str, list[Obs]],
@@ -71,6 +107,7 @@ def build(
     gates_cfg: dict,
 ) -> dict:
     """One indicator (main or backup) with its gate, in contract shape."""
+    spec, components = _screen(spec, components)
     comps_out = []
     level_by_comp: dict[str, dict[int, float]] = {}
     flags_by_comp: dict[str, dict[int, int]] = {}

@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Fresno Police Department (ORI CA0100500), as the Crime Data Explorer gives them. The FBI's City agency named Fresno Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Fresno city, CA (Fresno Police Department)",
@@ -59,8 +59,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -208,41 +208,40 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 295.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 299.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 267.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 299.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 72.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 299.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 72.0
+     "period": "2026-10",
+     "value": 299.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 272.0
+     "period": "2025-10",
+     "value": 315.0
     },
     "five_years_ago": {
-     "period": "2021-11",
-     "value": 435.0
+     "period": "2021-10",
+     "value": 400.0
     },
-    "change_1y": -200.0,
-    "change_1y_pct": -73.529412,
-    "change_5y": -363.0,
-    "change_5y_pct": -83.448276,
-    "rate_12m": -73.529412,
-    "rate_12m_year_ago": -2.508961,
+    "change_1y": -16.0,
+    "change_1y_pct": -5.079365,
+    "change_5y": -101.0,
+    "change_5y_pct": -25.25,
+    "rate_12m": -5.079365,
+    "rate_12m_year_ago": -12.256267,
     "highest": {
      "period": "2021-07",
      "value": 485.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 72.0
+     "period": "2015-02",
+     "value": 159.0
     },
     "first": {
      "period": "2015-01",
      "value": 199.0
     },
-    "n_values": 141
+    "n_values": 140
    }
   }
  ],
@@ -372,12 +371,11 @@
   {"month": "2026-07", "value": -19.076043, "break": false},
   {"month": "2026-08", "value": -26.056177, "break": false},
   {"month": "2026-09", "value": -34.234048, "break": false},
-  {"month": "2026-10", "value": -5.212907, "break": false},
-  {"month": "2026-11", "value": -132.913595, "break": false}
+  {"month": "2026-10", "value": -5.212907, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -132.913595,
+  "month": "2026-10",
+  "value": -5.212907,
   "break": false,
   "direction": "better"
  },

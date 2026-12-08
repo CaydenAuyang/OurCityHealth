@@ -6,15 +6,21 @@ A series is late when its newest value is older than its expected lag allows (th
 
 | Verdict | Series |
 | :-- | --: |
-| Source delay: the source has nothing newer | 223 |
+| Source delay: the source has nothing newer | 208 |
+| Left out on purpose: the source's newer values are a part period or off scale | 19 |
 | Our side: a study series never downloaded again | 8 |
 
-Total: 231 (main and backup series).
+Total: 235 (main and backup series).
 
 ## By source and newest value
 
 | Verdict | Series | Newest value here | Newest at source | Cities |
 | :-- | :-- | :-- | :-- | :-- |
+| left out | `eu_sa1049v` | 2018 | 2022 | berlin, bremen, dortmund, dresden, dusseldorf, essen, frankfurt-am-main, hamburg, hannover, koln, leipzig, munich, nurnberg, stuttgart |
+| left out | `eu_sa1049v` | 2021 | 2024 | lisbon |
+| left out | `us_epa_aqi_41860` | 2024 | 2025 | san-francisco |
+| left out | `us_fbi_violent` | 2026-01 | 2026-02 | indianapolis |
+| left out | `us_fbi_violent` | 2026-07 | 2026-08 | houston, las-vegas |
 | source delay | `eu_ec1020i` | 2000 | 2000 | adana, ankara, antalya, bursa, diyarbakir, erzurum, gaziantep, istanbul, izmir, kayseri, konya, malatya, van |
 | source delay | `eu_ec1020i` | 2004 | 2004 | bucharest |
 | source delay | `eu_ec1020i` | 2009 | 2009 | oslo |
@@ -37,7 +43,7 @@ Total: 231 (main and backup series).
 | source delay | `eu_sa1049v` | 2008 | 2008 | krakow, lodz, poznan, warsaw, wroclaw |
 | source delay | `eu_sa1049v` | 2009 | 2009 | goteborg |
 | source delay | `eu_sa1049v` | 2017 | 2017 | prague |
-| source delay | `eu_sa1049v` | 2022 | 2022 | berlin, bremen, dortmund, dresden, dusseldorf, essen, frankfurt-am-main, hamburg, hannover, koln, leipzig, munich, nurnberg, sofia, stuttgart |
+| source delay | `eu_sa1049v` | 2022 | 2022 | sofia |
 | source delay | `eu_sa3005v` | 2004 | 2004 | adana, ankara, antalya, bursa, diyarbakir, erzurum, gaziantep, goteborg, istanbul, izmir, kayseri, konya, malatya, stockholm, van |
 | source delay | `eu_sa3005v` | 2008 | 2008 | oslo |
 | source delay | `eu_sa3005v` | 2009 | 2009 | vienna |
@@ -65,7 +71,6 @@ Total: 231 (main and backup series).
 | source delay | `hk_safety_backup` | 2024 | 2024 | hong-kong |
 | source delay | `hk_safety_main` | 2024 | 2024 | hong-kong |
 | source delay | `us_fbi_violent` | 2025-12 | 2025-12 | san-francisco |
-| source delay | `us_fbi_violent` | 2026-02 | 2026-02 | indianapolis |
 | source delay | `us_fbi_violent` | 2026-03 | 2026-03 | chicago |
 | study | `hk_transport_backup` | 2024 | - | hong-kong |
 | study | `london_environment_backup` | 2021-04 | - | london |
@@ -86,6 +91,9 @@ Total: 231 (main and backup series).
 - `london_transport_backup`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
 - `london_transport_main`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
 - `nyc_education_backup`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
+- `us_epa_aqi_41860`: EPA's 2025 file has an index on 95 days, a part year, which is left out.
 - `us_fbi_violent_ca0380100`: the agency's last month with offenses at the FBI is 2025-12; the FBI holds no later month for it.
 - `us_fbi_violent_ilcpd0000`: the agency's last month with offenses at the FBI is 2026-03; months after it, up to 2026-07, are reported as zero.
 - `us_fbi_violent_inipd0000`: the agency's last month with offenses at the FBI is 2026-02; months after it, up to 2026-03, are reported as zero.
+- `us_fbi_violent_nv0020100`: the agency's last month with offenses at the FBI is 2026-08; the FBI holds no later month for it.
+- `us_fbi_violent_txhpd0000`: the agency's last month with offenses at the FBI is 2026-08; months after it, up to 2026-11, are reported as zero.

@@ -23,10 +23,11 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
     s.add_argument("action", choices=["areas", "plan", "build", "status"])
     o = sub.add_parser(
-        "official", help="official statistics: probe, fetch, check, coverage, keys, names, stale"
+        "official",
+        help="official statistics: probe, fetch, check, coverage, keys, names, stale, jumps",
     )
     o.add_argument(
-        "action", choices=["probe", "fetch", "check", "coverage", "keys", "names", "stale"]
+        "action", choices=["probe", "fetch", "check", "coverage", "keys", "names", "stale", "jumps"]
     )
     o.add_argument("--adapter", action="append", help="limit to these adapters")
     o.add_argument("--n", type=int, default=10, help="values to check per adapter")

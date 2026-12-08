@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by San Diego Police Department (ORI CA0371100), as the Crime Data Explorer gives them. The FBI's City agency named San Diego Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "San Diego city, CA (San Diego Police Department)",
@@ -59,8 +59,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -210,41 +210,40 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 481.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 526.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 457.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 475.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 100.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 475.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 100.0
+     "period": "2026-10",
+     "value": 475.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 432.0
+     "period": "2025-10",
+     "value": 472.0
     },
     "five_years_ago": {
-     "period": "2021-11",
-     "value": 446.0
+     "period": "2021-10",
+     "value": 487.0
     },
-    "change_1y": -332.0,
-    "change_1y_pct": -76.851852,
-    "change_5y": -346.0,
-    "change_5y_pct": -77.578475,
-    "rate_12m": -76.851852,
-    "rate_12m_year_ago": -6.896552,
+    "change_1y": 3.0,
+    "change_1y_pct": 0.635593,
+    "change_5y": -12.0,
+    "change_5y_pct": -2.464066,
+    "rate_12m": 0.635593,
+    "rate_12m_year_ago": -6.903353,
     "highest": {
      "period": "2021-07",
      "value": 573.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 100.0
+     "period": "2016-02",
+     "value": 344.0
     },
     "first": {
      "period": "2015-01",
      "value": 474.0
     },
-    "n_values": 143
+    "n_values": 142
    }
   }
  ],
@@ -378,14 +377,13 @@
   {"month": "2026-07", "value": 2.739897, "break": false},
   {"month": "2026-08", "value": 16.050798, "break": false},
   {"month": "2026-09", "value": -2.378491, "break": false},
-  {"month": "2026-10", "value": 0.633582, "break": false},
-  {"month": "2026-11", "value": -146.32554, "break": false}
+  {"month": "2026-10", "value": 0.633582, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -146.32554,
+  "month": "2026-10",
+  "value": 0.633582,
   "break": false,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": null,
  "provenance": {

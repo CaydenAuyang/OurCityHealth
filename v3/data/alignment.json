@@ -1170,15 +1170,15 @@
       "indicator": "Notifiable infectious disease notifications, monthly total",
       "indicator_id": "hk_health_backup",
       "frequency": "M",
-      "n": 69,
-      "n_eff": 15.0,
+      "n": 68,
+      "n_eff": 14.3,
       "first": "2021-01",
       "last": "2026-09",
-      "r": 0.519182,
-      "r_ci_low": 0.0088,
-      "r_ci_high": 0.815,
+      "r": 0.487055,
+      "r_ci_low": -0.0513,
+      "r_ci_high": 0.8061,
       "band": "unclear",
-      "band_reason": "The two forms of the attention measure do not agree."
+      "band_reason": "The interval is too wide to say."
      }
     },
     "search": {
@@ -1251,13 +1251,13 @@
       "indicator": "Notifiable infectious disease notifications, monthly total",
       "indicator_id": "hk_health_backup",
       "frequency": "M",
-      "n": 238,
-      "n_eff": 52.6,
+      "n": 237,
+      "n_eff": 51.1,
       "first": "2005-02",
       "last": "2026-09",
-      "r": -0.051731,
-      "r_ci_low": -0.3187,
-      "r_ci_high": 0.2229,
+      "r": -0.050472,
+      "r_ci_low": -0.3214,
+      "r_ci_high": 0.228,
       "band": "low",
       "band_reason": null
      }

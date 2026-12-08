@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Washington Police Department (ORI DCMPD0000), as the Crime Data Explorer gives them. The FBI's City agency named Washington Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Washington city, DC (Washington Police Department)",
@@ -141,7 +141,6 @@
     {"period": "2020-10", "period_end": "2020-10-31", "value": 715.0, "provisional": false, "break": false},
     {"period": "2020-11", "period_end": "2020-11-30", "value": 581.0, "provisional": false, "break": false},
     {"period": "2020-12", "period_end": "2020-12-31", "value": 457.0, "provisional": false, "break": false},
-    {"period": "2021-03", "period_end": "2021-03-31", "value": 1.0, "provisional": false, "break": false},
     {"period": "2021-08", "period_end": "2021-08-31", "value": 543.0, "provisional": false, "break": false},
     {"period": "2021-09", "period_end": "2021-09-30", "value": 533.0, "provisional": false, "break": false},
     {"period": "2021-10", "period_end": "2021-10-31", "value": 543.0, "provisional": false, "break": false},
@@ -230,14 +229,14 @@
      "value": 834.0
     },
     "lowest": {
-     "period": "2021-03",
-     "value": 1.0
+     "period": "2025-12",
+     "value": 314.0
     },
     "first": {
      "period": "2015-01",
      "value": 554.0
     },
-    "n_values": 136
+    "n_values": 135
    }
   }
  ],
@@ -302,13 +301,11 @@
   {"month": "2020-10", "value": 5.313525, "break": false},
   {"month": "2020-11", "value": -0.515023, "break": false},
   {"month": "2020-12", "value": -22.620233, "break": false},
-  {"month": "2021-03", "value": -614.632926, "break": false},
   {"month": "2021-08", "value": -14.064233, "break": false},
   {"month": "2021-09", "value": -13.493753, "break": false},
   {"month": "2021-10", "value": -27.517322, "break": false},
   {"month": "2021-11", "value": -24.006737, "break": false},
   {"month": "2021-12", "value": -9.881742, "break": false},
-  {"month": "2022-03", "value": 597.380961, "break": false},
   {"month": "2022-08", "value": -15.722477, "break": false},
   {"month": "2022-09", "value": -20.77837, "break": false},
   {"month": "2022-10", "value": -24.266997, "break": false},
