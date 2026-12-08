@@ -73,6 +73,15 @@ const voicesOf = (c: (typeof cities)[number]) => ({
           d.classList.add('is-turning');
           t.finished.then(done, done);
         });
+        // The page being left hears about a skipped or refused turn the same way. Expected as well.
+        addEventListener('pageswap', function (e) {
+          var t = e.viewTransition;
+          if (!t) return;
+          var quiet = function () {};
+          t.ready.catch(quiet);
+          t.finished.catch(quiet);
+          if (t.updateCallbackDone) t.updateCallbackDone.catch(quiet);
+        });
         // If the page's script never arrives, fall back to the page as it is without script.
         setTimeout(function () {
           if (!window.ochUp) d.classList.remove('js');
