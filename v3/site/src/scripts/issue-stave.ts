@@ -181,8 +181,9 @@ if (score) {
 // reduced motion, everything is simply there.
 scrollReveal([...document.querySelectorAll<HTMLElement>('[data-reveal]')]);
 
-// The head's line keeps its size while the reading under it is turned to its longer side:
-// the head grows downward and the line does not move.
+// The head's line stays exactly where it is while the reading under it is turned to a longer
+// side: its drawing is held at the size it had, and the row it sits in gives up the empty band
+// under it, so the head keeps its height and the page does not move.
 const head = document.querySelector<HTMLElement>('[data-ihead]');
 const headLine = head?.querySelector<HTMLElement>('[data-ihead-line]');
 let release = 0;
@@ -190,11 +191,11 @@ head?.addEventListener('och:turn', (e) => {
   if (!headLine) return;
   clearTimeout(release);
   if ((e as CustomEvent<{ turned: boolean }>).detail.turned) {
-    headLine.style.height = `${headLine.offsetHeight}px`;
+    if (!head.classList.contains('is-held')) head.style.setProperty('--hold', `${headLine.offsetHeight}px`);
     head.classList.add('is-held');
   } else
     release = window.setTimeout(() => {
       head.classList.remove('is-held');
-      headLine.style.height = '';
+      head.style.removeProperty('--hold');
     }, 520);
 });

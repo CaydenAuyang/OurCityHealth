@@ -27,6 +27,7 @@ const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
       {voices.map((v) => <path class={`halo halo--${v.id}`} d={v.d} />)}
       {voices.map((v) => <path class={`voice voice--${v.id}`} data-voice={v.id} d={v.d} />)}
     </svg>
+    {voices.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}
   </div>
   {
     ends &&

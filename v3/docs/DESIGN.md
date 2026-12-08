@@ -206,7 +206,7 @@ A local fallback face is tuned to Overpass's metrics (`size-adjust`, ascent and 
 ### The stave
 
 - Five lines 20px apart. The middle line is a little darker. Bar lines mark each January.
-- A line may travel 3.3 standard deviations from the middle before it is clipped.
+- A line may travel 3.3 standard deviations from the middle on the issue page’s stave and 2.7 in the score, which is what the open stave’s box holds. One that would go further is drawn at a smaller scale, the whole line by one factor, so nothing is cut (round 4; it used to be clipped).
 - Each line ends in a 9px dot with a 2px paper ring, and its name. Names are nudged apart when lines end close together, with a short leader back to the dot.
 - One ink line runs down the left of every stave on the sheet, as on a printed score.
 - The year axis sticks to the top of the window while the score scrolls.
@@ -472,6 +472,13 @@ There are no cards anywhere. A city page is one graphic: every issue's stave on 
 
 Below the head comes "How to read it": one sentence in the display serif that uses the three line marks inline, and three short notes. Then the score (section 22), then a closing section with credits and what is not shown here yet.
 
+**Cities with official figures only** (107 of the 110 today) are designed as their own case, not as a three-voice page with parts missing.
+
+- A yearly figure is a point, joined to the next by a straight line (`.note` in `global.css`; `notes` on a voice in `src/lib/score.ts`). The points say how many figures there are.
+- With no gap to lead with, the line behind the name is the issue whose official line has the most figures to draw. A yearly line standing alone there is drawn over its own years (`ownWindow`), and the caption names them: "the official figure, one point a year, 2015 to 2023", the years taken from the stored periods.
+- The key says how many staves there are and why ("one for each issue with figures to draw"), says what a point is, and names the issues with too few figures once, each a link to its page. Those issues get no row.
+- A city with nothing to draw since the score begins has no chart at all: an empty staff behind its name, a sentence giving the year of its newest figure, and a list headed "The figures so far" in place of the score.
+
 ## 17. Colour
 
 By day (city and issue pages):
@@ -497,7 +504,7 @@ A gap is a plain rose wash with a cap in the colour of the voice that parted. On
 
 - Masthead: the wordmark (the three line styles as its mark) and two links, Cities and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
 - Cities opens the city index over the page: every city's name with the marks of the voices it has. It holds focus while open and gives it back when closed (to the menu on a phone).
-- A page turn is a cross-document view transition. With reduced motion there is none.
+- A page turn is a cross-document view transition. With reduced motion there is none. Its opt-in is a line of style in the head of every page (`layouts/Base.astro`), because the browser reads it at its first frame and drops the turn if it is still on its way in a stylesheet.
 - The footer says "Free and non-commercial.", that every number is computed by code from a public data file, links to the data, the code and the issue tracker, and carries the sound switch (off until asked for) and the night lights credit.
 - "This goes somewhere" is a plain underlined link. The short line ending in a dot is used once, on the globe's city label.
 
@@ -541,20 +548,23 @@ The night-to-day turn is the point: the front door is night, the page you fall i
 
 `src/components/Score.astro`, `src/styles/score.css`, `src/scripts/score.ts`.
 
-- Every stave is a thin row that stays in view: its name in a column on the left, the average line, and one line, the official figure (or the first voice where there is none). Gap months are small rose ticks under the line. An issue with nothing to draw keeps its row and says so.
+- Every stave is a thin row that stays in view: its name in a column on the left, the average line, and one line, the official figure (or the first voice where there is none). Gap months are small rose ticks under the line. Yearly figures are points on the line. An issue with nothing to draw has no row; the key names it (section 16).
 - The stave being read is drawn large at the top of its reading: five staff lines, every voice, gap washes, and a label at the end of each line. It sits on the same time axis as the rows. Rows above and below stay stuck to the top and bottom of the window, so the whole city is always in sight.
-- The reading under an open stave is the figure and its sentence in the sans, with attention and the latest gap beside it. The measure's name is a link to the issue page and stays pinned while its reading is on screen.
+- The reading under an open stave is the figure and its sentence in the sans, with attention and the latest gap beside it. The measure's name is a link to the issue page and stays pinned for as long as its own words are on screen, then leaves with them. What scrolls up under it passes under a soft edge.
+- The names at the ends of the open stave's lines sit beside their dots: the middle one level with its dot, the others moved only as far as the type needs.
 - Drawing is tied to scroll: rows draw as the score comes into view, and an open stave draws as its reading is scrolled through.
 - The playhead: move along any stave, or touch it, and every stave reads out that month. On the keyboard, arrows move a month, Shift with arrows a year, Home and End go to the ends, Up and Down change stave, Escape leaves. The values come from the published data files, so the trace test covers them.
 - In windows under 34rem high the score falls back to plain flow.
 
 ## 23. The issue page and the reading that turns over
 
-The head is the breadcrumb, the measure's name in the display serif, the official line alone drawn edge to edge (the attention lines where an issue has no official measure), and under the line's end the sentence that reads it, ending in its own control, "How we know". Pressing it turns the sentence over in 3D about its middle line to show where the figure comes from, how it was built, its caveats and any check still open. In the head, the back runs across the page in columns under the line, so the head keeps its height and the line does not move. News and search each have a reading that turns the same way.
+The head is the breadcrumb, the measure's name in the display serif, the official line alone drawn edge to edge (the attention lines where an issue has no official measure), and under the line's end the sentence that reads it, ending in its own control, "How we know". Pressing it turns the sentence over in 3D about its middle line. The back is short: what the measure is, who publishes it and for what area, any check still open, and a link to the long form in Sources ("How it is built" and "Keep in mind", where a source's own name for a column or a table is set as a reference). Turning moves nothing else: the line is held where it was drawn, the head keeps its height and the page does not scroll. News and search each have a reading that turns the same way.
 
 It is the text that turns: no box, no radius, no shadow, no card. The side turned away is `inert`. Focus follows the turn. Without script both sides are in the page one after the other. With reduced motion the sides swap with no turn. `src/components/Turn.astro`, `src/scripts/turn.ts`.
 
 Below: the voices over time in real units (one panel per voice, shared time axis, no dual axes) with the table behind it, the same lines on one stave, where the voices parted, what the search voice follows, and sources. Section headings are in the sans, in the margin.
+
+Where a city has official figures only, the page does not speak of voices that are not there. The title is the measure's name. A yearly line is drawn over its own years, in the head and in the chart, with a point for each figure and that figure's year under it on the axis; the chart is headed "The figure over time" and its caption says what a point is. There is no section on whether the voices move together, and Sources says once that there are no news or search figures for the city yet. An issue with no figures is one sentence and a link back to the city. An issue whose figures are too old to draw is headed "Every figure collected" and lists each one in an open table.
 
 ## 24. Type
 

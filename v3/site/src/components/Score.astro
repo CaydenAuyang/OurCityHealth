@@ -7,16 +7,34 @@
 // Lines are SVG written at build time; dots, labels and readings are HTML.
 import '../styles/score.css';
 import type { CityVM, IssueVM } from '../lib/data';
-import { BOX, STAFF_LINES, scoreVoices, yearTicks } from '../lib/score';
+import { BOX, STAFF_LINES, scoreVoices, yearTicks, type ScoreVoice } from '../lib/score';
 import { attentionSentence, gapSentence, officialReading } from '../lib/sentence';
 import Parts from './Parts.astro';
 import Traced from './Traced.astro';
 
 interface Props {
   city: CityVM;
+  /** The issues that get a stave: those with a line to draw, in the issue list's order. */
+  issues: IssueVM[];
 }
-const { city } = Astro.props;
+const { city, issues } = Astro.props;
 const ticks = yearTicks(city.t0, city.t1);
+// Where a line's name sits beside its end. Each name is one line of type high, so the browser places
+// them at that size: the middle name stays level with its dot and the others move only as far as
+// they must to clear it. (A share of the plot's height, as before, left a name far from its dot on a tall plot.)
+const GAP = '1.35em';
+const endTop = (all: ScoreVoice[], v: ScoreVoice): string => {
+  const ys = [...all].sort((a, b) => a.endY - b.endY);
+  const i = ys.indexOf(v);
+  const y = (k: number) => `${ys[k].endY.toFixed(2)}%`;
+  if (ys.length === 1) return y(0);
+  if (ys.length === 2) {
+    const mid = `clamp(2% + ${GAP} / 2, ${((ys[0].endY + ys[1].endY) / 2).toFixed(2)}%, 98% - ${GAP} / 2)`;
+    return i === 0 ? `min(${y(0)}, ${mid} - ${GAP} / 2)` : `max(${y(1)}, ${mid} + ${GAP} / 2)`;
+  }
+  const mid = `clamp(2% + ${GAP}, ${y(1)}, 98% - ${GAP})`;
+  return i === 0 ? `min(${y(0)}, ${mid} - ${GAP})` : i === 1 ? mid : `max(${y(2)}, ${mid} + ${GAP})`;
+};
 const pct = (t: number) => ((t - city.t0) / (city.t1 - city.t0)) * 100;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -31,9 +49,9 @@ const view = (issue: IssueVM) => {
   const closed = voices.find((v) => v.id === 'official') ?? voices[0];
   return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play: JSON.stringify(voices.map((v) => v.play)) };
 };
-// The issue list's own order in every city. An issue with nothing to draw is a stave at
-// rest: its row stays in the system, and the system does not open there.
-const rows = city.issues.map(view);
+// The issue list's own order in every city. An issue with nothing to draw takes no row: the
+// key above the staves names it in words (pages/[city]/index.astro).
+const rows = issues.map(view);
 ---
 
 <section class="score score--open" data-score="open" data-city={city.id} data-t0={city.t0} data-t1={city.t1} aria-labelledby={`score-h-${city.id}`} style={`--n:${rows.length}`}>
@@ -52,19 +70,7 @@ const rows = city.issues.map(view);
     {
       rows.map((row, n) => {
         const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play } = row;
-        return voices.length === 0 ? (
-          <div class="stave stave--rest" data-rest data-reveal style={`--k:${n + 1}`}>
-            <div class="stave__back" aria-hidden="true" />
-            <div class="stave__plot">
-              <p class="stave__name" aria-hidden="true">{issue.name}</p>
-              <div class="stave__field">
-                <p class="stave__rest">
-                  <span class="visually-hidden">{issue.name}: </span>No figures here yet
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
+        return (
           <div class="stave" data-stave={issue.id} data-voices={play} data-reveal style={`--k:${n + 1}`}>
             <div class="stave__back" aria-hidden="true" />
             <div class="stave__plot" tabindex="0" role="group" aria-label={`${issue.name} stave. Enter opens the score here. The left and right arrow keys read the values month by month.`}>
@@ -79,6 +85,7 @@ const rows = city.issues.map(view);
                     <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
                       <path class={`voice voice--${closed.id}`} d={closed.d} />
                     </svg>
+                    {(closed.notes ?? []).map((p) => <i class="note" style={`left:${p.x.toFixed(3)}%;top:${p.y.toFixed(2)}%`} />)}
                   </div>
                   <span class={`dot dot--${closed.id}`} style={`left:${closed.endX.toFixed(3)}%;top:${closed.endY.toFixed(2)}%`} />
                 </div>
@@ -87,6 +94,7 @@ const rows = city.issues.map(view);
 
             <div class="stave__reading" id={issue.id}>
               <p class="stave__issue">{issue.name}</p>
+              <div class="stave__body">
               <h3 class="stave__title">
                 <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : 'In the news and in search'}</a>
               </h3>
@@ -108,12 +116,13 @@ const rows = city.issues.map(view);
                       <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
                         {voices.map((v) => <path class={`voice voice--${v.id}`} data-voice={v.id} d={v.d} />)}
                       </svg>
+                      {voices.flatMap((v) => (v.notes ?? []).map((p) => <i class="note" style={`left:${p.x.toFixed(3)}%;top:${p.y.toFixed(2)}%`} />))}
                     </div>
                     {
                       voices.map((v) => (
                         <>
                           <span class={`dot dot--${v.id}`} style={`left:${v.endX.toFixed(3)}%;top:${v.endY.toFixed(2)}%`} />
-                          <span class="end" style={`left:${v.endX.toFixed(3)}%;top:${v.labelY.toFixed(2)}%`} data-trace={v.labelPtr}>
+                          <span class="end" style={`left:${v.endX.toFixed(3)}%;top:${endTop(voices, v)}`} data-trace={v.labelPtr}>
                             {v.label}
                           </span>
                         </>
@@ -186,6 +195,7 @@ const rows = city.issues.map(view);
                 </div>
               </div>
               <div class="stave__then" data-then hidden></div>
+              </div>
             </div>
           </div>
         );

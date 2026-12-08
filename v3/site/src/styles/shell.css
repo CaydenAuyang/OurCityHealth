@@ -73,6 +73,9 @@ button:focus-visible > .ul {
   gap: 0.7rem;
   font-weight: 600;
   letter-spacing: -0.005em;
+  /* A target a thumb can hit, without moving the mark. */
+  padding-block: 0.8rem;
+  margin-block: -0.8rem;
 }
 .mast__home .mark3 line {
   transition: transform 0.6s var(--ease-swift);
@@ -96,7 +99,10 @@ button:focus-visible > .ul {
 }
 .mast__menu {
   display: none;
-  padding-block: var(--s-3);
+  justify-content: flex-end;
+  min-width: 3rem;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  margin-right: calc(-1 * var(--s-3));
 }
 .sound[hidden] {
   display: none;
@@ -352,11 +358,8 @@ html.is-locked {
 /* ---------- Page turn: the playhead crosses the window, and the next page is behind it.
    The browser's own page transition, where it has one; a plain change of page elsewhere,
    and with motion turned off. ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
+/* The opt-in (@view-transition) is in the head of every page, in layouts/Base.astro: the browser
+   reads it at its first frame, before this sheet is sure to have arrived. */
 ::view-transition-image-pair(root) {
   isolation: auto;
 }

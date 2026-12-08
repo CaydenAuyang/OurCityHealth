@@ -42,6 +42,8 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     <title>{title} · {site.name}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
+    {/* The page turn's opt-in sits in the document itself. The browser reads it at its first frame, and when it was still on its way in a stylesheet the turn was dropped and the page logged an error. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline>

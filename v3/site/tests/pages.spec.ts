@@ -5,6 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 const DOORS = ['/'];
 const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
 const OFFICIAL_ONLY = ['/paris/'];
+// A city with official figures only and nothing recent enough to draw: 18 of the 110 today.
+const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES];
 
@@ -127,11 +129,17 @@ for (const path of PAGES) {
 
 for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
   test.describe(`${path} score`, () => {
-    test('one graphic: nine staves on one time axis, no cards', async ({ page }) => {
+    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }) => {
       await page.goto(path);
       const score = page.locator('.score--open');
       await expect(score).toHaveCount(1);
-      await expect(score.locator('.stave')).toHaveCount(9);
+      // The three cities with every voice draw all nine issues. Paris has figures to draw on three.
+      const staves = OFFICIAL_ONLY.includes(path) ? 3 : 9;
+      await expect(score.locator('.stave')).toHaveCount(staves);
+      // No row stands empty. The issues without a line are named once, in the key, each a link to its page.
+      await expect(score.locator('.stave__plot path.voice')).toHaveCount(staves);
+      await expect(page.getByText('No figures here yet')).toHaveCount(0);
+      await expect(page.locator('.key__rest a')).toHaveCount(9 - staves);
       await expect(page.locator('.card, [data-flip]')).toHaveCount(0);
       // Every stave's field starts and ends at the same x: one shared axis.
       const edges = await score.locator('.stave__field').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
@@ -171,6 +179,91 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
     });
   });
 }
+
+// A city with official figures only (107 of the 110). Yearly figures are points, the first
+// screen says which years, and a city with nothing to draw says so and lists what there is.
+test.describe('official figures only', () => {
+  test('a yearly line behind the name is drawn as points, and the sentence under it says which years', async ({ page }) => {
+    await page.goto('/paris/', { waitUntil: 'networkidle' });
+    const head = page.locator('.cityhead');
+    const notes = head.locator('.strip .note');
+    expect(await notes.count()).toBeGreaterThanOrEqual(2);
+    // The points run across the staff: the first in the left quarter of the window, the last in the right quarter.
+    const xs = await notes.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
+    expect(Math.min(...xs)).toBeLessThan(0.25);
+    expect(Math.max(...xs)).toBeGreaterThan(0.75);
+    const what = await text(page, '.cityhead__what');
+    expect(what).toMatch(/one point a year, \d{4} to \d{4}\.$/);
+    // Each year in the sentence is a stored period, traced like every other number.
+    expect(await head.locator('.cityhead__what [data-trace]').count()).toBe(2);
+    // In the score the same figures are points on their rows and on the open stave.
+    expect(await page.locator('.score--open .stave__plot .note').count()).toBeGreaterThanOrEqual(6);
+    expect(await page.locator('.score--open .stave__open .note').count()).toBeGreaterThanOrEqual(6);
+  });
+
+  test('a city with no line to draw says so, shows no empty chart, and lists the figures collected', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(NO_LINE, { waitUntil: 'networkidle' });
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await text(page, '.cityhead__what')).toMatch(/^No line to draw yet\. The newest official figure here is from \d{4}, before this score begins\.$/);
+    await expect(page.locator('.score--open')).toHaveCount(0);
+    await expect(page.locator('.cityhead path.voice')).toHaveCount(0);
+    const sofar = page.locator('.sofar');
+    await expect(sofar).toHaveCount(1);
+    expect(await sofar.locator('.sofar__item').count()).toBeGreaterThanOrEqual(1);
+    // Every figure listed goes to its issue page and is traced.
+    for (const item of await sofar.locator('.sofar__item').all()) {
+      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/ankara\/[a-z_]+\/$/);
+      expect(await item.locator('.reading [data-trace]').count()).toBeGreaterThanOrEqual(1);
+    }
+    await page.locator('.cityhead__down').click();
+    await expect(sofar.locator('.sofar__h')).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+
+  test('an issue page with a yearly line alone: its own years, a year under every point, no talk of other voices', async ({ page }) => {
+    await page.goto('/paris/safety/', { waitUntil: 'networkidle' });
+    // The line across the head runs over its own years, with a point for each figure.
+    const xs = await page.locator('.ihead__notes .note').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
+    expect(xs.length).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...xs)).toBeLessThan(0.25);
+    expect(Math.max(...xs)).toBeGreaterThan(0.75);
+    await expect(page.locator('#chart-h')).toHaveText('The figure over time');
+    // One year on the axis for each point on the line, and the caption says what a point is.
+    const points = await page.locator('.chart .panel__lines .note').count();
+    expect(points).toBe(xs.length);
+    const years = await page.locator('.chart__x span').allTextContents();
+    expect(years.length).toBe(points);
+    for (const y of years) expect(y).toMatch(/^\d{4}$/);
+    expect(await text(page, '.chart__note')).toMatch(/^Each point is one year.s figure\./);
+    const words = await text(page, 'main');
+    expect(words).not.toMatch(/move together|twelve months|voices over time/i);
+    expect(words).toContain('No news or search figures for this city yet.');
+  });
+
+  test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
+    await page.goto('/paris/housing/', { waitUntil: 'networkidle' });
+    expect(await text(page, '.ihead__says')).toMatch(/^No official figures for housing in Paris yet\. Back to Paris$/);
+    await expect(page.locator('.chart')).toHaveCount(0);
+    await expect(page.locator('main table')).toHaveCount(0);
+    await expect(page.locator('main h2')).toHaveCount(0);
+    await page.locator('.ihead__says a').click();
+    await expect(page).toHaveURL(/\/paris\/$/);
+  });
+
+  test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
+    await page.goto('/ankara/safety/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#chart-h')).toHaveText('Every figure collected');
+    await expect(page.locator('.chart')).toHaveCount(0);
+    await expect(page.locator('.ihead__line')).toHaveCount(0);
+    const table = page.locator('main table').first();
+    await expect(table).toBeVisible();
+    await expect(table.locator('thead th').first()).toHaveText('Year');
+    expect(await table.locator('tbody tr').count()).toBeGreaterThanOrEqual(1);
+    expect(await table.locator('tbody [data-trace]').count()).toBeGreaterThanOrEqual(1);
+  });
+});
 
 for (const path of CITY_PAGES) {
   test.describe(`${path} playhead`, () => {
@@ -269,6 +362,41 @@ for (const path of ISSUE_PAGES) {
       await page.keyboard.press('Enter');
       await expect(turn).not.toHaveClass(/is-turned/);
       await expect(go).toBeFocused();
+    });
+
+    test('turning the head\u2019s reading moves neither the page nor the line, and its back is short', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const measure = () =>
+        page.evaluate(() => {
+          const line = document.querySelector('.ihead__line svg')!.getBoundingClientRect();
+          const back = document.querySelector('.ihead [data-turn-back]')!;
+          return { y: scrollY, head: document.querySelector<HTMLElement>('.ihead')!.offsetHeight, line: [line.top, line.height].map(Math.round), backBottom: back.getBoundingClientRect().bottom, vh: innerHeight, words: (back.textContent ?? '').trim().split(/\s+/).length, paras: back.querySelectorAll('p').length };
+        });
+      const before = await measure();
+      await page.locator('.ihead [data-turn-front] [data-turn-go]').click();
+      await expect(page.locator('.ihead [data-turn]')).toHaveClass(/is-turned/);
+      await page.waitForTimeout(1300);
+      const after = await measure();
+      expect(after.y).toBe(before.y);
+      expect(after.head).toBe(before.head);
+      expect(after.line).toEqual(before.line);
+      expect(after.backBottom).toBeLessThanOrEqual(after.vh);
+      // Two short paragraphs at most and the way on to Sources. The long form lives there.
+      expect(after.paras).toBeLessThanOrEqual(3);
+      expect(after.words).toBeLessThan(90);
+      expect(await text(page, '.ihead [data-turn-back]')).not.toMatch(/[a-z0-9]+_[a-z0-9_]+/);
+      const more = page.locator('.ihead [data-turn-back] .how__more a');
+      await expect(more).toHaveAttribute('href', '#built');
+      await more.click();
+      await expect(page.locator('#built')).toBeInViewport();
+      // A source's own name for a column or a table is set as a reference, not as prose.
+      const loose = await page.locator('#built').evaluate((el) => {
+        const clone = el.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('code').forEach((c) => c.remove());
+        return (clone.textContent ?? '').match(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g) ?? [];
+      });
+      expect(loose).toEqual([]);
     });
 
     test('the way back does not sit on the wordmark', async ({ page }) => {
@@ -561,7 +689,7 @@ const firstScreen = (page: Page): Promise<string[]> =>
 // held upright and a tall desktop among them.
 const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [820, 1180], [1440, 1440]];
 
-for (const path of ['/', '/new-york/', '/paris/', '/new-york/housing/']) {
+for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/']) {
   for (const size of WINDOWS) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
     test(`${path} first screen${at}: five blocks of text or fewer`, async ({ page }, info) => {
@@ -640,6 +768,39 @@ test.describe('shell', () => {
     // No stock cursor follower, loader overlay or curtain is in the page.
     await expect(page.locator('.cursor, .loader, .curtain')).toHaveCount(0);
   });
+
+  // Plain links between pages: each one turns the page and none throws. The turn used to be dropped
+  // on some of them, with an uncaught "Transition was aborted because of invalid state".
+  for (const [from, link, to] of [
+    ['/', 'footer a[href="/london/"]', '/london/'],
+    ['/new-york/', 'a[href="/new-york/safety/"]', '/new-york/safety/'],
+    ['/new-york/housing/', 'nav.crumbs a', '/new-york/'],
+    ['/new-york/', 'a.mast__home', '/'],
+    ['/paris/', '.key__rest a', /^\/paris\/[a-z_]+\/$/],
+    ['/ankara/', '.sofar__title a', /^\/ankara\/[a-z_]+\/$/],
+  ] as const) {
+    test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
+      page.on('console', (m) => m.type() === 'error' && errors.push(`${new URL(page.url()).pathname}: ${m.text()}`));
+      await page.addInitScript(() => {
+        addEventListener('pagereveal', (e) => ((window as unknown as { __turn: boolean }).__turn = !!(e as Event & { viewTransition?: unknown }).viewTransition));
+      });
+      await page.goto(from, { waitUntil: 'load' });
+      await page.waitForTimeout(1200);
+      const a = page.locator(link).first();
+      await a.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await a.click();
+      await page.waitForURL((u) => (typeof to === 'string' ? u.pathname === to : to.test(u.pathname)));
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('html')).not.toHaveClass(/is-turning/, { timeout: 5000 });
+      await page.waitForTimeout(800);
+      expect(errors).toEqual([]);
+      // Where the browser can turn pages at all, this one was turned.
+      if (await page.evaluate(() => 'onpagereveal' in window)) expect(await page.evaluate(() => (window as unknown as { __turn: boolean }).__turn)).toBe(true);
+    });
+  }
 
   test('the city index opens from the masthead, holds focus and gives it back', async ({ page }) => {
     await page.goto('/new-york/safety/');

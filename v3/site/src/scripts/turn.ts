@@ -12,7 +12,8 @@ for (const turn of document.querySelectorAll<HTMLElement>('[data-turn]')) {
   const turned = (): boolean => turn.classList.contains('is-turned');
   let show = 0;
   const size = (): void => {
-    turn.style.setProperty('--turn-h', `${(turned() ? back : front).offsetHeight}px`);
+    // Never shorter than the front: a short back leaves the page below where it was.
+    turn.style.setProperty('--turn-h', `${turned() ? Math.max(front.offsetHeight, back.offsetHeight) : front.offsetHeight}px`);
     turn.style.setProperty('--turn-axis', `${Math.round(front.offsetHeight / 2)}px`);
   };
   const set = (to: boolean, focus: boolean): void => {

@@ -451,3 +451,25 @@ button:focus-visible .go {
     scroll-behavior: auto !important;
   }
 }
+
+/* A yearly figure is one point, so it is drawn as one: a note on the staff, with the line
+   passing through it. Its size is set by --note wherever it is used. */
+.note {
+  position: absolute;
+  width: var(--note, 0.6rem);
+  height: var(--note, 0.6rem);
+  margin: calc(var(--note, 0.6rem) / -2) 0 0 calc(var(--note, 0.6rem) / -2);
+  border-radius: 50%;
+  background: var(--c-official);
+  box-shadow: 0 0 0 calc(var(--note, 0.6rem) * 0.3) var(--bg);
+  pointer-events: none;
+}
+/* The same point inside a sentence, where the key explains it. */
+.note--key {
+  position: static;
+  display: inline-block;
+  margin: 0 0.1em;
+  vertical-align: 0.05em;
+  --note: 0.5em;
+  box-shadow: none;
+}

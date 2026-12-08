@@ -280,26 +280,12 @@ html:has(.score--open) {
   top: calc(14 / 128 * 100%);
   bottom: calc(14 / 128 * 100%);
 }
-/* A stave at rest: an issue with nothing to draw in this city. The row keeps its place in
-   the system, and the system does not open at it. */
-.stave--rest .stave__plot {
-  cursor: auto;
+/* A yearly figure on a row and on the open stave: a small point on the line. */
+.stave__plot .note {
+  --note: 5px;
 }
-.stave--rest .stave__name,
-.stave__rest {
-  color: var(--fg-3);
-}
-.stave__rest {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: var(--t-micro);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.stave--rest .stave__field::after {
-  display: none;
+.stave__open .note {
+  --note: 7px;
 }
 
 /* ---------- The opening: the stave being read ---------- */
@@ -319,7 +305,9 @@ html:has(.score--open) {
   white-space: nowrap;
 }
 /* The measure's name holds under the staves for as long as its stave is being read, so the
-   figure below it always has its subject. */
+   figure below it always has its subject. It is held by the reading's own words (.stave__body),
+   not by the opening's full height, so it leaves with the last of them and never hangs over
+   an empty band. */
 .stave__title {
   position: sticky;
   top: calc(var(--head) + var(--lip) + var(--k) * var(--row));
@@ -332,6 +320,16 @@ html:has(.score--open) {
   font-weight: 600;
   line-height: 1.25;
   text-wrap: balance;
+}
+/* What scrolls up under the held name goes under a soft edge, so a line passing beneath it is
+   not cut off flat. */
+.stave__title::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(var(--open-h) * 0.04);
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
 }
 .stave__title a {
   text-decoration-color: var(--line-strong);
@@ -517,8 +515,7 @@ html:has(.score--open) {
   transition: clip-path 0.18s linear;
 }
 .js .score--open .stave[data-reveal] .stave__plot .dot,
-.js .score--open .stave[data-reveal] .gaptick,
-.js .score--open .stave[data-reveal] .stave__rest {
+.js .score--open .stave[data-reveal] .gaptick {
   opacity: 0;
 }
 .js .score--open .stave[data-reveal] .stave__name {
@@ -530,7 +527,6 @@ html:has(.score--open) {
 }
 .js .score--open .stave[data-reveal].is-in .stave__plot .dot,
 .js .score--open .stave[data-reveal].is-in .gaptick,
-.js .score--open .stave[data-reveal].is-in .stave__rest,
 .js .score--open .stave[data-reveal].is-in .stave__name {
   opacity: 1;
 }

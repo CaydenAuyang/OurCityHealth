@@ -21,7 +21,6 @@ const HA = 230;
 const HB = 130;
 const inWin = <T extends { t: number }>(pts: T[]) => pts.filter((p) => p.t >= t0 && p.t <= t1);
 const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
-const ticks = yearTicks(t0, t1);
 
 // Panel A: official.
 const step = o ? (o.frequency === 'A' ? 12 : o.frequency === 'Q' ? 3 : 1) : 1;
@@ -38,6 +37,24 @@ const voices = ([issue.news, issue.search].filter((a) => a && a.drawn) as NonNul
   const trend = a.trend.map((p) => ({ t: p.t, v: p.v * 100 }));
   return { a, raw, trend, scale: scaleFor([...inWin(raw), ...inWin(trend)].map((p) => p.v), true) };
 });
+
+// The time axis. A yearly figure standing alone is labelled with its own year, under its own point;
+// everything else is marked at each January.
+const ownYears = !!o && !!sa && o.frequency === 'A' && voices.length === 0;
+const ticks = ownYears
+  ? [...new Map(o.components.flatMap((k) => inWin(k.display).map((p) => [p.t, { year: p.period, x: pct(p.t) }] as const))).values()].sort((a, b) => a.x - b.x)
+  : yearTicks(t0, t1);
+
+// What the lines are, said once under the chart, and only for the lines drawn here.
+const yearly = !!o && !!sa && o.frequency === 'A';
+const averaged = (!!o && !!sa && o.smoothed) || voices.length > 0;
+const notes = [
+  yearly ? (voices.length ? 'Official: each point is one year\u2019s figure, joined to the next by a straight line.' : 'Each point is one year\u2019s figure. A straight line joins it to the next.') : '',
+  averaged
+    ? `${yearly ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
+    : '',
+  !yearly && !averaged && o && sa ? `The line joins the figures as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.` : '',
+].filter(Boolean);
 
 // What the playhead reads out here: the bold lines, which are the same measure as the headline.
 const play = JSON.stringify([
@@ -80,6 +97,7 @@ const play = JSON.stringify([
               {o.smoothed && o.components.map((k) => <path class="voice voice--official voice--raw" d={linePath(k.display, t0, t1, sa, HA, step)} />)}
               {o.components.map((k) => <path class="voice voice--official" d={linePath(o.smoothed ? k.trend : k.display, t0, t1, sa, HA, step)} />)}
             </svg>
+            {o.frequency === 'A' && o.components.flatMap((k) => inWin(k.display).map((p) => <i class="note" style={`left:${pct(p.t).toFixed(3)}%;top:${((sa.y(p.v, HA) / HA) * 100).toFixed(2)}%`} />))}
           </div>
         </div>
       )
@@ -113,7 +131,7 @@ const play = JSON.stringify([
   <div class="chart__x" aria-hidden="true" data-trace-exempt="axis-tick">
     {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x}%`}>{t.year}</span>)}
   </div>
-  <p class="caption chart__note" data-trace-exempt="prose">Bold lines: the average of the 12 months ending at each point, where the figures are monthly. Faint lines: the monthly figures.</p>
+  <p class="caption chart__note" data-trace-exempt="prose">{notes.join(' ')}</p>
 </div>
 
 <style>
@@ -160,6 +178,10 @@ const play = JSON.stringify([
     width: 100%;
     height: 100%;
     overflow: visible;
+  }
+  /* A yearly figure is a point on the line. */
+  .panel__lines .note {
+    --note: 7px;
   }
   .grid {
     stroke: var(--rule);

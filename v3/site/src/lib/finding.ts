@@ -1,9 +1,10 @@
 // One finding per city, picked by rule and written by template (BRIEF.md rule 1).
 // The rule: among the city's gaps (a run of months in which the official figure and
 // an attention voice moved in opposite directions), take the longest; if two are as
-// long, the one that ended most recently. A city with no gap leads with its first
-// issue that has an official figure. Nothing here is chosen by hand or by a model.
+// long, the one that ended most recently. A city with no gap leads with the issue whose
+// official line has the most figures to draw. Nothing here is chosen by hand or by a model.
 import type { CityVM, GapVM, IssueVM } from './data';
+import { officialFigures } from './score';
 import { period, type Part } from './sentence';
 
 export interface Finding {
@@ -22,8 +23,18 @@ export function findingFor(city: CityVM): Finding | undefined {
     }
   }
   if (best) return { city, ...best };
-  const issue = city.issues.find((i) => i.official);
-  return issue && { city, issue };
+  // No gap: the issue whose official line has the most figures to draw, the first of them in
+  // the issue list's order. A city with no line to draw has no finding.
+  let lead: IssueVM | undefined;
+  let most = 0;
+  for (const issue of city.issues) {
+    const n = officialFigures(issue, city.t0, city.t1);
+    if (n > most) {
+      most = n;
+      lead = issue;
+    }
+  }
+  return lead && { city, issue: lead };
 }
 
 /** The pieces of the sentence, kept apart so the page can set each voice's words in its own line style. */

@@ -2,13 +2,15 @@
 // A city, by day: its name over one issue's lines, then the score. One graphic, every issue
 // on one shared time axis, open at the stave being read (DESIGN.md sections 16 and 22).
 import '../../styles/city.css';
+import Parts from '../../components/Parts.astro';
 import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { loadCities, type CityVM } from '../../lib/data';
+import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
-import { splitIssues } from '../../lib/score';
+import { ownWindow, scoreVoices } from '../../lib/score';
+import { officialReading, period } from '../../lib/sentence';
 import { capital, countWord, listOf } from '../../lib/words';
 
 export function getStaticPaths() {
@@ -18,13 +20,19 @@ interface Props {
   city: CityVM;
 }
 const { city } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const lead = findingFor(city);
-const { staves, coda } = splitIssues(city.issues);
+// A stave is an issue with a line to draw. The rest are named once, in words, and take no row.
+const staves = city.issues.filter((i) => scoreVoices(i, city.t0, city.t1).length > 0);
+const unstaved = city.issues.filter((i) => !staves.includes(i));
 const has = {
   news: city.issues.some((i) => i.news?.drawn),
   search: city.issues.some((i) => i.search?.drawn),
 };
 const heard = [has.news && 'what local news covers', has.search && 'what people search for'].filter(Boolean) as string[];
+const freqs = new Set(staves.flatMap((i) => (i.official ? [i.official.frequency] : [])));
+const yearly = freqs.has('A');
+const monthly = freqs.has('M') || freqs.has('Q') || has.news || has.search;
 // One credit line per source, in the source's own wording where it sets one. Each issue page repeats its own beside the figure.
 const credits = [...new Map(city.issues.flatMap((i) => (i.official ? [i.official] : [])).map((o) => [o.creditT.text, o])).values()];
 const words = city.name.split(' ');
@@ -36,25 +44,43 @@ const drawn = lead
       ...(lead.issue.search?.drawn ? [{ id: 'search', words: 'what people search for' }] : []),
     ]
   : [];
+// A yearly line standing alone is drawn over its own years, like notes across a staff, and the sentence under it says which years.
+const alone = Boolean(lead && lead.issue.official?.frequency === 'A' && drawn.length === 1);
+const win = lead && alone ? ownWindow(lead.issue, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
+const leadLine = lead && alone ? scoreVoices(lead.issue, city.t0, city.t1).find((v) => v.id === 'official') : undefined;
+// With no line to draw, the page says what the newest official figure is and lists what was collected.
+const collected = city.issues.filter((i) => i.official);
+const newest = collected
+  .flatMap((i) => i.official!.components.flatMap((k) => (k.latest && k.raw.length ? [{ t: k.raw[k.raw.length - 1].t, period: k.latest.period }] : [])))
+  .sort((a, b) => b.t - a.t)[0];
+const uncollected = city.issues.filter((i) => !i.official);
+const issueLink = (i: IssueVM) => `${base}/${city.id}/${i.id}/`;
 // The name is set as large as its length allows: by its whole length on a wide screen, by its longest word on a phone.
 const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
 <Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how="#how">
-  <header class="cityhead" data-cityhead>
-    {
-      lead && (
-        <div class="cityhead__lines" data-own-pointer>
-          <Strip issue={lead.issue} t0={city.t0} t1={city.t1} ends={false} />
-        </div>
-      )
-    }
+  <header class:list={['cityhead', { 'cityhead--silent': !lead }]} data-cityhead>
+    <div class="cityhead__lines" data-own-pointer>
+      {
+        lead ? (
+          <Strip issue={lead.issue} t0={win.t0} t1={win.t1} ends={false} />
+        ) : (
+          // No line yet: the staff stands empty, as a score does before its first note.
+          <div class="strip strip--silent" aria-hidden="true">
+            <svg class="strip__staff" viewBox="0 0 1000 200" preserveAspectRatio="none">
+              {[48, 74, 100, 126, 152].map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2="1000" y1={y} y2={y} />)}
+            </svg>
+          </div>
+        )
+      }
+    </div>
     <h1 class="display cityhead__name" style={nameSize}>
       {words.map((w, i) => <span>{w}{i < words.length - 1 ? ' ' : ''}</span>)}
     </h1>
     <div class="cityhead__foot">
       {
-        lead && (
+        lead ? (
           <p class="cityhead__what">
             {drawn.length > 1 ? 'These lines are' : 'This line is'} {lead.issue.name.toLowerCase()}:{' '}
             {drawn.map((v, i) => (
@@ -62,40 +88,106 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 {i > 0 && (i === drawn.length - 1 ? ' and ' : ', ')}
                 <span class="cityhead__voice"><i class={`mark mark--${v.id}`} aria-hidden="true" />{v.words}</span>
               </>
-            ))}.
+            ))}{leadLine && (<>, one point a year, <span class="cityhead__voice"><Parts parts={[period(leadLine.from), ' to ', period(leadLine.to)]} /></span></>)}.
+          </p>
+        ) : (
+          <p class="cityhead__what">
+            No line to draw yet.{' '}
+            {newest ? (<>The newest official figure here is from <Parts parts={[period(newest.period)]} />, before this score begins.</>) : 'No official figures have been collected here yet.'}
           </p>
         )
       }
-      <a class="cityhead__down" href="#score"><span class="ul">Read the score</span></a>
+      <a class="cityhead__down" href="#score"><span class="ul">{lead ? 'Read the score' : 'See what there is'}</span></a>
     </div>
     <canvas class="arrive" data-arrive-canvas aria-hidden="true"></canvas>
   </header>
 
   <div class="sheet">
-    <div id="score" class="sheet__score">
-      <Score city={city}>
-        <section slot="intro" class="key" id="how" aria-labelledby="key-h">
-          <h2 id="key-h" class="key__h">How to read it</h2>
-          <p class="display key__line">
-            {capital(countWord(city.issues.length))} staves, one for each issue. Closed, a stave is one line: <i class="mark" aria-hidden="true" /> the official figure.{
-              (has.news || has.search) && (
-                <>
-                  {' '}Open, it adds{' '}
-                  {has.news && (<><i class="mark mark--news" aria-hidden="true" /> local news</>)}
-                  {has.news && has.search && ' and '}
-                  {has.search && (<><i class="mark mark--search" aria-hidden="true" /> what people search for</>)}.
-                </>
-              )
+    {
+      staves.length > 0 ? (
+        <div id="score" class="sheet__score">
+          <Score city={city} issues={staves}>
+            <section slot="intro" class="key" id="how" aria-labelledby="key-h">
+              <h2 id="key-h" class="key__h">How to read it</h2>
+              <p class="display key__line">
+                {staves.length === 1
+                  ? 'One stave, for the one issue with figures to draw.'
+                  : `${capital(countWord(staves.length))} staves, one for each issue${unstaved.length ? ' with figures to draw' : ''}.`}{' '}
+                Closed, a stave is one line: <i class="mark" aria-hidden="true" /> the official figure.{
+                  (has.news || has.search) && (
+                    <>
+                      {' '}Open, it adds{' '}
+                      {has.news && (<><i class="mark mark--news" aria-hidden="true" /> local news</>)}
+                      {has.news && has.search && ' and '}
+                      {has.search && (<><i class="mark mark--search" aria-hidden="true" /> what people search for</>)}.
+                    </>
+                  )
+                }
+              </p>
+              <div class="key__notes">
+                <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual{(has.news || has.search) && ', or attention is higher than usual'}.</p>
+                {
+                  monthly ? (
+                    <p>
+                      Where figures are monthly, each point is the average of the twelve months ending there.{yearly && (<> A yearly figure is a point <i class="note note--key" aria-hidden="true" /> on the line.</>)} Move along any stave, or touch it, and every stave reads out that month.
+                    </p>
+                  ) : (
+                    <p>Every figure here is yearly. Each one is a point <i class="note note--key" aria-hidden="true" /> and a straight line joins it to the next. Move along any stave, or touch it, and every stave reads out that year.</p>
+                  )
+                }
+                {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions. On a closed stave it is a small mark under the line.</p>}
+                {
+                  unstaved.length > 0 && (
+                    <p class="key__rest">
+                      Too few figures to draw a line yet:{' '}
+                      {unstaved.map((i, n) => (
+                        <>
+                          {n > 0 && (n === unstaved.length - 1 ? ' and ' : ', ')}
+                          <a href={issueLink(i)}>{i.name.toLowerCase()}</a>
+                        </>
+                      ))}.
+                    </p>
+                  )
+                }
+              </div>
+            </section>
+          </Score>
+        </div>
+      ) : (
+        <section id="score" class="sofar" aria-labelledby="sofar-h">
+          <h2 id="sofar-h" class="display sofar__h">The figures so far</h2>
+          <p class="sofar__lead">A line needs at least two figures since the score begins. {city.name} has none that recent yet, so nothing is drawn. This is what has been collected.</p>
+          <ul class="sofar__list">
+            {
+              collected.map((i) => {
+                const o = i.official!;
+                return (
+                  <li class="sofar__item">
+                    <p class="sofar__issue">{i.name}</p>
+                    <h3 class="sofar__title">
+                      <a href={issueLink(i)}><Traced t={o.titleT} /></a>
+                    </h3>
+                    {o.components.map((k) => {
+                      const r = officialReading(o, k);
+                      return (
+                        r && (
+                          <p class="reading">
+                            {r.figure.length > 0 && (<span class="reading__fig"><Parts parts={r.figure} /></span>)}
+                            <span class="reading__rest"><Parts parts={r.rest} /></span>
+                          </p>
+                        )
+                      );
+                    })}
+                    {!o.published && <p class="sofar__note">Check still open.</p>}
+                  </li>
+                );
+              })
             }
-          </p>
-          <div class="key__notes">
-            <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
-            <p>Where figures are monthly, each point is the average of the twelve months ending there. Move along any stave, or touch it, and every stave reads out that month.</p>
-            {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions. On a closed stave it is a small mark under the line.</p>}
-          </div>
+          </ul>
+          {uncollected.length > 0 && <p class="sofar__rest">No official figures collected yet for {listOf(uncollected.map((i) => i.name.toLowerCase()))}.</p>}
         </section>
-      </Score>
-    </div>
+      )
+    }
 
     <section class="colophon" aria-labelledby="colophon-h">
       <h2 id="colophon-h" class="display">About these figures</h2>
@@ -125,8 +217,8 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
         <div>
           <h3 class="label">Status</h3>
           {!city.gatesFrozen && <p>Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
-          {city.gapsProvisional && coda.length + staves.length > 0 && (has.news || has.search) && <p>The gap bands are provisional. They use the measure from the study this site grew out of, and will be replaced by a stricter rule.</p>}
-          <p>Every figure is computed from a public data file. Open any stave's title to see how each one is made and where it comes from.</p>
+          {city.gapsProvisional && (has.news || has.search) && <p>The gap bands are provisional. They use the measure from the study this site grew out of, and will be replaced by a stricter rule.</p>}
+          <p>Every figure is computed from a public data file. Open any {staves.length ? "stave's" : "figure's"} title to see how each one is made and where it comes from.</p>
         </div>
       </div>
     </section>
