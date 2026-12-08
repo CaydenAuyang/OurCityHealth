@@ -151,10 +151,18 @@ export function attentionSentence(a: AttentionVM): Part[] {
   return parts;
 }
 
+/** A gap in its parts, for a page that sets them in columns: when it ran, what the official figure did, which voice, and which way it went. */
+export function gapParts(g: GapVM): { when: Part[]; official: 'getting worse' | 'getting better'; who: 'news coverage' | 'search interest'; attention: 'rising' | 'falling' } {
+  return {
+    when: [period(g.startText), ' to ', period(g.endText)],
+    official: g.officialDirection === 'worsening' ? 'getting worse' : 'getting better',
+    who: g.voice === 'news' ? 'news coverage' : 'search interest',
+    attention: g.attentionDirection === 'rising' ? 'rising' : 'falling',
+  };
+}
+
 /** A gap in words. It says what moved and never why. */
 export function gapSentence(g: GapVM): Part[] {
-  const who = g.voice === 'news' ? 'news coverage' : 'search interest';
-  const off = g.officialDirection === 'worsening' ? 'the official figure was getting worse' : 'the official figure was getting better';
-  const att = g.attentionDirection === 'rising' ? `${who} was rising` : `${who} was falling`;
-  return [period(g.startText), ' to ', period(g.endText), `: ${off} while ${att}.`];
+  const { when, official, who, attention } = gapParts(g);
+  return [...when, `: the official figure was ${official} while ${who} was ${attention}.`];
 }

@@ -454,6 +454,26 @@ for (const path of ISSUE_PAGES) {
       expect(await table.locator('tbody tr').count()).toBeGreaterThan(100);
       expect(await table.locator('thead th[scope="col"]').count()).toBeGreaterThan(1);
     });
+
+    test('each gap reads as one plain sentence, and a part\u2019s note never sits in its column on a wide page', async ({ page }) => {
+      await page.goto(path);
+      const rows = page.locator('.gaps__item');
+      if ((await rows.count()) === 0) test.skip();
+      // What a screen reader is given, whatever the columns show.
+      for (const text of await rows.evaluateAll((els) => els.map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))) {
+        expect(text).toMatch(/^[A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4} ?: the official figure was getting (better|worse) while (news coverage|search interest) was (rising|falling) ?\.$/);
+      }
+      const { wide, clear } = await page.evaluate(() => {
+        const wide = matchMedia('(min-width: 56.01rem)').matches;
+        const clear = [...document.querySelectorAll('.block__note')].every((note) => {
+          const matter = [...note.parentElement!.children].find((el) => el !== note && el.tagName !== 'H2')!;
+          const [n, m] = [note.getBoundingClientRect(), matter.getBoundingClientRect()];
+          return wide ? n.right <= m.left : n.bottom <= m.top;
+        });
+        return { wide, clear };
+      });
+      expect(clear, wide ? 'a note stands in the margin, left of what it describes' : 'a note comes before what it describes').toBe(true);
+    });
   });
 }
 
