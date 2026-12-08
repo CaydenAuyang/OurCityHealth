@@ -21,6 +21,10 @@ from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
+from ..search import build as search_build
+from ..search import config as search_config
+from ..search import plan as search_plan
+from ..search_shares import index_fine_enough
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
 
@@ -424,6 +428,20 @@ def _attention_breaks(ctx: Context, code: str, source: str) -> list[dict]:
 
 
 # ------------------------------------------------------------------ search
+def _search_provenance(ctx: Context) -> dict:
+    out = ctx.provenance(
+        "search_attention_monthly.csv",
+        "search_term_sets.json",
+        "study_trends/trends_raw_long.csv",
+    )
+    out["note"] = (
+        "Built from the published data of the fall 2026 study Measuring What Matters. The "
+        "index fields come from the study's raw Trends downloads, which it kept but did not "
+        "publish. No new data were pulled and no model was called."
+    )
+    return out
+
+
 def build_search(ctx: Context, code: str) -> dict:
     city = ctx.by_code[code]
     cfg = ctx.attention_cfg["search"]
@@ -453,6 +471,18 @@ def build_search(ctx: Context, code: str) -> dict:
     }
     fct = {k: facts.share_facts(series[k]) for k in issues}
     ranks = _rank({k: (fct[k] or {}).get("mean_latest_12m") for k in issues})
+    # The set's own index from the raw downloads of its request. Economy, the reference, is in
+    # every request; its index comes from the first (A), as in the pipeline's search build.
+    downloads_raw = load.trends_downloads()
+    min_median = float(search_config.pulls()["index_min_median"])
+    own = search_plan.study_index_sets().get(city["id"])
+    index = {}
+    for k in issues:
+        first = request[k].split("+")[0]
+        solo = (
+            search_build.index_pulls(own[0], k, own[2][k], search_config.RAW_DIR) if own else None
+        )
+        index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k)
     categories = {}
     for k in issues:
         zshare = num(zero[k] / len(months), 6)
@@ -474,6 +504,11 @@ def build_search(ctx: Context, code: str) -> dict:
             "ratio_to_reference": ratio[k],
             "facts": f,
         }
+        source, (mean, sd) = index[k]
+        if index_fine_enough(mean, min_median):
+            categories[k]["index"] = [num(mean.get(m), 6) for m in months]
+            categories[k]["index_pull_sd"] = [num(sd.get(m), 6) for m in months]
+            categories[k]["index_request"] = source
     rest = [k for k in cats if k not in issues]
     downloads = max(r["n_downloads"] for r in rows)
     return {
@@ -518,7 +553,7 @@ def build_search(ctx: Context, code: str) -> dict:
                 for i in range(len(months))
             ],
         },
-        "provenance": ctx.provenance("search_attention_monthly.csv", "search_term_sets.json"),
+        "provenance": _search_provenance(ctx),
     }
 
 

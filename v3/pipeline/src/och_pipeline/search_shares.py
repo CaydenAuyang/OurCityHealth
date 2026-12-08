@@ -10,10 +10,15 @@ Ported from the math in ``src/trends/build_trends.py`` of the fall 2026 study (i
    share is missing for that month.
 5. A set that reads zero in more than a threshold share of months is sparse. It stays in the
    denominator. No set is dropped or patched.
+
+The set's own index (``index_across_pulls``) is a second form of the same series for the
+alignment method: the raw Trends value on the scale of its own request, averaged across pulls
+and not divided by any other set, with the spread between pulls. It is not in the study.
 """
 
 from __future__ import annotations
 
+import statistics
 from collections.abc import Mapping, Sequence
 
 
@@ -68,3 +73,25 @@ def zero_month_share(downloads: Sequence[Mapping[str, Mapping[str, float]]], nam
         return 0.0
     zero = sum(1 for m in months if any(dl.get(m, {}).get(name) == 0 for dl in downloads))
     return zero / len(months)
+
+
+def index_across_pulls(
+    downloads: Sequence[Mapping[str, Mapping[str, float]]], name: str
+) -> tuple[dict[str, float | None], dict[str, float | None]]:
+    """A set's own Trends value by month: the mean across downloads and the sample standard
+    deviation across downloads (None with fewer than two downloads for that month)."""
+    months = sorted({m for dl in downloads for m in dl})
+    mean: dict[str, float | None] = {}
+    sd: dict[str, float | None] = {}
+    for m in months:
+        vals = [dl[m][name] for dl in downloads if m in dl and dl[m].get(name) is not None]
+        mean[m] = sum(vals) / len(vals) if vals else None
+        sd[m] = statistics.stdev(vals) if len(vals) >= 2 else None
+    return mean, sd
+
+
+def index_fine_enough(mean: Mapping[str, float | None], min_median: float) -> bool:
+    """Whether a set's own index moves in steps small enough to read: its median monthly value
+    is at least ``min_median`` (Trends reports whole numbers)."""
+    vals = [v for v in mean.values() if v is not None]
+    return bool(vals) and statistics.median(vals) >= min_median
