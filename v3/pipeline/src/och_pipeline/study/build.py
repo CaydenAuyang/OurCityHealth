@@ -16,6 +16,8 @@ import numpy as np
 
 from .. import __version__, config, facts, gates
 from .. import pairs as P
+from ..alignment import build as alignment_build
+from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
 from ..news import publish as news_publish
 from ..official import build as official_build
@@ -600,102 +602,6 @@ def build_validation(ctx: Context, code: str) -> dict:
     }
 
 
-# ------------------------------------------------------------------ alignment and gaps
-def build_alignment(ctx: Context, published: dict) -> dict:
-    """published: (city id, issue, voice) -> bool, from the voice files."""
-    table = RP.pair_table()
-    cities: dict = {}
-    for row in table:
-        cid = ctx.by_code[row["city"]]["id"]
-        issue, voice = row["category"], row["source"]
-        if issue not in ctx.issue_ids("official"):
-            continue
-        n = int(row["n"]) if row.get("n") is not None else None
-        check = gates.alignment_check(n, ctx.gates)
-        both = bool(published.get((cid, issue, "official")) and published.get((cid, issue, voice)))
-        entry = {
-            "published": check["passes"] and both and not row["excluded"],
-            "gate": gates.gate([check]),
-            "excluded": row["excluded"],
-            "indicator": row["indicator"],
-            "frequency": row["freq"],
-            "n": n,
-            "n_eff_years": row.get("n_eff_years"),
-            "first": row.get("first"),
-            "last": row.get("last"),
-            "r": row.get("r"),
-            "r_ci_low": row.get("r_ci_low"),
-            "r_ci_high": row.get("r_ci_high"),
-            "slope": row.get("slope_sd"),
-            "p": row.get("p"),
-            "p_adjusted": row.get("p_bh"),
-            "opposite_share": row.get("opposite_share"),
-            "opposite_n": int(row["opposite_n"]) if row.get("opposite_n") is not None else None,
-            "band": None,
-        }
-        cities.setdefault(cid, {}).setdefault(issue, {})[voice] = entry
-    return {
-        "contract_version": ctx.contract,
-        "basis": BASIS,
-        "method": {
-            "summary": (
-                "Yearly change in the official indicator, signed so that positive means worse, "
-                "against the yearly change in the attention share over the same window. Both "
-                "are in standard deviations. r is their correlation, with a 95% interval from "
-                "a block bootstrap. slope is attention change per unit of official change."
-            ),
-            "interval_caution": (
-                "On unrelated made-up series the study's intervals excluded zero more often "
-                "than they should, so these intervals are likely too narrow."
-            ),
-            "bootstrap_reps": RP.CHECK_REPS,
-            "bands": "Not set yet. Thread 7 defines bands and reliability.",
-        },
-        "cities": cities,
-        "provenance": ctx.provenance("yearly_changes.csv", "results.json"),
-    }
-
-
-def build_gaps(ctx: Context, code: str) -> dict:
-    city = ctx.by_code[code]
-    runs = [r for r in RP.h3_block()["runs"] if r["city"] == code]
-    official_issues = ctx.issue_ids("official")
-    return {
-        "contract_version": ctx.contract,
-        "city": city["id"],
-        "basis": BASIS,
-        "status": "provisional",
-        "method": {
-            "name": "study_opposite_runs",
-            "summary": (
-                "Runs of six or more consecutive months in which the yearly change in "
-                "attention and the yearly change in the official indicator had opposite signs. "
-                "This is the study's measure. It is not the v3 gap rule, which also needs a "
-                "minimum size, agreement between two forms of the attention measure and "
-                "false-discovery control."
-            ),
-            "thresholds_committed": False,
-            "min_months": 6,
-        },
-        "gaps": [
-            {
-                "issue": r["category"],
-                "voice": r["source"],
-                "start": r["start"],
-                "end": r["end"],
-                "months": r["months"],
-                "official_direction": r["official_direction"],
-                "attention_direction": r["attention_direction"],
-                "mean_official_change_sd": r["mean_official_change_sd"],
-                "mean_attention_change_sd": r["mean_attention_change_sd"],
-            }
-            for r in sorted(runs, key=lambda r: (r["category"], r["source"], r["start"]))
-            if r["category"] in official_issues
-        ],
-        "provenance": ctx.provenance("yearly_changes.csv"),
-    }
-
-
 # ------------------------------------------------------------------ whole build
 def _monthly_freshness(ctx: Context, last_month: str, lag: int) -> dict:
     expected = add_months(last_month + "-01", 1 + lag)
@@ -731,7 +637,6 @@ def build_all() -> dict[str, str]:
         docs[f"validation/{cid}.json"] = (
             pulled["validation"] if pulled else build_validation(ctx, code)
         )
-        docs[f"gaps/{cid}.json"] = build_gaps(ctx, code)
         for k, c in news["categories"].items():
             published[(cid, k, "news")] = c["published"]
         for k, c in search["categories"].items():
@@ -813,13 +718,18 @@ def build_all() -> dict[str, str]:
     docs.update(extra["docs"])
     city_rows.extend(extra["rows"])
     status_cities.update(extra["status"])
-    alignment = build_alignment(ctx, published)
+    # Alignment and gaps (Thread 7) are computed from the voice files built above, whatever
+    # their basis, for every city that has a news or a search file.
+    aligned = alignment_build.build(
+        docs, [row["id"] for row in city_rows], ctx.issues, ctx.gates, ctx.contract
+    )
+    docs.update(aligned)
+    alignment = aligned["alignment.json"]
     for row in city_rows:
         pairs = alignment["cities"].get(row["id"], {})
         row["voices"]["alignment"] = {
             "published": any(e["published"] for v in pairs.values() for e in v.values()),
         }
-    docs["alignment.json"] = alignment
     docs["cities.json"] = {
         "contract_version": ctx.contract,
         "gates_frozen": bool(ctx.gates["frozen"]),
@@ -909,6 +819,11 @@ def build_methods(ctx: Context) -> dict:
                 "model": lab["third_pass_model"],
                 "model_details": _model_details(lab["third_pass_model"]),
             },
+        },
+        "alignment": {
+            "thresholds_file": "v3/pipeline/config/thresholds.yml",
+            "thresholds_sha256": alignment_rules.thresholds_sha256(),
+            "thresholds": alignment_rules.thresholds(),
         },
         "provenance": ctx.provenance("yearly_changes.csv", "results.json", "model_versions.json"),
     }

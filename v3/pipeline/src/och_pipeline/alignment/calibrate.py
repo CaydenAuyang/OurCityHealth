@@ -1,0 +1,232 @@
+"""Score the alignment and gap code on made-up series and write the table.
+
+``python -m och_pipeline alignment calibrate`` writes v3/docs/alignment/calibration.md. It
+takes several minutes. Every series is made up (made_up.py) and the seeds are fixed, so the
+same code gives the same table.
+"""
+
+from __future__ import annotations
+
+import os
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+from . import core, rules
+from . import made_up as MU
+
+OUT = Path(__file__).resolve().parents[4] / "docs" / "alignment" / "calibration.md"
+NULL_CASES = [("M", 83), ("M", 142), ("M", 274), ("Q", 83), ("Q", 274), ("A", 142), ("A", 274)]
+COVER_CASES = [("M", 83), ("M", 274), ("Q", 142), ("A", 274)]
+PLANTED = [
+    # months of history, months of the planted stretch, its size, memory of the background
+    (83, 18, 2.0, 0.9),
+    (83, 24, 3.0, 0.9),
+    (83, 36, 3.0, 0.9),
+    (142, 24, 3.0, 0.9),
+    (274, 24, 3.0, 0.9),
+    (274, 36, 3.0, 0.9),
+    (274, 24, 2.0, 0.5),
+]
+TAIL_CASES = [("walk", "M", 83), ("spiky", "M", 83), ("spiky", "M", 142)]
+
+
+def production() -> core.Settings:
+    """The committed settings, with the gap test's redraws held to one batch."""
+    th = rules.thresholds()
+    return core.Settings(
+        draws=int(th["interval"]["draws"]),
+        max_draws=int(th["interval"]["draws"]),
+        enough_exceedances=int(th["gaps"]["enough_exceedances"]),
+        seed=int(th["interval"]["seed"]),
+        gap=core.GapRule(int(th["gaps"]["min_months"]), float(th["gaps"]["min_size"])),
+        window_min_frac=float(th["matching"]["window_min_share"]),
+    )
+
+
+def _null(job: tuple) -> dict:
+    kind, freq, months, trials, seed = job
+    r = MU.null_rates(kind, freq, months, trials, seed, production())
+    p = r.pop("gap_p")
+    r["gap_p_below_002"] = float((p < 0.002).mean())
+    return r
+
+
+def _cover(job: tuple) -> dict:
+    kind, freq, months, rho, trials, seed = job
+    return MU.coverage(kind, freq, months, rho, trials, seed)
+
+
+def _planted(job: tuple) -> dict:
+    months, length, size, phi, trials, seed = job
+    rng = np.random.default_rng(seed)
+    th = rules.thresholds()
+    cfg = core.Settings(
+        draws=int(th["interval"]["draws"]),
+        max_draws=20000,
+        enough_exceedances=int(th["gaps"]["enough_exceedances"]),
+        seed=int(th["interval"]["seed"]),
+        gap=core.GapRule(int(th["gaps"]["min_months"]), float(th["gaps"]["min_size"])),
+    )
+    ps = []
+    for t in range(trials):
+        off, att = MU.with_planted_gap(months, months // 2, length, rng, size=size, phi=phi)
+        res = core.analyse(off, att, primary="share", level="rate", settings=cfg, seed_key=t)
+        ps.append(res["gaps"]["p"])
+    p = np.array(ps)
+    return {
+        "months": months,
+        "length": length,
+        "size": size,
+        "phi": phi,
+        "trials": trials,
+        "median_p": float(np.median(p)),
+        "below_05": float((p < 0.05).mean()),
+        "below_01": float((p < 0.01).mean()),
+        "below_001": float((p < 0.001).mean()),
+    }
+
+
+def run(trials: int = 400, workers: int | None = None) -> dict:
+    null_jobs = [
+        (kind, freq, months, trials, 1000 + i)
+        for i, (kind, (freq, months)) in enumerate((k, c) for c in NULL_CASES for k in MU.KINDS)
+    ]
+    cover_jobs = [
+        (kind, freq, months, rho, trials, 2000 + i)
+        for i, (kind, (freq, months), rho) in enumerate(
+            (k, c, rho)
+            for c in COVER_CASES
+            for k in ("ar9", "walk", "walk+noise")
+            for rho in (0.3, 0.6)
+        )
+    ]
+    planted_jobs = [(*p, max(20, trials // 10), 3000 + i) for i, p in enumerate(PLANTED)]
+    tail_jobs = [(k, f, m, trials * 10, 4000 + i) for i, (k, f, m) in enumerate(TAIL_CASES)]
+    with ProcessPoolExecutor(max_workers=workers or os.cpu_count()) as pool:
+        tail = pool.map(_null, tail_jobs)
+        null = pool.map(_null, null_jobs)
+        cover = pool.map(_cover, cover_jobs)
+        planted = pool.map(_planted, planted_jobs)
+        return {
+            "trials": trials,
+            "null": list(null),
+            "cover": list(cover),
+            "planted": list(planted),
+            "tail": list(tail),
+        }
+
+
+def _pct(x: float) -> str:
+    return f"{100 * x:.1f}%"
+
+
+def markdown(res: dict) -> str:
+    th = rules.thresholds()
+    rates = [r["interval_excludes_zero"] for r in res["null"]]
+    gaps = [r["gap_p_below_05"] for r in res["null"]]
+    lines = [
+        "# Alignment and gaps on made-up series",
+        "",
+        "Written by `python -m och_pipeline alignment calibrate`. Do not edit by hand. Every "
+        "series here is made up, so the right answer is known. The method is in "
+        "`v3/docs/ALIGNMENT.md` and the settings are the committed ones in "
+        f"`v3/pipeline/config/thresholds.yml` (SHA-256 `{rules.thresholds_sha256()[:12]}`, "
+        f"{th['interval']['draws']} redraws).",
+        "",
+        "## Unrelated series",
+        "",
+        f"{res['trials']} pairs per row. The two series have nothing to do with each other, so "
+        "a 95% interval should exclude zero about 5% of the time and the gap test should give "
+        "p below 0.05 about 5% of the time. With this many pairs a rate between about 3% and "
+        "7% is what a true 5% looks like.",
+        "",
+        f"Across the rows the interval wrongly excluded zero {_pct(min(rates))} to "
+        f"{_pct(max(rates))} of the time (mean {_pct(float(np.mean(rates)))}), and the gap test "
+        f"gave p below 0.05 {_pct(min(gaps))} to {_pct(max(gaps))} of the time (mean "
+        f"{_pct(float(np.mean(gaps)))}).",
+        "",
+        "| Official series | Months of attention | Matched periods | Kind of series | "
+        "Interval excludes zero | Gap p below 0.05 | Gap p below 0.01 |",
+        "| :-- | --: | --: | :-- | --: | --: | --: |",
+    ]
+    name = {"M": "monthly", "Q": "quarterly", "A": "yearly"}
+    for r in res["null"]:
+        lines.append(
+            f"| {name[r['freq']]} | {r['months']} | {r['periods']} | {r['kind']} | "
+            f"{_pct(r['interval_excludes_zero'])} | {_pct(r['gap_p_below_05'])} | "
+            f"{_pct(r['gap_p_below_01'])} |"
+        )
+    lines += [
+        "",
+        "Kinds: `white` has no memory; `ar5` and `ar9` have some and strong memory; `walk` is "
+        "a random walk, the sluggish kind that fooled the fall study's intervals; `walk+noise` "
+        "is a walk under heavy month-to-month noise; `spiky` is a walk with rare bursts that "
+        "fade over about a year.",
+        "",
+        "## Small p-values",
+        "",
+        "False-discovery control leans on the small p-values, so the gap test is checked "
+        f"further out on {res['tail'][0]['trials']} unrelated pairs per row.",
+        "",
+        "| Kind of series | Months | Gap p below 0.05 | Below 0.01 | Below 0.002 |",
+        "| :-- | --: | --: | --: | --: |",
+    ]
+    for r in res["tail"]:
+        lines.append(
+            f"| {r['kind']} | {r['months']} | {_pct(r['gap_p_below_05'])} | "
+            f"{100 * r['gap_p_below_01']:.2f}% | {100 * r['gap_p_below_002']:.2f}% |"
+        )
+    lines += [
+        "",
+        "## Related series",
+        "",
+        f"{res['trials']} pairs per row, built so that the yearly changes correlate at the "
+        "stated value. A 95% interval should hold the true value about 95% of the time.",
+        "",
+        "| Official series | Months | Kind | True correlation | Mean r found | "
+        "Interval holds the truth | Interval clears zero |",
+        "| :-- | --: | :-- | --: | --: | --: | --: |",
+    ]
+    for r in res["cover"]:
+        lines.append(
+            f"| {name[r['freq']]} | {r['months']} | {r['kind']} | {r['rho']} | "
+            f"{r['mean_r']:.2f} | {_pct(r['covers_truth'])} | {_pct(r['clears_zero'])} |"
+        )
+    lines += [
+        "",
+        "## Planted gaps",
+        "",
+        "Two unrelated monthly series with one planted stretch in which the official figure "
+        "worsens steadily while attention falls steadily, in both forms. Size is the climb per "
+        "year in units of the series' own usual yearly swing. The table shows how often the "
+        "gap test gives a small p-value.",
+        "",
+        "| Months of history | Planted months | Size | Background memory | Pairs | Median p | "
+        "p below 0.05 | Below 0.01 | Below 0.001 |",
+        "| --: | --: | --: | --: | --: | --: | --: | --: | --: |",
+    ]
+    for r in res["planted"]:
+        lines.append(
+            f"| {r['months']} | {r['length']} | {r['size']:g} | {r['phi']:g} | {r['trials']} | "
+            f"{r['median_p']:.4f} | {_pct(r['below_05'])} | {_pct(r['below_01'])} | "
+            f"{_pct(r['below_001'])} |"
+        )
+    lines += [
+        "",
+        "What this shows: seven years of attention (83 months, the length of the news series) "
+        "is too short to tell even a large gap from chance. Two unrelated sluggish series move "
+        "in opposite directions for a year or two quite often. With twelve years a large gap "
+        "is usually found, and with twenty-two it nearly always is.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main(out: Path = OUT, trials: int = 400) -> int:
+    res = run(trials)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(markdown(res), encoding="utf-8")
+    print(f"wrote {out}")
+    return 0

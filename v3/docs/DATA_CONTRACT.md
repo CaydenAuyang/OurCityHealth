@@ -1,6 +1,6 @@
 # Data contract
 
-Contract version 1.1. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
+Contract version 1.3. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
 
 The pipeline is the only writer. Nothing under `v3/data/` is edited by hand, and a test fails if a file on disk differs from what the pipeline builds. The machine-readable form of this contract is the JSON Schemas in `v3/data/schemas/`, which the pipeline writes from `v3/pipeline/src/och_pipeline/contract.py`.
 
@@ -120,24 +120,45 @@ How the news labels were checked: the coders and the exact models, the sample, o
 
 ### `alignment.json`
 
-`cities.{city}.{issue}.{news|search}`: how closely the yearly change in attention moved with the yearly change in the official indicator.
+How closely the voices move together. The method is in `v3/docs/ALIGNMENT.md` and the thresholds are in `v3/pipeline/config/thresholds.yml`. The file is built from the official, news and search files, for every city that has a news or a search file.
+
+`cities.{city}.{issue}.{news|search|news_search}`: `news` and `search` pair the official indicator with that attention voice. `news_search` pairs the two attention voices with each other and is the only pairing Governance has.
 
 | Field | Meaning |
 | :-- | :-- |
-| `published`, `gate`, `indicator` | Whether the pair is shown, the matched-period check, and the official indicator's name. A pair is published only when both of its voices are. |
-| `n`, `n_eff_years`, `first`, `last`, `frequency` | Matched periods, independent years, the span, and the official series' frequency. |
-| `r`, `r_ci_low`, `r_ci_high` | Correlation with a 95% block-bootstrap interval. |
-| `slope` | Attention change per unit of official change, both in standard deviations. |
-| `p`, `p_adjusted` | Bootstrap p-value, and adjusted across all pairs (Benjamini-Hochberg). |
-| `opposite_share`, `opposite_n` | Share of periods in which the two moved in opposite directions. |
-| `excluded` | Why a pair was not computed, or null. |
-| `band` | Null for now. Thread 7 defines bands. |
+| `published` | The pair is shown: its gate passes and both of its voices are published. The figures are computed whenever the gate passes, shown or not. |
+| `gate` | Two checks: the matched periods cover 48 months or more, and there are 8 or more of them. |
+| `excluded` | Why nothing was computed (`too few matched periods`, `no official series`, `no attention series`, `no variation`, `too few months to redraw`), or null. |
+| `indicator`, `indicator_id`, `frequency` | The official indicator and its frequency. Null for `news_search` (monthly). |
+| `n`, `first`, `last` | Matched periods and their span. Periods the official file marks as a break are left out. |
+| `n_eff`, `n_eff_years` | The number of independent points the interval's width amounts to (at most `n`), and the years the matched periods cover. |
+| `r`, `r_ci_low`, `r_ci_high` | Correlation of the yearly changes, with its 95% interval from surrogates. Positive means attention rose when the official figure got worse. |
+| `slope` | Equal to `r` (both series are in standard deviations). Kept from 1.2. |
+| `p`, `p_adjusted` | Two-sided p-value from the surrogates, and adjusted across every pair computed (Benjamini-Hochberg). |
+| `opposite_share`, `opposite_n` | Share of periods in which the two moved in opposite directions, and the periods counted. |
+| `band`, `band_reason` | `high`, `middle`, `low`, `opposite` or `unclear`, read off the interval. `band_reason` says why a band is `unclear`. |
+| `single_form` | True when the attention series had no second form to check the band against (every search pair, for now). |
+| `reliability`, `reliability_class` | Share of the attention change that is not month-to-month jitter (0 to 1), and `low`, `moderate` or `high`. |
+| `forms` | The same figures for each form of the attention measure: `r`, `r_ci_low`, `r_ci_high`, `band`, `reliability`. |
+| `rank` | Null, or `{position, best, worst, of, among}`. `position` is filled only where the intervals separate. `among` names the group: pairing, issue, indicator, publisher, reliability class. |
+| `gap_test` | `{tested, why_not, forms, p, p_adjusted, flagged, draws, runs_found}`. See `gaps/{city}.json`. Null for `news_search`. |
+| `backup` | The same figures on the backup indicator (no gap test), or null. |
 
-These are the study's pair-level results. The study found that its intervals are too narrow on persistent series (7 of 40 intervals on unrelated made-up series excluded zero), and `method.interval_caution` says so.
+`city_level.{city}.{news|search}`: the mean correlation across the city's published pairs for that voice (`r_mean`, `r_ci_low`, `r_ci_high`, `band`, `n_pairs`, `issues`, `reliability_mean`). `published` is false with fewer than three pairs.
+
+`method` holds the sentences a page can quote, the counts of pairs computed and gap tests run, and the SHA-256 of the thresholds file.
 
 ### `gaps/{city}.json`
 
-Periods where the voices part. For now this holds the study's runs of six or more months in which attention and the official indicator moved in opposite directions, with `status: "provisional"` and `method.thresholds_committed: false`. It is not the v3 gap rule. Thread 7 commits thresholds first and then replaces this file. The study's proposed causes were written by a model and are left out.
+Stretches where the official figure moved one way and attention moved the other, under the rule in `v3/docs/ALIGNMENT.md`: six or more months in a row, a minimum size, agreement between two forms of the attention measure, and false-discovery control across every pair tested. `status` is `final` and `method.thresholds_committed` is true. A city has this file when it has a news or a search file.
+
+| Field | Meaning |
+| :-- | :-- |
+| `gaps[]` | The flagged gaps, and only these are gaps: `issue`, `voice`, `start`, `end`, `months`, `periods`, `official_direction` (`worsening` or `improving`), `attention_direction` (`rising` or `falling`), `mean_official_change_sd`, `mean_attention_change_sd`, `size`, `score`, `p`, `published` (whether both voices are shown). |
+| `tests[]` | One row per pair looked at: `issue`, `voice`, `published`, `tested`, `why_not`, `forms`, `p`, `p_adjusted`, `flagged`, `draws`, `runs_found`, and `runs[]`: every run that met the months, size and two-form rules, with its own `p`. A run under `tests` that is not under `gaps` could be chance and must not be shown as a gap. |
+| `method` | The rule in a sentence, `min_months`, `min_size`, `fdr`, how many pairs were tested and flagged across all cities, and the thresholds file's SHA-256. |
+
+An empty `gaps` list means no gap could be confirmed. It does not mean the voices agree. A gap states what moved and never why.
 
 ### `baseline.json`
 
@@ -156,7 +177,7 @@ For every city and voice: `published`, the gate checks that failed, and `freshne
 
 ### `methods.json`
 
-Figures that Methods and About pages quote, so that they can be traced like any other number: the gate thresholds, the issue list, the labeling models, and the study's pooled results and counts.
+Figures that Methods and About pages quote, so that they can be traced like any other number: the gate thresholds, the issue list, the labeling models, the study's pooled results and counts, and the alignment and gap thresholds with the SHA-256 of their file.
 
 ### `manifest.json`
 
@@ -164,7 +185,7 @@ Figures that Methods and About pages quote, so that they can be traced like any 
 
 ## Gates
 
-The thresholds are in `v3/pipeline/config/gates.yml`. They started as the brief's values. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), each for its own voice. The official block is calibrated and frozen (Thread 4): one value moved, `stale_grace_months` from 0 to 1, because the data are refreshed monthly and a release that lands just after a refresh cannot appear until the next one. The news, search and alignment blocks are not frozen yet.
+The thresholds are in `v3/pipeline/config/gates.yml`. They started as the brief's values. The data spine measured the three test cities against them and did not calibrate them. Calibration belongs to the voice threads (4, 5, 6 and 7), each for its own voice. The official block is calibrated and frozen (Thread 4): one value moved, `stale_grace_months` from 0 to 1, because the data are refreshed monthly and a release that lands just after a refresh cannot appear until the next one. The alignment block is restated and frozen (Thread 7): "48 matched periods" became 48 months covered and at least 8 periods, so that a yearly series is judged in years. Each block carries its own `frozen` flag.
 
 A gate is never moved just to let a test city pass. A value changes only for a reason that holds without looking at which cities pass, and the reason is written beside the value in `gates.yml`.
 
@@ -183,7 +204,7 @@ What the three cities measure against the starting values:
 
 Two things for whoever calibrates:
 
-- **The alignment gate counts periods, not years.** "48 or more matched periods" is four years of monthly data. An annual series cannot reach it: Hong Kong Safety has 10 matched periods, and every Education series has 9 or 10.
+- **The alignment gate counted periods, not years.** "48 or more matched periods" is four years of monthly data, and an annual series could not reach it. Thread 7 restated it as 48 months covered and at least 8 periods (reasons in `gates.yml`).
 - **Freshness.** The official gate allows one month past a series' expected date (see above). The study's data were retrieved on November 17 and 18, 2026, so a study series flagged stale may only need a new pull (Thread 9).
 
 ## Trace test
@@ -236,6 +257,6 @@ CI runs it on the built site after `npm run build`.
 | 1.0 | First version. |
 | 1.1 | Search area scope gains `metro`, `region` and `country`. Search files gain `area.must_be_named`. The search area check passes for the city or a metro area. |
 | 1.2 | Official `source.license` gains `reuse`, `conditions` and `checked`; `source` gains `attribution`. New file `baseline.json` (its cities carry a GeoNames population for sizing the globe's lights). A city in `cities.json` carries news, search, validation and gaps files only when that voice has data for it, and a city built by the pipeline (not the study) carries official files only for the issues it has data for. `voices.*.area` may be null. |
-
+| 1.3 | `alignment.json` and `gaps/{city}.json` are built by the v3 method (`v3/docs/ALIGNMENT.md`) and no longer hold the study's pair table and runs. Alignment entries gain `indicator_id`, `n_eff`, `band_reason`, `single_form`, `reliability`, `reliability_class`, `forms`, `rank`, `gap_test`, `backup`; `band` is filled; the pairing `news_search` and the block `city_level` are new; `method` is rewritten. The alignment gate has two checks. Gaps files gain `tests`, and each gap gains `periods`, `size`, `score`, `p`, `published`. A city has a gaps file when it has news or search. `methods.json` gains `alignment` (the thresholds). Replacing these two files was planned from 1.0, which marked them provisional. One field is gone, `method.bootstrap_reps` in `alignment.json` (now `draws`), and the site did not read it. Nothing the site reads was renamed or removed. |
 
 Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.

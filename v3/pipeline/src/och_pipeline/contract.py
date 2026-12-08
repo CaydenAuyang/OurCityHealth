@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -531,28 +531,112 @@ VALIDATION = obj(
     }
 )
 
+# -- alignment and gaps (1.3, Thread 7). The rules are in v3/docs/ALIGNMENT.md.
+BAND = {"enum": ["high", "middle", "low", "opposite", "unclear", None]}
+CORR = {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+INT_OR_NULL = {"type": ["integer", "null"]}
+ALIGNMENT_FORM = obj(
+    {
+        "r": CORR,
+        "r_ci_low": CORR,
+        "r_ci_high": CORR,
+        "band": BAND,
+        "reliability": SHARE,
+    }
+)
+ALIGNMENT_RANK = obj(
+    {
+        "position": INT_OR_NULL,
+        "best": {"type": "integer", "minimum": 1},
+        "worst": {"type": "integer", "minimum": 1},
+        "of": {"type": "integer", "minimum": 2},
+        "among": obj(
+            {
+                "pairing": {"enum": ["news", "search"]},
+                "issue": ISSUE_ID,
+                "indicator": {"type": "string"},
+                "publisher": {"type": "string"},
+                "reliability_class": {"enum": ["moderate", "high"]},
+            }
+        ),
+    }
+)
+GAP_TEST = {
+    "tested": BOOL,
+    "why_not": STR_OR_NULL,
+    "forms": nullable(arr({"type": "string"})),
+    "p": SHARE,
+    "p_adjusted": SHARE,
+    "flagged": BOOL,
+    "draws": INT_OR_NULL,
+    "runs_found": INT_OR_NULL,
+}
+ALIGNMENT_BACKUP = obj(
+    {
+        "excluded": STR_OR_NULL,
+        "indicator": STR_OR_NULL,
+        "indicator_id": STR_OR_NULL,
+        "frequency": {"enum": ["M", "Q", "A", None]},
+        "n": INT_OR_NULL,
+        "n_eff": NUM_OR_NULL,
+        "first": nullable(MONTH),
+        "last": nullable(MONTH),
+        "r": CORR,
+        "r_ci_low": CORR,
+        "r_ci_high": CORR,
+        "band": BAND,
+        "band_reason": STR_OR_NULL,
+    }
+)
 ALIGNMENT_ENTRY = obj(
     {
         "published": BOOL,
         "gate": GATE,
         "excluded": STR_OR_NULL,
         "indicator": STR_OR_NULL,
+        "indicator_id": STR_OR_NULL,
         "frequency": {"enum": ["M", "Q", "A", None]},
-        "n": {"type": ["integer", "null"]},
+        "n": INT_OR_NULL,
+        "n_eff": NUM_OR_NULL,
         "n_eff_years": NUM_OR_NULL,
         "first": nullable(MONTH),
         "last": nullable(MONTH),
-        "r": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
-        "r_ci_low": NUM_OR_NULL,
-        "r_ci_high": NUM_OR_NULL,
+        "r": CORR,
+        "r_ci_low": CORR,
+        "r_ci_high": CORR,
         "slope": NUM_OR_NULL,
-        "p": NUM_OR_NULL,
-        "p_adjusted": NUM_OR_NULL,
+        "p": SHARE,
+        "p_adjusted": SHARE,
         "opposite_share": SHARE,
-        "opposite_n": {"type": ["integer", "null"]},
-        "band": STR_OR_NULL,
+        "opposite_n": INT_OR_NULL,
+        "band": BAND,
+        "band_reason": STR_OR_NULL,
+        "single_form": {"type": ["boolean", "null"]},
+        "reliability": SHARE,
+        "reliability_class": {"enum": ["low", "moderate", "high", None]},
+        "forms": map_of(ALIGNMENT_FORM),
+        "rank": nullable(ALIGNMENT_RANK),
+        "gap_test": nullable(obj(GAP_TEST)),
+        "backup": nullable(ALIGNMENT_BACKUP),
     }
 )
+ALIGNMENT_CITY = obj(
+    {
+        "published": BOOL,
+        "excluded": STR_OR_NULL,
+        "issues": arr(ISSUE_ID),
+        "n_pairs": {"type": "integer"},
+        "r_mean": CORR,
+        "r_ci_low": CORR,
+        "r_ci_high": CORR,
+        "band": BAND,
+        "reliability_mean": SHARE,
+    }
+)
+THRESHOLDS_REF = {
+    "thresholds_file": {"type": "string"},
+    "thresholds_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+}
 
 ALIGNMENT = obj(
     {
@@ -561,16 +645,38 @@ ALIGNMENT = obj(
         "method": obj(
             {
                 "summary": {"type": "string"},
+                "interval": {"type": "string"},
                 "interval_caution": {"type": "string"},
-                "bootstrap_reps": {"type": "integer"},
+                "draws": {"type": "integer"},
                 "bands": {"type": "string"},
+                "reliability": {"type": "string"},
+                "ranks": {"type": "string"},
+                "city_level": {"type": "string"},
+                "pairs_computed": {"type": "integer"},
+                "gap_tests": {"type": "integer"},
+                **THRESHOLDS_REF,
+                "thresholds_committed": DATE,
             }
         ),
-        "cities": map_of(map_of(map_of(ALIGNMENT_ENTRY, "^(news|search)$"))),
+        "cities": map_of(map_of(map_of(ALIGNMENT_ENTRY, "^(news|search|news_search)$"))),
+        "city_level": map_of(map_of(ALIGNMENT_CITY, "^(news|search)$")),
         "provenance": PROVENANCE,
     }
 )
 
+GAP_RUN = {
+    "start": MONTH,
+    "end": MONTH,
+    "months": {"type": "integer", "minimum": 1},
+    "periods": {"type": "integer", "minimum": 1},
+    "official_direction": {"enum": ["worsening", "improving"]},
+    "attention_direction": {"enum": ["rising", "falling"]},
+    "mean_official_change_sd": NUM,
+    "mean_attention_change_sd": NUM,
+    "size": NUM,
+    "score": NUM,
+    "p": SHARE,
+}
 GAPS = obj(
     {
         "contract_version": {"const": VERSION},
@@ -582,21 +688,32 @@ GAPS = obj(
                 "name": {"type": "string"},
                 "summary": {"type": "string"},
                 "thresholds_committed": BOOL,
+                **THRESHOLDS_REF,
                 "min_months": {"type": "integer"},
+                "min_size": NUM,
+                "fdr": NUM,
+                "pairs_tested": {"type": "integer"},
+                "pairs_flagged": {"type": "integer"},
             }
+        ),
+        "tests": arr(
+            obj(
+                {
+                    "issue": ISSUE_ID,
+                    "voice": {"enum": ["news", "search"]},
+                    "published": BOOL,
+                    **GAP_TEST,
+                    "runs": arr(obj(GAP_RUN)),
+                }
+            )
         ),
         "gaps": arr(
             obj(
                 {
                     "issue": ISSUE_ID,
                     "voice": {"enum": ["news", "search"]},
-                    "start": MONTH,
-                    "end": MONTH,
-                    "months": {"type": "integer", "minimum": 1},
-                    "official_direction": {"enum": ["worsening", "improving"]},
-                    "attention_direction": {"enum": ["rising", "falling"]},
-                    "mean_official_change_sd": NUM,
-                    "mean_attention_change_sd": NUM,
+                    **GAP_RUN,
+                    "published": BOOL,
                 }
             )
         ),
@@ -652,6 +769,7 @@ METHODS = obj(
         ),
         "study": {"type": "object"},
         "labeling": {"type": "object"},
+        "alignment": obj({**THRESHOLDS_REF, "thresholds": {"type": "object"}}),
         "provenance": PROVENANCE,
     }
 )
@@ -864,7 +982,9 @@ def validate_dir(data_dir: Path) -> list[str]:
             "news": bool(city["voices"]["news"]["issues_with_data"]),
             "search": bool(city["voices"]["search"]["issues_with_data"]),
         }
-        has["validation"] = has["gaps"] = has["news"]
+        has["validation"] = has["news"]
+        # Gaps are tested for news and for search, so either voice brings the file (1.3).
+        has["gaps"] = has["news"] or has["search"]
         for kind in ("news", "search", "validation", "gaps"):
             rel = f"{kind}/{cid}.json"
             if not has[kind]:

@@ -1,4 +1,4 @@
-"""Command line: ``python -m och_pipeline build | validate | trace | official``."""
+"""Command line: ``python -m och_pipeline build | validate | trace | official | alignment``."""
 
 from __future__ import annotations
 
@@ -28,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--n", type=int, default=10, help="values to check per adapter")
     o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
     o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
+    al = sub.add_parser("alignment", help="score alignment and gaps on made-up series (Thread 7)")
+    al.add_argument("action", choices=["calibrate"])
+    al.add_argument("--trials", type=int, default=400, help="made-up pairs per row")
     from .news import run as news_run
 
     news_run.add_parser(sub)
@@ -42,6 +45,11 @@ def main(argv: list[str] | None = None) -> int:
         from .official import cli
 
         return cli.run(args)
+
+    if args.cmd == "alignment":
+        from .alignment import calibrate
+
+        return calibrate.main(trials=args.trials)
 
     if args.cmd == "build":
         from .study import build

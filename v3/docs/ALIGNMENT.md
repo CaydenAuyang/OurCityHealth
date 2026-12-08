@@ -1,0 +1,136 @@
+# Alignment and gaps
+
+How v3 measures whether the voices move together (`alignment.json`) and where they part (`gaps/{city}.json`). The code is `v3/pipeline/src/och_pipeline/alignment/`. The thresholds are in `v3/pipeline/config/thresholds.yml`, committed before any figure was computed on v3 data. The made-up-series results are in `v3/docs/alignment/calibration.md`.
+
+No model is called anywhere in this. Every figure is computed from the official, news and search files in `v3/data/`.
+
+## What is compared
+
+For each city and issue there are up to three pairings.
+
+| Pairing | What moves against what |
+| :-- | :-- |
+| `news` | The official indicator against local news attention |
+| `search` | The official indicator against search attention |
+| `news_search` | News attention against search attention. This is the only pairing Governance has, since it has no official series. |
+
+Everything is in yearly changes: each period minus the same period a year earlier. The official change is signed so that positive means worse. The attention change is averaged over the months the official value covers (one month, a quarter or a year), and a window needs three quarters of its months. A positive correlation means attention rose when the official figure got worse.
+
+A yearly change that the official file marks as crossing a break is left out, and it ends any run of gap periods. It compares two different counts.
+
+## The correlation and its interval
+
+`r` is the plain correlation of the matched yearly changes. The hard part is the interval.
+
+The fall study used a 12-month block bootstrap. On unrelated made-up series its intervals excluded zero in 7 of 40 trials, where a 95% interval should do so in 2. The cause is persistence: a sluggish series has far fewer independent points than it has months, and blocks of 12 months do not carry enough of that.
+
+v3 uses surrogates instead. The attention series is redrawn 2,000 times with its own rhythm kept and its timing shuffled: each redraw has the same strength at every frequency as the real series (so the same sluggishness and the same month-to-month noise) and random phases. The spread of the correlation across the redraws is how far chance alone carries it. The interval is that spread around `r`, on the Fisher z scale, at 95%.
+
+Details that matter:
+
+- **Redraws are made month by month and then averaged** over the official value's window, exactly as the real series is. A quarterly or yearly pairing gets the right spread without a separate rule.
+- **All forms of one attention series get the same random phases**, so the forms stay related to each other as they are in the data.
+- **The series is mirrored before the transform.** A transform treats a series as a loop. A series that ends far from where it began has a jump at the join, which turns into fast wobble in every redraw and makes them less sluggish than the data.
+- **The mean is kept, with a random sign.** A sluggish series often sits above or below zero for its whole length. Redraws that always averaged zero had shorter runs than the data, and the gap test flagged unrelated series up to 18% of the time. Which way one series drifts relative to another is a coin toss, so the sign is one.
+- **The interval is never narrower than it would be for the same number of independent points.** `n_eff` is the number of independent points the interval's width amounts to. It is at most `n`.
+
+`p` is the two-sided p-value from the same spread. `p_adjusted` is adjusted across every pair computed (Benjamini-Hochberg).
+
+## Reliability
+
+Noise weakens a correlation. A weak link in a noisy series is not evidence that there is no link, and two pairs can only be compared if they are about as noisy.
+
+`reliability` is the share of the movement in the attention series' yearly change that carries from one month to the next, as against month-to-month jitter. It runs from 0 to 1. A noiseless random walk reads about 0.92. Classes: `high` at 0.8 or more, `moderate` at 0.6 or more, otherwise `low`.
+
+## Bands
+
+A band is read off the interval and never off the point estimate.
+
+| Band | Rule |
+| :-- | :-- |
+| `high` | The whole interval is at or above 0.5 |
+| `middle` | The whole interval is above zero |
+| `low` | The interval includes zero and lies inside -0.5 to 0.5, and reliability is 0.6 or more |
+| `opposite` | The whole interval is below zero |
+| `unclear` | Anything else. `band_reason` says why. |
+
+`low` is a claim (a strong link either way is ruled out), so it needs a narrow interval and a series that is not too noisy. Most short series come out `unclear`, which is the honest reading of a wide interval.
+
+Where the attention series has a second form (see Gaps), the second form can take a band away and never give one. If it reads differently the pair is `unclear`. Two positive bands agree, and the pair gets the weaker. `single_form: true` marks a pair that had no second form to check against.
+
+## Ranks
+
+`rank` is a range: `best` and `worst` are the highest and lowest place the pair could hold, given the intervals. `position` is filled only when they are the same, which is the brief's "ranks only where intervals separate".
+
+A pair is ranked only among pairs that are published, for the same issue and pairing, measured by the same indicator from the same publisher in the same unit and frequency, and in the same reliability class. Pairs in the `low` class are never ranked. Two cities' Economy pairs are compared only if both use, say, the same statistical office's unemployment rate.
+
+## A city's own figure
+
+`city_level.{city}.{news|search}` is the mean correlation across the city's published pairs for that voice, on the Fisher z scale. Its interval comes from redrawing all the issues together with the same phases, because a city's issue shares are not independent of each other. It needs three or more published pairs. The band uses the same rules.
+
+## The gate
+
+The brief's starting rule was "48 or more matched periods". That was written with monthly series in mind, where it means four years. Counted in periods, a yearly series would need 48 years. The rule is restated in the unit it meant, with a floor on the number of points:
+
+- the matched periods cover 48 months or more, and
+- there are 8 or more of them.
+
+Eight is the fewest independent points at which a true correlation of 0.8 gives an interval clear of zero at least three times in four (67% at 7 points, 76% at 8, 82% at 9). Monthly and quarterly series that pass the first rule always pass the second, so the second is in practice the rule for yearly series: eight years.
+
+When the gate fails nothing is computed for the pair. `excluded` says why.
+
+## Gaps
+
+A gap is a stretch in which the official figure moved one way and attention moved the other. The rule, from the brief:
+
+1. **Six or more months in a row.** For a quarterly indicator that is two quarters, for a yearly one a single year.
+2. **A minimum size.** Each period's size is the smallest of the three movements (official, attention in the first form, attention in the second form), each in units of its own usual yearly swing. The run's mean size must be 0.5 or more.
+3. **Two forms of the attention measure agree.** Both must move against the official figure in every period of the run.
+4. **False-discovery control across all pairs.** See below.
+
+### Why the two forms are fixed
+
+The brief names three forms: share, rate and log-ratio. "Any two of three" would not work. A share is a closed sum: when one issue's share rises the others fall, with no change in their coverage. The log-ratio is the share rescaled and falls with it, so share and log-ratio agreeing shows nothing.
+
+The second form has to fail in a different way. For news it is `rate_per_outlet`, the items on the issue per outlet, which does not move when another issue's coverage does. It has its own fault (it moves with how many items are read from an outlet), which is why both are required. The log-ratio is computed and reported but does not count.
+
+`tests/test_alignment_made_up.py` has the case this guards against: another issue surges, this issue's share falls though its own coverage rises, and the official figure worsens. The share alone shows a gap of more than a year. The two forms together show none.
+
+### The test
+
+For each pair the statistic is the score of its largest run: the sum of the period sizes, times the months each period covers. The same redraws used for the interval give the chance distribution: how often does an unrelated series with the same rhythm produce a run that scores as high? That share is the pair's p-value. Redraws continue until at least ten have scored as high, or 100,000 have been made.
+
+Then Benjamini-Hochberg at 5% across every pair tested, published or not. Testing only the published pairs would leave the choice of family to the gates. A pair that passes is flagged, and its gaps are the runs whose own p-value is under the cutoff.
+
+`gaps/{city}.json` has two lists. `gaps` holds the flagged ones, and only those are gaps. `tests` has one row per pair with its p-values and every run that met rules 1 to 3, flagged or not, so a reader can see what was looked at and what did not pass.
+
+A gap states what moved. It never says why.
+
+## What the made-up series show
+
+The full table is `v3/docs/alignment/calibration.md`, written by `python -m och_pipeline alignment calibrate`.
+
+## Limits
+
+- **Seven years of news is too short to confirm a gap.** Two unrelated sluggish series move in opposite directions for a year or two quite often, and with 83 months there are too few separate stretches to tell that from a real gap. On made-up series even a large planted gap of two or three years is not told from chance at this length. Expect no news gap to be flagged until the series is longer. An empty `gaps` list means no gap could be confirmed. It does not mean the voices agree.
+- **Yearly indicators need eight years.** News starts in 2020, so a yearly indicator has six matched periods against news and fails the gate until 2028. Against search, which starts in 2004, it passes.
+- **Bursty series.** The redraws keep a series' rhythm but smooth out rare bursts. On made-up bursty series the gap test's smallest p-values come up somewhat more often than they should (the table has the rates). The 5% false-discovery rate is therefore approximate for such series.
+- **The surrogates treat the series as steady over time.** A series whose rhythm changes partway (a new outlet panel, a change in how searches are sampled) is not steady. The news gate's stable-panel check and the search thread's pull spread are the guards.
+
+## Search
+
+Search files carry `share` and `ratio_to_reference`. Neither is a second form: the ratio is the set over the Economy set, so it falls whenever Economy searches rise and is constant for Economy itself.
+
+Until search files carry a level form, search pairs are computed with bands marked `single_form: true`, and no search gap is tested or flagged. The slot is `forms.search.level: index` in `thresholds.yml`. When each category in `search/{city}.json` gains a monthly `index` (the term set's own Trends index, averaged across pulls), the same code tests search gaps with no other change. `tests/test_alignment_build.py` runs that case on a made-up city.
+
+## What changed from the study
+
+| | Fall study | v3 |
+| :-- | :-- | :-- |
+| Interval | 12-month block bootstrap | Surrogates with the series' own rhythm |
+| Unrelated made-up series called related | 7 of 40 | About 1 in 20 |
+| Gap | Six months of opposite signs | Six months, a minimum size, two forms, false-discovery control |
+| Yearly series | Could not pass the 48-period rule | Pass with eight years |
+| Bands and ranks | None | Read off the interval |
+
+The study's own pair table and runs are no longer in `v3/data/`. They remain in the study's repository, and `tests/test_study_reproduction.py` still checks that this code reproduces them.
