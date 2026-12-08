@@ -4,13 +4,13 @@
  "issue": "safety",
  "issue_name": "Safety",
  "voice": "official",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 11.6, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "history", "passes": true, "measured": 11.5, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Houston Police Department (ORI TXHPD0000), as the Crime Data Explorer gives them. The FBI's City agency named Houston Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Houston city, TX (Houston Police Department)",
@@ -57,12 +57,12 @@
   {"start": "2018-06", "end": null, "kind": "method", "note": "Houston Police Department moved to the FBI's incident-based reporting (NIBRS) from 2018-06; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 11.6,
+ "history_years": 11.5,
  "freshness": {
-  "last_period_end": "2026-08-31",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-07-31",
+  "expected_next_by": "2026-10-31",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {
@@ -207,41 +207,40 @@
     {"period": "2026-04", "period_end": "2026-04-30", "value": 1441.0, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 1730.0, "provisional": false, "break": false},
     {"period": "2026-06", "period_end": "2026-06-30", "value": 1593.0, "provisional": false, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 1444.0, "provisional": false, "break": false},
-    {"period": "2026-08", "period_end": "2026-08-31", "value": 349.0, "provisional": false, "break": false}
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 1444.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-08",
-     "value": 349.0
+     "period": "2026-07",
+     "value": 1444.0
     },
     "year_ago": {
-     "period": "2025-08",
-     "value": 1880.0
+     "period": "2025-07",
+     "value": 1786.0
     },
     "five_years_ago": {
-     "period": "2021-08",
-     "value": 2457.0
+     "period": "2021-07",
+     "value": 2550.0
     },
-    "change_1y": -1531.0,
-    "change_1y_pct": -81.43617,
-    "change_5y": -2108.0,
-    "change_5y_pct": -85.795686,
-    "rate_12m": -81.43617,
-    "rate_12m_year_ago": -17.362637,
+    "change_1y": -342.0,
+    "change_1y_pct": -19.148936,
+    "change_5y": -1106.0,
+    "change_5y_pct": -43.372549,
+    "rate_12m": -19.148936,
+    "rate_12m_year_ago": -21.73532,
     "highest": {
      "period": "2020-05",
      "value": 2724.0
     },
     "lowest": {
-     "period": "2026-08",
-     "value": 349.0
+     "period": "2015-02",
+     "value": 1349.0
     },
     "first": {
      "period": "2015-01",
      "value": 1648.0
     },
-    "n_values": 140
+    "n_values": 139
    }
   }
  ],
@@ -372,12 +371,11 @@
   {"month": "2026-04", "value": -31.573728, "break": false},
   {"month": "2026-05", "value": -18.13577, "break": false},
   {"month": "2026-06", "value": -16.724722, "break": false},
-  {"month": "2026-07", "value": -21.256144, "break": false},
-  {"month": "2026-08", "value": -168.395513, "break": false}
+  {"month": "2026-07", "value": -21.256144, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-08",
-  "value": -168.395513,
+  "month": "2026-07",
+  "value": -21.256144,
   "break": false,
   "direction": "better"
  },

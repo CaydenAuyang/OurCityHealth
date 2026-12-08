@@ -9,7 +9,7 @@
   "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 11.1, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 11.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Indianapolis Police Department (ORI INIPD0000), as the Crime Data Explorer gives them. The FBI's City agency named Indianapolis Police Department.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Indianapolis city (balance), IN (Indianapolis Police Department)",
@@ -57,10 +57,10 @@
   {"start": "2019-07", "end": null, "kind": "method", "note": "Indianapolis Police Department moved to the FBI's incident-based reporting (NIBRS) from 2019-07; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 11.1,
+ "history_years": 11.0,
  "freshness": {
-  "last_period_end": "2026-02-28",
-  "expected_next_by": "2026-05-31",
+  "last_period_end": "2026-01-31",
+  "expected_next_by": "2026-04-30",
   "as_of": "2026-12-07",
   "stale": true
  },
@@ -122,7 +122,6 @@
     {"period": "2019-03", "period_end": "2019-03-31", "value": 736.0, "provisional": false, "break": false},
     {"period": "2019-04", "period_end": "2019-04-30", "value": 878.0, "provisional": false, "break": false},
     {"period": "2019-05", "period_end": "2019-05-31", "value": 1097.0, "provisional": false, "break": false},
-    {"period": "2019-06", "period_end": "2019-06-30", "value": 248.0, "provisional": false, "break": false},
     {"period": "2019-07", "period_end": "2019-07-31", "value": 835.0, "provisional": false, "break": false},
     {"period": "2019-08", "period_end": "2019-08-31", "value": 879.0, "provisional": false, "break": false},
     {"period": "2019-09", "period_end": "2019-09-30", "value": 798.0, "provisional": false, "break": false},
@@ -201,41 +200,40 @@
     {"period": "2025-10", "period_end": "2025-10-31", "value": 423.0, "provisional": false, "break": false},
     {"period": "2025-11", "period_end": "2025-11-30", "value": 337.0, "provisional": false, "break": false},
     {"period": "2025-12", "period_end": "2025-12-31", "value": 313.0, "provisional": false, "break": false},
-    {"period": "2026-01", "period_end": "2026-01-31", "value": 330.0, "provisional": false, "break": false},
-    {"period": "2026-02", "period_end": "2026-02-28", "value": 33.0, "provisional": false, "break": false}
+    {"period": "2026-01", "period_end": "2026-01-31", "value": 330.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-02",
-     "value": 33.0
+     "period": "2026-01",
+     "value": 330.0
     },
     "year_ago": {
-     "period": "2025-02",
-     "value": 498.0
+     "period": "2025-01",
+     "value": 595.0
     },
     "five_years_ago": {
-     "period": "2021-02",
-     "value": 547.0
+     "period": "2021-01",
+     "value": 740.0
     },
-    "change_1y": -465.0,
-    "change_1y_pct": -93.373494,
-    "change_5y": -514.0,
-    "change_5y_pct": -93.967093,
-    "rate_12m": -93.373494,
-    "rate_12m_year_ago": -14.285714,
+    "change_1y": -265.0,
+    "change_1y_pct": -44.537815,
+    "change_5y": -410.0,
+    "change_5y_pct": -55.405405,
+    "rate_12m": -44.537815,
+    "rate_12m_year_ago": -11.851852,
     "highest": {
      "period": "2017-01",
      "value": 1407.0
     },
     "lowest": {
-     "period": "2026-02",
-     "value": 33.0
+     "period": "2025-12",
+     "value": 313.0
     },
     "first": {
      "period": "2015-01",
      "value": 884.0
     },
-    "n_values": 134
+    "n_values": 132
    }
   }
  ],
@@ -281,7 +279,6 @@
   {"month": "2019-03", "value": -22.096727, "break": false},
   {"month": "2019-04", "value": 1.145488, "break": false},
   {"month": "2019-05", "value": 7.572206, "break": false},
-  {"month": "2019-06", "value": -133.138673, "break": false},
   {"month": "2019-07", "value": -30.607476, "break": false},
   {"month": "2019-08", "value": -18.91243, "break": false},
   {"month": "2019-09", "value": -11.806147, "break": false},
@@ -293,7 +290,6 @@
   {"month": "2020-03", "value": -20.931301, "break": false},
   {"month": "2020-04", "value": -29.453924, "break": false},
   {"month": "2020-05", "value": -21.927683, "break": false},
-  {"month": "2020-06", "value": 131.744549, "break": false},
   {"month": "2020-07", "value": 20.306304, "break": false},
   {"month": "2020-08", "value": 8.814839, "break": false},
   {"month": "2020-09", "value": 2.475374, "break": false},
@@ -360,12 +356,11 @@
   {"month": "2025-10", "value": -32.765264, "break": false},
   {"month": "2025-11", "value": -54.121955, "break": false},
   {"month": "2025-12", "value": -66.561508, "break": false},
-  {"month": "2026-01", "value": -58.946875, "break": false},
-  {"month": "2026-02", "value": -271.409252, "break": false}
+  {"month": "2026-01", "value": -58.946875, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-02",
-  "value": -271.409252,
+  "month": "2026-01",
+  "value": -58.946875,
   "break": false,
   "direction": "better"
  },

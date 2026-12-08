@@ -53,7 +53,9 @@
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
  ],
- "breaks": [],
+ "breaks": [
+  {"start": "2022", "end": null, "kind": "method", "note": "Fatal and serious road accidents fall from about 1,900 a year in 2019 to 2021 to 1,135 in 2022 and keep falling, while slight accidents rise. The Police's Road Traffic Accident Statistics for 2022 give the same definition of a serious accident (in hospital for more than 12 hours) and no reason for the fall, so this is marked as a change in how accidents are recorded from 2022, not a like-for-like change."}
+ ],
  "release_lag_months": 2.5,
  "history_years": 13.6,
  "freshness": {

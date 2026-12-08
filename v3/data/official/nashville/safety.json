@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Metropolitan Nashville Police Department (ORI TN0190100), as the Crime Data Explorer gives them. Metropolitan Nashville Police Department, the police of the consolidated city.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Nashville-Davidson metropolitan government (balance), TN (Metropolitan Nashville Police Department)",
@@ -57,8 +57,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -208,41 +208,40 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 495.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 485.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 423.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 411.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 119.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 411.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 119.0
+     "period": "2026-10",
+     "value": 411.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 541.0
+     "period": "2025-10",
+     "value": 603.0
     },
     "five_years_ago": {
-     "period": "2021-11",
-     "value": 716.0
+     "period": "2021-10",
+     "value": 765.0
     },
-    "change_1y": -422.0,
-    "change_1y_pct": -78.003697,
-    "change_5y": -597.0,
-    "change_5y_pct": -83.379888,
-    "rate_12m": -78.003697,
-    "rate_12m_year_ago": -7.993197,
+    "change_1y": -192.0,
+    "change_1y_pct": -31.840796,
+    "change_5y": -354.0,
+    "change_5y_pct": -46.27451,
+    "rate_12m": -31.840796,
+    "rate_12m_year_ago": -12.354651,
     "highest": {
      "period": "2023-05",
      "value": 886.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 119.0
+     "period": "2015-02",
+     "value": 387.0
     },
     "first": {
      "period": "2015-01",
      "value": 551.0
     },
-    "n_values": 143
+    "n_values": 142
    }
   }
  ],
@@ -376,12 +375,11 @@
   {"month": "2026-07", "value": -16.019299, "break": false},
   {"month": "2026-08", "value": -11.296043, "break": false},
   {"month": "2026-09", "value": -22.738984, "break": false},
-  {"month": "2026-10", "value": -38.332398, "break": false},
-  {"month": "2026-11", "value": -151.429579, "break": false}
+  {"month": "2026-10", "value": -38.332398, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -151.429579,
+  "month": "2026-10",
+  "value": -38.332398,
   "break": false,
   "direction": "better"
  },

@@ -29,7 +29,7 @@
   "window_months": 12,
   "status": "ok",
   "construction": "Eurostat dataset urb_clivcon, indicator SA1049V, city ES005C, used as published.",
-  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs. Eurostat's 2018 rent for Madrid, Zaragoza and Malaga (15.0, 7.7, 8.6) is about a twelfth of 2017 and 2023 under the same yearly label, so it is a monthly figure. Left out."
  },
  "area": {
   "name": "Zaragoza (city, Eurostat ES005C)",
@@ -74,7 +74,6 @@
     {"period": "2015", "period_end": "2015-12-31", "value": 76.8, "provisional": false, "break": false},
     {"period": "2016", "period_end": "2016-12-31", "value": 86.4, "provisional": false, "break": false},
     {"period": "2017", "period_end": "2017-12-31", "value": 84.0, "provisional": false, "break": false},
-    {"period": "2018", "period_end": "2018-12-31", "value": 7.7, "provisional": false, "break": false},
     {"period": "2023", "period_end": "2023-12-31", "value": 91.6, "provisional": false, "break": false},
     {"period": "2024", "period_end": "2024-12-31", "value": 96.09, "provisional": false, "break": false}
    ],
@@ -99,21 +98,20 @@
      "value": 138.31
     },
     "lowest": {
-     "period": "2018",
-     "value": 7.7
+     "period": "2015",
+     "value": 76.8
     },
     "first": {
      "period": "2001",
      "value": 86.0
     },
-    "n_values": 10
+    "n_values": 9
    }
   }
  ],
  "yearly_change": [
   {"month": "2016-12", "value": 11.778304, "break": false},
   {"month": "2017-12", "value": -2.817088, "break": false},
-  {"month": "2018-12", "value": -238.959647, "break": false},
   {"month": "2024-12", "value": 4.785398, "break": false}
  ],
  "latest_yearly_change": {
