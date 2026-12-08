@@ -191,7 +191,8 @@
 }
 .key .key__line {
   grid-column: 1;
-  font-size: min(var(--d-quote), 4vw, 6.2svh);
+  /* Never under 2rem: on a phone the window's width would otherwise set it at text size. */
+  font-size: max(2rem, min(var(--d-quote), 4vw, 6.2svh));
   line-height: 1;
   max-width: 16em;
   text-wrap: pretty;
