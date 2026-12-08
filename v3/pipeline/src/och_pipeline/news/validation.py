@@ -122,7 +122,7 @@ def _bootstrap_kappa(a, b, w, label, seed: int, reps: int = 400) -> list[float] 
     return [round(float(np.quantile(vals, 0.025)), 6), round(float(np.quantile(vals, 0.975)), 6)]
 
 
-def _bootstrap_overall(a, b, w, labels, seed: int, reps: int = 400) -> list[float]:
+def _bootstrap_overall(a, b, w, labels, seed: int, reps: int = 400) -> list[float] | None:
     rng = np.random.default_rng(seed)
     n = len(a)
     vals = []
@@ -131,6 +131,8 @@ def _bootstrap_overall(a, b, w, labels, seed: int, reps: int = 400) -> list[floa
         k = weighted_kappa(a[idx], b[idx], w[idx], labels)
         if not np.isnan(k):
             vals.append(k)
+    if len(vals) < reps // 2:
+        return None
     return [round(float(np.quantile(vals, 0.025)), 6), round(float(np.quantile(vals, 0.975)), 6)]
 
 
@@ -180,7 +182,8 @@ def score(
         [r["outlet"] for r in rows_k],
         pool_outlet_counts,
     )
-    out["overall_kappa"] = round(weighted_kappa(c1, ref, w, labels), 6)
+    kap_all = weighted_kappa(c1, ref, w, labels)
+    out["overall_kappa"] = None if np.isnan(kap_all) else round(float(kap_all), 6)
     out["overall_kappa_interval"] = _bootstrap_overall(c1, ref, w, labels, seed)
     out["overall_agreement"] = round(float((w * (c1 == ref)).sum() / w.sum()), 6)
 
@@ -190,7 +193,8 @@ def score(
         for b in coders[i + 1 :]:
             xa = np.array([r[f"{a}_category"] for r in rows])
             xb = np.array([r[f"{b}_category"] for r in rows])
-            pairs[f"{a}|{b}"] = round(weighted_kappa(xa, xb, None, labels), 6)
+            kp = weighted_kappa(xa, xb, None, labels)
+            pairs[f"{a}|{b}"] = None if np.isnan(kp) else round(float(kp), 6)
     out["coder_pair_kappa"] = pairs
 
     cats = {}
@@ -224,10 +228,17 @@ def score(
 
 
 def city_decision(by_language: Mapping[str, Mapping], labels: Sequence[str] = LABELS) -> dict:
-    """A category passes in a city when it passes in every language scored there."""
+    """A category passes in a city when it passes in every language scored there.
+
+    A language group marked ``decides: False`` (fewer labeled items than a language needs to
+    be its own group, so too few to sample) is reported but does not decide."""
     out = {}
     for k in labels:
-        results = [v["categories"].get(k, {}) for v in by_language.values() if v.get("categories")]
+        results = [
+            v["categories"].get(k, {})
+            for v in by_language.values()
+            if v.get("categories") and v.get("decides", True)
+        ]
         out[k] = bool(results) and all(r.get("passes") for r in results)
     return out
 

@@ -264,6 +264,8 @@ def category_validation(city_val: Mapping | None, issue: str, threshold: float) 
     # The figure shown is the lowest kappa across the city's languages: the one that decides.
     worst = None
     for v in langs.values():
+        if not v.get("decides", True):
+            continue  # too small to sample; reported, does not decide
         c = v["categories"].get(issue) or {}
         if c.get("kappa") is None:
             worst = None
@@ -469,8 +471,8 @@ def build_validation(
         },
         "overall": {
             "kappa": m["overall_kappa"],
-            "kappa_ci_low": m["overall_kappa_interval"][0],
-            "kappa_ci_high": m["overall_kappa_interval"][1],
+            "kappa_ci_low": (m.get("overall_kappa_interval") or [None, None])[0],
+            "kappa_ci_high": (m.get("overall_kappa_interval") or [None, None])[1],
             "agreement": m["overall_agreement"],
         },
         "about_city": {
@@ -490,6 +492,7 @@ def build_validation(
                     "overall_kappa": v["overall_kappa"],
                     "coder_pair_kappa": v.get("coder_pair_kappa"),
                     "share_about_city": v.get("share_about_city"),
+                    "decides": v.get("decides", True),
                     "categories": v["categories"],
                 }
                 for k, v in langs.items()

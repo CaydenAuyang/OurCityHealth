@@ -814,6 +814,10 @@ def step_score(args) -> None:
                 coders=v["roles"],
                 seed=v["seed"],
             )
+            # A group smaller than one language's minimum is too small to sample; it is
+            # reported but does not decide the city (DECISIONS.md, 2026-12-08).
+            by_lang[lang]["pool_items"] = lang_n[lang]
+            by_lang[lang]["decides"] = lang_n[lang] >= v["min_language_items"]
         sections = yaml.safe_load((PIPELINE / v["sections_file"]).read_text("utf-8"))["sections"]
         out[city] = {
             "by_language": by_lang,

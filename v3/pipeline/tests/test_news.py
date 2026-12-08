@@ -1040,3 +1040,23 @@ def test_chinese_pages_have_an_opening():
     pg = F.extract(html)
     assert F.readable(pg)
     assert 170 <= len(pg["opening"]) <= 182
+
+
+def test_score_survives_a_one_item_group_and_small_groups_do_not_decide():
+    row = {"item_id": "x", "outlet": "a", "category": "safety"}
+    for c in ("coder_a", "coder_b", "coder_c"):
+        row[f"{c}_category"] = "safety"
+        row[f"{c}_about_city"] = "yes"
+    s = validation.score(
+        [row],
+        pool_category_counts={"safety": 1},
+        pool_outlet_counts={"a": 1},
+        min_kappa=0.6,
+    )
+    assert s["overall_kappa"] is None
+    assert s["overall_kappa_interval"] is None
+    big = {"categories": {"Safety": {"passes": True}}}
+    small = {"categories": {"Safety": {"passes": False}}, "decides": False}
+    assert validation.city_decision({"eng": big, "other": small}, labels=["Safety"])["Safety"]
+    small["decides"] = True
+    assert not validation.city_decision({"eng": big, "other": small}, labels=["Safety"])["Safety"]

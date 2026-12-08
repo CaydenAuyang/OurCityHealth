@@ -301,6 +301,12 @@ def validation_markdown(
                 f"Items: {v['n_items']} ({v['n_no_majority']} with no majority, left out)."
                 f" Overall kappa {v['overall_kappa']}."
                 + (
+                    ""
+                    if v.get("decides", True)
+                    else f" Only {v.get('pool_items')} labeled items in this group, too few to"
+                    " sample, so it is reported here and does not decide the city."
+                )
+                + (
                     " Coders with each other: "
                     + ", ".join(f"{k.replace('|', ' and ')} {x}" for k, x in pk.items())
                     + "."
