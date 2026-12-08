@@ -21,7 +21,27 @@ from pathlib import Path
 from .coding import parse_array
 from .models import ModelError, messages_body
 
-MAX_REQUESTS_PER_BATCH = 50_000  # below the API's limit, and keeps each upload small
+MAX_REQUESTS_PER_BATCH = 50_000  # below the API's limit of 100,000 requests
+# The API refuses a batch body over 256 MB; stay well under it. The all-cities run's first
+# submit sent 50,000 requests of about 30 KB each in one body and the server cut it off.
+MAX_BATCH_BYTES = 200 * 1024**2
+
+
+def split(reqs: Sequence[dict], *, max_requests: int, max_bytes: int) -> list[list[dict]]:
+    """Consecutive groups of requests, each under both limits."""
+    parts: list[list[dict]] = []
+    cur: list[dict] = []
+    size = 2  # the braces around {"requests": [...]}
+    for r in reqs:
+        n = len(json.dumps(r).encode("utf-8")) + 1
+        if cur and (len(cur) >= max_requests or size + n > max_bytes):
+            parts.append(cur)
+            cur, size = [], 2
+        cur.append(r)
+        size += n
+    if cur:
+        parts.append(cur)
+    return parts
 
 
 def _headers(cfg: Mapping, key: str) -> dict:
@@ -93,11 +113,18 @@ def submit(
         raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
     reqs, owners = requests_for(items, cfg=cfg, system=system, fmt=fmt, per_request=per_request)
     ids = []
-    for start in range(0, len(reqs), MAX_REQUESTS_PER_BATCH):
-        part = reqs[start : start + MAX_REQUESTS_PER_BATCH]
-        status, body = http_fn(
-            "POST", cfg["batch_endpoint"], _headers(cfg, key), {"requests": part}
-        )
+    for part in split(reqs, max_requests=MAX_REQUESTS_PER_BATCH, max_bytes=MAX_BATCH_BYTES):
+        # Each accepted batch is saved before the next is sent, so a failure partway keeps
+        # the earlier ones and a rerun leaves their items out.
+        for attempt in range(3):
+            try:
+                status, body = http_fn(
+                    "POST", cfg["batch_endpoint"], _headers(cfg, key), {"requests": part}
+                )
+                break
+            except (urllib.error.URLError, OSError) as e:
+                if attempt == 2:
+                    raise ModelError(f"batch submit failed after {len(ids)} batches: {e}") from e
         if status != 200:
             raise ModelError(f"batch submit HTTP {status}: {body[:300]!r}")
         b = json.loads(body)

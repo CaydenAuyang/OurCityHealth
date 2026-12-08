@@ -130,6 +130,22 @@ def guarded(client, sqltext: str, label: str, c: dict, cap_usd: float | None = N
     )
 
 
+class Budget:
+    """One approved amount for a whole step: each query is capped at what is left of it."""
+
+    def __init__(self, c: dict, cap_usd: float | None):
+        self.b = c["bigquery"]
+        self.log = V3.parent / self.b["cost_log"]
+        self.cap = cap_usd
+        self.start = bq.billed_so_far(self.log)
+
+    def spent(self) -> float:
+        return bq.usd(bq.billed_so_far(self.log) - self.start, self.b["usd_per_tib"])
+
+    def left(self) -> float | None:
+        return None if self.cap is None else max(0.0, self.cap - self.spent())
+
+
 def table(c: dict, name: str) -> str:
     return f"{c['bigquery']['billing_project']}.{c['bigquery']['dataset']}.{name}"
 
@@ -343,6 +359,8 @@ def step_extract(args) -> None:
         raise SystemExit("no city has enough panel outlets")
     pnl = {k: chosen[k] for k in ids}
     client = bq_client(c)
+    # --cap-usd is the approved amount for the whole step, not for each query.
+    budget = Budget(c, args.cap_usd)
     tag = "test" if set(ids) <= set(TEST_CITIES) else "all"
     ext, art, smp = (table(c, f"{n}_{tag}") for n in ("extract", "articles", "sample"))
     guarded(
@@ -353,7 +371,7 @@ def step_extract(args) -> None:
         ),
         f"news extract ({len(ids)} cities)",
         c,
-        cap_usd=args.cap_usd,
+        cap_usd=budget.left(),
     )
     guarded(
         client,
@@ -368,6 +386,7 @@ def step_extract(args) -> None:
         ),
         "news articles: city filter, cleaning, duplicates",
         c,
+        cap_usd=budget.left(),
     )
     per_city = c["sample"]["items_per_city_month"]
     caps = {
@@ -379,6 +398,7 @@ def step_extract(args) -> None:
         f"CREATE OR REPLACE TABLE `{smp}` AS " + sql.sample_sql(articles_table=art, caps=caps),
         "news sample: seeded draw per outlet per month",
         c,
+        cap_usd=budget.left(),
     )
     guarded(
         client,
@@ -386,6 +406,7 @@ def step_extract(args) -> None:
         + sql.monthly_counts_sql(extract_table=ext, articles_table=art),
         "news monthly counts",
         c,
+        cap_usd=budget.left(),
     )
     n = client.download(smp, WORK / f"sample_{tag}.csv.gz")
     client.download(table(c, f"monthly_{tag}"), WORK / f"monthly_{tag}.csv.gz")
@@ -528,8 +549,8 @@ def step_label(args) -> None:
         ]
         if carried:
             with out.open("a", encoding="utf-8") as fh:
-                for r in carried:
-                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+                for row in carried:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"carried over {len(carried)} labels from the test run")
     skip = coding.done_ids(out) | batches.pending_item_ids(WORK)
     items = [it for it in all_items if it["item_id"] not in skip]
@@ -858,7 +879,10 @@ def add_parser(sub) -> None:
     p.add_argument("--approved-usd", type=float, default=None)
     p.add_argument("--max-usd", type=float, default=10.0)
     p.add_argument(
-        "--cap-usd", type=float, default=None, help="extract: cap bytes billed at this list price"
+        "--cap-usd",
+        type=float,
+        default=None,
+        help="extract: approved list-price dollars for the whole step (every query counts)",
     )
     p.add_argument(
         "--retry-unreadable", action="store_true", help="fetch: read unreadable pages again"
