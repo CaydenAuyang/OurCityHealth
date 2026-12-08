@@ -364,6 +364,9 @@
         "null"
        ]
       }
+     },
+     "index_request": {
+      "type": "string"
      }
     },
     "required": [

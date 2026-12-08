@@ -29,6 +29,14 @@ max_item_chars: 100
 # rounding (New York Housing reads 1, 1.5, 2, 3 over 22 years). Fixed from that reason, before
 # any band was looked at with it.
 index_min_median: 10
+# In a shared request the largest set fixes the scale, so most sets' own index is too coarse
+# to clear index_min_median (about three in four on the first pulls). A request with one set
+# gives that set its own 0 to 100 scale. These index requests run after every shared request has
+# pulls_min pulls, biggest cities first, and the two study cities with a matching area (Hong
+# Kong, New York) go first with the study's term sets. A set's index comes from its own
+# request once that has pulls_min pulls, and from the shared request until then.
+index_requests: true
+index_study_cities: {hk: hong-kong, nyc: new-york}
 # Pause between requests in one round on the Mac, in seconds (random in this range).
 wait_seconds: [20, 40]
 # Marked breaks for every Trends series (the study's breaks table).

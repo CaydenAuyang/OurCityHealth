@@ -424,6 +424,7 @@ SEARCH = obj(
                     # between pulls (for alignment's second form). Pipeline-built cities only.
                     "index": arr(NUM_OR_NULL),
                     "index_pull_sd": arr(NUM_OR_NULL),
+                    "index_request": {"type": "string"},
                 },
             )
         ),

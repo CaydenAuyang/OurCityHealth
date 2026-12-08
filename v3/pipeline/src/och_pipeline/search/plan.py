@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 from urllib.parse import quote
 
+from .. import gazetteer
 from ..jsonio import dumps
 from . import areas as A
 from . import config
@@ -36,29 +37,73 @@ def trends_url(geo: str, items: list[str]) -> str:
     )
 
 
+def index_request(issue: str) -> str:
+    """The name of the request that holds one term set alone."""
+    return f"S-{issue}"
+
+
+def study_index_sets() -> dict[str, tuple[str, str, dict[str, str]]]:
+    """city id -> (Trends geo, area name, issue -> item) for the study cities that get index
+    requests, with the study's own term sets."""
+    from ..study import load as study_load  # the study package imports search config
+
+    p = config.pulls()
+    terms = study_load.search_term_sets()
+    out = {}
+    for code, city in (p.get("index_study_cities") or {}).items():
+        out[city] = (
+            terms["geos"][code],
+            terms["geo_labels"][code],
+            {c: terms["sets"][code][c] for c in T.search_issues()},
+        )
+    return out
+
+
 def build_plan() -> dict:
     p = config.pulls()
     requests = p["requests"]
     jobs: dict[str, dict] = {}
+    population = {c.id: c.population for c in gazetteer.load()}
+
+    def add(geo: str, area_name: str, req: str, cats: list[str], items: list[str], city: str):
+        jid = job_id(geo, req, items)
+        job = jobs.setdefault(
+            jid,
+            {
+                "id": jid,
+                "geo": geo,
+                "area": area_name,
+                "request": req,
+                "phase": "index" if req.startswith("S-") else "share",
+                "categories": list(cats),
+                "items": items,
+                "url": trends_url(geo, items),
+                "cities": [],
+            },
+        )
+        job["cities"].append(city)
+
+    study = study_index_sets() if p.get("index_requests") else {}
+    for city, (geo, label, sets) in study.items():
+        for c, item in sets.items():
+            add(geo, label, index_request(c), [c], [item], city)
     for area in A.matched():
         sets = T.city_sets(area)
         for req, cats in requests.items():
-            items = [T.item(sets[c]) for c in cats]
-            jid = job_id(area.geo, req, items)
-            job = jobs.setdefault(
-                jid,
-                {
-                    "id": jid,
-                    "geo": area.geo,
-                    "area": area.area,
-                    "request": req,
-                    "categories": list(cats),
-                    "items": items,
-                    "url": trends_url(area.geo, items),
-                    "cities": [],
-                },
-            )
-            job["cities"].append(area.city)
+            add(area.geo, area.area, req, list(cats), [T.item(sets[c]) for c in cats], area.city)
+        if p.get("index_requests"):
+            for c in T.search_issues():
+                add(area.geo, area.area, index_request(c), [c], [T.item(sets[c])], area.city)
+
+    # Order of need inside a phase: study cities first, then by the largest city a job serves.
+    def size(job: dict) -> float:
+        if any(c in study for c in job["cities"]):
+            return float("inf")
+        return max(population.get(c, 0) for c in job["cities"])
+
+    ranked = sorted(jobs.values(), key=lambda j: (-size(j), j["id"]))
+    for i, job in enumerate(ranked, 1):
+        job["priority"] = i
     return {
         "date_range": p["date_range"],
         "hl": p["hl"],
