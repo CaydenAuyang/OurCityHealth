@@ -1,0 +1,22 @@
+---
+// A head's own lines: an issue's voices drawn across the foot of the first screen, with no words,
+// as the city page draws its lead line. It adds no block of text and nothing in it moves. With
+// `official`, only the official line is drawn (a question is answered by the figure alone).
+import Strip from './Strip.astro';
+import type { CityVM, IssueVM } from '../lib/data';
+import { ownWindow } from '../lib/score';
+
+interface Props {
+  city: CityVM;
+  issue: IssueVM;
+  official?: boolean;
+}
+const { city, issue, official = false } = Astro.props;
+const only: IssueVM = official ? { ...issue, news: undefined, search: undefined, gaps: [] } : issue;
+// A yearly line drawn alone gets its own years, as on the city page, so its points spread out.
+const win = official && issue.official?.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
+---
+
+<div class="pg-lines" aria-hidden="true">
+  <Strip issue={only} t0={win.t0} t1={win.t1} ends={false} />
+</div>

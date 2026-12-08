@@ -51,7 +51,7 @@ const unpublished = r.rows.some((row) => !row.published);
 
     <section class="pg-block pg-block--first" aria-labelledby="list-h">
       <h2 id="list-h" class="visually-hidden">In order</h2>
-      <div class="rank">
+      <figure class="rank">
         <ol class="rank__rows">
           {
             r.rows.map((row) => (
@@ -81,7 +81,7 @@ const unpublished = r.rows.some((row) => !row.published);
         <div class="rank__axis" aria-hidden="true" data-trace-exempt="axis-tick">
           {sc.ticks.map((v) => <span style={`left:${x(v).toFixed(2)}%`}>{formatNumber(v, tickDec)}{suffix}</span>)}
         </div>
-      </div>
+      </figure>
     </section>
 
     </div>

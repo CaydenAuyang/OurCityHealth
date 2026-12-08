@@ -2,6 +2,7 @@
 // Every ranking, by issue. A ranking exists only where at least three cities are measured by the
 // same indicator from the same source (lib/rankings.ts).
 import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
 import { loadCities } from '../../lib/data';
@@ -14,11 +15,9 @@ const issues = (loadCities()[0]?.issues ?? []).map((i) => ({ id: i.id, name: i.n
 
 <Base title="Rankings" description="Cities in order on one measure at a time, only where every city is measured by the same indicator from the same source." opened="opened">
   <div class="pg">
-    <header class="pg-head">
-      <h1 class="display pg-title">Rankings</h1>
-      <p class="pg-lede">Cities in order on one measure at a time. A ranking only puts together cities measured by the same indicator, from the same source, for the same period. There is no overall ranking.</p>
-      <span id="opened" hidden></span>
-    </header>
+    <PageHead title="Rankings">
+      Cities in order on one measure at a time. A ranking only puts together cities measured by the same indicator, from the same source, for the same period. There is no overall ranking.
+    </PageHead>
     {
       issues.map((i, n) => (
         <section class:list={['pg-block', { 'pg-block--first': n === 0 }]} aria-labelledby={`r-${i.id}`}>

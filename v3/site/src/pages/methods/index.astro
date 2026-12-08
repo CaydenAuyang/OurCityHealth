@@ -4,34 +4,32 @@
 // account is /methods/technical/.
 import '../../styles/page.css';
 import Assemble from '../../components/Assemble.astro';
+import HeadLines from '../../components/HeadLines.astro';
 import Num from '../../components/Num.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { listedCities, loadMethods, type Fact } from '../../lib/data';
-import { findingFor } from '../../lib/finding';
-import { scoreVoices } from '../../lib/score';
+import { loadMethods, type Fact } from '../../lib/data';
+import { example } from '../../lib/example';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const m = loadMethods();
 // The example: the first city, in the order the city index lists them, whose lead issue (picked by
 // lib/finding.ts) draws the most voices. Picked by rule, never by hand.
-const cities = listedCities();
-const pick = cities
-  .map((c) => ({ c, f: findingFor(c) }))
-  .filter((x) => x.f?.issue.official && x.f.issue.official.components.length === 1)
-  .map((x) => ({ ...x, n: scoreVoices(x.f!.issue, x.c.t0, x.c.t1).length + (x.f!.gap ? 1 : 0) }))
-  .sort((a, b) => b.n - a.n)[0];
+const ex = example();
+const pick = ex && { c: ex.city, f: ex.finding };
 const n = (f: Fact, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0, ...extra });
 const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
 ---
 
-<Base title="How it works" description="How OurCityHealth turns official statistics, local news and searches into one score per city, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
+<Base title="How it works" description="How OurCityHealth turns official statistics, local news and searches side by side for each issue, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
   <div class="pg">
-    <header class="pg-head">
+    <header class="pg-head pg-head--fill">
       <h1 class="display pg-title">How it works</h1>
       <p class="pg-lede">
         For each issue in a city, the site sets three voices side by side: what official statistics say, what local news covers and what people search for. Scroll to build one stave from {pick ? `${pick.c.name}'s` : 'a city’s'} own figures.
       </p>
+      {/* Where the build starts: the published figure alone, with no words. */}
+      {pick ? <HeadLines city={pick.c} issue={pick.f!.issue} official /> : <div class="pg-lines" />}
       <span id="opened" hidden></span>
     </header>
 

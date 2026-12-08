@@ -888,8 +888,25 @@ const firstScreen = (page: Page): Promise<string[]> =>
     };
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const el = n.parentElement;
-      if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,[aria-hidden="true"],.visually-hidden,.skip')) continue;
+      if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,.visually-hidden,.skip')) continue;
       if (!visible(el)) continue;
+      // A chart's own labels are hidden from a screen reader, but they are on the screen: the whole
+      // chart counts as one thing, as the reviewer counts it.
+      // A chart drawn as a figure is one thing with everything in it.
+      const fig = el.closest('figure');
+      if (fig) {
+        seen.add(fig);
+        continue;
+      }
+      const hidden = el.closest('[aria-hidden="true"]');
+      if (hidden) {
+        // Hidden text inside a block or a list (a separator, a mark) belongs to it.
+        const owner = hidden.parentElement?.closest(LIST) ?? hidden.parentElement?.closest(BLOCK);
+        let top = hidden;
+        for (let up = top.parentElement?.closest('[aria-hidden="true"]'); up; up = up.parentElement?.closest('[aria-hidden="true"]')) top = up;
+        seen.add(owner ?? top);
+        continue;
+      }
       let block: Element = el.closest(BLOCK) ?? el;
       // A control that ends a sentence, or a field that ends a headline, is part of it.
       const inside = block.matches('button,a,input,label') ? block.parentElement?.closest('p,h1,h2,h3') : null;
@@ -945,8 +962,11 @@ test.describe('/ arrow keys with the pointer at rest', () => {
 // held upright and a tall desktop among them.
 const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [820, 1180], [1440, 1440]];
 
-for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', QUESTION_PAGES[0], RANKING_PAGES[1], '/methods/']) {
-  for (const size of WINDOWS) {
+// The reviewer's sizes for the pages at scale add a short phone and the preview frame's shapes.
+const MORE_WINDOWS: [number, number][] = [[390, 660], [1100, 600], [1440, 700]];
+for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
+  const extra = PAGES.slice(0, DOORS.length + CITY_PAGES.length + OFFICIAL_ONLY.length).includes(path) || path === NO_LINE || path === '/new-york/housing/' ? [] : MORE_WINDOWS;
+  for (const size of [...WINDOWS, ...extra]) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
     test(`${path} first screen${at}: five blocks of text or fewer`, async ({ page }, info) => {
       test.skip(size !== null && info.project.name !== 'desktop', 'the other sizes run once, from the desktop project');
