@@ -218,6 +218,8 @@ const begin = (): void => {
       (v) => {
         globe.on = v;
         globe.body = clamp(v / 0.3, 0, 1);
+        // The three lines and the city's label arrive with the lights, as part of the same moment.
+        host.style.setProperty('--lit', clamp((v - 0.35) / 0.65, 0, 1).toFixed(3));
       },
       (t) => t,
     );

@@ -47,6 +47,7 @@ The full description is in `DESIGN.md` sections 15 to 25. This is the list. The 
 - 2026-12-08 · At rest the front door asks the browser for no frames and draws nothing. The loop stops after the picture has held still for most of a second and starts again on any input or change of window. Reason: the reviewer's count tool showed the globe being redrawn every frame at rest, which costs battery for nothing.
 - 2026-12-08 · Springs are stepped in short sub-steps (4 ms). Reason: one step per frame made the drop's stiffest spring grow without end on any machine slower than about 33 frames a second, which also caused the redrawing above.
 - 2026-12-08 · The first-screen count is tested at the reviewer's sizes (1920 by 1080, 1280 by 720, 820 by 1180) and a tall desktop, as well as the desktop and phone profiles.
+- 2026-12-08 · On the front door the three lines and the city's label arrive with the lights, in the second half of the same second and a half. Reason: before, the label stood on a dark Earth pointing at nothing until the picture had loaded.
 - 2026-12-08 · Held for Cayden: he suggested door B's real finding in large type as the story's first section, and his design notes a few minutes later said to keep the scroll story exactly as it is and to take things away. It is not built. If he wants it, the smallest form is the story's opening line, with no new section.
 
 ## Thread 4: official data at scale

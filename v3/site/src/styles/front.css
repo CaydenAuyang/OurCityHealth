@@ -264,6 +264,11 @@ html:not(.js) .earth__hint span {
 }
 
 /* ---------- The three lines, and the city they run to ---------- */
+/* Neither is there before the lights: a label has nothing to point at on a dark Earth. */
+.earth__ties,
+.earth__tag {
+  opacity: var(--lit, 0);
+}
 .earth__ties {
   position: absolute;
   inset: 0;
