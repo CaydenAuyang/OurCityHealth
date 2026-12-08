@@ -1109,3 +1109,24 @@ def test_largest_cities_first_means_most_people():
     assert (take, left) == (["big"], ["busy"])
     _, take, _ = batches.plan_by_city(items, 1.0, 9.0)
     assert take == ["busy", "big"]
+
+
+def test_precheck_runs_the_count_checks_before_validation():
+    months = ["2020-01", "2020-02"]
+    gcfg = {
+        "news": {
+            "outlets_since": "2020-01",
+            "min_outlets_every_month": 2,
+            "min_median_items_per_month": 3,
+        }
+    }
+    items = [
+        {"city": "a", "outlet": o, "month": m, "category": "safety"}
+        for m in months
+        for o in ("x", "y")
+        for _ in range(2)
+    ] + [{"city": "b", "outlet": "x", "month": m, "category": "safety"} for m in months] * 5
+    pan = {"a": [{"id": "x"}, {"id": "y"}], "b": [{"id": "x"}, {"id": "y"}]}
+    pre = run.precheck(items, pan, months, gcfg)
+    assert pre["a"]["passes"] and pre["a"]["median_items"] == 4.0
+    assert not pre["b"]["passes"] and pre["b"]["min_outlets"] == 1

@@ -710,9 +710,44 @@ def _labeled(tag: str) -> list[dict]:
     return out
 
 
+def precheck(items: list[dict], panels_: dict, months: list[str], gcfg: dict) -> dict:
+    """The two count checks of the news gate (outlets every month, median items) per labeled
+    city. A city failing either cannot publish news, so it gets no validation sample."""
+    from . import build as B  # noqa: PLC0415
+
+    n = gcfg["news"]
+    counts: dict[str, dict] = defaultdict(lambda: defaultdict(Counter))
+    for it in items:
+        counts[it["city"]][(it["outlet"], it["month"])][it["category"]] += 1
+    out = {}
+    for cid, cc in sorted(counts.items()):
+        per_month = B.monthly_panel(cc, [o["id"] for o in panels_.get(cid, [])], months)
+        m = B.gate_measures(per_month, n["outlets_since"], n["min_outlets_every_month"])
+        ok_o = m["min_outlets"] is not None and m["min_outlets"] >= n["min_outlets_every_month"]
+        ok_n = (
+            m["median_items"] is not None and m["median_items"] >= n["min_median_items_per_month"]
+        )
+        out[cid] = {**m, "passes": ok_o and ok_n}
+    return out
+
+
 def step_draw(args) -> None:
     v = cfg()["validation"]
     items = _labeled(args.tag)
+    if args.tag != "test":
+        # Test cities were validated in the test run; cities that fail the count checks
+        # cannot publish news, so validating them would spend money for nothing.
+        first, last = window(cfg())
+        pre = precheck(
+            items,
+            json.loads((WORK / "panels.json").read_text(encoding="utf-8")),
+            panels.months_between(first, last),
+            config.load("gates"),
+        )
+        (WORK / f"precheck_{args.tag}.json").write_text(dumps(pre), encoding="utf-8")
+        keep = {c for c, r in pre.items() if r["passes"] and c not in TEST_CITIES}
+        print(f"count checks: {len(keep)} of {len(pre)} labeled cities pass (test cities skipped)")
+        items = [it for it in items if it["city"] in keep]
     by_city: dict[str, list] = defaultdict(list)
     for it in items:
         by_city[it["city"]].append(it)
