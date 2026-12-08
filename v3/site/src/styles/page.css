@@ -12,6 +12,38 @@
   row-gap: var(--s-5);
   padding: calc(var(--mast-h) + var(--s-2)) 0 var(--s-8);
 }
+/* A head that is the whole first screen, with its lines across the foot. */
+.pg-head--fill {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-5);
+  min-height: 100svh;
+  padding-bottom: var(--s-6);
+}
+.pg-head--fill > * {
+  flex: none;
+}
+.pg-head--fill > .pg-lines {
+  flex: 1 0 clamp(5rem, 16svh, 11rem);
+}
+.pg-lines {
+  position: relative;
+  margin: var(--s-4) calc(-1 * var(--gutter)) 0;
+}
+.pg-lines .strip {
+  position: absolute;
+  inset: 6% 0;
+}
+.pg-lines .strip .voice--official {
+  stroke-width: 3;
+}
+.pg-lines .strip .voice--news {
+  stroke-width: 2.5;
+}
+.pg-lines .strip .voice--search {
+  stroke-width: 3;
+}
 .pg-crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -247,6 +279,8 @@
 }
 .pg-scroll {
   overflow-x: auto;
+  /* Holds the hidden words in its cells, which would otherwise widen the page on a phone. */
+  position: relative;
 }
 .pg-note {
   font-size: var(--t-small);

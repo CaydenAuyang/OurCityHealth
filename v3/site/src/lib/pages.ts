@@ -1,6 +1,7 @@
 // Every page the site builds, in one list: the site search, the sitemap and the link check's
 // expectations read it. A page type added elsewhere must be added here too (a test compares
 // this list with the built site).
+import { everydayWords } from '../config/search';
 import { listedCities } from './data';
 import { loadQuestions } from './questions';
 import { loadRankings } from './rankings';
@@ -14,6 +15,8 @@ export interface PageEntry {
   /** The city a page belongs to, for grouping and search. */
   city?: string;
   country?: string;
+  /** Everyday words the search also matches (config/search.ts). */
+  also?: string;
 }
 
 /** The pages about the site, in the order the footer and the search list them. */
@@ -37,10 +40,10 @@ export function allPages(): PageEntry[] {
   const out: PageEntry[] = [{ path: '', title: 'OurCityHealth', kind: 'home' }];
   for (const c of listedCities()) {
     out.push({ path: `${c.id}/`, title: c.name, kind: 'city', city: c.name, country: c.country });
-    for (const i of c.issues) out.push({ path: `${c.id}/${i.id}/`, title: `${i.name} in ${c.name}`, kind: 'issue', city: c.name, country: c.country });
+    for (const i of c.issues) out.push({ path: `${c.id}/${i.id}/`, title: `${i.name} in ${c.name}`, kind: 'issue', city: c.name, country: c.country, also: everydayWords[i.id] });
   }
-  for (const q of loadQuestions()) out.push({ path: `${q.city.id}/${q.slug}/`, title: q.text, kind: 'question', city: q.city.name, country: q.city.country });
-  for (const r of loadRankings()) out.push({ path: `rankings/${r.slug}/`, title: r.title, kind: 'ranking' });
+  for (const q of loadQuestions()) out.push({ path: `${q.city.id}/${q.slug}/`, title: q.text, kind: 'question', city: q.city.name, country: q.city.country, also: everydayWords[q.issue.id] });
+  for (const r of loadRankings()) out.push({ path: `rankings/${r.slug}/`, title: r.title, kind: 'ranking', also: everydayWords[r.issueId] });
   for (const p of aboutPages) out.push({ ...p, kind: 'about' });
   return (cache = out);
 }

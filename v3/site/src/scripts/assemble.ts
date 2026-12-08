@@ -14,7 +14,9 @@ if (root) {
     const vh = window.innerHeight || 1;
     // On a phone the drawing is pinned over the top of the window, so the words are read lower down.
     const pinned = root.querySelector<HTMLElement>('figure')?.getBoundingClientRect();
-    const top = pinned && pinned.width > root.clientWidth * 0.8 ? pinned.bottom : 0;
+    // Before it pins, the drawing can still be below the window: its foot is then held to half
+    // way down, so a step below it never counts as read.
+    const top = pinned && pinned.width > root.clientWidth * 0.8 ? clamp(pinned.bottom, 0, vh * 0.5) : 0;
     const from = top + (vh - top) * 0.66;
     const to = top + (vh - top) * 0.33;
     for (const s of steps) {

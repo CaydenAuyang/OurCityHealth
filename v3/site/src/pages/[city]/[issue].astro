@@ -183,7 +183,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
                     <div slot="back" class="how">
                       {a.kind === 'news' ? (
                         <p>
-                          Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and an independent model checks a sample.
+                          Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and a sample is checked by three independent models and against publishers’ own sections.
                           {a.kappa && (
                             <>
                               {' '}Their agreement for this issue here is <Num n={{ v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity', decimals: 2 }} /> on a scale where one is full agreement.
@@ -320,7 +320,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
           <h2 id="short-h">In short</h2>
           <ul class="short">
             {question && <li><a href={`${base}/${city.id}/${question.slug}/`}><span class="ul">{question.text}</span></a></li>}
-            {ranking && <li><a href={`${base}/rankings/${ranking.slug}/`}><span class="ul"><Traced t={ranking.titleT} />: {city.name} beside other {ranking.place}</span></a></li>}
+            {ranking && <li><a href={`${base}/rankings/${ranking.slug}/#c-${city.id}`}><span class="ul"><Traced t={ranking.titleT} />: {city.name} beside other {ranking.place}</span></a></li>}
           </ul>
         </section>
       )

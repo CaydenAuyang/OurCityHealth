@@ -698,3 +698,10 @@ html:has(.score--open) {
     opacity: 1;
   }
 }
+
+/* The short answer, as the last words of a stave's reading (Thread 8). */
+.reading__q {
+  white-space: nowrap;
+  color: var(--fg);
+  font-weight: 500;
+}

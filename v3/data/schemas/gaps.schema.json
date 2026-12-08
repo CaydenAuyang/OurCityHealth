@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.2"
+   "const": "1.3"
   },
   "city": {
    "type": "string",
@@ -29,23 +29,223 @@
     "name": {
      "type": "string"
     },
+    "version": {
+     "type": "integer"
+    },
     "summary": {
+     "type": "string"
+    },
+    "caution": {
+     "type": "string"
+    },
+    "history": {
      "type": "string"
     },
     "thresholds_committed": {
      "type": "boolean"
     },
+    "thresholds_file": {
+     "type": "string"
+    },
+    "thresholds_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
     "min_months": {
+     "type": "integer"
+    },
+    "min_size": {
+     "type": "number"
+    },
+    "smooth_months": {
+     "type": "integer"
+    },
+    "fdr": {
+     "type": "number"
+    },
+    "pairs_tested": {
+     "type": "integer"
+    },
+    "pairs_flagged": {
      "type": "integer"
     }
    },
    "required": [
     "name",
+    "version",
     "summary",
+    "caution",
+    "history",
     "thresholds_committed",
-    "min_months"
+    "thresholds_file",
+    "thresholds_sha256",
+    "min_months",
+    "min_size",
+    "smooth_months",
+    "fdr",
+    "pairs_tested",
+    "pairs_flagged"
    ],
    "additionalProperties": false
+  },
+  "tests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "issue": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+     },
+     "voice": {
+      "enum": [
+       "news",
+       "search"
+      ]
+     },
+     "published": {
+      "type": "boolean"
+     },
+     "tested": {
+      "type": "boolean"
+     },
+     "why_not": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "forms": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "p": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+     },
+     "p_adjusted": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+     },
+     "flagged": {
+      "type": "boolean"
+     },
+     "draws": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "runs_found": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "runs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "start": {
+         "type": "string",
+         "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "end": {
+         "type": "string",
+         "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        "months": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "periods": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "official_direction": {
+         "enum": [
+          "worsening",
+          "improving"
+         ]
+        },
+        "attention_direction": {
+         "enum": [
+          "rising",
+          "falling"
+         ]
+        },
+        "mean_official_change_sd": {
+         "type": "number"
+        },
+        "mean_attention_change_sd": {
+         "type": "number"
+        },
+        "size": {
+         "type": "number"
+        },
+        "score": {
+         "type": "number"
+        },
+        "p": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 1
+        }
+       },
+       "required": [
+        "start",
+        "end",
+        "months",
+        "periods",
+        "official_direction",
+        "attention_direction",
+        "mean_official_change_sd",
+        "mean_attention_change_sd",
+        "size",
+        "score",
+        "p"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "issue",
+     "voice",
+     "published",
+     "tested",
+     "why_not",
+     "forms",
+     "p",
+     "p_adjusted",
+     "flagged",
+     "draws",
+     "runs_found",
+     "runs"
+    ],
+    "additionalProperties": false
+   }
   },
   "gaps": {
    "type": "array",
@@ -74,6 +274,10 @@
       "type": "integer",
       "minimum": 1
      },
+     "periods": {
+      "type": "integer",
+      "minimum": 1
+     },
      "official_direction": {
       "enum": [
        "worsening",
@@ -91,6 +295,23 @@
      },
      "mean_attention_change_sd": {
       "type": "number"
+     },
+     "size": {
+      "type": "number"
+     },
+     "score": {
+      "type": "number"
+     },
+     "p": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+     },
+     "published": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -99,10 +320,15 @@
      "start",
      "end",
      "months",
+     "periods",
      "official_direction",
      "attention_direction",
      "mean_official_change_sd",
-     "mean_attention_change_sd"
+     "mean_attention_change_sd",
+     "size",
+     "score",
+     "p",
+     "published"
     ],
     "additionalProperties": false
    }
@@ -140,6 +366,7 @@
   "basis",
   "status",
   "method",
+  "tests",
   "gaps",
   "provenance"
  ],

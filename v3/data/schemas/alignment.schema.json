@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.2"
+   "const": "1.3"
   },
   "basis": {
    "enum": [
@@ -19,21 +19,59 @@
     "summary": {
      "type": "string"
     },
+    "interval": {
+     "type": "string"
+    },
     "interval_caution": {
      "type": "string"
     },
-    "bootstrap_reps": {
+    "draws": {
      "type": "integer"
     },
     "bands": {
      "type": "string"
+    },
+    "reliability": {
+     "type": "string"
+    },
+    "ranks": {
+     "type": "string"
+    },
+    "city_level": {
+     "type": "string"
+    },
+    "pairs_computed": {
+     "type": "integer"
+    },
+    "gap_tests": {
+     "type": "integer"
+    },
+    "thresholds_file": {
+     "type": "string"
+    },
+    "thresholds_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "thresholds_committed": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     }
    },
    "required": [
     "summary",
+    "interval",
     "interval_caution",
-    "bootstrap_reps",
-    "bands"
+    "draws",
+    "bands",
+    "reliability",
+    "ranks",
+    "city_level",
+    "pairs_computed",
+    "gap_tests",
+    "thresholds_file",
+    "thresholds_sha256",
+    "thresholds_committed"
    ],
    "additionalProperties": false
   },
@@ -101,6 +139,12 @@
          "null"
         ]
        },
+       "indicator_id": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
        "frequency": {
         "enum": [
          "M",
@@ -112,6 +156,12 @@
        "n": {
         "type": [
          "integer",
+         "null"
+        ]
+       },
+       "n_eff": {
+        "type": [
+         "number",
          "null"
         ]
        },
@@ -155,13 +205,17 @@
         "type": [
          "number",
          "null"
-        ]
+        ],
+        "minimum": -1,
+        "maximum": 1
        },
        "r_ci_high": {
         "type": [
          "number",
          "null"
-        ]
+        ],
+        "minimum": -1,
+        "maximum": 1
        },
        "slope": {
         "type": [
@@ -173,13 +227,17 @@
         "type": [
          "number",
          "null"
-        ]
+        ],
+        "minimum": 0,
+        "maximum": 1
        },
        "p_adjusted": {
         "type": [
          "number",
          "null"
-        ]
+        ],
+        "minimum": 0,
+        "maximum": 1
        },
        "opposite_share": {
         "type": [
@@ -196,9 +254,376 @@
         ]
        },
        "band": {
+        "enum": [
+         "high",
+         "middle",
+         "low",
+         "opposite",
+         "unclear",
+         null
+        ]
+       },
+       "band_reason": {
         "type": [
          "string",
          "null"
+        ]
+       },
+       "single_form": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       },
+       "reliability": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 0,
+        "maximum": 1
+       },
+       "reliability_class": {
+        "enum": [
+         "low",
+         "moderate",
+         "high",
+         null
+        ]
+       },
+       "forms": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "r": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": -1,
+           "maximum": 1
+          },
+          "r_ci_low": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": -1,
+           "maximum": 1
+          },
+          "r_ci_high": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": -1,
+           "maximum": 1
+          },
+          "band": {
+           "enum": [
+            "high",
+            "middle",
+            "low",
+            "opposite",
+            "unclear",
+            null
+           ]
+          },
+          "reliability": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": 0,
+           "maximum": 1
+          }
+         },
+         "required": [
+          "r",
+          "r_ci_low",
+          "r_ci_high",
+          "band",
+          "reliability"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "rank": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "position": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "best": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "worst": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "of": {
+            "type": "integer",
+            "minimum": 2
+           },
+           "among": {
+            "type": "object",
+            "properties": {
+             "pairing": {
+              "enum": [
+               "news",
+               "search"
+              ]
+             },
+             "issue": {
+              "type": "string",
+              "pattern": "^[a-z][a-z_]*$"
+             },
+             "indicator": {
+              "type": "string"
+             },
+             "publisher": {
+              "type": "string"
+             },
+             "reliability_class": {
+              "enum": [
+               "moderate",
+               "high"
+              ]
+             }
+            },
+            "required": [
+             "pairing",
+             "issue",
+             "indicator",
+             "publisher",
+             "reliability_class"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "position",
+           "best",
+           "worst",
+           "of",
+           "among"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "gap_test": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "tested": {
+            "type": "boolean"
+           },
+           "why_not": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "forms": {
+            "anyOf": [
+             {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "p": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+           },
+           "p_adjusted": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+           },
+           "flagged": {
+            "type": "boolean"
+           },
+           "draws": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "runs_found": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "tested",
+           "why_not",
+           "forms",
+           "p",
+           "p_adjusted",
+           "flagged",
+           "draws",
+           "runs_found"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "backup": {
+        "anyOf": [
+         {
+          "type": "object",
+          "properties": {
+           "excluded": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "indicator": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "indicator_id": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "frequency": {
+            "enum": [
+             "M",
+             "Q",
+             "A",
+             null
+            ]
+           },
+           "n": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           },
+           "n_eff": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "first": {
+            "anyOf": [
+             {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "last": {
+            "anyOf": [
+             {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+             },
+             {
+              "type": "null"
+             }
+            ]
+           },
+           "r": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+           },
+           "r_ci_low": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+           },
+           "r_ci_high": {
+            "type": [
+             "number",
+             "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+           },
+           "band": {
+            "enum": [
+             "high",
+             "middle",
+             "low",
+             "opposite",
+             "unclear",
+             null
+            ]
+           },
+           "band_reason": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "excluded",
+           "indicator",
+           "indicator_id",
+           "frequency",
+           "n",
+           "n_eff",
+           "first",
+           "last",
+           "r",
+           "r_ci_low",
+           "r_ci_high",
+           "band",
+           "band_reason"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "null"
+         }
         ]
        }
       },
@@ -207,8 +632,10 @@
        "gate",
        "excluded",
        "indicator",
+       "indicator_id",
        "frequency",
        "n",
+       "n_eff",
        "n_eff_years",
        "first",
        "last",
@@ -220,13 +647,108 @@
        "p_adjusted",
        "opposite_share",
        "opposite_n",
-       "band"
+       "band",
+       "band_reason",
+       "single_form",
+       "reliability",
+       "reliability_class",
+       "forms",
+       "rank",
+       "gap_test",
+       "backup"
       ],
       "additionalProperties": false
      },
      "propertyNames": {
-      "pattern": "^(news|search)$"
+      "pattern": "^(news|search|news_search)$"
      }
+    }
+   }
+  },
+  "city_level": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "object",
+     "properties": {
+      "published": {
+       "type": "boolean"
+      },
+      "excluded": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "issues": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*$"
+       }
+      },
+      "n_pairs": {
+       "type": "integer"
+      },
+      "r_mean": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": -1,
+       "maximum": 1
+      },
+      "r_ci_low": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": -1,
+       "maximum": 1
+      },
+      "r_ci_high": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": -1,
+       "maximum": 1
+      },
+      "band": {
+       "enum": [
+        "high",
+        "middle",
+        "low",
+        "opposite",
+        "unclear",
+        null
+       ]
+      },
+      "reliability_mean": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0,
+       "maximum": 1
+      }
+     },
+     "required": [
+      "published",
+      "excluded",
+      "issues",
+      "n_pairs",
+      "r_mean",
+      "r_ci_low",
+      "r_ci_high",
+      "band",
+      "reliability_mean"
+     ],
+     "additionalProperties": false
+    },
+    "propertyNames": {
+     "pattern": "^(news|search)$"
     }
    }
   },
@@ -262,6 +784,7 @@
   "basis",
   "method",
   "cities",
+  "city_level",
   "provenance"
  ],
  "additionalProperties": false

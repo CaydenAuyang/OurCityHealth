@@ -57,9 +57,18 @@ const fp = m.study.fp;
       <div class="prose">
         <ul>
           <li>A gap says that the official figure and attention moved in opposite directions for a while. It does not say why, and there are many innocent reasons.</li>
-          <li>The gap bands shown today use the measure from the study this site grew out of, and are marked provisional. A stricter rule is being built to replace them.</li>
           {
-            fp && (
+            m.gaps.provisional ? (
+              <li>The gap bands shown today use the measure from the study this site grew out of, and are marked provisional. A stricter rule is being built to replace them.</li>
+            ) : (
+              <>
+                <li>A gap is listed only after a test against chance, with false alarms held down across every city and issue tested.{m.gaps.caution && <> <Traced t={m.gaps.caution} /></>}</li>
+                <li>Even a listed gap is a reason to look, not a finding.</li>
+              </>
+            )
+          }
+          {
+            m.gaps.provisional && fp && (
               <li>
                 When the study tested its method on made-up series with no link between them, <Num n={{ v: fp.wrong.v, from: [fp.wrong.ptr], derive: 'identity', decimals: 0 }} /> of <Num n={{ v: fp.trials.v, from: [fp.trials.ptr], derive: 'identity', decimals: 0 }} /> intervals still suggested one. So a single gap should be read as a reason to look, not as a finding.
               </li>
