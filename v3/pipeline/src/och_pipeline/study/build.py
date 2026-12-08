@@ -21,6 +21,7 @@ from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
+from ..search_shares import index_across_pulls
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
 
@@ -424,6 +425,20 @@ def _attention_breaks(ctx: Context, code: str, source: str) -> list[dict]:
 
 
 # ------------------------------------------------------------------ search
+def _search_provenance(ctx: Context) -> dict:
+    out = ctx.provenance(
+        "search_attention_monthly.csv",
+        "search_term_sets.json",
+        "study_trends/trends_raw_long.csv",
+    )
+    out["note"] = (
+        "Built from the published data of the fall 2026 study Measuring What Matters. The "
+        "index fields come from the study's raw Trends downloads, which it kept but did not "
+        "publish. No new data were pulled and no model was called."
+    )
+    return out
+
+
 def build_search(ctx: Context, code: str) -> dict:
     city = ctx.by_code[code]
     cfg = ctx.attention_cfg["search"]
@@ -453,6 +468,10 @@ def build_search(ctx: Context, code: str) -> dict:
     }
     fct = {k: facts.share_facts(series[k]) for k in issues}
     ranks = _rank({k: (fct[k] or {}).get("mean_latest_12m") for k in issues})
+    # The set's own index from the raw downloads of its request. Economy, the reference, is in
+    # every request; its index comes from the first (A), as in the pipeline's search build.
+    raw = load.trends_downloads()
+    index = {k: index_across_pulls(raw[(code, request[k].split("+")[0])], k) for k in issues}
     categories = {}
     for k in issues:
         zshare = num(zero[k] / len(months), 6)
@@ -472,6 +491,8 @@ def build_search(ctx: Context, code: str) -> dict:
             "request": request[k],
             "share": share[k],
             "ratio_to_reference": ratio[k],
+            "index": [num(index[k][0].get(m), 6) for m in months],
+            "index_pull_sd": [num(index[k][1].get(m), 6) for m in months],
             "facts": f,
         }
     rest = [k for k in cats if k not in issues]
@@ -518,7 +539,7 @@ def build_search(ctx: Context, code: str) -> dict:
                 for i in range(len(months))
             ],
         },
-        "provenance": ctx.provenance("search_attention_monthly.csv", "search_term_sets.json"),
+        "provenance": _search_provenance(ctx),
     }
 
 

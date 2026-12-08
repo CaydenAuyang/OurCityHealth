@@ -2302,16 +2302,16 @@
    "bytes": 5818
   },
   "search/hong-kong.json": {
-   "sha256": "4f43ae1363fde34a9001f82216d9d90cebd0b2b56bd2c0b4031bed130ce7d0e7",
-   "bytes": 92392
+   "sha256": "b0a92f2e10472f5063b18f1c0517b46978ebdad961769a9e0b962d1b0c094417",
+   "bytes": 119246
   },
   "search/london.json": {
-   "sha256": "b4ff79fd6d60a6cca9d7894206afc9cd897e6f36c1a5aee6191f24b80268e3d8",
-   "bytes": 111004
+   "sha256": "6d197238c54d95ad476d84f55b0db32c40a742d5c1389b63f5546dc8777d1c40",
+   "bytes": 140748
   },
   "search/new-york.json": {
-   "sha256": "ef057de4cbfbd1dc4550bd96f6621378402a0e61922b7945dd92b7de538cbf98",
-   "bytes": 108632
+   "sha256": "f8c2780c0d366ea5ce6262279d04e6aaad07ab9550c7176ca053e9b079264800",
+   "bytes": 135713
   },
   "status.json": {
    "sha256": "e9bbb564f9c818e40f1f4a04ee3f9d6bd14928984870b26ead653d8e0426a012",
