@@ -274,8 +274,10 @@ def test_alignment_entries_follow_the_committed_rules(built):
                 if e["rank"] is not None:
                     assert e["published"] and e["reliability_class"] in ("moderate", "high")
                 if pairing == "search":
-                    # Search files carry no index yet, so no search gap can be flagged.
-                    assert e["single_form"] and not e["gap_test"]["tested"], where
+                    # A search gap is tested only where the file carries the set's own index.
+                    cat = doc(built, f"search/{cid}.json")["categories"][issue]
+                    assert e["single_form"] == ("index" not in cat), where
+                    assert e["gap_test"]["tested"] == (not e["single_form"]), where
     assert seen >= 30
 
 

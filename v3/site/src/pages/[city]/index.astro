@@ -237,7 +237,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                   <li><a href={`${base}/${city.id}/${q.slug}/`}>{q.text}</a></li>
                 ))}
                 {rankings.map((r) => (
-                  <li><a href={`${base}/rankings/${r.slug}/`}><Traced t={r.titleT} />: {city.name} beside other {r.place}</a></li>
+                  <li><a href={`${base}/rankings/${r.slug}/#c-${city.id}`}><Traced t={r.titleT} />: {city.name} beside other {r.place}</a></li>
                 ))}
               </ul>
             </div>

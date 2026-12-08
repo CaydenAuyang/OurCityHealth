@@ -110,6 +110,10 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
 - 2026-12-07 · Commuting time is marked as broken from 2021. Reason: the survey's commute figures exclude people who work from home, and that share jumped in 2021, so years either side are not comparable.
 - 2026-12-07 · US crime is the FBI's monthly violent offenses for the city's own police agency ("<city> Police Department" among City agencies), with four agencies set in config (Jacksonville, Nashville, Charlotte, Las Vegas) and Charlotte and Las Vegas marked as covering a wider area. Each agency's move to NIBRS is marked as a break. A month with no report or a zero is left out. Reason: the agency is the area the count describes, and a zero from a big-city force means no report, not no crime.
 - 2026-12-07 · Source checks draw ten values from each source an adapter reads (the US adapter reads four), not ten per adapter. Reason: with ten per adapter, BLS's 16,000 values crowd out the other sources and a broken Census or FBI reader could pass unseen.
+- 2026-12-08 · Boroughs and districts listed in `config/news_city_parts.yml` (Brooklyn, Manhattan, Queens, the Bronx, Kowloon and others) are not cities for official data: they get no official files and no place in `baseline.json`. Reason: the design review found Queens, the Bronx and Brooklyn topping a US commute ranking as "cities"; New York is one city, and one list of parts keeps every voice in agreement.
+- 2026-12-08 · A city is shown under its English name. If English Wikipedia has an article for it under the gazetteer name, that name stands (Munich, Brussels, Kraków); otherwise the English label of its Wikidata item, found through the Wikipedia of the country's language (Köln → Cologne, Sevilla → Seville, Göteborg → Gothenburg). The gazetteer form is kept as `name_local` outside English-speaking countries; ids never change. Reason: 338 page titles mixed local and English forms; Wikidata is CC0 and checkable, and the lookup is code (`official names`), not a hand list. It runs in GitHub Actions because Wikimedia rate-limits the cloud's address.
+- 2026-12-08 · Munich's murders and violent deaths are marked as a change of definition from 2024 and the value is kept. Reason: Eurostat gives 10 for 2024 with no flag; 10 equals the murder (6) plus manslaughter (4) cases in the City of Munich's 2024 yearbook, while for 2023 the police reported 32 cases (with attempts) and Eurostat gives 45. Eurostat publishes it, so we show it, but the change across 2024 is not a like-for-like change.
+- 2026-12-08 · Late series are classified by asking the source again (`official stale`, written to `docs/feasibility/stale.md`), and the gate is not moved. Reason: 231 series (178 main) fail freshness; 223 are source delays (Eurostat holds nothing newer for that city, or the police agency stopped reporting to the FBI) and 8 are study series that are not downloaded again, which is on our side.
 
 ## Search (Thread 6)
 
@@ -144,6 +148,22 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
   `v3/pipeline/staged/search/` until Thread 8 assembles the city.
 - **2026-12-07 · City ids shared across threads** (`och_pipeline/gazetteer.py`): the v2
   gazetteer, ASCII slug, "-cc" on repeats, New York City kept as `new-york`.
+
+### 2026-12-08: Search files carry each set's own index and the spread between pulls
+
+The alignment method (Thread 7) needs a second form of each search series, and `ratio_to_reference` cannot be one for Economy because Economy is the reference, so its ratio is always 1. Each category now has an optional `index`: the set's own Trends value on its request's 0 to 100 scale ("<1" is 0.5), averaged across pulls and not divided by anything. It also has `index_pull_sd`: the sample standard deviation across pulls, null with one pull. The fields stay optional in the schema, so a file built without raw downloads would still be valid. Reason for not bumping the contract version here: the alignment thread's pull request takes 1.3 and asked for these fields, so they are listed in its 1.3 row. A separate number for two optional fields would collide with it.
+
+### 2026-12-08: The study's raw Trends downloads come into the repo for the index
+
+Hong Kong, New York and London are the only cities with all three voices, so they need the index as well. The study kept its 18 raw Trends CSVs (two pulls of requests A, B and C per city) on the study machine and left them out of its public data. They were copied unchanged, with their manifest and the study's long table, to `v3/pipeline/inputs/study_trends/`, with a hash of each file in `SOURCE.md`. They are Google Trends aggregate values and hold no article text. They sit beside `inputs/study/` and not inside it, because that folder holds only byte copies of the study's `data/public/`. Tests check the hashes, check that the long table is the CSVs, and check that the raw downloads reproduce all 9,864 of the study's defined ratios to Economy. Economy's index comes from request A, as in the pipeline build. Re-pulling these cities was the fallback. It was not needed, and it would have given a series on new term sets and a later end month, not the study's series.
+
+### 2026-12-08: A set's index is left out when it is too coarse to move
+
+The alignment thread found that in a shared request a small set's index barely moves. New York Housing reads 1, then 1.5, 2 and 3 across 22 years, because the largest set in the request fixes the scale. Its yearly change is zero in most months, so a gap test on it measures rounding. Trends reports whole numbers, so a value v carries a rounding error of up to 0.5/v. A set now carries `index` only when its median monthly value is at least 10, which is a 5% rounding error (`index_min_median` in `config/search/pulls.yml`). The threshold was set from that reason, not from the bands it keeps. The result: in the study cities only London Safety, Economy and Health keep an index. On the first pipeline pulls, about a quarter of sets (160 of 657) clear it. Sets below it stay single-form. The fix for the rest is a request per set; see the next entry.
+
+### 2026-12-08: One Trends request per set, for the index
+
+So that most sets get a usable index, the plan adds one request per set per area. That is 1,089 jobs (119 areas plus Hong Kong and New York, 9 sets each), next to the 238 shared jobs, or about 2,200 more pulls at two each. They run on the Mac after every shared request has its two pulls, so they never delay the shares. Study cities go first, then the biggest cities. At the Mac's pace so far (about 300 pulls a day when Google doesn't block), they take a week or more. A granted Trends API would shorten that. Hong Kong and New York use the study's term sets, so the index measures the same searches as the study's shares. The pulls run to November 2026, while the study's end at October. London is left out because its area fails the gate. Grouping sets of similar size into fewer requests would cost a third as many pulls. It was not chosen, because the groups would differ by city and would be chosen from data already seen. A request that Trends answers twice with "not enough data" is dropped instead of being retried every round, because one-set requests for small places will hit that.
 
 ## News (Thread 5)
 
@@ -319,6 +339,11 @@ The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment
 - 2026-12-08 · The gap rule stays as committed although it confirmed no gap. After the results, a check showed why runs are short on monthly series: attention jitters from month to month, one sign flips, and the run ends. Reading the 12-month averages instead would find more runs. It was not done. Reason: changing the rule after seeing that nothing was flagged is what committing first was meant to prevent. If Cayden wants it, it is a second version of the rule, scored on made-up series and committed before it is run, and the audit thread should judge it.
 - 2026-12-08 · No guard was added for a coarse second form (a search index that reads 1, 2 or 3 for years). Reason: a guard chosen after seeing which bands it would keep is a threshold tuned to a result. The fix belongs in the data: the search thread was told what the index needs.
 - 2026-12-08 · A second version of the gap rule, which reads every yearly change averaged over 12 months, at half the false-discovery rate (2.5%). Reason: the charts draw 12-month averages, so that is the gap a visitor sees, and version 1's single months end a run on one month of jitter. This was offered to Cayden as the recommended option. He was away, and his standing rule is to take the recommended option, record it and tell him afterwards, so it was taken. He can reverse it. Safeguards: version 2's thresholds, code and made-up-series results were committed before it was run on any city, it is run once, and version 1 and its empty result stay on record (`thresholds.yml`, `ALIGNMENT.md`). The audit thread should look at both.
+- 2026-12-08 · The latest `v3` was merged in before version 2 was run (the search index from Thread 6, the official series changes from Thread 4, Thread 8's fixes), so its one run was on the data the site will show. Reason: running it first and rebuilding after the merge would have been two runs on two sets of data.
+- 2026-12-08 · Version 2 was run: 18 pairs tested (16 news, 2 London search), no gap confirmed. Version 1 on the same data also confirms none. Version 2 is the rule in force. Every `gaps` list stays empty and the files stay `final`.
+- 2026-12-08 · A fault found on that run was fixed, and the result above is from the corrected code. As first run, version 2 flagged New York, Cost of Living, news: one six-month run with p at 1 in 100,001. The redraws for that pair had missing values at the first four periods it was read at (the share is zero in 12 months, so the log-ratio, and with it the months the redraws cover, starts later), every redraw scored zero, and nothing could beat the pair. Fix: the pair is averaged over the months its redraws cover and no others, and a gap test stops with an error if any redraw has a missing value. Reason this is a correction and not tuning: it has no setting in it, the rule already says the pair and the redraws are read alike, the made-up-series results are unchanged by it (40 made-up pairs gave identical runs and p-values), and with valid redraws of the two gap forms alone the same run has p about 0.58. The full account is in `ALIGNMENT.md`. The audit thread should read it.
+- 2026-12-08 · The made-up cities' planted gap is now six times the usual yearly swing (was four), and a second test keeps the four-times case. Reason: the build tests need a confirmed gap to check what the build writes, and version 2 at 2.5% does not confirm the four-times gap among 16 pairs (it places it, with the smallest p). No threshold was changed. That strictness is written down as a limit.
+- 2026-12-08 · No third version of the gap rule. Reason: the rule as the brief states it confirms nothing on these three cities in either version, and the made-up cities show it can miss even a large clean gap. Loosening it now would be a third look at the same cities. If Cayden wants gaps to show, the change has to be designed on made-up series alone and judged on cities that have not been run. That is his call, and the audit's to review.
 
 ## Thread 8: pages at scale (the parts that do not wait on alignment)
 
@@ -363,3 +388,58 @@ The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment
   methods, the lead issue rule where it reads gaps, and assembling the staged search files for
   new cities.
 
+
+### Thread 8, part 2: the design review's fixes (2026-12-08)
+
+The reviewer scored the new page types against the bar of 8 and listed twelve fixes
+(`/mnt/project-files/art-direction/pages-at-scale/REVIEW.md`). They were worked in its order.
+
+- **Every page head fills the first screen and ends in lines.** Question pages, rankings index,
+  Methods, Methods in full, About, Limits, Data, Status, Changelog, Report, Add your city and
+  Find open on a full-height head whose foot draws one issue's voices with no words and no
+  motion (`HeadLines.astro`). On question pages the line is that question's own figure; elsewhere
+  it is the Methods example, chosen by rule. A graphic with no labels adds no block, so the
+  count stays at five, and the first screen no longer has an empty half. The first screen test
+  now covers every page type at eight sizes, and counts a chart with its own labels as one block,
+  as the reviewer's tool does.
+- **No firm answer the figure cannot carry.** A count (crimes, deaths, people in shelters)
+  answers "Not clearly" when the change is inside the range plain chance gives a count of that
+  size: twice the square root of the two years' totals, scaled to the stored rate. A rare rate
+  (road deaths per 10,000, killed per 100,000) answers "Not clearly" when the change is smaller
+  than the series' own usual year-to-year swing (the median absolute 12-month change, breaks
+  left out), because chance on a rate needs the population behind it, which the data does not
+  carry. Applying the usual-swing test to every series was tried first and turned 136 answers to
+  "Not clearly", most of them on large, steady series where a small change is real, so it was
+  narrowed to the two cases where small numbers mislead. Both figures still show, and the page
+  says which rule applied. Today 52 questions answer "Not clearly".
+- **Hand-written phrases per measure** (`src/config/questions.ts` `phrases`) carry the words
+  after the figure ("12.4% of the workforce on average over the year to …"), so no unit string
+  is shown raw in an answer. "Keep in mind" notes are rewritten in plain words by the start of
+  the stored caveat (`src/config/notes.ts`); the stored caveat stays on the issue page. The
+  "cannot be compared" sentence moved from the answer to the notes below the first screen.
+- **Rankings say who is not in them,** by name, never by count (a count would be a number no
+  file stores): cities on the site in the same countries with a figure on the issue that is
+  measured another way, each linked to the ranking it is in. A wider area is named "greater
+  city" with one clause saying what that is. The whole row is the link (at least 44 px), and a
+  city page's link lands on the city's own row, which is marked. **Boroughs are left out of
+  rankings** (`src/config/places.ts`) until the place list stops listing them as cities: a
+  ranking must not publish a place that is not a city.
+- **Getting around.** Rankings and Find are in the header on every page; the site's own links
+  sit at the top of the footer, above the city index.
+- **Search reads everyday words.** Each issue has a short hand-written list (crime, police for
+  Safety; jobs, work for Economy; rent, homes for Housing; `src/config/search.ts`), matched
+  alongside the page titles, so "new york crime" and "chicago jobs" find those cities' pages.
+  The number of results is spoken, arrow keys move between the field and the results, and the
+  directory below sits in columns with no holes.
+- **Each open stave ends with its short answer,** as the last words of its reading, so it adds
+  no block and gives the question pages a way in from the city page.
+- **Share pictures.** The home picture is the Earth at night under the words, as the front door
+  opens, with the wordmark once. A city's or question's band of lines takes the room between the
+  last word and the foot (at least 150 px, checked by `npm run share`) at the score's own scale,
+  cropped to the staff and the lines. A question shows its answer word above the question. A
+  ranking shows the page's own title (its metaTitle where the title holds a digit, the same
+  words without it) and its rows as bars, a shape with no figure.
+- **Status** shows its grid first and its long table second, in two-line rows on a phone.
+- **Wording.** The news check is described as what ran: three independent models and the
+  publishers' own sections (`validation/*.json` lists Claude Sonnet, Gemini Flash-Lite and GPT as
+  coders A to C). The Methods description no longer says "one score per city".

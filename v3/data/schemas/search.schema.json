@@ -346,6 +346,27 @@
         "type": "null"
        }
       ]
+     },
+     "index": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "index_pull_sd": {
+      "type": "array",
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "index_request": {
+      "type": "string"
      }
     },
     "required": [

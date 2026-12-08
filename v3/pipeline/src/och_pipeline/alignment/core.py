@@ -480,10 +480,16 @@ def analyse(
         g_at = pos - start + (g_w - 1)
         keep = (pos >= 0) & (pos < size) & ~np.isnan(g_o)
         keep &= (g_at >= 0) & (g_at < (stop - start) + 2 * (g_w - 1))
-        change = {
-            k: window_mean(yearly_change(attention.forms[k]), g_w, settings.window_min_frac)
-            for k in (primary, level)
-        }
+        # The pair is averaged over the months the redraws have, and no others. The redraws
+        # cover the months in which every form has a yearly change. A form that is missing
+        # months the two gap forms have (a log-ratio is undefined where the share is zero)
+        # would otherwise leave the pair with periods no redraw can be read at.
+        change = {}
+        for k in (primary, level):
+            d = yearly_change(attention.forms[k])
+            d[:start] = np.nan
+            d[stop:] = np.nan
+            change[k] = window_mean(d, g_w, settings.window_min_frac)
         for c in change.values():
             ok = np.zeros(len(pos), dtype=bool)
             ok[keep] = ~np.isnan(c[pos[keep]])
@@ -508,6 +514,10 @@ def analyse(
     total = 0
     while True:
         stack = [standardize(batch[primary]), standardize(batch[level])]
+        if any(np.isnan(f).any() for f in stack):
+            # A redraw with a missing value scores zero, so nothing would ever beat the pair
+            # and its p would come out as small as p can be. Stop instead.
+            raise ValueError("a gap test's redraws have missing values at the periods it reads")
         null_scores.append(gap_max_scores(o_gap, stack, g_ends, m.step, settings.gap))
         total += len(null_scores[-1])
         exceed = int(sum((s >= top).sum() for s in null_scores))

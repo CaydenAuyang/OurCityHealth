@@ -480,7 +480,7 @@ export interface MethodsVM {
   search: { zeroShare?: Fact; scopes: Text[] };
   alignment: { periods?: Fact; summary?: Text; caution?: Text };
   /** The gap rule as the gaps files state it. `provisional` while any city's gap bands are still the study's. */
-  gaps: { provisional: boolean; rule?: Text; caution?: Text; tested?: Fact; flagged?: Fact };
+  gaps: { provisional: boolean; rule?: Text; caution?: Text; history?: Text; tested?: Fact; flagged?: Fact };
   study: {
     title?: Text;
     repository?: string;
@@ -544,6 +544,7 @@ export function loadMethods(): MethodsVM {
       provisional: gapFiles.some((file) => at(readJson(file), '/status') === 'provisional'),
       rule: gapFile ? textAt(gapFile, '/method/summary') : undefined,
       caution: gapFile ? textAt(gapFile, '/method/caution') : undefined,
+      history: gapFile ? textAt(gapFile, '/method/history') : undefined,
       tested: gapFile ? factAt(gapFile, '/method/pairs_tested') : undefined,
       flagged: gapFile ? factAt(gapFile, '/method/pairs_flagged') : undefined,
     },

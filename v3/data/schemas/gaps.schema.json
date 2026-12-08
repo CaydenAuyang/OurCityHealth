@@ -29,10 +29,16 @@
     "name": {
      "type": "string"
     },
+    "version": {
+     "type": "integer"
+    },
     "summary": {
      "type": "string"
     },
     "caution": {
+     "type": "string"
+    },
+    "history": {
      "type": "string"
     },
     "thresholds_committed": {
@@ -51,6 +57,9 @@
     "min_size": {
      "type": "number"
     },
+    "smooth_months": {
+     "type": "integer"
+    },
     "fdr": {
      "type": "number"
     },
@@ -63,13 +72,16 @@
    },
    "required": [
     "name",
+    "version",
     "summary",
     "caution",
+    "history",
     "thresholds_committed",
     "thresholds_file",
     "thresholds_sha256",
     "min_months",
     "min_size",
+    "smooth_months",
     "fdr",
     "pairs_tested",
     "pairs_flagged"

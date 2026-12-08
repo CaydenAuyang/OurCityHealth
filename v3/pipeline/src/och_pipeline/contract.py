@@ -418,7 +418,14 @@ SEARCH = obj(
                     "share": arr(SHARE),
                     "ratio_to_reference": arr(NUM_OR_NULL),
                     "facts": SHARE_FACTS,
-                }
+                },
+                {
+                    # The set's own Trends value, averaged across pulls, and the spread
+                    # between pulls (for alignment's second form). Pipeline-built cities only.
+                    "index": arr(NUM_OR_NULL),
+                    "index_pull_sd": arr(NUM_OR_NULL),
+                    "index_request": {"type": "string"},
+                },
             )
         ),
         "not_shown": NOT_SHOWN,
@@ -880,7 +887,14 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
     if len(doc["not_shown"]["share"]) != n:
         out.append(f"{rel}#/not_shown/share: wrong length")
     for cat, c in doc["categories"].items():
-        for key in ("share", "log_ratio", "rate_per_outlet", "ratio_to_reference"):
+        for key in (
+            "share",
+            "log_ratio",
+            "rate_per_outlet",
+            "ratio_to_reference",
+            "index",
+            "index_pull_sd",
+        ):
             if c.get(key) is not None and len(c[key]) != n:
                 out.append(f"{rel}#/categories/{cat}/{key}: {len(c[key])} values for {n} months")
         gate = c.get("gate") or doc["gate"]

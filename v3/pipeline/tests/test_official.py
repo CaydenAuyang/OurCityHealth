@@ -118,7 +118,12 @@ def test_us_cities_match_the_right_census_place():
     assert got["portland"]["state"] == "OR"
     # neighborhoods in the gazetteer are not given a city's series
     assert us.match(cities["south-boston"]) is None
-    assert us.match(cities["brooklyn"])["laus_area"] == "CN3604700000000"
+    # a borough is part of New York, not a city: no official files, not in the baseline
+    from och_pipeline.official.context import Ctx
+
+    ids = {c.id for c in Ctx.load().cities}
+    assert not {"brooklyn", "manhattan", "queens", "the-bronx", "kowloon"} & ids
+    assert not (check.DATA / "official" / "brooklyn").exists()
 
 
 def test_every_bls_series_the_us_adapter_needs_was_downloaded():
@@ -172,7 +177,11 @@ def test_config_strings_with_commas_are_not_split():
 
 def test_baseline_cities_carry_a_population_for_the_globe():
     doc = json.loads((coverage.DATA / "baseline.json").read_text())
-    assert len(doc["cities"]) == 1000
+    # the 1,000 gazetteer entries less the boroughs and districts of other cities
+    from och_pipeline.official.context import city_parts
+
+    assert len(doc["cities"]) == 1000 - len(city_parts())
+    assert "brooklyn" not in doc["cities"] and "new-york" in doc["cities"]
     assert all(c["population"] > 0 for c in doc["cities"].values())
     assert "GeoNames" in doc["population_source"]
 
@@ -204,8 +213,6 @@ def test_fbi_agency_is_the_city_police_or_a_stated_override():
     # Charlotte-Mecklenburg police cover more than the city: the override says so
     charlotte = us_fbi.agency_for(c, "charlotte", us.match(cities["charlotte"]))
     assert (charlotte["ori"], charlotte["scope"]) == ("NC0600100", "wider")
-    # a borough is matched to a county, not a police force
-    assert us_fbi.agency_for(c, "brooklyn", us.match(cities["brooklyn"])) is None
 
 
 def test_fbi_crime_series_mark_the_move_to_incident_reporting():
@@ -246,3 +253,35 @@ def test_every_source_check_matched_for_each_source():
         assert res["drawn"] >= 10 and res["matched"] == res["drawn"], p.name
         for fam, b in (res.get("by_source") or {}).items():
             assert b["drawn"] == 10 and b["matched"] == 10, (p.name, fam)
+
+
+def test_cities_are_shown_under_their_english_name():
+    from och_pipeline.official import names
+
+    cities = {c["id"]: c for c in json.loads((check.DATA / "cities.json").read_text())["cities"]}
+    assert cities["koln"]["name"] == "Cologne" and cities["koln"]["name_local"] == "Köln"
+    assert cities["sevilla"]["name"] == "Seville"
+    assert cities["munich"]["name"] == "Munich" and cities["munich"]["name_local"] is None
+    assert cities["brussels"]["name"] == "Brussels"  # English already: no change
+    assert cities["krakow"]["name"] == "Kraków"  # English keeps the accent
+    by_id = gazetteer.by_id()
+    for cid, c in cities.items():
+        if c["basis"] == "pipeline":
+            assert c["name"] == names.english(by_id[cid]), cid
+
+
+def test_munich_deaths_mark_a_change_of_definition_in_2024():
+    doc = json.loads((check.DATA / "official" / "munich" / "safety.json").read_text())
+    assert [(b["start"], b["kind"]) for b in doc["breaks"]] == [("2024", "definition")]
+    last = doc["components"][0]["values"][-1]
+    assert (last["period"], last["value"], last["break"]) == ("2024", 10.0, True)
+
+
+def test_late_series_report_matches_the_data():
+    from och_pipeline.official import stale
+
+    report = json.loads(stale.OUT.read_text())
+    assert {(r["file"], r["role"]) for r in report["series"]} == {
+        (r["file"], r["role"]) for r in stale.late()
+    }, "rerun: python -m och_pipeline official stale"
+    assert all(r["verdict"] != "fetch_problem" for r in report["series"])

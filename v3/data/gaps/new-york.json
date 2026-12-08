@@ -5,15 +5,18 @@
  "status": "final",
  "method": {
   "name": "v3_gap_rule",
-  "summary": "A gap is a run of 6 or more months in a row in which the official figure moved one way and attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 5% across every pair tested. A gap describes what moved. It says nothing about why.",
+  "version": 2,
+  "summary": "A gap is a run of 6 or more months in a row in which the 12-month average of the official figure moved one way over a year and the 12-month average of attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 2.5% across every pair tested. A gap describes what moved. It says nothing about why.",
   "caution": "An empty list means no gap could be confirmed. It does not mean the voices agree. Two unrelated slow-moving series often move apart for a year or two, so a short history cannot tell a gap from chance.",
+  "history": "This is the second version of the rule. The first read each period as published, without the average, and was run first. It confirmed no gap. The second was committed before it was run, at half the first's false-discovery rate. On its first run a fault in the code flagged one pair wrongly. The fault was fixed with no change to the rule, and v3/docs/ALIGNMENT.md says what happened.",
   "thresholds_committed": true,
   "thresholds_file": "v3/pipeline/config/thresholds.yml",
   "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
   "min_months": 6,
   "min_size": 0.5,
-  "fdr": 0.05,
-  "pairs_tested": 16,
+  "smooth_months": 12,
+  "fdr": 0.025,
+  "pairs_tested": 18,
   "pairs_flagged": 0
  },
  "tests": [

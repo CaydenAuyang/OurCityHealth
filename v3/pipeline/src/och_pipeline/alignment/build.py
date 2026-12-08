@@ -729,7 +729,9 @@ def gaps_method(th: Mapping, n_tested: int, n_flagged: int) -> dict:
             "This is the second version of the rule. The first read each period as "
             "published, without the average, and was run first. It confirmed no gap. The "
             "second was committed before it was run, at half the first's false-discovery "
-            "rate."
+            "rate. On its first run a fault in the code flagged one pair wrongly. The fault "
+            "was fixed with no change to the rule, and v3/docs/ALIGNMENT.md says what "
+            "happened."
             if GAP_RULE_VERSION == 2
             else "This is the first version of the rule."
         ),

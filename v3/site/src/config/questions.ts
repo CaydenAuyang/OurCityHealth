@@ -51,3 +51,50 @@ export const questions: Record<string, string> = {
 
 /** A measure with no question written for it yet. Grammatical for any title. */
 export const fallbackQuestion = '{title} in {city}: going up or down?';
+
+/**
+ * How each measure reads after its figure on a question page, written by hand so the answer is a
+ * sentence a person would say ("4.8% of the workforce out of work in 2024") and never a unit string
+ * from a data file. No digits: where the words need the stored unit ("per 10,000"), `{unit}` stands
+ * for it and keeps its pointer. A measure in parts (life expectancy for women and men) has words
+ * per part. The full unit, as published, is under "What this measures" on the same page.
+ */
+export const phrases: Record<string, string | Record<string, string>> = {
+  // Safety
+  'Murders and violent deaths': 'murders and violent deaths',
+  'Violent crime': 'violent crimes reported to the police a month',
+  'Recorded crime': 'crimes recorded by the police a month',
+  'Reported crime': 'crimes reported to the police',
+  'Felony complaints': 'felony complaints a month',
+  // Economy
+  'Unemployment rate': 'of the workforce out of work',
+  // Housing
+  'Average rent per square meter': 'euros a year in rent for each square metre of home',
+  'Median rent': 'US dollars a month in median rent',
+  'People in city shelters': 'people staying in city shelters',
+  // Transport
+  'Road deaths per 10,000 people': 'road deaths {unit} people',
+  'Commute time': 'minutes each way to work, for people who do not work from home',
+  'Killed or seriously injured on roads': 'people killed or seriously hurt on the roads a month',
+  'Fatal and serious road accidents': 'fatal or serious road accidents a month',
+  'Subway on-time performance': 'of trains on time',
+  // Environment
+  'Air quality index (median day)': 'on the Air Quality Index on a typical day',
+  'Nitrogen dioxide (NO2)': 'micrograms of nitrogen dioxide in each cubic metre of air',
+  'NO2 air pollution': 'micrograms of nitrogen dioxide in each cubic metre of air',
+  'NO2 and PM10 air pollution': { NO2: 'micrograms of nitrogen dioxide in each cubic metre of air', PM10: 'micrograms of coarse particles in each cubic metre of air' },
+  'PM2.5 air pollution': 'micrograms of fine particles in each cubic metre of air',
+  // Health
+  'Without health insurance': 'of people without health insurance',
+  'Life expectancy at birth': { female: 'years for women', male: 'years for men' },
+  'Specialist outpatient waiting time': 'weeks of waiting to see a specialist',
+  'Deaths from all causes': 'deaths a month from all causes',
+  'Waiting list under 18 weeks': 'of patients waiting less than eighteen weeks',
+  // Education
+  'Early school leavers': 'of young adults who left school early',
+  'Attainment 8 average score': 'points on average across eight subjects',
+  'HKDSE core subjects at 3322 or better': 'of candidates reaching the university entry level in the core subjects',
+  'Four-year graduation rate': 'of students graduating within four years',
+  // Cost of living
+  'Consumer price inflation (UK)': 'yearly inflation',
+};

@@ -385,6 +385,59 @@ def test_version_2_finds_a_planted_gap_under_month_to_month_jitter():
 
 
 # ------------------------------------------------------------------ the stored calibration
+def test_a_form_with_missing_months_does_not_void_the_redraws():
+    """The pair is read on the months its redraws cover, and on no others.
+
+    The redraws cover the months in which every form has a yearly change. Here a third form
+    lacks its first four months, as a log-ratio does where a share is zero, and the official
+    figure and attention move apart from the very start. Found on the first run of version 2
+    on real cities: the pair was read at four periods no redraw had a value for, every redraw
+    scored zero, and a six-month run came out with the smallest p there is.
+    """
+    rng = np.random.default_rng(31)
+    off, att = MU.with_planted_gap(83, 12, 18, rng, size=3.0)
+    third = att.forms["share"].copy()
+    third[:4] = np.nan
+    holed = core.Attention(first=att.first, forms={**att.forms, "log_ratio": third})
+    cfg = MU.settings(1000, max_draws=20000, smooth=12)
+    two = core.analyse(off, att, primary="share", level="rate", settings=cfg, seed_key=3)
+    three = core.analyse(off, holed, primary="share", level="rate", settings=cfg, seed_key=3)
+    # Without the third form the planted run is read from the first period there is.
+    assert two["gaps"]["runs"] and two["gaps"]["runs"][0]["first"] == 0
+    # With it, the first four periods have fewer than nine of their twelve months in the
+    # redraws, so they are not read.
+    assert three["gaps"]["ends"][0] - two["gaps"]["ends"][0] == 4
+    assert (three["gaps"]["ends"] == two["gaps"]["ends"][4:]).all()
+    for res in (two, three):
+        g = res["gaps"]
+        assert g["runs"] and g["p"] > 1.5 / (g["draws"] + 1)  # some redraw did as well
+
+
+def test_a_gap_test_stops_when_a_redraw_has_a_missing_value(monkeypatch):
+    """A redraw with a missing value scores zero. Left alone, nothing would beat the pair and
+    its p would be as small as p can be, so the test stops instead of answering."""
+    rng = np.random.default_rng(32)
+    off, att = MU.pair("ar9", "ar9", "M", 83, 0.0, rng)
+    real = core.phase_randomize
+
+    def with_a_hole(series, draws, rng):
+        out = real(series, draws, rng)
+        out[..., 30:36] = np.nan  # wide enough that a 12-month average has no value
+        return out
+
+    monkeypatch.setattr(core, "phase_randomize", with_a_hole)
+    for smooth in (0, 12):
+        with pytest.raises(ValueError, match="redraws have missing values"):
+            core.analyse(
+                off,
+                att,
+                primary="share",
+                level="rate",
+                settings=MU.settings(200, smooth=smooth),
+                seed_key=1,
+            )
+
+
 def test_the_stored_calibration_is_current_and_meets_the_bar():
     """`python -m och_pipeline alignment calibrate` scores the method on thousands of made-up
     pairs and stores the result. The page is written from the stored numbers, the numbers

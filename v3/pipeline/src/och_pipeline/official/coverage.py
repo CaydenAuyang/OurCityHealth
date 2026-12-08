@@ -79,13 +79,16 @@ def render() -> str:
     for i in issues:
         lines.append(f"| {i['name']} | {with_data[i['id']]} | {shown[i['id']]} |")
     listed = {c["id"] for c in cities}
-    rest = [c for c in gazetteer.load() if c.id not in listed]
+    from .context import city_parts
+
+    candidates = [c for c in gazetteer.load() if c.id not in city_parts()]
+    rest = [c for c in candidates if c.id not in listed]
     by_cc = Counter(c.country_code for c in rest)
     lines += [
         "",
         "## Cities with no city-level series yet",
         "",
-        f"{len(rest)} of the {len(gazetteer.load())} candidate cities have no city-level "
+        f"{len(rest)} of the {len(candidates)} candidate cities have no city-level "
         "official series from any adapter. Each still holds country-level values in "
         "`baseline.json`. By country:",
         "",

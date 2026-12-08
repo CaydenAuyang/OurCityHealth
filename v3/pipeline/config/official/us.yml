@@ -10,13 +10,10 @@ epa_first_year: 2000
 # San Francisco's is offshore, since the city includes the Farallon Islands.
 max_match_km: 75
 
-# Gazetteer entries that are New York City boroughs. Each borough is a county with the same
-# boundary, so its series come from the county (LAUS county code), and its metro is New York.
-county_overrides:
-  brooklyn: {county_fips: "36047", name: "Kings County (Brooklyn), New York", state: NY, cbsa: "35620"}
-  queens: {county_fips: "36081", name: "Queens County (Queens), New York", state: NY, cbsa: "35620"}
-  manhattan: {county_fips: "36061", name: "New York County (Manhattan), New York", state: NY, cbsa: "35620"}
-  the-bronx: {county_fips: "36005", name: "Bronx County (the Bronx), New York", state: NY, cbsa: "35620"}
+# Gazetteer entries matched to a county instead of a Census place. Empty since 2026-12-08: the
+# four New York boroughs were here, and are now treated as parts of New York
+# (config/news_city_parts.yml), not cities.
+county_overrides: {}
 
 # BLS publishes consumer prices for 23 metro areas. Each is keyed by the metro's CBSA code so
 # a city takes the CPI of the metro it lies in, and no other. The BLS area names are written

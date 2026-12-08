@@ -18,15 +18,15 @@ const rankings = loadRankings();
 <Base title="Find a city or a question" description="Search every city, issue, question and ranking on OurCityHealth.">
   <div class="pg">
     <PageHead title="Find a city or a question">
-      Type a city, an issue or a question. Every page on the site is listed below as well.
+      Type a city, an issue or a question. Every page on the site is also listed further down.
+      <form slot="after" class="find" role="search" action={`${base}/find/`} data-find hidden>
+        <label for="find-q" class="find__label">Search the site</label>
+        <input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Chicago, rents, unemployment" data-find-q />
+        <p class="find__count pg-note" role="status" aria-live="polite" data-find-status></p>
+        <ul class="pg-list find__results" data-find-results></ul>
+      </form>
     </PageHead>
 
-    <form class="find" role="search" action={`${base}/find/`} data-find hidden>
-      <label for="find-q" class="find__label">Search the site</label>
-      <input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Chicago, rents, unemployment" data-find-q />
-      <p class="find__count pg-note" role="status" aria-live="polite" data-find-status></p>
-      <ul class="pg-list find__results" data-find-results></ul>
-    </form>
 
     <div data-find-all>
       <section class="pg-block pg-block--first" aria-labelledby="cities-h">
@@ -98,10 +98,14 @@ const rankings = loadRankings();
   .find__count {
     margin-block: var(--s-3);
   }
+  /* Columns that fill top to bottom, so a city with no questions leaves no hole beside a long one. */
   .dir {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-    gap: var(--s-5) var(--s-6);
+    column-width: 16rem;
+    column-gap: var(--s-6);
+  }
+  .dir__city {
+    break-inside: avoid;
+    padding-bottom: var(--s-5);
   }
   .dir__name {
     font-weight: 600;

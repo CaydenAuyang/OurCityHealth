@@ -18,6 +18,10 @@ from ..pairs import OfficialSeries
 from ..periods import month_index
 
 INPUTS = Path(__file__).resolve().parents[3] / "inputs" / "study"
+# The study's raw Trends downloads (git-ignored in the study repo, copied from the study machine
+# on 2026-12-08; hashes in SOURCE.md). Read only for the search index, which the study did not
+# publish.
+TRENDS_RAW = INPUTS.parent / "study_trends"
 
 Series = dict[int, float]
 
@@ -267,3 +271,17 @@ def yearly_changes() -> list[dict]:
             }
         )
     return out
+
+
+@cache
+def trends_downloads() -> dict[tuple[str, str], list[dict[str, dict[str, float]]]]:
+    """(city code, request) -> one mapping per download, month -> {category -> raw value}.
+
+    From the study's own long table of its raw downloads; a "<1" cell is already 0.5 there.
+    """
+    by: dict[tuple[str, str], dict[str, dict[str, dict[str, float]]]] = {}
+    with (TRENDS_RAW / "trends_raw_long.csv").open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            dl = by.setdefault((r["city"], r["request"]), {}).setdefault(r["download_id"], {})
+            dl.setdefault(r["month"], {})[r["category"]] = float(r["raw_value"])
+    return {key: [d[k] for k in sorted(d)] for key, d in by.items()}

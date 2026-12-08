@@ -353,7 +353,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["search_attention_monthly.csv", "search_term_sets.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. The index fields come from the study's raw Trends downloads, which it kept but did not publish. No new data were pulled and no model was called.",
+  "inputs": ["search_attention_monthly.csv", "search_term_sets.json", "study_trends/trends_raw_long.csv"]
  }
 }

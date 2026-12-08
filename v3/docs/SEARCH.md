@@ -52,6 +52,10 @@ contract's `search` shape for every matched city with enough pulls. They move in
 when the city also has news, validation and gaps files and a row in `cities.json`, which the
 contract requires (Thread 8). The three study cities keep the study's files in `v3/data/`.
 
+### Each set's own index
+
+Alignment also reads each set's own Trends value, its `index`, as a second form of the series. In requests A and B the largest set fixes the 0 to 100 scale, so a small set reads 1, 2 or 3 for years. The plan therefore also has one request per set (`S-safety`, `S-housing` and so on, `phase: index`), which gives each set its own scale. Hong Kong and New York get these too, with the study's term sets. London does not, because its area fails the search gate. `due_jobs.py` runs requests A and B up to `pulls_min` first, then the one-set requests, studied cities first and then by city size, then any third pulls. A set's index comes from its own request once that has `pulls_min` pulls, and from the shared request until then (`index_request` names which). A set carries an index only when its median monthly value is at least 10 (`index_min_median`). A request that Trends answers twice with "not enough data" is not asked again.
+
 ## 4. On Cayden's Mac
 
 The pulls need a browser that Google treats as a person, so they run in a thread on Cayden's

@@ -11,7 +11,7 @@
   "ranks": "A pair has a rank only among published pairs for the same issue, measured by the same indicator from the same source, in the same reliability class, and only when its whole interval is above or below every other's.",
   "city_level": "A city's own figure for a voice is the mean correlation across its published pairs, with an interval that allows for the issues sharing their months. It needs 3 or more published pairs.",
   "pairs_computed": 64,
-  "gap_tests": 16,
+  "gap_tests": 18,
   "thresholds_file": "v3/pipeline/config/thresholds.yml",
   "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
   "thresholds_committed": "2026-12-08"
@@ -278,7 +278,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "rate_per_outlet"],
-      "p": 0.29935,
+      "p": 0.176912,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -493,11 +493,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "rate_per_outlet"],
-      "p": 1.0,
+      "p": 0.817591,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 0
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -715,11 +715,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "rate_per_outlet"],
-      "p": 1.0,
+      "p": 0.496252,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 0
+      "runs_found": 2
      },
      "backup": {
       "excluded": "too few matched periods",
@@ -937,11 +937,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "rate_per_outlet"],
-      "p": 1.0,
+      "p": 0.521739,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 0
+      "runs_found": 1
      },
      "backup": {
       "excluded": "too few matched periods",
@@ -3680,7 +3680,7 @@
      "opposite_n": 151,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4515,
      "reliability_class": "low",
      "forms": {
@@ -3690,6 +3690,13 @@
        "r_ci_high": 0.6148,
        "band": "middle",
        "reliability": 0.4515
+      },
+      "index": {
+       "r": 0.341785,
+       "r_ci_low": 0.0954,
+       "r_ci_high": 0.5487,
+       "band": "middle",
+       "reliability": 0.344
       },
       "ratio_to_reference": {
        "r": 0.440742,
@@ -3708,14 +3715,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -3880,7 +3887,7 @@
      "opposite_n": 217,
      "band": "low",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9432,
      "reliability_class": "high",
      "forms": {
@@ -3890,6 +3897,13 @@
        "r_ci_high": 0.4139,
        "band": "low",
        "reliability": 0.9432
+      },
+      "index": {
+       "r": 0.117098,
+       "r_ci_low": -0.2532,
+       "r_ci_high": 0.4575,
+       "band": "low",
+       "reliability": 0.9478
       },
       "log_ratio": {
        "r": 0.097232,
@@ -3901,14 +3915,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.713643,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 3
      },
      "backup": {
       "excluded": null,
@@ -4045,11 +4059,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "rate_per_outlet"],
-      "p": 1.0,
+      "p": 0.595202,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 0
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,

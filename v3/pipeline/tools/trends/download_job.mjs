@@ -227,6 +227,11 @@ try {
     result.chart_message = st.lineErr;
     if (/enough data/i.test(st.lineErr)) {
       result.status = "no_data"; // Trends says the request has too little data. Recorded, nothing altered.
+      // A manifest row (no file) so due_jobs.py stops asking after two such answers.
+      const mf = path.join(RAW, "manifest.csv");
+      try { await fs.access(mf); } catch { await fs.writeFile(mf, "job_id,path,retrieved_utc,sha256,area_shown,status,note\n"); }
+      const when = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      await fs.appendFile(mf, [job.id, "", when, "", "", "no_data", String(st.lineErr).slice(0, 200)].map(csvCell).join(",") + "\n");
     } else {
       result.status = "blocked"; // an error box in the chart, usually rate limiting. Stop the round.
       result.block_evidence = { href: st.href, title: st.title, chart_error: st.lineErr };

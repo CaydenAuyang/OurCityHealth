@@ -292,6 +292,14 @@ const begin = (): void => {
     .catch(() => undefined);
   void data.then(() => {
     armed = true;
+    // A test can hand the page a view to start from (window.ochView, set before the page loads),
+    // as a visitor's turn would leave it, instead of turning the Earth key by key and waiting.
+    const given = (window as unknown as { ochView?: { lat: number; lon: number } }).ochView;
+    if (given) {
+      touched = true;
+      view.lat = clamp(given.lat, -80, 52);
+      view.lon = given.lon;
+    }
     wake();
     // A name typed before the places arrived is looked up now.
     if (lights.length && input.value.trim()) find();

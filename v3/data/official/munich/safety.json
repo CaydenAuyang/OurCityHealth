@@ -53,7 +53,9 @@
  "revisions": [
   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
- "breaks": [],
+ "breaks": [
+  {"start": "2024", "end": null, "kind": "definition", "note": "Eurostat gives 10 for 2024, after 23 to 54 in every year since 2011, with no flag. 10 is the murder (6) and manslaughter (4) cases in the City of Munich's statistical yearbook for 2024 (Statistisches Amt München, jaz_2024_sicherheit). For 2023 Munich police reported 32 murder and manslaughter cases, 10 completed and 22 attempted (Sicherheitsreport 2023), while Eurostat gives 45. The two years do not count the same thing, so this is marked as a change of definition from 2024."}
+ ],
  "release_lag_months": 24.0,
  "history_years": 32.0,
  "freshness": {
@@ -90,7 +92,7 @@
     {"period": "2021", "period_end": "2021-12-31", "value": 49.0, "provisional": false, "break": false},
     {"period": "2022", "period_end": "2022-12-31", "value": 39.0, "provisional": false, "break": false},
     {"period": "2023", "period_end": "2023-12-31", "value": 45.0, "provisional": false, "break": false},
-    {"period": "2024", "period_end": "2024-12-31", "value": 10.0, "provisional": false, "break": false}
+    {"period": "2024", "period_end": "2024-12-31", "value": 10.0, "provisional": false, "break": true}
    ],
    "facts": {
     "latest": {
@@ -147,12 +149,12 @@
   {"month": "2021-12", "value": -9.716375, "break": false},
   {"month": "2022-12", "value": -22.825865, "break": false},
   {"month": "2023-12", "value": 14.310084, "break": false},
-  {"month": "2024-12", "value": -150.40774, "break": false}
+  {"month": "2024-12", "value": -150.40774, "break": true}
  ],
  "latest_yearly_change": {
   "month": "2024-12",
   "value": -150.40774,
-  "break": false,
+  "break": true,
   "direction": "better"
  },
  "backup": null,
