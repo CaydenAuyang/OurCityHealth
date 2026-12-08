@@ -48,8 +48,9 @@ matching:
 interval:
   # The 95% interval comes from surrogates: the attention series redrawn with its own rhythm
   # and shuffled timing. On unrelated made-up series the study's block bootstrap excluded zero
-  # 8% to 31% of the time. This method does so about one time in twenty, across monthly,
-  # quarterly and yearly series of 7 to 22 years (the table is v3/docs/alignment/calibration.md).
+  # far more often than one time in twenty. This method does so about one time in twenty,
+  # across monthly, quarterly and yearly series of 7 to 22 years (the table, with both methods
+  # on the same series, is v3/docs/alignment/calibration.md).
   level: 0.95
   # 2,000 redraws fix the spread to within about 2%. The study used 2,000 resamples too.
   draws: 2000

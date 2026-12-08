@@ -12,6 +12,7 @@ import math
 
 import numpy as np
 
+from .. import stats
 from . import core
 
 FIRST = 2000 * 12  # January 2000 as a month index
@@ -133,21 +134,35 @@ def settings(draws: int = 1000, max_draws: int | None = None) -> core.Settings:
 
 
 def null_rates(
-    kind: str, freq: str, months: int, trials: int, seed: int, cfg: core.Settings | None = None
+    kind: str,
+    freq: str,
+    months: int,
+    trials: int,
+    seed: int,
+    cfg: core.Settings | None = None,
+    block_reps: int | None = None,
 ) -> dict:
-    """How often unrelated series of one kind are wrongly called related, or given a gap."""
+    """How often unrelated series of one kind are wrongly called related, or given a gap.
+
+    With ``block_reps``, the fall study's 12-month block bootstrap is run on the same pairs
+    for comparison.
+    """
     cfg = cfg or settings()
     rng = np.random.default_rng(seed)
-    excluded = 0
+    excluded = block_excluded = 0
     gap_p = []
     n = 0
     for t in range(trials):
         off, att = pair(kind, kind, freq, months, 0.0, rng)
         res = core.analyse(off, att, primary="share", level="rate", settings=cfg, seed_key=t)
         f = res["forms"]["share"]
-        n = res["matched"].n
+        m = res["matched"]
+        n = m.n
         excluded += not (f["ci_low"] < 0 < f["ci_high"])
         gap_p.append(res["gaps"]["p"])
+        if block_reps:
+            b = stats.pair_corr_boot(m.a["share"], m.o, stats.BLOCK[freq], reps=block_reps, seed=t)
+            block_excluded += not (b["ci_low"] < 0 < b["ci_high"])
     p = np.array(gap_p)
     return {
         "kind": kind,
@@ -156,6 +171,7 @@ def null_rates(
         "periods": n,
         "trials": trials,
         "interval_excludes_zero": excluded / trials,
+        "block_excludes_zero": block_excluded / trials if block_reps else None,
         "gap_p_below_05": float((p < 0.05).mean()),
         "gap_p_below_01": float((p < 0.01).mean()),
         "gap_p": p,

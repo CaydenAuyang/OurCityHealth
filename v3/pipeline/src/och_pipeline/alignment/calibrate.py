@@ -45,9 +45,12 @@ def production() -> core.Settings:
     )
 
 
+BLOCK_REPS = 1000  # resamples for the study's block bootstrap, run on the same pairs
+
+
 def _null(job: tuple) -> dict:
-    kind, freq, months, trials, seed = job
-    r = MU.null_rates(kind, freq, months, trials, seed, production())
+    kind, freq, months, trials, seed, block_reps = job
+    r = MU.null_rates(kind, freq, months, trials, seed, production(), block_reps)
     p = r.pop("gap_p")
     r["gap_p_below_002"] = float((p < 0.002).mean())
     return r
@@ -90,7 +93,7 @@ def _planted(job: tuple) -> dict:
 
 def run(trials: int = 400, workers: int | None = None) -> dict:
     null_jobs = [
-        (kind, freq, months, trials, 1000 + i)
+        (kind, freq, months, trials, 1000 + i, BLOCK_REPS)
         for i, (kind, (freq, months)) in enumerate((k, c) for c in NULL_CASES for k in MU.KINDS)
     ]
     cover_jobs = [
@@ -103,7 +106,7 @@ def run(trials: int = 400, workers: int | None = None) -> dict:
         )
     ]
     planted_jobs = [(*p, max(20, trials // 10), 3000 + i) for i, p in enumerate(PLANTED)]
-    tail_jobs = [(k, f, m, trials * 10, 4000 + i) for i, (k, f, m) in enumerate(TAIL_CASES)]
+    tail_jobs = [(k, f, m, trials * 10, 4000 + i, None) for i, (k, f, m) in enumerate(TAIL_CASES)]
     with ProcessPoolExecutor(max_workers=workers or os.cpu_count()) as pool:
         tail = pool.map(_null, tail_jobs)
         null = pool.map(_null, null_jobs)
@@ -126,6 +129,7 @@ def markdown(res: dict) -> str:
     th = rules.thresholds()
     rates = [r["interval_excludes_zero"] for r in res["null"]]
     gaps = [r["gap_p_below_05"] for r in res["null"]]
+    block = [r["block_excludes_zero"] for r in res["null"]]
     lines = [
         "# Alignment and gaps on made-up series",
         "",
@@ -145,18 +149,21 @@ def markdown(res: dict) -> str:
         f"Across the rows the interval wrongly excluded zero {_pct(min(rates))} to "
         f"{_pct(max(rates))} of the time (mean {_pct(float(np.mean(rates)))}), and the gap test "
         f"gave p below 0.05 {_pct(min(gaps))} to {_pct(max(gaps))} of the time (mean "
-        f"{_pct(float(np.mean(gaps)))}).",
+        f"{_pct(float(np.mean(gaps)))}). The fall study's 12-month block bootstrap, run on the "
+        f"same pairs ({BLOCK_REPS} resamples), excluded zero {_pct(min(block))} to "
+        f"{_pct(max(block))} of the time (mean {_pct(float(np.mean(block)))}).",
         "",
         "| Official series | Months of attention | Matched periods | Kind of series | "
-        "Interval excludes zero | Gap p below 0.05 | Gap p below 0.01 |",
-        "| :-- | --: | --: | :-- | --: | --: | --: |",
+        "Interval excludes zero | Study's block bootstrap excludes zero | Gap p below 0.05 | "
+        "Gap p below 0.01 |",
+        "| :-- | --: | --: | :-- | --: | --: | --: | --: |",
     ]
     name = {"M": "monthly", "Q": "quarterly", "A": "yearly"}
     for r in res["null"]:
         lines.append(
             f"| {name[r['freq']]} | {r['months']} | {r['periods']} | {r['kind']} | "
-            f"{_pct(r['interval_excludes_zero'])} | {_pct(r['gap_p_below_05'])} | "
-            f"{_pct(r['gap_p_below_01'])} |"
+            f"{_pct(r['interval_excludes_zero'])} | {_pct(r['block_excludes_zero'])} | "
+            f"{_pct(r['gap_p_below_05'])} | {_pct(r['gap_p_below_01'])} |"
         )
     lines += [
         "",
@@ -218,7 +225,9 @@ def markdown(res: dict) -> str:
         "What this shows: seven years of attention (83 months, the length of the news series) "
         "is too short to tell even a large gap from chance. Two unrelated sluggish series move "
         "in opposite directions for a year or two quite often. With twelve years a large gap "
-        "is usually found, and with twenty-two it nearly always is.",
+        "usually gives a p-value under 0.05, and with twenty-two it nearly always gives one "
+        "under 0.01. False-discovery control across many pairs asks for smaller p-values "
+        "still, so a gap is confirmed only with long histories.",
         "",
     ]
     return "\n".join(lines)

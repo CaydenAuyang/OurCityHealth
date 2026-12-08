@@ -1,45 +1,72 @@
 {
- "contract_version": "1.2",
+ "contract_version": "1.3",
  "city": "hong-kong",
- "basis": "study",
- "status": "provisional",
+ "basis": "pipeline",
+ "status": "final",
  "method": {
-  "name": "study_opposite_runs",
-  "summary": "Runs of six or more consecutive months in which the yearly change in attention and the yearly change in the official indicator had opposite signs. This is the study's measure. It is not the v3 gap rule, which also needs a minimum size, agreement between two forms of the attention measure and false-discovery control.",
-  "thresholds_committed": false,
-  "min_months": 6
+  "name": "v3_gap_rule",
+  "summary": "A gap is a run of 6 or more months in a row in which the official figure moved one way and attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 5% across every pair tested. A gap describes what moved. It says nothing about why.",
+  "thresholds_committed": true,
+  "thresholds_file": "v3/pipeline/config/thresholds.yml",
+  "thresholds_sha256": "c3449326194a9fa7aa610fb01a7304573a7c68cf130edc147ab0014f7dab7043",
+  "min_months": 6,
+  "min_size": 0.5,
+  "fdr": 0.05,
+  "pairs_tested": 16,
+  "pairs_flagged": 0
  },
- "gaps": [
-  {"issue": "cost_of_living", "voice": "search", "start": "2014-03", "end": "2014-08", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.067304, "mean_attention_change_sd": -0.319514},
-  {"issue": "cost_of_living", "voice": "search", "start": "2016-01", "end": "2016-09", "months": 9, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.125308, "mean_attention_change_sd": 0.094886},
-  {"issue": "cost_of_living", "voice": "search", "start": "2017-04", "end": "2017-09", "months": 6, "official_direction": "improving", "attention_direction": "falling", "mean_official_change_sd": -0.04437, "mean_attention_change_sd": -0.119551},
-  {"issue": "cost_of_living", "voice": "search", "start": "2018-10", "end": "2019-03", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.090118, "mean_attention_change_sd": -0.210265},
-  {"issue": "cost_of_living", "voice": "search", "start": "2019-06", "end": "2020-03", "months": 10, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.291585, "mean_attention_change_sd": -0.489646},
-  {"issue": "cost_of_living", "voice": "search", "start": "2020-06", "end": "2021-04", "months": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.194563, "mean_attention_change_sd": 0.421067},
-  {"issue": "economy", "voice": "news", "start": "2018-08", "end": "2019-02", "months": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.286362, "mean_attention_change_sd": 0.515708},
-  {"issue": "economy", "voice": "news", "start": "2019-08", "end": "2020-03", "months": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.828798, "mean_attention_change_sd": -1.167999},
-  {"issue": "economy", "voice": "news", "start": "2021-07", "end": "2022-01", "months": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -3.083899, "mean_attention_change_sd": 0.45552},
-  {"issue": "economy", "voice": "news", "start": "2022-05", "end": "2023-06", "months": 14, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.630061, "mean_attention_change_sd": 1.411087},
-  {"issue": "economy", "voice": "news", "start": "2023-08", "end": "2024-02", "months": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.23356, "mean_attention_change_sd": 0.920069},
-  {"issue": "economy", "voice": "news", "start": "2025-10", "end": "2026-06", "months": 9, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.80524, "mean_attention_change_sd": -1.006622},
-  {"issue": "economy", "voice": "search", "start": "2007-05", "end": "2007-10", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.795668, "mean_attention_change_sd": 0.422023},
-  {"issue": "economy", "voice": "search", "start": "2010-12", "end": "2011-06", "months": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.31016, "mean_attention_change_sd": 0.176443},
-  {"issue": "economy", "voice": "search", "start": "2014-01", "end": "2014-06", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.376895, "mean_attention_change_sd": 0.143431},
-  {"issue": "economy", "voice": "search", "start": "2014-12", "end": "2015-06", "months": 7, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.143579, "mean_attention_change_sd": -0.377942},
-  {"issue": "economy", "voice": "search", "start": "2017-06", "end": "2018-01", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.408303, "mean_attention_change_sd": 0.479986},
-  {"issue": "economy", "voice": "search", "start": "2018-04", "end": "2018-09", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.439711, "mean_attention_change_sd": 0.165913},
-  {"issue": "economy", "voice": "search", "start": "2019-08", "end": "2020-01", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.376895, "mean_attention_change_sd": -0.762738},
-  {"issue": "economy", "voice": "search", "start": "2022-03", "end": "2022-08", "months": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.109747, "mean_attention_change_sd": 2.241875},
-  {"issue": "environment", "voice": "news", "start": "2024-08", "end": "2025-04", "months": 9, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.501776, "mean_attention_change_sd": -0.613172},
-  {"issue": "housing", "voice": "search", "start": "2008-06", "end": "2008-11", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.006034, "mean_attention_change_sd": -0.482609},
-  {"issue": "housing", "voice": "search", "start": "2018-03", "end": "2018-10", "months": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.249204, "mean_attention_change_sd": 0.844598},
-  {"issue": "housing", "voice": "search", "start": "2020-06", "end": "2021-02", "months": 9, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.484261, "mean_attention_change_sd": 1.686169},
-  {"issue": "housing", "voice": "search", "start": "2021-11", "end": "2022-04", "months": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.527914, "mean_attention_change_sd": -1.833226},
-  {"issue": "transport", "voice": "news", "start": "2019-01", "end": "2019-07", "months": 7, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.608494, "mean_attention_change_sd": -1.724384}
+ "tests": [
+  {"issue": "safety", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "safety", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "economy",
+   "voice": "news",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "rate_per_outlet"],
+   "p": 0.29935,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2022-05", "end": "2023-04", "months": 10, "periods": 10, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.893192, "mean_attention_change_sd": 1.744356, "size": 0.513765, "score": 5.13765, "p": 0.29935}
+   ]
+  },
+  {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "housing", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "housing", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "transport", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "transport", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "environment", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "environment", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "health",
+   "voice": "news",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "rate_per_outlet"],
+   "p": 0.658671,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2020-10", "end": "2021-12", "months": 6, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.040633, "mean_attention_change_sd": -0.520124, "size": 0.520124, "score": 3.120743, "p": 0.658671}
+   ]
+  },
+  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "education", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "education", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "cost_of_living", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
  ],
+ "gaps": [],
  "provenance": {
-  "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["yearly_changes.csv"]
+  "basis": "pipeline",
+  "note": "Computed by the v3 pipeline from the official, news and search files in this folder. No model was called.",
+  "inputs": ["news/hong-kong.json", "official/hong-kong/cost_of_living.json", "official/hong-kong/economy.json", "official/hong-kong/education.json", "official/hong-kong/environment.json", "official/hong-kong/health.json", "official/hong-kong/housing.json", "official/hong-kong/safety.json", "official/hong-kong/transport.json", "search/hong-kong.json"]
  }
 }

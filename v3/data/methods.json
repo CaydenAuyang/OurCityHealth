@@ -1,5 +1,5 @@
 {
- "contract_version": "1.2",
+ "contract_version": "1.3",
  "gates": {
   "official": {
    "frozen": true,
@@ -30,7 +30,9 @@
    "release_lag_months": 1
   },
   "alignment": {
-   "min_matched_periods": 48
+   "frozen": true,
+   "min_matched_months": 48,
+   "min_matched_periods": 8
   }
  },
  "gates_frozen": false,
@@ -270,6 +272,52 @@
     "listed_name": "Gemini 3.1 Flash Lite",
     "version": "3.1-flash-lite-05-2026",
     "listed_on": "2026-11-17T23:08:50Z"
+   }
+  }
+ },
+ "alignment": {
+  "thresholds_file": "v3/pipeline/config/thresholds.yml",
+  "thresholds_sha256": "c3449326194a9fa7aa610fb01a7304573a7c68cf130edc147ab0014f7dab7043",
+  "thresholds": {
+   "version": 1,
+   "committed": "2026-12-08",
+   "forms": {
+    "news": {
+     "primary": "share",
+     "level": "rate_per_outlet",
+     "reported": ["log_ratio"]
+    },
+    "search": {
+     "primary": "share",
+     "level": "index",
+     "reported": ["ratio_to_reference", "log_ratio"]
+    }
+   },
+   "matching": {
+    "window_min_share": 0.75
+   },
+   "interval": {
+    "level": 0.95,
+    "draws": 2000,
+    "seed": 20261208
+   },
+   "bands": {
+    "strong": 0.5,
+    "min_reliability_for_low": 0.6
+   },
+   "reliability": {
+    "moderate": 0.6,
+    "high": 0.8
+   },
+   "gaps": {
+    "min_months": 6,
+    "min_size": 0.5,
+    "fdr": 0.05,
+    "enough_exceedances": 10,
+    "max_draws": 100000
+   },
+   "city_level": {
+    "min_pairs": 3
    }
   }
  },
