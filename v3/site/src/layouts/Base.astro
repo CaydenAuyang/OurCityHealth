@@ -6,7 +6,7 @@ import '../styles/shell.css';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
 import { site } from '../config/site';
-import { loadCities } from '../lib/data';
+import { listedCities } from '../lib/data';
 import Mark from '../components/Mark.astro';
 
 interface Props {
@@ -26,7 +26,7 @@ interface Props {
 }
 const { title, description, theme = 'day', sound = false, how = '#how', mast = theme, credit, opened } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const cities = loadCities();
+const cities = listedCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
 const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
 const voicesOf = (c: (typeof cities)[number]) => ({

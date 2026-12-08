@@ -1,0 +1,210 @@
+---
+// A question page: one question about one city, answered by its official figure ("Is
+// unemployment going up in Chicago?"). The answer, the sentence and the chart all use the
+// same measure (DESIGN.md section 6, rule 3). The issue page has everything else.
+import '../../styles/page.css';
+import IssueChart from '../../components/IssueChart.astro';
+import Num from '../../components/Num.astro';
+import Parts from '../../components/Parts.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { periodEndLabel, periodLabel } from '../../lib/format';
+import { answerWords, loadQuestions, questionsOf, type QuestionVM } from '../../lib/questions';
+import { rankingFor } from '../../lib/rankings';
+import { ownWindow } from '../../lib/score';
+import { decimalsOf, type NumPart } from '../../lib/sentence';
+import { periodPtr } from '../../lib/series';
+
+export function getStaticPaths() {
+  return loadQuestions().map((q) => ({ params: { city: q.city.id, question: q.slug }, props: { q } }));
+}
+interface Props {
+  q: QuestionVM;
+}
+const { q } = Astro.props;
+const { city, issue, official: o } = q;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The chart is the official line alone, over the score's years, or over its own years where it is
+// yearly and stands alone, as on the issue page.
+const only = { ...issue, news: undefined, search: undefined, gaps: [] };
+const win = o.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
+const word = answerWords(q.answer, q.parts.length);
+const suffix = o.displayKind === 'yoy' || o.unitShort === '%' ? '%' : '';
+const ranking = rankingFor(city.id, issue.id);
+const others = questionsOf(city.id).filter((x) => x !== q);
+const fiveWhen = (p: string): string => (o.smoothed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p));
+const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (typeof q.parts)[number]['k']): NumPart => ({
+  v: d.v,
+  from: d.from,
+  derive: d.derive,
+  decimals: decimalsOf(o, k),
+  suffix,
+});
+---
+
+<Base title={q.text} description={`${q.text} The official figure, which way it is going, and the chart, from ${o.publisher}.`} opened="opened">
+  <div class="pg">
+    <header class="pg-head qhead">
+      <nav class="pg-crumbs" aria-label="Where you are">
+        <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
+        <span class="pg-crumbs__sep" aria-hidden="true">/</span>
+        <a href={`${base}/${city.id}/${issue.id}/`}><span class="ul">{issue.name}</span></a>
+      </nav>
+      <h1 class="display pg-title">{q.text}</h1>
+      <div class="qa">
+        <p class="qa__word">{word}.</p>
+        {
+          q.parts.map((p) => (
+            <p class:list={['qa__say', { 'qa__say--two': q.parts.length > 1 }]}>
+              <span class="qa__fig"><Parts parts={p.reading.figure} /></span>
+              <Parts parts={p.reading.rest} />
+            </p>
+          ))
+        }
+        {!o.published && <p class="qa__open">Check still open: this figure has not passed every publishing check yet.</p>}
+      </div>
+      {/* The first frame waits for this (Base.astro): the whole head is in it. */}
+      <span id="opened" hidden></span>
+    </header>
+
+    <section class="pg-block pg-block--first" aria-labelledby="chart-h" data-reveal>
+      <h2 id="chart-h">The figure over time</h2>
+      <IssueChart issue={only} t0={win.t0} t1={win.t1} />
+      {
+        q.parts.some((p) => p.fiveYears) && (
+          <div class="qfive">
+            {q.parts.map(
+              (p) =>
+                p.fiveYears && (
+                  <p class="pg-say">
+                    Five years earlier, in{' '}
+                    <span data-trace={periodPtr(p.fiveYears.then)}>{fiveWhen(p.fiveYears.then.period)}</span>, {p.k.nameT && (<><Traced t={p.k.nameT} />{' '}</>)}it was{' '}
+                    <strong><Num n={num(p.fiveYears.then, p.k)} /></strong>
+                    {!suffix && (<>{' '}<Traced t={o.unitShortT} /></>)}, against <strong><Num n={num(p.fiveYears.now, p.k)} /></strong> now.
+                  </p>
+                ),
+            )}
+          </div>
+        )
+      }
+    </section>
+
+    <section class="pg-block" aria-labelledby="what-h" data-reveal>
+      <h2 id="what-h">What this measures</h2>
+      <dl class="pg-facts">
+        <dt>Measure</dt>
+        <dd><Traced t={o.fullNameT} /></dd>
+        <dt>Area</dt>
+        <dd><Traced t={o.areaT} /></dd>
+        <dt>Source</dt>
+        <dd>
+          <Traced t={o.publisherT} />
+          {o.creditSet && (<><br /><span class="pg-note"><Traced t={o.creditT} /></span></>)}
+        </dd>
+        {
+          o.licenseT && (
+            <>
+              <dt>Terms of use</dt>
+              <dd>{o.licenseUrl ? <a href={o.licenseUrl} rel="noopener"><Traced t={o.licenseT} /></a> : <Traced t={o.licenseT} />}</dd>
+            </>
+          )
+        }
+        <dt>Keep in mind</dt>
+        <dd><Traced t={o.caveatsT} /></dd>
+      </dl>
+      <p class="pg-note">
+        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight.
+      </p>
+    </section>
+
+    <section class="pg-block" aria-labelledby="more-h" data-reveal>
+      <h2 id="more-h">Read more</h2>
+      <ul class="pg-list">
+        <li>
+          <a href={`${base}/${city.id}/${issue.id}/`}><span class="ul">{issue.name} in {city.name}</span></a>
+          <span class="pg-list__meta">{issue.news?.drawn || issue.search?.drawn ? 'The official figure beside local news and what people search for, with every source.' : 'Every figure as a table, how it is built and where it comes from.'}</span>
+        </li>
+        {
+          ranking && (
+            <li>
+              <a href={`${base}/rankings/${ranking.slug}/`}><span class="ul"><Traced t={ranking.titleT} /> across {ranking.place}</span></a>
+              <span class="pg-list__meta">Every city measured the same way, by the same source, in order.</span>
+            </li>
+          )
+        }
+        <li>
+          <a href={`${base}/${city.id}/`}><span class="ul">{city.name}, every issue</span></a>
+        </li>
+      </ul>
+      {
+        others.length > 0 && (
+          <>
+            <h3 class="qmore__h">Other questions about {city.name}</h3>
+            <ul class="pg-list">
+              {others.map((x) => (
+                <li>
+                  <a href={`${base}/${city.id}/${x.slug}/`}><span class="ul">{x.text}</span></a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/issue-stave.ts';
+</script>
+
+<style>
+  .qhead {
+    min-height: min(100svh, 52rem);
+    align-content: start;
+  }
+  .qa {
+    max-width: 40rem;
+    margin-top: var(--s-4);
+  }
+  .qa__word {
+    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.5rem);
+    font-stretch: 88%;
+    font-weight: 560;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+  }
+  .qa__say {
+    margin-top: var(--s-4);
+    font-size: var(--read);
+    line-height: 1.26;
+    color: var(--fg-2);
+    text-wrap: pretty;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .qa__say--two {
+    font-size: calc(var(--read) * 0.85);
+    margin-top: var(--s-3);
+  }
+  .qa__fig {
+    color: var(--fg);
+    font-weight: 600;
+    margin-right: 0.08em;
+    white-space: nowrap;
+  }
+  .qa__open {
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--fg-3);
+  }
+  .qfive {
+    margin-top: var(--s-6);
+  }
+  .qmore__h {
+    font-size: var(--t-body);
+    font-weight: 600;
+    margin-top: var(--s-7);
+    margin-bottom: var(--s-2);
+  }
+</style>

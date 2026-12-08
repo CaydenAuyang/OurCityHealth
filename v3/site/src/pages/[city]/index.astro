@@ -7,14 +7,14 @@ import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
 import { capital, countWord, listOf } from '../../lib/words';
 
 export function getStaticPaths() {
-  return loadCities().map((city) => ({ params: { city: city.id }, props: { city } }));
+  return listedCities().map((city) => ({ params: { city: city.id }, props: { city } }));
 }
 interface Props {
   city: CityVM;

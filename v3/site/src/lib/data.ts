@@ -64,6 +64,9 @@ export interface OfficialVM {
   areaT: Text;
   frequency: Frequency;
   worseWhen: WorseWhen;
+  /** The pipeline's id for the indicator, and the kind of area it covers (city, metro, wider, narrower). */
+  indicatorId: string;
+  scope: string;
   displayKind: 'level' | 'yoy';
   smoothed: boolean;
   components: OfficialComponent[];
@@ -148,6 +151,12 @@ export interface CityVM {
   panelNote?: string;
   /** False while the publishing checks are still being calibrated. */
   gatesFrozen: boolean;
+  /**
+   * The city gets pages. While the checks are being calibrated every city does. Once they are
+   * frozen, only a city with at least one voice published on at least one issue does, so a city
+   * whose every voice failed a gate is left out of every page, list, ranking and the sitemap.
+   */
+  listed: boolean;
   gapsProvisional: boolean;
   gapsSummary?: string;
   asOf: string;
@@ -166,6 +175,7 @@ interface RawOfficial {
   published: boolean;
   gate: RawGate;
   indicator: {
+    id: string;
     name: string;
     short_title: string;
     unit: string;
@@ -176,7 +186,7 @@ interface RawOfficial {
     construction: string;
     caveats: string;
   };
-  area: { name: string };
+  area: { name: string; scope?: string };
   // Contract 1.2 stores the license as an object and adds the credit line. 1.1 stored a plain string.
   source: { publisher: string; links: string[]; license: string | { name: string; url?: string | null } | null; attribution?: string | null };
   breaks: { start: string; end: string; note: string }[];
@@ -278,6 +288,8 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       areaT: { text: raw.area.name, ptr: `${file}#/area/name` },
       frequency: ind.frequency,
       worseWhen: ind.worse_when,
+      indicatorId: ind.id,
+      scope: raw.area.scope ?? 'city',
       displayKind,
       smoothed,
       components,
@@ -425,6 +437,7 @@ export function loadCities(): CityVM[] {
       outlets: news?.panel.outlets ?? [],
       panelNote: news?.panel.note,
       gatesFrozen: raw.gates_frozen,
+      listed: !raw.gates_frozen || vms.some((v) => v.official || v.news?.drawn || v.search?.drawn),
       gapsProvisional: gaps?.status === 'provisional',
       gapsSummary: gaps?.method.summary,
       asOf: status?.as_of ?? '',
@@ -432,3 +445,6 @@ export function loadCities(): CityVM[] {
   });
   return cache;
 }
+
+/** The cities that get pages (see `CityVM.listed`). Every page, list and file that names cities reads this. */
+export const listedCities = (): CityVM[] => loadCities().filter((c) => c.listed);

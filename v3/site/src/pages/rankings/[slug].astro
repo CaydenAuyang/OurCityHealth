@@ -1,0 +1,248 @@
+---
+// One ranking: every city measured by the same indicator from the same source, for one period,
+// in order. Worse first, as on the staves. No rank numbers: the order is the answer, and every
+// figure in it is traced to its data file.
+import '../../styles/page.css';
+import Num from '../../components/Num.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { scaleFor, tickDecimals } from '../../lib/chart';
+import { formatNumber } from '../../lib/format';
+import { loadRankings, rankPeriodWords, type RankingVM } from '../../lib/rankings';
+import { decimalsOf } from '../../lib/sentence';
+
+export function getStaticPaths() {
+  return loadRankings().map((r) => ({ params: { slug: r.slug }, props: { r } }));
+}
+interface Props {
+  r: RankingVM;
+}
+const { r } = Astro.props;
+const { o } = r;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const yoy = o.displayKind === 'yoy';
+const suffix = yoy || o.unitShort === '%' ? '%' : '';
+const k = o.components[0];
+// One scale for every row, from zero where every figure is above it.
+const sc = scaleFor(r.rows.map((x) => x.value.v), true);
+const x = (v: number) => ((v - sc.lo) / (sc.hi - sc.lo)) * 100;
+const dec = Math.max(...r.rows.map(() => decimalsOf(o, k)));
+const tickDec = tickDecimals(sc.ticks);
+const when = rankPeriodWords(o, r.rows[0].period.text);
+const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : 'The yearly figure';
+const worseHigh = o.worseWhen !== 'lower';
+const others = loadRankings().filter((x) => x !== r && x.issueId === r.issueId);
+const unpublished = r.rows.some((row) => !row.published);
+---
+
+<Base title={r.title} description={`${r.title}: every city measured the same way by ${o.publisher}, in order, for one period.`} opened="opened">
+  <div class="pg">
+    <header class="pg-head">
+      <nav class="pg-crumbs" aria-label="Where you are">
+        <a href={`${base}/rankings/`}><span class="ul">Rankings</span></a>
+        <span class="pg-crumbs__sep" aria-hidden="true">/</span>
+        <span aria-current="page">{r.issueName}</span>
+      </nav>
+      <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
+      <p class="pg-lede">
+        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first. {worseHigh ? 'A higher' : 'A lower'} figure is worse.
+      </p>
+      <span id="opened" hidden></span>
+    </header>
+
+    <section class="pg-block pg-block--first" aria-labelledby="list-h">
+      <h2 id="list-h">In order</h2>
+      <div class="rank">
+        <p class="rank__unit pg-note">{yoy ? 'Change on a year earlier, %' : <Traced t={o.unitT} />}</p>
+        <ol class="rank__rows">
+          {
+            r.rows.map((row) => (
+              <li class="rank__row">
+                <span class="rank__who">
+                  {row.cities.map((c, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={`${base}/${c.id}/${r.issueId}/`}><span class="ul">{c.name}</span></a>
+                    </>
+                  ))}
+                  {row.cities.length > 1 && <span class="rank__area"><Traced t={row.area} /></span>}
+                  {!row.published && <span class="rank__open"> Check still open.</span>}
+                </span>
+                <span class="rank__track" aria-hidden="true">
+                  {sc.lo < 0 && <i class="rank__zero" style={`left:${x(0).toFixed(2)}%`} />}
+                  <i class="rank__bar" style={`left:${Math.min(x(0), x(row.value.v)).toFixed(2)}%;width:${Math.abs(x(row.value.v) - x(Math.max(0, sc.lo))).toFixed(2)}%`} />
+                  <i class="rank__dot" style={`left:${x(row.value.v).toFixed(2)}%`} />
+                </span>
+                <span class="rank__v">
+                  <Num n={{ v: row.value.v, from: row.value.from, derive: row.value.derive, decimals: dec, suffix }} />
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="rank__axis" aria-hidden="true" data-trace-exempt="axis-tick">
+          {sc.ticks.map((v) => <span style={`left:${x(v).toFixed(2)}%`}>{formatNumber(v, tickDec)}{suffix}</span>)}
+        </div>
+      </div>
+    </section>
+
+    {
+      r.missing.length > 0 && (
+        <section class="pg-block" aria-labelledby="miss-h" data-reveal>
+          <h2 id="miss-h">Measured the same way, no figure for this period</h2>
+          <ul class="pg-list">
+            {r.missing.map((m) => (
+              <li>
+                <a href={`${base}/${m.city.id}/${r.issueId}/`}><span class="ul">{m.city.name}</span></a>
+                {m.latest && (
+                  <span class="pg-list__meta">
+                    Newest figure: <span data-trace={m.latest.ptr}>{rankPeriodWords(o, m.latest.text)}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="pg-block" aria-labelledby="how-h" data-reveal>
+      <h2 id="how-h">How this is put in order</h2>
+      <div class="prose">
+        <p>Every city here is measured by the same indicator, published by the same source, in the same unit, for the same kind of area and the same period. Cities measured any other way are not in this list, even where the measure has the same name.</p>
+        <p>{yoy ? 'Each figure is the change in the price index on the same month a year earlier. The index levels themselves start from a different base in each area, so they are not compared.' : o.smoothed ? 'Each figure is the average of the twelve months ending in the same month, the same measure each city’s own page leads with.' : 'Each figure is that year’s figure as published.'}</p>
+        <p>No place in the list is numbered. Cities close together may not differ in any way that matters: these figures carry the source's own margins of error, which are not shown here.</p>
+        {unpublished && <p>Preview: some of these figures have not passed every publishing check yet, and are marked.</p>}
+      </div>
+      <dl class="pg-facts rank__facts">
+        <dt>Source</dt>
+        <dd><Traced t={o.publisherT} />{o.creditSet && (<><br /><span class="pg-note"><Traced t={o.creditT} /></span></>)}</dd>
+        {o.licenseT && (<><dt>Terms of use</dt><dd>{o.licenseUrl ? <a href={o.licenseUrl} rel="noopener"><Traced t={o.licenseT} /></a> : <Traced t={o.licenseT} />}</dd></>)}
+        <dt>Keep in mind</dt>
+        <dd><Traced t={o.caveatsT} /></dd>
+      </dl>
+    </section>
+
+    {
+      others.length > 0 && (
+        <section class="pg-block" aria-labelledby="also-h" data-reveal>
+          <h2 id="also-h">Also on {r.issueName.toLowerCase()}</h2>
+          <ul class="pg-list">
+            {others.map((x) => (
+              <li><a href={`${base}/rankings/${x.slug}/`}><span class="ul"><Traced t={x.titleT} /> across {x.place}</span></a></li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import { scrollReveal } from '../../scripts/reveal';
+  scrollReveal([...document.querySelectorAll<HTMLElement>('[data-reveal]')]);
+</script>
+
+<style>
+  .rank {
+    max-width: 56rem;
+  }
+  .rank__unit {
+    margin-bottom: var(--s-3);
+  }
+  .rank__rows {
+    display: grid;
+  }
+  .rank__row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 3fr) minmax(0, 5fr) 5.5rem;
+    align-items: center;
+    column-gap: var(--s-5);
+    min-height: 2.75rem;
+    padding-block: 0.3rem;
+    border-top: 1px solid var(--line);
+  }
+  .rank__row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .rank__who {
+    font-size: var(--t-body);
+    line-height: 1.25;
+  }
+  .rank__who a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .rank__area,
+  .rank__open {
+    display: block;
+    font-size: var(--t-micro);
+    color: var(--fg-3);
+  }
+  .rank__track {
+    position: relative;
+    height: 1rem;
+  }
+  .rank__bar {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--staff);
+  }
+  .rank__zero {
+    position: absolute;
+    inset: -0.4rem auto;
+    width: 1px;
+    background: var(--staff-mid);
+  }
+  .rank__dot {
+    position: absolute;
+    top: 50%;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: -0.35rem 0 0 -0.35rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .rank__v {
+    text-align: right;
+    font-size: var(--t-body);
+    font-weight: 560;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--fg);
+  }
+  .rank__axis {
+    position: relative;
+    height: 1.6rem;
+    margin-left: calc((100% - 5.5rem - var(--s-5) * 2) * 3 / 8 + var(--s-5));
+    margin-right: calc(5.5rem + var(--s-5));
+    font-size: var(--t-micro);
+    color: var(--fg-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .rank__axis span {
+    position: absolute;
+    top: 0.4rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .rank__facts {
+    margin-top: var(--s-6);
+  }
+  @media (max-width: 40rem) {
+    .rank__row {
+      grid-template-columns: minmax(0, 1fr) 4.5rem;
+      row-gap: 0.2rem;
+      padding-block: 0.5rem;
+    }
+    .rank__track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .rank__axis {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+</style>

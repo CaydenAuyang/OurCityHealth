@@ -1,0 +1,47 @@
+---
+// Every ranking, by issue. A ranking exists only where at least three cities are measured by the
+// same indicator from the same source (lib/rankings.ts).
+import '../../styles/page.css';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadCities } from '../../lib/data';
+import { loadRankings } from '../../lib/rankings';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rankings = loadRankings();
+const issues = (loadCities()[0]?.issues ?? []).map((i) => ({ id: i.id, name: i.name })).filter((i) => rankings.some((r) => r.issueId === i.id));
+---
+
+<Base title="Rankings" description="Cities in order on one measure at a time, only where every city is measured by the same indicator from the same source." opened="opened">
+  <div class="pg">
+    <header class="pg-head">
+      <h1 class="display pg-title">Rankings</h1>
+      <p class="pg-lede">Cities in order on one measure at a time. A ranking only puts together cities measured by the same indicator, from the same source, for the same period. There is no overall ranking.</p>
+      <span id="opened" hidden></span>
+    </header>
+    {
+      issues.map((i, n) => (
+        <section class:list={['pg-block', { 'pg-block--first': n === 0 }]} aria-labelledby={`r-${i.id}`}>
+          <h2 id={`r-${i.id}`}>{i.name}</h2>
+          <ul class="pg-list">
+            {rankings
+              .filter((r) => r.issueId === i.id)
+              .map((r) => (
+                <li>
+                  <a href={`${base}/rankings/${r.slug}/`}><span class="ul"><Traced t={r.titleT} /> across {r.place}</span></a>
+                  <span class="pg-list__meta"><Traced t={r.o.publisherT} /></span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+    <section class="pg-block" aria-labelledby="not-h">
+      <h2 id="not-h">What is not ranked</h2>
+      <div class="prose">
+        <p>Counts are not ranked. Murders in a year or crimes reported in a month grow with the number of people who live in a place, so they cannot put cities of different sizes in order. Price indices are ranked by their change over a year, never by their level, because each area's index starts from its own base.</p>
+        <p>News and search are not ranked. Each city's attention is drawn against its own average, which says when attention rose or fell there, and nothing about how much one city cares compared with another.</p>
+      </div>
+    </section>
+  </div>
+</Base>
