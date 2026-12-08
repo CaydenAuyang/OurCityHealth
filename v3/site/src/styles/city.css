@@ -180,6 +180,8 @@
   column-gap: clamp(var(--s-5), 4vw, var(--s-8));
   row-gap: var(--s-4);
   align-content: center;
+  /* "How to read it" lands with the axis above it and the first stave's row still joined to the rest. */
+  scroll-margin-top: var(--head, 0);
 }
 .key__h {
   grid-column: 1;
@@ -205,8 +207,9 @@
 }
 .key__notes {
   grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: end;
+  grid-row: 2;
+  align-self: start;
+  padding-top: 0.5rem;
   display: grid;
   gap: var(--s-3);
   font-size: var(--t-small);

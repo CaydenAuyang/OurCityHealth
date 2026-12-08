@@ -144,7 +144,7 @@ const play = JSON.stringify([
     /* Gap bands run through every panel; the title sits on top of them. */
     z-index: 2;
     padding-right: 0.5em;
-    background: var(--chart-bg, var(--daylight));
+    background: var(--bg);
   }
   .panel__title svg {
     flex: none;
@@ -173,9 +173,9 @@ const play = JSON.stringify([
     position: absolute;
     right: calc(100% + 0.6rem);
     transform: translateY(-50%);
-    font-size: var(--step--1);
+    font-size: var(--t-micro);
     line-height: 1.2;
-    color: var(--ink-3);
+    color: var(--fg-3);
     font-variant-numeric: tabular-nums;
   }
   .voice--raw {
@@ -209,16 +209,19 @@ const play = JSON.stringify([
     margin-top: var(--s-2);
     margin-left: -3.25rem;
   }
+  /* Bands start at the first panel, under its title. */
   .chart__plot :global(.stave__gap) {
-    top: 0;
+    top: 2rem;
     bottom: 0;
   }
+  /* The lines draw as far as the reader has scrolled (scripts/reveal.ts). */
   :global(.js) .chart__plot[data-reveal] .panel__lines {
-    clip-path: inset(-12px 100% -12px -12px);
+    clip-path: inset(-12px calc((1 - var(--d, 0)) * 100%) -12px -12px);
+    transition: clip-path 0.18s linear;
   }
   :global(.js) .chart__plot[data-reveal].is-in .panel__lines {
-    clip-path: inset(-12px -12px -12px -12px);
-    transition: clip-path var(--dur-draw) var(--ease-out);
+    clip-path: none;
+    transition: none;
   }
   @media (max-width: 40rem) {
     .chart__x span.alt {

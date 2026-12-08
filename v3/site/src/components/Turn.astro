@@ -1,0 +1,91 @@
+---
+// A reading that turns over. The front says what a voice reads; the back says how we know.
+// It is the page's own text turning in space about its middle line: no box, no radius,
+// no shadow (DESIGN.md section 23). It turns only when the visitor asks, by a control set
+// as the last words of each side (`<button data-turn-go hidden>`, written by the page).
+// Without script both sides are simply there, one after the other.
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="turn" data-turn>
+  <div class="turn__face turn__face--front" data-turn-front>
+    <slot />
+  </div>
+  <div class="turn__face turn__face--back" id={`${id}-how`} data-turn-back>
+    <slot name="back" />
+  </div>
+</div>
+
+<style is:global>
+  .turn {
+    display: grid;
+    align-items: start;
+    perspective: 1400px;
+  }
+  .turn__face {
+    grid-area: 1 / 1;
+    min-width: 0;
+    scroll-margin-block: calc(var(--mast-h, 4rem) + 1rem) 1.5rem;
+  }
+  /* The control reads as the last words of the text it turns. */
+  .turn__go {
+    display: inline;
+    font: inherit;
+    font-size: var(--t-small);
+    line-height: inherit;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--fg);
+    white-space: nowrap;
+    /* A full-height target without changing the line it sits in. */
+    padding-block: 0.8rem;
+    margin-block: -0.8rem;
+  }
+  .turn__go .ul {
+    background-size: 100% 1px;
+  }
+  .turn__go[hidden] {
+    display: none;
+  }
+  html:not(.js) .turn {
+    display: block;
+  }
+  html:not(.js) .turn__face--back {
+    margin-top: var(--s-4);
+  }
+  /* With script the turn is as tall as the side that shows (scripts/turn.ts sets --turn-h
+     and the axis), so a long back never leaves a hole under a short front. */
+  .js .turn {
+    height: var(--turn-h, auto);
+  }
+  .js .turn__face {
+    transform-origin: 50% var(--turn-axis, 50%);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .js .turn__face--back {
+    transform: rotateX(-180deg);
+    visibility: hidden;
+  }
+  .js .turn.is-turned .turn__face--front {
+    transform: rotateX(180deg);
+    visibility: hidden;
+  }
+  .js .turn.is-turned .turn__face--back {
+    transform: none;
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .turn.is-ready {
+      transition: height var(--dur-flip) var(--ease-io);
+    }
+    .js .turn.is-ready .turn__face {
+      transition:
+        transform var(--dur-flip) var(--ease-io),
+        visibility 0s linear calc(var(--dur-flip) / 2);
+    }
+  }
+</style>

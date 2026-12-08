@@ -368,12 +368,11 @@ button:focus-visible .go {
   top: 10px;
   bottom: 10px;
   background: var(--c-gap-wash);
-  border-inline: 1.5px solid var(--c-gap);
 }
 .stave__gap::before {
   content: '';
   position: absolute;
-  inset: -3px -1.5px auto;
+  inset: -3px 0 auto;
   height: 3px;
   background: var(--c-news);
 }

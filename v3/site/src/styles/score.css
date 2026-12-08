@@ -20,7 +20,7 @@
   --lip: 0.5rem;
   --open: calc(100svh - var(--head) - 2 * var(--lip) - var(--n) * var(--row));
   /* The stave drawn large in the opening. */
-  --open-h: clamp(7.5rem, 27svh, 15rem);
+  --open-h: clamp(7.5rem, 29svh, 17rem);
   --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
   position: relative;
 }
@@ -87,7 +87,8 @@ html:has(.score--open) {
 .score__intro {
   position: relative;
   z-index: 0;
-  min-height: var(--open);
+  /* The first row waits a lip below the opening's foot. */
+  min-height: calc(var(--open) + var(--lip));
   scroll-margin-top: var(--head);
   display: grid;
 }
@@ -274,6 +275,11 @@ html:has(.score--open) {
 .score--open.is-scrubbing .stave__field::after {
   opacity: 1;
 }
+/* The open stave's field reaches past its box so the staff fills it. The playhead keeps to the box. */
+.stave__open .stave__field::after {
+  top: calc(14 / 128 * 100%);
+  bottom: calc(14 / 128 * 100%);
+}
 /* A stave at rest: an issue with nothing to draw in this city. The row keeps its place in
    the system, and the system does not open at it. */
 .stave--rest .stave__plot {
@@ -343,9 +349,18 @@ html:has(.score--open) {
   cursor: crosshair;
   touch-action: pan-y;
 }
+/* The five lines take most of the box; a line that leaves them has the room above and below. */
+.stave__open .stave__field {
+  top: -14%;
+  bottom: -14%;
+}
+.stave__bands {
+  position: absolute;
+  inset: 0;
+}
 .stave__scale {
   position: absolute;
-  inset: 24% auto 24% var(--gutter);
+  inset: 16.7% auto 16.7% var(--gutter);
   width: calc(var(--name-room) - var(--gutter) - 0.75rem);
   display: flex;
   flex-direction: column;
@@ -523,7 +538,7 @@ html:has(.score--open) {
   clip-path: inset(-40px calc((1 - var(--od, 0)) * 100%) -40px -2px);
   transition: clip-path 0.18s linear;
 }
-.js .score--open .stave[data-reveal] .stave__open .gapband {
+.js .score--open .stave[data-reveal] .stave__open .stave__bands {
   clip-path: inset(0 calc((1 - var(--od, 0)) * 100%) 0 0);
   transition: clip-path 0.18s linear;
 }
@@ -532,7 +547,7 @@ html:has(.score--open) {
   opacity: 0;
 }
 .js .score--open .stave[data-reveal].is-read .stave__open .stave__live,
-.js .score--open .stave[data-reveal].is-read .stave__open .gapband {
+.js .score--open .stave[data-reveal].is-read .stave__open .stave__bands {
   clip-path: none;
   transition: none;
 }

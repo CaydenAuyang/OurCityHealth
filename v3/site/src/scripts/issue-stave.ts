@@ -1,8 +1,10 @@
 // The issue page's playhead (the city page's is scripts/score.ts): point at any stave (or focus it and use the arrow keys) and one
 // line runs through every stave at the same month, like a cursor in a score.
-// Also draws each stave in when it scrolls into view.
+// Also draws each chart as far as the page has been scrolled, and turns the readings over.
 import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
 import { dataFile } from './core';
+import { scrollReveal } from './reveal';
+import './turn';
 
 // The values the playhead reads out are not written into the page. They are read
 // from the public data files under /data/ (the same files the build reads), fetched
@@ -175,20 +177,24 @@ if (score) {
   }
 }
 
-// Draw-in on first view. Without script, or with reduced motion, everything is simply there.
-const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.add('is-in');
-        io.unobserve(e.target);
-      }
-    },
-    { rootMargin: '0px 0px -12% 0px' },
-  );
-  targets.forEach((el) => io.observe(el));
-} else {
-  targets.forEach((el) => el.classList.add('is-in'));
-}
+// Lines and section rules draw as far as the reader has scrolled. Without script, or with
+// reduced motion, everything is simply there.
+scrollReveal([...document.querySelectorAll<HTMLElement>('[data-reveal]')]);
+
+// The head's line keeps its size while the reading under it is turned to its longer side:
+// the head grows downward and the line does not move.
+const head = document.querySelector<HTMLElement>('[data-ihead]');
+const headLine = head?.querySelector<HTMLElement>('[data-ihead-line]');
+let release = 0;
+head?.addEventListener('och:turn', (e) => {
+  if (!headLine) return;
+  clearTimeout(release);
+  if ((e as CustomEvent<{ turned: boolean }>).detail.turned) {
+    headLine.style.height = `${headLine.offsetHeight}px`;
+    head.classList.add('is-held');
+  } else
+    release = window.setTimeout(() => {
+      head.classList.remove('is-held');
+      headLine.style.height = '';
+    }, 520);
+});

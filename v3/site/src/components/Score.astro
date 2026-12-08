@@ -92,15 +92,17 @@ const rows = city.issues.map(view);
               </h3>
               <div class="stave__open" data-open>
                 <p class="stave__scale" aria-hidden="true">
-                  <span>Above its average</span>
-                  <span>Below</span>
+                  <span>Above average</span>
+                  <span>Below average</span>
                 </p>
                 <div class="stave__field">
                   <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
                     {ticks.map((t) => <line class="bar" x1={(t.x * 10).toFixed(1)} x2={(t.x * 10).toFixed(1)} y1={STAFF_LINES[STAFF_LINES.length - 1]} y2={STAFF_LINES[0]} />)}
                     {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
                   </svg>
-                  {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                  <div class="stave__bands">
+                    {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                  </div>
                   <div class="stave__voices" data-open-voices>
                     <div class="stave__live">
                       <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
