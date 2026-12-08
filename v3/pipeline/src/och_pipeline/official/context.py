@@ -7,6 +7,12 @@ from dataclasses import dataclass, field
 from .. import config, gazetteer
 
 
+def city_parts() -> dict[str, str]:
+    """Gazetteer entries that are parts of another city: part id -> city id. The list is the
+    one the news thread keeps (``config/news_city_parts.yml``), so every voice agrees."""
+    return config.load("news_city_parts")
+
+
 @dataclass
 class Ctx:
     as_of: str
@@ -19,10 +25,13 @@ class Ctx:
     def load(cls) -> Ctx:
         release = config.load("release")
         study = {c["id"] for c in config.load("cities")["cities"]}
+        parts = city_parts()
         return cls(
             as_of=str(release["as_of"]),
             gates=config.load("gates"),
-            cities=gazetteer.load(),
+            # a borough or district of another city is not a city of its own (Brooklyn is in
+            # New York): it gets no official files and no place in baseline.json
+            cities=tuple(c for c in gazetteer.load() if c.id not in parts),
             study_ids=study,
             issues=config.issues(),
         )

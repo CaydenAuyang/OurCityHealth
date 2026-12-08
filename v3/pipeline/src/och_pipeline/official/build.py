@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 
+from . import names as city_names
 from .adapters import ORDER, load
 from .context import Ctx
 
@@ -122,9 +123,9 @@ def build_all(contract_version: str) -> dict:
         out["rows"].append(
             {
                 "id": cid,
-                "name": city.name,
-                "name_long": city.name,
-                "name_local": None,
+                "name": city_names.english(city),
+                "name_long": city_names.english(city),
+                "name_local": city_names.local(city),
                 "country": {
                     "code": city.country_code,
                     "name": names.get(city.country_code, city.country_code),
@@ -143,7 +144,7 @@ def build_all(contract_version: str) -> dict:
                         "issues_published": [k for k, d in docs.items() if d["published"]],
                         "issues_with_data": [k for k, d in docs.items() if d["components"]],
                         "area": (
-                            f"Official statistics for {city.name}. "
+                            f"Official statistics for {city_names.english(city)}. "
                             "Each indicator states the exact area it covers."
                         ),
                     },

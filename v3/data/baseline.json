@@ -51843,13 +51843,6 @@
    "lon": -4.00167,
    "population": 6321017
   },
-  "abobo": {
-   "name": "Abobo",
-   "country": "CI",
-   "lat": 5.41613,
-   "lon": -4.0159,
-   "population": 1340083
-  },
   "abu-dhabi": {
    "name": "Abu Dhabi",
    "country": "AE",
@@ -51976,13 +51969,6 @@
    "lon": 55.76056,
    "population": 846747
   },
-  "al-basrah-al-qadimah": {
-   "name": "Al Başrah al Qadīmah",
-   "country": "IQ",
-   "lat": 30.50316,
-   "lon": 47.81507,
-   "population": 2015483
-  },
   "al-fayyum": {
    "name": "Al Fayyūm",
    "country": "EG",
@@ -52010,13 +51996,6 @@
    "lat": 31.03637,
    "lon": 31.38069,
    "population": 621953
-  },
-  "al-mawsil-al-jadidah": {
-   "name": "Al Mawşil al Jadīdah",
-   "country": "IQ",
-   "lat": 36.33271,
-   "lon": 43.10555,
-   "population": 2065597
   },
   "albuquerque": {
    "name": "Albuquerque",
@@ -52059,13 +52038,6 @@
    "lat": 43.25,
    "lon": 76.91667,
    "population": 1977011
-  },
-  "alvaro-obregon": {
-   "name": "Álvaro Obregón",
-   "country": "MX",
-   "lat": 19.35867,
-   "lon": -99.20329,
-   "population": 726664
   },
   "amman": {
    "name": "Amman",
@@ -52263,13 +52235,6 @@
    "lon": 48.57011,
    "population": 514102
   },
-  "bagcilar": {
-   "name": "Bağcılar",
-   "country": "TR",
-   "lat": 41.03903,
-   "lon": 28.85671,
-   "population": 749024
-  },
   "baghdad": {
    "name": "Baghdad",
    "country": "IQ",
@@ -52283,13 +52248,6 @@
    "lat": 29.39779,
    "lon": 71.6752,
    "population": 552607
-  },
-  "bahcelievler": {
-   "name": "Bahçelievler",
-   "country": "TR",
-   "lat": 41.00231,
-   "lon": 28.8598,
-   "population": 576799
   },
   "baise": {
    "name": "Baise",
@@ -52704,13 +52662,6 @@
    "lon": 86.15161,
    "population": 564319
   },
-  "borivli": {
-   "name": "Borivli",
-   "country": "IN",
-   "lat": 19.23496,
-   "lon": 72.85976,
-   "population": 609617
-  },
   "boston": {
    "name": "Boston",
    "country": "US",
@@ -52773,13 +52724,6 @@
    "lat": -27.46794,
    "lon": 153.02809,
    "population": 2582007
-  },
-  "brooklyn": {
-   "name": "Brooklyn",
-   "country": "US",
-   "lat": 40.6501,
-   "lon": -73.94958,
-   "population": 2736074
   },
   "brussels": {
    "name": "Brussels",
@@ -52907,13 +52851,6 @@
    "lon": 120.96788,
    "population": 1500000
   },
-  "camayenne": {
-   "name": "Camayenne",
-   "country": "GN",
-   "lat": 9.535,
-   "lon": -13.68778,
-   "population": 1871242
-  },
   "campinas": {
    "name": "Campinas",
    "country": "BR",
@@ -52948,13 +52885,6 @@
    "lat": 38.31667,
    "lon": 116.86667,
    "population": 527681
-  },
-  "cankaya": {
-   "name": "Çankaya",
-   "country": "TR",
-   "lat": 39.9179,
-   "lon": 32.86268,
-   "population": 792189
   },
   "cape-town": {
    "name": "Cape Town",
@@ -53284,20 +53214,6 @@
    "lat": 6.36536,
    "lon": 2.41833,
    "population": 780000
-  },
-  "coyoacan": {
-   "name": "Coyoacán",
-   "country": "MX",
-   "lat": 19.3467,
-   "lon": -99.16174,
-   "population": 620416
-  },
-  "cuauhtemoc": {
-   "name": "Cuauhtémoc",
-   "country": "MX",
-   "lat": 19.44506,
-   "lon": -99.14612,
-   "population": 531831
   },
   "cucuta": {
    "name": "Cúcuta",
@@ -53684,13 +53600,6 @@
    "lon": 41.27694,
    "population": 767848
   },
-  "esenler": {
-   "name": "Esenler",
-   "country": "TR",
-   "lat": 41.0435,
-   "lon": 28.87619,
-   "population": 520235
-  },
   "eskisehir": {
    "name": "Eskişehir",
    "country": "TR",
@@ -54019,13 +53928,6 @@
    "lat": 16.29974,
    "lon": 80.45729,
    "population": 530577
-  },
-  "gustavo-adolfo-madero": {
-   "name": "Gustavo Adolfo Madero",
-   "country": "MX",
-   "lat": 19.49392,
-   "lon": -99.11075,
-   "population": 1185772
   },
   "guwahati": {
    "name": "Guwahati",
@@ -54482,13 +54384,6 @@
    "lon": 27.13838,
    "population": 2500603
   },
-  "iztapalapa": {
-   "name": "Iztapalapa",
-   "country": "MX",
-   "lat": 19.35529,
-   "lon": -99.06224,
-   "population": 1815786
-  },
   "jabalpur": {
    "name": "Jabalpur",
    "country": "IN",
@@ -54937,13 +54832,6 @@
    "lon": 135.08379,
    "population": 618150
   },
-  "khabarovsk-vtoroy": {
-   "name": "Khabarovsk Vtoroy",
-   "country": "RU",
-   "lat": 48.43776,
-   "lon": 135.13329,
-   "population": 578303
-  },
   "kharkiv": {
    "name": "Kharkiv",
    "country": "UA",
@@ -55090,13 +54978,6 @@
    "lat": 33.51836,
    "lon": 73.9022,
    "population": 640000
-  },
-  "kowloon": {
-   "name": "Kowloon",
-   "country": "HK",
-   "lat": 22.31667,
-   "lon": 114.18333,
-   "population": 2303100
   },
   "kozhikode": {
    "name": "Kozhikode",
@@ -55525,13 +55406,6 @@
    "lon": -35.73528,
    "population": 1031597
   },
-  "madinat-an-nasr": {
-   "name": "Madīnat an Naşr",
-   "country": "EG",
-   "lat": 30.06667,
-   "lon": 31.3,
-   "population": 668413
-  },
   "madrid": {
    "name": "Madrid",
    "country": "ES",
@@ -55622,13 +55496,6 @@
    "lat": 21.97473,
    "lon": 96.08359,
    "population": 1208099
-  },
-  "manhattan": {
-   "name": "Manhattan",
-   "country": "US",
-   "lat": 40.78343,
-   "lon": -73.96625,
-   "population": 1487536
   },
   "manila": {
    "name": "Manila",
@@ -56001,13 +55868,6 @@
    "lon": 36.81667,
    "population": 2750547
   },
-  "najafgarh": {
-   "name": "Najafgarh",
-   "country": "IN",
-   "lat": 28.60922,
-   "lon": 76.97982,
-   "population": 1365000
-  },
   "namangan": {
    "name": "Namangan",
    "country": "UZ",
@@ -56078,13 +55938,6 @@
    "lon": 14.26811,
    "population": 909048
   },
-  "narela": {
-   "name": "Narela",
-   "country": "IN",
-   "lat": 28.85267,
-   "lon": 77.09288,
-   "population": 800000
-  },
   "nashik": {
    "name": "Nashik",
    "country": "IN",
@@ -56147,20 +56000,6 @@
    "lat": 29.58354,
    "lon": 105.06216,
    "population": 1251095
-  },
-  "new-kingston": {
-   "name": "New Kingston",
-   "country": "JM",
-   "lat": 18.00747,
-   "lon": -76.78319,
-   "population": 583958
-  },
-  "new-south-memphis": {
-   "name": "New South Memphis",
-   "country": "US",
-   "lat": 35.08676,
-   "lon": -90.05676,
-   "population": 641608
   },
   "new-york": {
    "name": "New York City",
@@ -56757,13 +56596,6 @@
    "lon": -71.21454,
    "population": 531902
   },
-  "queens": {
-   "name": "Queens",
-   "country": "US",
-   "lat": 40.68149,
-   "lon": -73.83652,
-   "population": 2272771
-  },
   "quetta": {
    "name": "Quetta",
    "country": "PK",
@@ -56848,13 +56680,6 @@
    "lon": 89.25166,
    "population": 1031388
   },
-  "ras-bayrut": {
-   "name": "Ra’s Bayrūt",
-   "country": "LB",
-   "lat": 33.9,
-   "lon": 35.48333,
-   "population": 1251739
-  },
   "rasht": {
    "name": "Rasht",
    "country": "IR",
@@ -56924,13 +56749,6 @@
    "lat": 35.41414,
    "lon": 119.52908,
    "population": 661943
-  },
-  "rohini": {
-   "name": "Rohini",
-   "country": "IN",
-   "lat": 28.74322,
-   "lon": 77.06778,
-   "population": 860000
   },
   "rome": {
    "name": "Rome",
@@ -57450,13 +57268,6 @@
    "lon": 52.53113,
    "population": 1249942
   },
-  "shivaji-nagar": {
-   "name": "Shivaji Nagar",
-   "country": "IN",
-   "lat": 18.53017,
-   "lon": 73.85263,
-   "population": 1000000
-  },
   "shiyan": {
    "name": "Shiyan",
    "country": "CN",
@@ -57548,26 +57359,12 @@
    "lon": -47.45806,
    "population": 687357
   },
-  "south-boston": {
-   "name": "South Boston",
-   "country": "US",
-   "lat": 42.33343,
-   "lon": -71.04949,
-   "population": 571281
-  },
   "south-tangerang": {
    "name": "South Tangerang",
    "country": "ID",
    "lat": -6.28862,
    "lon": 106.71789,
    "population": 1365688
-  },
-  "soweto": {
-   "name": "Soweto",
-   "country": "ZA",
-   "lat": -26.26781,
-   "lon": 27.85849,
-   "population": 1695047
   },
   "srinagar": {
    "name": "Srinagar",
@@ -57870,13 +57667,6 @@
    "lon": 72.96355,
    "population": 1261517
   },
-  "the-bronx": {
-   "name": "The Bronx",
-   "country": "US",
-   "lat": 40.84985,
-   "lon": -73.86641,
-   "population": 1385108
-  },
   "thiruvananthapuram": {
    "name": "Thiruvananthapuram",
    "country": "IN",
@@ -57939,13 +57729,6 @@
    "lat": 19.54005,
    "lon": -99.19538,
    "population": 653410
-  },
-  "tlalpan": {
-   "name": "Tlalpan",
-   "country": "MX",
-   "lat": 19.29513,
-   "lon": -99.16206,
-   "population": 574577
   },
   "tlaquepaque": {
    "name": "Tlaquepaque",
@@ -58087,26 +57870,12 @@
    "lon": 48.38657,
    "population": 626540
   },
-  "umraniye": {
-   "name": "Umraniye",
-   "country": "TR",
-   "lat": 41.01643,
-   "lon": 29.12476,
-   "population": 573265
-  },
   "urumqi": {
    "name": "Ürümqi",
    "country": "CN",
    "lat": 43.80096,
    "lon": 87.60046,
    "population": 3029372
-  },
-  "uskudar": {
-   "name": "Üsküdar",
-   "country": "TR",
-   "lat": 41.02274,
-   "lon": 29.01366,
-   "population": 582666
   },
   "vadodara": {
    "name": "Vadodara",
@@ -58149,13 +57918,6 @@
    "lat": 25.31668,
    "lon": 83.01041,
    "population": 1164404
-  },
-  "victoria": {
-   "name": "Victoria",
-   "country": "HK",
-   "lat": 22.2875,
-   "lon": 114.14417,
-   "population": 956800
   },
   "victoria-de-durango": {
    "name": "Victoria de Durango",
@@ -58688,13 +58450,6 @@
    "lat": 32.07275,
    "lon": 36.08796,
    "population": 792665
-  },
-  "zhabei": {
-   "name": "Zhabei",
-   "country": "CN",
-   "lat": 31.25861,
-   "lon": 121.45972,
-   "population": 840000
   },
   "zhangjiagang": {
    "name": "Zhangjiagang",

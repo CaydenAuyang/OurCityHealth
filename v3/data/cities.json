@@ -332,9 +332,9 @@
   },
   {
    "id": "antwerpen",
-   "name": "Antwerpen",
-   "name_long": "Antwerpen",
-   "name_local": null,
+   "name": "Antwerp",
+   "name_long": "Antwerp",
+   "name_local": "Antwerpen",
    "country": {
     "code": "BE",
     "name": "Belgium"
@@ -352,7 +352,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
-     "area": "Official statistics for Antwerpen. Each indicator states the exact area it covers."
+     "area": "Official statistics for Antwerp. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -681,47 +681,6 @@
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
      "area": "Official statistics for Bremen. Each indicator states the exact area it covers."
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
-   "id": "brooklyn",
-   "name": "Brooklyn",
-   "name_long": "Brooklyn",
-   "name_local": null,
-   "country": {
-    "code": "US",
-    "name": "United States"
-   },
-   "coordinates": {
-    "lat": 40.6501,
-    "lon": -73.94958,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "area": "Official statistics for Brooklyn. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -1562,9 +1521,9 @@
   },
   {
    "id": "frankfurt-am-main",
-   "name": "Frankfurt am Main",
-   "name_long": "Frankfurt am Main",
-   "name_local": null,
+   "name": "Frankfurt",
+   "name_long": "Frankfurt",
+   "name_local": "Frankfurt am Main",
    "country": {
     "code": "DE",
     "name": "Germany"
@@ -1582,7 +1541,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
-     "area": "Official statistics for Frankfurt am Main. Each indicator states the exact area it covers."
+     "area": "Official statistics for Frankfurt. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -1767,9 +1726,9 @@
   },
   {
    "id": "goteborg",
-   "name": "Göteborg",
-   "name_long": "Göteborg",
-   "name_local": null,
+   "name": "Gothenburg",
+   "name_long": "Gothenburg",
+   "name_local": "Göteborg",
    "country": {
     "code": "SE",
     "name": "Sweden"
@@ -1787,7 +1746,7 @@
      "published": true,
      "issues_published": ["economy"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
-     "area": "Official statistics for Göteborg. Each indicator states the exact area it covers."
+     "area": "Official statistics for Gothenburg. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -1849,9 +1808,9 @@
   },
   {
    "id": "hannover",
-   "name": "Hannover",
-   "name_long": "Hannover",
-   "name_local": null,
+   "name": "Hanover",
+   "name_long": "Hanover",
+   "name_local": "Hannover",
    "country": {
     "code": "DE",
     "name": "Germany"
@@ -1869,7 +1828,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
-     "area": "Official statistics for Hannover. Each indicator states the exact area it covers."
+     "area": "Official statistics for Hanover. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -2177,9 +2136,9 @@
   },
   {
    "id": "koln",
-   "name": "Köln",
-   "name_long": "Köln",
-   "name_local": null,
+   "name": "Cologne",
+   "name_long": "Cologne",
+   "name_local": "Köln",
    "country": {
     "code": "DE",
     "name": "Germany"
@@ -2197,7 +2156,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
-     "area": "Official statistics for Köln. Each indicator states the exact area it covers."
+     "area": "Official statistics for Cologne. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -2750,47 +2709,6 @@
    }
   },
   {
-   "id": "manhattan",
-   "name": "Manhattan",
-   "name_long": "Manhattan",
-   "name_local": null,
-   "country": {
-    "code": "US",
-    "name": "United States"
-   },
-   "coordinates": {
-    "lat": 40.78343,
-    "lon": -73.96625,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "area": "Official statistics for Manhattan. Each indicator states the exact area it covers."
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
    "id": "marseille",
    "name": "Marseille",
    "name_long": "Marseille",
@@ -3079,9 +2997,9 @@
   },
   {
    "id": "nurnberg",
-   "name": "Nürnberg",
-   "name_long": "Nürnberg",
-   "name_local": null,
+   "name": "Nuremberg",
+   "name_long": "Nuremberg",
+   "name_local": "Nürnberg",
    "country": {
     "code": "DE",
     "name": "Germany"
@@ -3099,7 +3017,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
-     "area": "Official statistics for Nürnberg. Each indicator states the exact area it covers."
+     "area": "Official statistics for Nuremberg. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -3488,47 +3406,6 @@
    }
   },
   {
-   "id": "queens",
-   "name": "Queens",
-   "name_long": "Queens",
-   "name_local": null,
-   "country": {
-    "code": "US",
-    "name": "United States"
-   },
-   "coordinates": {
-    "lat": 40.68149,
-    "lon": -73.83652,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "area": "Official statistics for Queens. Each indicator states the exact area it covers."
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
    "id": "riga",
    "name": "Riga",
    "name_long": "Riga",
@@ -3858,9 +3735,9 @@
   },
   {
    "id": "sevilla",
-   "name": "Sevilla",
-   "name_long": "Sevilla",
-   "name_local": null,
+   "name": "Seville",
+   "name_long": "Seville",
+   "name_local": "Sevilla",
    "country": {
     "code": "ES",
     "name": "Spain"
@@ -3878,7 +3755,7 @@
      "published": true,
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport"],
-     "area": "Official statistics for Sevilla. Each indicator states the exact area it covers."
+     "area": "Official statistics for Seville. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
@@ -4043,47 +3920,6 @@
      "issues_published": ["safety", "economy", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
      "area": "Official statistics for Stuttgart. Each indicator states the exact area it covers."
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
-   "id": "the-bronx",
-   "name": "The Bronx",
-   "name_long": "The Bronx",
-   "name_local": null,
-   "country": {
-    "code": "US",
-    "name": "United States"
-   },
-   "coordinates": {
-    "lat": 40.84985,
-    "lon": -73.86641,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
-     "area": "Official statistics for The Bronx. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,
