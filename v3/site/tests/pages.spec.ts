@@ -1,41 +1,85 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The pages the budgets apply to: every city page and one issue page per city.
+// Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
+// keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
+const DOORS = ['/'];
 const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
+const OFFICIAL_ONLY = ['/paris/'];
+// Staves with a line on each city page. London draws official figures only: its search area is
+// England, and its news fails the share-about-the-city rule (83.3% against 85%), both checks
+// Cayden has ruled on, so neither voice is drawn even in preview.
+const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
+// City pages where news or search is drawn, so the playhead has their figures to read.
+const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
+// A city with official figures only and nothing recent enough to draw: 18 of the 110 today.
+const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
-const PAGES = [...CITY_PAGES, ...ISSUE_PAGES];
-const SCRIPT_BUDGET = 150 * 1024;
+const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES];
 
-/** Record every canvas context a page asks for, before any of its script runs. */
-const watchCanvas = (page: Page) =>
-  page.addInitScript(() => {
-    const asked: string[] = [];
-    (window as unknown as { __contexts: string[] }).__contexts = asked;
+// Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
+const PAGE_BUDGET = 150 * 1024;
+const DOOR_BUDGET = 300 * 1024;
+const CITY_COUNT = 110;
+
+type Probe = { __contexts: string[]; __painted: number; __glAt: number };
+
+/** Record every canvas context a page asks for and when, before any of its script runs. */
+const watchCanvas = (page: Page, opts: { noWebGL?: boolean } = {}) =>
+  page.addInitScript((off) => {
+    const w = window as unknown as Probe;
+    w.__contexts = [];
+    w.__painted = 0;
+    w.__glAt = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) if (e.name === 'first-paint') w.__painted = e.startTime;
+    }).observe({ type: 'paint', buffered: true });
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-      asked.push(kind);
+      w.__contexts.push(kind);
+      if (kind.includes('webgl')) {
+        if (!w.__glAt) w.__glAt = performance.now();
+        if (off) return null;
+      }
       return (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
     } as typeof original;
+  }, !!opts.noWebGL);
+
+const probe = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as Probe;
+    return { contexts: w.__contexts, painted: w.__painted, glAt: w.__glAt };
   });
 
+const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
+
 for (const path of PAGES) {
+  const door = DOORS.includes(path);
   test.describe(path, () => {
-    test('no WebGL, no canvas, and script under the budget', async ({ page }) => {
-      await watchCanvas(page);
+    test(`script under ${door ? '300' : '150'} KB`, async ({ page }) => {
       let scriptBytes = 0;
       page.on('response', async (r) => {
         if (r.request().resourceType() === 'script') scriptBytes += (await r.body()).length;
       });
       await page.goto(path, { waitUntil: 'networkidle' });
       const inline = await page.evaluate(() => [...document.querySelectorAll('script:not([src]):not([type="application/json"])')].reduce((n, s) => n + (s.textContent?.length ?? 0), 0));
-      expect(await page.locator('canvas').count()).toBe(0);
-      expect(await page.evaluate(() => (window as unknown as { __contexts: string[] }).__contexts)).toEqual([]);
-      // Uncompressed bytes, which is stricter than the transfer size the budget is written for.
-      expect(scriptBytes + inline).toBeLessThan(SCRIPT_BUDGET);
+      expect(scriptBytes + inline).toBeLessThan(door ? DOOR_BUDGET : PAGE_BUDGET);
+    });
+
+    test('no full Latin Extended font file is fetched', async ({ page }) => {
+      // The few extended letters in city names come from a small cut (tools/subset_fonts.py).
+      // If this fails, the data has a letter the cut lacks: run that tool again.
+      const fonts: string[] = [];
+      page.on('request', (r) => r.resourceType() === 'font' && fonts.push(r.url().split('/').pop() ?? ''));
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(600);
+      expect(fonts.length).toBeGreaterThan(0);
+      expect(fonts.filter((f) => f.includes('latin-ext'))).toEqual([]);
     });
 
     test('no sideways scrolling', async ({ page }) => {
       await page.goto(path);
+      await page.waitForTimeout(400);
       const [doc, win] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
       expect(doc).toBeLessThanOrEqual(win);
     });
@@ -43,140 +87,456 @@ for (const path of PAGES) {
     test('nothing at load comes from another origin', async ({ page, baseURL }) => {
       const foreign: string[] = [];
       page.on('request', (r) => {
-        if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:')) foreign.push(r.url());
+        if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) foreign.push(r.url());
       });
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(foreign).toEqual([]);
     });
 
-    test('keyboard: the playhead can be driven from a stave', async ({ page }) => {
-      await page.goto(path);
-      const stave = page.locator('[data-stave]').first();
-      // Reach the stave with Tab alone, as a keyboard user would.
-      for (let i = 0; i < 40; i++) {
-        await page.keyboard.press('Tab');
-        if (await stave.evaluate((el) => el === document.activeElement)) break;
-      }
-      await expect(stave).toBeFocused();
-      const readout = stave.locator('.stave__readout');
-      const month = readout.locator('strong');
-      await expect(readout).toBeVisible();
-      await expect(stave.locator('.stave__cursor')).toBeVisible();
-      await expect(stave).toHaveAttribute('data-loaded', '');
-
-      await page.keyboard.press('Home');
-      await expect(month).toHaveText('Jan 2015');
-      await page.keyboard.press('ArrowRight');
-      await expect(month).toHaveText('Feb 2015');
-      await page.keyboard.press('Shift+ArrowRight');
-      await expect(month).toHaveText('Feb 2016');
-      await page.keyboard.press('ArrowLeft');
-      await expect(month).toHaveText('Jan 2016');
-      await page.keyboard.press('End');
-      await expect(month).not.toHaveText('Jan 2016');
-      // The readout is announced to screen readers.
-      await expect(readout).toHaveAttribute('aria-live', 'polite');
-      await page.keyboard.press('Escape');
-      await expect(readout).toBeHidden();
+    test('one h1 whose text reads as words, and no script error', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.locator('h1')).toHaveCount(1);
+      const words = await text(page, 'h1');
+      expect(words.length).toBeGreaterThan(2);
+      // Words set in separate spans still read with spaces between them.
+      expect(words).not.toMatch(/[a-z,][A-Z]/);
+      expect(errors).toEqual([]);
     });
 
-    test('reduced motion: lines are simply there', async ({ page }) => {
+    test('reduced motion: the page is simply there', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(path);
-      const reveals = page.locator('[data-reveal]');
-      const n = await reveals.count();
-      expect(n).toBeGreaterThan(0);
-      // Every stave is drawn at once, without waiting to be scrolled into view.
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveClass(/is-ready/);
+      // Nothing waits to be scrolled into view or drawn.
       await expect(page.locator('[data-reveal]:not(.is-in)')).toHaveCount(0);
       const longest = await page.evaluate(() => {
         const seconds = (v: string) => Math.max(...v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) / 1000 : parseFloat(x))));
         return Math.max(
-          ...[...document.querySelectorAll('.stave__voices, .panel__lines, .stave__gap, .flip__inner')].map((el) => {
+          0,
+          ...[...document.querySelectorAll('.stave__live, .stave__staff, .panel__lines, .strip__live, .rise > span, .turn, .turn__face, .arrive')].map((el) => {
             const cs = getComputedStyle(el);
             return Math.max(seconds(cs.transitionDuration), seconds(cs.animationDuration));
           }),
         );
       });
       expect(longest).toBeLessThanOrEqual(0.01);
+      // Pages turn with no drawn transition.
+      const turns = await page.evaluate(() => [...document.styleSheets].some((s) => [...s.cssRules].some((r) => r.cssText.startsWith('@view-transition') && !(r.parentRule instanceof CSSMediaRule))));
+      expect(turns).toBe(false);
     });
 
     test('without script the page still reads in full', async ({ browser, baseURL }) => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(baseURL + path);
-      // Lines are not hidden waiting for a script to reveal them.
-      const clipped = await page.locator('.stave__voices, .panel__lines').evaluateAll((els) => els.filter((el) => getComputedStyle(el).clipPath !== 'none').length);
-      expect(clipped).toBe(0);
       await expect(page.locator('h1')).toBeVisible();
+      // Lines are not hidden waiting for a script to reveal them.
+      const clipped = await page.locator('.stave__live, .stave__staff, .panel__lines, .strip__live').evaluateAll((els) => els.filter((el) => getComputedStyle(el).clipPath !== 'none' || getComputedStyle(el).opacity === '0').length);
+      expect(clipped).toBe(0);
+      // Every city can be reached.
+      expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
       await context.close();
     });
   });
 }
+
+// ---------------------------------------------------------------------------------------------
+// City pages: the open score
+
+for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
+  test.describe(`${path} score`, () => {
+    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }) => {
+      await page.goto(path);
+      const score = page.locator('.score--open');
+      await expect(score).toHaveCount(1);
+      const staves = STAVES[path];
+      await expect(score.locator('.stave')).toHaveCount(staves);
+      // No row stands empty. The issues without a line are named once, in the key, each a link to its page.
+      await expect(score.locator('.stave__plot path.voice')).toHaveCount(staves);
+      await expect(page.getByText('No figures here yet')).toHaveCount(0);
+      await expect(page.locator('.key__rest a')).toHaveCount(9 - staves);
+      await expect(page.locator('.card, [data-flip]')).toHaveCount(0);
+      // Every stave's field starts and ends at the same x: one shared axis.
+      const edges = await score.locator('.stave__field').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
+      expect(new Set(edges.map((e) => e.join())).size).toBe(1);
+    });
+
+    test('no WebGL on a plain load', async ({ page }) => {
+      await watchCanvas(page);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect((await probe(page)).contexts).toEqual([]);
+    });
+
+    test('arriving from the globe, WebGL starts after first paint and the page settles', async ({ page }) => {
+      await watchCanvas(page);
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('test:arrived')) return;
+        sessionStorage.setItem('test:arrived', '1');
+        sessionStorage.setItem('och:arrive', 'dive');
+        sessionStorage.setItem('och:from', '0.5000,0.4600');
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.locator('h1')).toBeVisible();
+      await page.waitForTimeout(3600);
+      const { painted, glAt } = await probe(page);
+      if (glAt) expect(glAt).toBeGreaterThanOrEqual(painted);
+      // The settled first screen is the plain one: name and lines, with the canvas out of the way.
+      await expect(page.locator('.cityhead__name')).toBeVisible();
+      expect(await page.locator('.cityhead canvas').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '0' && getComputedStyle(el).display !== 'none').length)).toBe(0);
+    });
+
+    test('the system draws as far as the page has scrolled', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const score = page.locator('.score--open');
+      expect(await score.evaluate((el) => el.style.getPropertyValue('--draw') || '0')).toMatch(/^0(\.0+)?$/);
+      await score.locator('[data-axis]').evaluate((el) => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.3));
+      await expect(score.locator('.stave:not(.is-in)')).toHaveCount(0);
+    });
+  });
+}
+
+// A short, wide window (a small laptop with the browser's bars showing, or the preview's own frame):
+// the opening between the rows held above and below still holds the measure's name, the stave drawn
+// large, the figure and every note, all at one scroll position.
+for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
+  test(`/new-york/ at ${w} by ${h}: an open stave shows its chart, its figure and its notes together`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a wide, short window is a desktop shape');
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const staves = page.locator('.score--open .stave');
+    await expect(staves).toHaveCount(9);
+    for (let i = 0; i < 9; i++) {
+      // Go to the stave as its row does: its words come to rest under its own row.
+      const at = await staves.nth(i).evaluate(async (stave) => {
+        stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const box = (el: Element | null | undefined) => el!.getBoundingClientRect();
+        const lip = parseFloat(getComputedStyle(stave.querySelector('.stave__title')!).paddingTop) - 8;
+        // The opening runs from the foot of this stave's row to the top of the next row held below it.
+        const next = stave.nextElementSibling?.querySelector('.stave__plot') ?? document.querySelector('.score__end');
+        return {
+          id: (stave as HTMLElement).dataset.stave,
+          top: box(stave.querySelector('.stave__plot')).bottom + lip,
+          foot: Math.min(box(next).top - lip, innerHeight),
+          title: box(stave.querySelector('.stave__title a')),
+          chart: box(stave.querySelector('.stave__open')),
+          words: box(stave.querySelector('.stave__now')),
+        };
+      });
+      expect(at.title.top, `${at.id}: the name is under its row`).toBeGreaterThanOrEqual(at.top - 1);
+      expect(at.chart.top, `${at.id}: the chart starts under the name`).toBeGreaterThanOrEqual(at.title.bottom - 1);
+      expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(120);
+      expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
+      expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
+    }
+  });
+}
+
+// A phone, at the heights its browser leaves the page with the bars showing. Nine rows and an
+// opening that holds a chart and its words are a lot for 660 px, so the rows thin and the chart
+// gives up height: every row keeps its name, and the stave being read is whole at one scroll position.
+for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) {
+  test(`/new-york/ on a phone at ${w} by ${h}: an open stave is whole between the rows, and every row keeps its name`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a narrow, short screen is a phone');
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const staves = page.locator('.score--open .stave');
+    await expect(staves).toHaveCount(9);
+    for (let i = 0; i < 9; i++) {
+      const at = await staves.nth(i).evaluate(async (stave) => {
+        stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const box = (el: Element | null | undefined) => el!.getBoundingClientRect();
+        const lip = parseFloat(getComputedStyle(stave.querySelector('.stave__title')!).paddingTop) - 8;
+        const next = stave.nextElementSibling?.querySelector('.stave__plot') ?? document.querySelector('.score__end');
+        const rows = [...document.querySelectorAll('.score--open .stave')].map((row) => ({
+          name: box(row.querySelector('.stave__name')),
+          plot: box(row.querySelector('.stave__plot')),
+        }));
+        return {
+          id: (stave as HTMLElement).dataset.stave,
+          top: box(stave.querySelector('.stave__plot')).bottom + lip,
+          foot: Math.min(box(next).top - lip, innerHeight),
+          title: box(stave.querySelector('.stave__title a')),
+          chart: box(stave.querySelector('.stave__open')),
+          words: box(stave.querySelector('.stave__now')),
+          rows,
+          tall: innerHeight,
+        };
+      });
+      expect(at.title.top, `${at.id}: the name is under its row`).toBeGreaterThanOrEqual(at.top - 1);
+      expect(at.chart.top, `${at.id}: the chart starts under the name`).toBeGreaterThanOrEqual(at.title.bottom - 1);
+      expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(80);
+      expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
+      expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
+      // The nine rows are all on the screen, none thinner than 13 px, each name inside its own row
+      // and clear of the one before.
+      at.rows.forEach((row, k) => {
+        expect(row.plot.top, `${at.id}: row ${k + 1} is on the screen`).toBeGreaterThanOrEqual(0);
+        expect(row.plot.bottom, `${at.id}: row ${k + 1} is on the screen`).toBeLessThanOrEqual(at.tall + 1);
+        expect(row.plot.height, `${at.id}: row ${k + 1} keeps a height a name fits`).toBeGreaterThanOrEqual(13);
+        expect(row.name.height, `${at.id}: name ${k + 1} keeps inside its row`).toBeLessThanOrEqual(row.plot.height + 0.5);
+        if (k > 0) expect(row.name.top, `${at.id}: name ${k + 1} is clear of the one before`).toBeGreaterThanOrEqual(at.rows[k - 1]!.name.bottom - 0.5);
+      });
+    }
+  });
+}
+
+// A city with official figures only (107 of the 110). Yearly figures are points, the first
+// screen says which years, and a city with nothing to draw says so and lists what there is.
+test.describe('official figures only', () => {
+  test('a yearly line behind the name is drawn as points, and the sentence under it says which years', async ({ page }) => {
+    await page.goto('/paris/', { waitUntil: 'networkidle' });
+    const head = page.locator('.cityhead');
+    const notes = head.locator('.strip .note');
+    expect(await notes.count()).toBeGreaterThanOrEqual(2);
+    // The points run across the staff: the first in the left quarter of the window, the last in the right quarter.
+    const xs = await notes.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
+    expect(Math.min(...xs)).toBeLessThan(0.25);
+    expect(Math.max(...xs)).toBeGreaterThan(0.75);
+    const what = await text(page, '.cityhead__what');
+    expect(what).toMatch(/one point a year, \d{4} to \d{4}\.$/);
+    // Each year in the sentence is a stored period, traced like every other number.
+    expect(await head.locator('.cityhead__what [data-trace]').count()).toBe(2);
+    // In the score the same figures are points on their rows and on the open stave.
+    expect(await page.locator('.score--open .stave__plot .note').count()).toBeGreaterThanOrEqual(6);
+    expect(await page.locator('.score--open .stave__open .note').count()).toBeGreaterThanOrEqual(6);
+  });
+
+  test('a city with no line to draw says so, shows no empty chart, and lists the figures collected', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(NO_LINE, { waitUntil: 'networkidle' });
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await text(page, '.cityhead__what')).toMatch(/^No line to draw yet\. The newest official figure here is from \d{4}, before this score begins\.$/);
+    await expect(page.locator('.score--open')).toHaveCount(0);
+    await expect(page.locator('.cityhead path.voice')).toHaveCount(0);
+    const sofar = page.locator('.sofar');
+    await expect(sofar).toHaveCount(1);
+    expect(await sofar.locator('.sofar__item').count()).toBeGreaterThanOrEqual(1);
+    // Every figure listed goes to its issue page and is traced.
+    for (const item of await sofar.locator('.sofar__item').all()) {
+      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/ankara\/[a-z_]+\/$/);
+      expect(await item.locator('.reading [data-trace]').count()).toBeGreaterThanOrEqual(1);
+    }
+    await page.locator('.cityhead__down').click();
+    await expect(sofar.locator('.sofar__h')).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+
+  test('an issue page with a yearly line alone: its own years, a year under every point, no talk of other voices', async ({ page }) => {
+    await page.goto('/paris/safety/', { waitUntil: 'networkidle' });
+    // The line across the head runs over its own years, with a point for each figure.
+    const xs = await page.locator('.ihead__notes .note').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
+    expect(xs.length).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...xs)).toBeLessThan(0.25);
+    expect(Math.max(...xs)).toBeGreaterThan(0.75);
+    await expect(page.locator('#chart-h')).toHaveText('The figure over time');
+    // One year on the axis for each point on the line, and the caption says what a point is.
+    const points = await page.locator('.chart .panel__lines .note').count();
+    expect(points).toBe(xs.length);
+    const years = await page.locator('.chart__x span').allTextContents();
+    expect(years.length).toBe(points);
+    for (const y of years) expect(y).toMatch(/^\d{4}$/);
+    expect(await text(page, '.chart__note')).toMatch(/^Each point is one year.s figure\./);
+    const words = await text(page, 'main');
+    expect(words).not.toMatch(/move together|twelve months|voices over time/i);
+    expect(words).toContain('No news or search figures for this city yet.');
+  });
+
+  test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
+    await page.goto('/paris/housing/', { waitUntil: 'networkidle' });
+    expect(await text(page, '.ihead__says')).toMatch(/^No official figures for housing in Paris yet\. Back to Paris$/);
+    await expect(page.locator('.chart')).toHaveCount(0);
+    await expect(page.locator('main table')).toHaveCount(0);
+    await expect(page.locator('main h2')).toHaveCount(0);
+    await page.locator('.ihead__says a').click();
+    await expect(page).toHaveURL(/\/paris\/$/);
+  });
+
+  test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
+    await page.goto('/ankara/safety/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#chart-h')).toHaveText('Every figure collected');
+    await expect(page.locator('.chart')).toHaveCount(0);
+    await expect(page.locator('.ihead__line')).toHaveCount(0);
+    const table = page.locator('main table').first();
+    await expect(table).toBeVisible();
+    await expect(table.locator('thead th').first()).toHaveText('Year');
+    expect(await table.locator('tbody tr').count()).toBeGreaterThanOrEqual(1);
+    expect(await table.locator('tbody [data-trace]').count()).toBeGreaterThanOrEqual(1);
+  });
+});
 
 for (const path of CITY_PAGES) {
-  test(`${path} the playhead reads the same figure as the sentence`, async ({ page }) => {
-    await page.goto(path);
-    // News and search sentences give the average of the latest 12 months. With the playhead
-    // at the latest month, the readout for the same voice must show the same figure.
-    const rows = page.locator('.row');
-    const count = await rows.count();
-    let checked = 0;
-    for (let i = 0; i < count; i++) {
-      const row = rows.nth(i);
-      for (const voice of ['news', 'search']) {
-        const said = row.locator(`.att--${voice} data`).first();
-        if ((await said.count()) === 0) continue;
-        const stave = row.locator('[data-stave]');
-        await stave.focus();
-        await page.keyboard.press('End');
-        await expect(stave).toHaveAttribute('data-loaded', '');
-        await expect(stave.locator(`.stave__readout .r--${voice} b`)).toHaveText((await said.textContent())!.trim());
-        checked++;
+  test.describe(`${path} playhead`, () => {
+    test('keyboard: a stave is reached with Tab and read month by month', async ({ page }) => {
+      await page.goto(path);
+      const plot = page.locator('.score--open [data-stave] .stave__plot').first();
+      for (let i = 0; i < 60; i++) {
+        await page.keyboard.press('Tab');
+        if (await plot.evaluate((el) => el === document.activeElement)) break;
       }
-    }
-    expect(checked).toBeGreaterThan(0);
+      await expect(plot).toBeFocused();
+      const chip = page.locator('.score--open [data-chip]');
+      await page.keyboard.press('Home');
+      await expect(chip).toHaveText('Jan 2015');
+      await page.keyboard.press('ArrowRight');
+      await expect(chip).toHaveText('Feb 2015');
+      await page.keyboard.press('Shift+ArrowRight');
+      await expect(chip).toHaveText('Feb 2016');
+      await page.keyboard.press('ArrowLeft');
+      await expect(chip).toHaveText('Jan 2016');
+      // The values are said for the stave whose keys were pressed.
+      const name = await plot.evaluate((el) => el.closest('.stave')!.querySelector('.stave__name')!.textContent!.trim());
+      await expect(page.locator('.score--open [aria-live="polite"]')).toHaveText(new RegExp(`^${name}, January 2016\\.`));
+      await page.keyboard.press('Escape');
+      await expect(chip).toBeHidden();
+    });
+
+    test('the playhead at the latest month reads the same figures as the sentences', async ({ page }) => {
+      test.skip(!WITH_ATTENTION.includes(path), 'no news or search line on this page');
+      await page.goto(path);
+      const staves = page.locator('.score--open [data-stave]');
+      const count = await staves.count();
+      await staves.first().locator('.stave__plot').focus();
+      await page.keyboard.press('End');
+      await expect(page.locator('.score--open [data-then]:not([hidden])').first()).toBeVisible();
+      let checked = 0;
+      for (let i = 0; i < count; i++) {
+        const stave = staves.nth(i);
+        for (const voice of ['news', 'search']) {
+          const said = stave.locator(`[data-now] .att--${voice} data`).first();
+          if ((await said.count()) === 0) continue;
+          const figure = (await said.textContent())!.trim();
+          await expect(stave.locator(`[data-then] .att--${voice}`)).toContainText(figure);
+          checked++;
+        }
+      }
+      expect(checked).toBeGreaterThan(0);
+    });
+
+    test("a stave's title is a link that can be hit along its whole length", async ({ page }) => {
+      await page.goto(path);
+      const link = page.locator('.score--open .stave__title a').nth(1);
+      await link.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(700);
+      const hits = await link.evaluate((a) => {
+        const r = a.getBoundingClientRect();
+        let on = 0;
+        for (let i = 0; i < 15; i++) {
+          const el = document.elementFromPoint(r.left + ((i + 0.5) / 15) * r.width, r.top + r.height / 2);
+          if (el && a.contains(el)) on++;
+        }
+        return on;
+      });
+      expect(hits).toBe(15);
+    });
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Issue pages
+
 for (const path of ISSUE_PAGES) {
-  test.describe(`${path} card`, () => {
-    test('keyboard: the card turns over and back', async ({ page }) => {
-      await page.goto(path);
-      const card = page.locator('[data-flip]').first();
-      const front = card.locator('.flip__front');
-      const back = card.locator('.flip__back');
-      const toBack = front.getByRole('button', { name: 'How we know' });
-      await toBack.focus();
+  test.describe(`${path} issue`, () => {
+    test('no WebGL and no canvas', async ({ page }) => {
+      await watchCanvas(page);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(await page.locator('canvas').count()).toBe(0);
+      expect((await probe(page)).contexts).toEqual([]);
+    });
+
+    test('no card: each reading turns over to say how we know, and turns back', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.locator('[data-flip], .flip, .card')).toHaveCount(0);
+      const turn = page.locator('[data-turn]').first();
+      const [go, back] = [turn.locator('[data-turn-front] [data-turn-go]'), turn.locator('[data-turn-back] [data-turn-go]')];
+      await expect(go).toBeVisible();
+      // Nothing about the turn draws a box.
+      const boxed = await turn.evaluate((el) => [el, ...el.querySelectorAll('.turn__face')].some((n) => { const cs = getComputedStyle(n); return cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderRadius) > 0 || cs.backgroundColor !== 'rgba(0, 0, 0, 0)'; }));
+      expect(boxed).toBe(false);
+      await go.focus();
       await page.keyboard.press('Enter');
-      await expect(card).toHaveClass(/is-flipped/);
-      // The hidden side is out of the tab order and the accessibility tree.
-      expect(await front.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
-      expect(await back.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
-      await expect(back.getByRole('button', { name: 'Back to the reading' })).toBeFocused();
-      await page.keyboard.press('Escape');
-      await expect(card).not.toHaveClass(/is-flipped/);
-      expect(await front.evaluate((el) => (el as HTMLElement).inert)).toBe(false);
-      await expect(toBack).toBeFocused();
+      await expect(turn).toHaveClass(/is-turned/);
+      await expect(go).toHaveAttribute('aria-expanded', 'true');
+      await expect(back).toBeFocused();
+      // The side turned away cannot be reached.
+      expect(await turn.locator('[data-turn-front]').evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+      await page.keyboard.press('Enter');
+      await expect(turn).not.toHaveClass(/is-turned/);
+      await expect(go).toBeFocused();
     });
 
-    test('reduced motion: the sides swap with no turn', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
+    test('turning the head\u2019s reading moves neither the page nor the line, and its back is short', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const measure = () =>
+        page.evaluate(() => {
+          const line = document.querySelector('.ihead__line svg')!.getBoundingClientRect();
+          const back = document.querySelector('.ihead [data-turn-back]')!;
+          return { y: scrollY, head: document.querySelector<HTMLElement>('.ihead')!.offsetHeight, line: [line.top, line.height].map(Math.round), backBottom: back.getBoundingClientRect().bottom, vh: innerHeight, words: (back.textContent ?? '').trim().split(/\s+/).length, paras: back.querySelectorAll('p').length };
+        });
+      const before = await measure();
+      await page.locator('.ihead [data-turn-front] [data-turn-go]').click();
+      await expect(page.locator('.ihead [data-turn]')).toHaveClass(/is-turned/);
+      await page.waitForTimeout(1300);
+      const after = await measure();
+      expect(after.y).toBe(before.y);
+      expect(after.head).toBe(before.head);
+      expect(after.line).toEqual(before.line);
+      expect(after.backBottom).toBeLessThanOrEqual(after.vh);
+      // Two short paragraphs at most and the way on to Sources. The long form lives there.
+      expect(after.paras).toBeLessThanOrEqual(3);
+      expect(after.words).toBeLessThan(90);
+      expect(await text(page, '.ihead [data-turn-back]')).not.toMatch(/[a-z0-9]+_[a-z0-9_]+/);
+      const more = page.locator('.ihead [data-turn-back] .how__more a');
+      await expect(more).toHaveAttribute('href', '#built');
+      await more.click();
+      await expect(page.locator('#built')).toBeInViewport();
+      // A source's own name for a column or a table is set as a reference, not as prose.
+      const loose = await page.locator('#built').evaluate((el) => {
+        const clone = el.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('code').forEach((c) => c.remove());
+        return (clone.textContent ?? '').match(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/g) ?? [];
+      });
+      expect(loose).toEqual([]);
+    });
+
+    test('the way back does not sit on the wordmark', async ({ page }) => {
       await page.goto(path);
-      const card = page.locator('[data-flip]').first();
-      await card.getByRole('button', { name: 'How we know' }).click();
-      await expect(card).toHaveClass(/is-flipped/);
-      expect(await card.locator('.flip__inner').evaluate((el) => getComputedStyle(el).transform)).toBe('none');
-      await expect(card.locator('.flip__back')).toBeVisible();
-      await expect(card.locator('.flip__front')).toBeHidden();
+      const boxes = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const a = box('.crumbs');
+        const b = box('.mast a');
+        return { a: [a.left, a.top, a.right, a.bottom], b: [b.left, b.top, b.right, b.bottom] };
+      });
+      const apart = boxes.a[0] >= boxes.b[2] || boxes.a[2] <= boxes.b[0] || boxes.a[1] >= boxes.b[3] || boxes.a[3] <= boxes.b[1];
+      expect(apart).toBe(true);
     });
 
-    test('without script both sides of the card show', async ({ browser, baseURL }) => {
-      const context = await browser.newContext({ javaScriptEnabled: false });
-      const page = await context.newPage();
-      await page.goto(baseURL + path);
-      await expect(page.locator('.flip__front').first()).toBeVisible();
-      await expect(page.locator('.flip__back').first()).toBeVisible();
-      await context.close();
+    test('chart lines and section rules draw as far as the page has scrolled', async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const plot = page.locator('.chart__plot[data-reveal]');
+      await expect(plot).not.toHaveClass(/is-in/);
+      await plot.evaluate((el) => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.3));
+      await expect(plot).toHaveClass(/is-in/);
+    });
+
+    test('keyboard: the chart is read month by month', async ({ page }) => {
+      await page.goto(path);
+      const chart = page.locator('[data-stave]').first();
+      await chart.focus();
+      await page.keyboard.press('Home');
+      await expect(chart).toHaveAttribute('data-loaded', '');
+      const readout = chart.locator('[role="status"]');
+      await expect(readout).toBeVisible();
+      await expect(readout).toContainText('Jan 2015');
+      await page.keyboard.press('ArrowRight');
+      await expect(readout).toContainText('Feb 2015');
+      await page.keyboard.press('Escape');
+      await expect(readout).toBeHidden();
     });
 
     test('the table holds the figures behind the chart', async ({ page }) => {
@@ -187,5 +547,591 @@ for (const path of ISSUE_PAGES) {
       expect(await table.locator('tbody tr').count()).toBeGreaterThan(100);
       expect(await table.locator('thead th[scope="col"]').count()).toBeGreaterThan(1);
     });
+
+    test('each gap reads as one plain sentence, and a part\u2019s note never sits in its column on a wide page', async ({ page }) => {
+      await page.goto(path);
+      const rows = page.locator('.gaps__item');
+      if ((await rows.count()) === 0) test.skip();
+      // What a screen reader is given, whatever the columns show.
+      for (const text of await rows.evaluateAll((els) => els.map((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))) {
+        expect(text).toMatch(/^[A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4} ?: the official figure was getting (better|worse) while (news coverage|search interest) was (rising|falling) ?\.$/);
+      }
+      const { wide, clear } = await page.evaluate(() => {
+        const wide = matchMedia('(min-width: 56.01rem)').matches;
+        const clear = [...document.querySelectorAll('.block__note')].every((note) => {
+          const matter = [...note.parentElement!.children].find((el) => el !== note && el.tagName !== 'H2')!;
+          const [n, m] = [note.getBoundingClientRect(), matter.getBoundingClientRect()];
+          return wide ? n.right <= m.left : n.bottom <= m.top;
+        });
+        return { wide, clear };
+      });
+      expect(clear, wide ? 'a note stands in the margin, left of what it describes' : 'a note comes before what it describes').toBe(true);
+    });
   });
 }
+
+// ---------------------------------------------------------------------------------------------
+// The front door: Earth at night
+
+test.describe('/ the globe', () => {
+  test('WebGL starts after first paint', async ({ page }) => {
+    await watchCanvas(page);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const { painted, glAt } = await probe(page);
+    if (glAt) expect(glAt).toBeGreaterThanOrEqual(painted);
+  });
+
+  test('search is in the headline, ready at once, and opens a city', async ({ page }) => {
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    await expect(input).toBeVisible({ timeout: 1500 });
+    await input.fill('lond');
+    const first = page.locator('#earth-hits [role="option"]').first();
+    await expect(first).toContainText('London', { timeout: 15000 });
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/london/', { timeout: 15000 });
+    await expect(page.locator('h1')).toHaveText(/London/);
+  });
+
+  test('a name typed before the places have arrived is still found, and nothing heavy goes ahead of the list', async ({ page }) => {
+    // Count what the globe draws and the pictures it puts up.
+    await page.addInitScript(() => {
+      const count = { draws: 0, pictures: 0 };
+      (window as unknown as { ochHeavy: typeof count }).ochHeavy = count;
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          count.draws++;
+          return draw.apply(this, a);
+        };
+        const put = C.prototype.texImage2D as (...a: unknown[]) => void;
+        (C.prototype as unknown as { texImage2D: typeof put }).texImage2D = function (this: unknown, ...a: unknown[]) {
+          // The form that takes a picture has six parts. The others set up empty textures.
+          if (a.length === 6) count.pictures++;
+          return put.apply(this, a);
+        };
+      }
+    });
+    const heavy = (): Promise<{ draws: number; pictures: number }> => page.evaluate(() => ({ ...(window as unknown as { ochHeavy: { draws: number; pictures: number } }).ochHeavy }));
+    // Hold the list of places back, type, then let it through.
+    let release: () => void = () => {};
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/globe/lights.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    const picture = page.waitForResponse('**/globe/night-*.webp', { timeout: 30000 });
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    await input.fill('london');
+    // The Earth's picture has arrived by now, and the list has not.
+    await (await picture).finished();
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#earth-hits [role="option"]')).toHaveCount(0);
+    expect(await heavy(), 'drawn or put up before the place list was in').toEqual({ draws: 0, pictures: 0 });
+    release();
+    await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('London', { timeout: 15000 });
+    // Then the globe goes on as it always did.
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const after = await heavy();
+    expect(after.pictures, 'the picture was put up').toBeGreaterThan(0);
+    expect(after.draws, 'the globe was drawn').toBeGreaterThan(0);
+  });
+
+  test('search answers for a place with no page', async ({ page }) => {
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    await input.fill('shenzhen');
+    const first = page.locator('#earth-hits [role="option"]').first();
+    // The first answer on a page just opened waits for the page's script to start, which a busy
+    // machine can hold back for seconds. This test is about what the answer says.
+    await expect(first).toContainText('Shenzhen', { timeout: 15000 });
+    await expect(first).toContainText('No page yet. Nearest with one: Hong Kong');
+    // Far from every page, it says so and offers nothing it does not have.
+    await input.fill('lagos');
+    await expect(first).toContainText('Lagos');
+    await expect(first).toContainText('No page yet, and none nearby');
+  });
+
+  test('keyboard: the arrow keys step from city to city, the lines never let go, and Enter opens the tied city', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const globe = page.locator('.earth__globe');
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+    await globe.focus();
+    const seen = [await tag.getAttribute('href')];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('ArrowRight');
+      // Each press moves the lines to another city with a page, and they are tied again when the turn ends.
+      await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== seen[seen.length - 1], { timeout: 15000 }).toBe(true);
+      const href = await tag.getAttribute('href');
+      expect(href).toMatch(/^\/[a-z-]+\/$/);
+      seen.push(href);
+      await expect(page.locator('[data-earth]')).not.toHaveClass(/is-empty/);
+    }
+    const href = seen[seen.length - 1]!;
+    await page.keyboard.press('Enter');
+    await page.waitForURL(`**${href}`, { timeout: 15000 });
+  });
+
+  test('turned to a view with no page, it says so and offers the nearest city', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const earth = page.locator('[data-earth]');
+    await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.locator('.earth__globe').focus();
+    // Shift with an arrow turns the Earth freely. From any opening view a few turns reach open water.
+    await expect
+      .poll(
+        async () => {
+          await page.keyboard.press('Shift+ArrowRight');
+          await page.waitForTimeout(2500);
+          return ((await earth.getAttribute('class')) ?? '').includes('is-empty');
+        },
+        { timeout: 60000, intervals: [100] },
+      )
+      .toBe(true);
+    const none = page.locator('.earth__hint-none');
+    await expect(none).toBeVisible();
+    await expect(none).toContainText('No city with a page in this view yet');
+    const nearest = page.locator('[data-earth-nearest]');
+    const name = (await nearest.textContent())?.trim() ?? '';
+    expect(name.length).toBeGreaterThan(1);
+    await nearest.click();
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await expect(earth).not.toHaveClass(/is-empty/);
+    await expect(page.locator('[data-earth-tag-name]')).toHaveText(name);
+  });
+
+  test('with WebGL off the still stays and search still works', async ({ page }) => {
+    await watchCanvas(page, { noWebGL: true });
+    const stills: string[] = [];
+    page.on('request', (r) => /\/globe\/still-/.test(r.url()) && stills.push(r.url()));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('.earth img').first()).toBeVisible();
+    expect(stills.length).toBe(1);
+    expect(await page.locator('.earth__still img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    // The still keeps the signature: the three lines run to one city, and its label opens that city's page.
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toBeVisible({ timeout: 15000 });
+    await expect(tag).toHaveAttribute('href', '/hong-kong/');
+    const still = await page.evaluate(() => {
+      const ends = [...document.querySelectorAll('[data-tie]')].map((p) => (p.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+      const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
+      const words = document.querySelector('.earth__say')!.getBoundingClientRect();
+      return { ends, tag: [t.left, t.top, t.right, t.bottom], words: [words.left, words.top, words.right, words.bottom], w: innerWidth, h: innerHeight };
+    });
+    expect(still.ends.length).toBe(3);
+    for (const e of still.ends) {
+      expect(Math.abs(e[0] - still.ends[1][0])).toBeLessThan(24);
+      expect(Math.abs(e[1] - still.ends[1][1])).toBeLessThan(24);
+      expect(e[0]).toBeGreaterThan(0);
+      expect(e[0]).toBeLessThan(still.w);
+      expect(e[1]).toBeGreaterThan(60);
+      expect(e[1]).toBeLessThan(still.words[1]);
+    }
+    // The label is inside the window and clear of the headline.
+    expect(still.tag[0]).toBeGreaterThanOrEqual(0);
+    expect(still.tag[2]).toBeLessThanOrEqual(still.w);
+    expect(still.tag[3] <= still.words[1] || still.tag[0] >= still.words[2]).toBe(true);
+    await page.locator('#earth-find').fill('hong');
+    await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong', { timeout: 15000 });
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/hong-kong/', { timeout: 15000 });
+  });
+
+  test('the still picture is fetched only where it is shown: never while the canvas runs, always without script', async ({ page, browser, baseURL }) => {
+    const stills: string[] = [];
+    page.on('request', (r) => /\/globe\/still-/.test(r.url()) && stills.push(r.url()));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    expect(stills).toEqual([]);
+    await expect(page.locator('.earth__still')).toHaveCount(0);
+    // With no script the picture is in the page from the start.
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await context.newPage();
+    await plain.goto(baseURL + '/', { waitUntil: 'load' });
+    const img = plain.locator('.earth__still img');
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    await context.close();
+  });
+
+  test('the drop\u2019s note for a light with no page keeps clear of the three lines and the label', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the drop is for a mouse');
+    test.setTimeout(90000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 10000 });
+    // Where the lines end, as the page draws them: the city they run to.
+    const [cx, cy] = await page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
+      const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+      return [q.x, q.y];
+    });
+    const { width, height } = page.viewportSize()!;
+    let shown = 0;
+    // The drop is walked over the ground the lines cross, on both sides of them.
+    for (let y = cy - 40; y <= Math.min(cy + 310, height - 40); y += 70) {
+      for (let x = Math.max(60, cx - 420); x <= Math.min(cx + 180, width - 40); x += 60) {
+        await page.mouse.move(x, y, { steps: 2 });
+        await page.waitForTimeout(220);
+        const hit = await page.evaluate(() => {
+          const note = document.querySelector<HTMLElement>('[data-earth-note]')!;
+          if (!note.classList.contains('is-on')) return undefined;
+          const b = note.getBoundingClientRect();
+          const inside = (x: number, y: number) => x > b.left - 4 && x < b.right + 4 && y > b.top - 2 && y < b.bottom + 2;
+          for (const p of document.querySelectorAll<SVGPathElement>('[data-tie]')) {
+            const n = p.getTotalLength();
+            const m = p.getScreenCTM()!;
+            for (let d = 0; d <= n; d += 3) {
+              const q = p.getPointAtLength(d).matrixTransform(m);
+              if (inside(q.x, q.y)) return `"${note.textContent}" lies on a line`;
+            }
+          }
+          const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
+          if (b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top) return `"${note.textContent}" lies on the label`;
+          return '';
+        });
+        if (hit === undefined) continue;
+        shown++;
+        expect(hit, `with the pointer at ${Math.round(x)}, ${Math.round(y)}`).toBe('');
+      }
+    }
+    // The walk means something only if the note came up along the way.
+    expect(shown).toBeGreaterThan(5);
+  });
+
+  test('at rest nothing on the first screen moves', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.waitForTimeout(4000);
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    expect(running).toBe(0);
+  });
+
+  test('at rest the page asks for no frames and draws nothing, and the pointer wakes it', async ({ page }) => {
+    await page.addInitScript(() => {
+      const count = { frames: 0, draws: 0 };
+      (window as unknown as { ochCount: typeof count }).ochCount = count;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) =>
+        raf((t) => {
+          count.frames++;
+          cb(t);
+        });
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          count.draws++;
+          return draw.apply(this, a);
+        };
+      }
+    });
+    const read = (): Promise<{ frames: number; draws: number }> => page.evaluate(() => ({ ...(window as unknown as { ochCount: { frames: number; draws: number } }).ochCount }));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    // The lights take a second and a half to come on, and the loop stops most of a second after
+    // the picture last changed. A slow machine takes longer to get there, so wait for it.
+    let before = await read();
+    await expect
+      .poll(
+        async () => {
+          const earlier = before;
+          await page.waitForTimeout(1000);
+          before = await read();
+          return before.frames - earlier.frames;
+        },
+        { message: 'frames asked for in a second, once the lights are on', timeout: 30000 },
+      )
+      .toBeLessThanOrEqual(1);
+    expect(before.draws, 'the globe was drawn').toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    const rest = await read();
+    expect(rest.frames - before.frames, 'frames asked for at rest').toBeLessThanOrEqual(1);
+    expect(rest.draws - before.draws, 'draws at rest').toBe(0);
+    // Moving the pointer over the Earth starts it again.
+    const box = (await page.locator('[data-earth]').boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3);
+    await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.34, { steps: 6 });
+    await page.waitForTimeout(400);
+    const woken = await read();
+    expect(woken.frames - rest.frames, 'frames after the pointer moved').toBeGreaterThan(3);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The first screen holds at most five blocks of text (Cayden, 2026-12-07). Counted the way the
+// reviewer counts: text is grouped by its nearest block, blocks in one list or nav are one, and
+// a control set as the last words of a sentence belongs to that sentence.
+
+const firstScreen = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,figcaption,label,button,a,summary,th,td,blockquote,legend,caption,input,output';
+    const LIST = 'nav,ul,ol,menu,dl,[role=list],[role=tablist],[role=listbox],[role=menu],[role=toolbar]';
+    const seen = new Set<Element>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const visible = (el: Element): boolean => {
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,[aria-hidden="true"],.visually-hidden,.skip')) continue;
+      if (!visible(el)) continue;
+      let block: Element = el.closest(BLOCK) ?? el;
+      // A control that ends a sentence, or a field that ends a headline, is part of it.
+      const inside = block.matches('button,a,input,label') ? block.parentElement?.closest('p,h1,h2,h3') : null;
+      if (inside) block = inside;
+      // The front door's headline and the search field it ends in are one form.
+      seen.add(block.closest('form[role=search]') ?? block.closest(LIST) ?? block);
+    }
+    const input = document.querySelector('input:not([type=hidden])');
+    if (input && visible(input)) seen.add(input.closest('form[role=search]') ?? input.closest('p,h1,h2,h3') ?? input);
+    return [...seen].map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`);
+  });
+
+// A pointer left lying on the Earth is not a choice. With the mouse resting on a region thick with
+// pages, each arrow key still takes the lines to the city it stepped to, which the Earth turns to the
+// middle of the picture, and not to whichever city the turn brought under the resting drop.
+test.describe('/ arrow keys with the pointer at rest', () => {
+  test.use({ timezoneId: 'America/Chicago' });
+  test('a city stepped to keeps the lines until the pointer next moves', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+    const { width, height } = page.viewportSize()!;
+    // The drop opens and comes to rest on the lit side, a little way from the middle of the picture:
+    // near enough that the turns bring cities with pages under it.
+    const rest = [width * 0.45, height * 0.45];
+    await page.mouse.move(rest[0] - 60, rest[1] + 40, { steps: 4 });
+    await page.mouse.move(rest[0], rest[1], { steps: 4 });
+    await page.waitForTimeout(600);
+    await page.locator('.earth__globe').focus();
+    const seen: string[] = [];
+    for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+      await page.keyboard.press(key);
+      // The turn ends, and whatever would take the lines from the city asked for has had its chance.
+      await page.waitForTimeout(4000);
+      await expect(tag).toHaveClass(/is-on/);
+      seen.push((await tag.getAttribute('href')) ?? '');
+      const [x, y] = await page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
+        const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+        return [q.x, q.y];
+      });
+      // The lines end at the city brought to the middle of the lit picture, not under the pointer.
+      expect(Math.hypot(x - width * 0.6, y - height * 0.42), `after ${key} the lines run to ${seen[seen.length - 1]} at ${Math.round(x)}, ${Math.round(y)}`).toBeLessThan(60);
+    }
+    // Every press moved on to another city.
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
+  });
+});
+
+// The window each project opens with, then the other sizes the design is reviewed at, a tablet
+// held upright and a tall desktop among them.
+const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [820, 1180], [1440, 1440]];
+
+for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/']) {
+  for (const size of WINDOWS) {
+    const at = size ? ` at ${size[0]} by ${size[1]}` : '';
+    test(`${path} first screen${at}: five blocks of text or fewer`, async ({ page }, info) => {
+      test.skip(size !== null && info.project.name !== 'desktop', 'the other sizes run once, from the desktop project');
+      if (size) await page.setViewportSize({ width: size[0], height: size[1] });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(path === '/' ? 4500 : 1500);
+      const blocks = await firstScreen(page);
+      expect(blocks.length, blocks.join(' | ')).toBeLessThanOrEqual(5);
+    });
+  }
+}
+
+// The opening view is chosen, not found: wherever the visitor is, the label names a city whose page
+// has all three voices, it stands clear of the headline and inside the window, and the lines reach it.
+for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australia/Sydney', 'Africa/Johannesburg']) {
+  test.describe(`/ opening view from ${zone}`, () => {
+    test.use({ timezoneId: zone });
+    test('the label names a city with all three voices and stands clear', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+      const tag = page.locator('[data-earth-tag]');
+      await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+      expect(['/new-york/', '/london/', '/hong-kong/']).toContain(await tag.getAttribute('href'));
+      await page.waitForTimeout(2500);
+      const seen = await page.evaluate(() => {
+        const box = (el: Element | null): DOMRect => el!.getBoundingClientRect();
+        const t = box(document.querySelector('[data-earth-tag]'));
+        const lines = [...document.querySelectorAll('.earth__line, .earth__in--find')].filter((el) => (el as HTMLElement).offsetParent).map(box);
+        const ends = [...document.querySelectorAll<SVGPathElement>('.tie')].map((path) => {
+          const n = path.getTotalLength();
+          const a = path.getPointAtLength(0);
+          const b = path.getPointAtLength(n);
+          return { n, ax: a.x, ay: a.y, bx: b.x, by: b.y };
+        });
+        return {
+          w: innerWidth,
+          h: innerHeight,
+          tag: { l: t.left, t: t.top, r: t.right, b: t.bottom },
+          over: lines.some((r) => t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top),
+          ends,
+        };
+      });
+      // Inside the window with room to spare, and below the masthead.
+      expect(seen.tag.l).toBeGreaterThanOrEqual(8);
+      expect(seen.tag.r).toBeLessThanOrEqual(seen.w - 8);
+      expect(seen.tag.t).toBeGreaterThanOrEqual(56);
+      expect(seen.tag.b).toBeLessThanOrEqual(seen.h - 8);
+      expect(seen.over).toBe(false);
+      // Three lines, each of some length, all meeting at one city that is well inside the window.
+      expect(seen.ends).toHaveLength(3);
+      for (const e of seen.ends) expect(e.n).toBeGreaterThan(40);
+      const city = seen.ends[0]!;
+      for (const e of seen.ends) expect(Math.hypot(e.bx - city.bx, e.by - city.by)).toBeLessThan(24);
+      expect(city.bx).toBeGreaterThan(seen.w * 0.06);
+      expect(city.bx).toBeLessThan(seen.w * 0.94);
+      expect(city.by).toBeGreaterThan(64);
+      expect(city.by).toBeLessThan(seen.h * 0.9);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// A page that arrives in pieces
+
+// A browser paints whatever has arrived. Sent in pieces, a page showed its masthead alone for a
+// frame and the city's name in the frame after: the name sits some 10 KB into a city page, behind
+// the line drawing. The speed check reads a name painted after the first paint as one that waited
+// for every font and script, and gave 2.4 s for a page it gives 1.06 s when it arrives whole. So
+// the first frame waits for a marker at the end of the block that fills the first screen
+// (`opened` in Base.astro).
+type Paints = { __first: number; __largest: { at: number; el: Element | null }[] };
+
+test.describe('a page that arrives in pieces', () => {
+  for (const path of ['/', '/london/', '/new-york/', '/london/safety/']) {
+    test(`${path}: the first frame holds the whole opening, its name included`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const w = window as unknown as Paints;
+        w.__first = 0;
+        w.__largest = [];
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) if (e.name === 'first-contentful-paint') w.__first = e.startTime;
+        }).observe({ type: 'paint', buffered: true });
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { element?: Element | null })[]) w.__largest.push({ at: e.startTime, el: e.element ?? null });
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      // The test server sends a file asked for with ?slowly 2,000 bytes at a time.
+      await page.goto(`${path}?slowly`, { waitUntil: 'load' });
+      await expect.poll(() => page.evaluate(() => (window as unknown as Paints).__largest.length)).toBeGreaterThan(0);
+      await page.waitForTimeout(600);
+      const seen = await page.evaluate(() => {
+        const w = window as unknown as Paints;
+        const markers = document.querySelectorAll('#opened');
+        const opening = markers[0]?.parentElement;
+        return {
+          first: w.__first,
+          largest: w.__largest.map((l) => ({ at: l.at, inside: !!l.el && !!opening?.contains(l.el), text: (l.el?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) })),
+          waitsFor: document.querySelector('head > link[rel="expect"][blocking="render"]')?.getAttribute('href'),
+          markers: markers.length,
+          // The marker closes the opening block: nothing the visitor sees comes after it in there.
+          last: !!opening && opening.lastElementChild === markers[0],
+          shown: markers[0] ? getComputedStyle(markers[0]).display : '',
+        };
+      });
+      // The page names the marker its first frame waits for, and the marker is there, once, unseen,
+      // at the very end of the opening block.
+      expect(seen.waitsFor).toBe('#opened');
+      expect(seen.markers).toBe(1);
+      expect(seen.last).toBe(true);
+      expect(seen.shown).toBe('none');
+      // Whatever the browser took for the largest thing on the first screen, it was painted in the
+      // very first frame, and it is part of the opening.
+      expect(seen.first).toBeGreaterThan(0);
+      for (const l of seen.largest) expect(l.at, `"${l.text}" was painted after the first frame`).toBe(seen.first);
+      expect(seen.largest.at(-1)?.inside).toBe(true);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// The shell
+
+test.describe('shell', () => {
+  test('a page turn is a view transition that ends clean', async ({ page }) => {
+    await page.goto('/new-york/');
+    const link = page.locator('.score--open .stave__title a').first();
+    const href = await link.getAttribute('href');
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await page.waitForURL(`**${href}`);
+    await expect(page.locator('html')).not.toHaveClass(/is-turning/, { timeout: 5000 });
+    await expect(page.locator('h1')).toBeVisible();
+    // No stock cursor follower, loader overlay or curtain is in the page.
+    await expect(page.locator('.cursor, .loader, .curtain')).toHaveCount(0);
+  });
+
+  // Plain links between pages: each one turns the page and none throws. The turn used to be dropped
+  // on some of them, with an uncaught "Transition was aborted because of invalid state".
+  for (const [from, link, to] of [
+    ['/', 'footer a[href="/london/"]', '/london/'],
+    ['/new-york/', 'a[href="/new-york/safety/"]', '/new-york/safety/'],
+    ['/new-york/housing/', 'nav.crumbs a', '/new-york/'],
+    ['/new-york/', 'a.mast__home', '/'],
+    ['/paris/', '.key__rest a', /^\/paris\/[a-z_]+\/$/],
+    ['/ankara/', '.sofar__title a', /^\/ankara\/[a-z_]+\/$/],
+  ] as const) {
+    test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
+      page.on('console', (m) => m.type() === 'error' && errors.push(`${new URL(page.url()).pathname}: ${m.text()}`));
+      await page.addInitScript(() => {
+        addEventListener('pagereveal', (e) => ((window as unknown as { __turn: boolean }).__turn = !!(e as Event & { viewTransition?: unknown }).viewTransition));
+      });
+      await page.goto(from, { waitUntil: 'load' });
+      await page.waitForTimeout(1200);
+      const a = page.locator(link).first();
+      await a.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await a.click();
+      await page.waitForURL((u) => (typeof to === 'string' ? u.pathname === to : to.test(u.pathname)));
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('html')).not.toHaveClass(/is-turning/, { timeout: 5000 });
+      await page.waitForTimeout(800);
+      expect(errors).toEqual([]);
+      // Where the browser can turn pages at all, this one was turned.
+      if (await page.evaluate(() => 'onpagereveal' in window)) expect(await page.evaluate(() => (window as unknown as { __turn: boolean }).__turn)).toBe(true);
+    });
+  }
+
+  test('the city index opens from the masthead, holds focus and gives it back', async ({ page }) => {
+    await page.goto('/new-york/safety/');
+    const opener = page.locator('.mast [data-cities-open], .mast a[href="#cities"]').first();
+    // On a phone the links are folded into one menu, and focus comes back to that menu.
+    const menu = page.locator('.mast [data-menu]');
+    const folded = await menu.isVisible();
+    if (folded) await menu.click();
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#cities')).toBeVisible();
+    expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
+    await page.keyboard.press('Escape');
+    await expect(folded ? menu : opener).toBeFocused();
+  });
+
+  test('the sound switch is in the footer and off until asked for', async ({ page }) => {
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const sound = page.locator('footer [data-sound]').first();
+    await sound.scrollIntoViewIfNeeded();
+    await expect(sound).toBeVisible();
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  });
+});

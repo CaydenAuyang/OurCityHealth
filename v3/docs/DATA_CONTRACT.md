@@ -111,6 +111,7 @@ Monthly search interest, in the same column layout.
 | `categories.{issue}.terms` | The search terms, one string each, for search pills. |
 | `categories.{issue}.share` | The term set's share of search interest across all the term sets pulled. |
 | `categories.{issue}.ratio_to_reference` | The set's Trends value over the reference set's value in the same request, averaged across pulls. |
+| `categories.{issue}.index`, `.index_pull_sd` | Optional. The set's own Trends value on the 0 to 100 scale of its request (a "<1" cell is 0.5), averaged across pulls and not divided by any other set, and the sample standard deviation of that value across pulls (null with one pull). A second form of the series for alignment. A set carries them only when its median monthly index is at least `index_min_median` in `v3/pipeline/config/search/pulls.yml` (10). Trends reports whole numbers, so below that the index moves mostly by rounding, and the pair stays single-form. For the study cities the index comes from the study's raw downloads in `v3/pipeline/inputs/study_trends/` (two pulls), and Economy's comes from request A. |
 | `categories.{issue}.sparse`, `.zero_month_share` | Whether the set reads zero in too many months, and the share of months in which it read zero in at least one pull. |
 | `categories.{issue}.gate`, `.facts`, `.request` | The area and sparseness checks, the same facts as news, and which request the set came from. |
 

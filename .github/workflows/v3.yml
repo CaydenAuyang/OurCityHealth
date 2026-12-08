@@ -103,7 +103,7 @@ jobs:
           echo "steps: $tag"
           for step in $(echo "$tag" | tr ',' ' '); do
             case "$step" in
-              probe|fetch|check|coverage) python -m och_pipeline official "$step" ;;
+              probe|fetch|check|coverage|keys) python -m och_pipeline official "$step" ;;
               fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
               probe-*) python -m och_pipeline official probe --name "${step#*-}" ;;
               build) python -m och_pipeline build && python -m och_pipeline validate ;;
@@ -164,3 +164,14 @@ jobs:
       # Limits are in v3/site/lighthouserc.json.
       - name: Lighthouse budgets
         run: npx --yes @lhci/cli@0.16.1 autorun
+      # Every run's report: which element was the largest paint, when it was painted
+      # and when each file arrived. Without them a failed budget can only be guessed at.
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: v3/site/.lighthouseci/reports
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

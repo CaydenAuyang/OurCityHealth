@@ -24,6 +24,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Hamburg | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Hannover | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Köln | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
+| Leipzig | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Munich | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Nürnberg | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Stuttgart | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
@@ -121,20 +122,20 @@ Each cell is one issue's official series for the city. **shown** means it passes
 
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
-| Safety | 106 | 63 |
-| Economy | 101 | 80 |
-| Housing | 76 | 47 |
-| Transport | 95 | 77 |
-| Environment | 86 | 38 |
+| Safety | 107 | 64 |
+| Economy | 102 | 81 |
+| Housing | 77 | 47 |
+| Transport | 96 | 78 |
+| Environment | 87 | 38 |
 | Health | 42 | 42 |
-| Education | 22 | 1 |
+| Education | 23 | 1 |
 | Cost of living | 22 | 22 |
 
 ## Cities with no city-level series yet
 
-890 of the 1000 candidate cities have no city-level official series from any adapter. Each still holds country-level values in `baseline.json`. By country:
+889 of the 1000 candidate cities have no city-level official series from any adapter. Each still holds country-level values in `baseline.json`. By country:
 
-CN 255, IN 96, BR 39, MX 37, RU 35, ID 28, JP 25, NG 20, KR 19, IR 17, PK 16, PH 14, EG 12, CA 11, IQ 11, MY 11, SA 10, UA 9, ZA 9, CO 8, MA 8, TR 8, VE 8, VN 7, AR 6, AU 6, BD 6, PE 5, SY 5, TW 5, YE 5, AE 4, AF 4, CD 4, DO 4, DZ 4, MZ 4, BO 3, CI 3, EC 3, JO 3, KE 3, MM 3, SD 3, SN 3, UZ 3, BF 2, BY 2, CG 2, CL 2, CM 2, CU 2, DE 2, GH 2, GN 2, GT 2, HK 2, HN 2, JM 2, KH 2, KP 2, KZ 2, LB 2, LY 2, MW 2, US 2, ZW 2, AM 1, AO 1, AZ 1, BA 1, BI 1, BJ 1, CF 1, DJ 1, ER 1, ET 1, GA 1, GE 1, HT 1, IL 1, KG 1, KW 1, LK 1, LR 1, MD 1, MG 1, ML 1, MN 1, MO 1, MR 1, NE 1, NI 1, NP 1, OM 1, PY 1, RS 1, RW 1, SG 1, SL 1, SO 1, SV 1, TD 1, TG 1, TH 1, TJ 1, TM 1, TN 1, TZ 1, UG 1, UY 1, XK 1, ZM 1
+CN 255, IN 96, BR 39, MX 37, RU 35, ID 28, JP 25, NG 20, KR 19, IR 17, PK 16, PH 14, EG 12, CA 11, IQ 11, MY 11, SA 10, UA 9, ZA 9, CO 8, MA 8, TR 8, VE 8, VN 7, AR 6, AU 6, BD 6, PE 5, SY 5, TW 5, YE 5, AE 4, AF 4, CD 4, DO 4, DZ 4, MZ 4, BO 3, CI 3, EC 3, JO 3, KE 3, MM 3, SD 3, SN 3, UZ 3, BF 2, BY 2, CG 2, CL 2, CM 2, CU 2, GH 2, GN 2, GT 2, HK 2, HN 2, JM 2, KH 2, KP 2, KZ 2, LB 2, LY 2, MW 2, US 2, ZW 2, AM 1, AO 1, AZ 1, BA 1, BI 1, BJ 1, CF 1, DE 1, DJ 1, ER 1, ET 1, GA 1, GE 1, HT 1, IL 1, KG 1, KW 1, LK 1, LR 1, MD 1, MG 1, ML 1, MN 1, MO 1, MR 1, NE 1, NI 1, NP 1, OM 1, PY 1, RS 1, RW 1, SG 1, SL 1, SO 1, SV 1, TD 1, TG 1, TH 1, TJ 1, TM 1, TN 1, TZ 1, UG 1, UY 1, XK 1, ZM 1
 
 ## Baseline (country level)
 

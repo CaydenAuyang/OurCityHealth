@@ -43,6 +43,9 @@ const direction = (now: number, before: number): 'up' | 'down' | 'same' => {
   return rel > 0 ? 'up' : 'down';
 };
 
+/** True when the stored unit is a bare "number ..." and the short unit says what is counted. */
+export const countedUnit = (o: OfficialVM): boolean => /^number\b/.test(o.unit) && /^[a-z ]+$/i.test(o.unitShort);
+
 export interface Reading {
   /** The figure the sentence opens with, set large. */
   figure: Part[];
@@ -86,9 +89,13 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   const suffix = pct ? '%' : '';
   // "%" joins the number; any other unit follows it. A percent of something keeps the something.
   const short = !pct && (o.unitShort === 'index' || o.unitShort === 'points');
+  // A unit stored as "number a year" names nothing; its short form does ("deaths"), so it reads "deaths a year".
+  const counted = !pct && !short && countedUnit(o);
   const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : short ? o.unitShort : o.unit;
   // A stored unit can carry digits ("aged 16 to 64"), so the words keep their pointer.
-  const unitPart: TextPart = { text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] };
+  const unitPart: Part[] = counted
+    ? [{ text: o.unitShort, from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
+    : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
   if (o.smoothed) {
     const d = k.trend[k.trend.length - 1];
     if (!d) return { figure: [], rest: ['Too few recent figures for a 12-month average.'] };
@@ -96,7 +103,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
     const dWhen: TextPart = { text: periodEndLabel(d.period), from: [d.from[d.from.length - 1].replace(/\/value$/, '/period')] };
     const rest: Part[] = [];
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-    if (unitWords) rest.push(k.nameT ? ', ' : ' ', unitPart);
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
     // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
@@ -115,7 +122,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   // A component's name is a stored string and can carry digits (NO2, PM10), so it keeps its pointer.
   const rest: Part[] = [];
   if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-  if (unitWords) rest.push(k.nameT ? ', ' : ' ', unitPart);
+  if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
   rest.push(' in ', when);
   if (k.yearAgo) {
     if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
@@ -144,10 +151,18 @@ export function attentionSentence(a: AttentionVM): Part[] {
   return parts;
 }
 
+/** A gap in its parts, for a page that sets them in columns: when it ran, what the official figure did, which voice, and which way it went. */
+export function gapParts(g: GapVM): { when: Part[]; official: 'getting worse' | 'getting better'; who: 'news coverage' | 'search interest'; attention: 'rising' | 'falling' } {
+  return {
+    when: [period(g.startText), ' to ', period(g.endText)],
+    official: g.officialDirection === 'worsening' ? 'getting worse' : 'getting better',
+    who: g.voice === 'news' ? 'news coverage' : 'search interest',
+    attention: g.attentionDirection === 'rising' ? 'rising' : 'falling',
+  };
+}
+
 /** A gap in words. It says what moved and never why. */
 export function gapSentence(g: GapVM): Part[] {
-  const who = g.voice === 'news' ? 'news coverage' : 'search interest';
-  const off = g.officialDirection === 'worsening' ? 'the official figure was getting worse' : 'the official figure was getting better';
-  const att = g.attentionDirection === 'rising' ? `${who} was rising` : `${who} was falling`;
-  return [period(g.startText), ' to ', period(g.endText), `: ${off} while ${att}.`];
+  const { when, official, who, attention } = gapParts(g);
+  return [...when, `: the official figure was ${official} while ${who} was ${attention}.`];
 }

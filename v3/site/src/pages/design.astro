@@ -1,45 +1,40 @@
 ---
 // The design system on one page: tokens, type and the pieces every page is built from.
 // A working reference for the build threads. Not linked from the public pages.
-import FlipCard from '../components/FlipCard.astro';
-import Reading from '../components/Reading.astro';
+import Parts from '../components/Parts.astro';
 import Stave from '../components/Stave.astro';
+import Traced from '../components/Traced.astro';
+import Turn from '../components/Turn.astro';
 import Base from '../layouts/Base.astro';
 import { contrast } from '../lib/contrast';
 import { loadCities } from '../lib/data';
+import { officialReading } from '../lib/sentence';
 
 const day = '#f3f6fa';
-const night = '#0b1026';
+const night = '#05070d';
 const dayTokens = [
   { name: 'Daylight', v: '--daylight', hex: '#f3f6fa', use: 'Page background by day' },
-  { name: 'Paper', v: '--paper', hex: '#ffffff', use: 'The score sheet and cards' },
-  { name: 'Ink', v: '--ink', hex: '#0e1525', use: 'Text and the official voice' },
-  { name: 'Ink 2', v: '--ink-2', hex: '#3d4963', use: 'Secondary text' },
-  { name: 'Ink 3', v: '--ink-3', hex: '#5a667f', use: 'Captions and axis text' },
-  { name: 'News, day', v: '--voice-news', hex: '#c27d00', use: 'The news line by day' },
-  { name: 'Search blue', v: '--search-blue', hex: '#2c7be5', use: 'The search line' },
-  { name: 'Gap rose', v: '--gap-rose', hex: '#e0457b', use: 'Gap bands and their edges' },
+  { name: 'Paper', v: '--paper', hex: '#fbfcfe', use: 'Raised paper' },
+  { name: 'Ink', v: '--ink', hex: '#0c1524', use: 'Text and the official voice' },
+  { name: 'Ink 2', v: '--ink-2', hex: '#3b4759', use: 'Secondary text' },
+  { name: 'Ink 3', v: '--ink-3', hex: '#566275', use: 'Captions and axis text' },
+  { name: 'News, day', v: '--voice-news', hex: '#b06e00', use: 'The news line by day' },
+  { name: 'Search blue', v: '--search-blue', hex: '#2466cc', use: 'The search line' },
+  { name: 'Gap rose', v: '--gap-rose', hex: '#d63a71', use: 'Gap bands and their edges' },
   { name: 'Gap text', v: '--gap-text', hex: '#b40e57', use: 'Rose used as text' },
 ];
 const nightTokens = [
-  { name: 'Night', v: '--night', hex: '#0b1026', use: 'The front door and the header' },
+  { name: 'Night', v: '--night', hex: '#05070d', use: 'The front door and the header' },
   { name: 'White', v: '--night-official', hex: '#ffffff', use: 'Text and the official voice by night' },
-  { name: 'Night text 2', v: '--night-text-2', hex: '#a9b4cc', use: 'Secondary text by night' },
+  { name: 'Night text 2', v: '--night-text-2', hex: '#b3bccf', use: 'Secondary text by night' },
   { name: 'Sodium', v: '--sodium', hex: '#ffb23f', use: 'City lights and the news voice by night' },
   { name: 'Search, night', v: '--night-search', hex: '#5b9bf0', use: 'The search line by night' },
   { name: 'Gap, night', v: '--night-gap', hex: '#f0679a', use: 'Gap bands by night' },
 ];
-const steps = [
-  { v: '--step-5', label: 'Step 5, front door headline', text: 'How is your city doing?' },
-  { v: '--step-4', label: 'Step 4, city name and lead figure', text: 'Hong Kong' },
-  { v: '--step-3', label: 'Step 3, figure on a stave', text: 'Up 6.2%' },
-  { v: '--step-2', label: 'Step 2, section heading', text: 'The voices over time' },
-  { v: '--step-1', label: 'Step 1, indicator title and lede', text: 'Unemployment rate' },
-  { v: '--step-0', label: 'Step 0, body', text: 'Where the lines move together, attention is following the numbers.' },
-  { v: '--step--1', label: 'Step -1, captions, axis and labels', text: 'Bold lines: the average of the 12 months ending at each point.' },
-];
 const city = loadCities().find((c) => c.id === 'new-york');
 const issue = city?.issues.find((i) => i.id === 'economy');
+const o = issue?.official;
+const reading = o && officialReading(o, o.components[0]);
 ---
 
 <Base title="Design system" description="Tokens, type and components for OurCityHealth.">
@@ -90,78 +85,94 @@ const issue = city?.issues.find((i) => i.id === 'economy');
 
     <section>
       <h2>Type</h2>
-      <p class="lede">Overpass for the site's own voice, with tabular figures in tables and on axes. Newsreader for quoted headlines only.</p>
+      <p class="lede">The display serif is kept for the few big moments. Numbers, labels, sentences and anything under 20px are in the grotesque, with tabular figures.</p>
       <ul class="type">
-        {steps.map((s) => (
-          <li>
-            <span class="caption">{s.label}</span>
-            <span style={`font-size:var(${s.v});line-height:1.15;font-weight:${s.v === '--step-0' || s.v === '--step--1' ? 400 : 650};letter-spacing:${['--step-5', '--step-4'].includes(s.v) ? '-0.025em' : '0'}`}>{s.text}</span>
-          </li>
-        ))}
         <li>
-          <span class="caption">Tabular figures, for tables and axes</span>
-          <span class="tnum">0123456789 &nbsp; 94,747 &nbsp; 111,111 &nbsp; 3.9% &nbsp; 80.5%</span>
+          <span class="caption">A city's name, fitted to the window</span>
+          <span class="display" style="font-size:min(var(--d-city), 9rem);line-height:0.9">Hong Kong</span>
         </li>
         <li>
-          <span class="caption">Quoted headline, Newsreader. The words here are a type sample, not a real headline.</span>
-          <blockquote class="headline">“A quoted headline is set like this, in the paper's own voice”</blockquote>
+          <span class="caption">A statement: the front door's headline, the story's lines, an issue's title, the footer's line</span>
+          <span class="display" style="font-size:var(--d-say);line-height:0.94">Start with what is measured.</span>
+        </li>
+        <li>
+          <span class="caption">At reading distance: the key to the score, a closing section's heading</span>
+          <span class="display" style="font-size:var(--d-quote);line-height:1">About these figures</span>
+        </li>
+        <li>
+          <span class="caption">A reading: the figure and its sentence, tabular figures</span>
+          <span class="tnum" style="font-size:var(--t-read);color:var(--fg-2)"><b style="font-size:2.5em;font-stretch:88%;font-weight:560;letter-spacing:-0.022em;color:var(--fg)">0123456789</b> the figure opens the sentence that reads it.</span>
+        </li>
+        <li>
+          <span class="caption">Body, small and label sizes</span>
+          <span style="font-size:var(--t-body)">Body text at 17px. <span style="font-size:var(--t-small)">Small text at 15px.</span> <span class="label">A label at 13px: nothing is smaller.</span></span>
         </li>
       </ul>
     </section>
 
     {
+      o && reading && (
+        <section>
+          <h2>A reading that turns over</h2>
+          <p class="lede">Real data: <Traced t={o.titleT} />, {city!.name}. The reading turns about its own middle line to say how we know. No box, no radius, no shadow.</p>
+          <Turn id="demo">
+            <p class="demo-say tnum">
+              {reading.figure.length > 0 && <b><Parts parts={reading.figure} /></b>}
+              <Parts parts={reading.rest} />{' '}
+              <button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls="demo-how" hidden><span class="ul">How we know</span></button>
+            </p>
+            <div slot="back" class="demo-how">
+              <p><Traced t={o.fullNameT} />. Source: <Traced t={o.publisherT} />. Area: <Traced t={o.areaT} />.</p>
+              <p><Traced t={o.constructionT} /></p>
+              <p><button type="button" class="turn__go" data-turn-go hidden><span class="ul">Back to the figure</span></button></p>
+            </div>
+          </Turn>
+        </section>
+      )
+    }
+
+    {
       city && issue && (
         <section>
-          <h2>The stave and the reading</h2>
-          <p class="lede">Real data: {issue.official?.title}, {city.name}.</p>
-          <div class="demo" data-score>
-            <div>
-              <Reading issue={issue} />
-            </div>
+          <h2>One issue's stave</h2>
+          <div data-score>
             <Stave issue={issue} t0={city.t0} t1={city.t1} />
           </div>
         </section>
       )
     }
-
-    {
-      issue && (
-        <section>
-          <h2>The card that turns over</h2>
-          <div class="card-demo">
-            <FlipCard id="demo">
-              <div slot="front">
-                <Reading issue={issue} large />
-              </div>
-              <div slot="back">
-                <h3>How we know</h3>
-                <p>The back of the card says where each voice comes from, how it was built and which checks are still open.</p>
-              </div>
-            </FlipCard>
-          </div>
-        </section>
-      )
-    }
-
-    <section>
-      <h2>Search pills</h2>
-      <ul class="pills">
-        {(issue?.search?.terms ?? []).map((term) => (
-          <li>
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3.5 3.5" /></svg>
-            {term}
-          </li>
-        ))}
-      </ul>
-    </section>
   </div>
 </Base>
 
 <script>
-  import '../scripts/score.ts';
+  import '../scripts/issue-stave.ts';
 </script>
 
 <style>
+  .demo-say {
+    font-size: var(--t-read);
+    line-height: 1.24;
+    color: var(--fg-2);
+    max-width: 31em;
+  }
+  .demo-say b {
+    font-size: 2.5em;
+    line-height: 0.92;
+    font-stretch: 88%;
+    font-weight: 560;
+    letter-spacing: -0.022em;
+    color: var(--fg);
+    margin-right: 0.08em;
+  }
+  .demo-how {
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--fg-2);
+    max-width: 38em;
+  }
+  .demo-how p + p {
+    margin-top: var(--s-2);
+  }
   .head {
     padding-block: var(--s-8) var(--s-5);
     max-width: 44rem;

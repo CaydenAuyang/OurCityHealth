@@ -22,12 +22,15 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--report", type=Path, help="write the full report as JSON")
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
     s.add_argument("action", choices=["areas", "plan", "build", "status"])
-    o = sub.add_parser("official", help="official statistics: probe, fetch, check, coverage")
-    o.add_argument("action", choices=["probe", "fetch", "check", "coverage"])
+    o = sub.add_parser("official", help="official statistics: probe, fetch, check, coverage, keys")
+    o.add_argument("action", choices=["probe", "fetch", "check", "coverage", "keys"])
     o.add_argument("--adapter", action="append", help="limit to these adapters")
     o.add_argument("--n", type=int, default=10, help="values to check per adapter")
     o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
     o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
+    from .news import run as news_run
+
+    news_run.add_parser(sub)
     args = ap.parse_args(argv)
 
     if args.cmd == "search":
@@ -46,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         written = build.write_all(args.out)
         print(f"wrote {len(written)} files to {args.out}")
         return 0
+    if args.cmd == "news":
+        return news_run.main(args)
     if args.cmd == "validate":
         from . import contract
 

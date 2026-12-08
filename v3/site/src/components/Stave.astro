@@ -126,17 +126,21 @@ const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit:
   }
   /* Draw-in: lines wipe in from the left, then gap bands open. Script adds .is-in. */
   :global(.js) .stave[data-reveal] .stave__voices {
-    clip-path: inset(-12px 100% -12px -12px);
+    clip-path: inset(-12px calc((1 - var(--d, 0)) * 100%) -12px -12px);
+    transition: clip-path 0.18s linear;
   }
-  :global(.js) .stave[data-reveal] .stave__gap {
-    clip-path: inset(0 50%);
+  :global(.js) .stave[data-reveal] .stave__voices .dot,
+  :global(.js) .stave[data-reveal] .stave__voices .end,
+  :global(.js) .stave[data-reveal] .stave__voices .leader {
+    opacity: 0;
   }
   :global(.js) .stave[data-reveal].is-in .stave__voices {
-    clip-path: inset(-12px -6rem -12px -12px);
-    transition: clip-path var(--dur-draw) var(--ease-out);
+    clip-path: none;
+    transition: none;
   }
-  :global(.js) .stave[data-reveal].is-in .stave__gap {
-    clip-path: inset(0 0);
-    transition: clip-path var(--dur-wipe) var(--ease-out) calc(var(--dur-draw) * 0.7);
+  :global(.js) .stave[data-reveal].is-in .stave__voices .dot,
+  :global(.js) .stave[data-reveal].is-in .stave__voices .end,
+  :global(.js) .stave[data-reveal].is-in .stave__voices .leader {
+    opacity: 1;
   }
 </style>

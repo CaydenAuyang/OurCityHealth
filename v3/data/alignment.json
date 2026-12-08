@@ -481,7 +481,7 @@
    },
    "economy": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -533,7 +533,7 @@
    },
    "housing": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -585,7 +585,7 @@
    },
    "transport": {
     "news": {
-     "published": false,
+     "published": true,
      "gate": {
       "passes": true,
       "checks": [
@@ -847,7 +847,7 @@
   "london": {
    "safety": {
     "news": {
-     "published": true,
+     "published": false,
      "gate": {
       "passes": true,
       "checks": [
@@ -899,7 +899,7 @@
    },
    "economy": {
     "news": {
-     "published": true,
+     "published": false,
      "gate": {
       "passes": true,
       "checks": [
@@ -951,7 +951,7 @@
    },
    "housing": {
     "news": {
-     "published": true,
+     "published": false,
      "gate": {
       "passes": true,
       "checks": [

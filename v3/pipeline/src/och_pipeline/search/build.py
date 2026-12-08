@@ -21,7 +21,13 @@ from .. import config as base_config
 from .. import contract, facts, gates
 from ..jsonio import dumps, num
 from ..periods import month_index
-from ..search_shares import ratios_to_reference, shares, zero_month_share
+from ..search_shares import (
+    index_across_pulls,
+    index_fine_enough,
+    ratios_to_reference,
+    shares,
+    zero_month_share,
+)
 from . import areas as A
 from . import config
 from . import plan as P
@@ -78,13 +84,41 @@ def enough_pulls(pulls: list[Pull]) -> bool:
     )
 
 
+def index_pulls(geo: str, issue: str, item: str, raw_dir: Path) -> list[Pull] | None:
+    """The pulls of a set's own one-set request, or None until it has enough of them."""
+    jid = P.job_id(geo, P.index_request(issue), [item])
+    job = {"id": jid, "items": [item], "categories": [issue]}
+    pulls = load_pulls(job, raw_dir)
+    return pulls if pulls and enough_pulls(pulls) else None
+
+
+def own_index(
+    shared: list[dict[str, dict[str, float]]],
+    shared_request: str,
+    solo: list[Pull] | None,
+    issue: str,
+) -> tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]:
+    """(request the index comes from, (mean, sd) by month): the set's own request when it has
+    enough pulls, else the shared request."""
+    if solo:
+        return P.index_request(issue), index_across_pulls([x.download.values for x in solo], issue)
+    return shared_request, index_across_pulls(shared, issue)
+
+
 def _rank(values: dict[str, float | None]) -> dict[str, int | None]:
     order = sorted((k for k, v in values.items() if v is not None), key=lambda k: -values[k])
     return {k: (order.index(k) + 1 if k in order else None) for k in values}
 
 
-def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]) -> dict:
-    """The search file for one city from its pulls, one list of pulls per request."""
+def build_city(
+    area: A.Area,
+    jobs: dict[str, dict],
+    pulls: dict[str, list[Pull]],
+    solo: dict[str, list[Pull] | None] | None = None,
+) -> dict:
+    """The search file for one city from its pulls, one list of pulls per request, and the
+    pulls of each set's own request where it has enough (``solo``)."""
+    solo = solo or {}
     p = config.pulls()
     ref = p["reference_set"]
     issues = T.search_issues()
@@ -93,6 +127,7 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
     ratios: dict[str, dict[str, float | None]] = {}
     zero: dict[str, float] = {}
     request_of: dict[str, str] = {}
+    index: dict[str, tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]] = {}
     months: list[str] | None = None
     labels = set()
     for req, cats in p["requests"].items():
@@ -110,6 +145,7 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
             ratios[c] = r[c]
             zero[c] = zero_month_share([d.values for d in downloads], c)
             request_of[c] = req
+            index[c] = own_index([d.values for d in downloads], req, solo.get(c), c)
     if len(labels) != 1:
         raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
     assert months is not None
@@ -139,7 +175,13 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
             "ratio_to_reference": [num(ratios[c].get(m), 9) for m in months],
             "facts": f,
         }
+        source, (mean, sd) = index[c]
+        if index_fine_enough(mean, float(p["index_min_median"])):
+            categories[c]["index"] = [num(mean.get(m), 6) for m in months]
+            categories[c]["index_pull_sd"] = [num(sd.get(m), 6) for m in months]
+            categories[c]["index_request"] = source
     every = [x for req in p["requests"] for x in pulls[req]]
+    every += [x for c in issues for x in (solo.get(c) or [])]
     dates = sorted(x.retrieved_utc[:10] for x in every)
     n_pulls = min(len(pulls[req]) for req in p["requests"])
     ref_name = next(i["name"] for i in base_config.issues() if i["id"] == ref)
@@ -203,7 +245,8 @@ def build_all(raw_dir: Path | None = None) -> dict[str, str]:
             per_req[req] = load_pulls(jobs[jid], raw_dir)
         if not all(enough_pulls(v) for v in per_req.values()):
             continue
-        doc = build_city(area, jobs, per_req)
+        solo = {c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir) for c in T.search_issues()}
+        doc = build_city(area, jobs, per_req, solo)
         problems = contract._schema_problems(f"search/{area.city}.json", doc, "search")
         problems = problems or contract.validate_doc(f"search/{area.city}.json", doc)
         if problems:

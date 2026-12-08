@@ -27,11 +27,28 @@ official:
   require_breaks_reviewed: true
 
 news:
+  # Calibrated on the three test cities and frozen on 2026-12-08, before any other city ran.
+  # No news threshold moved: Hong Kong (81.9% about the city) and London (83.3%) fail the
+  # 85% rule and stay failed. A change after the freeze needs a written reason and a rerun of
+  # every city. Results and reasons in v3/docs/DECISIONS.md.
+  frozen: true
   outlets_since: "2020-01"
   min_outlets_every_month: 3
   min_median_items_per_month: 300
   min_share_about_city: 0.85
   min_kappa: 0.61
+  # Panel stability (Cayden, 2026-12-07). An outlet may be missing from GDELT for months,
+  # so the outlets behind a month's share change over time. A category publishes only when
+  # the published share and a share built only from outlets present in min_months_share of
+  # months agree: their 12-month rolling means correlate at min_rolling_corr or more, and
+  # the latest 12-month change points the same way (changes under small_change_share of the
+  # latest 12-month level count as no change). With fewer than min_outlets such outlets
+  # nothing can be checked and no category publishes. Reasons in v3/docs/DECISIONS.md.
+  stable_panel:
+    min_months_share: 0.9
+    min_outlets: 2
+    min_rolling_corr: 0.8
+    small_change_share: 0.1
   # A month of news is expected within this many months of the month's end.
   release_lag_months: 1
 

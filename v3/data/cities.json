@@ -30,7 +30,7 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "3 Hong Kong outlets: South China Morning Post, Oriental Daily and HK China News Agency"
+     "area": "15 local outlets"
     },
     "search": {
      "published": true,
@@ -68,10 +68,10 @@
      "area": "Official statistics for New York City. Each indicator states the exact area it covers."
     },
     "news": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "3 New York City outlets: Daily News, NBC New York and Gothamist"
+     "area": "11 local outlets"
     },
     "search": {
      "published": true,
@@ -109,10 +109,10 @@
      "area": "Official statistics for London. Each indicator states the exact area it covers."
     },
     "news": {
-     "published": true,
-     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "governance"],
+     "published": false,
+     "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "15 London borough newspapers"
+     "area": "13 local outlets"
     },
     "search": {
      "published": false,
@@ -121,7 +121,7 @@
      "area": "Google searches in England"
     },
     "alignment": {
-     "published": true
+     "published": false
     }
    }
   },
@@ -2362,6 +2362,47 @@
      "issues_published": ["economy", "health"],
      "issues_with_data": ["safety", "economy", "transport", "environment", "health"],
      "area": "Official statistics for Leeds. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "leipzig",
+   "name": "Leipzig",
+   "name_long": "Leipzig",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.30147,
+    "lon": 12.32322,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Leipzig. Each indicator states the exact area it covers."
     },
     "news": {
      "published": false,

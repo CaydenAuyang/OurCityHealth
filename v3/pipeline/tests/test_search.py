@@ -3,6 +3,8 @@
 import csv
 import json
 import math
+import statistics
+from pathlib import Path
 
 import pytest
 
@@ -80,7 +82,7 @@ def test_city_sets():
 def test_shared_metros_share_jobs():
     jobs = P.build_plan()["jobs"]
     dfw = [j for j in jobs if j["geo"] == "US-TX-623"]
-    assert len(dfw) == 2 and all(j["cities"] == ["dallas", "fort-worth"] for j in dfw)
+    assert len(dfw) == 2 + 9 and all(j["cities"] == ["dallas", "fort-worth"] for j in dfw)
     assert len({j["id"] for j in jobs}) == len(jobs)
 
 
@@ -125,7 +127,8 @@ def tokyo_raw(tmp_path, monkeypatch):
     """Two pulls a day apart for both of Tokyo's jobs."""
     monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2006-12-31")
     area = {a.city: a for a in A.matched()}["tokyo"]
-    jobs = [j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"]]
+    plan = P.build_plan()["jobs"]
+    jobs = [j for j in plan if "tokyo" in j["cities"] and j["phase"] == "share"]
     raw = tmp_path / "raw"
     rows = []
     for ji, job in enumerate(jobs):
@@ -160,6 +163,15 @@ def test_build_averages_pulls_and_matches_the_contract(tokyo_raw):
     ji, ci = jobs.index(a), a["categories"].index("safety")
     want = sum(float(_value(ji, ci, 0, p)) / float(_value(ji, 0, 0, p)) for p in range(2)) / 2
     assert math.isclose(doc["categories"]["safety"]["ratio_to_reference"][0], want, rel_tol=1e-8)
+    # the set's own index: raw value averaged across pulls, with the sample sd between pulls
+    vals = [float(_value(ji, ci, 0, p)) for p in range(2)]
+    assert math.isclose(doc["categories"]["safety"]["index"][0], sum(vals) / 2, rel_tol=1e-6)
+    assert math.isclose(
+        doc["categories"]["safety"]["index_pull_sd"][0], statistics.stdev(vals), rel_tol=1e-5
+    )
+    # economy is the reference, so its ratio is flat but its index is not
+    assert set(doc["categories"]["economy"]["ratio_to_reference"]) == {1.0}
+    assert len(set(doc["categories"]["economy"]["index"])) > 1
     # shares sum to one every month
     for i in range(len(doc["months"])):
         total = sum(c["share"][i] for c in doc["categories"].values())
@@ -179,3 +191,75 @@ def test_build_needs_enough_pulls_on_separate_days(tokyo_raw, monkeypatch):
     monkeypatch.setitem(C.pulls(), "pulls_min", 2)
     monkeypatch.setitem(C.pulls(), "min_hours_between_pulls", 48)
     assert B.build_all(raw) == {}
+
+
+def test_index_across_pulls_has_no_spread_with_one_pull():
+    from och_pipeline.search_shares import index_across_pulls
+
+    one = [{"2004-01": {"safety": 4.0}}]
+    mean, sd = index_across_pulls(one, "safety")
+    assert mean == {"2004-01": 4.0} and sd == {"2004-01": None}
+    two = one + [{"2004-01": {"safety": 0.5}}]
+    mean, sd = index_across_pulls(two, "safety")
+    assert mean["2004-01"] == 2.25
+    assert math.isclose(sd["2004-01"], statistics.stdev([4.0, 0.5]))
+
+
+def test_index_is_left_out_when_too_coarse():
+    from och_pipeline.search_shares import index_fine_enough
+
+    assert index_fine_enough({"a": 10.0, "b": 12.0, "c": 9.0}, 10)
+    assert not index_fine_enough({"a": 1.0, "b": 1.5, "c": 3.0}, 10)
+    assert not index_fine_enough({"a": None}, 10)
+
+
+def test_index_comes_from_the_sets_own_request_once_it_has_enough_pulls(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    solo = next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == "S-safety"
+    )
+    assert solo["phase"] == "index" and solo["categories"] == ["safety"]
+    rows = []
+    for pull, when in enumerate(["2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z"]):
+        rel = f"{solo['id']}/{when[:10]}.csv"
+        data = [(m, [str(40 + (mi + pull) % 50)]) for mi, m in enumerate(MONTHS)]
+        (raw / rel).parent.mkdir(parents=True, exist_ok=True)
+        (raw / rel).write_text(_csv(solo["items"], "Tokyo", data), encoding="utf-8")
+        rows.append([solo["id"], rel, when, "x", "Tokyo", "ok", ""])
+    with (raw / "manifest.csv").open("a", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows(rows)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    safety = doc["categories"]["safety"]
+    assert safety["index_request"] == "S-safety"
+    assert safety["index"][0] == (40 + 41) / 2
+    # the share still comes from the shared request
+    assert safety["request"] == "A"
+    assert doc["categories"]["housing"]["index_request"] == "A"
+    assert any(solo["id"] in x for x in doc["provenance"]["inputs"])
+
+
+def test_share_jobs_kept_their_ids_and_come_first(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+
+    plan = P.build_plan()
+    ids = {j["id"] for j in plan["jobs"]}
+    for row in B.read_manifest(C.RAW_DIR):
+        assert row["job_id"] in ids, row["job_id"]
+    # due_jobs.py: shared requests to pulls_min first, then index requests by priority
+    root = tmp_path / "pipeline"
+    (root / "inputs/search/raw").mkdir(parents=True)
+    (root / "inputs/search/plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    tool = Path(__file__).resolve().parents[1] / "tools/trends/due_jobs.py"
+    shutil.copy(tool, tmp_path / "due_jobs.py")
+    out = subprocess.run(
+        [sys.executable, "-I", str(tmp_path / "due_jobs.py"), str(root), "0"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    phase = {j["id"]: j["phase"] for j in plan["jobs"]}
+    n_share = sum(1 for p in phase.values() if p == "share")
+    assert {phase[j] for j in out[:n_share]} == {"share"}
+    assert out[n_share].startswith(("HK_S-", "US-NY-501_S-"))

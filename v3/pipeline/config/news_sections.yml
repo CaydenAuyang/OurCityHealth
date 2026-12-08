@@ -1,0 +1,15 @@
+# Publishers' own sections as a reference (BRIEF.md section 5). When a path segment of an
+# item's web address is one of these words, the publisher's editors filed the item under that
+# section. The section is compared with the labels; it is a reference, not a gate.
+# Matching is on whole path segments, lower case, with "-" and "_" treated alike.
+# Only sections whose meaning lines up with one category are listed. "business" is kept
+# because the brief asks for it, but company news in a business section is often not_civic,
+# so its precision is expected to be lower.
+sections:
+  safety: [crime, crimes, police, courts, crime-and-courts, law-crime, crime-courts, public-safety]
+  economy: [business, economy, jobs, employment, work]
+  housing: [property, housing, real-estate, homes-and-property]
+  transport: [transport, transportation, traffic, transit, commute, roads]
+  health: [health, healthcare, public-health, mental-health]
+  education: [education, schools, school]
+  environment: [environment, climate, pollution]

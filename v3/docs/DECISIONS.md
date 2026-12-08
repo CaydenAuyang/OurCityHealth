@@ -22,6 +22,71 @@ The full reasoning, with test results, is in `DESIGN.md`. This is the list.
 - 2026-12-07 · Browser checks run against a plain static server (`v3/site/tests/serve.mjs`), not `astro preview`. Reason: the preview command detaches from the test runner in CI-like shells, so the runner believed the server had died.
 - 2026-12-07 · The site study covers fourteen sites, not twelve, and leaves out three Awwwards winners that could not be opened from the capture network. Reason: two extra sites were captured to make up for them, and the notes say which were skipped.
 
+## Art direction: front door, city page and issue page
+
+The full description is in `DESIGN.md` sections 15 to 25. This is the list. The thread was reviewed round by round by a separate reviewer; its scores are in the pull request.
+
+- 2026-12-07 · The front door is the Earth at night, at `/` (Cayden). The two other directions built beside it, one sentence per city and a score that plays, are removed. Reason: he chose it after seeing all three.
+- 2026-12-07 · One big moment per page, nothing else moves unless the visitor causes it, no two effects at once, and a first screen holds at most five things (Cayden). Where his list of effects and this budget pull apart, the budget wins.
+- 2026-12-07 · How each effect he asked for fits that budget. Liquid pointer reveal: front door, caused by the pointer, pointer devices only. 3D fly-through: the front door's one moment, the fall into a city's light. Drag momentum: front door, caused by the drag. Particle disintegration: the city page's one moment, joined to the fall so they read as one. 3D flip: issue page, caused by a press. Clip path reveals: tied to the scroll position on city and issue pages, never to a clock. A page that assembles itself: not built, because there is no Methods page yet and no other page has room for a second moment.
+- 2026-12-07 · The 3D flip is on the issue page, and it is the reading's own text that turns to "How we know", with no box, radius or shadow. Reason: the city page has no cards by Cayden's reset, so a flipping card there would bring back what he removed. He was told.
+- 2026-12-07 · City and issue pages are day pages in a cool daylight (`#f3f6fa`), and the film grain is gone (Cayden asked for the cool paper). The front door is night. Reason: falling from night into the page reads as dawn, and warm cream paper with a high-contrast serif is the most common look of generated pages.
+- 2026-12-07 · The arrival is one moment with the fall: the fall ends in the city's light, the city page opens on the same light, and the light breaks into points that settle onto the head's lines. The lines are shown once. Reason: the reviewer found the earlier arrival drew the lines twice and passed through a dark frame.
+- 2026-12-08 · WebGL starts only after first paint, on the front door and for the arrival. Reason: the repaired test showed both asked for a context a few milliseconds before first paint.
+- 2026-12-07 · A closed stave draws one line, the official figure, with gap months as small ticks; the stave being read is drawn large with every voice (Cayden asked for the first half; the large open stave is how it was met). Reason: three thin lines and rose bands on nine rows were a tangle.
+- 2026-12-07 · The display serif is kept for a city's name, statements and the key to the score. Figures, sentences, labels and in-page headings are in the sans with tabular figures (Cayden's note 6). The city index keeps its serif names because he asked for the index to stay as it was.
+- 2026-12-07 · The city page's first screen is the name, the lead issue's lines, one caption that doubles as the legend, and "Read the score". Country, coordinates and the voice labels came off it. Reason: the count of five.
+- 2026-12-07 · The lead issue on a city page, and any sentence about a finding, come from one rule in `src/lib/finding.ts` (the longest gap, ties to the most recent). Reason: nothing on the site is chosen by hand or by a model.
+- 2026-12-07 · The front door reads the browser's time zone to choose which region to open on. It is read locally and sent nowhere. Without one the view is Europe to Asia (Cayden asked for the visitor's continent where the time zone gives it).
+- 2026-12-07 · Search on the front door names the nearest city with a page only when one is near, and otherwise says there is none nearby. Reason: offering a page on another continent as "nearest" misleads.
+- 2026-12-08 · The issue page's head is the breadcrumb, the measure's name, its official line and the figure sentence ending in "How we know". The separate "How we know" section is gone; each voice's reading turns over instead. The back of the official reading runs across the page under the line so the head keeps its height. Reason: the count of five, and one place for each voice's method.
+- 2026-12-08 · On the issue page a section's rule and its chart's lines are drawn as far as the page has been scrolled. Headings are not clipped. Reason: a half-shown heading reads as a fault in a still.
+- 2026-12-08 · The story's last step shows the city's other staves as one line each, names in a left column, and closes the stave that was read to its official line. Reason: it now matches what a city page looks like.
+- 2026-12-08 · On a phone, closing the city index returns focus to the Menu button. Reason: the link that opened it is back inside the folded menu.
+- 2026-12-08 · A city page's first screen is exactly one window high at any height; the 70rem cap is gone. Reason: on a tablet held upright and on a tall desktop the score showed under the head, which put seven things on the first screen.
+- 2026-12-08 · At rest the front door asks the browser for no frames and draws nothing. The loop stops after the picture has held still for most of a second and starts again on any input or change of window. Reason: the reviewer's count tool showed the globe being redrawn every frame at rest, which costs battery for nothing.
+- 2026-12-08 · Springs are stepped in short sub-steps (4 ms). Reason: one step per frame made the drop's stiffest spring grow without end on any machine slower than about 33 frames a second, which also caused the redrawing above.
+- 2026-12-08 · The first-screen count is tested at the reviewer's sizes (1920 by 1080, 1280 by 720, 820 by 1180) and a tall desktop, as well as the desktop and phone profiles.
+- 2026-12-08 · On the front door the three lines and the city's label arrive with the lights, in the second half of the same second and a half. Reason: before, the label stood on a dark Earth pointing at nothing until the picture had loaded.
+- 2026-12-08 · The front door's rest is counted in time (three quarters of a second of an unchanged picture), not in frames. Reason: on GitHub's test machine the globe runs near 15 frames a second, so 45 still frames took three seconds and the rest test failed there.
+- 2026-12-08 · On the front door the place list goes in before anything heavy: no frame is drawn and the Earth's picture is not put up until the list has arrived or failed, and a name typed before then is looked up when it does. Reason: on a slow machine the globe's first frame held the page for seconds with the list waiting behind it, so a search typed straight away found nothing. The canvas is hidden until the lights come on, so nothing seen changes. A test holds the list back and fails if anything is drawn or put up first.
+- 2026-12-08 · Three search tests give the first answer on a page just opened 15 seconds, not 5. Reason: on a busy machine the page's script can start seconds late, and those tests are about what the answer says. How soon the answer comes is the business of the test above.
+- 2026-12-08 · Held for Cayden: he suggested door B's real finding in large type as the story's first section, and his design notes a few minutes later said to keep the scroll story exactly as it is and to take things away. It is not built. If he wants it, the smallest form is the story's opening line, with no new section.
+- 2026-12-08 · Round 4. The front door opens on a city chosen on purpose: of the pages with the most voices (today New York, London and Hong Kong, the three with all of figures, news and search), the one nearest the visitor's region. Where a region has no such page the view goes to the nearest region that has one. Reason: the nearest lit page of any kind gave Lagos a label on Athens and São Paulo one on Jacksonville, pages with official figures only.
+- 2026-12-08 · The opening view is composed, not centred: the chosen city is tried at a grid of places in the window and the one that leaves the most light in the clear and the least under the headline wins. A test opens the page from five time zones and fails if the label is at an edge, over the words, or names a page without all three voices.
+- 2026-12-08 · Under the words and the label the lamps are put out in the picture itself (image and drawn lights both), with a soft edge, and the grey shade over the picture is gone. Reason: the shade left grey ghosts of the lights it covered. The label takes whichever side of its city is darkest and never the side the lines come in from.
+- 2026-12-08 · After the visitor turns the Earth the lines take the nearest page in view, a city well clear of the limb before one seen edge on along it. When no page is in view the instruction says so and names the nearest, as a button that turns to it; Enter does the same. Reason: five key presses could end on open ocean with the instruction still saying Enter opens the city.
+- 2026-12-08 · The arrow keys step from city to city in the arrow's direction. Shift with an arrow turns the Earth freely, as the arrows alone used to. Reason: the reviewer asked for it, and a step always ends on something that can be opened.
+- 2026-12-08 · Close to the ground the night image is read as a smooth surface (a cubic B-spline over sixteen texels) once one texel covers more than about five pixels, and the rings on lights passed close by fade before they swell. Reason: the last third of a second of the fall showed the image's texels as blocks and the rings as hoops.
+- 2026-12-08 · A glide after a free turn counts as stopped for the instruction once it is slower than a degree and a half a second. Reason: the last degree takes seconds to run out, and the instruction named no city for that long.
+- 2026-12-08 · Round 4, cities with official figures only (107 of the 110 today). A yearly figure is drawn as a point, with a straight line to the next one. Reason: four yearly figures joined by a bare line read as a measured curve, and the points show how many figures there are.
+- 2026-12-08 · A yearly line standing alone is drawn over its own years (first figure to last, half a year of room at each end) behind the city's name and on its issue page, and the sentence under it names those years from the stored periods. In the score it stays on the shared axis with the other staves. Reason: four figures were stretched across a third of an empty band.
+- 2026-12-08 · Where a city has no gap to lead with, the line behind its name is the issue whose official line has the most figures to draw, the first in issue order on a tie. A city with no line has no lead.
+- 2026-12-08 · The score has a stave only for an issue with a line to draw. The other issues are named once in the key, each a link to its own page. Reason: six rows at full height each saying there were no figures.
+- 2026-12-08 · A city with nothing to draw since the score begins (18 today: their newest figures are from 2014 or earlier) has no chart. It has an empty staff behind its name, a sentence giving the year of its newest figure, and "The figures so far": each figure collected, with its year and a link. Reason: an honest short page beats an empty chart.
+- 2026-12-08 · On an issue page for these cities nothing speaks of voices that are not there: the title is the measure's name alone, the chart is "The figure over time" with each point's year under it, there is no section on whether voices move together, and Sources says once that there are no news or search figures for the city yet. An issue with no figures is one sentence and a link back. An issue whose figures are too old to draw lists every one in an open table.
+- 2026-12-08 · In the score a line that would travel more than 2.7 standard deviations from the middle is drawn at a smaller scale, the whole line by one factor, and nothing is cut. 2.7 is what the open stave's own box holds with a little room. Reason: New York's Economy peak was cut flat under the measure's name. The middle line is still that line's average and up is still worse; for that one line the staff lines are more than a standard deviation apart, and no page states those distances.
+- 2026-12-08 · The measure's name above an open stave is held by its own words, not by the full height of the opening, so it leaves with the last of them. Reason: with Economy open, "Felony complaints" hung under the closed Safety row over an empty band. What scrolls up under a held name passes under a soft edge.
+- 2026-12-08 · The names at the ends of an open stave's lines are placed by the browser at the size of the type: the middle name level with its dot, the others moved only as far as they must to clear it. Reason: spacing them by a share of the plot's height put "Search" 42 pixels from its dot on a tall plot.
+- 2026-12-08 · The back of the issue page's reading is short: what the measure is, who publishes it and for what area, any check still open, and a link to the long form. How the figure is built and what to keep in mind moved to Sources, where a source's own name for a column or a table is set as a reference. Reason: the back was three columns of small type that broke mid sentence, a wall of text on a phone, and it showed a raw field name as prose.
+- 2026-12-08 · Turning that reading moves nothing else. The line is held where it was drawn and the row it sits in gives up the empty band under it, so the head keeps its height and the page does not scroll; the head grows downward only if the back needs more than that band. A turn is never shorter than its front. Reason: the page jumped 27 pixels at 1440 and cut the masthead. A test checks the page, the head and the line before and after.
+- 2026-12-08 · The page turn's opt-in (`@view-transition`) is in the head of every page, not in the stylesheet. Reason: the browser reads it at its first frame, and when the stylesheet had not arrived yet the turn was dropped and the new page logged "Transition was aborted because of invalid state", an error no script can catch. A test follows six plain links on both profiles and fails on any page error or a dropped turn.
+- 2026-12-08 · Fonts. The few extended Latin letters the data uses (19 today, in names such as İzmir and Łódź) are cut into two small files, 12 KB and 11 KB, by `v3/site/tools/subset_fonts.py`, and the font files are declared so that Latin wins over Latin Extended for a letter both hold. Reason: every page fetched the full 318 KB Latin Extended serif, first for those letters and then, because of the order, for the dotless i alone. The full files stay as a net for a letter not in the cut, and a test fails if any page fetches one. The front door went from 976 KB to 658 KB.
+- 2026-12-08 · Without WebGL the still keeps the three lines and the label. `v3/site/tools/still.mjs` takes the two pictures from the live opening view (every lamp lit, at the live globe's size) and writes down the view they were drawn from; the page lays that view over the picture as shown and runs the lines to the city the picture was framed on (Hong Kong, the opening city for a visitor with no region). The label has night behind it, solid under the words and soft at the edge. An upright tablet takes the tall picture. Reason: the fallback showed a smaller globe and had lost the page's signature.
+- 2026-12-08 · On a phone the wordmark and the menu are targets at least 48 pixels high and wide. On an upright tablet the city's name is set larger (up to half the window's height for all its lines) and the caption under the lines is balanced over two lines. Reason: the reviewer measured 141 by 23 and 41 by 50, and found an empty band between the name and the stave and a caption that left its last words alone.
+- 2026-12-08 · The middle of the issue page is set large and its notes go to the margin. Each part's note (how to read the stave, what "provisional" means) sits under its heading in the margin column, so the column beside it holds only the thing itself. "Where the voices parted" is a ledger in the reading size: when, what the official figure did, and which voice went the other way, with that voice's own line mark. A screen reader is still given each row as the one plain sentence, and on a phone the row is that sentence. The searches followed are set at the same size, and the one stave gets the height of an open stave. Reason: the reviewer found the middle "plain next to its own head and the chart", a label column and then small paragraphs and lists, and the same clause was printed six times in small type. Nothing was added: the same words, fewer of them shown, at the size the rest of the page reads at.
+- 2026-12-08 · The load, the fall and the arrival were recorded at real speed on a real graphics card (an Apple M4 Max laptop, in its own browser, at 1440 by 900 and in a phone-sized window at three device pixels to one), with the page logging the time of every frame it drew. The fall and the arrival held the display's 120 frames a second with no frame over 20 ms; the one long frame, about 58 ms, comes a third of a second after load, when WebGL starts. Reason: the reviewer would not sign the big moments from recordings stepped frame by frame under software WebGL. Limits, stated so nobody reads more into it: this is one fast laptop, and a phone-sized window on it is not a phone. A mid-range phone has not been measured; that stays on the audit thread's list.
+- 2026-12-08 · After round 4 (front door 8.1, city page with issue page 8.0), four fixes from the review, none of which changes a first screen.
+- 2026-12-08 · An open stave fits a short window. The stave drawn large takes what the opening has left once the measure's name and the words have had their room, the rows thin to 18 pixels where there is a mouse, and under 46rem of height the words are set in two even columns with the notes under the figure. Reason: at 1440 by 700 and below, the chart or the notes were hidden by the rows pinned above and below, and a 1366 by 768 laptop and the preview's own frame are both that short. Every stave of every city fits at 1440 by 700, 1366 by 657 and 1100 by 600; a test checks New York's nine. A phone is unchanged: there the words under a stave run past the opening on a short screen and are read by scrolling, as before.
+- 2026-12-08 · The score runs as plain flow under 36rem of height, not 34rem; under 39.5rem on a touch screen wider than a phone; and under 40rem where the window is also narrower than 60rem. Reason: below those heights the opening cannot hold a chart of 120 pixels and its words. A phone keeps 34rem so the page does not change shape as the browser's bars come and go.
+- 2026-12-08 · A city asked for with the arrow keys or by name keeps the three lines until the pointer next moves by more than 3 pixels. Reason: a mouse left lying on the Earth took the lines for whichever city the turn brought under the drop, and Enter would have opened that city. A test steps six times with the pointer at rest.
+- 2026-12-08 · The drop's "No page yet" note stands to the right of the drop, or to its left where the right would lay it across the three lines, the label, the words or the window's edge. Where neither side is clear it is left out until the drop moves on. Reason: the note sat across the lines beside Hong Kong. A test walks the drop over the ground the lines cross.
+- 2026-12-08 · The still picture is fetched only where it is shown: with no script it is in a `noscript` element, and with script but no WebGL the script takes it out of a `template`. Reason: the 44 KB picture was fetched on every visit and then hidden.
+- 2026-12-08 · The first frame of the front door, a city page and an issue page waits until the whole first screen has arrived. Each page sets an empty marker (`#opened`) at the end of its opening block and the layout tells the browser to hold its first frame for it (`link rel="expect" blocking="render"`). Reason: a browser paints whatever has arrived, and when a page came in pieces it showed the masthead alone for a frame with the city's name in the next one, because the name sits about 10 KB into a city page behind the line drawing. On GitHub's machine that happened in two runs of three on London's page, and Lighthouse then counted every font and script against the name and reported a largest paint of 2.4 seconds for a page it reports at 1.06 seconds when the name is in the first frame. The marker is within the first 6 KB of every page as sent (compressed; the furthest in is 5.2 KB, on Hong Kong's environment page), inside the 14 KB or so of a connection's first round of data, so nothing waits on a real line. Chrome and Safari follow the instruction, and Firefox ignores it and paints as before. Chrome stops waiting when the marked element starts, not when it ends, so the marker is an empty element after the content, not an id on the block. Asking for the scripts' imports and the names font up front was tried first and dropped: it did not change the 2.4 seconds, and it made the page's script run before the first paint.
+- 2026-12-08 · CI keeps Lighthouse's reports for a week (`lighthouse-reports` on the workflow run). Reason: the failed budget above printed only a number. Which element was the largest paint, and when, had to be reconstructed by hand.
+- 2026-12-08 · On a phone an open stave fits the heights a phone's browser leaves the page. As the screen gets shorter the rows thin (30 pixels down to 13, the names down to 11), then the stave drawn large gives up height (136 pixels down to 80), and the sentence sets a little smaller with the screen (24 pixels down to 18). The gaps between the words go from 16 pixels to 12, and two notes in a row sit 6 pixels apart. All nine rows stay pinned. Every size follows the small viewport height and none is a height query, so nothing changes shape as the browser's bars come and go. Reason: the reviewer measured New York at the heights a phone really gives (390 by 745, 390 by 660, 360 by 648) and found one or two of nine staves whole, the worst 165 pixels past the opening, and most visitors will be on a phone. Pinning fewer rows was the other way offered. It was not taken: the whole city staying in sight is what the score is, and thinning the rows got there without it. Measured after, the way the test measures (each stave scrolled to as its row does, the last word above the next pinned row less its margin): every stave of every city fits at 390 by 660, 360 by 672, 412 by 700, 390 by 745 and 390 by 844; a test checks New York's nine at the first four, and that every row is on the screen with its name inside it. What still does not fit: at 360 by 648 one New York stave of nine (Transport) ends 16 pixels past, at 375 by 628 one ends 12 pixels past, at 320 wide three do, and under 34rem of height the score is plain flow as before. Those are read by scrolling a little.
+- 2026-12-08 · On the shortest phones (a browser that leaves under about 600 pixels of height; the reviewer's size for an iPhone SE with its bars showing is 375 by 553) the nine rows still hold and the longer staves are read with a short scroll. Measured on New York at 375 by 553: six of nine staves end past the opening, by 21 to 88 pixels (at 375 by 600, two of nine, by 20 and 41); every chart and every word is reached, only not all at once. Reason: the two ways to close it both cost more than they give. Starting plain flow higher needs a height query, which can change as the browser's bars come and go and reshape the page under the reader, and in plain flow the nine rows are never seen together, which is the one picture the page is built on. A further step of thinning does not get there: rows are at 13 pixels and names at 11, which the reviewer called the floor, and letting the sentence go from 18 to 16 pixels was tried: the worst overrun went from 88 pixels to 58, and the same six still did not fit. The reviewer left this as a small item with the call here, after scoring the city page 8.1. It goes on the audit's list with the real phone run, since this compact form is what most phone visitors get.
+
 ## Thread 4: official data at scale
 
 The method and evidence are in `v3/docs/feasibility/`. This is the list.
@@ -79,3 +144,158 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
   `v3/pipeline/staged/search/` until Thread 8 assembles the city.
 - **2026-12-07 · City ids shared across threads** (`och_pipeline/gazetteer.py`): the v2
   gazetteer, ASCII slug, "-cc" on repeats, New York City kept as `new-york`.
+
+### 2026-12-08: Search files carry each set's own index and the spread between pulls
+
+The alignment method (Thread 7) needs a second form of each search series, and `ratio_to_reference` cannot be one for Economy because Economy is the reference, so its ratio is always 1. Each category now has an optional `index`: the set's own Trends value on its request's 0 to 100 scale ("<1" is 0.5), averaged across pulls and not divided by anything. It also has `index_pull_sd`: the sample standard deviation across pulls, null with one pull. The fields stay optional in the schema, so a file built without raw downloads would still be valid. Reason for not bumping the contract version here: the alignment thread's pull request takes 1.3 and asked for these fields, so they are listed in its 1.3 row. A separate number for two optional fields would collide with it.
+
+### 2026-12-08: The study's raw Trends downloads come into the repo for the index
+
+Hong Kong, New York and London are the only cities with all three voices, so they need the index as well. The study kept its 18 raw Trends CSVs (two pulls of requests A, B and C per city) on the study machine and left them out of its public data. They were copied unchanged, with their manifest and the study's long table, to `v3/pipeline/inputs/study_trends/`, with a hash of each file in `SOURCE.md`. They are Google Trends aggregate values and hold no article text. They sit beside `inputs/study/` and not inside it, because that folder holds only byte copies of the study's `data/public/`. Tests check the hashes, check that the long table is the CSVs, and check that the raw downloads reproduce all 9,864 of the study's defined ratios to Economy. Economy's index comes from request A, as in the pipeline build. Re-pulling these cities was the fallback. It was not needed, and it would have given a series on new term sets and a later end month, not the study's series.
+
+### 2026-12-08: A set's index is left out when it is too coarse to move
+
+The alignment thread found that in a shared request a small set's index barely moves. New York Housing reads 1, then 1.5, 2 and 3 across 22 years, because the largest set in the request fixes the scale. Its yearly change is zero in most months, so a gap test on it measures rounding. Trends reports whole numbers, so a value v carries a rounding error of up to 0.5/v. A set now carries `index` only when its median monthly value is at least 10, which is a 5% rounding error (`index_min_median` in `config/search/pulls.yml`). The threshold was set from that reason, not from the bands it keeps. The result: in the study cities only London Safety, Economy and Health keep an index. On the first pipeline pulls, about a quarter of sets (160 of 657) clear it. Sets below it stay single-form. The fix for the rest is a request per set; see the next entry.
+
+### 2026-12-08: One Trends request per set, for the index
+
+So that most sets get a usable index, the plan adds one request per set per area. That is 1,089 jobs (119 areas plus Hong Kong and New York, 9 sets each), next to the 238 shared jobs, or about 2,200 more pulls at two each. They run on the Mac after every shared request has its two pulls, so they never delay the shares. Study cities go first, then the biggest cities. At the Mac's pace so far (about 300 pulls a day when Google doesn't block), they take a week or more. A granted Trends API would shorten that. Hong Kong and New York use the study's term sets, so the index measures the same searches as the study's shares. The pulls run to November 2026, while the study's end at October. London is left out because its area fails the gate. Grouping sets of similar size into fewer requests would cost a third as many pulls. It was not chosen, because the groups would differ by city and would be chosen from data already seen. A request that Trends answers twice with "not enough data" is dropped instead of being retried every round, because one-set requests for small places will hit that.
+
+## News (Thread 5)
+
+- 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
+  Sun and Metro passed the rule because they are based in London, but they are national
+  papers; the Mail, Mirror and Guardian were already out on share, and the national
+  weeklies were excluded. Items already labeled for these outlets are dropped at build
+  (the panel file is the record). London keeps the Evening Standard, MyLondon, City A.M.,
+  Londonist, LBC and the borough titles.
+- 2026-12-08. **One Newsquest title for London, borough papers included.** The cap keeps
+  This Is Local London and drops Ham&High, the Hackney Gazette, the Newham, Ilford and
+  Romford Recorders and others. They are real borough papers, but they run one shared
+  London feed, and counting them separately would overstate the number of independent
+  outlets. Kept as decided.
+- 2026-12-08. **Test-city panels were reviewed by hand; other cities are not.** About 90
+  exclusions came from reading the three test cities' candidate lists (trade titles,
+  entertainment and lifestyle magazines, fan sites, listings, aggregators, places of the
+  same name abroad). For the other cities the safeguards are the rule itself, the
+  exclusion list as it stands, the 85% about-the-city gate and per-category validation.
+- 2026-12-08. **Test-city labeling ran without a Console balance check.** The batch was
+  estimated at $5.70 (158,222 items) against $144.67 of Ultra credit read earlier the same
+  day; the Mac's browser profile for the Console was not reachable. Nothing can be billed
+  beyond the credit with auto-reload off.
+- 2026-12-07. **Panel stability check before any news category publishes** (Cayden's
+  requirement). Shares were already per outlet, then averaged across the outlets present
+  that month. Every month where the set of outlets changed is now marked in the news file
+  (`method.breaks`). Each city and issue is compared with a series built only from outlets
+  present in 90% of months. "Disagree" is defined in `gates.yml` (news.stable_panel): the two
+  12-month rolling means correlate below 0.8, or the latest 12-month change, the figure the
+  page shows, points different ways (changes under 10% of the level count as no change).
+  Why these: the page shows a 12-month level and its change, so the check tests exactly
+  that; rolling means are used because a single outlet's month is noisy, and 0.8 is a
+  conventional bar for "the same series". With fewer than two steady outlets nothing can be
+  checked and the city's news stays hidden. The comparison is in VALIDATION.md.
+- 2026-12-07. **Presence rule lowered from 90% to 50% of months.** GDELT stopped reading
+  the Evening Standard for 24 months, amNY for 31, the Staten Island Advance for 30 and The
+  Standard (Hong Kong) for 24, so at 90% every strongest local in the three test cities was
+  out and syndicated feeds with steady volume got in. Continuity is still enforced where it
+  matters: the publishing gate needs three outlets present in every month since 2020.
+- 2026-12-07. **Publishers are read from the outlets' own home pages.** A hand list could
+  not keep up: the fourth London run picked 11 more Newsquest titles from outside London.
+  Publishers name themselves in their footers ("Newsquest", "Reach plc", "Schneps Media"),
+  so `news publishers` reads each eligible outlet's home page once and records the match.
+- 2026-12-07. **Not local news, excluded:** OK! magazine, Digital Spy, Artdaily, the
+  Architects' Journal, and Harringay Online (a community forum).
+- 2026-12-07. **One outlet per publisher.** The third London run picked 13 Newsquest titles
+  out of 15, carrying one shared London feed (two are not London papers: Ludlow and Greater
+  Manchester). Counting them as 13 outlets would overstate both the 3-outlet gate and their
+  weight, so a panel keeps the largest title of each publisher in `news_publishers.yml`.
+  The map is hand-kept and grows when a panel shows the pattern.
+- 2026-12-07. **Excluded:** aol.co.uk (aggregator), singtaousa.com (Sing Tao's US edition,
+  not the Hong Kong paper), alarmeringen.nl (Dutch alert feed).
+- 2026-12-07. **Hong Kong's panel balance is described, not corrected.** Three of its five
+  rule outlets are Beijing-aligned. The rule chooses by coverage, not by stance; choosing by
+  stance would be an editorial judgment the method avoids. The method note says so and the
+  page lists the outlets.
+- 2026-12-07. **Home share lowered from 35% to 25%.** After the borough fix, the New York
+  Daily News is New York's most covered city outlet with 89% of its places in the US, but
+  only 26% of its city items name New York because it also covers the nation. National
+  papers stay out at 25% (Mirror 25%, Guardian 23%, Daily Mail 23% for London). This is a
+  panel rule, not a publishing gate; the 85% about-city gate is unchanged.
+- 2026-12-07. **Country-code addresses must match the city's country.** The second run
+  still put a Polish, a Brazilian and two Dutch sites in London's panel with 50-69% of their
+  places in the UK; GDELT's place matching cannot catch that, the web address can. Endings
+  sold as generic names (.io, .tv, .fm, .cc) are ignored. Raising the home-country bar to
+  75% instead was rejected: it would drop Hong Kong's own papers, which name mainland places
+  often.
+- 2026-12-07. **Three more excluded hosts:** a Guadalajara (Spain) paper and a Manhattan,
+  Kansas radio station that GDELT places in London and New York, and a Saint Petersburg host
+  with four months of items placed in London and New York.
+- 2026-12-07. **Outlet panels match boroughs to their city.** The first discovery run found
+  no rule outlets for New York or Hong Kong, because the gazetteer lists Brooklyn, Manhattan,
+  Queens, the Bronx, Kowloon and Victoria as cities of their own and each place went to the
+  nearest one. `config/news_city_parts.yml` lists 35 entries that lie inside another city's
+  own boundary; for news they count as that city and get no news of their own. Neighbouring
+  cities (Giza, Guarulhos, Incheon) stay separate.
+- 2026-12-07. **A place counts only inside the city's own state or province.** GDELT's
+  first-level area code must match the city's most common one, so Newark does not count as
+  New York and Shenzhen does not count as Hong Kong. Same rule in discovery and in the
+  article filter.
+- 2026-12-07. **City-states match GDELT's country entry.** GDELT often places "Hong Kong",
+  "Singapore" and "Macau" as countries, not cities, so that entry counts for the city.
+- 2026-12-07. **Home-country check, 30%.** An outlet joins a panel only if at least 30% of
+  its items that name any place name a place in the city's country. A Polish and a Spanish
+  paper topped London's first list because GDELT put many of their places in London.
+  30% is a starting value, to be checked against the test cities' second run before
+  `gates.yml` is frozen; it is a panel rule, not a publishing gate.
+- 2026-12-07. **An outlet is a registrable domain** (`hk.on.cc` and `orientaldaily.on.cc`
+  are one outlet, on.cc).
+- 2026-12-07. **Excluded hosts added:** stock-exchange announcements (investegate.co.uk),
+  share-price chatter (lse.co.uk), market data (marketscreener.com), a financial newswire
+  republisher (finanznachrichten.de) and TV listings (tvguide.co.uk). None is local news.
+- 2026-12-07. **BigQuery can run in the cloud** when the secret `OCH_GCP_SA_JSON` holds a
+  service-account key; otherwise it runs on the Mac as before. Every query still dry-runs
+  first and runs under a byte cap.
+
+### 2026-12-08: Chinese pages count characters, not spaces
+
+The validation fetch kept a paragraph only if it had six or more space-separated words, and cut openings at 90 words. Chinese has no spaces, so almost every Hong Kong Chinese-language page came back with no opening and counted as unreadable (on.cc 0 of 78, takungpao 0 of 67). Reason for the change: the rule measured the script, not the page. Now two CJK characters count as one word, close to the usual ratio for Chinese text, so a Chinese opening is about 180 characters. `news fetch --retry-unreadable` drops the stored unreadable rows and fetches them again. hket.com and news.mingpao.com refuse the request (403) and stay short; if their cells stay below the sample size, the validation report says so.
+
+### 2026-12-08: A language group too small to sample does not decide a city
+
+Hong Kong's labeled items include a few in languages other than English and Chinese. They form an "other" group, and the validation draw found one readable item in it. A category passes in a city only when it passes in every language group, so that one item would have failed every Hong Kong category, and scoring crashed on it. Rule now: a group with fewer labeled items than `min_language_items` (3,000, the size a language needs to be its own group) is scored and reported, but does not decide whether a category passes. Reason: a group that small cannot be sampled to the 300 the method asks for, and it carries too little weight to move the series. London's "other" group (283 sampled items) decides only if its labeled pool reaches 3,000; the validation report states which way it went. The validation report states the group's size and that it did not decide.
+
+### 2026-12-08: Test-city results, and the gates are frozen
+
+Score and build on the three test cities (validation report: `v3/docs/news/VALIDATION.md`, gates table: `v3/docs/news/GATES.md`):
+
+- New York passes the news gate (94.0% of sampled items about the city, median 476 labeled items a month, at least 5 outlets every month). Economy, Housing, Transport and Governance publish. Safety, Environment, Health and Education pass validation but fail the stable-panel check, so they are hidden. Cost of Living fails validation (kappa 0.52).
+- Hong Kong fails on share about the city: 81.9% against 85%. Outlets (at least 7 every month) and volume (median 818) pass. On the Chinese side Economy, Transport, Environment, Education and Cost of Living fall below kappa 0.61.
+- London fails on share about the city: 83.3%. Every issue also fails the stable-panel check: only two outlets are present in 90% of months, and their series does not track the panel's.
+
+Decision: no gate moves. Cayden's rule is that a gate never moves to let a test city pass, and there is no reason other than the result to move any of these. `gates.yml` is set to `frozen: true` before any other city runs. Hong Kong and London keep their news data files with `published: false` and the reasons in each file's `gate` block.
+
+### 2026-12-08: Tests follow the pipeline's figures, not the study's
+
+Three tests compared the news and validation files with the fall study's published numbers. Once the pipeline's own aggregates are in `v3/pipeline/inputs/news/`, the news files come from those instead, so the tests now recompute every monthly share from the label counts (independently of the build code), check each category's kappa against the scored languages that decide the city, and pin the new gate results. `method.labeling.items_labeled` now gives the city's own count; it was showing the total for all three cities.
+
+### 2026-12-08: Leipzig's gazetteer row is named after a district
+
+The v2 gazetteer names Leipzig's row "Großzschocher" (a district in the south-west of the city) while carrying Leipzig's population, 597,493. `gazetteer.NAME_FIXES` gives it its name, so its id is `leipzig`. The id was never published, so no published id changes.
+
+### 2026-12-08: All-cities BigQuery pull went $0.78 over the approved amount
+
+Cayden approved up to $6 on his card beyond the Cloud credit. The pull ran four queries at list price ($6.25 per TiB, December free tier already used): main extract 1.43 TB $8.14; city filter, cleaning and duplicates 400 GB $2.27; sample draw 38 GB $0.22; monthly counts 8.6 GB $0.05. Total $10.68. With $3.90 of credit left, about $6.78 falls on his card, $0.78 over. Cause: `--cap-usd 9.8` capped each query, not the step, and the city-filter step scales with the number of cities (it was $0.03 for three). Fix: `--cap-usd` is now one budget for the whole step; each query is capped at what is left (`run.Budget`, tested). Cayden was told the same day. No further BigQuery query is needed for labeling.
+
+### 2026-12-08: All-cities labeling, first credit cycle
+
+Submitted 10 batches: 48 cities, 3,404,340 items, estimated $122.73 on this cycle's Ultra credit (approved amount $128, leaving a $10 margin under the logged balance of about $138.49, because the Console balance could not be read). Hong Kong and New York are fully labeled from the test run; 122 cities wait for the next cycle (about 5.2 million items, roughly $190 at the test run's rate).
+
+The planner put cities with the most items first, not the most people, so Tyumen and Omsk went ahead of Singapore. Cayden asked for the largest cities first, which reads as population. The submitted batches stay (cancelling would waste what has already been processed, and the next cycle should cover almost every remaining city anyway). From the next run, `plan_by_city` orders by gazetteer population. Shenzhen has fewer than three panel outlets, so it is not in the news pull at all.
+
+### 2026-12-08: Validation samples only for cities that pass the count checks
+
+The news gate has two checks that need only label counts (3 or more outlets every month since 2020-01, and a median of 300 or more labeled items a month) and one that needs the validation sample (85% about the city). A city that fails a count check cannot publish news whatever its sample says, so `news draw` for the all-cities run first runs the count checks (`precheck_all.json` on the Mac) and draws samples only for the cities that pass. Reason: each validation item costs three coder calls and a page fetch, and the coders' credits are limited. The three test cities keep their test-run validation.
+
+### 2026-12-08: The news freeze sits in the news section of gates.yml
+
+Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
