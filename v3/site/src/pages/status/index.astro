@@ -27,35 +27,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
       What is shown for each city, and what is not yet.
     </PageHead>
 
-    <section class="pg-block pg-block--first" aria-labelledby="stale-h">
-      <h2 id="stale-h">Past their expected update</h2>
-      {
-        stale.length ? (
-          <div class="pg-scroll">
-            <table class="pg-table">
-              <thead>
-                <tr><th scope="col">City</th><th scope="col">Issue</th><th scope="col">Newest figure ends</th><th scope="col">Next was expected by</th></tr>
-              </thead>
-              <tbody>
-                {stale.map(({ c, x }) => (
-                  <tr>
-                    <th scope="row"><a href={`${base}/${c.city.id}/${x.issue}/`}>{c.city.name}</a></th>
-                    <td>{issues.find((i) => i.id === x.issue)?.name}</td>
-                    <td>{x.last && <span data-trace={x.last.ptr}>{day(x.last)}</span>}</td>
-                    <td>{x.expected && <span data-trace={x.expected.ptr}>{day(x.expected)}</span>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p class="pg-say">None. Every official series is within its expected update.</p>
-        )
-      }
-      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
-    </section>
-
-    <section class="pg-block" aria-labelledby="all-h">
+    <section class="pg-block pg-block--first" aria-labelledby="all-h">
       <h2 id="all-h">Every city</h2>
       <p class="pg-note">
         Official figures by issue, then news and search for the city as a whole. <span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span>
@@ -88,6 +60,35 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
         </table>
       </div>
     </section>
+
+    <section class="pg-block" aria-labelledby="stale-h">
+      <h2 id="stale-h">Past their expected update</h2>
+      {
+        stale.length ? (
+          <div class="pg-scroll">
+            <table class="pg-table st-stale">
+              <thead>
+                <tr><th scope="col">City</th><th scope="col">Issue</th><th scope="col">Newest figure ends</th><th scope="col">Next was expected by</th></tr>
+              </thead>
+              <tbody>
+                {stale.map(({ c, x }) => (
+                  <tr>
+                    <th scope="row"><a href={`${base}/${c.city.id}/${x.issue}/`}>{c.city.name}</a></th>
+                    <td>{issues.find((i) => i.id === x.issue)?.name}</td>
+                    <td>{x.last && <span data-trace={x.last.ptr}>{day(x.last)}</span>}</td>
+                    <td>{x.expected && <span data-trace={x.expected.ptr}>{day(x.expected)}</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="pg-say">None. Every official series is within its expected update.</p>
+        )
+      }
+      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
+    </section>
+
   </div>
 </Base>
 
@@ -131,5 +132,38 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
   }
   .st-table th[scope='row'] a {
     color: var(--fg);
+  }
+  /* On a phone each late series is two short lines: where and what, then when. */
+  @media (max-width: 40rem) {
+    .st-stale thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .st-stale tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 0.6em;
+      padding-block: 0.5em;
+      border-bottom: 1px solid var(--rule);
+    }
+    .st-stale th,
+    .st-stale td {
+      padding: 0;
+      border: 0;
+    }
+    .st-stale td:nth-child(3),
+    .st-stale td:nth-child(4) {
+      grid-column: 1 / -1;
+      color: var(--fg-2);
+    }
+    .st-stale td:nth-child(3)::before {
+      content: 'Newest figure ends ';
+    }
+    .st-stale td:nth-child(4)::before {
+      content: 'Next was expected by ';
+    }
   }
 </style>

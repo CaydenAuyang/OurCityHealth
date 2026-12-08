@@ -8,6 +8,7 @@
 import '../styles/score.css';
 import type { CityVM, IssueVM } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks, type ScoreVoice } from '../lib/score';
+import { questionsOf } from '../lib/questions';
 import { attentionSentence, gapSentence, officialReading } from '../lib/sentence';
 import Parts from './Parts.astro';
 import Traced from './Traced.astro';
@@ -135,8 +136,9 @@ const rows = issues.map(view);
                 <div class="stave__says">
                   {
                     o ? (
-                      o.components.map((k) => {
+                      o.components.map((k, ki) => {
                         const r = officialReading(o, k);
+                        const q = ki === o.components.length - 1 ? questionsOf(city.id).find((x) => x.issue.id === issue.id) : undefined;
                         return (
                           r && (
                             <p class:list={['reading', { 'reading--none': r.figure.length === 0 }]}>
@@ -147,6 +149,8 @@ const rows = issues.map(view);
                               )}
                               <span class="reading__rest">
                                 <Parts parts={r.rest} />
+                                {/* The short answer, as the reading's last words: it adds no block. */}
+                                {q && (<>{' '}<a class="reading__q" href={`${base}/${city.id}/${q.slug}/`}><span class="ul">Short answer</span><span class="visually-hidden">: {q.text}</span></a></>)}
                               </span>
                             </p>
                           )

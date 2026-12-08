@@ -47,11 +47,17 @@ def test_search_and_alignment_checks():
         assert not gates.search_area_check(scope)["passes"]
     assert gates.search_sparse_check(0.10)["passes"]
     assert not gates.search_sparse_check(0.101)["passes"]
-    assert gates.alignment_check(48)["passes"] and not gates.alignment_check(47)["passes"]
-    assert not gates.alignment_check(None)["passes"]
+    # Alignment: the matched periods cover four years, and there are at least eight of them.
+    assert gates.alignment_gate(48, 48)["passes"]  # monthly, four years
+    assert not gates.alignment_gate(47, 47)["passes"]
+    assert gates.alignment_gate(16, 48)["passes"]  # quarterly, four years
+    assert gates.alignment_gate(8, 96)["passes"]  # yearly, eight years
+    yearly = gates.alignment_gate(7, 84)
+    assert [c["id"] for c in yearly["checks"] if not c["passes"]] == ["matched_periods"]
+    assert not gates.alignment_gate(None, None)["passes"]
 
 
-def test_gates_are_the_briefs_starting_values_and_news_is_frozen():
+def test_gates_are_the_briefs_starting_values_and_news_and_alignment_are_frozen():
     """News frozen 2026-12-08 after the test cities, with no news threshold moved."""
     t = gates.thresholds()
     assert t["frozen"] is False and t["official"]["frozen"] is True
@@ -60,7 +66,9 @@ def test_gates_are_the_briefs_starting_values_and_news_is_frozen():
     assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")
     assert t["news"]["min_median_items_per_month"] == 300
     assert t["news"]["min_share_about_city"] == 0.85 and t["news"]["min_kappa"] == 0.61
-    assert t["alignment"]["min_matched_periods"] == 48
+    # Alignment was restated and frozen by Thread 7 before any alignment figure existed: the
+    # brief's 48 periods meant four years of monthly data.
+    assert t["alignment"] == {"frozen": True, "min_matched_months": 48, "min_matched_periods": 8}
 
 
 def test_what_the_three_cities_measure(built):

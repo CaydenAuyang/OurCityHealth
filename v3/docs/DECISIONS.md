@@ -304,6 +304,47 @@ The news gate has two checks that need only label counts (3 or more outlets ever
 
 Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
 
+## Thread 7: alignment and gaps
+
+The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
+
+- 2026-12-08 · Started on the official and news data that exist, without waiting for search (Cayden). Search plugs in when its files carry a second form.
+- 2026-12-08 · Alignment and gaps are computed from the built voice files (`official/`, `news/`, `search/`), whatever their basis, in one step at the end of the build. Reason: a pair is then computed from exactly the figures a page shows, and a new city or voice needs no new code.
+- 2026-12-08 · The interval comes from surrogates (the attention series redrawn with its own rhythm and shuffled timing), not the study's 12-month block bootstrap. Reason: on unrelated made-up series the block bootstrap excluded zero 8% to 31% of the time, and the surrogates about 5%.
+- 2026-12-08 · Surrogates are made month by month and then averaged over the official value's window. Reason: quarterly and yearly pairings then get the right spread from the same rule as monthly ones.
+- 2026-12-08 · The series is mirrored before it is redrawn, and its mean is kept with a random sign. Reason: without these, redraws of a sluggish series had shorter runs than the data, and the gap test flagged unrelated made-up series up to 18% of the time.
+- 2026-12-08 · Tried and dropped: redraws that also keep the series' exact spread of values (amplitude adjustment). Reason: on made-up series they made the gap test flag unrelated pairs about twice as often.
+- 2026-12-08 · The interval is never narrower than for the same number of independent points. Reason: surrogates that happen to agree must not give a tight interval on a short series.
+- 2026-12-08 · Alignment gate restated and frozen: the matched periods cover 48 months or more, and there are 8 or more of them. This replaces "48 matched periods". Reason: the brief's 48 meant four years of monthly data; counted in periods a yearly series needs 48 years. Eight is the fewest points at which a true correlation of 0.8 clears zero three times in four (67% at 7, 76% at 8, 82% at 9). The choice was made before any pair was computed and does not change which pairs pass today: yearly indicators have 6 periods against news and about 21 against search.
+- 2026-12-08 · When the gate fails, no figure is computed for the pair. Reason: a correlation over six points would be read by someone.
+- 2026-12-08 · Bands are read off the interval: high (all at or above 0.5), middle (all above zero), low (includes zero, inside -0.5 to 0.5, reliability 0.6 or more), opposite (all below zero), unclear (anything else). Reason: the brief asks for bands by default, and a band from a point estimate would hide the width. 0.5 is the usual mark for a large correlation.
+- 2026-12-08 · Reliability is the share of the attention series' yearly-change movement that carries from one month to the next. Classes: high at 0.8, moderate at 0.6. Reason: noise weakens a correlation, so "low" must not be given to a noisy series and ranks must compare like with like.
+- 2026-12-08 · Ranks are ranges from interval overlap, given only among published pairs for the same issue, the same indicator from the same publisher in the same unit and frequency, and the same reliability class, never in the low class. A position is given only where the intervals separate. Reason: the brief's rule, and two cities measured by different indicators are not comparable.
+- 2026-12-08 · A gap must show in the share and in a level form (news: items per outlet). Share with log-ratio does not count as two forms. Reason: the log-ratio is the share rescaled, so both fall when another issue's share rises. The level form does not.
+- 2026-12-08 · Search has no second form yet (`ratio_to_reference` moves with the Economy set), so search bands are marked single-form and no search gap is tested. The slot is a per-set `index` in `search/{city}.json`. Reason: flagging on one form would break the brief's rule.
+- 2026-12-08 · Gap size is the smallest of the three movements in each period, in units of each series' own yearly swing, and a run needs a mean of 0.5. Reason: one loud series cannot carry a gap, and 0.5 is the usual mark for a medium effect.
+- 2026-12-08 · The gap test's family for false-discovery control is every pair tested, published or not. Reason: the brief says all pairs, and testing only published pairs would let the gates choose the family.
+- 2026-12-08 · `gaps/{city}.json` lists flagged gaps under `gaps` and every run that met the months, size and two-form rules under `tests`, with its p-value. Reason: a reader can see what was looked at and did not pass. Only `gaps` are gaps.
+- 2026-12-08 · Yearly changes the official file marks as crossing a break are left out and end a run. Months where the news outlet set changed are not left out. Reason: an official break compares two different counts; outlet changes happen every year and the news gate's stable-panel check already guards them. No special rule for 2020 to 2022.
+- 2026-12-08 · Added a third pairing, news with search, and a city-level figure (mean across a city's published pairs, three or more). Reason: Governance has no official series, so news with search is its only pairing; and a page needs one line about the city as a whole.
+- 2026-12-08 · The same figures are computed on the backup indicator and stored under `backup`, without a gap test. Reason: a reader can see whether the reading depends on the choice of indicator.
+- 2026-12-08 · Each pair's random draws are seeded from the city, issue and pairing. Reason: adding a city does not change another city's figures.
+- 2026-12-08 · Contract 1.3: new fields in `alignment.json` and `gaps/{city}.json`; a city has a gaps file when it has news or search. The study's pair table and runs leave `v3/data/`. Reason: they used the method the study itself showed to be too confident. They stay in the study's repository and in `tests/test_study_reproduction.py`.
+- 2026-12-08 · The made-up-series results are stored as a data file (`v3/pipeline/inputs/alignment/calibration.json`) and carried in `methods.json`. The page `alignment/calibration.md` is written from it, and a test fails if they differ or if the thresholds have changed since the run. Reason: a page can quote the results like any other figure, and the sentence in `alignment.json` reads its figures from the file. No figure is typed in.
+- 2026-12-08 · Known limit, stated on purpose: with seven years of news no gap can be confirmed, because two unrelated sluggish series often move apart for a year or two. Reason: on made-up series even a large planted gap is not told from chance at 83 months. The thresholds were not loosened to produce flags.
+- 2026-12-08 · `gaps/{city}.json` carries `method.caution`: an empty list means no gap could be confirmed, not that the voices agree. Reason: a page can show it beside an empty gap list without anyone typing it again.
+- 2026-12-08 · The interval level in the method sentences is read from `thresholds.yml`, like every other figure in them. Reason: rule 1, no typed numbers.
+- 2026-12-08 · Two site sentences changed in this thread, on the Methods (in full) and Limits pages. They said the gap bands were the study's and provisional, which this data makes false. They now switch on the data: while any city's gaps file is `provisional` the old sentence shows, and otherwise the page gives the rule, how many pairs were tested and passed, and what an empty list means, all read from the gaps files. Reason: `v3` should not say something untrue between this merge and the pages thread's next one. The pages thread owns those pages and may rewrite them.
+- 2026-12-08 · One fix in the pages thread's `Assemble.astro` (the stave on the Methods page). Its closing step was numbered as if a gap step always came before it, so with an example that has no gap the last part never drew and two browser tests failed. The closing step now counts the gap step only when there is one. Reason: this data has no confirmed gap, which is the first time that path ran.
+- 2026-12-08 · The gap rule stays as committed although it confirmed no gap. After the results, a check showed why runs are short on monthly series: attention jitters from month to month, one sign flips, and the run ends. Reading the 12-month averages instead would find more runs. It was not done. Reason: changing the rule after seeing that nothing was flagged is what committing first was meant to prevent. If Cayden wants it, it is a second version of the rule, scored on made-up series and committed before it is run, and the audit thread should judge it.
+- 2026-12-08 · No guard was added for a coarse second form (a search index that reads 1, 2 or 3 for years). Reason: a guard chosen after seeing which bands it would keep is a threshold tuned to a result. The fix belongs in the data: the search thread was told what the index needs.
+- 2026-12-08 · A second version of the gap rule, which reads every yearly change averaged over 12 months, at half the false-discovery rate (2.5%). Reason: the charts draw 12-month averages, so that is the gap a visitor sees, and version 1's single months end a run on one month of jitter. This was offered to Cayden as the recommended option. He was away, and his standing rule is to take the recommended option, record it and tell him afterwards, so it was taken. He can reverse it. Safeguards: version 2's thresholds, code and made-up-series results were committed before it was run on any city, it is run once, and version 1 and its empty result stay on record (`thresholds.yml`, `ALIGNMENT.md`). The audit thread should look at both.
+- 2026-12-08 · The latest `v3` was merged in before version 2 was run (the search index from Thread 6, the official series changes from Thread 4, Thread 8's fixes), so its one run was on the data the site will show. Reason: running it first and rebuilding after the merge would have been two runs on two sets of data.
+- 2026-12-08 · Version 2 was run: 18 pairs tested (16 news, 2 London search), no gap confirmed. Version 1 on the same data also confirms none. Version 2 is the rule in force. Every `gaps` list stays empty and the files stay `final`.
+- 2026-12-08 · A fault found on that run was fixed, and the result above is from the corrected code. As first run, version 2 flagged New York, Cost of Living, news: one six-month run with p at 1 in 100,001. The redraws for that pair had missing values at the first four periods it was read at (the share is zero in 12 months, so the log-ratio, and with it the months the redraws cover, starts later), every redraw scored zero, and nothing could beat the pair. Fix: the pair is averaged over the months its redraws cover and no others, and a gap test stops with an error if any redraw has a missing value. Reason this is a correction and not tuning: it has no setting in it, the rule already says the pair and the redraws are read alike, the made-up-series results are unchanged by it (40 made-up pairs gave identical runs and p-values), and with valid redraws of the two gap forms alone the same run has p about 0.58. The full account is in `ALIGNMENT.md`. The audit thread should read it.
+- 2026-12-08 · The made-up cities' planted gap is now six times the usual yearly swing (was four), and a second test keeps the four-times case. Reason: the build tests need a confirmed gap to check what the build writes, and version 2 at 2.5% does not confirm the four-times gap among 16 pairs (it places it, with the smallest p). No threshold was changed. That strictness is written down as a limit.
+- 2026-12-08 · No third version of the gap rule. Reason: the rule as the brief states it confirms nothing on these three cities in either version, and the made-up cities show it can miss even a large clean gap. Loosening it now would be a third look at the same cities. If Cayden wants gaps to show, the change has to be designed on made-up series alone and judged on cities that have not been run. That is his call, and the audit's to review.
+
 ## Thread 8: pages at scale (the parts that do not wait on alignment)
 
 - **2026-12-08 · Which cities are listed.** A city is listed while the gates are not frozen, and
@@ -347,3 +388,58 @@ Merging `v3` brought the official thread's pattern: each voice's section carries
   methods, the lead issue rule where it reads gaps, and assembling the staged search files for
   new cities.
 
+
+### Thread 8, part 2: the design review's fixes (2026-12-08)
+
+The reviewer scored the new page types against the bar of 8 and listed twelve fixes
+(`/mnt/project-files/art-direction/pages-at-scale/REVIEW.md`). They were worked in its order.
+
+- **Every page head fills the first screen and ends in lines.** Question pages, rankings index,
+  Methods, Methods in full, About, Limits, Data, Status, Changelog, Report, Add your city and
+  Find open on a full-height head whose foot draws one issue's voices with no words and no
+  motion (`HeadLines.astro`). On question pages the line is that question's own figure; elsewhere
+  it is the Methods example, chosen by rule. A graphic with no labels adds no block, so the
+  count stays at five, and the first screen no longer has an empty half. The first screen test
+  now covers every page type at eight sizes, and counts a chart with its own labels as one block,
+  as the reviewer's tool does.
+- **No firm answer the figure cannot carry.** A count (crimes, deaths, people in shelters)
+  answers "Not clearly" when the change is inside the range plain chance gives a count of that
+  size: twice the square root of the two years' totals, scaled to the stored rate. A rare rate
+  (road deaths per 10,000, killed per 100,000) answers "Not clearly" when the change is smaller
+  than the series' own usual year-to-year swing (the median absolute 12-month change, breaks
+  left out), because chance on a rate needs the population behind it, which the data does not
+  carry. Applying the usual-swing test to every series was tried first and turned 136 answers to
+  "Not clearly", most of them on large, steady series where a small change is real, so it was
+  narrowed to the two cases where small numbers mislead. Both figures still show, and the page
+  says which rule applied. Today 52 questions answer "Not clearly".
+- **Hand-written phrases per measure** (`src/config/questions.ts` `phrases`) carry the words
+  after the figure ("12.4% of the workforce on average over the year to …"), so no unit string
+  is shown raw in an answer. "Keep in mind" notes are rewritten in plain words by the start of
+  the stored caveat (`src/config/notes.ts`); the stored caveat stays on the issue page. The
+  "cannot be compared" sentence moved from the answer to the notes below the first screen.
+- **Rankings say who is not in them,** by name, never by count (a count would be a number no
+  file stores): cities on the site in the same countries with a figure on the issue that is
+  measured another way, each linked to the ranking it is in. A wider area is named "greater
+  city" with one clause saying what that is. The whole row is the link (at least 44 px), and a
+  city page's link lands on the city's own row, which is marked. **Boroughs are left out of
+  rankings** (`src/config/places.ts`) until the place list stops listing them as cities: a
+  ranking must not publish a place that is not a city.
+- **Getting around.** Rankings and Find are in the header on every page; the site's own links
+  sit at the top of the footer, above the city index.
+- **Search reads everyday words.** Each issue has a short hand-written list (crime, police for
+  Safety; jobs, work for Economy; rent, homes for Housing; `src/config/search.ts`), matched
+  alongside the page titles, so "new york crime" and "chicago jobs" find those cities' pages.
+  The number of results is spoken, arrow keys move between the field and the results, and the
+  directory below sits in columns with no holes.
+- **Each open stave ends with its short answer,** as the last words of its reading, so it adds
+  no block and gives the question pages a way in from the city page.
+- **Share pictures.** The home picture is the Earth at night under the words, as the front door
+  opens, with the wordmark once. A city's or question's band of lines takes the room between the
+  last word and the foot (at least 150 px, checked by `npm run share`) at the score's own scale,
+  cropped to the staff and the lines. A question shows its answer word above the question. A
+  ranking shows the page's own title (its metaTitle where the title holds a digit, the same
+  words without it) and its rows as bars, a shape with no figure.
+- **Status** shows its grid first and its long table second, in two-line rows on a phone.
+- **Wording.** The news check is described as what ran: three independent models and the
+  publishers' own sections (`validation/*.json` lists Claude Sonnet, Gemini Flash-Lite and GPT as
+  coders A to C). The Methods description no longer says "one score per city".

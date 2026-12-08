@@ -62,4 +62,17 @@ search:
   release_lag_months: 1
 
 alignment:
-  min_matched_periods: 48
+  # Calibrated and frozen by Thread 7 on 2026-12-08, before any alignment figure was computed
+  # on v3 data. The brief's starting value was "48 matched periods", written with monthly
+  # series in mind: four years. Counted in periods it asks a yearly series for 48 years, which
+  # no pairing can reach, so the rule is restated in the unit it meant.
+  frozen: true
+  # The matched periods must cover this many months: four years of yearly changes, whatever
+  # the indicator's frequency (48 monthly, 16 quarterly or 4 yearly periods).
+  min_matched_months: 48
+  # And there must be this many periods. A correlation over very few points cannot tell a
+  # strong link from none: with a true correlation of 0.8 and independent points, the 95%
+  # interval clears zero in 67% of draws at 7 points, 76% at 8 and 82% at 9. Eight is where it
+  # passes three in four. Monthly and quarterly series pass this whenever they pass the months
+  # rule, so in practice it is the rule for yearly series: eight years.
+  min_matched_periods: 8

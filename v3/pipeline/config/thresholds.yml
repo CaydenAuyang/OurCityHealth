@@ -1,0 +1,133 @@
+# Alignment and gap thresholds (BRIEF.md section 5: "Commit the thresholds file before
+# computing any flag on new data").
+#
+# Committed on 2026-12-08, before any alignment figure or gap flag was computed on v3 data.
+# Every value comes from a reason stated beside it or from made-up series with known answers
+# (v3/pipeline/tests/test_alignment_made_up.py; the method is in v3/docs/ALIGNMENT.md). None
+# was tuned on a city, and none may be moved to make a city's result appear or disappear.
+#
+# Changing a value after this commit: write the reason beside it and in v3/docs/DECISIONS.md,
+# then rebuild every city. alignment.json and every gaps file record this file's SHA-256, so
+# a change shows in the data.
+version: 1
+committed: "2026-12-08"
+
+# Which forms of an attention series are used (BRIEF.md: a gap needs "agreement between at
+# least two forms of the attention measure").
+#
+# primary: the form every figure is reported in. It is the share, the form the charts draw.
+# level:   the second form a gap must also show in, and a band must not contradict.
+# reported: computed and written out, but they do not count as a second form.
+#
+# Why the second form is fixed and is not "any two of three": a share is a closed sum, so an
+# issue's share falls whenever another issue's share rises. The log-ratio (the log of the
+# share over the rest) is a rescaling of the share and falls with it, so share and log-ratio
+# agreeing shows nothing. The level form counts items or searches for the issue itself and
+# does not move when another issue does. It has a different fault (news: it moves with how
+# many items GDELT reads from an outlet), which is why both are required and neither alone.
+#
+# Search: the level form is a term set's own Trends index. Search files do not carry it yet
+# (ratio_to_reference is the set over the Economy set, so it falls whenever Economy searches
+# rise, and it is constant for Economy itself). Until they do, search has no second form:
+# its bands are marked single-form and no search gap is flagged.
+forms:
+  news:
+    primary: share
+    level: rate_per_outlet
+    reported: [log_ratio]
+  search:
+    primary: share
+    level: index
+    reported: [ratio_to_reference, log_ratio]
+
+matching:
+  # An attention window (the months an official value covers) needs this share of its months.
+  # The fall study's rule, kept.
+  window_min_share: 0.75
+
+interval:
+  # The 95% interval comes from surrogates: the attention series redrawn with its own rhythm
+  # and shuffled timing. On unrelated made-up series the study's block bootstrap excluded zero
+  # far more often than one time in twenty. This method does so about one time in twenty,
+  # across monthly, quarterly and yearly series of 7 to 22 years (the table, with both methods
+  # on the same series, is v3/docs/alignment/calibration.md).
+  level: 0.95
+  # 2,000 redraws fix the spread to within about 2%. The study used 2,000 resamples too.
+  draws: 2000
+  seed: 20261208
+
+bands:
+  # A band is read off the interval, never off the point estimate:
+  #   high      the whole interval is at or above `strong`
+  #   middle    the whole interval is above zero
+  #   low       the interval includes zero and lies inside minus `strong` to plus `strong`,
+  #             so a strong link either way is ruled out
+  #   opposite  the whole interval is below zero
+  #   unclear   anything else: too little information to say
+  # 0.5 is the usual mark for a large correlation (Cohen 1988).
+  strong: 0.5
+  # "low" says the link is weak, and noise alone weakens a correlation (by the square root of
+  # the reliability). At 0.6 a true link of 0.65 would still read as 0.5, so "low" cannot hide
+  # a link much above the strong mark. Below 0.6 the band is "unclear".
+  min_reliability_for_low: 0.6
+
+reliability:
+  # Classes used to keep comparisons like for like: ranks are given only inside one class and
+  # never in the lowest. 0.6 is the mark above. At 0.8 noise shrinks a correlation by about a
+  # tenth at most.
+  moderate: 0.6
+  high: 0.8
+
+gaps:
+  # BRIEF.md: six or more consecutive months.
+  min_months: 6
+  # Mean size of a run, in standard deviations of each series' own yearly change. Each
+  # period's size is the smallest of the official change and the attention change in both
+  # forms. 0.5 means every series moved, on average, at least half its usual yearly swing
+  # (the usual mark for a medium effect, Cohen 1988). Smaller is ordinary wobble.
+  min_size: 0.5
+  # False-discovery rate across every pair tested (Benjamini-Hochberg). The study's level.
+  fdr: 0.05
+  # A pair's p-value is the share of surrogates whose largest gap scores at least as high as
+  # the pair's. Redraws continue in batches of `interval.draws` until this many surrogates
+  # have done so (p is then known to within about a third) or `max_draws` is reached.
+  enough_exceedances: 10
+  # 100,000 redraws resolve p down to 0.00001, which keeps the 5% rate honest for up to
+  # 5,000 pairs. More pairs than that need this raised first.
+  max_draws: 100000
+
+# Version 2 of the gap rule. Written on 2026-12-08, after version 1 (the `gaps` block above)
+# had been run on Hong Kong, New York and London and had confirmed no gap, and committed with
+# its made-up-series results before version 2 was run on any city.
+#
+# Why a second version: version 1 reads each month's yearly change. A monthly count jitters,
+# so one month's sign flips and the run ends, and six months in a row in both forms is rare
+# even where the 12-month averages a chart draws are plainly moving apart. That was seen in
+# the lengths of the runs, not in any result that was wanted. Version 1 stays above, on
+# record, and its result is in v3/docs/DECISIONS.md.
+#
+# What changes, and nothing else does: every yearly change the rule reads (the official
+# figure and both forms of attention) is first averaged over the 12 months up to each period.
+# The redraws are averaged the same way. For a yearly official figure the two versions are
+# the same rule.
+gaps_v2:
+  # The 12-month average is what the charts draw (v3/docs/DESIGN.md), so a gap is the drawn
+  # lines moving in opposite directions. A stretch needs the same share of its months as any
+  # other window (`matching.window_min_share`).
+  smooth_months: 12
+  # As version 1: BRIEF.md, six or more consecutive months.
+  min_months: 6
+  # As version 1, now in standard deviations of each averaged series.
+  min_size: 0.5
+  # Half of version 1's rate. A second rule run after a first found nothing is a second look
+  # at the same cities, and halving the rate is the price of it.
+  fdr: 0.025
+  # As version 1.
+  enough_exceedances: 10
+  # As version 1. 100,000 redraws keep a 2.5% rate honest for up to 2,500 pairs.
+  max_draws: 100000
+
+city_level:
+  # A city's own figure is the mean across its published pairs. With fewer than three it is
+  # an issue's figure, not a city's.
+  min_pairs: 3

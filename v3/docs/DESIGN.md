@@ -432,7 +432,7 @@ CI fails a pull request that breaks a budget. Two steps in `.github/workflows/v3
 - Credit lines. An issue page shows the source's credit line under the headline figure and again under Sources with its terms of use, in the source's own wording where the data file records one (`source.attribution`, data contract 1.2) and as "Source: publisher" where it does not. The city page lists each distinct credit line once, under the score, because its rows are summaries that link to the issue pages.
 - A city with official figures only says "No news figures for this city yet" and "No search figures for this city yet" in the key and under Sources. Pages for those cities are Thread 8's to design; these lines only keep the shared components honest until then.
 - A rate below one is written with two decimal places and axis labels take as many places as their step needs, so 0.16 against 0.15 does not read as "0.2, up from 0.2".
-- The gap bands shown now are the study's own measure and are marked provisional. Thread 7 replaces them with the v3 rule.
+- Gap bands follow the v3 rule (`v3/docs/ALIGNMENT.md`, Thread 7) and are no longer the study's provisional measure. A band is drawn only for a gap listed under `gaps` in `gaps/{city}.json`. A run listed under `tests` is not a gap and is never drawn. Where the list is empty no band is drawn, which means no gap could be confirmed, not that the voices agree.
 - The build publishes `v3/data/` unchanged under `/data/`. The playhead reads from there, and the Data page (Thread 8) can link to the same files.
 
 ## 14. Sign-off

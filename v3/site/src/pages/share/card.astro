@@ -7,6 +7,8 @@ import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-norma
 import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
 import Mark from '../../components/Mark.astro';
 import { BOX, STAFF_LINES } from '../../lib/score';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -20,7 +22,8 @@ import { BOX, STAFF_LINES } from '../../lib/score';
   </head>
   <body>
     <div class="card" data-card>
-      <div class="card__lines">
+      <img class="card__earth" src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" />
+      <div class="card__lines" data-card-band>
         <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
           {STAFF_LINES.map((y, i) => <line class:list={['staff', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
           <g data-card-lines></g>
@@ -29,14 +32,26 @@ import { BOX, STAFF_LINES } from '../../lib/score';
       <p class="card__mast"><Mark /> <span>OurCityHealth</span></p>
       <p class="card__kicker" data-card-kicker></p>
       <p class="card__title display" data-card-title></p>
+      <p class="card__sub" data-card-sub></p>
       <p class="card__foot"><span>Free and non-commercial.</span></p>
     </div>
     <script is:inline>
+      // Draws one card. The title takes the largest size at which it keeps to its lines (one for a
+      // name or an answer word, two or three for a sentence); the band of lines then fills the room
+      // between the last word and the foot, at the score's own scale, so a taller band is a larger
+      // drawing of the same lines, never a stretched one.
       window.drawCard = function (c) {
+        var card = document.querySelector('[data-card]');
+        card.classList.toggle('card--earth', !!c.earth);
+        var bars = c.bars || [];
+        card.classList.toggle('card--silent', !c.lines.length && !bars.length);
+        card.classList.toggle('card--bars', !!bars.length);
         document.querySelector('[data-card-kicker]').textContent = c.kicker;
+        var sub = document.querySelector('[data-card-sub]');
+        sub.textContent = c.sub || '';
+        sub.hidden = !c.sub;
         var t = document.querySelector('[data-card-title]');
         t.textContent = c.title;
-        t.dataset.len = c.title.length > 60 ? 'long' : c.title.length > 26 ? 'mid' : 'short';
         var g = document.querySelector('[data-card-lines]');
         g.innerHTML = '';
         c.lines.forEach(function (l) {
@@ -45,8 +60,41 @@ import { BOX, STAFF_LINES } from '../../lib/score';
           p.setAttribute('class', 'voice voice--' + l.id);
           g.appendChild(p);
         });
-        document.querySelector('[data-card]').classList.toggle('card--silent', !c.lines.length);
-        return document.fonts.ready;
+        var step = 1000 / Math.max(bars.length, 1);
+        bars.forEach(function (b, i) {
+          var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          var h = Math.max(b * 200, 2);
+          r.setAttribute('x', (i * step + step * 0.3).toFixed(2));
+          r.setAttribute('width', (step * 0.4).toFixed(2));
+          r.setAttribute('y', (200 - h).toFixed(2));
+          r.setAttribute('height', h.toFixed(2));
+          r.setAttribute('class', 'bar');
+          g.appendChild(r);
+        });
+        // The drawing keeps the score's scale and drops only the empty room above and below the
+        // staff and the lines, so the band shows the lines' shape at the size it has.
+        var svg = g.ownerSVGElement;
+        svg.setAttribute('viewBox', bars.length ? '0 -40 1000 270' : '0 0 1000 200');
+        if (c.lines.length) {
+          var bb = g.getBBox();
+          var lo = Math.min(bb.y, 48) - 8;
+          var hi = Math.max(bb.y + bb.height, 152) + 8;
+          svg.setAttribute('viewBox', '0 ' + lo.toFixed(1) + ' 1000 ' + (hi - lo).toFixed(1));
+        }
+        return document.fonts.ready.then(function () {
+          var lines = c.earth ? 3 : c.title.length > 60 ? 3 : c.title.length > 26 ? 2 : 1;
+          var size = c.earth ? 64 : lines === 1 ? (c.sub ? 120 : 150) : lines === 2 ? 104 : 72;
+          for (; size > 40; size -= 2) {
+            t.style.fontSize = size + 'px';
+            if (t.getBoundingClientRect().height <= size * 0.92 * lines + 4) break;
+          }
+          var band = document.querySelector('[data-card-band]');
+          var foot = card.getBoundingClientRect().bottom - document.querySelector('.card__foot').getBoundingClientRect().top;
+          var top = (c.sub ? sub : t).getBoundingClientRect().bottom - card.getBoundingClientRect().top + 28;
+          band.style.top = top + 'px';
+          band.style.bottom = foot + 16 + 'px';
+          return { size: size, band: Math.round(630 - top - foot - 16) };
+        });
       };
     </script>
   </body>
@@ -64,15 +112,16 @@ import { BOX, STAFF_LINES } from '../../lib/score';
     overflow: hidden;
     background: var(--daylight);
     color: var(--ink);
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    display: flex;
+    flex-direction: column;
     padding: 48px 64px;
     box-sizing: border-box;
   }
   /* The lines run in a band of their own under the words, so no word sits on a line. */
   .card__lines {
     position: absolute;
-    inset: 452px 0 88px;
+    left: 0;
+    right: 0;
   }
   .card__lines svg {
     width: 100%;
@@ -87,11 +136,43 @@ import { BOX, STAFF_LINES } from '../../lib/score';
   .staff.mid {
     stroke: var(--staff-mid);
   }
-  .card .voice {
-    stroke-width: 4;
+  .card--bars .staff {
+    display: none;
   }
-  .card--silent .card__lines {
-    inset: 480px 0 88px;
+  .card--bars .card__lines {
+    left: 64px;
+    right: 64px;
+  }
+  .card :global(.bar) {
+    fill: var(--ink-2);
+    opacity: 0.55;
+  }
+  .card :global(.voice) {
+    stroke-width: 5;
+  }
+  .card--silent .card__lines,
+  .card__earth {
+    display: none;
+  }
+  /* The home picture: the Earth at night under the words, as the front door opens. */
+  .card--earth {
+    background: rgb(6 9 17);
+    color: var(--daylight);
+  }
+  .card--earth .card__earth {
+    display: block;
+    position: absolute;
+    left: -120px;
+    top: 250px;
+    width: 1440px;
+    height: 900px;
+  }
+  .card--earth .card__kicker,
+  .card--earth .card__foot {
+    color: rgb(232 238 246 / 0.78);
+  }
+  .card--earth .card__foot {
+    display: none;
   }
   .card__mast {
     position: relative;
@@ -115,14 +196,16 @@ import { BOX, STAFF_LINES } from '../../lib/score';
     line-height: 0.9;
     max-width: 1060px;
   }
-  .card__title[data-len='mid'] {
-    font-size: 104px;
-  }
-  .card__title[data-len='long'] {
-    font-size: 68px;
+  .card__sub {
+    position: relative;
+    margin-top: 18px;
+    font-size: 34px;
+    line-height: 1.2;
+    max-width: 1000px;
   }
   .card__foot {
     position: relative;
+    margin-top: auto;
     font-size: 24px;
     color: var(--ink-2);
   }
