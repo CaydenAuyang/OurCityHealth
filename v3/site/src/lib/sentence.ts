@@ -63,10 +63,12 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const brk = breakAcross(o, k);
   const cut = brk && CUTS.has(brk.kind) ? brk : undefined;
   const neutral = Boolean(answerFor(o, k)?.within);
-  const cutWords: Part[] = cut ? [' It is not set against the year before: the way it is ', cut.kind === 'definition' ? 'defined' : 'counted', ' changed in ', period(cut.startT), ', so the figures before and after do not compare.'] : [];
+  // What changed at a cut, in words: a definition, the way it is counted, or the area it covers.
+  const changed = (b: { kind: string }) => (b.kind === 'definition' ? 'the way it is defined' : b.kind === 'geography' ? 'the area it covers' : 'the way it is counted');
+  const cutWords: Part[] = cut ? [' It is not set against the year before: ', changed(cut), ' changed in ', period(cut.startT), ', so the figures before and after do not compare.'] : [];
   const flagWords: Part[] = brk && !cut ? [' The publisher marks a break in this series in ', period(brk.startT), ', so part of this change may come from how it is measured.'] : [];
   if (o.displayKind === 'yoy' && cut) {
-    return { figure: [], rest: ['The change on a year earlier is not given for ', when, ': the way it is measured changed in ', period(cut.startT), '.'] };
+    return { figure: [], rest: ['The change on a year earlier is not given for ', when, ': ', changed(cut), ' changed in ', period(cut.startT), '.'] };
   }
   if (o.displayKind === 'yoy') {
     if (!k.rate) {

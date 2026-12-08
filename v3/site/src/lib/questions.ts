@@ -74,7 +74,7 @@ function fiveYears(o: OfficialVM, k: OfficialComponent): { now: Derived; then: D
   const line = o.smoothed ? k.trend : k.display;
   const now = line[line.length - 1];
   const then = now && line.find((p) => p.t === now.t - 60);
-  // Not across a change of definition or method: the two would not count the same thing.
+  // Not across a change of definition, method or area: the two would not count the same thing.
   if (now && then && o.breaks.some((b) => CUTS.has(b.kind) && b.t > then.t - (o.smoothed ? 11 : 0) && b.t <= now.t)) return undefined;
   return now && then ? { now, then } : undefined;
 }

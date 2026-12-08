@@ -550,3 +550,12 @@ The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left 
   and the search tests wait for it before reading. Reason: the tests read the links straight after
   typing, before the lazily loaded index had answered, and failed on a slow runner (reproduced by
   holding the index back 2.5 s: 0 links at once, 2 once answered).
+- **A change of area is a cut; a survey reweighting is said, not cut** (integrator's question after
+  PR 17). `geography` joins `definition` and `method` in `CUTS` in `src/lib/compare.ts`: when a
+  publisher redraws the area a series covers (BLS redrew its CPI areas in January 2018), the
+  figures before and after describe different places, so they are not compared and the sentence
+  says "the area it covers changed". `survey` joins `MEASURED` only: a reweighting (the Labour
+  Force Survey, March 2020) keeps the thing counted and changes how it is estimated, so the
+  comparison stands with the note that part of the change may come from how it is measured. Today
+  none of the 30 geography or 5 survey breaks falls inside a year-on-year window, so no page
+  changes; the rule is there for when one does.

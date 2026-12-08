@@ -31,9 +31,9 @@ export function decimalsOf(o: OfficialVM, k: OfficialComponent): number {
 }
 
 /** Breaks that mean the figures before and after do not count the same thing. */
-export const CUTS = new Set(['definition', 'method']);
+export const CUTS = new Set(['definition', 'method', 'geography']);
 /** Breaks that say something about the measure, not about people's behaviour. */
-const MEASURED = new Set(['definition', 'method', 'series']);
+const MEASURED = new Set(['definition', 'method', 'geography', 'series', 'survey']);
 
 /**
  * The months the comparison reads, earliest and latest. A yearly figure reads its own year and

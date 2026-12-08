@@ -87,7 +87,7 @@ export interface OfficialVM {
   construction: string;
   caveats: string;
   /**
-   * Breaks the data file marks in the series. `kind`: definition or method (the figures before and
+   * Breaks the data file marks in the series. `kind`: definition, method or geography (the figures before and
    * after do not count the same thing), series (the publisher flags a break), behavior (people's
    * behaviour changed, the measure did not). `t` is the first month after the break.
    */
