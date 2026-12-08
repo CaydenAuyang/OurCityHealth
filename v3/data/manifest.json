@@ -31,8 +31,8 @@
    "bytes": 33792
   },
   "cities.json": {
-   "sha256": "ab525a9c2174c79ab97840558fb53180f13f4e888828d55a6329bff7ae6add12",
-   "bytes": 4398
+   "sha256": "55746bcdb0d8e5d47d1c31b60a2c5367533c613911ff887a22e355f218f1f706",
+   "bytes": 4221
   },
   "gaps/hong-kong.json": {
    "sha256": "2075f3ab33032c24e0f6304aa894dc2595ad676e915a1ed9e3c2d41369e862b3",
@@ -51,16 +51,16 @@
    "bytes": 7038
   },
   "news/hong-kong.json": {
-   "sha256": "b98442ad9c54b87c139925a57dd31e4bccb447765c7968ce6a896d298135e86d",
-   "bytes": 59510
+   "sha256": "cc12c6d65e49ca19b7b37d7382ce76a52a70fcce4ea555fb70fe0668d8184714",
+   "bytes": 47139
   },
   "news/london.json": {
-   "sha256": "62d379e2e882aa7d0fb00420648ba795273f739c4a4a35cdeeb1eace5e6d9db0",
-   "bytes": 61278
+   "sha256": "89b4a42c8b53d1ea5c0c7616c8eecf40ea96d9e43c4217bd0ac57960cc69290b",
+   "bytes": 47743
   },
   "news/new-york.json": {
-   "sha256": "d6b6aaae0937e8b2ef59c885eca8fec2a6bdb1ec8d5341ec4289d12b14a4a90a",
-   "bytes": 58195
+   "sha256": "ae8286c1a73f81c261d991891b63a74cca54c2d763af9754c413442972d4edb8",
+   "bytes": 46940
   },
   "official/hong-kong/cost_of_living.json": {
    "sha256": "45a4a15ebdad210aaf1c9fb0d6494fd5beb0f537a12d63c81e41e60fd20226b0",
@@ -171,20 +171,20 @@
    "bytes": 107827
   },
   "status.json": {
-   "sha256": "74a8e1c18655006da57c7bc6282c0adb15b6fe28777f1c7552d07e3f4c1f208f",
-   "bytes": 8668
+   "sha256": "29152c6878ae6820f0bc04dcd227fc3afbd855d556e4e348ff9f778abe5bdd0c",
+   "bytes": 8660
   },
   "validation/hong-kong.json": {
-   "sha256": "609645b0c3fd3aea61ecf5fdee20bffa1f860c934f948670a638021afb4bb36d",
-   "bytes": 6045
+   "sha256": "f641ed83e06953982cd5f99a0b7be880a125f63ebcb5dea62503afa7b765a416",
+   "bytes": 19878
   },
   "validation/london.json": {
-   "sha256": "a65fe4efdadce466a3f52489721267a2064fbb77811c8404750673609feb6245",
-   "bytes": 7370
+   "sha256": "5d0f06e179d4c7de7401e6f7697663973c5dc5dae9d5c2f3bffc750b8b0f4c93",
+   "bytes": 16682
   },
   "validation/new-york.json": {
-   "sha256": "f5cc88ae0af65fcf47ee27cc4fb4976d2db9eed643a06e89b38fe20602a8ee8e",
-   "bytes": 5999
+   "sha256": "2a677c462dd22c5a7b391b4a38b039d6602c7ce9604bdac067194a49118e7b7f",
+   "bytes": 12935
   }
  }
 }

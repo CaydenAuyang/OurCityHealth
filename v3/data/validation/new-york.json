@@ -1,81 +1,125 @@
 {
  "contract_version": "1.0",
  "city": "new-york",
- "basis": "study",
+ "basis": "pipeline",
  "status": "final",
- "what_this_measures": "Agreement between two independent AI coders. It does not show that either coder matches a human reader.",
- "note": "The study checked labels with a second AI coder and a third pass. v3 asks for three coders from different model families and for publishers' own sections as a reference. Neither is in this file yet.",
+ "what_this_measures": "How often the labeler, which saw only the headline words in each web address and GDELT's topic tags, agrees with three independent models that read the real headline and opening lines. The reference is the label at least two of the three gave.",
+ "note": "Checked by three independent models and against publishers' own sections. Figures above are for the largest language sample (eng); consistency.by_language has every language.",
  "threshold": 0.61,
  "coders": [
   {
-   "role": "first",
-   "model": "claude-haiku-5-5",
+   "role": "coder_a",
+   "model": "claude-sonnet-5-5",
    "model_details": {
-    "listed_name": "Claude Haiku 5.5",
-    "version": "2026-10-07",
-    "listed_on": "2026-11-17"
+    "listed_name": null,
+    "version": "claude-sonnet-5-5",
+    "listed_on": "2026-12-07"
    },
-   "reads": "An AI language model reading headline words from the web address plus GDELT theme tags."
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
   },
   {
-   "role": "second",
+   "role": "coder_b",
    "model": "gemini-3.5-flash-lite",
    "model_details": {
-    "listed_name": "Gemini 3.5 Flash Lite",
-    "version": "3.5-flash-lite-07-2026",
-    "listed_on": "2026-11-17T23:08:50Z"
+    "listed_name": null,
+    "version": "gemini-3.5-flash-lite",
+    "listed_on": "2026-12-07"
    },
-   "reads": "A second AI language model from a different model family, blind to the first coder's labels, reading the real headline and opening lines."
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
   },
   {
-   "role": "third pass",
-   "model": "gemini-3.1-flash-lite",
+   "role": "coder_c",
+   "model": "gpt-6.1-terra",
    "model_details": {
-    "listed_name": "Gemini 3.1 Flash Lite",
-    "version": "3.1-flash-lite-05-2026",
-    "listed_on": "2026-11-17T23:08:50Z"
+    "listed_name": null,
+    "version": "gpt-6.1-terra",
+    "listed_on": "2026-12-07"
    },
-   "reads": "a different AI model from the second coder, reading the same real headlines and opening lines"
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
   }
  ],
  "sample": {
-  "n_items": 300,
-  "effective_n": 157.881,
+  "n_items": 298,
+  "effective_n": null,
   "by_language": {
-   "eng": 300
+   "eng": 298
   },
   "by_period": {
-   "2019-2022": 103,
-   "2023-2026": 102,
-   "2015-2018": 95
+   "2026": 32,
+   "2020": 46,
+   "2023": 76,
+   "2025": 43,
+   "2021": 24,
+   "2022": 34,
+   "2024": 43
   },
   "by_outlet": {
-   "gothamist": 104,
-   "nbcnewyork": 100,
-   "nydailynews": 96
+   "cbsnews-newyork": 32,
+   "nydailynews-com": 20,
+   "brooklyneagle-com": 6,
+   "crainsnewyork-com": 42,
+   "amny-com": 44,
+   "gothamist-com": 52,
+   "bkreader-com": 33,
+   "amsterdamnews-com": 31,
+   "silive-com": 9,
+   "qchron-com": 18,
+   "nytimes-nyregion": 11
   }
  },
  "overall": {
-  "kappa": 0.7614448266995036,
-  "kappa_ci_low": 0.6902152071279926,
-  "kappa_ci_high": 0.8249872267429033,
-  "agreement": 0.8055300961194107
+  "kappa": 0.854012,
+  "kappa_ci_low": 0.787523,
+  "kappa_ci_high": 0.918514,
+  "agreement": 0.875528
  },
  "about_city": {
-  "share_about_city": 0.923756,
-  "share_not_about_city": 0.07624441122087701,
+  "share_about_city": 0.939936,
+  "share_not_about_city": 0.060064,
   "by_outlet": {
-   "gothamist": {
-    "n": 104,
-    "share_not_about_city": 0.028846153846153848
+   "amny-com": {
+    "n": 44,
+    "share_not_about_city": 0.0
    },
-   "nbcnewyork": {
-    "n": 100,
-    "share_not_about_city": 0.11
+   "amsterdamnews-com": {
+    "n": 31,
+    "share_not_about_city": 0.032258
    },
-   "nydailynews": {
-    "n": 96,
-    "share_not_about_city": 0.041666666666666664
+   "bkreader-com": {
+    "n": 33,
+    "share_not_about_city": 0.0
+   },
+   "brooklyneagle-com": {
+    "n": 6,
+    "share_not_about_city": 0.0
+   },
+   "cbsnews-newyork": {
+    "n": 32,
+    "share_not_about_city": 0.0625
+   },
+   "crainsnewyork-com": {
+    "n": 42,
+    "share_not_about_city": 0.0
+   },
+   "gothamist-com": {
+    "n": 52,
+    "share_not_about_city": 0.038462
+   },
+   "nydailynews-com": {
+    "n": 20,
+    "share_not_about_city": 0.1
+   },
+   "nytimes-nyregion": {
+    "n": 11,
+    "share_not_about_city": 0.0
+   },
+   "qchron-com": {
+    "n": 18,
+    "share_not_about_city": 0.0
+   },
+   "silive-com": {
+    "n": 9,
+    "share_not_about_city": 0.0
    }
   }
  },
@@ -83,146 +127,405 @@
   "safety": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.7988603569233831,
-   "kappa_ci_low": 0.6878063692253888,
-   "kappa_ci_high": 0.8943077851205523,
+   "kappa": 0.940312,
+   "kappa_ci_low": 0.863418,
+   "kappa_ci_high": 0.984142,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.7583508297644564,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 31,
-   "n_second": 42
+   "n_first": 26,
+   "n_second": 31
   },
   "economy": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.7709488254557564,
-   "kappa_ci_low": 0.5951072202867645,
-   "kappa_ci_high": 0.9126973391065788,
+   "kappa": 0.647577,
+   "kappa_ci_low": 0.324652,
+   "kappa_ci_high": 0.929271,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.5844318768988853,
-   "caution": true,
+   "kappa_fresh_sample": null,
+   "caution": false,
    "threshold": 0.61,
    "n_first": 21,
-   "n_second": 22
+   "n_second": 17
   },
   "housing": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.9809772021045952,
-   "kappa_ci_low": 0.948217732583886,
-   "kappa_ci_high": 1.0,
+   "kappa": 0.816321,
+   "kappa_ci_low": 0.5977,
+   "kappa_ci_high": 0.959271,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.5535393091401305,
-   "caution": true,
+   "kappa_fresh_sample": null,
+   "caution": false,
    "threshold": 0.61,
-   "n_first": 22,
-   "n_second": 24
+   "n_first": 21,
+   "n_second": 23
   },
   "transport": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.8170687835664988,
-   "kappa_ci_low": 0.6813517290204101,
-   "kappa_ci_high": 0.9235060487444626,
+   "kappa": 0.945696,
+   "kappa_ci_low": 0.857512,
+   "kappa_ci_high": 1.0,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.8663357833792349,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 24,
-   "n_second": 24
+   "n_first": 23,
+   "n_second": 22
   },
   "environment": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.6473660170132232,
-   "kappa_ci_low": 0.45443735061102,
-   "kappa_ci_high": 0.8723773494815535,
+   "kappa": 0.973113,
+   "kappa_ci_low": 0.885202,
+   "kappa_ci_high": 1.0,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.8036089347142669,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 21,
-   "n_second": 20
+   "n_first": 19,
+   "n_second": 18
   },
   "health": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.8642041421304045,
-   "kappa_ci_low": 0.754799539110108,
-   "kappa_ci_high": 0.9508319638874431,
+   "kappa": 0.941612,
+   "kappa_ci_low": 0.875942,
+   "kappa_ci_high": 0.984414,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.812159464127228,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 23,
-   "n_second": 27
+   "n_first": 22,
+   "n_second": 25
   },
   "education": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.7426003981290689,
-   "kappa_ci_low": 0.564413173643106,
-   "kappa_ci_high": 0.8931601407338925,
+   "kappa": 0.825071,
+   "kappa_ci_low": 0.538787,
+   "kappa_ci_high": 0.942291,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.844696555698409,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 21,
-   "n_second": 14
+   "n_first": 19,
+   "n_second": 12
   },
   "cost_of_living": {
-   "passes": true,
-   "decision": "kept",
-   "kappa": 0.6656493205395592,
-   "kappa_ci_low": 0.45800343691115736,
-   "kappa_ci_high": 0.8246490194951662,
-   "passed_first_test": true,
+   "passes": false,
+   "decision": "dropped",
+   "kappa": 0.517833,
+   "kappa_ci_low": 0.172864,
+   "kappa_ci_high": 0.988781,
+   "passed_first_test": false,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.6427998835427196,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 20,
-   "n_second": 10
+   "n_first": 15,
+   "n_second": 14
   },
   "governance": {
    "passes": true,
    "decision": "kept",
-   "kappa": 0.7706020992449896,
-   "kappa_ci_low": 0.6489770924519185,
-   "kappa_ci_high": 0.8743903111599873,
+   "kappa": 0.858942,
+   "kappa_ci_low": 0.690997,
+   "kappa_ci_high": 0.975696,
    "passed_first_test": true,
    "kappa_retest": null,
-   "kappa_fresh_sample": 0.7871931996314603,
+   "kappa_fresh_sample": null,
    "caution": false,
    "threshold": 0.61,
-   "n_first": 29,
-   "n_second": 46
+   "n_first": 28,
+   "n_second": 31
   }
  },
  "consistency": {
-  "first_coder_vs_larger_model": {
-   "n": 300,
-   "kappa": 0.8053,
-   "agreement": 0.8333,
-   "tone_kappa": 0.6288
+  "by_language": {
+   "eng": {
+    "n_items": 298,
+    "n_no_majority": 19,
+    "overall_kappa": 0.854012,
+    "coder_pair_kappa": {
+     "coder_a|coder_b": 0.713306,
+     "coder_a|coder_c": 0.781223,
+     "coder_b|coder_c": 0.660743
+    },
+    "share_about_city": 0.939936,
+    "decides": true,
+    "categories": {
+     "safety": {
+      "n_reference": 31,
+      "n_labeler": 26,
+      "kappa": 0.940312,
+      "kappa_interval": [0.863418, 0.984142],
+      "precision": 0.978178,
+      "recall": 0.922909,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "economy": {
+      "n_reference": 17,
+      "n_labeler": 21,
+      "kappa": 0.647577,
+      "kappa_interval": [0.324652, 0.929271],
+      "precision": 0.498316,
+      "recall": 0.97292,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "housing": {
+      "n_reference": 23,
+      "n_labeler": 21,
+      "kappa": 0.816321,
+      "kappa_interval": [0.5977, 0.959271],
+      "precision": 0.89294,
+      "recall": 0.768838,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "transport": {
+      "n_reference": 22,
+      "n_labeler": 23,
+      "kappa": 0.945696,
+      "kappa_interval": [0.857512, 1.0],
+      "precision": 0.938981,
+      "recall": 0.961596,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "environment": {
+      "n_reference": 18,
+      "n_labeler": 19,
+      "kappa": 0.973113,
+      "kappa_interval": [0.885202, 1.0],
+      "precision": 0.950601,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "health": {
+      "n_reference": 25,
+      "n_labeler": 22,
+      "kappa": 0.941612,
+      "kappa_interval": [0.875942, 0.984414],
+      "precision": 0.965486,
+      "recall": 0.927695,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "education": {
+      "n_reference": 12,
+      "n_labeler": 19,
+      "kappa": 0.825071,
+      "kappa_interval": [0.538787, 0.942291],
+      "precision": 0.709905,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "cost_of_living": {
+      "n_reference": 14,
+      "n_labeler": 15,
+      "kappa": 0.517833,
+      "kappa_interval": [0.172864, 0.988781],
+      "precision": 0.957494,
+      "recall": 0.358381,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "governance": {
+      "n_reference": 31,
+      "n_labeler": 28,
+      "kappa": 0.858942,
+      "kappa_interval": [0.690997, 0.975696],
+      "precision": 0.822154,
+      "recall": 0.961541,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "culture": {
+      "n_reference": 12,
+      "n_labeler": 18,
+      "kappa": 0.490795,
+      "kappa_interval": [0.132272, 0.94884],
+      "precision": 0.748697,
+      "recall": 0.373843,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "technology": {
+      "n_reference": 16,
+      "n_labeler": 19,
+      "kappa": 0.878747,
+      "kappa_interval": [0.732551, 1.0],
+      "precision": 0.784249,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "community": {
+      "n_reference": 12,
+      "n_labeler": 18,
+      "kappa": 0.276676,
+      "kappa_interval": [0.087241, 0.610112],
+      "precision": 0.349497,
+      "recall": 0.255554,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "not_civic": {
+      "n_reference": 46,
+      "n_labeler": 30,
+      "kappa": 0.865865,
+      "kappa_interval": [0.72738, 0.960199],
+      "precision": 0.938923,
+      "recall": 0.862697,
+      "passes": true,
+      "threshold": 0.61
+     }
+    }
+   }
   },
-  "third_pass_kappa_vs_first": 0.6263933389886371,
-  "third_pass_kappa_vs_second": 0.7511405863064116,
-  "third_pass_n": 898
+  "stable_panel": {
+   "stable_outlets": ["gothamist-com", "nydailynews-com", "nytimes-nyregion", "qchron-com"],
+   "min_months_share": 0.9,
+   "rule": "Agree when 12-month rolling means correlate at 0.8 or more and the latest 12-month change has the same sign (changes under 10% of the level count as none).",
+   "checkable": true,
+   "issues": {
+    "safety": {
+     "rolling_corr": 0.9338,
+     "change_published": 0.022009,
+     "change_stable": 0.003488,
+     "same_direction": false,
+     "agrees": false
+    },
+    "economy": {
+     "rolling_corr": 0.9448,
+     "change_published": 0.006792,
+     "change_stable": 0.014158,
+     "same_direction": true,
+     "agrees": true
+    },
+    "housing": {
+     "rolling_corr": 0.9342,
+     "change_published": 0.019205,
+     "change_stable": 0.024332,
+     "same_direction": true,
+     "agrees": true
+    },
+    "transport": {
+     "rolling_corr": 0.9508,
+     "change_published": -0.019185,
+     "change_stable": -0.009986,
+     "same_direction": true,
+     "agrees": true
+    },
+    "environment": {
+     "rolling_corr": 0.8423,
+     "change_published": 0.006781,
+     "change_stable": -0.004458,
+     "same_direction": false,
+     "agrees": false
+    },
+    "health": {
+     "rolling_corr": 0.9984,
+     "change_published": -0.004854,
+     "change_stable": -0.001352,
+     "same_direction": false,
+     "agrees": false
+    },
+    "education": {
+     "rolling_corr": 0.9306,
+     "change_published": 0.00084,
+     "change_stable": 0.004689,
+     "same_direction": false,
+     "agrees": false
+    },
+    "cost_of_living": {
+     "rolling_corr": 0.9128,
+     "change_published": -0.001073,
+     "change_stable": -0.00235,
+     "same_direction": true,
+     "agrees": true
+    },
+    "governance": {
+     "rolling_corr": 0.9528,
+     "change_published": -0.03972,
+     "change_stable": -0.066987,
+     "same_direction": true,
+     "agrees": true
+    }
+   }
+  }
  },
- "reference_sections": null,
- "audit_sample": null,
+ "reference_sections": {
+  "n_items": 42286,
+  "n_with_section": 1281,
+  "categories": {
+   "safety": {
+    "n_in_section": 82,
+    "labeled_as_section": 0.487805,
+    "n_labeled_with_any_section": 70,
+    "labeled_in_section": 0.571429
+   },
+   "economy": {
+    "n_in_section": 177,
+    "labeled_as_section": 0.429379,
+    "n_labeled_with_any_section": 183,
+    "labeled_in_section": 0.415301
+   },
+   "housing": {
+    "n_in_section": 365,
+    "labeled_as_section": 0.40274,
+    "n_labeled_with_any_section": 157,
+    "labeled_in_section": 0.936306
+   },
+   "transport": {
+    "n_in_section": 234,
+    "labeled_as_section": 0.777778,
+    "n_labeled_with_any_section": 200,
+    "labeled_in_section": 0.91
+   },
+   "health": {
+    "n_in_section": 58,
+    "labeled_as_section": 0.775862,
+    "n_labeled_with_any_section": 68,
+    "labeled_in_section": 0.661765
+   },
+   "education": {
+    "n_in_section": 318,
+    "labeled_as_section": 0.691824,
+    "n_labeled_with_any_section": 224,
+    "labeled_in_section": 0.982143
+   },
+   "environment": {
+    "n_in_section": 47,
+    "labeled_as_section": 0.851064,
+    "n_labeled_with_any_section": 56,
+    "labeled_in_section": 0.714286
+   }
+  }
+ },
+ "audit_sample": {
+  "n_items": 100,
+  "file": "v3/pipeline/inputs/news/audit_sample.csv",
+  "how_to_flag": "Open an issue on the repository with the item's address and the label you think is right."
+ },
  "provenance": {
-  "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["validation_summary.json", "model_versions.json"]
+  "basis": "pipeline",
+  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and against publishers' own sections.",
+  "inputs": ["news_validation_sample", "news_coder_labels"]
  }
 }
