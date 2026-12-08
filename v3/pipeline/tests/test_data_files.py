@@ -12,6 +12,7 @@ import shutil
 import pytest
 
 from och_pipeline import config, contract, jsonio
+from och_pipeline.alignment import build as alignment_build
 from och_pipeline.alignment import rules
 from och_pipeline.official import study_refetch
 from och_pipeline.study import load
@@ -302,7 +303,9 @@ def test_one_alignment_figure_recomputed_by_hand(built):
 
 
 def test_gaps_follow_the_committed_rule(built):
-    th = rules.thresholds()["gaps"]
+    # Version 2 is the rule in force. Version 1 stays in thresholds.yml, on record.
+    th = alignment_build.gap_rule(rules.thresholds())
+    assert th == rules.thresholds()["gaps_v2"]
     a = doc(built, "alignment.json")
     tested = flagged = 0
     for c in _attention_cities(built):
@@ -310,6 +313,10 @@ def test_gaps_follow_the_committed_rule(built):
         assert g["status"] == "final" and g["method"]["thresholds_committed"] is True
         assert g["method"]["thresholds_sha256"] == rules.thresholds_sha256()
         assert g["method"]["min_months"] == th["min_months"] == 6
+        assert g["method"]["version"] == alignment_build.GAP_RULE_VERSION == 2
+        assert g["method"]["smooth_months"] == th["smooth_months"] == 12
+        assert g["method"]["fdr"] == th["fdr"] == 0.025
+        assert "second version" in g["method"]["history"]
         by_pair = {(t["issue"], t["voice"]): t for t in g["tests"]}
         for t in g["tests"]:
             entry = a["cities"][c["id"]][t["issue"]][t["voice"]]

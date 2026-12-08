@@ -82,19 +82,26 @@ def search_doc(city, shares, published=(), index=None):
 
 def thresholds(**gaps):
     th = copy.deepcopy(rules.thresholds())
-    th["gaps"].update({"max_draws": 20000, **gaps})
+    B.gap_rule(th).update({"max_draws": 20000, **gaps})
     return th
 
 
-@pytest.fixture(scope="module")
-def world():
+# The planted gap: from month 130 (November 2014) the official level climbs and attention
+# falls for three years, each by six times its usual yearly swing per year. It is very large
+# on purpose. These tests are about what the build writes once a gap is confirmed. How often
+# the rule confirms a gap of a given size is in v3/docs/alignment/calibration.md, and the
+# test of the smaller gap below shows the rule's strictness on one case.
+GAP_FROM, GAP_MONTHS, GAP_DEPTH = 130, 36, 6.0
+
+
+def make_world(seed=2026, gap_depth=GAP_DEPTH):
     """Two made-up cities.
 
     alpha: news and search. Safety has a planted three-year gap in news. Economy news follows
     the official series closely. Housing is yearly. Health has a break. The rest are unrelated.
     beta: news only, Economy follows the official series weakly, and Education is hidden.
     """
-    rng = np.random.default_rng(2026)
+    rng = np.random.default_rng(seed)
     docs = {}
     truth = {}
     for city in ("alpha", "beta"):
@@ -108,10 +115,11 @@ def world():
                 la = rho / np.sqrt(1 - rho**2) * scale * lo + la
             if issue == "safety" and city == "alpha":
                 climb = np.zeros(MONTHS)
-                climb[130:166] = np.arange(1, 37) / 12.0
-                climb[166:] = 3.0
-                lo = lo + 4 * climb * np.nanstd(core.yearly_change(lo))
-                la = la - 4 * climb * np.nanstd(core.yearly_change(la))
+                stop = GAP_FROM + GAP_MONTHS
+                climb[GAP_FROM:stop] = np.arange(1, GAP_MONTHS + 1) / 12.0
+                climb[stop:] = GAP_MONTHS / 12.0
+                lo = lo + gap_depth * climb * np.nanstd(core.yearly_change(lo))
+                la = la - gap_depth * climb * np.nanstd(core.yearly_change(la))
             levels[issue] = lo
             shares[issue] = to_share(la)
             rates[issue] = 50 * (1 + 0.1 * (la - la.mean()) / la.std()) + rng.normal(0, 0.3, MONTHS)
@@ -137,6 +145,11 @@ def world():
         docs, ["alpha", "beta", "gamma"], ISSUES, gates.thresholds(), contract.VERSION, thresholds()
     )
     return {"docs": docs, "out": out, "truth": truth}
+
+
+@pytest.fixture(scope="module")
+def world():
+    return make_world()
 
 
 def test_files_made_and_they_match_the_contract(world):
@@ -239,28 +252,48 @@ def test_the_planted_gap_is_flagged_and_nothing_else(world):
     gaps = out["gaps/alpha.json"]["gaps"]
     assert {(g["issue"], g["voice"]) for g in gaps} == {("safety", "news")}
     g = max(gaps, key=lambda g: g["months"])
-    # Planted from month 130 (November 2014) for 36 months.
-    assert "2014-05" <= g["start"] <= "2015-06" and "2017-06" <= g["end"] <= "2019-06"
+    # Planted from November 2014 for 36 months. The yearly change stays apart for a year
+    # after the levels stop moving, and the 12-month average trails it by up to a year more.
+    assert "2014-05" <= g["start"] <= "2015-06" and "2017-06" <= g["end"] <= "2019-12"
     assert g["official_direction"] == "worsening" and g["attention_direction"] == "falling"
     assert g["months"] >= 24 and g["size"] >= 0.5 and g["published"] is True
     assert out["gaps/beta.json"]["gaps"] == []
     test = next(
         t for t in out["gaps/alpha.json"]["tests"] if (t["issue"], t["voice"]) == ("safety", "news")
     )
-    assert (
-        test["flagged"]
-        and test["p_adjusted"] <= 0.05
-        and test["forms"]
-        == [
-            "share",
-            "rate_per_outlet",
-        ]
-    )
+    fdr = B.gap_rule(rules.thresholds())["fdr"]
+    assert test["flagged"] and test["p_adjusted"] <= fdr
+    assert test["forms"] == ["share", "rate_per_outlet"]
     assert any(r["start"] == g["start"] for r in test["runs"])
     m = out["gaps/alpha.json"]["method"]
     assert m["pairs_flagged"] == 1 and m["pairs_tested"] == 16  # every news pair, both cities
+    assert (m["version"], m["smooth_months"], m["fdr"]) == (2, 12, fdr)
     entry = out["alignment.json"]["cities"]["alpha"]["safety"]["news"]
     assert entry["gap_test"]["flagged"] is True
+
+
+def test_a_smaller_planted_gap_is_placed_but_not_confirmed():
+    """The rule is strict: the same gap at four times the usual swing does not get through.
+
+    The run is found where it was planted and its p is the smallest of the 16 pairs, but it
+    does not survive the false-discovery step, so the gaps list stays empty. An empty list
+    means nothing could be confirmed. It does not mean nothing is there.
+    """
+    out = make_world(gap_depth=4.0)["out"]
+    rows = {
+        (c, t["issue"]): t
+        for c in ("alpha", "beta")
+        for t in out[f"gaps/{c}.json"]["tests"]
+        if t["tested"]
+    }
+    planted = rows[("alpha", "safety")]
+    top = max(planted["runs"], key=lambda r: r["score"])
+    assert "2014-05" <= top["start"] <= "2015-06" and "2017-06" <= top["end"] <= "2019-12"
+    assert top["months"] >= 24
+    assert planted["p"] == min(t["p"] for t in rows.values()) and planted["p"] < 0.01
+    assert not planted["flagged"] and planted["p_adjusted"] > B.gap_rule(rules.thresholds())["fdr"]
+    assert out["gaps/alpha.json"]["gaps"] == [] and out["gaps/beta.json"]["gaps"] == []
+    assert out["gaps/alpha.json"]["method"]["pairs_flagged"] == 0
 
 
 def test_search_has_no_second_form_yet_so_it_is_not_tested(world):

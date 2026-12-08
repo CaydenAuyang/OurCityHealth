@@ -29,14 +29,27 @@ NOTE = (
 
 
 # ------------------------------------------------------------------ reading the voice files
+# The version of the gap rule in force. Version 1 (`gaps` in thresholds.yml) reads each
+# period as published. Version 2 (`gaps_v2`) reads every yearly change averaged over 12
+# months. v3/docs/ALIGNMENT.md says why there are two and in what order they were run.
+GAP_RULE_VERSION = 2
+
+
+def gap_rule(th: Mapping) -> Mapping:
+    """The gap thresholds in force."""
+    return th["gaps"] if GAP_RULE_VERSION == 1 else th[f"gaps_v{GAP_RULE_VERSION}"]
+
+
 def settings(th: Mapping) -> core.Settings:
+    g = gap_rule(th)
     return core.Settings(
         draws=int(th["interval"]["draws"]),
-        max_draws=int(th["gaps"]["max_draws"]),
-        enough_exceedances=int(th["gaps"]["enough_exceedances"]),
+        max_draws=int(g["max_draws"]),
+        enough_exceedances=int(g["enough_exceedances"]),
         seed=int(th["interval"]["seed"]),
-        gap=core.GapRule(int(th["gaps"]["min_months"]), float(th["gaps"]["min_size"])),
+        gap=core.GapRule(int(g["min_months"]), float(g["min_size"])),
         window_min_frac=float(th["matching"]["window_min_share"]),
+        gap_smooth_months=int(g.get("smooth_months", 0)),
     )
 
 
@@ -315,8 +328,9 @@ def _run_row(m: core.Matched, g: Mapping, run: Mapping, primary: str) -> dict:
     a_mean = float(g["a"][primary][i:j].mean())
     return {
         # A period's value covers `window` months, so the run starts where the first one does.
-        "start": month_text(int(m.ends[i]) - m.window + 1),
-        "end": month_text(int(m.ends[j - 1])),
+        # Under version 2 the periods are the ones the averaged series has.
+        "start": month_text(int(g["ends"][i]) - m.window + 1),
+        "end": month_text(int(g["ends"][j - 1])),
         "months": run["months"],
         "periods": run["periods"],
         "official_direction": "worsening" if o_mean > 0 else "improving",
@@ -440,7 +454,7 @@ def build(
     # -- gaps: one test per pair, false-discovery control across all pairs tested
     tested = [k for k in keys if raw[k].get("gaps") is not None]
     adj = dict(zip(tested, rules.adjust([raw[k]["gaps"]["p"] for k in tested]), strict=True))
-    fdr = float(th["gaps"]["fdr"])
+    fdr = float(gap_rule(th)["fdr"])
     flagged = [k for k in tested if adj[k] is not None and adj[k] <= fdr]
     # A run is listed when its own score would have passed: the Benjamini-Hochberg cutoff.
     cutoff = fdr * len(flagged) / len(tested) if tested else 0.0
@@ -687,16 +701,23 @@ def method_block(th: Mapping, n_pairs: int, n_gap_tests: int) -> dict:
 
 
 def gaps_method(th: Mapping, n_tested: int, n_flagged: int) -> dict:
-    g = th["gaps"]
+    g = gap_rule(th)
+    smooth = int(g.get("smooth_months", 0))
+    reads = (
+        f"the {smooth}-month average of the official figure moved one way over a year and the "
+        f"{smooth}-month average of attention moved the other"
+        if smooth
+        else "the official figure moved one way and attention moved the other"
+    )
     return {
         "name": "v3_gap_rule",
+        "version": GAP_RULE_VERSION,
         "summary": (
-            f"A gap is a run of {g['min_months']} or more months in a row in which the "
-            "official figure moved one way and attention moved the other, in both forms of "
-            "the attention measure, each by at least "
+            f"A gap is a run of {g['min_months']} or more months in a row in which {reads}, "
+            "in both forms of the attention measure, each by at least "
             f"{g['min_size']} of its own usual yearly swing on average. A pair's gaps are "
             "listed only if unrelated series with the same rhythm rarely produce a run as "
-            f"large, after holding false discoveries to {g['fdr']:.0%} across every pair "
+            f"large, after holding false discoveries to {100 * g['fdr']:g}% across every pair "
             "tested. A gap describes what moved. It says nothing about why."
         ),
         "caution": (
@@ -704,11 +725,20 @@ def gaps_method(th: Mapping, n_tested: int, n_flagged: int) -> dict:
             "agree. Two unrelated slow-moving series often move apart for a year or two, so a "
             "short history cannot tell a gap from chance."
         ),
+        "history": (
+            "This is the second version of the rule. The first read each period as "
+            "published, without the average, and was run first. It confirmed no gap. The "
+            "second was committed before it was run, at half the first's false-discovery "
+            "rate."
+            if GAP_RULE_VERSION == 2
+            else "This is the first version of the rule."
+        ),
         "thresholds_committed": True,
         "thresholds_file": "v3/pipeline/config/thresholds.yml",
         "thresholds_sha256": rules.thresholds_sha256(),
         "min_months": int(g["min_months"]),
         "min_size": float(g["min_size"]),
+        "smooth_months": smooth,
         "fdr": float(g["fdr"]),
         "pairs_tested": n_tested,
         "pairs_flagged": n_flagged,

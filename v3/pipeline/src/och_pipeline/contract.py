@@ -686,12 +686,15 @@ GAPS = obj(
         "method": obj(
             {
                 "name": {"type": "string"},
+                "version": {"type": "integer"},
                 "summary": {"type": "string"},
                 "caution": {"type": "string"},
+                "history": {"type": "string"},
                 "thresholds_committed": BOOL,
                 **THRESHOLDS_REF,
                 "min_months": {"type": "integer"},
                 "min_size": NUM,
+                "smooth_months": {"type": "integer"},
                 "fdr": NUM,
                 "pairs_tested": {"type": "integer"},
                 "pairs_flagged": {"type": "integer"},
