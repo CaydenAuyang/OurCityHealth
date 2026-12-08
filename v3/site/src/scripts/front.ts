@@ -66,6 +66,11 @@ const begin = (): void => {
   if (!el || !canvas) return;
   const host: HTMLElement = el;
   const globe = new Globe(canvas);
+  // No WebGL: the still picture is brought into the page now. Where the canvas runs it is never fetched.
+  if (!globe.ok) {
+    const kept = host.querySelector<HTMLTemplateElement>('template[data-earth-still]');
+    if (kept) host.prepend(kept.content.cloneNode(true));
+  }
   const still = reduced();
   const q = <T extends Element>(s: string): T => host.querySelector<T>(s)!;
   const VOICES = ['official', 'news', 'search'];
@@ -115,6 +120,8 @@ const begin = (): void => {
   /** The city the three lines run to, and one the visitor asked for by name or stepped to with the keys. */
   let tie: Place | undefined;
   let asked: Place | undefined;
+  /** Where the pointer lay when a city was asked for. Until it moves from there, the city asked for keeps the lines. */
+  let rested: { x: number; y: number } | undefined;
   /** The city the page opens on. */
   let homeCity: Place | undefined;
   /** Where the label stands beside its city: right or left of it, and level with it, below or above. */
@@ -125,6 +132,10 @@ const begin = (): void => {
   let words = { right: 0, top: 0 };
   let tiesOk = false;
   const pointer = { x: -999, y: -999, in: false };
+  const ask = (place: Place | undefined): void => {
+    asked = place;
+    rested = place ? { x: pointer.x, y: pointer.y } : undefined;
+  };
   // The drop: four bodies on a chain. The first keeps to the pointer; each of the others
   // follows the one before it a little late, so the drop draws out behind a fast pointer and
   // closes up into a round when the pointer rests. Their squares sum to one.
@@ -378,27 +389,51 @@ const begin = (): void => {
 
   /* ---------- The three lines ---------- */
   // From the end of each line of the headline to the city at (ex, ey).
+  /** The three lines as drawn: each a curve from (0, 1) by way of (2, 3) and (4, 5) to (6, 7). */
+  let curves: number[][] = [];
   const drawTies = (shown: boolean): void => {
+    curves = [];
     ties.forEach((path, i) => {
       const a = anchors[i];
       if (!a || !shown) return path.setAttribute('d', '');
+      let c: number[];
       if (fromRight(ex.x)) {
         // Round the end of the words and in from the right.
         const tx = ex.x + 13;
         const ty = ey.x;
         const out = clamp(64 + (a.x - tx) * 0.1, 64, 130);
         const back = clamp((a.x + out - tx) * 0.5, 70, 420);
-        path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${(tx + back).toFixed(1)} ${ty.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
-        return;
+        c = [a.x, a.y, a.x + out, a.y, tx + back, ty, tx, ty];
+      } else {
+        // On a narrow window the three would run up as one braid, so each keeps its own track into the city.
+        const tx = ex.x + (tall() ? (i - 1) * 5 : 0);
+        const ty = ey.x + 13;
+        const out = Math.max(70, Math.abs(tx - a.x) * 0.5);
+        const up = Math.max(46, (a.y - ty) * 0.55);
+        c = [a.x, a.y, a.x + out, a.y, tx, ty + up, tx, ty];
       }
-      // On a narrow window the three would run up as one braid, so each keeps its own track into the city.
-      const tx = ex.x + (tall() ? (i - 1) * 5 : 0);
-      const ty = ey.x + 13;
-      const out = Math.max(70, Math.abs(tx - a.x) * 0.5);
-      const up = Math.max(46, (a.y - ty) * 0.55);
-      path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${tx.toFixed(1)} ${(ty + up).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+      curves.push(c);
+      const [x0, y0, ...rest] = c.map((n) => n.toFixed(1));
+      path.setAttribute('d', `M${x0} ${y0}C${rest.join(' ')}`);
     });
   };
+  const overlap = (a: number[], b: number[]): boolean => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  /** Whether any of the three lines passes through a box (x0, y0, x1, y1). */
+  const onTies = (b: number[]): boolean => {
+    for (const c of curves) {
+      for (let k = 0; k <= 96; k++) {
+        const t = k / 96;
+        const u = 1 - t;
+        const x = u * u * u * c[0] + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6];
+        const y = u * u * u * c[1] + 3 * u * u * t * c[3] + 3 * u * t * t * c[5] + t * t * t * c[7];
+        if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true;
+      }
+    }
+    return false;
+  };
+  /** The drop's note: its size as last written, and the side of the drop it stands on. */
+  let noteSize = [0, 0];
+  let noteSide = 1;
 
   /* ---------- No WebGL: the still keeps the three lines and the label ---------- */
   // The still is the opening view drawn once, from a known place: tools/still.mjs writes the
@@ -409,7 +444,7 @@ const begin = (): void => {
     w = host.clientWidth;
     h = host.clientHeight;
     // The page's own rule for which of the two pictures is showing.
-    const narrow = host.querySelector<HTMLSourceElement>('[data-earth-still] source')?.media ?? '(max-width: 46rem)';
+    const narrow = host.querySelector<HTMLSourceElement>('.earth__still source')?.media ?? '(max-width: 46rem)';
     const ref = matchMedia(narrow).matches ? STILL.tall : STILL.wide;
     const k = Math.max(w / ref.w, h / ref.h);
     home = cam = homeCamera((w - ref.w * k) / 2 + ref.cx * k, ref.cy * k, ref.r * k);
@@ -504,22 +539,15 @@ const begin = (): void => {
         }
       }
     }
-    const bare = Boolean(hover && hover.page < 0);
-    note.classList.toggle('is-on', bare);
-    if (hover && bare) {
-      if (note.dataset.for !== hover.name) {
-        note.dataset.for = hover.name;
-        note.textContent = `${hover.name}. No page yet`;
-      }
-      note.style.transform = `translate3d(${(hx + R + 18).toFixed(1)}px,${(hy - 9).toFixed(1)}px,0)`;
-    }
-
     // Which city the three lines run to: the one under the drop, the one asked for by name or
     // stepped to with the keys, the city the page opened on, or else the lit page nearest the
     // middle of the picture. Whichever it is, it is kept until it turns out of reach.
     let next = tie;
     if (!flying) {
-      const pick = (hover && hover.page >= 0 ? hover : undefined) ?? asked ?? (tie || touched ? undefined : homeCity);
+      const under = hover && hover.page >= 0 ? hover : undefined;
+      // A pointer left lying on the Earth is not a choice: a city asked for with the keys or by
+      // name keeps the lines until the pointer next moves.
+      const pick = (rested ? (asked ?? under) : (under ?? asked)) ?? (tie || touched ? undefined : homeCity);
       const held = next && project(next.lat, next.lon, view, cam);
       if (pick && reach(project(pick.lat, pick.lon, view, cam), 40)) next = pick;
       else if (!held || !reach(held, 24) || !held.clear) {
@@ -582,14 +610,44 @@ const begin = (): void => {
     drawTies(shown);
     tag.classList.toggle('is-on', shown);
     let tagBox: number[] = [0, 0, 0, 0];
+    let label: number[] | undefined;
     if (end && tie) {
       // The label keeps the place it took beside its city, unless that would take it out of the window or onto the lines.
       if (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x))) seatTag(tie);
       const b = tagAt(ex.x, ey.x, spot);
       const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
       tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
+      if (shown) label = [x, b[1], x + (b[2] - b[0]), b[3]];
       if (shown && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
     }
+    // A light with no page says so in a note beside the drop: to its right, or to its left where
+    // the right would put the note across the three lines, the label or the words. Where neither
+    // side is clear the note is left out, and comes back as the drop moves on.
+    const bare = hover && hover.page < 0 ? hover : undefined;
+    let noteX: number | undefined;
+    if (bare) {
+      if (note.dataset.for !== bare.name) {
+        note.dataset.for = bare.name;
+        note.textContent = `${bare.name}. No page yet`;
+        noteSize = [note.offsetWidth, note.offsetHeight];
+      }
+      const y = hy - 9;
+      const clear = (side: number): number | undefined => {
+        const x = side > 0 ? hx + R + 18 : hx - R - 18 - noteSize[0];
+        // The note's dark ground reaches a little past its words.
+        const b = [x - 18, y - 14, x + noteSize[0] + 18, y + noteSize[1] + 14];
+        if (x < 8 || x + noteSize[0] > w - 8 || onTies(b) || (label && overlap(b, label))) return undefined;
+        for (let k = 0; k + 3 < wordBoxes.length; k += 4) if (overlap(b, wordBoxes.slice(k, k + 4))) return undefined;
+        return x;
+      };
+      noteX = clear(noteSide);
+      if (noteX === undefined) {
+        noteX = clear(-noteSide);
+        if (noteX !== undefined) noteSide = -noteSide;
+      }
+      if (noteX !== undefined) note.style.transform = `translate3d(${noteX.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    } else noteSide = 1;
+    note.classList.toggle('is-on', noteX !== undefined);
     // Under the words and the label the lamps are out. The fall brings them back as the words leave.
     globe.hush.fill(0);
     globe.hush.set(wordBoxes.slice(0, 20));
@@ -635,7 +693,7 @@ const begin = (): void => {
     moved = 0;
     velLon = velLat = 0;
     // A hand on the Earth takes over from a city stepped to with the keys.
-    if (!host.classList.contains('is-finding')) asked = undefined;
+    if (!host.classList.contains('is-finding')) ask(undefined);
     turning?.stop();
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
     canvas.setPointerCapture(e.pointerId);
@@ -646,6 +704,8 @@ const begin = (): void => {
     const r = host.getBoundingClientRect();
     pointer.x = e.clientX - r.left;
     pointer.y = e.clientY - r.top;
+    // The pointer is in use again once it has really moved, not when the picture moved under it.
+    if (rested && Math.hypot(pointer.x - rested.x, pointer.y - rested.y) > 3) rested = undefined;
     const over = e.target as Element;
     // The drop keeps to the picture: it closes over the search field and its matches.
     const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
@@ -733,14 +793,14 @@ const begin = (): void => {
       }
     }
     if (!pick) return;
-    asked = pick;
+    ask(pick);
     turnTo(pick);
   };
   globeEl.addEventListener('keydown', (e) => {
     if (e.target !== globeEl || flying) return;
     const push = (lon: number, lat: number): void => {
       if (!e.shiftKey) return stepTo(Math.sign(lon), Math.sign(lat));
-      asked = undefined;
+      ask(undefined);
       turning?.stop();
       // A free turn takes the view in hand, as a drag does.
       touched = true;
@@ -760,7 +820,7 @@ const begin = (): void => {
       e.preventDefault();
       if (tie) return dive(tie);
       // Nothing to open in this view: Enter turns to the nearest city that has a page.
-      asked = way;
+      ask(way);
       if (way) turnTo(way);
       return;
     } else return;
@@ -769,7 +829,7 @@ const begin = (): void => {
   });
   nearest.addEventListener('click', () => {
     if (!way) return;
-    asked = way;
+    ask(way);
     turnTo(way);
   });
   tag.addEventListener('click', (e) => {
@@ -791,7 +851,7 @@ const begin = (): void => {
     }
     flying = true;
     wake();
-    asked = undefined;
+    ask(undefined);
     tie = l;
     velLon = velLat = 0;
     sound.ui('turn');
@@ -936,7 +996,7 @@ const begin = (): void => {
     [...hits.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === sel)));
     const row = found[sel];
     input.setAttribute('aria-activedescendant', row ? `earth-hit-${sel}` : '');
-    asked = row?.open;
+    ask(row?.open);
     if (row && turn) turnTo(row.open ?? row.place);
     if (!row) return;
     const page = row.open && pages[row.open.page];

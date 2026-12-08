@@ -35,14 +35,8 @@
   object-fit: cover;
   object-position: 50% 0;
 }
-/* The picture is the still where there is no script or no WebGL. Otherwise the page opens
-   on plain night and the lights come on in the canvas. */
-.js .earth__still {
-  display: none;
-}
-.js .earth.is-still .earth__still {
-  display: block;
-}
+/* The picture is the still where there is no script or no WebGL, and it is in the page only
+   then. Otherwise the page opens on plain night and the lights come on in the canvas. */
 .earth__canvas {
   visibility: hidden;
   touch-action: none;

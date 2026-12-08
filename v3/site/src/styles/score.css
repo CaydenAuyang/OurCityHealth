@@ -14,13 +14,18 @@
   /* Where running text starts. */
   --text-left: var(--name-room);
   /* The rows share a little over a quarter of the window, however many a city has. */
-  --row: clamp(1.5rem, calc(27svh / var(--n)), 2.125rem);
+  --row-min: 1.5rem;
+  --row: clamp(var(--row-min), calc(27svh / var(--n)), 2.125rem);
   --head: 1.875rem;
   /* Room above and below the rows for a line that leaves its row. */
   --lip: 0.5rem;
   --open: calc(100svh - var(--head) - 2 * var(--lip) - var(--n) * var(--row));
-  /* The stave drawn large in the opening. */
-  --open-h: clamp(7.5rem, 29svh, 17rem);
+  /* The stave drawn large in the opening. It takes what the opening has left once the measure's
+     name and the words under the stave have had their room, so in a short window the chart, the
+     figure and the notes are still in view together. */
+  --title-room: 2.75rem;
+  --words-room: 12.5rem;
+  --open-h: clamp(7.5rem, min(29svh, var(--open) - var(--title-room) - var(--words-room)), 17rem);
   --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
   position: relative;
 }
@@ -31,7 +36,13 @@ html:has(.score--open) {
 /* Whole pixels where the browser can round, so no row sits between two. */
 @supports (width: round(down, 1.5px, 1px)) {
   .score--open {
-    --row: round(down, clamp(1.5rem, calc(27svh / var(--n)), 2.125rem), 1px);
+    --row: round(down, clamp(var(--row-min), calc(27svh / var(--n)), 2.125rem), 1px);
+  }
+}
+/* With a mouse a row can be thinner than a finger needs, which gives a short window's opening its room. */
+@media (hover: hover) and (pointer: fine) {
+  .score--open {
+    --row-min: 1.125rem;
   }
 }
 .score__system {
@@ -607,8 +618,50 @@ html:has(.score--open) {
     font-size: 2.4em;
   }
 }
-/* A window too short to hold the system and an opening: the staves run down the page with their words. */
-@media (max-height: 34rem) {
+/* A short, wide window (a small laptop, a browser with its panels open): the words under the
+   stave are set in two even columns, the notes under the figure, so they take less height and
+   the chart keeps more of the opening. */
+@media (max-height: 46rem) and (min-width: 44.0625rem) {
+  .stave__now {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .stave__then {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .stave__now .stave__side {
+    display: contents;
+  }
+  .stave__now .stave__says {
+    grid-area: 1 / 1;
+  }
+  .stave__now .atts {
+    grid-area: 1 / 2 / span 3;
+  }
+  .stave__now .stave__note {
+    grid-column: 1;
+  }
+  /* A thin row's name keeps inside its row when it is the one being read. */
+  .stave__name {
+    padding-block: 0.06rem 0.04rem;
+  }
+}
+/* The same window, narrower: the words wrap more, so they are set at their smallest size and
+   given more of the opening the narrower the window is. */
+@media (max-height: 46rem) and (min-width: 44.0625rem) and (max-width: 60rem) {
+  .score--open {
+    --read: 1.25rem;
+    --words-room: calc(12.75rem + (60rem - 100vw) * 0.3);
+  }
+}
+/* A window too short to hold the system and an opening: the staves run down the page with their
+   words. Past a phone's width the line is higher: where the rows cannot thin (a finger needs
+   them), and where the window is narrow as well as short. A phone keeps the one line, so the
+   page does not change shape as its browser's bars come and go. */
+@media (max-height: 34rem),
+  (min-width: 44.0625rem) and (max-height: 36rem),
+  (min-width: 44.0625rem) and (pointer: coarse) and (max-height: 39.5rem),
+  (min-width: 44.0625rem) and (max-width: 60rem) and (max-height: 40rem) {
   .stave__back,
   .stave__plot,
   .stave__title {

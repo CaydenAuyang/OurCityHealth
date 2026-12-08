@@ -554,7 +554,8 @@ The night-to-day turn is the point: the front door is night, the page you fall i
 - The names at the ends of the open stave's lines sit beside their dots: the middle one level with its dot, the others moved only as far as the type needs.
 - Drawing is tied to scroll: rows draw as the score comes into view, and an open stave draws as its reading is scrolled through.
 - The playhead: move along any stave, or touch it, and every stave reads out that month. On the keyboard, arrows move a month, Shift with arrows a year, Home and End go to the ends, Up and Down change stave, Escape leaves. The values come from the published data files, so the trace test covers them.
-- In windows under 34rem high the score falls back to plain flow.
+- A short, wide window (under 46rem high: a small laptop with the browser's bars showing) still holds the chart, the figure and every note of the open stave between the rows pinned above and below. The open stave takes the height the opening has left after the measure's name and the words; with a mouse the rows thin to 18 pixels at least; and the words are set in two even columns with the notes under the figure. A test opens every New York stave at 1440 by 700, 1366 by 657 and 1100 by 600.
+- In windows under 36rem high the score falls back to plain flow. The line is 39.5rem where the rows cannot thin (a touch screen), 40rem where the window is also under 60rem wide, and stays at 34rem on a phone, so the page does not change shape as the phone's browser bars come and go.
 
 ## 23. The issue page and the reading that turns over
 
@@ -575,7 +576,7 @@ Where a city has official figures only, the page does not speak of voices that a
 ## 25. Fallbacks and checks
 
 - No script: every page reads in full; the front door is a still with a link to the city list; both sides of every reading are in the page.
-- No WebGL: the front door is the still with working search, and the still keeps the three lines and the label: the picture is taken from the live opening view together with the view it was drawn from (`tools/still.mjs`, `src/config/still.json`), and the page lays that view over the picture to find the city. The city page has no arrival.
+- No WebGL: the front door is the still with working search, and the still keeps the three lines and the label: the picture is taken from the live opening view together with the view it was drawn from (`tools/still.mjs`, `src/config/still.json`), and the page lays that view over the picture to find the city. The picture is fetched only then, or with no script; where the canvas runs it is never asked for. The city page has no arrival.
 - Reduced motion: section 19.
 - `tests/pages.spec.ts` checks, on a desktop and a phone profile: script budgets, no sideways scroll, nothing loaded from another origin, one h1, reduced motion, no script, the score's shared axis, keyboard reading of staves and charts, the playhead against the sentences, the turning reading and its focus, scroll-tied reveals, WebGL only after first paint, the front door's search and keyboard path, nothing moving at rest, no frames asked for and nothing drawn at rest on the front door, the place list going in before the globe draws or puts up its picture, the first-screen count of five at five window sizes, plain links turning the page with no error, the turn of a reading moving neither the page nor the line, the sparse states of a city with official figures only, and no full Latin Extended font file being fetched.
 - Fonts: `src/styles/fonts.css` declares the families in an order that matters (Latin Extended first, Latin after it), and `fonts-names.css`, written by `tools/subset_fonts.py`, adds the small cut of extended letters last.

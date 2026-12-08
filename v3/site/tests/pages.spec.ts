@@ -192,6 +192,43 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
   });
 }
 
+// A short, wide window (a small laptop with the browser's bars showing, or the preview's own frame):
+// the opening between the rows held above and below still holds the measure's name, the stave drawn
+// large, the figure and every note, all at one scroll position.
+for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
+  test(`/new-york/ at ${w} by ${h}: an open stave shows its chart, its figure and its notes together`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a wide, short window is a desktop shape');
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/new-york/', { waitUntil: 'networkidle' });
+    const staves = page.locator('.score--open .stave');
+    await expect(staves).toHaveCount(9);
+    for (let i = 0; i < 9; i++) {
+      // Go to the stave as its row does: its words come to rest under its own row.
+      const at = await staves.nth(i).evaluate(async (stave) => {
+        stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const box = (el: Element | null | undefined) => el!.getBoundingClientRect();
+        const lip = parseFloat(getComputedStyle(stave.querySelector('.stave__title')!).paddingTop) - 8;
+        // The opening runs from the foot of this stave's row to the top of the next row held below it.
+        const next = stave.nextElementSibling?.querySelector('.stave__plot') ?? document.querySelector('.score__end');
+        return {
+          id: (stave as HTMLElement).dataset.stave,
+          top: box(stave.querySelector('.stave__plot')).bottom + lip,
+          foot: Math.min(box(next).top - lip, innerHeight),
+          title: box(stave.querySelector('.stave__title a')),
+          chart: box(stave.querySelector('.stave__open')),
+          words: box(stave.querySelector('.stave__now')),
+        };
+      });
+      expect(at.title.top, `${at.id}: the name is under its row`).toBeGreaterThanOrEqual(at.top - 1);
+      expect(at.chart.top, `${at.id}: the chart starts under the name`).toBeGreaterThanOrEqual(at.title.bottom - 1);
+      expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(120);
+      expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
+      expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
+    }
+  });
+}
+
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
 test.describe('official figures only', () => {
@@ -617,8 +654,12 @@ test.describe('/ the globe', () => {
 
   test('with WebGL off the still stays and search still works', async ({ page }) => {
     await watchCanvas(page, { noWebGL: true });
+    const stills: string[] = [];
+    page.on('request', (r) => /\/globe\/still-/.test(r.url()) && stills.push(r.url()));
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.earth img').first()).toBeVisible();
+    expect(stills.length).toBe(1);
+    expect(await page.locator('.earth__still img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
     // The still keeps the signature: the three lines run to one city, and its label opens that city's page.
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toBeVisible({ timeout: 15000 });
@@ -646,6 +687,67 @@ test.describe('/ the globe', () => {
     await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong', { timeout: 15000 });
     await page.keyboard.press('Enter');
     await page.waitForURL('**/hong-kong/', { timeout: 15000 });
+  });
+
+  test('the still picture is fetched only where it is shown: never while the canvas runs, always without script', async ({ page, browser, baseURL }) => {
+    const stills: string[] = [];
+    page.on('request', (r) => /\/globe\/still-/.test(r.url()) && stills.push(r.url()));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    expect(stills).toEqual([]);
+    await expect(page.locator('.earth__still')).toHaveCount(0);
+    // With no script the picture is in the page from the start.
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await context.newPage();
+    await plain.goto(baseURL + '/', { waitUntil: 'load' });
+    const img = plain.locator('.earth__still img');
+    await expect(img).toBeVisible();
+    expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    await context.close();
+  });
+
+  test('the drop\u2019s note for a light with no page keeps clear of the three lines and the label', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the drop is for a mouse');
+    test.setTimeout(90000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 10000 });
+    // Where the lines end, as the page draws them: the city they run to.
+    const [cx, cy] = await page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
+      const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+      return [q.x, q.y];
+    });
+    const { width, height } = page.viewportSize()!;
+    let shown = 0;
+    // The drop is walked over the ground the lines cross, on both sides of them.
+    for (let y = cy - 40; y <= Math.min(cy + 310, height - 40); y += 70) {
+      for (let x = Math.max(60, cx - 420); x <= Math.min(cx + 180, width - 40); x += 60) {
+        await page.mouse.move(x, y, { steps: 2 });
+        await page.waitForTimeout(220);
+        const hit = await page.evaluate(() => {
+          const note = document.querySelector<HTMLElement>('[data-earth-note]')!;
+          if (!note.classList.contains('is-on')) return undefined;
+          const b = note.getBoundingClientRect();
+          const inside = (x: number, y: number) => x > b.left - 4 && x < b.right + 4 && y > b.top - 2 && y < b.bottom + 2;
+          for (const p of document.querySelectorAll<SVGPathElement>('[data-tie]')) {
+            const n = p.getTotalLength();
+            const m = p.getScreenCTM()!;
+            for (let d = 0; d <= n; d += 3) {
+              const q = p.getPointAtLength(d).matrixTransform(m);
+              if (inside(q.x, q.y)) return `"${note.textContent}" lies on a line`;
+            }
+          }
+          const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
+          if (b.left < t.right && b.right > t.left && b.top < t.bottom && b.bottom > t.top) return `"${note.textContent}" lies on the label`;
+          return '';
+        });
+        if (hit === undefined) continue;
+        shown++;
+        expect(hit, `with the pointer at ${Math.round(x)}, ${Math.round(y)}`).toBe('');
+      }
+    }
+    // The walk means something only if the note came up along the way.
+    expect(shown).toBeGreaterThan(5);
   });
 
   test('at rest nothing on the first screen moves', async ({ page }) => {
@@ -739,6 +841,45 @@ const firstScreen = (page: Page): Promise<string[]> =>
     if (input && visible(input)) seen.add(input.closest('form[role=search]') ?? input.closest('p,h1,h2,h3') ?? input);
     return [...seen].map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`);
   });
+
+// A pointer left lying on the Earth is not a choice. With the mouse resting on a region thick with
+// pages, each arrow key still takes the lines to the city it stepped to, which the Earth turns to the
+// middle of the picture, and not to whichever city the turn brought under the resting drop.
+test.describe('/ arrow keys with the pointer at rest', () => {
+  test.use({ timezoneId: 'America/Chicago' });
+  test('a city stepped to keeps the lines until the pointer next moves', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+    const { width, height } = page.viewportSize()!;
+    // The drop opens and comes to rest on the lit side, a little way from the middle of the picture:
+    // near enough that the turns bring cities with pages under it.
+    const rest = [width * 0.45, height * 0.45];
+    await page.mouse.move(rest[0] - 60, rest[1] + 40, { steps: 4 });
+    await page.mouse.move(rest[0], rest[1], { steps: 4 });
+    await page.waitForTimeout(600);
+    await page.locator('.earth__globe').focus();
+    const seen: string[] = [];
+    for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+      await page.keyboard.press(key);
+      // The turn ends, and whatever would take the lines from the city asked for has had its chance.
+      await page.waitForTimeout(4000);
+      await expect(tag).toHaveClass(/is-on/);
+      seen.push((await tag.getAttribute('href')) ?? '');
+      const [x, y] = await page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
+        const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+        return [q.x, q.y];
+      });
+      // The lines end at the city brought to the middle of the lit picture, not under the pointer.
+      expect(Math.hypot(x - width * 0.6, y - height * 0.42), `after ${key} the lines run to ${seen[seen.length - 1]} at ${Math.round(x)}, ${Math.round(y)}`).toBeLessThan(60);
+    }
+    // Every press moved on to another city.
+    for (let i = 1; i < seen.length; i++) expect(seen[i]).not.toBe(seen[i - 1]);
+  });
+});
 
 // The window each project opens with, then the other sizes the design is reviewed at, a tablet
 // held upright and a tall desktop among them.
