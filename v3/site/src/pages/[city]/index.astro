@@ -73,29 +73,25 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
 
   <div class="sheet">
     <div id="score" class="sheet__score">
-      <Score city={city} mode="open">
+      <Score city={city}>
         <section slot="intro" class="key" id="how" aria-labelledby="key-h">
-          <h2 id="key-h" class="label">How to read it</h2>
+          <h2 id="key-h" class="key__h">How to read it</h2>
           <p class="display key__line">
-            {capital(countWord(city.issues.length))} staves, one for each issue. On every stave, <i class="mark" aria-hidden="true" /> the official figure{
-              has.news && (
+            {capital(countWord(city.issues.length))} staves, one for each issue. Closed, a stave is one line: <i class="mark" aria-hidden="true" /> the official figure.{
+              (has.news || has.search) && (
                 <>
-                  {has.search ? ', ' : ' and '}
-                  <i class="mark mark--news" aria-hidden="true" /> local news
+                  {' '}Open, it adds{' '}
+                  {has.news && (<><i class="mark mark--news" aria-hidden="true" /> local news</>)}
+                  {has.news && has.search && ' and '}
+                  {has.search && (<><i class="mark mark--search" aria-hidden="true" /> what people search for</>)}.
                 </>
               )
-            }{
-              has.search && (
-                <>
-                  {' '}and <i class="mark mark--search" aria-hidden="true" /> what people search for
-                </>
-              )
-            }.
+            }
           </p>
           <div class="key__notes">
-            <p>Each line is drawn against its own average since the score begins. The middle line of a stave is that average. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
-            <p>Where figures are monthly, each point is the average of the twelve months ending there. Move across the staves and every one reads out its values for that month.</p>
-            {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions.</p>}
+            <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual, or attention is higher than usual.</p>
+            <p>Where figures are monthly, each point is the average of the twelve months ending there. Move along any stave, or touch it, and every stave reads out that month.</p>
+            {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions. On a closed stave it is a small mark under the line.</p>}
           </div>
         </section>
       </Score>

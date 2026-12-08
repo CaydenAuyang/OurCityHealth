@@ -170,25 +170,28 @@
   z-index: 1;
   background: var(--bg);
 }
-/* How to read the score. It sits in the score's first opening, above the first stave,
-   and is laid out as a stave's words are: the statement at the left, the small print at the right. */
+/* How to read the score. It sits in the score's first opening, above the first stave: the
+   statement at the left, the small print at the right. */
 .key {
-  padding: calc(var(--lip, 1rem) + var(--s-4)) var(--gutter) calc(var(--lip, 1rem) + var(--s-5));
+  padding: calc(var(--lip, 0.5rem) + var(--s-5)) var(--gutter) calc(var(--lip, 0.5rem) + var(--s-6)) var(--text-left, var(--gutter));
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   grid-template-rows: auto minmax(0, 1fr);
   column-gap: clamp(var(--s-5), 4vw, var(--s-8));
-  row-gap: var(--s-3);
+  row-gap: var(--s-4);
+  align-content: center;
 }
-.key h2 {
+.key__h {
   grid-column: 1;
-  color: var(--fg-3);
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--fg);
 }
 .key .key__line {
   grid-column: 1;
-  font-size: clamp(1.9rem, min(4.2vw, 6.4svh), 4.2rem);
-  line-height: 0.98;
-  max-width: 15em;
+  font-size: clamp(2rem, min(4vw, 6.2svh), 4rem);
+  line-height: 1;
+  max-width: 16em;
   text-wrap: pretty;
 }
 .key__line .mark {
@@ -206,7 +209,7 @@
   align-self: end;
   display: grid;
   gap: var(--s-3);
-  font-size: var(--t-micro);
+  font-size: var(--t-small);
   line-height: 1.45;
   color: var(--fg-2);
   max-width: 27rem;

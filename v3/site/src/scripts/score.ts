@@ -1,5 +1,6 @@
-// The score's playhead. One line runs through every stave at the same month, and
-// every stave says what its voices read that month.
+// The score on a city page: which stave is being read, how far each has drawn, and the
+// playhead. One line runs through every stave at the same month, and every stave says
+// what its voices read that month.
 //
 // The values the playhead reads out are not written into the page. They are read
 // from the public data files under /data/ (the same files the build reads), and
@@ -10,7 +11,7 @@ import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
 import { BOX } from '../lib/score';
 import { periodLabel } from '../lib/format';
 import { sound } from './audio';
-import { clamp, dataFile, monthLong, monthShort, onFrame, reduced } from './core';
+import { clamp, dataFile, monthLong, monthShort, reduced } from './core';
 
 interface Play {
   id: 'official' | 'news' | 'search';
@@ -35,18 +36,18 @@ interface Vertex {
 interface Voice {
   play: Play;
   pts: Vertex[];
+  /** The playhead's mark on the open stave, and on the closed row when this is the row's line. */
   tick: HTMLElement;
+  rowTick?: HTMLElement;
   values?: Map<number, { v: number; period: string }>;
   last?: { v: number; period: string; t: number };
 }
 interface Stave {
   el: HTMLElement;
-  /** The row the lines are drawn in. */
+  /** The closed row: one line. It takes the keyboard. */
   plot: HTMLElement;
-  /** The words under or beside it. */
+  /** The opening under it: the stave drawn large, and its words. */
   read: HTMLElement;
-  /** What takes the keyboard: the row in the open score (its stave has no box of its own), else the stave. */
-  key: HTMLElement;
   id: string;
   name: string;
   voices: Voice[];
@@ -118,62 +119,57 @@ function reading(v: Voice, t: number): { v: number; period: string; t: number } 
 
 export class ScoreView {
   readonly el: HTMLElement;
-  readonly mode: 'sheet' | 'stage' | 'open';
   readonly t0: number;
   readonly t1: number;
   readonly staves: Stave[];
   /** The month under the playhead, or undefined when the playhead is away. */
   month: number | undefined;
   active = 0;
-  playing = false;
-  private playhead: HTMLElement;
   private chip: HTMLElement | null;
+  private years: { el: HTMLElement; x: number; w: number }[] = [];
   private live: HTMLElement;
-  private fieldW = 0;
   private loaded = false;
   private loading?: Promise<void>;
-  private listeners = new Set<(t: number | undefined, frac: number) => void>();
-  private stopPlay?: () => void;
   private frac = 1;
-  /** Open score: where each row holds at the top and at the foot of the window, in pixels. */
+  /** Where each row holds at the top and at the foot of the window, in pixels. */
   private holds: { top: number; bottom: number }[] = [];
 
   constructor(el: HTMLElement) {
     this.el = el;
-    this.mode = el.dataset.score === 'stage' ? 'stage' : el.dataset.score === 'open' ? 'open' : 'sheet';
     this.t0 = Number(el.dataset.t0);
     this.t1 = Number(el.dataset.t1);
-    this.playhead = el.querySelector<HTMLElement>('[data-playhead]')!;
     this.chip = el.querySelector<HTMLElement>('[data-chip]');
     this.live = document.createElement('p');
     this.live.className = 'visually-hidden';
     this.live.setAttribute('aria-live', 'polite');
     el.append(this.live);
 
-    // The stage plays the staves that have an official measure.
-    const items = [...el.querySelectorAll<HTMLElement>('[data-stave]')].filter((li) => this.mode !== 'stage' || !li.classList.contains('stave--coda'));
-    this.staves = items.map((li) => {
+    this.staves = [...el.querySelectorAll<HTMLElement>('[data-stave]')].map((li) => {
       const plays = JSON.parse(li.dataset.voices ?? '[]') as Play[];
-      const paths = [...li.querySelectorAll<SVGPathElement>('path[data-voice]')];
-      const holder = li.querySelector<HTMLElement>('.stave__voices')!;
+      const paths = [...li.querySelectorAll<SVGPathElement>('[data-open] path[data-voice]')];
+      const open = li.querySelector<HTMLElement>('[data-open-voices]')!;
+      const row = li.querySelector<HTMLElement>('[data-row-voices]')!;
+      const mark = (id: string, into: HTMLElement): HTMLElement => {
+        const tick = document.createElement('span');
+        tick.className = `tick tick--${id}`;
+        tick.hidden = true;
+        into.append(tick);
+        return tick;
+      };
+      // The closed row draws one line: the first official voice, or the first voice there is.
+      const lead = Math.max(0, plays.findIndex((p) => p.id === 'official'));
       const voices = plays.map((play, i) => {
         const pts: Vertex[] = [];
         for (const m of (paths[i]?.getAttribute('d') ?? '').matchAll(/([ML])([\d.]+) ([\d.]+)/g)) {
           const x = Number(m[2]);
           pts.push({ t: Math.round(this.t0 + (x / BOX.w) * (this.t1 - this.t0)), x, y: Number(m[3]), brk: m[1] === 'M' });
         }
-        const tick = document.createElement('span');
-        tick.className = `tick tick--${play.id}`;
-        tick.hidden = true;
-        holder.append(tick);
-        return { play, pts, tick } as Voice;
+        return { play, pts, tick: mark(play.id, open), rowTick: i === lead ? mark(play.id, row) : undefined } as Voice;
       });
-      const plot = li.querySelector<HTMLElement>('.stave__plot')!;
       return {
         el: li,
-        plot,
+        plot: li.querySelector<HTMLElement>('.stave__plot')!,
         read: li.querySelector<HTMLElement>('.stave__reading')!,
-        key: this.mode === 'open' ? plot : li,
         id: li.dataset.stave ?? '',
         name: li.querySelector('.stave__issue')?.textContent ?? '',
         voices,
@@ -185,15 +181,8 @@ export class ScoreView {
     this.measure();
     new ResizeObserver(() => this.measure()).observe(el);
     this.bind();
-    if (this.mode === 'sheet') this.drawIn();
-    if (this.mode === 'open') {
-      this.drawOpen();
-      this.follow();
-    }
-  }
-
-  onMonth(fn: (t: number | undefined, frac: number) => void): void {
-    this.listeners.add(fn);
+    this.draw();
+    this.follow();
   }
 
   /** Fetch every stored series this score reads from. */
@@ -205,56 +194,61 @@ export class ScoreView {
     return this.loading;
   }
 
+  private field(): HTMLElement | null {
+    return this.staves[0]?.plot.querySelector<HTMLElement>('.stave__field') ?? null;
+  }
+
   private measure(): void {
-    const field = this.staves[0]?.el.querySelector<HTMLElement>('.stave__field');
-    this.fieldW = field?.clientWidth ?? 0;
-    if (this.mode === 'open') {
-      this.holds = this.staves.map((s) => {
-        const cs = getComputedStyle(s.plot);
-        return cs.position === 'sticky' ? { top: parseFloat(cs.top), bottom: parseFloat(cs.bottom) } : { top: NaN, bottom: NaN };
-      });
-    }
+    this.holds = this.staves.map((s) => {
+      const cs = getComputedStyle(s.plot);
+      return cs.position === 'sticky' ? { top: parseFloat(cs.top), bottom: parseFloat(cs.bottom) } : { top: NaN, bottom: NaN };
+    });
+    // Where each year sits on the axis, so the playhead's month can clear the ones it stands on.
+    const axis = this.chip?.parentElement;
+    const box = axis?.getBoundingClientRect();
+    this.years = box
+      ? [...axis!.querySelectorAll<HTMLElement>('span')].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { el, x: r.left - box.left, w: r.width };
+        })
+      : [];
     if (this.month !== undefined) this.place();
   }
 
   /** The month under a horizontal position in the window. */
   monthAt(clientX: number): number {
-    const field = this.staves[0]?.el.querySelector<HTMLElement>('.stave__field');
-    const r = field?.getBoundingClientRect();
+    const r = this.field()?.getBoundingClientRect();
     if (!r || !r.width) return this.t1;
     return Math.round(this.t0 + clamp((clientX - r.left) / r.width, 0, 1) * (this.t1 - this.t0));
   }
 
-  /** Put the playhead at a month. `at` may sit between months while the score plays. */
-  set(at: number | undefined, opts: { quiet?: boolean; say?: boolean | number } = {}): void {
+  /** Put the playhead at a month, or take it away. */
+  set(at: number | undefined, opts: { say?: boolean | number } = {}): void {
     const before = this.month;
     if (at === undefined) {
       this.month = undefined;
       this.frac = 1;
-      this.playhead.hidden = true;
       if (this.chip) this.chip.hidden = true;
+      this.years.forEach((y) => y.el.classList.remove('is-under'));
       this.el.classList.remove('is-scrubbing');
       this.el.style.removeProperty('--play');
       for (const s of this.staves) {
         s.el.classList.remove('is-then');
         s.then.hidden = true;
-        s.el.style.minHeight = '';
         s.read.style.minHeight = '';
-        s.voices.forEach((v) => (v.tick.hidden = true));
+        s.voices.forEach((v) => {
+          v.tick.hidden = true;
+          if (v.rowTick) v.rowTick.hidden = true;
+        });
       }
-      this.listeners.forEach((fn) => fn(undefined, 1));
       return;
     }
-    const exact = clamp(at, this.t0, this.t1);
-    const t = Math.round(exact);
-    this.frac = (exact - this.t0) / (this.t1 - this.t0);
+    const t = Math.round(clamp(at, this.t0, this.t1));
+    this.frac = (t - this.t0) / (this.t1 - this.t0);
     if (before === undefined) {
-      // Hold each stave's height, so swapping its words never moves the staves under the pointer.
-      if (this.mode === 'sheet') for (const s of this.staves) s.el.style.minHeight = `${s.el.offsetHeight}px`;
-      if (this.mode === 'open') {
-        const tall = this.staves.map((s) => s.read.offsetHeight);
-        this.staves.forEach((s, i) => (s.read.style.minHeight = `${tall[i]}px`));
-      }
+      // Hold each opening's height, so swapping its words never moves the staves under the pointer.
+      const tall = this.staves.map((s) => s.read.offsetHeight);
+      this.staves.forEach((s, i) => (s.read.style.minHeight = `${tall[i]}px`));
       this.el.classList.add('is-scrubbing');
       if (!this.loaded) void this.load();
     }
@@ -262,31 +256,36 @@ export class ScoreView {
     this.place();
     if (t !== before) {
       this.render();
-      if (!opts.quiet) this.sing(t);
+      this.sing(t);
       if (opts.say !== undefined && opts.say !== false) this.announce(t, opts.say === true ? this.active : opts.say);
     }
-    this.listeners.forEach((fn) => fn(t, this.frac));
   }
 
   private place(): void {
-    this.playhead.hidden = this.mode === 'open';
-    this.playhead.style.transform = `translate3d(${(this.frac * this.fieldW).toFixed(1)}px,0,0)`;
     this.el.style.setProperty('--play', this.frac.toFixed(4));
     if (this.chip && this.month !== undefined) {
+      const axisW = this.chip.parentElement?.clientWidth ?? 0;
       this.chip.hidden = false;
       this.chip.style.left = `${(this.frac * 100).toFixed(2)}%`;
       this.chip.textContent = monthShort(this.month);
       // Near an edge the chip stays inside the axis.
-      this.chip.style.transform = `translate(${this.frac < 0.06 ? '0' : this.frac > 0.94 ? '-100%' : '-50%'}, -50%)`;
+      const edge = this.frac < 0.06 ? 0 : this.frac > 0.94 ? 1 : 0.5;
+      this.chip.style.transform = `translate(${-edge * 100}%, -50%)`;
+      const cw = this.chip.offsetWidth;
+      const left = this.frac * axisW - edge * cw;
+      for (const y of this.years) y.el.classList.toggle('is-under', y.x + y.w > left - 10 && y.x < left + cw + 10);
     }
-    const exact = this.t0 + this.frac * (this.t1 - this.t0);
+    const t = this.month ?? this.t1;
     for (const s of this.staves) {
       for (const v of s.voices) {
-        const p = along(v, exact);
-        v.tick.hidden = !p;
-        if (p) {
-          v.tick.style.left = `${(this.frac * 100).toFixed(3)}%`;
-          v.tick.style.top = `${((p.y / BOX.h) * 100).toFixed(2)}%`;
+        const p = along(v, t);
+        for (const tick of [v.tick, v.rowTick]) {
+          if (!tick) continue;
+          tick.hidden = !p;
+          if (p) {
+            tick.style.left = `${(this.frac * 100).toFixed(3)}%`;
+            tick.style.top = `${((p.y / BOX.h) * 100).toFixed(2)}%`;
+          }
         }
       }
     }
@@ -296,24 +295,15 @@ export class ScoreView {
   private render(): void {
     const t = this.month;
     if (t === undefined || !this.loaded) return;
-    const list = this.mode === 'stage' ? [this.staves[this.active]].filter(Boolean) : this.staves;
-    for (const s of list) {
+    for (const s of this.staves) {
       s.then.innerHTML = this.words(s, t);
       s.then.hidden = false;
       s.el.classList.add('is-then');
     }
-    if (this.mode === 'stage') {
-      for (const s of this.staves) {
-        if (s !== this.staves[this.active]) {
-          s.el.classList.remove('is-then');
-          s.then.hidden = true;
-        }
-      }
-    }
   }
 
   private words(s: Stave, t: number): string {
-    let html = '';
+    let html = '<div class="stave__says">';
     const official = s.voices.filter((v) => v.play.id === 'official');
     for (const v of official) {
       const r = reading(v, t);
@@ -331,9 +321,10 @@ export class ScoreView {
           : p.smoothed
             ? `${name}${p.words ? `${esc(p.words)}, average of` : 'on average over'} the 12 months to ${when}`
             : `${name}${esc(p.words)}${p.words ? ', ' : ''}${when}`;
-      html += `<p class="reading"><span class="reading__fig display">${sign}${fmt(r.v * p.scale, p.decimals)}${p.unit}</span><span class="reading__rest">${rest}</span></p>`;
+      html += `<p class="reading"><span class="reading__fig">${sign}${fmt(r.v * p.scale, p.decimals)}${p.unit}</span> <span class="reading__rest">${rest}</span></p>`;
     }
     if (!official.length) html += `<p class="reading reading--none"><span class="reading__rest">${monthLong(t)}</span></p>`;
+    html += '</div>';
     const atts = s.voices.filter((v) => v.play.id !== 'official');
     if (atts.length) {
       html += '<div class="stave__side"><ul class="atts">';
@@ -349,7 +340,7 @@ export class ScoreView {
     return html;
   }
 
-  /** Say one stave's values for a month. On the open score that is the row whose keys were pressed. */
+  /** Say one stave's values for a month: the row whose keys were pressed. */
   private announce(t: number, i = this.active): void {
     const s = this.staves[i];
     if (!s) return;
@@ -373,117 +364,51 @@ export class ScoreView {
     sound.month(z);
   }
 
-  setActive(i: number, opts: { focus?: boolean } = {}): void {
+  setActive(i: number): void {
     const n = clamp(i, 0, this.staves.length - 1);
     const changed = n !== this.active;
     this.active = n;
     this.staves.forEach((s, k) => s.el.classList.toggle('is-active', k === n));
     this.el.classList.add('has-active');
-    if (opts.focus) this.staves[n].key.focus({ preventScroll: this.mode !== 'sheet' });
-    if (changed) {
-      sound.ui('take');
-      this.render();
-      this.listeners.forEach((fn) => fn(this.month, this.frac));
-    }
-  }
-
-  /** Play from the first month to the last. Resolves when it ends or is stopped. */
-  play(seconds = 16): Promise<void> {
-    this.pause();
-    if (reduced()) {
-      this.set(this.t1, { quiet: true });
-      return Promise.resolve();
-    }
-    this.playing = true;
-    this.el.classList.add('is-playing');
-    const span = this.t1 - this.t0;
-    let at = this.month !== undefined && this.month < this.t1 ? this.month : this.t0;
-    return new Promise((resolve) => {
-      const off = onFrame((dt) => {
-        at += (dt / seconds) * span;
-        if (at >= this.t1) {
-          this.set(this.t1);
-          this.pause();
-          return;
-        }
-        this.set(at);
-      });
-      this.stopPlay = () => {
-        off();
-        resolve();
-      };
-    });
-  }
-
-  pause(): void {
-    this.playing = false;
-    this.el.classList.remove('is-playing');
-    this.stopPlay?.();
-    this.stopPlay = undefined;
+    if (changed) sound.ui('take');
   }
 
   private bind(): void {
-    const stage = this.mode === 'stage';
-    const open = this.mode === 'open';
     const system = this.el.querySelector<HTMLElement>('[data-system]')!;
-    let dragging = false;
     let pressed: { x: number; y: number } | undefined;
-
     const staveOf = (e: Event): number => this.staves.findIndex((s) => s.el.contains(e.target as Node));
-    const inPlot = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot'));
+    // The playhead answers on a closed row and on the open stave alike.
+    const onLines = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot, .stave__open')) && staveOf(e) >= 0;
+    const onRow = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot')) && staveOf(e) >= 0;
 
     system.addEventListener('pointermove', (e) => {
-      const i = staveOf(e);
-      if (!inPlot(e) && !dragging) {
-        if (!stage && e.pointerType === 'mouse') this.set(undefined);
+      if (!onLines(e)) {
+        if (e.pointerType === 'mouse') this.set(undefined);
         return;
       }
-      // In the open score the stave being read follows the page, not the pointer.
-      if (!open && i >= 0 && (!stage || !dragging)) this.setActive(i);
-      // On the stage the score keeps playing under a passing pointer; pressing takes the playhead.
-      if (stage && !dragging) return;
       this.set(this.monthAt(e.clientX));
     });
     system.addEventListener('pointerdown', (e) => {
-      if (!inPlot(e)) return;
-      const i = staveOf(e);
+      if (!onLines(e)) return;
       pressed = { x: e.clientX, y: e.clientY };
-      if (!open && i >= 0) this.setActive(i);
-      if (stage) {
-        this.pause();
-        dragging = true;
-        system.setPointerCapture(e.pointerId);
-        this.el.classList.add('is-dragging');
-      }
       this.set(this.monthAt(e.clientX));
     });
-    const up = (e: PointerEvent): void => {
-      if (!dragging) return;
-      dragging = false;
-      this.el.classList.remove('is-dragging');
-      if (system.hasPointerCapture(e.pointerId)) system.releasePointerCapture(e.pointerId);
-    };
-    system.addEventListener('pointerup', up);
-    system.addEventListener('pointercancel', up);
-    if (!stage) {
-      system.addEventListener('pointerleave', (e) => {
-        if (e.pointerType === 'mouse') this.set(undefined);
-      });
-      // On a touch screen the playhead stays where it was left; a tap on the words puts it away.
-      system.addEventListener('click', (e) => {
-        if (!inPlot(e) && this.month !== undefined && !(e.target as Element).closest('a')) this.set(undefined);
-        // A press on a row, without a drag along it, opens the score at that stave.
-        if (open && inPlot(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) this.goTo(staveOf(e));
-      });
-    }
+    system.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') this.set(undefined);
+    });
+    // On a touch screen the playhead stays where it was left; a tap on the words puts it away.
+    system.addEventListener('click', (e) => {
+      if (!onLines(e) && this.month !== undefined && !(e.target as Element).closest('a')) this.set(undefined);
+      // A press on a row, without a drag along it, opens the score at that stave.
+      if (onRow(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) this.goTo(staveOf(e));
+    });
 
     this.staves.forEach((s, i) => {
-      s.key.addEventListener('focus', () => {
+      s.plot.addEventListener('focus', () => {
         // Reaching a row by keyboard opens the score there, so its words and its link are in view next.
-        if (!open) this.setActive(i);
-        else if (s.key.matches(':focus-visible')) this.goTo(i);
+        if (s.plot.matches(':focus-visible')) this.goTo(i);
       });
-      s.key.addEventListener('keydown', (e) => {
+      s.plot.addEventListener('keydown', (e) => {
         const step = e.shiftKey ? 12 : 1;
         const cur = this.month ?? this.t1;
         let to: number | undefined;
@@ -491,51 +416,43 @@ export class ScoreView {
         else if (e.key === 'ArrowRight') to = this.month === undefined ? this.t1 : cur + step;
         else if (e.key === 'Home') to = this.t0;
         else if (e.key === 'End') to = this.t1;
-        else if (e.key === 'Escape') {
-          if (stage) this.pause();
-          else this.set(undefined);
-          return;
-        } else if (stage && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        else if (e.key === 'Escape') return this.set(undefined);
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
-          this.setActive(i + (e.key === 'ArrowDown' ? 1 : -1), { focus: true });
+          this.staves[clamp(i + (e.key === 'ArrowDown' ? 1 : -1), 0, this.staves.length - 1)].plot.focus({ preventScroll: true });
           return;
-        } else if (open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-          e.preventDefault();
-          this.staves[clamp(i + (e.key === 'ArrowDown' ? 1 : -1), 0, this.staves.length - 1)].key.focus({ preventScroll: true });
-          return;
-        } else if (open && (e.key === ' ' || e.key === 'Enter')) {
+        } else if (e.key === ' ' || e.key === 'Enter') {
           e.preventDefault();
           this.goTo(i);
           return;
-        } else if (stage && (e.key === ' ' || e.key === 'Enter')) {
-          e.preventDefault();
-          if (this.playing) this.pause();
-          else void this.play();
-          return;
         } else return;
         e.preventDefault();
-        if (stage) this.pause();
-        if (open) this.setActive(i);
+        this.setActive(i);
         void this.load().then(() => this.announce(this.month ?? this.t1, i));
         this.set(to, { say: this.loaded ? i : false });
       });
-      if (!stage) {
-        s.key.addEventListener('blur', () => {
-          if (!this.el.matches(':hover')) this.set(undefined);
-        });
-      }
+      s.plot.addEventListener('blur', () => {
+        if (!this.el.matches(':hover')) this.set(undefined);
+      });
     });
   }
 
-  /** Open the score at a stave: bring its words into the opening under its row. */
+  /** Open the score at a stave: bring its opening up under its row. */
   goTo(i: number): void {
     const s = this.staves[i];
     if (!s) return;
     s.read.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   }
 
-  /** Open score: the stave being read is the one whose words fill most of the opening. */
+  /**
+   * Which stave is being read, and how far each open stave has drawn. The stave being read is
+   * the one whose opening fills most of the room between the rows. An open stave draws from the
+   * left as its opening rises into that room: it only ever grows, and once whole it stays whole.
+   */
   private follow(): void {
+    const still = reduced();
+    const far = this.staves.map(() => 0);
+    if (still) this.staves.forEach((s) => s.el.classList.add('is-read'));
     let queued = false;
     const look = (): void => {
       queued = false;
@@ -544,9 +461,20 @@ export class ScoreView {
       this.staves.forEach((s, i) => {
         const h = this.holds[i];
         const row = s.plot.offsetHeight;
-        // The middle of this stave's opening: between its own row held at the top and the next row held at the foot.
-        const mid = h && !Number.isNaN(h.top) ? (h.top + row + (vh - h.bottom)) / 2 : vh * 0.5;
-        if (s.read.getBoundingClientRect().top <= mid) on = i;
+        const top = s.read.getBoundingClientRect().top;
+        const held = h && !Number.isNaN(h.top);
+        // The room this stave's opening has: from under its own row, held at the top, to the next row, held at the foot.
+        const roomTop = held ? h.top + row : 0;
+        const roomBottom = held ? vh - h.bottom : vh;
+        if (top <= (roomTop + roomBottom) / 2) on = i;
+        if (!still && far[i] < 1) {
+          const p = clamp((roomBottom - top) / Math.max(1, (roomBottom - roomTop) * 0.62), 0, 1);
+          if (p > far[i]) {
+            far[i] = p;
+            s.el.style.setProperty('--od', p.toFixed(4));
+            if (p >= 1) s.el.classList.add('is-read');
+          }
+        }
       });
       // Past the last words, nothing is being read.
       const last = this.staves[this.staves.length - 1];
@@ -571,29 +499,22 @@ export class ScoreView {
   }
 
   /**
-   * Open score: the system draws as far as the reader has scrolled. `--draw` runs from 0, when
-   * the axis meets the foot of the window, to 1, when it has risen 60% of the way up. It only
-   * ever grows, and once it reaches 1 the staves are plain again.
+   * The rows draw as far as the reader has scrolled. `--draw` runs from 0, when the axis meets
+   * the foot of the window, to 1, when it has risen 60% of the way up. It only ever grows, and
+   * once it reaches 1 the rows are plain again.
    */
-  private drawOpen(): void {
+  private draw(): void {
     // Every row of the system, the staves at rest too.
     const rows = [...this.el.querySelectorAll<HTMLElement>('.stave')];
     const axis = this.el.querySelector<HTMLElement>('[data-axis]');
-    let whole = false;
-    const done = (): void => {
-      whole = true;
-      rows.forEach((el) => el.classList.add('is-in'));
-      window.setTimeout(() => rows.forEach((el) => el.classList.add('is-done')), 900);
-    };
     if (reduced() || !axis) {
-      rows.forEach((el) => el.classList.add('is-in', 'is-done'));
+      rows.forEach((el) => el.classList.add('is-in'));
       return;
     }
     let far = 0;
     let asked = false;
     const read = (): void => {
       asked = false;
-      if (whole) return;
       const vh = window.innerHeight || 1;
       const p = clamp((vh - axis.getBoundingClientRect().top) / (vh * 0.6), 0, 1);
       if (p <= far) return;
@@ -602,7 +523,7 @@ export class ScoreView {
       if (far >= 1) {
         window.removeEventListener('scroll', ask);
         window.removeEventListener('resize', ask);
-        done();
+        rows.forEach((el) => el.classList.add('is-in'));
       }
     };
     const ask = (): void => {
@@ -613,30 +534,6 @@ export class ScoreView {
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask);
     read();
-  }
-
-  /** Each stave draws itself the first time it scrolls into view. */
-  private drawIn(): void {
-    const done = (el: HTMLElement): void => {
-      el.classList.add('is-in', 'is-done');
-    };
-    if (reduced() || !('IntersectionObserver' in window)) {
-      this.staves.forEach((s) => done(s.el));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          io.unobserve(el);
-          el.classList.add('is-in');
-          window.setTimeout(() => el.classList.add('is-done'), 2200);
-        }
-      },
-      { rootMargin: '0px 0px -18% 0px', threshold: 0.12 },
-    );
-    this.staves.forEach((s) => io.observe(s.el));
   }
 }
 
