@@ -841,8 +841,13 @@ def test_gates_table():
 
 
 # -- run guards ---------------------------------------------------------------------------------
-def test_only_test_cities_until_gates_are_frozen():
-    assert config.load("gates")["frozen"] is False
+def test_only_test_cities_until_gates_are_frozen(monkeypatch):
+    assert config.load("gates")["frozen"] is True
+    assert run.allowed_cities(None, ["hong-kong", "paris"]) == ["hong-kong", "paris"]
+    real = config.load
+    monkeypatch.setattr(
+        run.config, "load", lambda n: {**real(n), "frozen": False} if n == "gates" else real(n)
+    )
     assert run.allowed_cities(None, ["hong-kong", "paris", "london"]) == ["hong-kong", "london"]
     with pytest.raises(SystemExit):
         run.allowed_cities(["paris"], ["paris"])

@@ -48,9 +48,10 @@ def test_search_and_alignment_checks():
     assert not gates.alignment_check(None)["passes"]
 
 
-def test_gates_are_the_briefs_starting_values_and_not_frozen():
+def test_gates_are_the_briefs_starting_values_and_frozen():
+    """Frozen 2026-12-08 after the test cities, with no news threshold moved."""
     t = gates.thresholds()
-    assert t["frozen"] is False
+    assert t["frozen"] is True
     assert t["official"]["min_history_years"] == 5
     assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")
     assert t["news"]["min_median_items_per_month"] == 300

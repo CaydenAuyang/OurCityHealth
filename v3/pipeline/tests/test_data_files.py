@@ -237,7 +237,7 @@ def test_methods_quotes_the_studys_main_results(built):
             == (R["checks"]["without_covid"][source])
         )
     assert m["study"]["counts"]["cities"] == 3
-    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is False
+    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is True
     assert [i["id"] for i in m["issues"]] == [i["id"] for i in config.issues()]
 
 
