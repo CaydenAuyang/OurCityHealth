@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.0"
+   "const": "1.2"
   },
   "gates_frozen": {
    "type": "boolean"
@@ -114,7 +114,10 @@
           }
          },
          "area": {
-          "type": "string"
+          "type": [
+           "string",
+           "null"
+          ]
          }
         },
         "required": [
@@ -146,7 +149,10 @@
           }
          },
          "area": {
-          "type": "string"
+          "type": [
+           "string",
+           "null"
+          ]
          }
         },
         "required": [
@@ -178,7 +184,10 @@
           }
          },
          "area": {
-          "type": "string"
+          "type": [
+           "string",
+           "null"
+          ]
          }
         },
         "required": [

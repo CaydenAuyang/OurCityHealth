@@ -1,0 +1,100 @@
+{
+ "adapter": "worldbank",
+ "run_utc": "2026-12-07T20:22:07Z",
+ "seed": 20261207,
+ "pool": 26295,
+ "drawn": 10,
+ "matched": 10,
+ "values": [
+  {
+   "label": "FP.CPI.TOTL.ZG BJ 2008",
+   "file": "baseline.json",
+   "pointer": "/indicators/1/countries/BJ/values/15",
+   "stored": 7.94729876067854,
+   "source": 7.94729876067854,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/BJ/indicator/FP.CPI.TOTL.ZG?format=json&date=2008"
+  },
+  {
+   "label": "SE.SEC.ENRR SO 2023",
+   "file": "baseline.json",
+   "pointer": "/indicators/6/countries/SO/values/1",
+   "stored": 3.34785008430481,
+   "source": 3.34785008430481,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/SO/indicator/SE.SEC.ENRR?format=json&date=2023"
+  },
+  {
+   "label": "SL.UEM.TOTL.ZS PE 2013",
+   "file": "baseline.json",
+   "pointer": "/indicators/0/countries/PE/values/22",
+   "stored": 3.575,
+   "source": 3.575,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/PE/indicator/SL.UEM.TOTL.ZS?format=json&date=2013"
+  },
+  {
+   "label": "SP.DYN.LE00.IN UA 2006",
+   "file": "baseline.json",
+   "pointer": "/indicators/5/countries/UA/values/16",
+   "stored": 67.49,
+   "source": 67.49,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/UA/indicator/SP.DYN.LE00.IN?format=json&date=2006"
+  },
+  {
+   "label": "FP.CPI.TOTL.ZG AO 2012",
+   "file": "baseline.json",
+   "pointer": "/indicators/1/countries/AO/values/21",
+   "stored": 10.2779049218839,
+   "source": 10.2779049218839,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/AO/indicator/FP.CPI.TOTL.ZG?format=json&date=2012"
+  },
+  {
+   "label": "FP.CPI.TOTL.ZG AF 2021",
+   "file": "baseline.json",
+   "pointer": "/indicators/1/countries/AF/values/16",
+   "stored": 5.13320340824962,
+   "source": 5.13320340824962,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/AF/indicator/FP.CPI.TOTL.ZG?format=json&date=2021"
+  },
+  {
+   "label": "SP.DYN.LE00.IN LK 2000",
+   "file": "baseline.json",
+   "pointer": "/indicators/5/countries/LK/values/10",
+   "stored": 71.179,
+   "source": 71.179,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/LK/indicator/SP.DYN.LE00.IN?format=json&date=2000"
+  },
+  {
+   "label": "VC.IHR.PSRC.P5 NL 2014",
+   "file": "baseline.json",
+   "pointer": "/indicators/2/countries/NL/values/24",
+   "stored": 0.722251091061564,
+   "source": 0.722251091061564,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/NL/indicator/VC.IHR.PSRC.P5?format=json&date=2014"
+  },
+  {
+   "label": "VC.IHR.PSRC.P5 JO 1995",
+   "file": "baseline.json",
+   "pointer": "/indicators/2/countries/JO/values/5",
+   "stored": 0.736517107398504,
+   "source": 0.736517107398504,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/JO/indicator/VC.IHR.PSRC.P5?format=json&date=1995"
+  },
+  {
+   "label": "VC.IHR.PSRC.P5 GT 1995",
+   "file": "baseline.json",
+   "pointer": "/indicators/2/countries/GT/values/3",
+   "stored": 31.6106008380106,
+   "source": 31.6106008380106,
+   "matches": true,
+   "request": "https://api.worldbank.org/v2/country/GT/indicator/VC.IHR.PSRC.P5?format=json&date=1995"
+  }
+ ]
+}

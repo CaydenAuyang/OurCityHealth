@@ -1,0 +1,13 @@
+language: tr
+name: Turkish
+review: drafted, not checked by a speaker
+sets:
+  safety: [hırsızlık, dolandırıcılık, gasp, cinayet, suç]
+  economy: [iş ilanları, işsizlik, işten çıkarma, işsizlik maaşı]
+  housing: [kiralık daire, kira artışı, ev fiyatları, tahliye, evsiz]
+  transport: [trafik, kaza, metro arıza, yol kapalı, trafik kazası]
+  environment: [hava kirliliği, hava kalitesi, kirlilik]
+  health: [acil servis, grip, hastane randevu, MHRS, psikolog]
+  education: [okullar tatil mi, LGS, öğretmen açığı, okul kayıt]
+  cost_of_living: [zam, enflasyon, benzin fiyatı, elektrik zammı, akaryakıt fiyatları]
+  governance: [belediye başkanı, belediye meclisi, yolsuzluk, protesto, miting]

@@ -1,5 +1,5 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.2",
  "city": "new-york",
  "issue": "education",
  "issue_name": "Education",
@@ -12,7 +12,7 @@
    {"id": "history", "passes": true, "measured": 20.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "New York City Department of Education",
   "links": ["https://infohub.nyced.org/docs/default-source/default-document-library/2001-2011-graduation_rates_public_citywide.xlsx", "https://infohub.nyced.org/docs/default-source/default-document-library/2025-graduation-rates-public-citywide.xlsx", "https://infohub.nyced.org/reports-and-policies/citywide-information-and-data/graduation-results"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "NYC.gov terms of use (all rights reserved)",
+   "url": "https://www.nyc.gov/main/terms-of-use",
+   "reuse": "permission_required",
+   "conditions": "Material on NYC.gov outside NYC Open Data is the City's property; permission is requested from the agency.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Graduation results from the Department of Education's InfoHub on NYC.gov, not NYC Open Data. Not shown until permission is on file.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": "June rate used, not August: the August rate is not in the DOE file for the classes of 2005 to 2007."
+  "fallback_used": "June rate used, not August: the August rate is not in the DOE file for the classes of 2005 to 2007.",
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -170,10 +177,17 @@
   "source": {
    "publisher": "New York City Department of Education",
    "links": ["https://data.cityofnewyork.us/resource/xwxx-rnki.json", "https://data.cityofnewyork.us/resource/wpqj-3buw.json", "https://data.cityofnewyork.us/resource/pffu-gbfi.json", "https://data.cityofnewyork.us/resource/3y5p-x48f.json", "https://data.cityofnewyork.us/resource/xc44-2jrh.json"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
+    "reuse": "open",
+    "conditions": "None stated. Credit the agency.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Department of Education data on NYC Open Data.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -274,7 +288,7 @@
     {"id": "history", "passes": true, "measured": 14.0, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

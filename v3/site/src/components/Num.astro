@@ -1,0 +1,19 @@
+---
+// Every number on the site goes through here, so the trace test can follow it
+// back to a stored value (BRIEF.md rule 1; convention in DATA_CONTRACT.md).
+import { formatNumber } from '../lib/format';
+import type { NumPart } from '../lib/sentence';
+interface Props {
+  n: NumPart;
+}
+const { n } = Astro.props;
+const shown = (n.abs ? Math.abs(n.v) : n.v) * (n.scale ?? 1);
+---
+
+<data
+  value={String(n.v)}
+  data-trace={n.from.join(' ')}
+  data-derive={n.derive === 'identity' ? undefined : n.derive}
+  data-scale={n.scale}
+  data-abs={n.abs ? '' : undefined}>{formatNumber(shown, n.decimals)}{n.suffix ?? ''}</data
+>

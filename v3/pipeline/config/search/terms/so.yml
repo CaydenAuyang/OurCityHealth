@@ -1,0 +1,13 @@
+language: so
+name: Somali
+review: drafted, not checked by a speaker
+sets:
+  safety: [dambi, tuugo, dil, qarax]
+  economy: [shaqo, shaqo la'aan, shaqooyin]
+  housing: [kiro guri, guri kiro ah, dhul]
+  transport: [shil, gaadiid]
+  environment: [wasakh, abaar, fatahaad]
+  health: [isbitaal, daawo, cudur]
+  education: [waxbarasho, iskuul, imtixaan]
+  cost_of_living: [qiimaha, sicir barar, qiimaha shidaalka]
+  governance: [duqa magaalada, musuqmaasuq, banaanbax]

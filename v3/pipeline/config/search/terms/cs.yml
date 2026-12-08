@@ -1,0 +1,13 @@
+language: cs
+name: Czech
+review: drafted, not checked by a speaker
+sets:
+  safety: [kriminalita, krádež, loupež, vloupání, podvod]
+  economy: [nezaměstnanost, úřad práce, propouštění, nabídky práce]
+  housing: [nájem, ceny bytů, hypotéka, bezdomovci, sociální byty]
+  transport: [kolona, nehoda, výluka, zácpa, DPP]
+  environment: [znečištění ovzduší, kvalita ovzduší, smog, inverze]
+  health: [pohotovost, chřipka, nemocnice, psycholog]
+  education: [přijímačky, nedostatek učitelů, zápis do školy, stávka učitelů]
+  cost_of_living: [inflace, zdražování, ceny potravin, ceny benzínu, ceny energií]
+  governance: [primátor, zastupitelstvo, korupce, demonstrace]

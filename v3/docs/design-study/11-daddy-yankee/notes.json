@@ -1,0 +1,99 @@
+{
+  "site": "11-daddy-yankee",
+  "urls_visited": [
+    "https://daddyyankee.com/"
+  ],
+  "page_title": "Daddy Yankee | Official Website",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://daddyyankee.com/",
+    "fonts": {
+      "heading": {
+        "selector": "h1.hero_heading.u-text-420",
+        "text": "LA POSTAL",
+        "fontFamily": "\"ABC Diatype Compressed\", Impact, sans-serif",
+        "fontSize": "373.333px",
+        "fontWeight": "900",
+        "lineHeight": "298.667px",
+        "color": "rgb(239, 238, 50)"
+      },
+      "body": {
+        "selector": "p",
+        "text": "He started with reggaeton mixtapes and hasn’t stopped since. Thirty years of rec",
+        "fontFamily": "\"Inter Tight 500\", Arial, sans-serif",
+        "fontSize": "26.6667px",
+        "fontWeight": "500",
+        "lineHeight": "32px",
+        "color": "rgb(0, 0, 0)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgb(114, 94, 71)"
+      },
+      "body": {
+        "background": "rgb(236, 232, 220)",
+        "text": "rgb(0, 0, 0)"
+      },
+      "main": {
+        "selector": "body",
+        "background": "rgb(236, 232, 220)",
+        "text": "rgb(0, 0, 0)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 2,
+      "contexts_created": [
+        "2d",
+        "webgl"
+      ],
+      "webgl": true
+    },
+    "scrolling": {
+      "verdict": "the document scrolls, but Lenis intercepts the wheel: one 400 px wheel step moved scrollY to 800, a full screen",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 800,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [
+        "lenis",
+        "lenis-global"
+      ],
+      "non_passive_wheel_listeners": 1,
+      "html_overflow_y": "visible",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 0,
+      "script_files": 5,
+      "all_resources_including_document": 942685,
+      "document": 34335,
+      "resource_entries": 35,
+      "entries_reporting_zero_size": 26,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 1124,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts; the one dated figure is a small italic \"October 30th, 2026\" set against a giant compressed headline (\"La Postal\", 373 px, weight 900), with a short red \"Listen\" call to action between rules.",
+    "No sources or methods appear; the body copy is a short paragraph about the artist's career, in Inter Tight.",
+    "Navigation is a thin top bar spread across the width (Store, Stay Tuned, logo, EN/ES language switch, Menu) and a round audio button fixed in the bottom-right corner.",
+    "The hero is a WebGL scene of a cloud and two blurred red figures on a beach, a full-screen ENTER gate comes first, and scrolling snaps a whole screen at a time to a section where the artist's name in huge red type runs off both edges around a framed portrait.",
+    "On mobile the top bar keeps only the logo, EN/ES and Menu, the headline fits on one line above the cloud, and the beach scene fills the rest of the tall screen."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/daddy-yankee",
+    "site_of_the_day": "2026-12-01"
+  },
+  "capture_note": "Casa Momo (Site of the Day December 2, 2026) was skipped because https://www.casamomo.at/ did not load from this network (the browser reported net::ERR_CERT_AUTHORITY_INVALID). On this site the cookie banner was answered with Reject All and an ENTER gate was clicked before capturing. Script transfer reads 0 because the script files come from another origin without a Timing-Allow-Origin header."
+}

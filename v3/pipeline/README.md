@@ -44,6 +44,8 @@ python -m och_pipeline trace --site ../site/dist    # every number on the site t
 | `contract.py` | Schemas for every data file and the validator. | New |
 | `trace.py` | The trace test harness. | New |
 | `jsonio.py` | Canonical JSON writing and JSON pointers. | New |
+| `gazetteer.py` | The 1,000 candidate cities (v2 gazetteer) and the shared id rule. | New |
+| `search/` | Search areas, term sets, the Trends pull plan, CSV reading, averaging into search files. See `v3/docs/SEARCH.md`. | `trends/build_trends.py` (parsing) |
 | `study/load.py` | Reads the study's published files. | |
 | `study/pairs.py` | Rebuilds the study's matched pairs from its level series. | `pairs.py` |
 | `study/reproduce.py` | Recomputes the study's results for comparison with its `results.json`. | `analysis.py` |
@@ -76,5 +78,5 @@ These parts of the study pull data or call a model, so they belong to the thread
 | `labeler.py`, `labeler_claude.py`, `coder2_gemini.py`, `codebook.py`, prompts | Thread 5 | They call models. v3 code must read the model from config and name no provider. |
 | `validation_draw.py`, `validation_prepare.py`, `validation_score.py`, `fetch_pages.py`, `headline_check.py` | Thread 5 | Validation needs fetched pages and three coders. `agreement.py` has the scoring math. |
 | `official/hk.py`, `official/nyc.py`, `official/london.py` | Thread 4 (official data at scale) | They fetch from 30 sources. Thread 4 writes adapters and records licenses. |
-| `trends/download_round.*` | Thread 6 (search) | Needs a signed-in browser. `search_shares.py` has the share math. |
+| `trends/download_round.*` | Ported by Thread 6 to `tools/trends/` | Runs on Cayden's Mac through Ego Lite. |
 | Paper, poster and document builders | Not needed | |

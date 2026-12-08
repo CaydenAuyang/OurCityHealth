@@ -1,0 +1,13 @@
+language: nb
+name: Norwegian (Bokmål)
+review: drafted, not checked by a speaker
+sets:
+  safety: [kriminalitet, ran, innbrudd, knivstikking, svindel]
+  economy: [arbeidsledighet, NAV, oppsigelse, ledige stillinger, dagpenger]
+  housing: [husleie, boligpriser, bostøtte, hjemløs, kommunal bolig]
+  transport: [kø, ulykke, forsinkelser, T-bane, Ruter]
+  environment: [luftforurensning, luftkvalitet, svevestøv, forurensning]
+  health: [legevakt, influensa, fastlege, ventetid, psykisk helse]
+  education: [lærermangel, skolenedleggelse, lærerstreik, barnehageplass]
+  cost_of_living: [prisvekst, strømpris, matpriser, bensinpris, inflasjon]
+  governance: [ordfører, byråd, korrupsjon, demonstrasjon]

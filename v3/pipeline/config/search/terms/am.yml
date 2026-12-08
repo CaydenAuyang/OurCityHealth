@@ -1,0 +1,13 @@
+language: am
+name: Amharic
+review: drafted, not checked by a speaker
+sets:
+  safety: [ወንጀል, ስርቆት, ዝርፊያ]
+  economy: [ስራ, ስራ አጥነት, የስራ ማስታወቂያ]
+  housing: [የቤት ኪራይ, ኮንዶሚኒየም, ቤት]
+  transport: [የትራፊክ አደጋ, ታክሲ, ትራፊክ]
+  environment: [ብክለት, የአየር ብክለት]
+  health: [ሆስፒታል, ወባ, ኮሌራ]
+  education: [ትምህርት ቤት, የትምህርት ቤት ክፍያ, ፈተና]
+  cost_of_living: [ኑሮ ውድነት, የዋጋ ንረት, ነዳጅ]
+  governance: [ከንቲባ, ሙስና, ሰልፍ]

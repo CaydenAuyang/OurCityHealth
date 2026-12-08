@@ -1,0 +1,98 @@
+{
+  "site": "07-100-years-monet",
+  "urls_visited": [
+    "https://100yearsmonet.com/"
+  ],
+  "page_title": "Monet 100 — A century without Claude Monet · 3D gallery",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://100yearsmonet.com/",
+    "fonts": {
+      "heading": {
+        "selector": "h2",
+        "text": "Impression, Sunrise",
+        "fontFamily": "Quelia, Didot, \"Bodoni 72\", Georgia, serif",
+        "fontSize": "49.92px",
+        "fontWeight": "400",
+        "lineHeight": "48.9216px",
+        "color": "rgb(239, 226, 191)"
+      },
+      "body": {
+        "selector": "p.mui-gsub",
+        "text": "He died at Giverny on 5 December 1926. A century later, walk on the water throug",
+        "fontFamily": "Quelia, Didot, \"Bodoni 72\", Georgia, serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "23.25px",
+        "color": "rgb(255, 255, 255)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgb(0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(0, 0, 0)",
+        "text": "rgb(229, 220, 233)"
+      },
+      "main": {
+        "selector": "article.mui-card",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(239, 226, 191)"
+      }
+    },
+    "canvas": {
+      "present_on_load": true,
+      "count_on_load": 5,
+      "contexts_created": [
+        "2d",
+        "webgl",
+        "webgl2"
+      ],
+      "webgl": true
+    },
+    "scrolling": {
+      "verdict": "site takes over scrolling: a wheel event did not move the document scroll position",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 0,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 3,
+      "html_overflow_y": "hidden",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 418874,
+      "script_files": 14,
+      "all_resources_including_document": 8320169,
+      "document": 27259,
+      "resource_entries": 250,
+      "entries_reporting_zero_size": 2,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 516,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "There are no charts; the one number is the title itself, a very large serif \"100\" with \"Years\" set small between hairlines and \"Without Monet\" in a decorative display face below it.",
+    "Sources are a \"Museums & sources\" panel of links to the museums holding the works (Orangerie, Marmottan, Orsay, the Met, National Gallery and others) plus Wikidata, Wikimedia Commons and the Wildenstein catalogue raisonné, and the landing page carries a one-line disclaimer that it is an independent non-commercial tribute.",
+    "Navigation inside the gallery is three text links (Gallery, Water Lilies, All works) around a small \"100 Years\" mark, with a sound toggle and an Enter button on the landing.",
+    "The landing title is revealed by an animation after a loader with a Skip button (an earlier capture caught it half drawn); inside, the wheel moves the camera down a WebGL corridor of paintings over reflecting water, and the page itself never scrolls (scrollY stayed at 0).",
+    "Large display text (\"Light, not things.\") floats in the 3D space and is mirrored in the water, so motion here is the whole experience rather than a way to reveal information.",
+    "On mobile the same house façade fills a tall frame, the title shrinks to fit the doorway, and the disclaimer wraps to two lines at the bottom."
+  ],
+  "awwwards": {
+    "listing": "https://www.awwwards.com/sites/monet-100",
+    "site_of_the_day": "2026-12-06"
+  },
+  "capture_note": "Premotio (Site of the Day December 7, 2026) was skipped because its live site, https://premotio.com/, did not load from this network (the browser reported net::ERR_CERT_AUTHORITY_INVALID). 01-top.jpg is the landing after the intro finished; 02-mid.jpg is inside the gallery after pressing Enter (with sound switched off) and four wheel steps. Fonts were measured once the gallery text was on screen."
+}

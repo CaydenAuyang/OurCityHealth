@@ -1,0 +1,13 @@
+language: lv
+name: Latvian
+review: drafted, not checked by a speaker
+sets:
+  safety: [noziegums, zādzība, laupīšana, krāpnieki]
+  economy: [bezdarbs, darbs, atlaišana, NVA, vakances]
+  housing: [īre, dzīvokļu cenas, bezpajumtnieki, izlikšana]
+  transport: [sastrēgums, avārija, Rīgas satiksme, satiksmes negadījums]
+  environment: [gaisa piesārņojums, gaisa kvalitāte, smogs]
+  health: [neatliekamā palīdzība, gripa, slimnīca, rindas pie ārsta]
+  education: [skolotāju trūkums, skolu slēgšana, eksāmeni, rinda bērnudārzā]
+  cost_of_living: [inflācija, cenas, degvielas cenas, elektrības cena, apkures tarifi]
+  governance: [mērs, dome, korupcija, protests]

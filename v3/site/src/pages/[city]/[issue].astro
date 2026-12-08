@@ -1,0 +1,914 @@
+---
+import IssueChart from '../../components/IssueChart.astro';
+import Num from '../../components/Num.astro';
+import Parts from '../../components/Parts.astro';
+import Stave from '../../components/Stave.astro';
+import Traced from '../../components/Traced.astro';
+import Turn from '../../components/Turn.astro';
+import Base from '../../layouts/Base.astro';
+import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
+import { monthLabel } from '../../lib/format';
+import { BOX, ownWindow, scoreVoices } from '../../lib/score';
+import { attentionSentence, decimalsOf, gapParts, officialReading, type Part } from '../../lib/sentence';
+import { indexToYm } from '../../lib/series';
+
+export function getStaticPaths() {
+  return loadCities().flatMap((city) => city.issues.map((issue) => ({ params: { city: city.id, issue: issue.id }, props: { city, issue } })));
+}
+interface Props {
+  city: CityVM;
+  issue: IssueVM;
+}
+const { city, issue } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const o = issue.official;
+// The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
+const titleT = o ? o.titleT : issue.officialMissing?.title;
+// A city with official figures only has no news or search voice to speak of, so its pages do not speak of them.
+const alone = !issue.news && !issue.search;
+const title = titleT?.text ?? (alone ? issue.name : `${issue.name} in the news and in search`);
+const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
+// Source links as stored. Some carry a note after the address. Each gets a label that tells
+// it apart from the others: the site and the last part of the path.
+const sourceLinks = (o?.links ?? []).map((stored, i) => {
+  const [href, ...note] = stored.split(' ');
+  const u = new URL(href);
+  const tail = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() ?? '');
+  return { href, note: note.join(' '), short: tail ? `${host(href)} / ${tail}` : host(href), full: decodeURI(href).replace(/^https?:\/\//, ''), ptr: `${o!.file}#/source/links/${i}` };
+});
+const linkLabel = (l: (typeof sourceLinks)[number]) => (sourceLinks.filter((x) => x.short === l.short).length > 1 ? l.full : l.short);
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o).sort((a, b) => b.end - a.end);
+
+const offByT = o ? o.components.map((k) => new Map(k.display.map((p) => [p.t, p]))) : [];
+const news = issue.news?.drawn ? issue.news : undefined;
+const search = issue.search?.drawn ? issue.search : undefined;
+const newsByT = news && new Map(news.raw.map((p) => [p.t, p]));
+const searchByT = search && new Map(search.raw.map((p) => [p.t, p]));
+const ym = (t: number) => {
+  const { y, m } = indexToYm(t);
+  return `${y}-${String(m).padStart(2, '0')}`;
+};
+// The same rule can fail at two levels (the city and the issue); say it once.
+const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => xs.findIndex((y) => y.text === x.text) === i);
+// The official line alone, drawn across the head: the line the sentence under its end reads.
+// An issue followed through attention only draws its attention lines there.
+// A yearly line standing alone is drawn over its own years, as on the city page, so a few figures are not
+// stretched across part of an empty axis.
+const win = alone && o?.frequency === 'A' ? ownWindow(issue, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
+const drawnVoices = scoreVoices(issue, win.t0, win.t1);
+const headLines = drawnVoices.some((v) => v.id === 'official') ? drawnVoices.filter((v) => v.id === 'official') : drawnVoices;
+const readings = o ? o.components.map((k) => officialReading(o, k)).filter((r) => !!r) : [];
+// An attention sentence opens with its figure when there is one.
+const split = (parts: Part[]): { fig?: Part; rest: Part[] } => (typeof parts[0] === 'object' && 'v' in parts[0] ? { fig: parts[0], rest: parts.slice(1) } : { rest: parts });
+const attention = [issue.news, issue.search].filter((a) => !!a);
+// Something to draw since the score begins. Without it there is no chart, and the figures collected are listed as they are.
+const drawable = drawnVoices.length > 0;
+// Table rows: one for each period that has a stored value, newest first. Where a line is drawn
+// the table covers the same months as the chart; where none can be, it lists every figure collected.
+const periods = new Set<number>();
+offByT.forEach((m) => m.forEach((_, t) => periods.add(t)));
+newsByT?.forEach((_, t) => periods.add(t));
+searchByT?.forEach((_, t) => periods.add(t));
+const months = [...periods].filter((t) => !drawable || (t >= city.t0 && t <= city.t1)).sort((a, b) => b - a);
+// Yearly and quarterly figures standing alone are listed by their own stored period, not by its last month.
+const byPeriod = alone && o && o.frequency !== 'M' ? new Map(o.components.flatMap((k) => k.display.map((p) => [p.t, p.period] as const))) : undefined;
+const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : 'Quarter') : 'Month';
+const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
+// A source's own name for a table or a column (urb_clivcon, total_individuals_in_shelter) is part of the
+// stored text. It is set as what it is, a reference someone checking the figure can look up.
+const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)+)\b/);
+---
+
+<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`} opened="opened">
+  <div class="issue">
+    <header class="ihead" data-ihead>
+      <nav class="crumbs" aria-label="Where you are">
+        <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
+        <span class="crumbs__sep" aria-hidden="true">/</span>
+        <span aria-current="page">{issue.name}</span>
+      </nav>
+      <h1 class="display ihead__title">{titleT ? <Traced t={titleT} /> : title}</h1>
+      {
+        headLines.length > 0 && (
+          <div class="ihead__line" data-ihead-line aria-hidden="true">
+            <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+              <line class="ihead__mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
+              {headLines.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
+            </svg>
+            <div class="ihead__notes">{headLines.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}</div>
+          </div>
+        )
+      }
+      <div class="ihead__says">
+        {
+          o ? (
+            <Turn id="official">
+              {readings.map((r, i) => (
+                <p class:list={['say', { 'say--two': readings.length > 1 }]}>
+                  {r.figure.length > 0 && <span class="say__fig"><Parts parts={r.figure} /></span>}
+                  <Parts parts={r.rest} />
+                  {!o.published && i === readings.length - 1 && <span class="say__open"> Check still open.</span>}
+                  {i === readings.length - 1 && <>{' '}<button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls="official-how" hidden><span class="ul">How we know</span></button></>}
+                </p>
+              ))}
+              <div slot="back" class="how">
+                <div class="how__what">
+                  <h2 class="how__h">How we know</h2>
+                  <p><Traced t={o.fullNameT} />. Source: <Traced t={o.publisherT} />. Area: <Traced t={o.areaT} />.</p>
+                </div>
+                <div class="how__rest">
+                  {o.failed.length > 0 && (
+                    <p class="how__open">
+                      {openChecks(o.failed).length > 1 ? 'Checks' : 'Check'} still open: {openChecks(o.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                    </p>
+                  )}
+                  <p class="how__more">
+                    <a href="#built"><span class="ul">How it is built and what to keep in mind</span></a>{' '}
+                    <button type="button" class="turn__go" data-turn-go hidden><span class="ul">Back to the figure</span></button>
+                  </p>
+                </div>
+              </div>
+            </Turn>
+          ) : issue.officialMissing ? (
+            <Turn id="official">
+              <p class="say say--none">
+                No official figure yet. The source could not be collected.{' '}
+                <button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls="official-how" hidden><span class="ul">How we know</span></button>
+              </p>
+              <div slot="back" class="how">
+                <h2 class="how__h">How we know</h2>
+                <p>
+                  <Traced t={issue.officialMissing.why} />{' '}
+                  <button type="button" class="turn__go" data-turn-go hidden><span class="ul">Back</span></button>
+                </p>
+              </div>
+            </Turn>
+          ) : alone ? (
+            <p class="say say--none">
+              No official figures for {issue.about} in {city.name} yet. <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
+            </p>
+          ) : (
+            <p class="say say--none">No official measure. This issue is followed through attention only.</p>
+          )
+        }
+      </div>
+      {/* The first frame waits for this (Base.astro): the whole head is in it. */}
+      <span id="opened" hidden></span>
+    </header>
+
+    {
+      attention.length > 0 && (
+        <section class="block block--first" aria-labelledby="att-h">
+          <h2 id="att-h">Attention</h2>
+          <div class="atts">
+            {attention.map((a) => {
+              const s = split(attentionSentence(a));
+              const who = a.kind === 'news' ? 'News' : 'Search';
+              return (
+                <div class="att">
+                  <h3 class="att__who"><i class={`mark mark--${a.kind}`} aria-hidden="true" />{who}</h3>
+                  <Turn id={a.kind}>
+                    <p class:list={['say say--att', { 'say--none': !s.fig }]}>
+                      {s.fig && <span class="say__fig"><Parts parts={[s.fig]} /></span>}
+                      <Parts parts={s.rest} />
+                      {a.drawn && !a.published && <span class="say__open"> Check still open.</span>}{' '}
+                      <button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls={`${a.kind}-how`} aria-label={`How we know: ${who.toLowerCase()}`} hidden><span class="ul">How we know</span></button>
+                    </p>
+                    <div slot="back" class="how">
+                      {a.kind === 'news' ? (
+                        <p>
+                          Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and an independent model checks a sample.
+                          {a.kappa && (
+                            <>
+                              {' '}Their agreement for this issue here is <Num n={{ v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity', decimals: 2 }} /> on a scale where one is full agreement.
+                            </>
+                          )}
+                        </p>
+                      ) : (
+                        <p>
+                          Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track.{a.drawn && city.areas.search && <> <Traced t={city.areas.search} />.</>}
+                        </p>
+                      )}
+                      {a.failed.length > 0 && a.drawn && (
+                        <p class="how__open">
+                          {openChecks(a.failed).length > 1 ? 'Checks' : 'Check'} still open: {openChecks(a.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
+                        </p>
+                      )}
+                      <p>
+                        <button type="button" class="turn__go" data-turn-go aria-label={`Back to the figure: ${who.toLowerCase()}`} hidden><span class="ul">Back to the figure</span></button>
+                      </p>
+                    </div>
+                  </Turn>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      (drawable || o) && (
+    <section class="block" aria-labelledby="chart-h" data-reveal>
+      <h2 id="chart-h">{!drawable ? 'Every figure collected' : alone ? 'The figure over time' : 'The voices over time'}</h2>
+      {drawable ? <IssueChart issue={issue} t0={win.t0} t1={win.t1} /> : <p class="block__lede">A line needs at least two figures since the score begins. There are none that recent here yet, so nothing is drawn.</p>}
+      <details class="table" open={!drawable}>
+        <summary><span class="ul">{drawable ? 'Show the numbers as a table' : 'The numbers'}</span></summary>
+        <div class="table__scroll">
+          <table class="tnum">
+            <thead>
+              <tr>
+                <th scope="col">{periodHead}</th>
+                {o && o.components.map((k) => <th scope="col">{k.nameT ? <Traced t={k.nameT} /> : 'Official'}, {o.displayKind === 'yoy' ? '% change on a year earlier' : o.unitShort === '%' ? '%' : <Traced t={o.unitShortT} />}</th>)}
+                {newsByT && <th scope="col">News, % of local stories</th>}
+                {searchByT && <th scope="col">Search, % of tracked searches</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                months.map((t) => (
+                  <tr>
+                    <th scope="row" data-trace-exempt="axis-tick">
+                      <time datetime={ym(t)}>{byPeriod?.get(t) ?? monthLabel(t, true)}</time>
+                    </th>
+                    {o &&
+                      o.components.map((k, i) => {
+                        const p = offByT[i].get(t);
+                        return <td>{p ? <Num n={{ v: p.v, from: p.from, derive: p.derive, decimals: decimalsOf(o, k) }} /> : ''}</td>;
+                      })}
+                    {newsByT && <td>{newsByT.get(t) ? <Num n={{ v: newsByT.get(t)!.v, from: [newsByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
+                    {searchByT && <td>{searchByT.get(t) ? <Num n={{ v: searchByT.get(t)!.v, from: [searchByT.get(t)!.ptr], derive: 'identity', scale: 100, decimals: 1 }} /> : ''}</td>}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+      )
+    }
+
+    {
+      drawnVoices.length > 1 && (
+    <section class="block block--noted" aria-labelledby="score-h" data-reveal>
+      <h2 id="score-h">Do the voices move together?</h2>
+      <p class="block__note">
+        The same lines on one stave, each drawn against its own average. Higher means the official figure is worse than usual, or attention is higher than usual.{o?.worseWhen === 'lower' && ' Here a lower official figure is worse, so it is drawn upside down.'}
+      </p>
+      <div data-score>
+        <Stave issue={issue} t0={city.t0} t1={city.t1} />
+      </div>
+    </section>
+      )
+    }
+    {
+      gaps.length > 0 && (
+        <section class:list={['block', { 'block--noted': city.gapsProvisional && city.gapsSummary }]} aria-labelledby="gaps-h" data-reveal>
+          <h2 id="gaps-h">Where the voices parted</h2>
+          {city.gapsProvisional && city.gapsSummary && (
+            <p class="block__note" data-trace-exempt="prose">
+              Provisional. {city.gapsSummary}
+            </p>
+          )}
+          {/* One gap a row. On a wide page the joining words are kept for a screen reader and the
+              parts sit in columns under their heads; on a narrow one the row is the plain sentence. */}
+          <ul class="gaps">
+            <li class="gaps__head" aria-hidden="true"><span>When</span><span>Official figure</span><span>Attention</span></li>
+            {gaps.map((g) => {
+              const p = gapParts(g);
+              return (
+                <li class="gaps__item">
+                  <span class="gaps__when"><Parts parts={p.when} /></span>
+                  <span class="visually-hidden">: </span>
+                  <span class="gaps__what">
+                    <span class="gaps__join">the official figure was </span>
+                    <span class="gaps__off">{p.official}</span>
+                    <span class="gaps__join"> while </span>
+                    <span class="gaps__att"><i class={`mark mark--${g.voice}`} aria-hidden="true" />{p.who} <span class="gaps__join">was </span>{p.attention}</span><span class="gaps__join">.</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      search?.terms && (
+        <section class="block" aria-labelledby="terms-h" data-reveal>
+          <h2 id="terms-h">What the search voice follows</h2>
+          <ul class="terms">
+            {search.terms.map((term) => (
+              <li data-trace-exempt="ui">{term}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      (o || !alone) && (
+    <section class="block" aria-labelledby="src-h" data-reveal>
+      <h2 id="src-h">Sources</h2>
+      <div class="sources">
+        {
+          o && (
+            <div>
+              <h3>Official</h3>
+              <p><Traced t={o.publisherT} /></p>
+              {o.creditSet && <p class="caption"><Traced t={o.creditT} /></p>}
+              {o.licenseT && (
+                <p class="caption">
+                  Terms of use: {o.licenseUrl ? <a href={o.licenseUrl} rel="noopener"><Traced t={o.licenseT} /></a> : <Traced t={o.licenseT} />}
+                </p>
+              )}
+              <ul>
+                {sourceLinks.map((l) => (
+                  <li>
+                    <a href={l.href} rel="noopener" data-trace-exempt="name">{linkLabel(l)}</a>
+                    {l.note && <span class="caption" data-trace={l.ptr}> {l.note}</span>}
+                  </li>
+                ))}
+              </ul>
+              {o.backupTitle && <p class="caption">Backup indicator: <Traced t={o.backupTitle} />.</p>}
+              <div class="built" id="built">
+                {o.constructionT.text && <p><b>How it is built.</b> <span data-trace={o.constructionT.ptr}>{coded(o.constructionT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
+                {o.caveatsT.text && <p><b>Keep in mind.</b> <span data-trace={o.caveatsT.ptr}>{coded(o.caveatsT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
+              </div>
+            </div>
+          )
+        }
+        {
+          alone ? (
+            <div>
+              <h3>News and search</h3>
+              <p>No news or search figures for this city yet.</p>
+            </div>
+          ) : (
+            <>
+        <div>
+              <h3>News outlets</h3>
+              {issue.news?.cityWide && <p><Parts parts={attentionSentence(issue.news)} /> The outlets collected:</p>}
+              {city.outlets.length > 0 ? <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p> : <p>No news figures for this city yet.</p>}
+              {city.panelNote && <p class="caption" data-trace-exempt="prose">{city.panelNote}</p>}
+                </div>
+                <div>
+              <h3>Search</h3>
+              {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.</p> : <p>No search figures for this city yet.</p>}
+                </div>
+            </>
+          )
+        }
+      </div>
+    </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/issue-stave.ts';
+</script>
+
+<style>
+  .issue {
+    padding: 0 var(--gutter) var(--s-9);
+    --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
+  }
+  /* The first screen: where you are, what is measured, its line, and what the line reads now. */
+  .ihead {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto minmax(6.5rem, 1fr) auto;
+    column-gap: var(--s-7);
+    min-height: 100svh;
+    padding: calc(var(--mast-h) + var(--s-2)) 0 var(--s-6);
+  }
+  /* While the reading under the line is turned to a longer side, the head keeps its height and
+     the page does not move: the row the line is drawn in gives up the empty band under the line,
+     and the drawing itself is held where it was (scripts/issue-stave.ts sets --hold). Only if the
+     longer side needs more than that band does the head grow downward. */
+  .ihead.is-held {
+    grid-template-rows: auto auto minmax(calc(var(--hold) * 0.8), 1fr) auto;
+  }
+  .ihead.is-held .ihead__line svg,
+  .ihead.is-held .ihead__notes {
+    inset: calc(var(--hold) * 0.1) 0 auto;
+    height: calc(var(--hold) * 0.8);
+  }
+  .ihead:not(:has(.ihead__line)) {
+    grid-template-rows: auto auto auto;
+    row-gap: var(--s-6);
+    min-height: 0;
+    padding-bottom: var(--s-8);
+  }
+  .crumbs {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: var(--t-small);
+    font-weight: 500;
+    color: var(--fg-2);
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .crumbs__sep {
+    color: var(--fg-3);
+  }
+  .issue .ihead__title {
+    grid-column: 1 / -1;
+    font-size: var(--d-say);
+    font-weight: 340;
+    line-height: 0.9;
+    max-width: 13em;
+    text-wrap: balance;
+    margin-top: var(--s-2);
+    padding-bottom: 0.08em;
+  }
+  /* The official line alone, edge to edge, as on the city page's first screen. */
+  .ihead__line {
+    grid-column: 1 / -1;
+    position: relative;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .ihead__line svg {
+    position: absolute;
+    inset: 10% 0;
+    width: 100%;
+    height: 80%;
+    overflow: visible;
+  }
+  .ihead__mid {
+    stroke: var(--c-staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .ihead__line .voice {
+    stroke-width: 3;
+  }
+  /* Yearly figures are points on the line, in the same box as the line. */
+  .ihead__notes {
+    position: absolute;
+    inset: 10% 0;
+  }
+  .ihead__notes .note {
+    --note: clamp(0.55rem, 0.9vw, 0.8rem);
+  }
+  /* What the line reads where it ends, set under its end. Turned over, how we know runs
+     across the page under the line, so the head keeps its height. */
+  .ihead__says {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .ihead:has(.ihead__line) .ihead__says :global(.turn__face--front),
+  .ihead:has(.ihead__line) .ihead__says > .say {
+    justify-self: end;
+    left: auto;
+    width: calc((100% - var(--s-7)) * 5 / 12);
+  }
+  /* Turned over, the head's reading is two short blocks side by side, ending where the front
+     ended, so the head keeps its height and the page does not move. */
+  .ihead__says .how {
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-7);
+    align-items: start;
+  }
+  .ihead:has(.ihead__line) .ihead__says :global(.turn__face--back) {
+    justify-self: end;
+    left: auto;
+    width: calc((100% - var(--s-7)) * 9 / 12 + var(--s-7) * 0.5);
+  }
+  .say {
+    font-size: var(--read);
+    line-height: 1.24;
+    color: var(--fg-2);
+    max-width: 31em;
+    text-wrap: pretty;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .say + .say {
+    margin-top: var(--s-3);
+  }
+  .say__fig {
+    font-size: 2.5em;
+    line-height: 0.92;
+    font-stretch: 88%;
+    font-weight: 560;
+    letter-spacing: -0.022em;
+    color: var(--fg);
+    margin-right: 0.08em;
+    white-space: nowrap;
+  }
+  .say--two {
+    font-size: calc(var(--read) * 0.8);
+  }
+  .say--none {
+    max-width: 26em;
+  }
+  .say__open {
+    color: var(--fg-3);
+  }
+  /* The other side of a reading: how we know. Plain text, the same width as its front. */
+  .how {
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--fg-2);
+    max-width: 38em;
+  }
+  .how p + p {
+    margin-top: var(--s-2);
+  }
+  .how__h {
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: var(--s-1);
+  }
+  .how__open {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .how__more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+  .how__more a {
+    color: var(--fg);
+    font-weight: 600;
+    padding-block: 0.8rem;
+    margin-block: -0.8rem;
+  }
+  .how__more a .ul {
+    background-size: 100% 1px;
+  }
+
+  /* Each part of the page: its heading in the margin, its matter beside it. */
+  .block {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: var(--s-7);
+    row-gap: var(--s-4);
+    align-items: start;
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+  }
+  .block--first {
+    margin-top: 0;
+  }
+  .block::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .block--first::before {
+    background: var(--fg);
+  }
+  .block > h2 {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(1.25rem, 1.6vw, 1.625rem);
+    font-stretch: 92%;
+    font-weight: 560;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    max-width: 11em;
+    text-wrap: balance;
+  }
+  .block > :global(*:not(h2)) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  /* A section's rule is drawn as far as the reader has scrolled (scripts/reveal.ts). */
+  :global(.js) .block[data-reveal]:not(.is-in)::before {
+    clip-path: inset(-1px calc((1 - var(--d, 0)) * 100%) -1px 0);
+    transition: clip-path 0.18s linear;
+  }
+  .block__lede {
+    color: var(--fg-2);
+    font-size: var(--t-body);
+    line-height: 1.5;
+    max-width: 38em;
+  }
+  /* A part's note sits in the margin under its heading, so the column beside it holds only
+     the thing itself: a drawing, or a few lines of large type. */
+  .block--noted {
+    grid-template-rows: auto 1fr;
+  }
+  .block > .block__note {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--fg-2);
+    font-size: var(--t-small);
+    line-height: 1.45;
+    max-width: 24em;
+    text-wrap: pretty;
+  }
+  .block--noted > :global(*:not(h2):not(.block__note)) {
+    grid-row: 1 / span 2;
+  }
+  /* The one stave gets the room of an open stave on the city page. */
+  [data-score] :global(.stave) {
+    height: clamp(168px, 19vw, 288px);
+  }
+  .atts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-7);
+  }
+  .att__who {
+    font-size: var(--t-small);
+    font-weight: 600;
+    margin-bottom: var(--s-2);
+  }
+  .say--att {
+    font-size: calc(var(--read) * 0.9);
+  }
+  /* Where the voices parted, as a ledger in the reading size: when, what the official figure
+     did, which voice went the other way. */
+  .gaps {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 2.2fr) minmax(0, 3.4fr);
+    column-gap: var(--s-6);
+    font-size: calc(var(--read) * 0.8);
+    line-height: 1.24;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .gaps__head,
+  .gaps__item {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+  .gaps__head {
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.2;
+    padding-bottom: var(--s-3);
+  }
+  .gaps__item {
+    padding-block: 0.62em;
+    border-top: 1px solid var(--line);
+  }
+  .gaps__item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .gaps__when {
+    color: var(--fg-2);
+  }
+  .gaps__what {
+    display: contents;
+  }
+  .gaps__join {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .gaps__att .mark {
+    width: 1.3em;
+    border-top-width: 2px;
+    vertical-align: 0.3em;
+    margin-inline: 0 0.45em;
+  }
+  .gaps__att .mark--search {
+    border-top-width: 2.5px;
+  }
+  .table {
+    margin-top: var(--s-5);
+  }
+  .table summary {
+    cursor: pointer;
+    font-weight: 500;
+    font-stretch: 112%;
+    font-size: var(--t-small);
+    width: fit-content;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    list-style: none;
+  }
+  .table summary::-webkit-details-marker {
+    display: none;
+  }
+  .table summary::after {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    margin-left: 0.7em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.3s var(--ease-swift);
+  }
+  .table[open] summary::after {
+    transform: translateY(0.1em) rotate(-135deg);
+  }
+  .table__scroll {
+    max-height: 24rem;
+    overflow: auto;
+    margin-top: var(--s-2);
+    border-block: 1px solid var(--line-strong);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--t-small);
+  }
+  th,
+  td {
+    padding: 0.4rem 0.9rem;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    font-weight: 600;
+    white-space: normal;
+    vertical-align: bottom;
+    box-shadow: 0 1px 0 var(--line-strong);
+  }
+  th:first-child {
+    text-align: left;
+    font-weight: 500;
+    padding-left: 0;
+  }
+  /* The searches followed, set as one line of text with the search voice's dots between them. */
+  .terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0;
+    font-size: calc(var(--read) * 0.8);
+    line-height: 1.3;
+    max-width: 40em;
+  }
+  .terms li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin: 0 0.6em 0.22em;
+    border-radius: 50%;
+    background: var(--c-search);
+  }
+  .sources {
+    display: grid;
+    line-height: 1.5;
+  }
+  .sources > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .sources > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .sources h3 {
+    grid-row: 1 / span 8;
+    font-size: var(--t-small);
+    font-stretch: 112%;
+    font-weight: 600;
+  }
+  .sources > div > :global(*:not(h3)) {
+    grid-column: 2;
+    max-width: 46rem;
+    color: var(--fg-2);
+  }
+  .sources ul {
+    margin-top: var(--s-1);
+  }
+  .sources a {
+    overflow-wrap: anywhere;
+    /* Room between stacked links, so each is an easy target on a phone. */
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--fg);
+  }
+  .sources .caption {
+    margin-top: var(--s-2);
+  }
+  /* How the figure is built and what to keep in mind: the long form of "How we know". */
+  .built {
+    margin-top: var(--s-4);
+    scroll-margin-top: calc(var(--mast-h, 4rem) + var(--s-4));
+    font-size: var(--t-small);
+  }
+  .built p + p {
+    margin-top: var(--s-2);
+  }
+  .built b {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .built code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 56rem) {
+    .ihead,
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ihead:has(.ihead__line) .ihead__says :global(.turn__face--front),
+    .ihead:has(.ihead__line) .ihead__says :global(.turn__face--back),
+    .ihead:has(.ihead__line) .ihead__says > .say {
+      width: auto;
+      left: 0;
+      justify-self: stretch;
+    }
+    .ihead__says .how {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-2);
+    }
+    .block > h2,
+    .block > :global(*:not(h2)),
+    .block > .block__note,
+    .block--noted > :global(*:not(h2):not(.block__note)) {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .block--noted {
+      grid-template-rows: none;
+    }
+    .block > .block__note {
+      max-width: 38em;
+    }
+    .gaps,
+    .terms {
+      font-size: calc(var(--read) * 0.9);
+    }
+    .gaps {
+      column-gap: var(--s-5);
+    }
+  }
+  /* Too narrow for columns: each gap is its dates, then the plain sentence. */
+  @media (max-width: 40rem) {
+    .gaps {
+      display: block;
+      font-size: var(--t-body);
+      line-height: 1.4;
+    }
+    .gaps__head,
+    .gaps__att .mark {
+      display: none;
+    }
+    .gaps__item {
+      display: block;
+      padding-block: var(--s-3);
+    }
+    .gaps__when,
+    .gaps__what {
+      display: block;
+    }
+    .gaps__when {
+      font-size: var(--t-small);
+    }
+    .gaps__what::first-letter {
+      text-transform: uppercase;
+    }
+    .gaps__join {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+    .atts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sources > div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--s-1);
+    }
+    .sources h3 {
+      grid-row: auto;
+    }
+    .sources > div > :global(*:not(h3)) {
+      grid-column: 1;
+    }
+  }
+</style>

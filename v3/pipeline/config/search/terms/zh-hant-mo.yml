@@ -1,0 +1,13 @@
+language: zh-Hant-MO
+name: Chinese, traditional script (Macau)
+review: drafted, not checked by a speaker
+sets:
+  safety: [罪案, 盜竊, 騙案, 治安, 搶劫]
+  economy: [失業, 裁員, 搵工, 招聘]
+  housing: [樓價, 租金, 經屋, 社屋, 露宿者]
+  transport: [塞車, 交通意外, 巴士, 輕軌]
+  environment: [空氣污染, 空氣質素, 煙霞, PM2.5]
+  health: [急診, 流感, 仁伯爵醫院, 精神健康]
+  education: [學額, 收生, 學費, 教師]
+  cost_of_living: [通脹, 物價, 加價, 油價, 電費]
+  governance: [特首, 立法會, 貪污, 示威, 選舉]

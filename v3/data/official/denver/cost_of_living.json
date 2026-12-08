@@ -1,0 +1,218 @@
+{
+ "contract_version": "1.2",
+ "city": "denver",
+ "issue": "cost_of_living",
+ "issue_name": "Cost of living",
+ "voice": "official",
+ "published": true,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 8.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "us_cpi_s48b_sa0l2",
+  "role": "main",
+  "name": "Consumer Price Index, all items less shelter, Denver-Aurora-Lakewood, CO",
+  "short_title": "Consumer prices",
+  "unit": "index (BLS base period for the area)",
+  "unit_short": "index",
+  "worse_when": "faster",
+  "change_rule": "inflation_points",
+  "frequency": "M",
+  "window_months": 1,
+  "status": "ok",
+  "construction": "BLS CPI-U series CUURS48BSA0L2, not seasonally adjusted, used as published. Shown as the percent rise over 12 months.",
+  "caveats": "Covers the whole metro area, not only the city. BLS prices this area every other month, so half the months have no value."
+ },
+ "area": {
+  "name": "Denver-Aurora-Lakewood, CO metro area",
+  "scope": "metro"
+ },
+ "source": {
+  "publisher": "US Bureau of Labor Statistics (Consumer Price Index)",
+  "links": ["https://data.bls.gov/timeseries/CUURS48BSA0L2", "https://api.bls.gov/publicAPI/v2/timeseries/data/CUURS48BSA0L2"],
+  "license": {
+   "name": "Public domain (US Bureau of Labor Statistics)",
+   "url": "https://www.bls.gov/opub/copyright-information.htm",
+   "reuse": "open",
+   "conditions": "Cite BLS as the source.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "BLS data are in the public domain.",
+  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "fallback_used": null,
+  "attribution": "Source: US Bureau of Labor Statistics"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [
+  {"start": "2018-01", "end": null, "kind": "geography", "note": "BLS redrew its CPI areas from January 2018 and continued the series under the new area definitions."}
+ ],
+ "release_lag_months": 2.0,
+ "history_years": 8.8,
+ "freshness": {
+  "last_period_end": "2026-09-30",
+  "expected_next_by": "2026-12-31",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2017-11", "period_end": "2017-11-30", "value": 239.373, "provisional": false, "break": false},
+    {"period": "2018-01", "period_end": "2018-01-31", "value": 239.598, "provisional": false, "break": false},
+    {"period": "2018-03", "period_end": "2018-03-31", "value": 241.173, "provisional": false, "break": false},
+    {"period": "2018-05", "period_end": "2018-05-31", "value": 243.936, "provisional": false, "break": false},
+    {"period": "2018-07", "period_end": "2018-07-31", "value": 242.723, "provisional": false, "break": false},
+    {"period": "2018-09", "period_end": "2018-09-30", "value": 245.983, "provisional": false, "break": false},
+    {"period": "2018-11", "period_end": "2018-11-30", "value": 244.399, "provisional": false, "break": false},
+    {"period": "2019-01", "period_end": "2019-01-31", "value": 239.499, "provisional": false, "break": false},
+    {"period": "2019-03", "period_end": "2019-03-31", "value": 243.377, "provisional": false, "break": false},
+    {"period": "2019-05", "period_end": "2019-05-31", "value": 246.555, "provisional": false, "break": false},
+    {"period": "2019-07", "period_end": "2019-07-31", "value": 245.491, "provisional": false, "break": false},
+    {"period": "2019-09", "period_end": "2019-09-30", "value": 247.395, "provisional": false, "break": false},
+    {"period": "2019-11", "period_end": "2019-11-30", "value": 248.471, "provisional": false, "break": false},
+    {"period": "2020-01", "period_end": "2020-01-31", "value": 247.665, "provisional": false, "break": false},
+    {"period": "2020-03", "period_end": "2020-03-31", "value": 246.231, "provisional": false, "break": false},
+    {"period": "2020-05", "period_end": "2020-05-31", "value": 248.272, "provisional": false, "break": false},
+    {"period": "2020-07", "period_end": "2020-07-31", "value": 250.75, "provisional": false, "break": false},
+    {"period": "2020-09", "period_end": "2020-09-30", "value": 249.445, "provisional": false, "break": false},
+    {"period": "2020-11", "period_end": "2020-11-30", "value": 250.738, "provisional": false, "break": false},
+    {"period": "2021-01", "period_end": "2021-01-31", "value": 250.844, "provisional": false, "break": false},
+    {"period": "2021-03", "period_end": "2021-03-31", "value": 253.337, "provisional": false, "break": false},
+    {"period": "2021-05", "period_end": "2021-05-31", "value": 260.196, "provisional": false, "break": false},
+    {"period": "2021-07", "period_end": "2021-07-31", "value": 264.838, "provisional": false, "break": false},
+    {"period": "2021-09", "period_end": "2021-09-30", "value": 266.287, "provisional": false, "break": false},
+    {"period": "2021-11", "period_end": "2021-11-30", "value": 269.491, "provisional": false, "break": false},
+    {"period": "2022-01", "period_end": "2022-01-31", "value": 274.495, "provisional": false, "break": false},
+    {"period": "2022-03", "period_end": "2022-03-31", "value": 279.488, "provisional": false, "break": false},
+    {"period": "2022-05", "period_end": "2022-05-31", "value": 283.64, "provisional": false, "break": false},
+    {"period": "2022-07", "period_end": "2022-07-31", "value": 288.776, "provisional": false, "break": false},
+    {"period": "2022-09", "period_end": "2022-09-30", "value": 285.912, "provisional": false, "break": false},
+    {"period": "2022-11", "period_end": "2022-11-30", "value": 283.518, "provisional": false, "break": false},
+    {"period": "2023-01", "period_end": "2023-01-31", "value": 286.756, "provisional": false, "break": false},
+    {"period": "2023-03", "period_end": "2023-03-31", "value": 291.455, "provisional": false, "break": false},
+    {"period": "2023-05", "period_end": "2023-05-31", "value": 292.533, "provisional": false, "break": false},
+    {"period": "2023-07", "period_end": "2023-07-31", "value": 294.61, "provisional": false, "break": false},
+    {"period": "2023-09", "period_end": "2023-09-30", "value": 296.17, "provisional": false, "break": false},
+    {"period": "2023-11", "period_end": "2023-11-30", "value": 293.309, "provisional": false, "break": false},
+    {"period": "2024-01", "period_end": "2024-01-31", "value": 291.371, "provisional": false, "break": false},
+    {"period": "2024-03", "period_end": "2024-03-31", "value": 295.201, "provisional": false, "break": false},
+    {"period": "2024-05", "period_end": "2024-05-31", "value": 297.629, "provisional": false, "break": false},
+    {"period": "2024-07", "period_end": "2024-07-31", "value": 298.203, "provisional": false, "break": false},
+    {"period": "2024-09", "period_end": "2024-09-30", "value": 299.89, "provisional": false, "break": false},
+    {"period": "2024-11", "period_end": "2024-11-30", "value": 299.955, "provisional": false, "break": false},
+    {"period": "2025-01", "period_end": "2025-01-31", "value": 301.58, "provisional": false, "break": false},
+    {"period": "2025-03", "period_end": "2025-03-31", "value": 301.171, "provisional": false, "break": false},
+    {"period": "2025-05", "period_end": "2025-05-31", "value": 303.86, "provisional": false, "break": false},
+    {"period": "2025-07", "period_end": "2025-07-31", "value": 305.194, "provisional": false, "break": false},
+    {"period": "2025-09", "period_end": "2025-09-30", "value": 308.358, "provisional": false, "break": false},
+    {"period": "2025-11", "period_end": "2025-11-30", "value": 304.907, "provisional": false, "break": false},
+    {"period": "2026-01", "period_end": "2026-01-31", "value": 308.11, "provisional": false, "break": false},
+    {"period": "2026-03", "period_end": "2026-03-31", "value": 313.608, "provisional": false, "break": false},
+    {"period": "2026-05", "period_end": "2026-05-31", "value": 321.06, "provisional": false, "break": false},
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 320.05, "provisional": false, "break": false},
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 323.388, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2026-09",
+     "value": 323.388
+    },
+    "year_ago": {
+     "period": "2025-09",
+     "value": 308.358
+    },
+    "five_years_ago": {
+     "period": "2021-09",
+     "value": 266.287
+    },
+    "change_1y": 15.03,
+    "change_1y_pct": 4.874205,
+    "change_5y": 57.101,
+    "change_5y_pct": 21.443405,
+    "rate_12m": 4.874205,
+    "rate_12m_year_ago": 2.823702,
+    "highest": {
+     "period": "2026-09",
+     "value": 323.388
+    },
+    "lowest": {
+     "period": "2017-11",
+     "value": 239.373
+    },
+    "first": {
+     "period": "2017-11",
+     "value": 239.373
+    },
+    "n_values": 54
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2019-11", "value": -0.433524, "break": false},
+  {"month": "2020-01", "value": 3.450937, "break": false},
+  {"month": "2020-03", "value": 0.258799, "break": false},
+  {"month": "2020-05", "value": -0.377246, "break": false},
+  {"month": "2020-07", "value": 1.001843, "break": false},
+  {"month": "2020-09", "value": 0.254611, "break": false},
+  {"month": "2020-11", "value": -0.753748, "break": false},
+  {"month": "2021-01", "value": -2.126029, "break": false},
+  {"month": "2021-03", "value": 1.713242, "break": false},
+  {"month": "2021-05", "value": 4.106401, "break": false},
+  {"month": "2021-07", "value": 3.476108, "break": false},
+  {"month": "2021-09", "value": 5.923155, "break": false},
+  {"month": "2021-11", "value": 6.566742, "break": false},
+  {"month": "2022-01", "value": 8.14498, "break": false},
+  {"month": "2022-03", "value": 7.436706, "break": false},
+  {"month": "2022-05", "value": 4.207334, "break": false},
+  {"month": "2022-07", "value": 3.420388, "break": false},
+  {"month": "2022-09", "value": 0.618079, "break": false},
+  {"month": "2022-11", "value": -2.274124, "break": false},
+  {"month": "2023-01", "value": -4.961821, "break": false},
+  {"month": "2023-03", "value": -6.040856, "break": false},
+  {"month": "2023-05", "value": -5.874818, "break": false},
+  {"month": "2023-07", "value": -7.018482, "break": false},
+  {"month": "2023-09", "value": -3.782051, "break": false},
+  {"month": "2023-11", "value": -1.751601, "break": false},
+  {"month": "2024-01", "value": -2.857366, "break": false},
+  {"month": "2024-03", "value": -2.996482, "break": false},
+  {"month": "2024-05", "value": -1.393287, "break": false},
+  {"month": "2024-07", "value": -0.800673, "break": false},
+  {"month": "2024-09", "value": -2.331782, "break": false},
+  {"month": "2024-11", "value": -1.187526, "break": false},
+  {"month": "2025-01", "value": 1.894398, "break": false},
+  {"month": "2025-03", "value": 0.737075, "break": false},
+  {"month": "2025-05", "value": 0.35152, "break": false},
+  {"month": "2025-07", "value": 1.124798, "break": false},
+  {"month": "2025-09", "value": 1.567667, "break": false},
+  {"month": "2025-11", "value": -0.614955, "break": false},
+  {"month": "2026-01", "value": -1.338517, "break": false},
+  {"month": "2026-03", "value": 2.107197, "break": false},
+  {"month": "2026-05", "value": 3.566956, "break": false},
+  {"month": "2026-07", "value": 2.523347, "break": false},
+  {"month": "2026-09", "value": 2.050503, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2026-09",
+  "value": 2.050503,
+  "break": false,
+  "direction": "worse"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its United States: BLS, EPA, Census Bureau adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/us/.",
+  "inputs": ["inputs/official/us/SNAPSHOTS.json"]
+ }
+}

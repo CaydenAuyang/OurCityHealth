@@ -1,18 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.2",
  "city": "new-york",
  "issue": "housing",
  "issue_name": "Housing",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 43.3, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "New York City Department of Homeless Services",
   "links": ["https://data.cityofnewyork.us/resource/dwrg-kzni.json", "https://data.cityofnewyork.us/resource/k46n-sa2m.json", "https://www.coalitionforthehomeless.org/wp-content/uploads/2026/11/NYCHomelessShelterPopulationWorksheet1983Present_202611.pdf"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
+   "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
+   "reuse": "open",
+   "conditions": "None stated. Credit the agency.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Department of Homeless Services data on NYC Open Data.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1111,10 +1118,17 @@
   "source": {
    "publisher": "US Bureau of Labor Statistics",
    "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SEHA"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
+    "url": "https://fred.stlouisfed.org/legal/terms_of_use.html",
+    "reuse": "open",
+    "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "BLS series retrieved from FRED.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": "Source: US Bureau of Labor Statistics via FRED"
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -2837,13 +2851,13 @@
    "direction": "better"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 111.8, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

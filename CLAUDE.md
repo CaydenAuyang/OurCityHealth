@@ -23,6 +23,7 @@ Public claims must be checkable. Do not state more cities or more scale than the
 | :-- | :-- |
 | `v3/docs/BRIEF.md` | The build brief. Do not edit it. |
 | `v3/docs/threads/` | One self-contained prompt per build thread (01 to 10). |
+| `v3/docs/DECISIONS.md` | Decisions threads made themselves, each with its reason. Add yours under your thread's heading. |
 | `v3/pipeline/` | Python package `och_pipeline`: computes every figure and writes `v3/data/`. Config (issue list, gates, thresholds, model names) in `v3/pipeline/config/`. |
 | `v3/data/` | Versioned data files, written only by the pipeline (contract in BRIEF.md section 4). |
 | `v3/site/` | Astro static site. Reads `v3/data/`. No WebGL outside the front door. |
@@ -34,12 +35,19 @@ CI is `.github/workflows/v3.yml`. Run the same checks locally before calling wor
 ```sh
 cd v3/pipeline && pip install -e '.[dev]' && ruff check . && ruff format --check . && pytest
 cd v3/site && npm ci && npm run check && npm run build
+cd v3/pipeline && python -m och_pipeline validate && python -m och_pipeline trace --site ../site/dist
+cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.1 autorun
 ```
 
 ## Open questions for Cayden
 
 - Who the second maintainer is. None yet. Remind Cayden before Thread 9 starts.
 
+## Launch checklist
+
+- Freeze the gates: set `frozen: true` in `v3/pipeline/config/gates.yml` and rebuild `v3/data/`. In preview a voice that fails a check still under calibration is drawn with a "check still open" note. Once `gates_frozen` is true in the data, the site hides every voice that fails a gate, with no site change (Cayden, 2026-12-07). Check that no page says "check still open" or "Preview" afterwards.
+
 ## Settled decisions
 
-- Issue list (final, 2026-12-07): Safety, Economy, Housing, Transport, Environment, Health, Education and Cost of Living, plus Governance as attention only. Culture, Community and Technology are dropped. Education was not in the fall study, so it goes through the same gates and validation as the others, with no exceptions. Source of truth: `v3/pipeline/config/issues.yml`.
+- Design concept (2026-12-07): the idea is signed off, three voices drawn as a score, as described in `v3/docs/DESIGN.md`. How the pages look is not: Cayden reset the visual design the same day and an art direction thread is redrawing the city page and the front door (see DESIGN.md section 14). A card's headline always uses the same measure as the line on its chart (12-month averages where the line shows them).
+- Issue list (final, 2026-12-07): Safety, Economy, Housing, Transport, Environment, Health, Education and Cost of Living, plus Governance as attention only. Culture, Community and Technology are dropped. Education was in the fall study (corrected 2026-12-07). It goes through the same gates and validation as the others, with no exceptions. Source of truth: `v3/pipeline/config/issues.yml`.

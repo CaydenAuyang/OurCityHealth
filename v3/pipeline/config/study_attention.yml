@@ -37,5 +37,6 @@ search:
   reference_set: economy
   area:
     hk: {name: Hong Kong, scope: city}
-    nyc: {name: New York media market, scope: wider}
-    london: {name: England, scope: wider}
+    # Trends reports United States metros by media market; its label for this one is "New York NY".
+    nyc: {name: New York metro area, scope: metro}
+    london: {name: England, scope: region}

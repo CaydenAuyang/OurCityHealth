@@ -1,0 +1,13 @@
+language: ja
+name: Japanese
+review: drafted, not checked by a speaker
+sets:
+  safety: [詐欺, 犯罪, 強盗, 空き巣, 通り魔]
+  economy: [求人, 失業, リストラ, ハローワーク, 失業保険]
+  housing: [家賃, 家賃 値上げ, 立ち退き, ホームレス, 公営住宅]
+  transport: [人身事故, 運転見合わせ, 電車 遅延, 渋滞, 交通事故]
+  environment: [大気汚染, PM2.5, 光化学スモッグ, 黄砂]
+  health: [インフルエンザ, 救急, 発熱外来, メンタルヘルス]
+  education: [不登校, いじめ, 待機児童, 教員不足]
+  cost_of_living: [物価高, 値上げ, ガソリン価格, 電気代, インフレ]
+  governance: [市長, 議会, 汚職, デモ]

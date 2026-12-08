@@ -18,6 +18,8 @@ from .. import __version__, config, facts, gates
 from .. import pairs as P
 from ..jsonio import dumps, num
 from ..news import publish as news_publish
+from ..official import build as official_build
+from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
@@ -42,6 +44,7 @@ class Context:
         self.issues = config.issues()
         self.official_cfg = config.load("study_official")
         self.attention_cfg = config.load("study_attention")
+        self.study_licenses = config.load("official/study_licenses")["series"]
         self.by_code = {c["study_code"]: c for c in self.cities}
 
     def issue_ids(self, voice: str) -> list[str]:
@@ -68,7 +71,9 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
         return None
     disp = ctx.official_cfg["series"][series_id]
     rows = load.series_rows(series_id)
-    series = load.official_series(series_id)
+    if study_refetch.active(series_id):  # an open copy replaces the study's values (Thread 4)
+        rows = study_refetch.rows(series_id, rows)
+    series = load.official_series(series_id, rows)
     comp_names = sorted({r["component"] for r in rows})
     components = []
     last_end = None
@@ -138,20 +143,16 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
             "caveats": meta.get("caveats"),
         },
         "area": {"name": disp["area"], "scope": disp["area_scope"]},
-        "source": {
-            "publisher": disp["publisher"],
-            "links": list(meta.get("source_urls") or []),
-            "license": None,
-            "license_note": "The study did not record a license for this source.",
-            "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
-            "fallback_used": meta.get("fallback_used"),
-        },
-        "revisions": [
-            {
-                "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
-                "note": "First retrieval, by the study. No later revision has been compared.",
-            }
-        ]
+        "source": _source(ctx, series_id, disp, meta),
+        "revisions": (
+            [
+                {
+                    "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
+                    "note": "First retrieval, by the study. No later revision has been compared.",
+                }
+            ]
+            + ([_refetch(series_id)["revision"]] if study_refetch.active(series_id) else [])
+        )
         if rows
         else [],
         "breaks": [
@@ -167,6 +168,42 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
     }
 
 
+def _refetch(series_id: str) -> dict:
+    return study_refetch.source(series_id, load.series_rows(series_id))
+
+
+def _source(ctx: Context, series_id: str, disp: dict, meta: dict) -> dict:
+    """Publisher, links and the license read from the publisher's terms (Thread 4)."""
+    if study_refetch.active(series_id):
+        r = _refetch(series_id)
+        return {
+            "publisher": r["publisher"],
+            "links": r["links"],
+            "license": r["license"],
+            "license_note": r["note"],
+            "retrieved_between": r["retrieved_between"],
+            "fallback_used": meta.get("fallback_used"),
+            "attribution": r["attribution"],
+        }
+    rec = ctx.study_licenses[series_id]
+    lic, attribution = licenses.block(rec["license"])
+    if lic is None:
+        note = rec["note"]
+    elif licenses.allows_republishing(lic):
+        note = rec["note"]
+    else:
+        note = f"{rec['note']} Not shown until permission is on file."
+    return {
+        "publisher": disp["publisher"],
+        "links": list(meta.get("source_urls") or []),
+        "license": lic,
+        "license_note": note,
+        "retrieved_between": list(ctx.official_cfg["retrieved_between"]),
+        "fallback_used": meta.get("fallback_used"),
+        "attribution": attribution,
+    }
+
+
 def _official_gate(ctx: Context, ind: dict) -> dict:
     fresh = ind["freshness"]
     return gates.official_gate(
@@ -174,7 +211,7 @@ def _official_gate(ctx: Context, ind: dict) -> dict:
         history_years=ind["history_years"],
         stale=None if fresh is None else fresh["stale"],
         source_recorded=bool(ind["source"]["links"]),
-        license_recorded=ind["source"]["license"] is not None,
+        license_recorded=licenses.allows_republishing(ind["source"]["license"]),
         breaks_reviewed=True,  # the study kept a breaks table for every series it built
         cfg=ctx.gates,
     )
@@ -448,6 +485,7 @@ def build_search(ctx: Context, code: str) -> dict:
         "area": {
             "name": area["name"],
             "scope": area["scope"],
+            "must_be_named": area["scope"] != "city",
             "trends_geo": terms["geos"][code],
             "trends_label": terms["geo_labels"][code],
         },
@@ -763,11 +801,18 @@ def build_all() -> dict[str, str]:
                             k for k, c in search["categories"].items() if c["published"]
                         ],
                         "issues_with_data": list(search["categories"]),
-                        "area": f"Google searches in {search['area']['name']}",
+                        "area": "Google searches in "
+                        + ("the " if search["area"]["scope"] == "metro" else "")
+                        + search["area"]["name"],
                     },
                 },
             }
         )
+    # Official data at scale (Thread 4): the global baseline and cities beyond the study's.
+    extra = official_build.build_all(ctx.contract)
+    docs.update(extra["docs"])
+    city_rows.extend(extra["rows"])
+    status_cities.update(extra["status"])
     alignment = build_alignment(ctx, published)
     for row in city_rows:
         pairs = alignment["cities"].get(row["id"], {})
@@ -809,6 +854,7 @@ def build_all() -> dict[str, str]:
             "path": m["source_path"],
             "results_generated_utc": m["results_generated_utc"],
             "files": {k: v["sha256"] for k, v in m["files"].items()},
+            "official_snapshots": official_build.snapshot_hashes(),
         },
         "files": {
             name: {

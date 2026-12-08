@@ -1,18 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.2",
  "city": "new-york",
  "issue": "safety",
  "issue_name": "Safety",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 20.7, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "New York City Police Department",
   "links": ["https://data.cityofnewyork.us/resource/qgea-i56i.json", "https://data.cityofnewyork.us/resource/5uac-w243.json"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
+   "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
+   "reuse": "open",
+   "conditions": "None stated. Credit the agency.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "NYPD data on NYC Open Data.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": null
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -613,10 +620,17 @@
   "source": {
    "publisher": "New York City Police Department",
    "links": ["https://data.cityofnewyork.us/resource/833y-fsy8.json", "https://data.cityofnewyork.us/resource/5ucz-vwe8.json"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
+    "reuse": "open",
+    "conditions": "None stated. Credit the agency.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "NYPD data on NYC Open Data.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": null
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1166,13 +1180,13 @@
    "direction": "better"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 20.7, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

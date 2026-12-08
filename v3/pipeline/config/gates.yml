@@ -1,22 +1,37 @@
 # Quality gates (BRIEF.md section 5). A voice is published for a city only when it passes.
 #
-# Calibrated on the three test cities and FROZEN on 2026-12-08, before any other city ran.
-# No news threshold moved in calibration: Hong Kong (81.9% about the city) and London (83.3%)
-# fail the 85% rule and stay failed (Cayden's rule: never move a gate to let a test city pass).
-# Reasons for every change made before the freeze are beside each value and in
-# v3/docs/DECISIONS.md. A change after the freeze needs a written reason and a rerun of every city.
-frozen: true
+# These are the brief's STARTING values. They are not calibrated and not frozen.
+# The three test cities were measured against them by the data spine; the measurements are in
+# each data file's `gate` block and summed up in v3/docs/DATA_CONTRACT.md.
+# Calibrate on the three test cities, set `frozen: true`, and only then run other cities.
+#
+# Calibration rule (Cayden, 2026-12-07): a gate is never moved just to let a test city pass.
+# Hong Kong news at 84.8% about the city fails the 85% rule, and stays failed. Change a value
+# only for a reason that holds without looking at which cities pass, and write that reason
+# in a comment beside the value.
+frozen: false
 
 official:
+  # Calibrated and frozen by Thread 4 on 2026-12-07, before any city beyond the three test
+  # cities was built. Only stale_grace_months moved; the reason is beside it.
+  frozen: true
   min_history_years: 5
   # A series is stale when the build date is past the day its next value was expected:
-  # the end of the latest period, plus one period, plus the usual release lag.
-  stale_grace_months: 0
+  # the end of the latest period, plus one period, plus the usual release lag, plus this grace.
+  # 1, not 0: the data are refreshed once a month (BRIEF.md section 7, Thread 9), so a value
+  # released just after a refresh cannot appear until the next one. With 0, a series that is
+  # on schedule would be hidden for up to a month by our own timing, not the publisher's.
+  stale_grace_months: 1
   require_source: true
   require_license: true
   require_breaks_reviewed: true
 
 news:
+  # Calibrated on the three test cities and frozen on 2026-12-08, before any other city ran.
+  # No news threshold moved: Hong Kong (81.9% about the city) and London (83.3%) fail the
+  # 85% rule and stay failed. A change after the freeze needs a written reason and a rerun of
+  # every city. Results and reasons in v3/docs/DECISIONS.md.
+  frozen: true
   outlets_since: "2020-01"
   min_outlets_every_month: 3
   min_median_items_per_month: 300
@@ -38,7 +53,10 @@ news:
   release_lag_months: 1
 
 search:
-  area_must_match_city: true
+  # The area Google Trends reports for must match the city (Cayden, 2026-12-07). The city
+  # itself matches. A metro area matches if the page names it. A region or a country does
+  # not: England is not London. A city whose area does not match publishes without search.
+  area_scopes_that_match: [city, metro]
   # A term set is sparse when it reads zero in more than this share of months.
   max_zero_month_share: 0.10
   release_lag_months: 1

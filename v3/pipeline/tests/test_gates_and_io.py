@@ -40,18 +40,22 @@ def test_news_gate_uses_the_starting_values():
 
 
 def test_search_and_alignment_checks():
+    # The city matches, and so does a metro area the page names. A region or country does not.
     assert gates.search_area_check("city")["passes"]
-    assert not gates.search_area_check("wider")["passes"]
+    assert gates.search_area_check("metro")["passes"]
+    for scope in ("region", "country", "wider"):
+        assert not gates.search_area_check(scope)["passes"]
     assert gates.search_sparse_check(0.10)["passes"]
     assert not gates.search_sparse_check(0.101)["passes"]
     assert gates.alignment_check(48)["passes"] and not gates.alignment_check(47)["passes"]
     assert not gates.alignment_check(None)["passes"]
 
 
-def test_gates_are_the_briefs_starting_values_and_frozen():
-    """Frozen 2026-12-08 after the test cities, with no news threshold moved."""
+def test_gates_are_the_briefs_starting_values_and_news_is_frozen():
+    """News frozen 2026-12-08 after the test cities, with no news threshold moved."""
     t = gates.thresholds()
-    assert t["frozen"] is True
+    assert t["frozen"] is False and t["official"]["frozen"] is True
+    assert t["news"]["frozen"] is True
     assert t["official"]["min_history_years"] == 5
     assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")
     assert t["news"]["min_median_items_per_month"] == 300
@@ -61,7 +65,9 @@ def test_gates_are_the_briefs_starting_values_and_frozen():
 
 def test_what_the_three_cities_measure(built):
     """Pinned so that a change in the gate results is seen and explained, not silent."""
-    cities = {c["id"]: c for c in json.loads(built["cities.json"])["cities"]}
+    cities = {
+        c["id"]: c for c in json.loads(built["cities.json"])["cities"] if c["basis"] == "study"
+    }
     news = {cid: json.loads(built[f"news/{cid}.json"]) for cid in cities}
     failed = {
         cid: [c["id"] for c in d["gate"]["checks"] if not c["passes"]] for cid, d in news.items()
@@ -79,7 +85,8 @@ def test_what_the_three_cities_measure(built):
         "governance",
     ]
     assert cities["london"]["voices"]["news"]["issues_published"] == []
-    # search: only Hong Kong's area is the city itself
+    # search: Hong Kong's area is the city, New York's is a named metro area, and London's
+    # is England, a region, which does not match
     assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
         "economy",
         "housing",
@@ -88,14 +95,54 @@ def test_what_the_three_cities_measure(built):
         "cost_of_living",
         "governance",
     ]
-    assert not cities["new-york"]["voices"]["search"]["published"]
+    assert cities["new-york"]["voices"]["search"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+        "governance",
+    ]
     assert not cities["london"]["voices"]["search"]["published"]
-    # official: no license is recorded for any study series, so none is published yet
-    for cid in cities:
-        assert cities[cid]["voices"]["official"]["issues_published"] == []
-        assert not cities[cid]["voices"]["alignment"]["published"]
-    d = json.loads(built["official/new-york/safety.json"])
-    assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["license"]
+    assert cities["london"]["voices"]["search"]["issues_published"] == []
+    # official: licenses are read from each publisher's terms (config/official/). A series
+    # passes when its terms let a free, non-commercial site show it and it is fresh.
+    # (stale_grace_months is 1: see the reason in gates.yml)
+    assert cities["hong-kong"]["voices"]["official"]["issues_published"] == [
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+    ]
+    assert cities["new-york"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "transport",
+        "environment",
+        "health",
+        "cost_of_living",
+    ]
+    assert cities["london"]["voices"]["official"]["issues_published"] == [
+        "safety",
+        "economy",
+        "housing",
+        "education",
+        "cost_of_living",
+    ]
+    # Hong Kong crime: the police's own open copy on DATA.GOV.HK replaced the study's (whose
+    # terms need permission); it ends in 2024, so the series is stale until 2025 is added
+    d = json.loads(built["official/hong-kong/safety.json"])
+    assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["fresh"]
+    assert d["source"]["license"]["reuse"] == "open"
+    # New York unemployment: refetched from BLS, public domain
+    d = json.loads(built["official/new-york/economy.json"])
+    assert d["published"] and d["source"]["license"]["reuse"] == "open"
+    assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
 
 
 def test_canonical_json():

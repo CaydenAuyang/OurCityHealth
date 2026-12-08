@@ -59,7 +59,13 @@ def official_gate(
             "Updated within its expected lag.",
         ),
         _check("source", source_recorded, source_recorded, True, "A source link is recorded."),
-        _check("license", license_recorded, license_recorded, True, "A license is recorded."),
+        _check(
+            "license",
+            license_recorded,
+            license_recorded,
+            True,
+            "A license is recorded that lets a free, non-commercial site show the figures.",
+        ),
         _check(
             "breaks",
             breaks_reviewed,
@@ -116,8 +122,15 @@ def category_validation_passes(kappa: float | None, cfg: dict | None = None) -> 
 
 def search_area_check(area_scope: str, cfg: dict | None = None) -> dict:
     c = (cfg or thresholds())["search"]
-    ok = area_scope == "city" or not c["area_must_match_city"]
-    return _check("area", ok, area_scope, "city", "The search area matches the city.")
+    allowed = list(c["area_scopes_that_match"])
+    return _check(
+        "area",
+        area_scope in allowed,
+        area_scope,
+        allowed,
+        "The search area is the city, or a metro area that the page names. "
+        "A region or a country does not match.",
+    )
 
 
 def search_sparse_check(zero_month_share: float | None, cfg: dict | None = None) -> dict:

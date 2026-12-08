@@ -1,0 +1,146 @@
+---
+// One stave: five lines, three voices. Lines are SVG stretched to the column
+// width with non-scaling strokes; dots and labels are HTML so they stay crisp.
+import type { IssueVM } from '../lib/data';
+import { STAVE, staveVoices, yearTicks } from '../lib/stave';
+
+interface Props {
+  issue: IssueVM;
+  t0: number;
+  t1: number;
+}
+const { issue, t0, t1 } = Astro.props;
+// A gap is drawn only for a voice that is itself drawn.
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
+const voices = staveVoices(issue, t0, t1);
+const ticks = yearTicks(t0, t1);
+const lines = [0, 1, 2, 3, 4].map((i) => STAVE.top + i * STAVE.gap);
+const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+// Vertical positions as a share of the stave, so the stave can grow with the page.
+const py = (y: number) => `${((y / STAVE.height) * 100).toFixed(2)}%`;
+// What the playhead needs to read values out. The values themselves are not in the page:
+// the playhead fetches the public data file and reads them from there. This only says
+// which file and how to read it.
+const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit: v.unit, scale: v.scale, decimals: v.decimals, smoothed: v.smoothed, src: v.src, mode: v.mode, perYear: v.perYear })));
+---
+
+<div class="stave" data-stave data-t0={t0} data-t1={t1} data-voices={play} data-reveal tabindex="0" role="group" aria-label={`${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}>
+  <svg class="stave__staff" viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
+    {ticks.map((t) => <line class="bar" x1={t.x * 10} x2={t.x * 10} y1={STAVE.top} y2={STAVE.top + 4 * STAVE.gap} />)}
+    {lines.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={STAVE.width} y1={y} y2={y} />)}
+  </svg>
+  {
+    gaps.map((g) => (
+      <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />
+    ))
+  }
+  <div class="stave__voices">
+    <svg viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
+      {voices.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
+    </svg>
+    {
+      voices.map((v) => (
+        <>
+          <span class={`dot dot--${v.id}`} style={`left:${v.endX}%;top:${py(v.endY)}`} />
+          {Math.abs(v.labelY - v.endY) > 1 && (
+            <svg class="leader" style={`left:${v.endX}%;top:${py(Math.min(v.endY, v.labelY))};height:${py(Math.abs(v.labelY - v.endY))}`} viewBox="0 0 14 10" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="4" y1={v.labelY > v.endY ? 0 : 10} x2="14" y2={v.labelY > v.endY ? 10 : 0} />
+            </svg>
+          )}
+          <span class="end" style={`left:${v.endX}%;top:${py(v.labelY)}`} data-trace={v.labelPtr}>
+            {v.label}
+          </span>
+        </>
+      ))
+    }
+  </div>
+  <div class="stave__cursor" hidden></div>
+  <div class="stave__readout" role="status" aria-live="polite" hidden></div>
+</div>
+
+<style>
+  .stave {
+    position: relative;
+    height: clamp(152px, 15vw, 216px);
+    margin-right: 4.25rem; /* room for the end labels */
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .stave:focus-visible {
+    outline-offset: 6px;
+  }
+  .stave svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .line,
+  .bar {
+    stroke: var(--staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .line.mid {
+    stroke: var(--staff-mid);
+  }
+  .stave__voices {
+    position: absolute;
+    inset: 0;
+  }
+  .dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+  .dot--official {
+    background: var(--voice-official);
+  }
+  .dot--news {
+    background: var(--voice-news);
+  }
+  .dot--search {
+    background: var(--voice-search);
+  }
+  .end {
+    position: absolute;
+    transform: translate(14px, -50%);
+    font-size: var(--step--1);
+    line-height: 1;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .stave svg.leader {
+    inset: auto;
+    width: 14px;
+    bottom: auto;
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+  }
+  .leader line {
+    vector-effect: non-scaling-stroke;
+  }
+  /* Draw-in: lines wipe in from the left, then gap bands open. Script adds .is-in. */
+  :global(.js) .stave[data-reveal] .stave__voices {
+    clip-path: inset(-12px calc((1 - var(--d, 0)) * 100%) -12px -12px);
+    transition: clip-path 0.18s linear;
+  }
+  :global(.js) .stave[data-reveal] .stave__voices .dot,
+  :global(.js) .stave[data-reveal] .stave__voices .end,
+  :global(.js) .stave[data-reveal] .stave__voices .leader {
+    opacity: 0;
+  }
+  :global(.js) .stave[data-reveal].is-in .stave__voices {
+    clip-path: none;
+    transition: none;
+  }
+  :global(.js) .stave[data-reveal].is-in .stave__voices .dot,
+  :global(.js) .stave[data-reveal].is-in .stave__voices .end,
+  :global(.js) .stave[data-reveal].is-in .stave__voices .leader {
+    opacity: 1;
+  }
+</style>

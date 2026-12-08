@@ -14,7 +14,7 @@
     python -m och_pipeline news score      # agreement, about-city share (no network)
     python -m och_pipeline news build       # v3/data/news, v3/data/validation, docs/news
 
-``--cities`` limits a step to some cities. Until ``gates.yml`` says ``frozen: true``, steps
+``--cities`` limits a step to some cities. Until ``gates.yml`` says ``news: frozen: true``, steps
 that cost money run only for the three test cities (BRIEF.md section 5: calibrate on them,
 freeze, then run the rest).
 
@@ -94,7 +94,7 @@ def section_outlets(c: dict) -> dict:
 
 
 def allowed_cities(requested: list[str] | None, all_ids: list[str]) -> list[str]:
-    frozen = bool(config.load("gates").get("frozen"))
+    frozen = bool(config.load("gates")["news"].get("frozen"))
     ids = requested or all_ids
     if not frozen:
         outside = [i for i in ids if i not in TEST_CITIES]

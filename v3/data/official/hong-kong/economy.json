@@ -1,18 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.2",
  "city": "hong-kong",
  "issue": "economy",
  "issue_name": "Economy",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 41.6, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Census and Statistics Department",
   "links": ["https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "C&SD table 210-06101, which DATA.GOV.HK lists with the same API link.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -989,10 +996,17 @@
   "source": {
    "publisher": "Census and Statistics Department",
    "links": ["https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1"],
-   "license": null,
-   "license_note": "The study did not record a license for this source.",
+   "license": {
+    "name": "DATA.GOV.HK Terms and Conditions of Use",
+    "url": "https://data.gov.hk/en/terms-and-conditions",
+    "reuse": "open",
+    "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "C&SD table 210-06101, which DATA.GOV.HK lists with the same API link.",
    "retrieved_between": ["2026-11-17", "2026-11-18"],
-   "fallback_used": null
+   "fallback_used": null,
+   "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -1916,13 +1930,13 @@
    "direction": "worse"
   },
   "gate": {
-   "passes": false,
+   "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
     {"id": "history", "passes": true, "measured": 41.6, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
     {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }

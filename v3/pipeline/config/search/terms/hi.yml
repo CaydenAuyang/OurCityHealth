@@ -1,0 +1,13 @@
+language: hi
+name: Hindi
+review: drafted, not checked by a speaker
+sets:
+  safety: [अपराध, चोरी, लूट, ठगी]
+  economy: [बेरोजगारी, नौकरी, भर्ती]
+  housing: [किराया, मकान किराया, प्रॉपर्टी रेट]
+  transport: [ट्रैफिक जाम, सड़क हादसा, मेट्रो]
+  environment: [प्रदूषण, वायु प्रदूषण, स्मॉग]
+  health: [डेंगू, अस्पताल, बुखार]
+  education: [स्कूल फीस, एडमिशन, शिक्षक भर्ती]
+  cost_of_living: [महंगाई, पेट्रोल का दाम, बिजली बिल]
+  governance: [मुख्यमंत्री, भ्रष्टाचार, धरना, प्रदर्शन]

@@ -1,0 +1,13 @@
+language: sw
+name: Swahili
+review: drafted, not checked by a speaker
+sets:
+  safety: [uhalifu, wizi, ujambazi]
+  economy: [ajira, kazi, ukosefu wa ajira]
+  housing: [nyumba za kupangisha, kodi ya nyumba, ubomoaji]
+  transport: [msongamano wa magari, ajali]
+  environment: [uchafuzi wa hewa, mafuriko, taka]
+  health: [hospitali, kipindupindu, homa]
+  education: [karo za shule, walimu, mtihani]
+  cost_of_living: [gharama ya maisha, bei ya mafuta, bei ya unga, mfumuko wa bei]
+  governance: [gavana, ufisadi, maandamano]

@@ -1,0 +1,85 @@
+---
+// One issue's voices as a single full-width strip: the same lines as its stave,
+// with no words. Used behind a city's name and behind a front door's sentence.
+import type { GapVM, IssueVM } from '../lib/data';
+import { BOX, STAFF_LINES, scoreVoices } from '../lib/score';
+
+interface Props {
+  issue: IssueVM;
+  t0: number;
+  t1: number;
+  gap?: GapVM;
+  /** Name each line where it ends. */
+  ends?: boolean;
+}
+const { issue, t0, t1, gap, ends = true } = Astro.props;
+const voices = scoreVoices(issue, t0, t1);
+const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+---
+
+<div class="strip" data-strip={issue.id}>
+  <svg class="strip__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+    {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+  </svg>
+  {gap && <div class={`gapband gapband--${gap.voice}`} style={`left:${pct(gap.start).toFixed(3)}%;width:${(pct(gap.end) - pct(gap.start)).toFixed(3)}%`} />}
+  <div class="strip__live">
+    <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+      {voices.map((v) => <path class={`halo halo--${v.id}`} d={v.d} />)}
+      {voices.map((v) => <path class={`voice voice--${v.id}`} data-voice={v.id} d={v.d} />)}
+    </svg>
+    {voices.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}
+  </div>
+  {
+    ends &&
+      voices.map((v) => (
+        <span class={`strip__end strip__end--${v.id} label`} style={`top:${v.labelY.toFixed(2)}%`} data-trace={v.labelPtr}>
+          {v.label}
+        </span>
+      ))
+  }
+</div>
+
+<style is:global>
+  .strip {
+    position: relative;
+    --end-room: 0px;
+  }
+  .strip svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .strip__staff .line {
+    stroke: var(--c-staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .strip__staff .line.mid {
+    stroke: var(--c-staff-mid);
+  }
+  .strip__live {
+    position: absolute;
+    inset: 0;
+  }
+  .strip .voice--official {
+    stroke-width: 2.5;
+  }
+  .strip__end {
+    position: absolute;
+    right: var(--gutter);
+    transform: translateY(-50%);
+    padding: 0.15rem 0.5rem 0.1rem;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .strip__end--news {
+    color: var(--c-news);
+  }
+  .strip__end--search {
+    color: var(--c-search);
+  }
+</style>

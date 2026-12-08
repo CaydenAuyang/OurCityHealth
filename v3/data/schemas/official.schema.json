@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.0"
+   "const": "1.2"
   },
   "city": {
    "type": "string",
@@ -160,6 +160,9 @@
     "scope": {
      "enum": [
       "city",
+      "metro",
+      "region",
+      "country",
       "wider",
       "narrower",
       "panel"
@@ -170,6 +173,9 @@
     },
     "trends_label": {
      "type": "string"
+    },
+    "must_be_named": {
+     "type": "boolean"
     }
    },
    "required": [
@@ -201,6 +207,24 @@
         },
         "url": {
          "type": "string"
+        },
+        "reuse": {
+         "enum": [
+          "open",
+          "non_commercial",
+          "permission_required",
+          "unverified"
+         ]
+        },
+        "conditions": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "checked": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         }
        },
        "required": [
@@ -230,6 +254,12 @@
      "maxItems": 2
     },
     "fallback_used": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "attribution": {
      "type": [
       "string",
       "null"
@@ -772,6 +802,9 @@
         "scope": {
          "enum": [
           "city",
+          "metro",
+          "region",
+          "country",
           "wider",
           "narrower",
           "panel"
@@ -782,6 +815,9 @@
         },
         "trends_label": {
          "type": "string"
+        },
+        "must_be_named": {
+         "type": "boolean"
         }
        },
        "required": [
@@ -813,6 +849,24 @@
             },
             "url": {
              "type": "string"
+            },
+            "reuse": {
+             "enum": [
+              "open",
+              "non_commercial",
+              "permission_required",
+              "unverified"
+             ]
+            },
+            "conditions": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "checked": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
            },
            "required": [
@@ -842,6 +896,12 @@
          "maxItems": 2
         },
         "fallback_used": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "attribution": {
          "type": [
           "string",
           "null"

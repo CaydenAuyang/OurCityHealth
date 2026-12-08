@@ -12,6 +12,7 @@ import shutil
 import pytest
 
 from och_pipeline import config, contract, jsonio
+from och_pipeline.official import study_refetch
 from och_pipeline.study import load
 from och_pipeline.study import reproduce as RP
 
@@ -95,6 +96,12 @@ def test_every_official_value_is_the_studys(built):
                 sid = f"{code}_{issue}_{role}"
                 assert block["indicator"]["id"] == sid
                 rows = load.series_rows(sid)
+                refetched = study_refetch.active(sid)
+                if refetched:  # an open copy replaced the study's values (Thread 4)
+                    c = study_refetch.comparison(sid, rows)
+                    assert not c["different"], sid
+                    n += c["equal"] + len(c["only_in_study"])
+                    rows = study_refetch.rows(sid, rows)
                 got = [
                     (
                         c["id"] if c["id"] != "value" else "",
@@ -109,12 +116,15 @@ def test_every_official_value_is_the_studys(built):
                     (r["component"], r["period"], r["period_end_date"], r["value"]) for r in rows
                 ]
                 assert sorted(got) == sorted(want), sid
-                n += len(got)
                 meta = load.official_meta()[sid]
                 assert block["indicator"]["name"] == meta["indicator_name"]
                 assert block["indicator"]["unit"] == meta["unit"]
+                if refetched:
+                    continue
+                n += len(got)
                 assert block["source"]["links"] == meta["source_urls"]
-    # the study's count of official values, main and backup: every one is in v3/data
+    # the study's count of official values, main and backup: every one is in v3/data, or is
+    # equal to the open copy that replaced it, or (refetched series) is older than that copy
     assert n == RP.counts_block()["official_values"] == 11948
 
 
@@ -237,7 +247,7 @@ def test_methods_quotes_the_studys_main_results(built):
             == (R["checks"]["without_covid"][source])
         )
     assert m["study"]["counts"]["cities"] == 3
-    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is True
+    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is False
     assert [i["id"] for i in m["issues"]] == [i["id"] for i in config.issues()]
 
 
@@ -269,8 +279,12 @@ def test_facts_are_computed_from_the_values_beside_them(built):
     last = max(by_end)
     year_ago = f"{int(last[:4]) - 1}{last[4:]}"
     assert f["latest"] == {"period": comp["values"][-1]["period"], "value": by_end[last]}
-    assert f["year_ago"]["value"] == by_end[year_ago]
-    assert math.isclose(f["change_1y"], by_end[last] - by_end[year_ago], abs_tol=1e-6)
+    if year_ago in by_end:
+        assert f["year_ago"]["value"] == by_end[year_ago]
+        assert math.isclose(f["change_1y"], by_end[last] - by_end[year_ago], abs_tol=1e-6)
+    else:  # October 2026 from BLS: October 2025 was never collected (federal shutdown)
+        assert (last, year_ago) == ("2026-10", "2025-10")
+        assert f["year_ago"] is None and f["change_1y"] is None
     assert f["highest"]["value"] == max(by_end.values())
     news = doc(built, "news/london.json")
     c = news["categories"]["housing"]

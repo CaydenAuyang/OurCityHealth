@@ -1,0 +1,434 @@
+// Reads v3/data and turns it into what the pages draw. This file is the only
+// place that knows the shape of the data files (v3/data/schemas, contract 1.0).
+import fs from 'node:fs';
+import path from 'node:path';
+import { issueAbout, site } from '../config/site';
+import { identity, monthIndex, trailingMean, yearOnYear, type Derived, type Obs } from './series';
+
+const DATA_DIR = path.resolve(process.env.OCH_DATA_DIR ?? path.join(process.cwd(), '..', 'data'));
+
+const readJson = <T>(rel: string): T | undefined => {
+  const p = path.join(DATA_DIR, rel);
+  if (!fs.existsSync(p)) return undefined;
+  return JSON.parse(fs.readFileSync(p, 'utf8')) as T;
+};
+
+export type Frequency = 'M' | 'Q' | 'A';
+export type WorseWhen = 'higher' | 'lower' | 'faster';
+
+/** A stored value together with its pointer, ready to be shown and traced. */
+export interface Fact {
+  v: number;
+  ptr: string;
+}
+/** A stored string (a period, an area, a rule) with its pointer. */
+export interface Text {
+  text: string;
+  ptr: string;
+}
+
+export interface OfficialComponent {
+  id: string;
+  name: string | null;
+  raw: Obs[];
+  /** What the page reads out: the level, or the change on a year earlier for price indices. */
+  display: Derived[];
+  /** What the stave draws: where figures are monthly or quarterly, the average of the 12 months ending at each point. */
+  trend: Derived[];
+  /** The component's name with its pointer, for names that carry digits (NO2, PM10). */
+  nameT?: Text;
+  latest?: Fact & { period: Text };
+  yearAgo?: Fact;
+  /** For price indices: the change on a year earlier, now and a year ago. */
+  rate?: Fact;
+  rateYearAgo?: Fact;
+}
+
+/** A publishing check that did not pass, in the pipeline's own words. */
+export type FailedCheck = Text;
+
+export interface OfficialVM {
+  file: string;
+  title: string;
+  fullName: string;
+  unit: string;
+  unitShort: string;
+  /** The same strings with their pointers. Indicator names can carry digits (PM2.5), so they are traced. */
+  titleT: Text;
+  fullNameT: Text;
+  unitT: Text;
+  unitShortT: Text;
+  constructionT: Text;
+  caveatsT: Text;
+  publisherT: Text;
+  areaT: Text;
+  frequency: Frequency;
+  worseWhen: WorseWhen;
+  displayKind: 'level' | 'yoy';
+  smoothed: boolean;
+  components: OfficialComponent[];
+  published: boolean;
+  failed: FailedCheck[];
+  stale: boolean;
+  area: string;
+  publisher: string;
+  links: string[];
+  license: string | null;
+  /** The license's name where the data file records one as an object, with the page that states it. */
+  licenseT?: Text;
+  licenseUrl?: string;
+  /** The credit line the source asks for. Where it asks for none, the publisher's name. */
+  creditT: Text;
+  /** True where the source sets the wording of the credit line. */
+  creditSet: boolean;
+  construction: string;
+  caveats: string;
+  breaks: { start: string; end: string; note: string }[];
+  backupTitle?: Text;
+}
+
+export interface AttentionVM {
+  kind: 'news' | 'search';
+  file: string;
+  published: boolean;
+  /** Drawn on the page. False when its data did not pass its quality check, or the checks are frozen and it is not published. */
+  drawn: boolean;
+  /** Why the voice is not drawn, in plain words. */
+  reason?: string;
+  /** Not drawn because of a check that is already decided, the same for every issue in the city. */
+  cityWide?: boolean;
+  /** For a search voice left out because its area is too wide: the area it does cover. */
+  wideArea?: Text;
+  failed: FailedCheck[];
+  raw: Obs[];
+  trend: Derived[];
+  latest12?: Fact & { month: Text };
+  prior12?: Fact;
+  kappa?: Fact;
+  terms?: string[];
+}
+
+export interface GapVM {
+  voice: 'news' | 'search';
+  start: number;
+  end: number;
+  startText: Text;
+  endText: Text;
+  months: Fact;
+  officialDirection: string;
+  attentionDirection: string;
+}
+
+export interface IssueVM {
+  id: string;
+  name: string;
+  about: string;
+  official?: OfficialVM;
+  /** The official indicator exists in the plan but has no values. */
+  officialMissing?: { title: Text; why: Text };
+  news?: AttentionVM;
+  search?: AttentionVM;
+  gaps: GapVM[];
+}
+
+export interface CityVM {
+  id: string;
+  name: string;
+  /** The city's name in its own language, where the data holds one that differs. */
+  nameLocal?: Text;
+  country: string;
+  lat: Fact;
+  lon: Fact;
+  /** The area each voice covers. Missing where the city has no figures for that voice. */
+  areas: { official?: Text; news?: Text; search?: Text };
+  issues: IssueVM[];
+  t0: number;
+  t1: number;
+  outlets: { name: string; domain: string }[];
+  panelNote?: string;
+  /** False while the publishing checks are still being calibrated. */
+  gatesFrozen: boolean;
+  gapsProvisional: boolean;
+  gapsSummary?: string;
+  asOf: string;
+}
+
+interface RawGate {
+  passes: boolean;
+  checks: { id: string; passes: boolean; rule: string }[];
+}
+interface RawValue {
+  period: string;
+  period_end: string;
+  value: number | null;
+}
+interface RawOfficial {
+  published: boolean;
+  gate: RawGate;
+  indicator: {
+    name: string;
+    short_title: string;
+    unit: string;
+    unit_short: string;
+    worse_when: WorseWhen;
+    frequency: Frequency;
+    status: string;
+    construction: string;
+    caveats: string;
+  };
+  area: { name: string };
+  // Contract 1.2 stores the license as an object and adds the credit line. 1.1 stored a plain string.
+  source: { publisher: string; links: string[]; license: string | { name: string; url?: string | null } | null; attribution?: string | null };
+  breaks: { start: string; end: string; note: string }[];
+  freshness?: { stale: boolean };
+  components: {
+    id: string;
+    name: string | null;
+    values: RawValue[];
+    facts?: {
+      latest?: { period: string; value: number };
+      year_ago?: { period: string; value: number } | null;
+      rate_12m?: number | null;
+      rate_12m_year_ago?: number | null;
+    };
+  }[];
+  backup?: { indicator: { short_title: string } } | null;
+}
+interface RawFacts {
+  latest?: { month: string; value: number };
+  mean_latest_12m?: number | null;
+  mean_prior_12m?: number | null;
+}
+interface RawNews {
+  gate: RawGate;
+  panel: { outlets: { name: string; domain: string }[]; note?: string };
+  months: string[];
+  categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null; kappa_retest?: number | null }; share: (number | null)[]; facts?: RawFacts }>;
+}
+interface RawSearch {
+  area?: { name: string };
+  gate: RawGate;
+  months: string[];
+  categories: Record<string, { published: boolean; gate: RawGate; terms: string[]; sparse: boolean; share: (number | null)[]; facts?: RawFacts }>;
+}
+interface RawGaps {
+  status: string;
+  method: { summary: string };
+  gaps: { issue: string; voice: 'news' | 'search'; start: string; end: string; months: number; official_direction: string; attention_direction: string }[];
+}
+interface RawCities {
+  gates_frozen: boolean;
+  cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null }> }[];
+}
+interface RawMethods {
+  issues: { id: string; name: string }[];
+}
+
+const PER_YEAR: Record<Frequency, number> = { M: 12, Q: 4, A: 1 };
+const failedChecks = (gate: RawGate | undefined, base: string): FailedCheck[] =>
+  (gate?.checks ?? []).flatMap((c, i) => (c.passes ? [] : [{ text: c.rule, ptr: `${base}/checks/${i}/rule` }]));
+
+function official(city: string, issue: string): { vm?: OfficialVM; missing?: IssueVM['officialMissing'] } {
+  const file = `official/${city}/${issue}.json`;
+  const raw = readJson<RawOfficial>(file);
+  if (!raw) return {};
+  const ind = raw.indicator;
+  const lic = raw.source.license;
+  if (!raw.components.some((k) => k.values.length)) {
+    return { missing: { title: { text: ind.short_title, ptr: `${file}#/indicator/short_title` }, why: { text: ind.caveats, ptr: `${file}#/indicator/caveats` } } };
+  }
+  const displayKind = ind.worse_when === 'faster' ? 'yoy' : 'level';
+  const smoothed = displayKind === 'level' && ind.frequency !== 'A';
+  const components = raw.components.map((k, ci): OfficialComponent => {
+    const base = `${file}#/components/${ci}`;
+    const obs: Obs[] = [];
+    k.values.forEach((v, i) => {
+      if (v.value === null) return;
+      obs.push({ t: monthIndex(v.period_end.slice(0, 7)), v: v.value, ptr: `${base}/values/${i}/value`, period: v.period });
+    });
+    const display = displayKind === 'yoy' ? yearOnYear(obs) : identity(obs);
+    const f = k.facts;
+    return {
+      id: k.id,
+      name: k.name,
+      nameT: k.name ? { text: k.name, ptr: `${base}/name` } : undefined,
+      raw: obs,
+      display,
+      trend: smoothed ? trailingMean(obs, PER_YEAR[ind.frequency]) : display,
+      latest: f?.latest && { v: f.latest.value, ptr: `${base}/facts/latest/value`, period: { text: f.latest.period, ptr: `${base}/facts/latest/period` } },
+      yearAgo: f?.year_ago ? { v: f.year_ago.value, ptr: `${base}/facts/year_ago/value` } : undefined,
+      rate: typeof f?.rate_12m === 'number' ? { v: f.rate_12m, ptr: `${base}/facts/rate_12m` } : undefined,
+      rateYearAgo: typeof f?.rate_12m_year_ago === 'number' ? { v: f.rate_12m_year_ago, ptr: `${base}/facts/rate_12m_year_ago` } : undefined,
+    };
+  });
+  return {
+    vm: {
+      file,
+      title: ind.short_title,
+      fullName: ind.name,
+      unit: ind.unit,
+      unitShort: ind.unit_short,
+      titleT: { text: ind.short_title, ptr: `${file}#/indicator/short_title` },
+      fullNameT: { text: ind.name, ptr: `${file}#/indicator/name` },
+      unitT: { text: ind.unit, ptr: `${file}#/indicator/unit` },
+      unitShortT: { text: ind.unit_short, ptr: `${file}#/indicator/unit_short` },
+      constructionT: { text: ind.construction, ptr: `${file}#/indicator/construction` },
+      caveatsT: { text: ind.caveats, ptr: `${file}#/indicator/caveats` },
+      publisherT: { text: raw.source.publisher, ptr: `${file}#/source/publisher` },
+      areaT: { text: raw.area.name, ptr: `${file}#/area/name` },
+      frequency: ind.frequency,
+      worseWhen: ind.worse_when,
+      displayKind,
+      smoothed,
+      components,
+      published: raw.published,
+      failed: failedChecks(raw.gate, `${file}#/gate`),
+      stale: raw.freshness?.stale ?? false,
+      area: raw.area.name,
+      publisher: raw.source.publisher,
+      links: raw.source.links,
+      license: lic && typeof lic === 'object' ? lic.name : lic,
+      licenseT: lic && typeof lic === 'object' ? { text: lic.name, ptr: `${file}#/source/license/name` } : undefined,
+      licenseUrl: (lic && typeof lic === 'object' && lic.url) || undefined,
+      creditT: raw.source.attribution
+        ? { text: raw.source.attribution, ptr: `${file}#/source/attribution` }
+        : { text: raw.source.publisher, ptr: `${file}#/source/publisher` },
+      creditSet: !!raw.source.attribution,
+      construction: ind.construction,
+      caveats: ind.caveats,
+      breaks: raw.breaks,
+      backupTitle: raw.backup ? { text: raw.backup.indicator.short_title, ptr: `${file}#/backup/indicator/short_title` } : undefined,
+    },
+  };
+}
+
+function attention(kind: 'news' | 'search', city: string, issue: string, frozen: boolean): AttentionVM | undefined {
+  const file = `${kind}/${city}.json`;
+  const raw = readJson<RawNews & RawSearch>(file);
+  const cat = raw?.categories[issue];
+  if (!raw || !cat) return undefined;
+  const base = `${file}#/categories/${issue}`;
+  const obs: Obs[] = [];
+  raw.months.forEach((m, i) => {
+    const v = cat.share[i];
+    if (v === null || v === undefined) return;
+    obs.push({ t: monthIndex(m), v, ptr: `${base}/share/${i}`, period: m });
+  });
+  const sound = kind === 'news' ? cat.validation.passes : !cat.sparse;
+  // A check that is already decided, failed for the whole city (site.decidedChecks).
+  const decided = raw.gate.checks.find((c) => !c.passes && site.decidedChecks.includes(c.id))?.id;
+  // Until the publishing checks are frozen, a voice with sound data is drawn and marked as awaiting checks,
+  // unless it fails a check that is already decided.
+  const drawn = sound && (cat.published || (!frozen && !decided));
+  const wideArea: Text | undefined = decided === 'area' && raw.area ? { text: raw.area.name, ptr: `${file}#/area/name` } : undefined;
+  const reason = drawn
+    ? undefined
+    : decided === 'about_city'
+      ? 'Not shown. Too few of the stories collected here are about the city itself.'
+      : decided === 'area'
+        ? 'Not shown. The search figures available here cover a wider area than the city.'
+        : sound
+          ? 'Not shown. This voice has not passed the publishing checks for this city.'
+          : kind === 'news'
+            ? 'Not shown. The labels for this issue did not pass our agreement check here.'
+            : 'Not shown. Too few searches for these terms in this area.';
+  const f = cat.facts;
+  return {
+    kind,
+    file,
+    published: cat.published,
+    drawn,
+    reason,
+    cityWide: !drawn && !!decided,
+    wideArea,
+    failed: [...failedChecks(raw.gate, `${file}#/gate`), ...(kind === 'search' ? failedChecks(cat.gate, `${base}/gate`) : [])],
+    raw: obs,
+    trend: trailingMean(obs, 12),
+    latest12:
+      typeof f?.mean_latest_12m === 'number' && f.latest
+        ? { v: f.mean_latest_12m, ptr: `${base}/facts/mean_latest_12m`, month: { text: f.latest.month, ptr: `${base}/facts/latest/month` } }
+        : undefined,
+    prior12: typeof f?.mean_prior_12m === 'number' ? { v: f.mean_prior_12m, ptr: `${base}/facts/mean_prior_12m` } : undefined,
+    // Where a category was retested after the one allowed wording revision, the retest decides.
+    kappa:
+      kind !== 'news'
+        ? undefined
+        : typeof cat.validation.kappa_retest === 'number'
+          ? { v: cat.validation.kappa_retest, ptr: `${base}/validation/kappa_retest` }
+          : typeof cat.validation.kappa === 'number'
+            ? { v: cat.validation.kappa, ptr: `${base}/validation/kappa` }
+            : undefined,
+    terms: kind === 'search' ? cat.terms : undefined,
+  };
+}
+
+let cache: CityVM[] | undefined;
+
+export function loadCities(): CityVM[] {
+  if (cache) return cache;
+  const raw = readJson<RawCities>('cities.json');
+  const methods = readJson<RawMethods>('methods.json');
+  const status = readJson<{ as_of: string }>('status.json');
+  if (!raw || !methods) return (cache = []);
+  const t0 = monthIndex(site.scoreWindowStart);
+  cache = raw.cities.map((c, i): CityVM => {
+    const gaps = readJson<RawGaps>(`gaps/${c.id}.json`);
+    const vms = methods.issues.map((iss): IssueVM => {
+      const o = official(c.id, iss.id);
+      const issueGaps: GapVM[] = [];
+      gaps?.gaps.forEach((g, gi) => {
+        if (g.issue !== iss.id || monthIndex(g.end) < t0) return;
+        const base = `gaps/${c.id}.json#/gaps/${gi}`;
+        issueGaps.push({
+          voice: g.voice,
+          start: Math.max(t0, monthIndex(g.start)),
+          end: monthIndex(g.end),
+          startText: { text: g.start, ptr: `${base}/start` },
+          endText: { text: g.end, ptr: `${base}/end` },
+          months: { v: g.months, ptr: `${base}/months` },
+          officialDirection: g.official_direction,
+          attentionDirection: g.attention_direction,
+        });
+      });
+      return {
+        id: iss.id,
+        name: iss.name,
+        about: issueAbout[iss.id] ?? iss.name.toLowerCase(),
+        official: o.vm && (o.vm.published || !raw.gates_frozen) ? o.vm : undefined,
+        officialMissing: o.missing,
+        news: attention('news', c.id, iss.id, raw.gates_frozen),
+        search: attention('search', c.id, iss.id, raw.gates_frozen),
+        gaps: issueGaps,
+      };
+    });
+    const ends = vms.flatMap((v) => [
+      ...(v.official?.components.flatMap((k) => k.trend.slice(-1).map((p) => p.t)) ?? []),
+      ...(v.news?.trend.slice(-1).map((p) => p.t) ?? []),
+      ...(v.search?.trend.slice(-1).map((p) => p.t) ?? []),
+    ]);
+    const news = readJson<RawNews>(`news/${c.id}.json`);
+    const area = (voice: 'official' | 'news' | 'search'): Text | undefined => {
+      const text = c.voices[voice].area;
+      return text ? { text, ptr: `cities.json#/cities/${i}/voices/${voice}/area` } : undefined;
+    };
+    return {
+      id: c.id,
+      name: c.name,
+      nameLocal: c.name_local && c.name_local !== c.name ? { text: c.name_local, ptr: `cities.json#/cities/${i}/name_local` } : undefined,
+      country: c.country.name,
+      lat: { v: c.coordinates.lat, ptr: `cities.json#/cities/${i}/coordinates/lat` },
+      lon: { v: c.coordinates.lon, ptr: `cities.json#/cities/${i}/coordinates/lon` },
+      areas: { official: area('official'), news: area('news'), search: area('search') },
+      issues: vms,
+      t0,
+      t1: Math.max(...ends),
+      outlets: news?.panel.outlets ?? [],
+      panelNote: news?.panel.note,
+      gatesFrozen: raw.gates_frozen,
+      gapsProvisional: gaps?.status === 'provisional',
+      gapsSummary: gaps?.method.summary,
+      asOf: status?.as_of ?? '',
+    };
+  });
+  return cache;
+}

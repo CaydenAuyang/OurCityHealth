@@ -1,0 +1,13 @@
+language: ro
+name: Romanian
+review: drafted, not checked by a speaker. Romanians often type without diacritics, so common terms appear both ways.
+sets:
+  safety: [furt, tâlhărie, infracțiuni, înșelătorie, crima]
+  economy: [șomaj, somaj, locuri de muncă, concedieri, angajări]
+  housing: [chirie, prețuri apartamente, evacuare, fără adăpost, credit ipotecar]
+  transport: [trafic, ambuteiaj, accident, metrou, grevă]
+  environment: [poluare, calitatea aerului, poluarea aerului, smog]
+  health: [urgențe, gripă, spital, sănătate mintală]
+  education: [bacalaureat, evaluare națională, lipsa profesorilor, greva profesorilor]
+  cost_of_living: [inflație, scumpiri, prețul benzinei, facturi energie, prețuri alimente]
+  governance: [primar, consiliul general, corupție, protest]

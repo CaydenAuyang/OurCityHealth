@@ -1,6 +1,6 @@
 {
- "contract_version": "1.0",
- "gates_frozen": true,
+ "contract_version": "1.2",
+ "gates_frozen": false,
  "cities": [
   {
    "id": "hong-kong",
@@ -21,8 +21,8 @@
    "study_name": "Hong Kong",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for Hong Kong. Each indicator states the exact area it covers."
     },
@@ -39,7 +39,7 @@
      "area": "Google searches in Hong Kong"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -62,8 +62,8 @@
    "study_name": "New York City",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for New York City. Each indicator states the exact area it covers."
     },
@@ -74,13 +74,13 @@
      "area": "11 local outlets"
     },
     "search": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in New York media market"
+     "area": "Google searches in the New York metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -103,8 +103,8 @@
    "study_name": "London",
    "voices": {
     "official": {
-     "published": false,
-     "issues_published": [],
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "education", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education", "cost_of_living"],
      "area": "Official statistics for London. Each indicator states the exact area it covers."
     },
@@ -119,6 +119,4434 @@
      "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in England"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "adana",
+   "name": "Adana",
+   "name_long": "Adana",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 36.98615,
+    "lon": 35.32531,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Adana. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "albuquerque",
+   "name": "Albuquerque",
+   "name_long": "Albuquerque",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 35.08449,
+    "lon": -106.65114,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Albuquerque. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "amsterdam",
+   "name": "Amsterdam",
+   "name_long": "Amsterdam",
+   "name_local": null,
+   "country": {
+    "code": "NL",
+    "name": "Netherlands"
+   },
+   "coordinates": {
+    "lat": 52.37403,
+    "lon": 4.88969,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Amsterdam. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "ankara",
+   "name": "Ankara",
+   "name_long": "Ankara",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 39.91987,
+    "lon": 32.85427,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Ankara. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "antalya",
+   "name": "Antalya",
+   "name_long": "Antalya",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 36.90812,
+    "lon": 30.69556,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Antalya. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "antwerpen",
+   "name": "Antwerpen",
+   "name_long": "Antwerpen",
+   "name_local": null,
+   "country": {
+    "code": "BE",
+    "name": "Belgium"
+   },
+   "coordinates": {
+    "lat": 51.22047,
+    "lon": 4.40026,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Antwerpen. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "athens",
+   "name": "Athens",
+   "name_long": "Athens",
+   "name_local": null,
+   "country": {
+    "code": "GR",
+    "name": "Greece"
+   },
+   "coordinates": {
+    "lat": 37.98376,
+    "lon": 23.72784,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "transport"],
+     "area": "Official statistics for Athens. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "austin",
+   "name": "Austin",
+   "name_long": "Austin",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 30.26715,
+    "lon": -97.74306,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Austin. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "baltimore",
+   "name": "Baltimore",
+   "name_long": "Baltimore",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 39.29038,
+    "lon": -76.61219,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Baltimore. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "barcelona-es",
+   "name": "Barcelona",
+   "name_long": "Barcelona",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 41.38879,
+    "lon": 2.15899,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport"],
+     "area": "Official statistics for Barcelona. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "berlin",
+   "name": "Berlin",
+   "name_long": "Berlin",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 52.52437,
+    "lon": 13.41053,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Berlin. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "birmingham",
+   "name": "Birmingham",
+   "name_long": "Birmingham",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 52.48142,
+    "lon": -1.89983,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "health"],
+     "issues_with_data": ["safety", "economy", "transport", "environment", "health"],
+     "area": "Official statistics for Birmingham. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "boston",
+   "name": "Boston",
+   "name_long": "Boston",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 42.35843,
+    "lon": -71.05977,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Boston. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bremen",
+   "name": "Bremen",
+   "name_long": "Bremen",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 53.07582,
+    "lon": 8.80717,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Bremen. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "brooklyn",
+   "name": "Brooklyn",
+   "name_long": "Brooklyn",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 40.6501,
+    "lon": -73.94958,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Brooklyn. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "brussels",
+   "name": "Brussels",
+   "name_long": "Brussels",
+   "name_local": null,
+   "country": {
+    "code": "BE",
+    "name": "Belgium"
+   },
+   "coordinates": {
+    "lat": 50.85045,
+    "lon": 4.34878,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Brussels. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bucharest",
+   "name": "Bucharest",
+   "name_long": "Bucharest",
+   "name_local": null,
+   "country": {
+    "code": "RO",
+    "name": "Romania"
+   },
+   "coordinates": {
+    "lat": 44.43225,
+    "lon": 26.10626,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Bucharest. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "budapest",
+   "name": "Budapest",
+   "name_long": "Budapest",
+   "name_local": null,
+   "country": {
+    "code": "HU",
+    "name": "Hungary"
+   },
+   "coordinates": {
+    "lat": 47.49835,
+    "lon": 19.04045,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "transport"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Budapest. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bursa",
+   "name": "Bursa",
+   "name_long": "Bursa",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 40.19559,
+    "lon": 29.06013,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Bursa. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "charlotte",
+   "name": "Charlotte",
+   "name_long": "Charlotte",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 35.22709,
+    "lon": -80.84313,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Charlotte. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "chicago",
+   "name": "Chicago",
+   "name_long": "Chicago",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 41.85003,
+    "lon": -87.65005,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Chicago. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "columbus",
+   "name": "Columbus",
+   "name_long": "Columbus",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 39.96118,
+    "lon": -82.99879,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Columbus. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "copenhagen",
+   "name": "Copenhagen",
+   "name_long": "Copenhagen",
+   "name_local": null,
+   "country": {
+    "code": "DK",
+    "name": "Denmark"
+   },
+   "coordinates": {
+    "lat": 55.67594,
+    "lon": 12.56553,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety"],
+     "area": "Official statistics for Copenhagen. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dallas",
+   "name": "Dallas",
+   "name_long": "Dallas",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 32.78306,
+    "lon": -96.80667,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Dallas. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "denver",
+   "name": "Denver",
+   "name_long": "Denver",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 39.73915,
+    "lon": -104.9847,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Denver. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "detroit",
+   "name": "Detroit",
+   "name_long": "Detroit",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 42.33143,
+    "lon": -83.04575,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Detroit. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "diyarbakir",
+   "name": "Diyarbakır",
+   "name_long": "Diyarbakır",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 37.91363,
+    "lon": 40.21721,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Diyarbakır. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dortmund",
+   "name": "Dortmund",
+   "name_long": "Dortmund",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.51494,
+    "lon": 7.466,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Dortmund. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dresden",
+   "name": "Dresden",
+   "name_long": "Dresden",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.05089,
+    "lon": 13.73832,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Dresden. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dublin",
+   "name": "Dublin",
+   "name_long": "Dublin",
+   "name_local": null,
+   "country": {
+    "code": "IE",
+    "name": "Ireland"
+   },
+   "coordinates": {
+    "lat": 53.33306,
+    "lon": -6.24889,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "education"],
+     "area": "Official statistics for Dublin. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dusseldorf",
+   "name": "Düsseldorf",
+   "name_long": "Düsseldorf",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.22172,
+    "lon": 6.77616,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Düsseldorf. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "el-paso",
+   "name": "El Paso",
+   "name_long": "El Paso",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 31.75872,
+    "lon": -106.48693,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for El Paso. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "erzurum",
+   "name": "Erzurum",
+   "name_long": "Erzurum",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 39.90861,
+    "lon": 41.27694,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Erzurum. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "essen",
+   "name": "Essen",
+   "name_long": "Essen",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.45657,
+    "lon": 7.01228,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Essen. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "fort-worth",
+   "name": "Fort Worth",
+   "name_long": "Fort Worth",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 32.72541,
+    "lon": -97.32085,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Fort Worth. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "frankfurt-am-main",
+   "name": "Frankfurt am Main",
+   "name_long": "Frankfurt am Main",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 50.11552,
+    "lon": 8.68417,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Frankfurt am Main. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "fresno",
+   "name": "Fresno",
+   "name_long": "Fresno",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 36.74773,
+    "lon": -119.77237,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Fresno. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "gaziantep",
+   "name": "Gaziantep",
+   "name_long": "Gaziantep",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 37.05944,
+    "lon": 37.3825,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Gaziantep. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "genoa",
+   "name": "Genoa",
+   "name_long": "Genoa",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 44.40478,
+    "lon": 8.94439,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Genoa. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "glasgow",
+   "name": "Glasgow",
+   "name_long": "Glasgow",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 55.86515,
+    "lon": -4.25763,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Glasgow. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "goteborg",
+   "name": "Göteborg",
+   "name_long": "Göteborg",
+   "name_local": null,
+   "country": {
+    "code": "SE",
+    "name": "Sweden"
+   },
+   "coordinates": {
+    "lat": 57.70716,
+    "lon": 11.96679,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Göteborg. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "hamburg",
+   "name": "Hamburg",
+   "name_long": "Hamburg",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 53.55073,
+    "lon": 9.99302,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Hamburg. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "hannover",
+   "name": "Hannover",
+   "name_long": "Hannover",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 52.37052,
+    "lon": 9.73322,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Hannover. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "helsinki",
+   "name": "Helsinki",
+   "name_long": "Helsinki",
+   "name_local": null,
+   "country": {
+    "code": "FI",
+    "name": "Finland"
+   },
+   "coordinates": {
+    "lat": 60.16952,
+    "lon": 24.93545,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Helsinki. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "houston",
+   "name": "Houston",
+   "name_long": "Houston",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 29.76328,
+    "lon": -95.36327,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Houston. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "indianapolis",
+   "name": "Indianapolis",
+   "name_long": "Indianapolis",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 39.76838,
+    "lon": -86.15804,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Indianapolis. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "istanbul",
+   "name": "Istanbul",
+   "name_long": "Istanbul",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 41.01384,
+    "lon": 28.94966,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Istanbul. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "izmir",
+   "name": "İzmir",
+   "name_long": "İzmir",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 38.41273,
+    "lon": 27.13838,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for İzmir. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "jacksonville",
+   "name": "Jacksonville",
+   "name_long": "Jacksonville",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 30.33218,
+    "lon": -81.65565,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Jacksonville. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "kayseri",
+   "name": "Kayseri",
+   "name_long": "Kayseri",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 38.73222,
+    "lon": 35.48528,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Kayseri. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "koln",
+   "name": "Köln",
+   "name_long": "Köln",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 50.93333,
+    "lon": 6.95,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Köln. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "konya",
+   "name": "Konya",
+   "name_long": "Konya",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 37.87135,
+    "lon": 32.48464,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Konya. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "krakow",
+   "name": "Kraków",
+   "name_long": "Kraków",
+   "name_local": null,
+   "country": {
+    "code": "PL",
+    "name": "Poland"
+   },
+   "coordinates": {
+    "lat": 50.06143,
+    "lon": 19.93658,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "housing", "transport", "environment"],
+     "area": "Official statistics for Kraków. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "las-vegas",
+   "name": "Las Vegas",
+   "name_long": "Las Vegas",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 36.17497,
+    "lon": -115.13722,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Las Vegas. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "leeds",
+   "name": "Leeds",
+   "name_long": "Leeds",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 53.79648,
+    "lon": -1.54785,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "health"],
+     "issues_with_data": ["safety", "economy", "transport", "environment", "health"],
+     "area": "Official statistics for Leeds. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "leipzig",
+   "name": "Leipzig",
+   "name_long": "Leipzig",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 51.30147,
+    "lon": 12.32322,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Leipzig. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "lisbon",
+   "name": "Lisbon",
+   "name_long": "Lisbon",
+   "name_local": null,
+   "country": {
+    "code": "PT",
+    "name": "Portugal"
+   },
+   "coordinates": {
+    "lat": 38.71667,
+    "lon": -9.13333,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport"],
+     "area": "Official statistics for Lisbon. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "liverpool",
+   "name": "Liverpool",
+   "name_long": "Liverpool",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 53.41058,
+    "lon": -2.97794,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "health"],
+     "issues_with_data": ["safety", "economy", "transport", "environment", "health"],
+     "area": "Official statistics for Liverpool. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "lodz",
+   "name": "Łódź",
+   "name_long": "Łódź",
+   "name_local": null,
+   "country": {
+    "code": "PL",
+    "name": "Poland"
+   },
+   "coordinates": {
+    "lat": 51.77058,
+    "lon": 19.47395,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "housing", "transport", "environment"],
+     "area": "Official statistics for Łódź. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "los-angeles",
+   "name": "Los Angeles",
+   "name_long": "Los Angeles",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 34.05223,
+    "lon": -118.24368,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Los Angeles. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "lyon",
+   "name": "Lyon",
+   "name_long": "Lyon",
+   "name_local": null,
+   "country": {
+    "code": "FR",
+    "name": "France"
+   },
+   "coordinates": {
+    "lat": 45.74846,
+    "lon": 4.84671,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Lyon. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "madrid",
+   "name": "Madrid",
+   "name_long": "Madrid",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 40.4165,
+    "lon": -3.70256,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Madrid. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "malaga",
+   "name": "Málaga",
+   "name_long": "Málaga",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 36.72016,
+    "lon": -4.42034,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Málaga. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "malatya",
+   "name": "Malatya",
+   "name_long": "Malatya",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 38.35018,
+    "lon": 38.31667,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Malatya. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "manhattan",
+   "name": "Manhattan",
+   "name_long": "Manhattan",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 40.78343,
+    "lon": -73.96625,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Manhattan. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "marseille",
+   "name": "Marseille",
+   "name_long": "Marseille",
+   "name_local": null,
+   "country": {
+    "code": "FR",
+    "name": "France"
+   },
+   "coordinates": {
+    "lat": 43.29695,
+    "lon": 5.38107,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Marseille. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "memphis",
+   "name": "Memphis",
+   "name_long": "Memphis",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 35.14953,
+    "lon": -90.04898,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Memphis. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "milan",
+   "name": "Milan",
+   "name_long": "Milan",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 45.46427,
+    "lon": 9.18951,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport"],
+     "area": "Official statistics for Milan. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "milwaukee",
+   "name": "Milwaukee",
+   "name_long": "Milwaukee",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 43.0389,
+    "lon": -87.90647,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Milwaukee. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "munich",
+   "name": "Munich",
+   "name_long": "Munich",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 48.13743,
+    "lon": 11.57549,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Munich. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "naples",
+   "name": "Naples",
+   "name_long": "Naples",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 40.85216,
+    "lon": 14.26811,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport"],
+     "area": "Official statistics for Naples. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "nashville",
+   "name": "Nashville",
+   "name_long": "Nashville",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 36.16589,
+    "lon": -86.78444,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Nashville. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "nurnberg",
+   "name": "Nürnberg",
+   "name_long": "Nürnberg",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 49.45421,
+    "lon": 11.07752,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Nürnberg. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "oklahoma-city",
+   "name": "Oklahoma City",
+   "name_long": "Oklahoma City",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 35.46756,
+    "lon": -97.51643,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Oklahoma City. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "oslo",
+   "name": "Oslo",
+   "name_long": "Oslo",
+   "name_local": null,
+   "country": {
+    "code": "NO",
+    "name": "Norway"
+   },
+   "coordinates": {
+    "lat": 59.91273,
+    "lon": 10.74609,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Oslo. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "palermo",
+   "name": "Palermo",
+   "name_long": "Palermo",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 38.1166,
+    "lon": 13.3636,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Palermo. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "paris",
+   "name": "Paris",
+   "name_long": "Paris",
+   "name_local": null,
+   "country": {
+    "code": "FR",
+    "name": "France"
+   },
+   "coordinates": {
+    "lat": 48.85341,
+    "lon": 2.3488,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "transport"],
+     "area": "Official statistics for Paris. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "philadelphia",
+   "name": "Philadelphia",
+   "name_long": "Philadelphia",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 39.95238,
+    "lon": -75.16362,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Philadelphia. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "phoenix",
+   "name": "Phoenix",
+   "name_long": "Phoenix",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 33.44838,
+    "lon": -112.07404,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Phoenix. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "portland",
+   "name": "Portland",
+   "name_long": "Portland",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 45.52345,
+    "lon": -122.67621,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Portland. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "poznan",
+   "name": "Poznań",
+   "name_long": "Poznań",
+   "name_local": null,
+   "country": {
+    "code": "PL",
+    "name": "Poland"
+   },
+   "coordinates": {
+    "lat": 52.40692,
+    "lon": 16.92993,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "housing", "transport", "environment"],
+     "area": "Official statistics for Poznań. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "prague",
+   "name": "Prague",
+   "name_long": "Prague",
+   "name_local": null,
+   "country": {
+    "code": "CZ",
+    "name": "Czechia"
+   },
+   "coordinates": {
+    "lat": 50.08804,
+    "lon": 14.42076,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Prague. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "queens",
+   "name": "Queens",
+   "name_long": "Queens",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 40.68149,
+    "lon": -73.83652,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Queens. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "riga",
+   "name": "Riga",
+   "name_long": "Riga",
+   "name_local": null,
+   "country": {
+    "code": "LV",
+    "name": "Latvia"
+   },
+   "coordinates": {
+    "lat": 56.946,
+    "lon": 24.10589,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Riga. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "rome",
+   "name": "Rome",
+   "name_long": "Rome",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 41.89193,
+    "lon": 12.51133,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Rome. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "rotterdam",
+   "name": "Rotterdam",
+   "name_long": "Rotterdam",
+   "name_local": null,
+   "country": {
+    "code": "NL",
+    "name": "Netherlands"
+   },
+   "coordinates": {
+    "lat": 51.9225,
+    "lon": 4.47917,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Rotterdam. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "san-antonio",
+   "name": "San Antonio",
+   "name_long": "San Antonio",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 29.42412,
+    "lon": -98.49363,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for San Antonio. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "san-diego",
+   "name": "San Diego",
+   "name_long": "San Diego",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 32.71571,
+    "lon": -117.16472,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for San Diego. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "san-francisco",
+   "name": "San Francisco",
+   "name_long": "San Francisco",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 37.77493,
+    "lon": -122.41942,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for San Francisco. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "san-jose",
+   "name": "San Jose",
+   "name_long": "San Jose",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 37.33939,
+    "lon": -121.89496,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for San Jose. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "seattle",
+   "name": "Seattle",
+   "name_long": "Seattle",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 47.60621,
+    "lon": -122.33207,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Seattle. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "sevilla",
+   "name": "Sevilla",
+   "name_long": "Sevilla",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 37.38283,
+    "lon": -5.97317,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport"],
+     "area": "Official statistics for Sevilla. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "sheffield",
+   "name": "Sheffield",
+   "name_long": "Sheffield",
+   "name_local": null,
+   "country": {
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "coordinates": {
+    "lat": 53.38297,
+    "lon": -1.4659,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "health"],
+     "issues_with_data": ["safety", "economy", "transport", "environment", "health"],
+     "area": "Official statistics for Sheffield. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "sofia",
+   "name": "Sofia",
+   "name_long": "Sofia",
+   "name_local": null,
+   "country": {
+    "code": "BG",
+    "name": "Bulgaria"
+   },
+   "coordinates": {
+    "lat": 42.69751,
+    "lon": 23.32415,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Sofia. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "stockholm",
+   "name": "Stockholm",
+   "name_long": "Stockholm",
+   "name_local": null,
+   "country": {
+    "code": "SE",
+    "name": "Sweden"
+   },
+   "coordinates": {
+    "lat": 59.32938,
+    "lon": 18.06871,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "transport", "education"],
+     "area": "Official statistics for Stockholm. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "stuttgart",
+   "name": "Stuttgart",
+   "name_long": "Stuttgart",
+   "name_local": null,
+   "country": {
+    "code": "DE",
+    "name": "Germany"
+   },
+   "coordinates": {
+    "lat": 48.78232,
+    "lon": 9.17702,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
+     "area": "Official statistics for Stuttgart. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "the-bronx",
+   "name": "The Bronx",
+   "name_long": "The Bronx",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 40.84985,
+    "lon": -73.86641,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for The Bronx. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tucson",
+   "name": "Tucson",
+   "name_long": "Tucson",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 32.22174,
+    "lon": -110.92648,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
+     "area": "Official statistics for Tucson. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "turin",
+   "name": "Turin",
+   "name_long": "Turin",
+   "name_local": null,
+   "country": {
+    "code": "IT",
+    "name": "Italy"
+   },
+   "coordinates": {
+    "lat": 45.07049,
+    "lon": 7.68682,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "transport", "environment"],
+     "area": "Official statistics for Turin. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "valencia-es",
+   "name": "Valencia",
+   "name_long": "Valencia",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 39.47391,
+    "lon": -0.37966,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport"],
+     "area": "Official statistics for Valencia. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "van",
+   "name": "Van",
+   "name_long": "Van",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 38.49457,
+    "lon": 43.38323,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy"],
+     "area": "Official statistics for Van. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "vienna",
+   "name": "Vienna",
+   "name_long": "Vienna",
+   "name_local": null,
+   "country": {
+    "code": "AT",
+    "name": "Austria"
+   },
+   "coordinates": {
+    "lat": 48.20849,
+    "lon": 16.37208,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Vienna. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "vilnius",
+   "name": "Vilnius",
+   "name_long": "Vilnius",
+   "name_local": null,
+   "country": {
+    "code": "LT",
+    "name": "Lithuania"
+   },
+   "coordinates": {
+    "lat": 54.68916,
+    "lon": 25.2798,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Vilnius. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "warsaw",
+   "name": "Warsaw",
+   "name_long": "Warsaw",
+   "name_local": null,
+   "country": {
+    "code": "PL",
+    "name": "Poland"
+   },
+   "coordinates": {
+    "lat": 52.22977,
+    "lon": 21.01178,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "housing", "transport", "environment"],
+     "area": "Official statistics for Warsaw. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "washington",
+   "name": "Washington",
+   "name_long": "Washington",
+   "name_local": null,
+   "country": {
+    "code": "US",
+    "name": "United States"
+   },
+   "coordinates": {
+    "lat": 38.89511,
+    "lon": -77.03637,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "area": "Official statistics for Washington. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "wroclaw",
+   "name": "Wrocław",
+   "name_long": "Wrocław",
+   "name_local": null,
+   "country": {
+    "code": "PL",
+    "name": "Poland"
+   },
+   "coordinates": {
+    "lat": 51.1,
+    "lon": 17.03333,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "housing", "transport", "environment"],
+     "area": "Official statistics for Wrocław. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "zagreb",
+   "name": "Zagreb",
+   "name_long": "Zagreb",
+   "name_local": null,
+   "country": {
+    "code": "HR",
+    "name": "Croatia"
+   },
+   "coordinates": {
+    "lat": 45.81444,
+    "lon": 15.97798,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Zagreb. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "zaragoza",
+   "name": "Zaragoza",
+   "name_long": "Zaragoza",
+   "name_local": null,
+   "country": {
+    "code": "ES",
+    "name": "Spain"
+   },
+   "coordinates": {
+    "lat": 41.65606,
+    "lon": -0.87734,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment"],
+     "area": "Official statistics for Zaragoza. Each indicator states the exact area it covers."
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
     },
     "alignment": {
      "published": false

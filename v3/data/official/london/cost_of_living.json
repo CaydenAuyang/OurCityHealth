@@ -1,18 +1,18 @@
 {
- "contract_version": "1.0",
+ "contract_version": "1.2",
  "city": "london",
  "issue": "cost_of_living",
  "issue_name": "Cost of living",
  "voice": "official",
- "published": false,
+ "published": true,
  "gate": {
-  "passes": false,
+  "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
    {"id": "history", "passes": true, "measured": 37.7, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
-   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
   ]
  },
@@ -38,10 +38,17 @@
  "source": {
   "publisher": "Office for National Statistics",
   "links": ["https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23"],
-  "license": null,
-  "license_note": "The study did not record a license for this source.",
+  "license": {
+   "name": "Open Government Licence v3.0",
+   "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "reuse": "open",
+   "conditions": "Acknowledge the source.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "ONS time series, published under OGL v3 unless stated otherwise.",
   "retrieved_between": ["2026-11-17", "2026-11-18"],
-  "fallback_used": null
+  "fallback_used": null,
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
@@ -53,7 +60,7 @@
   "last_period_end": "2026-09-30",
   "expected_next_by": "2026-11-30",
   "as_of": "2026-12-07",
-  "stale": true
+  "stale": false
  },
  "components": [
   {

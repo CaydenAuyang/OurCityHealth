@@ -1,3 +1,10 @@
 dist/
 .astro/
 node_modules/
+.preview-data/
+test-results/
+playwright-report/
+.lighthouseci/
+preview/
+.preview-published.json
+.preview-changed.json
