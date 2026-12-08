@@ -22,17 +22,18 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
 
 <Base title="Status" description="Which voices are shown for each city, which checks are still open, and which official series are past their expected update.">
   <div class="pg">
-    <PageHead title="Status">
+    {/* The page opens on its own grid: the head is the title and one paragraph that is also the grid's key. */}
+    <PageHead title="Status" lines={false} fill={false}>
       {s.asOf ? (<>Figures as of <span data-trace={s.asOf.ptr}>{day(s.asOf)}</span>{s.dataVersion && (<>, data version <Traced t={s.dataVersion} /></>)}. </>) : ''}
-      What is shown for each city, and what is not yet.
+      What is shown for each city: official figures by issue, then news and search for the city as a whole.{' '}
+      <span class="st-key"><span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span></span>
     </PageHead>
 
-    <section class="pg-block pg-block--first" aria-labelledby="all-h">
-      <h2 id="all-h">Every city</h2>
-      <p class="pg-note">
-        Official figures by issue, then news and search for the city as a whole. <span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span>
-      </p>
-      <div class="pg-scroll">
+    <section class="st-all" aria-labelledby="all-h">
+      <h2 id="all-h" class="visually-hidden">Every city</h2>
+      {/* The grid is one picture of the whole: a figure, read as one thing on the first screen. */}
+      <figure class="st-fig">
+      <div class="pg-scroll st-scroll">
         <table class="pg-table st-table">
           <thead>
             <tr>
@@ -59,12 +60,16 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
           </tbody>
         </table>
       </div>
+      </figure>
     </section>
 
     <section class="pg-block" aria-labelledby="stale-h">
       <h2 id="stale-h">Past their expected update</h2>
+      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
       {
         stale.length ? (
+          <details class="st-fold">
+          <summary class="st-fold__s"><span class="ul">Every late series, city by city</span></summary>
           <div class="pg-scroll">
             <table class="pg-table st-stale">
               <thead>
@@ -82,17 +87,63 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
               </tbody>
             </table>
           </div>
+          </details>
         ) : (
           <p class="pg-say">None. Every official series is within its expected update.</p>
         )
       }
-      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
     </section>
 
   </div>
+  <script>
+    // The fade marks more columns to the right; it goes once the grid is panned to its end.
+    const sc = document.querySelector<HTMLElement>('.st-scroll');
+    const end = (): void => {
+      if (sc) sc.classList.toggle('is-end', sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 2);
+    };
+    sc?.addEventListener('scroll', end, { passive: true });
+    addEventListener('resize', end);
+    end();
+  </script>
 </Base>
 
 <style>
+  .st-all {
+    margin-top: calc(-1 * var(--s-5));
+  }
+  .st-fig {
+    margin: 0;
+  }
+  .st-key {
+    display: block;
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+  }
+  /* The city stays in place while the grid pans, and the edge fades where more columns wait. */
+  .st-table th[scope='row'] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+  @media (max-width: 48rem) {
+    .st-scroll {
+      mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+    }
+    .st-scroll.is-end {
+      mask-image: none;
+    }
+  }
+  .st-fold {
+    margin-top: var(--s-4);
+  }
+  .st-fold__s {
+    cursor: pointer;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
   .st {
     display: inline-flex;
     align-items: center;

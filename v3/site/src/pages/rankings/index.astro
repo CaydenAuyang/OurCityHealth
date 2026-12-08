@@ -10,13 +10,38 @@ import { loadRankings } from '../../lib/rankings';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const rankings = loadRankings();
+// The page opens on one of its own rankings, the one with the most cities, drawn as its rows are:
+// a name and a point on its line. No figure: the ranking's page has them.
+const peek = [...rankings].sort((a, b) => b.rows.length - a.rows.length)[0];
+const peekRows = peek?.rows.slice(0, 5) ?? [];
+const vs = peek?.rows.map((r) => r.value.v) ?? [];
+const lo = Math.min(...vs);
+const hi = Math.max(...vs);
+const at = (v: number) => (hi > lo ? ((v - lo) / (hi - lo)) * 100 : 50);
 const issues = (loadCities()[0]?.issues ?? []).map((i) => ({ id: i.id, name: i.name })).filter((i) => rankings.some((r) => r.issueId === i.id));
 ---
 
 <Base title="Rankings" description="Cities in order on one measure at a time, only where every city is measured by the same indicator from the same source." opened="opened">
   <div class="pg">
-    <PageHead title="Rankings">
+    <PageHead title="Rankings" lines={false}>
       Cities in order on one measure at a time. A ranking only puts together cities measured by the same indicator, from the same source, for the same period. There is no overall ranking.
+      {
+        peek && (
+          <figure class="rk-peek" slot="foot">
+            <figcaption class="rk-peek__h">
+              <a href={`${base}/rankings/${peek.slug}/`}><span class="ul"><Traced t={peek.titleT} /> across {peek.place}</span></a>, first five
+            </figcaption>
+            <ol class="rk-peek__rows">
+              {peekRows.map((r) => (
+                <li class="rk-peek__row">
+                  <span class="rk-peek__who">{r.cities.map((c) => c.name).join(', ')}</span>
+                  <span class="rk-peek__line" aria-hidden="true"><i style={`left:${at(r.value.v).toFixed(2)}%`} /></span>
+                </li>
+              ))}
+            </ol>
+          </figure>
+        )
+      }
     </PageHead>
     {
       issues.map((i, n) => (
@@ -44,3 +69,49 @@ const issues = (loadCities()[0]?.issues ?? []).map((i) => ({ id: i.id, name: i.n
     </section>
   </div>
 </Base>
+
+<style>
+  .rk-peek {
+    margin: auto 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+  .rk-peek__h {
+    font-size: clamp(var(--t-small), 0.8rem + 0.5vw, 1.125rem);
+    color: var(--fg-2);
+  }
+  .rk-peek__rows {
+    list-style: none;
+    margin: var(--s-3) 0 0;
+    padding: 0;
+  }
+  .rk-peek__row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 2fr) minmax(0, 5fr);
+    align-items: center;
+    column-gap: var(--s-4);
+    min-height: clamp(2rem, 5.5svh, 3.25rem);
+    border-top: 1px solid var(--line);
+    font-size: clamp(var(--t-small), 0.8rem + 0.5vw, 1.125rem);
+  }
+  .rk-peek__who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rk-peek__line {
+    position: relative;
+    height: 1px;
+    margin-inline: 0.5rem;
+    background: var(--rule);
+  }
+  .rk-peek__line i {
+    position: absolute;
+    top: 50%;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: -0.3rem 0 0 -0.3rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+</style>

@@ -17,10 +17,10 @@ const rankings = loadRankings();
 
 <Base title="Find a city or a question" description="Search every city, issue, question and ranking on OurCityHealth.">
   <div class="pg">
-    <PageHead title="Find a city or a question">
+    <PageHead title="Find a city or a question" lines={false}>
       Type a city, an issue or a question. Every page on the site is also listed further down.
       <form slot="after" class="find" role="search" action={`${base}/find/`} data-find hidden>
-        <label for="find-q" class="find__label">Search the site</label>
+        <label for="find-q" class="visually-hidden">Search the site</label>
         <input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Chicago, rents, unemployment" data-find-q />
         <p class="find__count pg-note" role="status" aria-live="polite" data-find-status></p>
         <ul class="pg-list find__results" data-find-results></ul>

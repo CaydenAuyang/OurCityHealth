@@ -10,13 +10,23 @@ interface Props {
   city: CityVM;
   issue: IssueVM;
   official?: boolean;
+  /** Say whose lines these are to a screen reader and in a tooltip, where the page does not. */
+  named?: boolean;
 }
-const { city, issue, official = false } = Astro.props;
+const { city, issue, official = false, named = false } = Astro.props;
 const only: IssueVM = official ? { ...issue, news: undefined, search: undefined, gaps: [] } : issue;
 // A yearly line drawn alone gets its own years, as on the city page, so its points spread out.
 const win = official && issue.official?.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
 ---
 
-<div class="pg-lines" aria-hidden="true">
-  <Strip issue={only} t0={win.t0} t1={win.t1} ends={false} />
-</div>
+{
+  named ? (
+    <div class="pg-lines" role="img" aria-label={`${issue.name} in ${city.name}: ${official ? 'the official figure' : 'the official figure, local news and search'}, drawn as on the city page`} title={`${issue.name} in ${city.name}`}>
+      <Strip issue={only} t0={win.t0} t1={win.t1} ends={false} />
+    </div>
+  ) : (
+    <div class="pg-lines" aria-hidden="true">
+      <Strip issue={only} t0={win.t0} t1={win.t1} ends={false} />
+    </div>
+  )
+}

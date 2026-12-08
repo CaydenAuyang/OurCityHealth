@@ -1176,6 +1176,23 @@ test.describe('short answers', () => {
     await page.goto('/sevilla/are-murders-and-violent-deaths-going-up/');
     expect(await text(page, '.qa__word')).toBe('Not clearly.');
     expect(await text(page, '.qa')).toMatch(/chance|usual/);
+    // With no rise or fall called, the sentence gives both figures and no direction word.
+    expect(await text(page, '.qa__say')).not.toMatch(/\b(up|down)( slightly)? from\b/);
+    expect(await text(page, '.qa__say')).toMatch(/against/);
+  });
+
+  test('the answer word keeps to one line on a wide screen', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a phone may wrap it');
+    for (const width of [1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/new-york/are-more-people-staying-in-city-shelters/');
+      const lines = await page.locator('.qa__word').evaluate((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+      });
+      expect(lines, `${width} px`).toBe(1);
+    }
   });
 
   test('each open stave with a short answer ends its reading with a link to it', async ({ page }) => {
@@ -1209,7 +1226,7 @@ test.describe('rankings', () => {
 
   test('the lede states who is in the list, and boroughs are not ranked as cities', async ({ page }) => {
     await page.goto(RANKING_PAGES[1]);
-    expect(await text(page, '.pg-lede')).toMatch(/Only cities measured this way are here|Every city on this site/);
+    expect(await text(page, '.pg-lede')).toMatch(/measured another way and listed below\.|Every city on this site in .* is here\./);
     for (const borough of ['brooklyn', 'manhattan', 'queens', 'the-bronx', 'staten-island']) await expect(page.locator(`.rank a[href$="/${borough}/"]`)).toHaveCount(0);
   });
 
@@ -1286,6 +1303,24 @@ test.describe('/find/ site search', () => {
     }
   });
 
+  test('short names, other names and one slip still find the city; nothing found offers a way on', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    for (const [q, city] of [
+      ['nyc', 'new-york'],
+      ['köln', 'koln'],
+      ['cologne', 'koln'],
+      ['chigago', 'chicago'],
+      ['safest city new york', 'new-york'],
+    ]) {
+      await page.locator('[data-find-q]').fill(q);
+      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      expect(hrefs.some((h) => h.startsWith(`/${city}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
+    }
+    await page.locator('[data-find-q]').fill('zzqx');
+    await expect(page.locator('[data-find-status] a[href$="/rankings/"]')).toHaveCount(1);
+    await expect(page.locator('[data-find-all]')).toBeVisible();
+  });
+
   test('without script it is the full directory', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
@@ -1309,10 +1344,28 @@ test.describe('getting around', () => {
     expect(order).toBeTruthy();
   });
 
-  test('Status fits a phone', async ({ page }, info) => {
+  test('Status fits a phone, its city names stay while the grid pans, and the long list is folded', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'a phone width');
     await page.goto('/status/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const name = page.locator('.st-table tbody th').first();
+    const before = (await name.boundingBox())!.x;
+    await page.locator('.st-scroll').evaluate((el) => (el.scrollLeft = 200));
+    expect(Math.abs((await name.boundingBox())!.x - before)).toBeLessThan(1);
+    await expect(page.locator('.st-fold')).not.toHaveAttribute('open');
+  });
+
+  test('the three voices open only the pages about them; Status and Rankings open on their own', async ({ page }) => {
+    for (const path of ['/about/', '/limits/', '/methods/technical/']) {
+      await page.goto(path);
+      await expect(page.locator('.pg-head .pg-lines[role="img"]'), path).toHaveCount(1);
+    }
+    for (const path of ['/status/', '/rankings/', '/find/']) {
+      await page.goto(path);
+      await expect(page.locator('.pg-head .strip'), path).toHaveCount(0);
+    }
+    await page.goto('/rankings/');
+    expect(await page.locator('.pg-head .rk-peek__row').count()).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -61,7 +61,7 @@ export interface Reading {
  * - annual figures: the latest year against the year before;
  * - price indices: the change on a year earlier, now and a year ago.
  */
-export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phrase?: Part[]; brief?: boolean } = {}): Reading | undefined {
+export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phrase?: Part[]; brief?: boolean; neutral?: boolean } = {}): Reading | undefined {
   if (!k.latest) return undefined;
   const when = period(k.latest.period);
   if (o.displayKind === 'yoy') {
@@ -116,7 +116,9 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
       if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
       else {
         const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
-        rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before');
+        // Where no rise or fall is called, the two figures stand side by side with no direction word.
+        if (opts.neutral) rest.push(', against ', avg(before), ' the year before');
+        else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before');
       }
     }
     rest.push('.');
@@ -135,7 +137,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
     else {
       const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
-      rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
+      if (opts.neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
+      else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
     }
   }
   rest.push('.');
