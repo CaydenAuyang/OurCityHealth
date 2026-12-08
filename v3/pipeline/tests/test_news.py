@@ -990,3 +990,30 @@ def test_a_refused_temperature_is_dropped_and_batches_send_none():
         [{"item_id": "a"}], cfg={"model": "m"}, system="s", fmt=lambda n, r: "x", per_request=1
     )
     assert "temperature" not in reqs[0]["params"]
+
+
+def test_guard_respects_an_approved_cap(tmp_path):
+    q = "SELECT 1 FROM `gdelt-bq.gdeltv2.gkg_partitioned` WHERE _PARTITIONTIME >= TIMESTAMP('x')"
+    client = FakeBQ(10 * 1024**3)
+    bq.run(
+        client,
+        q,
+        "t",
+        log=tmp_path / "c.csv",
+        usd_per_tib=6.25,
+        max_usd_per_query=15,
+        max_usd_total=45,
+        max_bytes=11 * 1024**3,
+    )
+    assert client.caps == [11 * 1024**3]
+    with pytest.raises(bq.QueryRefused):
+        bq.run(
+            FakeBQ(12 * 1024**3),
+            q,
+            "t",
+            log=tmp_path / "c.csv",
+            usd_per_tib=6.25,
+            max_usd_per_query=15,
+            max_usd_total=45,
+            max_bytes=11 * 1024**3,
+        )

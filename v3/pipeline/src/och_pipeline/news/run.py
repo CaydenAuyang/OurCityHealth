@@ -113,8 +113,11 @@ def bq_client(c: dict):
     return BigQuery(c["bigquery"]["billing_project"])
 
 
-def guarded(client, sqltext: str, label: str, c: dict):
+def guarded(client, sqltext: str, label: str, c: dict, cap_usd: float | None = None):
+    """``bq.run`` with this project's limits. ``cap_usd`` caps the bytes billed at that many
+    list-price dollars (an amount Cayden approved)."""
     b = c["bigquery"]
+    max_bytes = None if cap_usd is None else int(cap_usd / b["usd_per_tib"] * 1024**4)
     return bq.run(
         client,
         sqltext,
@@ -123,6 +126,7 @@ def guarded(client, sqltext: str, label: str, c: dict):
         usd_per_tib=b["usd_per_tib"],
         max_usd_per_query=b["max_usd_per_query"],
         max_usd_total=b["max_usd_total"],
+        max_bytes=max_bytes,
     )
 
 
@@ -349,6 +353,7 @@ def step_extract(args) -> None:
         ),
         f"news extract ({len(ids)} cities)",
         c,
+        cap_usd=args.cap_usd,
     )
     guarded(
         client,
@@ -510,8 +515,24 @@ def step_label(args) -> None:
     r = role(lab["role"])
     system = (PIPELINE / lab["prompt"]).read_text(encoding="utf-8")
     out = WORK / f"labels_{args.tag}.jsonl"
+    all_items = _label_items(args.tag)
+    if args.tag != "test":
+        # The test cities' items were labeled already: the same seeded draw gives the same
+        # item ids, so their labels carry over instead of being paid for twice.
+        have = coding.done_ids(out)
+        wanted = {it["item_id"] for it in all_items}
+        carried = [
+            r
+            for r in read_jsonl(WORK / "labels_test.jsonl")
+            if r["item_id"] in wanted and r["item_id"] not in have
+        ]
+        if carried:
+            with out.open("a", encoding="utf-8") as fh:
+                for r in carried:
+                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+            print(f"carried over {len(carried)} labels from the test run")
     skip = coding.done_ids(out) | batches.pending_item_ids(WORK)
-    items = [it for it in _label_items(args.tag) if it["item_id"] not in skip]
+    items = [it for it in all_items if it["item_id"] not in skip]
     if not items:
         print("nothing left to label")
         return
@@ -825,6 +846,9 @@ def add_parser(sub) -> None:
     p.add_argument("--role", default=None)
     p.add_argument("--approved-usd", type=float, default=None)
     p.add_argument("--max-usd", type=float, default=10.0)
+    p.add_argument(
+        "--cap-usd", type=float, default=None, help="extract: cap bytes billed at this list price"
+    )
     p.add_argument("--workers", type=int, default=24, help="publishers: hosts read at once")
 
 
