@@ -145,6 +145,10 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
 - **2026-12-07 · City ids shared across threads** (`och_pipeline/gazetteer.py`): the v2
   gazetteer, ASCII slug, "-cc" on repeats, New York City kept as `new-york`.
 
+### 2026-12-08: Search files carry each set's own index and the spread between pulls
+
+The alignment method (Thread 7) needs a second form of each search series, and `ratio_to_reference` cannot be one for Economy because Economy is the reference, so its ratio is always 1. Each category now has an optional `index`: the set's own Trends value on its request's 0 to 100 scale ("<1" is 0.5), averaged across pulls and not divided by anything. It also has `index_pull_sd`: the sample standard deviation across pulls, null with one pull. The fields are optional because the study cities have no raw downloads in this repo, so their files cannot carry them. Reason for not bumping the contract version here: the alignment thread's pull request takes 1.3 and asked for these fields, so they are listed in its 1.3 row. A separate number for two optional fields would collide with it.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

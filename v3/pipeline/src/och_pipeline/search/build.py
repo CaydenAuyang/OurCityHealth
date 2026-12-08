@@ -21,7 +21,7 @@ from .. import config as base_config
 from .. import contract, facts, gates
 from ..jsonio import dumps, num
 from ..periods import month_index
-from ..search_shares import ratios_to_reference, shares, zero_month_share
+from ..search_shares import index_across_pulls, ratios_to_reference, shares, zero_month_share
 from . import areas as A
 from . import config
 from . import plan as P
@@ -93,6 +93,7 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
     ratios: dict[str, dict[str, float | None]] = {}
     zero: dict[str, float] = {}
     request_of: dict[str, str] = {}
+    index: dict[str, tuple[dict[str, float | None], dict[str, float | None]]] = {}
     months: list[str] | None = None
     labels = set()
     for req, cats in p["requests"].items():
@@ -110,6 +111,7 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
             ratios[c] = r[c]
             zero[c] = zero_month_share([d.values for d in downloads], c)
             request_of[c] = req
+            index[c] = index_across_pulls([d.values for d in downloads], c)
     if len(labels) != 1:
         raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
     assert months is not None
@@ -137,6 +139,8 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
             "request": request_of[c],
             "share": [num(sh[c][m], 9) for m in months],
             "ratio_to_reference": [num(ratios[c].get(m), 9) for m in months],
+            "index": [num(index[c][0].get(m), 6) for m in months],
+            "index_pull_sd": [num(index[c][1].get(m), 6) for m in months],
             "facts": f,
         }
     every = [x for req in p["requests"] for x in pulls[req]]

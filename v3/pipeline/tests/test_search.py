@@ -3,6 +3,7 @@
 import csv
 import json
 import math
+import statistics
 
 import pytest
 
@@ -160,6 +161,15 @@ def test_build_averages_pulls_and_matches_the_contract(tokyo_raw):
     ji, ci = jobs.index(a), a["categories"].index("safety")
     want = sum(float(_value(ji, ci, 0, p)) / float(_value(ji, 0, 0, p)) for p in range(2)) / 2
     assert math.isclose(doc["categories"]["safety"]["ratio_to_reference"][0], want, rel_tol=1e-8)
+    # the set's own index: raw value averaged across pulls, with the sample sd between pulls
+    vals = [float(_value(ji, ci, 0, p)) for p in range(2)]
+    assert math.isclose(doc["categories"]["safety"]["index"][0], sum(vals) / 2, rel_tol=1e-6)
+    assert math.isclose(
+        doc["categories"]["safety"]["index_pull_sd"][0], statistics.stdev(vals), rel_tol=1e-5
+    )
+    # economy is the reference, so its ratio is flat but its index is not
+    assert set(doc["categories"]["economy"]["ratio_to_reference"]) == {1.0}
+    assert len(set(doc["categories"]["economy"]["index"])) > 1
     # shares sum to one every month
     for i in range(len(doc["months"])):
         total = sum(c["share"][i] for c in doc["categories"].values())
@@ -179,3 +189,15 @@ def test_build_needs_enough_pulls_on_separate_days(tokyo_raw, monkeypatch):
     monkeypatch.setitem(C.pulls(), "pulls_min", 2)
     monkeypatch.setitem(C.pulls(), "min_hours_between_pulls", 48)
     assert B.build_all(raw) == {}
+
+
+def test_index_across_pulls_has_no_spread_with_one_pull():
+    from och_pipeline.search_shares import index_across_pulls
+
+    one = [{"2004-01": {"safety": 4.0}}]
+    mean, sd = index_across_pulls(one, "safety")
+    assert mean == {"2004-01": 4.0} and sd == {"2004-01": None}
+    two = one + [{"2004-01": {"safety": 0.5}}]
+    mean, sd = index_across_pulls(two, "safety")
+    assert mean["2004-01"] == 2.25
+    assert math.isclose(sd["2004-01"], statistics.stdev([4.0, 0.5]))
