@@ -277,6 +277,27 @@ def reliability(level: np.ndarray, window: int) -> float | None:
 
 
 # ------------------------------------------------------------------ gaps
+def smoothed_official(official: Official, months: int, min_frac: float = 0.75) -> np.ndarray:
+    """Each official change averaged with the ones before it, over `months` months.
+
+    The value at a period is the mean of the changes whose periods end in the `months` months
+    up to and including that period's end. It is NaN where fewer than `min_frac` of the
+    periods such a stretch holds have a value. For a monthly figure and 12 months this is the
+    yearly change in the 12-month average, which is what a chart of 12-month averages shows.
+    """
+    ends = np.asarray(official.ends, dtype=np.int64)
+    change = np.asarray(official.change, dtype=float)
+    out = np.full(len(ends), np.nan)
+    need = max(1, math.ceil(min_frac * months / official.step))
+    lo = np.searchsorted(ends, ends - months, side="right")
+    for i in range(len(ends)):
+        part = change[lo[i] : i + 1]
+        part = part[~np.isnan(part)]
+        if len(part) >= need:
+            out[i] = part.mean()
+    return out
+
+
 @dataclass(frozen=True)
 class GapRule:
     """What a run of periods needs to count as a gap (config/thresholds.yml, `gaps`)."""
@@ -385,6 +406,9 @@ class Settings:
     seed: int
     gap: GapRule
     window_min_frac: float = 0.75
+    # Version 2 of the gap rule reads each yearly change averaged over this many months (the
+    # 12-month averages a chart draws). 0 is version 1: each period as published.
+    gap_smooth_months: int = 0
 
 
 def analyse(
@@ -423,18 +447,19 @@ def analyse(
         else np.empty((len(names), 0))
     )
     rng = np.random.default_rng([settings.seed, seed_key])
-    o_std = standardize(m.o)
-    a_std = {k: standardize(m.a[k]) for k in names}
     observed_r = {k: float(correlation(m.a[k], m.o)) for k in names}
 
-    def draw(count: int) -> dict[str, np.ndarray]:
-        """Surrogate attention changes at the matched periods, one (count, n) stack per form."""
-        sur = phase_randomize(grid, count, rng)
-        edge = np.full(sur.shape[:-1] + (w - 1,), np.nan)
-        mean = window_mean(np.concatenate([edge, sur, edge], axis=-1), w, settings.window_min_frac)
-        return {k: mean[:, i, at] for i, k in enumerate(names)}
+    def read(sur: np.ndarray, width: int, where: np.ndarray) -> dict[str, np.ndarray]:
+        """Surrogate attention changes averaged over `width` months, at the grid positions
+        `where`: one (count, n) stack per form."""
+        edge = np.full(sur.shape[:-1] + (width - 1,), np.nan)
+        mean = window_mean(
+            np.concatenate([edge, sur, edge], axis=-1), width, settings.window_min_frac
+        )
+        return {k: mean[:, i, where] for i, k in enumerate(names)}
 
-    first = draw(settings.draws) if usable else None
+    first_raw = phase_randomize(grid, settings.draws, rng) if usable else None
+    first = read(first_raw, w, at) if usable else None
     for k in names:
         null_r = correlation(first[k], m.o) if usable else np.array([])
         out["forms"][k] = {
@@ -444,22 +469,52 @@ def analyse(
         }
     if level is None or not usable:
         return out
-    pair_forms = [a_std[primary], a_std[level]]
-    if any(np.isnan(f).any() for f in pair_forms) or np.isnan(o_std).any():
+    # What the gap rule reads. Version 1: each period as matched above. Version 2: every
+    # change averaged over `gap_smooth_months` months, and the surrogates read the same way.
+    smooth = settings.gap_smooth_months
+    if smooth and smooth > w:
+        g_w = smooth
+        size = len(attention.forms[primary])
+        pos = np.asarray(official.ends, dtype=np.int64) - attention.first
+        g_o = smoothed_official(official, smooth, settings.window_min_frac)
+        g_at = pos - start + (g_w - 1)
+        keep = (pos >= 0) & (pos < size) & ~np.isnan(g_o)
+        keep &= (g_at >= 0) & (g_at < (stop - start) + 2 * (g_w - 1))
+        change = {
+            k: window_mean(yearly_change(attention.forms[k]), g_w, settings.window_min_frac)
+            for k in (primary, level)
+        }
+        for c in change.values():
+            ok = np.zeros(len(pos), dtype=bool)
+            ok[keep] = ~np.isnan(c[pos[keep]])
+            keep &= ok
+        g_ends = np.asarray(official.ends, dtype=np.int64)[keep]
+        g_o, g_at = g_o[keep], g_at[keep]
+        g_a = {k: c[pos[keep]] for k, c in change.items()}
+    else:
+        g_w, g_ends, g_o, g_at = w, m.ends, m.o, at
+        g_a = {primary: m.a[primary], level: m.a[level]}
+    if len(g_ends) < 4:
         return out
-    runs = gap_runs(o_std, pair_forms, m.ends, m.step, settings.gap)
+    o_gap = standardize(g_o)
+    a_gap = {k: standardize(v) for k, v in g_a.items()}
+    pair_forms = [a_gap[primary], a_gap[level]]
+    if any(np.isnan(f).any() for f in pair_forms) or np.isnan(o_gap).any():
+        return out
+    runs = gap_runs(o_gap, pair_forms, g_ends, m.step, settings.gap)
     top = max((r["score"] for r in runs), default=0.0)
     null_scores: list[np.ndarray] = []
-    batch = first
+    batch = first if g_w == w else read(first_raw, g_w, g_at)
     total = 0
     while True:
         stack = [standardize(batch[primary]), standardize(batch[level])]
-        null_scores.append(gap_max_scores(o_std, stack, m.ends, m.step, settings.gap))
+        null_scores.append(gap_max_scores(o_gap, stack, g_ends, m.step, settings.gap))
         total += len(null_scores[-1])
         exceed = int(sum((s >= top).sum() for s in null_scores))
         if top <= 0 or exceed >= settings.enough_exceedances or total >= settings.max_draws:
             break
-        batch = draw(min(settings.draws, settings.max_draws - total))
+        more = phase_randomize(grid, min(settings.draws, settings.max_draws - total), rng)
+        batch = read(more, g_w, g_at)
     null = np.concatenate(null_scores)
     for r in runs:
         r["p"] = float((1 + (null >= r["score"]).sum()) / (len(null) + 1))
@@ -467,8 +522,10 @@ def analyse(
         "runs": runs,
         "p": float((1 + (null >= top).sum()) / (len(null) + 1)) if top > 0 else 1.0,
         "draws": int(len(null)),
-        "o": o_std,
-        "a": {primary: a_std[primary], level: a_std[level]},
+        "o": o_gap,
+        "a": a_gap,
+        "ends": g_ends,
+        "smooth_months": g_w if g_w != w else 0,
     }
     return out
 

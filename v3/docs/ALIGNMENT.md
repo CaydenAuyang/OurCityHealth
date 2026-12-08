@@ -106,6 +106,22 @@ Then Benjamini-Hochberg at 5% across every pair tested, published or not. Testin
 
 A gap states what moved. It never says why.
 
+### Version 2 of the rule
+
+The rule above is version 1. It was committed on 2026-12-08 in a8e7ee5e and run on Hong Kong, New York and London. It tested 16 news pairs and confirmed no gap.
+
+Version 2 was written after that result. It was committed with its made-up-series results before it was run on any city.
+
+**What changes.** Every yearly change the rule reads is first averaged over the 12 months up to each period: the official figure and both forms of attention. A stretch needs three quarters of its months, like any other window. The redraws are averaged the same way, so chance is measured on the same kind of series. The false-discovery rate is 2.5%, half of version 1's.
+
+**What does not change.** Six months in a row, the minimum size of 0.5 (now in units of each averaged series' usual swing), the two forms, the test against redraws and Benjamini-Hochberg across every pair tested. The correlations, intervals, bands, ranks and the gate are untouched. For a yearly official figure the two versions are the same rule.
+
+**Why.** Version 1 reads each month's yearly change. A monthly count jitters, one month's sign flips, and the run ends. The charts draw 12-month averages, so a visitor sees a gap as those lines moving apart. Version 2 reads what the chart draws.
+
+**Why half the rate.** A second rule, run after a first found nothing, is a second look at the same cities. Hidden, that is how false findings are made. Here it is written down, and the rate is halved as its price. Version 1 stays in the code (`gap_smooth_months` of 0) and in `thresholds.yml`.
+
+**Dates.** A version 2 gap is dated by the periods in which the averaged series moved apart. A 12-month average trails the figures it is made of, so a gap's dates run up to a year behind the months that caused it.
+
 ## What the made-up series show
 
 The method was scored on made-up series, where the right answer is known, with the committed settings. The full table is `v3/docs/alignment/calibration.md`. It is written by `python -m och_pipeline alignment calibrate` from the stored results in `v3/pipeline/inputs/alignment/calibration.json`, and `methods.json` carries the summary so a page can quote it. A test fails if the page and the file differ, if the thresholds have changed since the run, or if the results fall below the bar. The figures below are from the run of 2026-12-08.
@@ -116,6 +132,13 @@ The method was scored on made-up series, where the right answer is known, with t
 - **The gap test on unrelated series.** p fell below 0.05 in 4.6% of pairs on average (2.5% to 7.2%).
 - **Small p-values.** False-discovery control leans on the smallest p-values, so three cases were run on 4,000 pairs each. On a plain random walk the test is slightly cautious. On a walk with bursts, p fell below 0.002 in 0.35% to 0.47% of pairs, about twice what it should. This is listed under Limits.
 - **Planted gaps.** A large planted gap of two or three years is not told from chance with 83 months of history (median p 0.06 to 0.12). With 142 months the median p is about 0.009, and with 274 months about 0.001 to 0.002.
+
+Version 2 of the gap rule was scored on the same pairs and the same redraws, before it was run on any city:
+
+- **Unrelated series.** p fell below 0.05 in 4.3% of pairs on average (1.5% to 6.8% in any one set), so it is no more likely than version 1 to see a gap in chance.
+- **Small p-values.** On 4,000 pairs each, p fell below 0.002 in 0.15% to 0.20% of pairs for a walk with bursts, which is where it should be and better than version 1. For a plain random walk with 83 months it was 0.32%, a little high.
+- **Planted gaps under month-to-month jitter.** With 274 months and a two-year gap twice the usual yearly swing, under jitter as large as that swing, version 1 gave p below 0.05 in 45% of pairs and version 2 in 87%. Below 0.01 it was 27% against 48%. For a gap half that size it was 8% against 28% at 0.05. With 83 months neither version tells a planted gap from chance (46% and 36% at 0.05, almost none below 0.01).
+- **What that means.** Version 2 about doubles the chance of seeing a moderate gap in a long, jittery series. It does not make a short history long. The very small p-values that false-discovery control asks for across many pairs stay rare in both versions (below 0.001 in 10% of pairs for the two-year gap above), so few gaps will be confirmed either way.
 
 ## Limits
 

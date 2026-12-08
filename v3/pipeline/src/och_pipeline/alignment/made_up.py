@@ -108,28 +108,39 @@ def with_planted_gap(
     rng: np.random.Generator,
     size: float = 2.0,
     phi: float = 0.9,
+    jitter: float = 0.0,
 ) -> tuple[core.Official, core.Attention]:
     """Unrelated monthly series, except that from ``start`` for ``length`` months the official
     figure worsens steadily while attention falls steadily, in both forms. ``size`` is the
-    climb per year, in units of each series' own usual yearly swing."""
+    climb per year, in units of each series' own usual yearly swing.
+
+    ``jitter`` adds month-to-month noise to attention, the kind a monthly count has: its
+    standard deviation in units of the series' usual yearly swing. It is added last, so it
+    takes nothing from the planted stretch, and both forms carry it, as a share and a count
+    of the same stories would."""
     lo = ar1(months, phi, rng)
     la = ar1(months, phi, rng)
     ramp = np.zeros(months)
     ramp[start : start + length] = size * np.arange(1, length + 1) / 12.0
     ramp[start + length :] = ramp[start + length - 1]
+    swing = np.nanstd(core.yearly_change(la))
     lo = lo + ramp * np.nanstd(core.yearly_change(lo))
-    la = la - ramp * np.nanstd(core.yearly_change(la))
+    la = la - ramp * swing
+    if jitter:
+        la = la + jitter * swing * rng.normal(size=months)
     forms = {"share": la, "rate": second_form(la, rng)}
     return official_from_level(lo, "M"), core.Attention(first=FIRST, forms=forms)
 
 
-def settings(draws: int = 1000, max_draws: int | None = None) -> core.Settings:
+def settings(draws: int = 1000, max_draws: int | None = None, smooth: int = 0) -> core.Settings:
+    """Settings for the tests. ``smooth`` of 12 is version 2 of the gap rule."""
     return core.Settings(
         draws=draws,
         max_draws=max_draws or draws,
         enough_exceedances=10,
         seed=1,
         gap=core.GapRule(6, 0.5),
+        gap_smooth_months=smooth,
     )
 
 
@@ -141,16 +152,18 @@ def null_rates(
     seed: int,
     cfg: core.Settings | None = None,
     block_reps: int | None = None,
+    cfg2: core.Settings | None = None,
 ) -> dict:
     """How often unrelated series of one kind are wrongly called related, or given a gap.
 
     With ``block_reps``, the fall study's 12-month block bootstrap is run on the same pairs
-    for comparison.
+    for comparison. With ``cfg2``, a second version of the gap rule is run on the same pairs
+    and the same redraws, and its p-values come back as ``gap2_p``.
     """
     cfg = cfg or settings()
     rng = np.random.default_rng(seed)
     excluded = block_excluded = 0
-    gap_p = []
+    gap_p, gap2_p = [], []
     n = 0
     for t in range(trials):
         off, att = pair(kind, kind, freq, months, 0.0, rng)
@@ -160,11 +173,16 @@ def null_rates(
         n = m.n
         excluded += not (f["ci_low"] < 0 < f["ci_high"])
         gap_p.append(res["gaps"]["p"])
+        if cfg2 is not None:
+            second = core.analyse(
+                off, att, primary="share", level="rate", settings=cfg2, seed_key=t
+            )
+            gap2_p.append(second["gaps"]["p"])
         if block_reps:
             b = stats.pair_corr_boot(m.a["share"], m.o, stats.BLOCK[freq], reps=block_reps, seed=t)
             block_excluded += not (b["ci_low"] < 0 < b["ci_high"])
     p = np.array(gap_p)
-    return {
+    out = {
         "kind": kind,
         "freq": freq,
         "months": months,
@@ -176,6 +194,12 @@ def null_rates(
         "gap_p_below_01": float((p < 0.01).mean()),
         "gap_p": p,
     }
+    if cfg2 is not None:
+        p2 = np.array(gap2_p)
+        out["gap2_p_below_05"] = float((p2 < 0.05).mean())
+        out["gap2_p_below_01"] = float((p2 < 0.01).mean())
+        out["gap2_p"] = p2
+    return out
 
 
 def coverage(kind: str, freq: str, months: int, rho: float, trials: int, seed: int) -> dict:

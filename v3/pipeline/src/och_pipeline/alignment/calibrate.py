@@ -33,18 +33,33 @@ PLANTED = [
     (274, 24, 2.0, 0.5),
 ]
 TAIL_CASES = [("walk", "M", 83), ("spiky", "M", 83), ("spiky", "M", 142)]
+JITTER = [
+    # months of history, months of the planted stretch, its size, month-to-month jitter
+    (83, 24, 3.0, 1.0),
+    (142, 24, 3.0, 1.0),
+    (142, 24, 2.0, 0.5),
+    (274, 24, 3.0, 1.0),
+    (274, 24, 2.0, 1.0),
+    (274, 24, 2.0, 0.5),
+    # a moderate gap, where jitter matters most
+    (274, 24, 1.0, 1.0),
+    (274, 36, 1.0, 1.0),
+]
 
 
-def production() -> core.Settings:
-    """The committed settings, with the gap test's redraws held to one batch."""
+def production(version: int = 1, max_draws: int | None = None) -> core.Settings:
+    """The committed settings for one version of the gap rule, with the gap test's redraws
+    held to one batch unless ``max_draws`` says otherwise."""
     th = rules.thresholds()
+    g = th["gaps"] if version == 1 else th[f"gaps_v{version}"]
     return core.Settings(
         draws=int(th["interval"]["draws"]),
-        max_draws=int(th["interval"]["draws"]),
-        enough_exceedances=int(th["gaps"]["enough_exceedances"]),
+        max_draws=int(max_draws or th["interval"]["draws"]),
+        enough_exceedances=int(g["enough_exceedances"]),
         seed=int(th["interval"]["seed"]),
-        gap=core.GapRule(int(th["gaps"]["min_months"]), float(th["gaps"]["min_size"])),
+        gap=core.GapRule(int(g["min_months"]), float(g["min_size"])),
         window_min_frac=float(th["matching"]["window_min_share"]),
+        gap_smooth_months=int(g.get("smooth_months", 0)),
     )
 
 
@@ -53,10 +68,41 @@ BLOCK_REPS = 1000  # resamples for the study's block bootstrap, run on the same 
 
 def _null(job: tuple) -> dict:
     kind, freq, months, trials, seed, block_reps = job
-    r = MU.null_rates(kind, freq, months, trials, seed, production(), block_reps)
-    p = r.pop("gap_p")
+    r = MU.null_rates(kind, freq, months, trials, seed, production(), block_reps, production(2))
+    p, p2 = r.pop("gap_p"), r.pop("gap2_p")
     r["gap_p_below_002"] = float((p < 0.002).mean())
+    r["gap2_p_below_002"] = float((p2 < 0.002).mean())
     return r
+
+
+def _jitter(job: tuple) -> dict:
+    """A planted gap under month-to-month jitter, scored by both versions of the rule on the
+    same series and the same redraws."""
+    months, length, size, jitter, trials, seed = job
+    rng = np.random.default_rng(seed)
+    found: dict[int, list[float]] = {1: [], 2: []}
+    for t in range(trials):
+        off, att = MU.with_planted_gap(
+            months, months // 2, length, rng, size=size, phi=0.9, jitter=jitter
+        )
+        for version in (1, 2):
+            res = core.analyse(
+                off,
+                att,
+                primary="share",
+                level="rate",
+                settings=production(version, max_draws=20000),
+                seed_key=t,
+            )
+            found[version].append(res["gaps"]["p"])
+    out = {"months": months, "length": length, "size": size, "jitter": jitter, "trials": trials}
+    for version, ps in found.items():
+        p = np.array(ps)
+        out[f"v{version}_median_p"] = float(np.median(p))
+        out[f"v{version}_below_05"] = float((p < 0.05).mean())
+        out[f"v{version}_below_01"] = float((p < 0.01).mean())
+        out[f"v{version}_below_001"] = float((p < 0.001).mean())
+    return out
 
 
 def _cover(job: tuple) -> dict:
@@ -123,13 +169,15 @@ def run(trials: int = 400, workers: int | None = None) -> dict:
     ]
     planted_jobs = [(*p, max(20, trials // 10), 3000 + i) for i, p in enumerate(PLANTED)]
     tail_jobs = [(k, f, m, trials * 10, 4000 + i, None) for i, (k, f, m) in enumerate(TAIL_CASES)]
+    jitter_jobs = [(*j, max(20, trials // 4), 5000 + i) for i, j in enumerate(JITTER)]
     with ProcessPoolExecutor(max_workers=workers or os.cpu_count()) as pool:
         tail = pool.map(_null, tail_jobs)
         null = pool.map(_null, null_jobs)
         cover = pool.map(_cover, cover_jobs)
         planted = pool.map(_planted, planted_jobs)
-        null, cover, planted, tail = (
-            [_rounded(r) for r in rows] for rows in (null, cover, planted, tail)
+        jitter = pool.map(_jitter, jitter_jobs)
+        null, cover, planted, tail, jitter = (
+            [_rounded(r) for r in rows] for rows in (null, cover, planted, tail, jitter)
         )
     th = rules.thresholds()
     return {
@@ -146,12 +194,14 @@ def run(trials: int = 400, workers: int | None = None) -> dict:
             "interval_excludes_zero": _span([r["interval_excludes_zero"] for r in null]),
             "block_bootstrap_excludes_zero": _span([r["block_excludes_zero"] for r in null]),
             "gap_p_below_05": _span([r["gap_p_below_05"] for r in null]),
+            "gap_v2_p_below_05": _span([r["gap2_p_below_05"] for r in null]),
             "interval_holds_truth": _span([r["covers_truth"] for r in cover]),
         },
         "null": null,
         "tail": tail,
         "cover": cover,
         "planted": planted,
+        "jitter": jitter,
     }
 
 
@@ -166,10 +216,11 @@ def _pct(x: float) -> str:
 
 def markdown(res: dict) -> str:
     s = res["summary"]
-    ours, block, gaps = (
+    ours, block, gaps, gaps2 = (
         s["interval_excludes_zero"],
         s["block_bootstrap_excludes_zero"],
         s["gap_p_below_05"],
+        s["gap_v2_p_below_05"],
     )
     lines = [
         "# Alignment and gaps on made-up series",
@@ -195,17 +246,24 @@ def markdown(res: dict) -> str:
         f"the same pairs ({res['block_reps']} resamples), excluded zero {_pct(block['min'])} to "
         f"{_pct(block['max'])} of the time (mean {_pct(block['mean'])}).",
         "",
+        "The gap rule has two versions (`v3/docs/ALIGNMENT.md`). Version 1 reads each period "
+        "as published. Version 2 reads every yearly change averaged over 12 months. Both were "
+        "run on the same pairs and the same redraws. Version 2 gave p below 0.05 "
+        f"{_pct(gaps2['min'])} to {_pct(gaps2['max'])} of the time (mean {_pct(gaps2['mean'])}). "
+        "For a yearly official series the two versions are the same rule.",
+        "",
         "| Official series | Months of attention | Matched periods | Kind of series | "
         "Interval excludes zero | Study's block bootstrap excludes zero | Gap p below 0.05 | "
-        "Gap p below 0.01 |",
-        "| :-- | --: | --: | :-- | --: | --: | --: | --: |",
+        "Gap p below 0.01 | Version 2: gap p below 0.05 | Version 2: below 0.01 |",
+        "| :-- | --: | --: | :-- | --: | --: | --: | --: | --: | --: |",
     ]
     name = {"M": "monthly", "Q": "quarterly", "A": "yearly"}
     for r in res["null"]:
         lines.append(
             f"| {name[r['freq']]} | {r['months']} | {r['periods']} | {r['kind']} | "
             f"{_pct(r['interval_excludes_zero'])} | {_pct(r['block_excludes_zero'])} | "
-            f"{_pct(r['gap_p_below_05'])} | {_pct(r['gap_p_below_01'])} |"
+            f"{_pct(r['gap_p_below_05'])} | {_pct(r['gap_p_below_01'])} | "
+            f"{_pct(r['gap2_p_below_05'])} | {_pct(r['gap2_p_below_01'])} |"
         )
     lines += [
         "",
@@ -219,13 +277,16 @@ def markdown(res: dict) -> str:
         "False-discovery control leans on the small p-values, so the gap test is checked "
         f"further out on {res['tail'][0]['trials']} unrelated pairs per row.",
         "",
-        "| Kind of series | Months | Gap p below 0.05 | Below 0.01 | Below 0.002 |",
-        "| :-- | --: | --: | --: | --: |",
+        "| Kind of series | Months | Gap p below 0.05 | Below 0.01 | Below 0.002 | "
+        "Version 2: below 0.05 | Version 2: below 0.01 | Version 2: below 0.002 |",
+        "| :-- | --: | --: | --: | --: | --: | --: | --: |",
     ]
     for r in res["tail"]:
         lines.append(
             f"| {r['kind']} | {r['months']} | {_pct(r['gap_p_below_05'])} | "
-            f"{100 * r['gap_p_below_01']:.2f}% | {100 * r['gap_p_below_002']:.2f}% |"
+            f"{100 * r['gap_p_below_01']:.2f}% | {100 * r['gap_p_below_002']:.2f}% | "
+            f"{_pct(r['gap2_p_below_05'])} | {100 * r['gap2_p_below_01']:.2f}% | "
+            f"{100 * r['gap2_p_below_002']:.2f}% |"
         )
     lines += [
         "",
@@ -271,7 +332,26 @@ def markdown(res: dict) -> str:
         "it usually gives one under 0.01. False-discovery control across many pairs asks for "
         "smaller p-values still, so a gap is confirmed only with long histories.",
         "",
+        "## Planted gaps under month-to-month jitter",
+        "",
+        "The same planted stretch, with month-to-month noise added to attention of the kind a "
+        "monthly count has. Jitter is the noise in one month, in units of the series' usual "
+        "yearly swing. Both versions of the gap rule read the same series and the same "
+        "redraws. This table was made before version 2 was run on any city.",
+        "",
+        "| Months of history | Planted months | Size | Jitter | Pairs | Version 1: median p | "
+        "p below 0.05 | Below 0.01 | Below 0.001 | Version 2: median p | p below 0.05 | "
+        "Below 0.01 | Below 0.001 |",
+        "| --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
     ]
+    for r in res["jitter"]:
+        lines.append(
+            f"| {r['months']} | {r['length']} | {r['size']:g} | {r['jitter']:g} | {r['trials']} | "
+            f"{r['v1_median_p']:.4f} | {_pct(r['v1_below_05'])} | {_pct(r['v1_below_01'])} | "
+            f"{_pct(r['v1_below_001'])} | {r['v2_median_p']:.4f} | {_pct(r['v2_below_05'])} | "
+            f"{_pct(r['v2_below_01'])} | {_pct(r['v2_below_001'])} |"
+        )
+    lines.append("")
     return "\n".join(lines)
 
 

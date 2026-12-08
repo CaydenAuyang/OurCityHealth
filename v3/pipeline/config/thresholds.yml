@@ -96,6 +96,37 @@ gaps:
   # 5,000 pairs. More pairs than that need this raised first.
   max_draws: 100000
 
+# Version 2 of the gap rule. Written on 2026-12-08, after version 1 (the `gaps` block above)
+# had been run on Hong Kong, New York and London and had confirmed no gap, and committed with
+# its made-up-series results before version 2 was run on any city.
+#
+# Why a second version: version 1 reads each month's yearly change. A monthly count jitters,
+# so one month's sign flips and the run ends, and six months in a row in both forms is rare
+# even where the 12-month averages a chart draws are plainly moving apart. That was seen in
+# the lengths of the runs, not in any result that was wanted. Version 1 stays above, on
+# record, and its result is in v3/docs/DECISIONS.md.
+#
+# What changes, and nothing else does: every yearly change the rule reads (the official
+# figure and both forms of attention) is first averaged over the 12 months up to each period.
+# The redraws are averaged the same way. For a yearly official figure the two versions are
+# the same rule.
+gaps_v2:
+  # The 12-month average is what the charts draw (v3/docs/DESIGN.md), so a gap is the drawn
+  # lines moving in opposite directions. A stretch needs the same share of its months as any
+  # other window (`matching.window_min_share`).
+  smooth_months: 12
+  # As version 1: BRIEF.md, six or more consecutive months.
+  min_months: 6
+  # As version 1, now in standard deviations of each averaged series.
+  min_size: 0.5
+  # Half of version 1's rate. A second rule run after a first found nothing is a second look
+  # at the same cities, and halving the rate is the price of it.
+  fdr: 0.025
+  # As version 1.
+  enough_exceedances: 10
+  # As version 1. 100,000 redraws keep a 2.5% rate honest for up to 2,500 pairs.
+  max_draws: 100000
+
 city_level:
   # A city's own figure is the mean across its published pairs. With fewer than three it is
   # an issue's figure, not a city's.

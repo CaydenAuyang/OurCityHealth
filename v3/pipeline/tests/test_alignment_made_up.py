@@ -304,6 +304,86 @@ def test_same_series_same_figures_and_other_pairs_do_not_matter():
     assert a["forms"]["share"]["ci_low"] != c["forms"]["share"]["ci_low"]
 
 
+# ------------------------------------------------------------------ version 2 of the gap rule
+def test_the_official_change_averaged_over_twelve_months_by_hand():
+    monthly = core.Official(ends=MU.FIRST + np.arange(24), change=np.arange(24.0), step=1, window=1)
+    s = core.smoothed_official(monthly, 12)
+    assert np.isnan(s[:8]).all()  # nine of twelve months are needed
+    assert s[8] == np.mean(np.arange(9.0)) and s[11] == 5.5 and s[23] == 17.5
+    quarterly = core.Official(
+        ends=MU.FIRST + 2 + 3 * np.arange(6), change=np.arange(6.0), step=3, window=3
+    )
+    q = core.smoothed_official(quarterly, 12)
+    assert np.isnan(q[:2]).all() and q[2] == 1.0 and q[3] == 1.5 and q[5] == 3.5
+    yearly = core.Official(
+        ends=MU.FIRST + 11 + 12 * np.arange(5), change=np.arange(5.0), step=12, window=12
+    )
+    assert (core.smoothed_official(yearly, 12) == yearly.change).all()
+    # A period taken out for a break counts as missing, and too many missing leave no value.
+    holes = core.Official(
+        ends=MU.FIRST + np.array([0, 1, 2, 3, 4, 5, 6, 7, 20]),
+        change=np.ones(9),
+        step=1,
+        window=1,
+    )
+    assert np.isnan(core.smoothed_official(holes, 12)).all()
+
+
+def test_version_2_is_version_1_for_a_yearly_official_series():
+    rng = np.random.default_rng(5)
+    off, att = MU.pair("ar9", "ar9", "A", 274, 0.0, rng)
+    one = core.analyse(
+        off, att, primary="share", level="rate", settings=MU.settings(500), seed_key=1
+    )
+    two = core.analyse(
+        off, att, primary="share", level="rate", settings=MU.settings(500, smooth=12), seed_key=1
+    )
+    assert one["gaps"]["p"] == two["gaps"]["p"] and one["gaps"]["runs"] == two["gaps"]["runs"]
+    assert two["gaps"]["smooth_months"] == 0
+
+
+def test_version_2_changes_the_gap_rule_and_nothing_else():
+    rng = np.random.default_rng(6)
+    off, att = MU.pair("walk+noise", "ar9", "M", 142, 0.4, rng)
+    one = core.analyse(
+        off, att, primary="share", level="rate", settings=MU.settings(500), seed_key=2
+    )
+    two = core.analyse(
+        off, att, primary="share", level="rate", settings=MU.settings(500, smooth=12), seed_key=2
+    )
+    assert one["forms"] == two["forms"]  # the correlation, its interval and the reliability
+    assert two["gaps"]["smooth_months"] == 12
+    # Eleven more months go to the averaging, and each needs nine of its twelve.
+    assert len(one["gaps"]["ends"]) - len(two["gaps"]["ends"]) == 8
+    assert (two["gaps"]["ends"] == one["gaps"]["ends"][8:]).all()
+
+
+def test_version_2_finds_a_planted_gap_under_month_to_month_jitter():
+    """A three-year stretch in which the official figure climbs and attention falls, under
+    jitter as large as the series' usual yearly swing. The rule reads the 12-month averages,
+    so the largest run it finds is the planted stretch, a year or more long. Telling it from
+    chance is harder: sluggish series drift apart for years on their own, so the p-value is
+    small in most pairs and not in all."""
+    cfg = MU.settings(1000, max_draws=20000, smooth=12)
+    start, length = 137, 36
+    placed = told = 0
+    for seed in range(10):
+        rng = np.random.default_rng(700 + seed)
+        off, att = MU.with_planted_gap(274, start, length, rng, size=2.0, jitter=1.0)
+        res = core.analyse(off, att, primary="share", level="rate", settings=cfg, seed_key=seed)
+        g = res["gaps"]
+        if not g["runs"]:
+            continue
+        top = max(g["runs"], key=lambda r: r["score"])
+        first = g["ends"][top["first"]] - MU.FIRST
+        last = g["ends"][top["last"]] - MU.FIRST
+        # A yearly change in a 12-month average trails the level by up to two years.
+        inside = first >= start and last <= start + length + 24
+        placed += bool(inside and top["months"] >= 12)
+        told += bool(inside and g["p"] < 0.05)
+    assert placed >= 9 and told >= 6
+
+
 # ------------------------------------------------------------------ the stored calibration
 def test_the_stored_calibration_is_current_and_meets_the_bar():
     """`python -m och_pipeline alignment calibrate` scores the method on thousands of made-up
@@ -319,6 +399,8 @@ def test_the_stored_calibration_is_current_and_meets_the_bar():
     assert 0.035 <= s["interval_excludes_zero"]["mean"] <= 0.065
     assert s["interval_excludes_zero"]["max"] <= 0.09
     assert s["gap_p_below_05"]["mean"] <= 0.06 and s["gap_p_below_05"]["max"] <= 0.09
+    # Version 2 of the gap rule is held to the same bar, on the same pairs.
+    assert s["gap_v2_p_below_05"]["mean"] <= 0.06 and s["gap_v2_p_below_05"]["max"] <= 0.09
     # The study's method on the same pairs is clearly worse.
     assert s["block_bootstrap_excludes_zero"]["mean"] >= 2 * s["interval_excludes_zero"]["mean"]
     # Related series: the interval holds the truth about as often as it claims.

@@ -277,7 +277,7 @@
  },
  "alignment": {
   "thresholds_file": "v3/pipeline/config/thresholds.yml",
-  "thresholds_sha256": "c3449326194a9fa7aa610fb01a7304573a7c68cf130edc147ab0014f7dab7043",
+  "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
   "thresholds": {
    "version": 1,
    "committed": "2026-12-08",
@@ -316,12 +316,20 @@
     "enough_exceedances": 10,
     "max_draws": 100000
    },
+   "gaps_v2": {
+    "smooth_months": 12,
+    "min_months": 6,
+    "min_size": 0.5,
+    "fdr": 0.025,
+    "enough_exceedances": 10,
+    "max_draws": 100000
+   },
    "city_level": {
     "min_pairs": 3
    }
   },
   "calibration": {
-   "thresholds_values_sha256": "d4b4f3dce7ff672a981d9e56342e1460542fb98bec39c923f1153ce20aa7c424",
+   "thresholds_values_sha256": "2e8e054730f56a578fda6498dd5873abf51942ecf140761bacb3a942bb31b4ff",
    "draws": 2000,
    "block_reps": 1000,
    "trials": 400,
@@ -341,6 +349,11 @@
      "min": 0.025,
      "max": 0.0725,
      "mean": 0.0464
+    },
+    "gap_v2_p_below_05": {
+     "min": 0.015,
+     "max": 0.0675,
+     "mean": 0.0428
     },
     "interval_holds_truth": {
      "min": 0.935,

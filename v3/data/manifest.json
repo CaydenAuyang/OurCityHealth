@@ -34,7 +34,7 @@
  },
  "files": {
   "alignment.json": {
-   "sha256": "c468a66bbedf1632ef5a401e9723635aab044209b0ad6ab8e84144d84b384a88",
+   "sha256": "75179d6411717f9721636d97145cd1007b24cc02077e9407b5621aebe22246a0",
    "bytes": 145520
   },
   "baseline.json": {
@@ -46,20 +46,20 @@
    "bytes": 110124
   },
   "gaps/hong-kong.json": {
-   "sha256": "301ec5de67cf4c4a397b22df6cd34b9986b4e78d54279e0f51bd6fbbcea67407",
+   "sha256": "43d1f2f71984b093c645c7d9719d53fedb52ca90bfd35523e22255c112071bcc",
    "bytes": 6268
   },
   "gaps/london.json": {
-   "sha256": "4e148720f61bad71eddaedbe018e8cd766382a192287d3679db5232b2a53c1db",
+   "sha256": "03bb703b73dd8033c232141fd8349c13fd50bdb1523db593312363fd3acfd05a",
    "bytes": 5607
   },
   "gaps/new-york.json": {
-   "sha256": "07a1fe586396b188812c4549aa8766c1e62cd1f0da691b12b447a1821f1de4d3",
+   "sha256": "51a08d7e85537422095b60f214dfcbe3a7471d6bb25a2e57b4ea994d13b263d2",
    "bytes": 5652
   },
   "methods.json": {
-   "sha256": "bf72b40e9a1bb4c2848a66080a1fbcea58da3d8e67824f30ab47a9e84d635e82",
-   "bytes": 8694
+   "sha256": "bb0ad116bf465ac97b287fc2f5ebeaaa7cf6f80035501398add565d98ecf1f9d",
+   "bytes": 8948
   },
   "news/hong-kong.json": {
    "sha256": "1224a73a2255e1489555919ed1ed03058240ea1e07761bf960c2dcdf183ec9f2",
