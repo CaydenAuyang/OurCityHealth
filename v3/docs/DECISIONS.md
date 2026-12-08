@@ -327,3 +327,58 @@ Merging `v3` brought the official thread's pattern: each voice's section carries
   methods, the lead issue rule where it reads gaps, and assembling the staged search files for
   new cities.
 
+
+### Thread 8, part 2: the design review's fixes (2026-12-08)
+
+The reviewer scored the new page types against the bar of 8 and listed twelve fixes
+(`/mnt/project-files/art-direction/pages-at-scale/REVIEW.md`). They were worked in its order.
+
+- **Every page head fills the first screen and ends in lines.** Question pages, rankings index,
+  Methods, Methods in full, About, Limits, Data, Status, Changelog, Report, Add your city and
+  Find open on a full-height head whose foot draws one issue's voices with no words and no
+  motion (`HeadLines.astro`). On question pages the line is that question's own figure; elsewhere
+  it is the Methods example, chosen by rule. A graphic with no labels adds no block, so the
+  count stays at five, and the first screen no longer has an empty half. The first screen test
+  now covers every page type at eight sizes, and counts a chart with its own labels as one block,
+  as the reviewer's tool does.
+- **No firm answer the figure cannot carry.** A count (crimes, deaths, people in shelters)
+  answers "Not clearly" when the change is inside the range plain chance gives a count of that
+  size: twice the square root of the two years' totals, scaled to the stored rate. A rare rate
+  (road deaths per 10,000, killed per 100,000) answers "Not clearly" when the change is smaller
+  than the series' own usual year-to-year swing (the median absolute 12-month change, breaks
+  left out), because chance on a rate needs the population behind it, which the data does not
+  carry. Applying the usual-swing test to every series was tried first and turned 136 answers to
+  "Not clearly", most of them on large, steady series where a small change is real, so it was
+  narrowed to the two cases where small numbers mislead. Both figures still show, and the page
+  says which rule applied. Today 52 questions answer "Not clearly".
+- **Hand-written phrases per measure** (`src/config/questions.ts` `phrases`) carry the words
+  after the figure ("12.4% of the workforce on average over the year to …"), so no unit string
+  is shown raw in an answer. "Keep in mind" notes are rewritten in plain words by the start of
+  the stored caveat (`src/config/notes.ts`); the stored caveat stays on the issue page. The
+  "cannot be compared" sentence moved from the answer to the notes below the first screen.
+- **Rankings say who is not in them,** by name, never by count (a count would be a number no
+  file stores): cities on the site in the same countries with a figure on the issue that is
+  measured another way, each linked to the ranking it is in. A wider area is named "greater
+  city" with one clause saying what that is. The whole row is the link (at least 44 px), and a
+  city page's link lands on the city's own row, which is marked. **Boroughs are left out of
+  rankings** (`src/config/places.ts`) until the place list stops listing them as cities: a
+  ranking must not publish a place that is not a city.
+- **Getting around.** Rankings and Find are in the header on every page; the site's own links
+  sit at the top of the footer, above the city index.
+- **Search reads everyday words.** Each issue has a short hand-written list (crime, police for
+  Safety; jobs, work for Economy; rent, homes for Housing; `src/config/search.ts`), matched
+  alongside the page titles, so "new york crime" and "chicago jobs" find those cities' pages.
+  The number of results is spoken, arrow keys move between the field and the results, and the
+  directory below sits in columns with no holes.
+- **Each open stave ends with its short answer,** as the last words of its reading, so it adds
+  no block and gives the question pages a way in from the city page.
+- **Share pictures.** The home picture is the Earth at night under the words, as the front door
+  opens, with the wordmark once. A city's or question's band of lines takes the room between the
+  last word and the foot (at least 150 px, checked by `npm run share`) at the score's own scale,
+  cropped to the staff and the lines. A question shows its answer word above the question. A
+  ranking shows the page's own title (its metaTitle where the title holds a digit, the same
+  words without it) and its rows as bars, a shape with no figure.
+- **Status** shows its grid first and its long table second, in two-line rows on a phone.
+- **Wording.** The news check is described as what ran: three independent models and the
+  publishers' own sections (`validation/*.json` lists Claude Sonnet, Gemini Flash-Lite and GPT as
+  coders A to C). The Methods description no longer says "one score per city".

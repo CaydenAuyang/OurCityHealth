@@ -26,12 +26,17 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await page.goto(`${origin}/share/card/`, { waitUntil: 'networkidle' });
   const started = Date.now();
-  for (const c of cards) {
-    await page.evaluate((card) => window.drawCard(card), c);
+  const only = process.env.SHARE_ONLY?.split(',');
+  let least = { band: Infinity };
+  for (const c of only ? cards.filter((x) => only.includes(x.name)) : cards) {
+    const drawn = await page.evaluate((card) => window.drawCard(card), c);
+    // A card with lines must leave them a band at least 150 px tall.
+    if (c.lines.length && drawn.band < least.band) least = { ...drawn, name: c.name };
     await page.locator('[data-card]').screenshot({ path: join(dist, 'share', `${c.name}.png`) });
   }
   await browser.close();
-  console.log(`share: ${cards.length} pictures in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  if (least.band < 150) throw new Error(`share: the band of lines on ${least.name} is only ${least.band} px tall`);
+  console.log(`share: ${only?.length ?? cards.length} pictures, smallest band of lines ${least.band} px (${least.name}), ${((Date.now() - started) / 1000).toFixed(1)} s`);
 } finally {
   server.kill();
 }

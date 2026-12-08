@@ -55,7 +55,7 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
               {m.news.outlets && <tr><th scope="row">News</th><td>Outlets present every month{m.news.since && <> since <Traced t={m.news.since} /></>}</td><td class="num">at least <Num n={n(m.news.outlets)} /></td></tr>}
               {m.news.items && <tr><th scope="row">News</th><td>Median labelled stories a month</td><td class="num">at least <Num n={n(m.news.items)} /></td></tr>}
               {m.news.aboutCity && <tr><th scope="row">News</th><td>Share of a checked sample about the city</td><td class="num">at least <Num n={pct(m.news.aboutCity)} /></td></tr>}
-              {m.news.kappa && <tr><th scope="row">News</th><td>Agreement between independent coders on an issue (Cohen's kappa)</td><td class="num">at least <Num n={n(m.news.kappa, 2)} /></td></tr>}
+              {m.news.kappa && <tr><th scope="row">News</th><td>Agreement with three independent models on an issue (Cohen's kappa)</td><td class="num">at least <Num n={n(m.news.kappa, 2)} /></td></tr>}
               <tr><th scope="row">Search</th><td>Search area</td><td class="num">{m.search.scopes.map((s, i) => <>{i > 0 && ' or '}<Traced t={s} /></>)}</td></tr>
               {m.search.zeroShare && <tr><th scope="row">Search</th><td>Months with no recorded interest</td><td class="num">at most <Num n={pct(m.search.zeroShare)} /></td></tr>}
               {m.alignment.periods && <tr><th scope="row">Alignment</th><td>Matched periods</td><td class="num">at least <Num n={n(m.alignment.periods)} /></td></tr>}

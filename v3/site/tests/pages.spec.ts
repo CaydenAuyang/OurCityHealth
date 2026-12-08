@@ -683,22 +683,15 @@ test.describe('/ the globe', () => {
   });
 
   test('turned to a view with no page, it says so and offers the nearest city', async ({ page }) => {
-    test.setTimeout(90000);
+    // The page starts on the South Pacific, as a visitor's turn would leave it: no city with a
+    // page is in view. Set directly, so the test does not turn the Earth by hand and wait on time.
+    await page.addInitScript(() => {
+      (window as unknown as { ochView: { lat: number; lon: number } }).ochView = { lat: -58, lon: -130 };
+    });
     await page.goto('/', { waitUntil: 'networkidle' });
     const earth = page.locator('[data-earth]');
     await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
-    await page.locator('.earth__globe').focus();
-    // Shift with an arrow turns the Earth freely. From any opening view a few turns reach open water.
-    await expect
-      .poll(
-        async () => {
-          await page.keyboard.press('Shift+ArrowRight');
-          await page.waitForTimeout(2500);
-          return ((await earth.getAttribute('class')) ?? '').includes('is-empty');
-        },
-        { timeout: 60000, intervals: [100] },
-      )
-      .toBe(true);
+    await expect(earth).toHaveClass(/is-empty/, { timeout: 15000 });
     const none = page.locator('.earth__hint-none');
     await expect(none).toBeVisible();
     await expect(none).toContainText('No city with a page in this view yet');
@@ -1168,12 +1161,28 @@ test.describe('short answers', () => {
     for (const path of QUESTION_PAGES) {
       await page.goto(path);
       const word = (await text(page, '.qa__word')).replace(/\.$/, '');
-      expect(['Yes', 'Slightly', 'No change', 'No, slightly down', 'No, down', 'Mixed'], `${path} answers "${word}"`).toContain(word);
+      expect(['Yes', 'Slightly', 'No change', 'No, slightly down', 'No, down', 'Not clearly', 'Mixed'], `${path} answers "${word}"`).toContain(word);
       // Every figure in the answer comes from a data file.
       expect(await page.locator('.qa data[data-trace]').count(), path).toBeGreaterThan(0);
       // The chart is the official line alone: a question is answered by the figure.
       await expect(page.locator('.voice--news, .voice--search')).toHaveCount(0);
     }
+  });
+
+  test('a small count gets no firm answer, and the page says why', async ({ page }) => {
+    // Sevilla's murders are a handful a year: the change is inside the range of chance.
+    await page.goto('/sevilla/are-murders-and-violent-deaths-going-up/');
+    expect(await text(page, '.qa__word')).toBe('Not clearly.');
+    expect(await text(page, '.qa')).toMatch(/chance|usual/);
+  });
+
+  test('each open stave with a short answer ends its reading with a link to it', async ({ page }) => {
+    await page.goto('/paris/');
+    await expect(page.locator('.reading__q[href$="/paris/is-unemployment-going-up/"]')).toHaveCount(1);
+    await page.goto('/new-york/');
+    const links = await page.locator('.reading__q').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    expect(links.length).toBeGreaterThanOrEqual(3);
+    for (const href of links) expect(href).toMatch(/^\/new-york\/[a-z-]+-going-up\/$|^\/new-york\/[a-z-]+\/$/);
   });
 
   test('the city page and the issue page link to the answer', async ({ page }) => {
@@ -1194,6 +1203,23 @@ test.describe('rankings', () => {
     expect(values).toEqual(sorted);
     // Places are not numbered: the order is shown by the list itself.
     expect(await page.locator('.rank__rows').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
+  });
+
+  test('the lede states who is in the list, and boroughs are not ranked as cities', async ({ page }) => {
+    await page.goto(RANKING_PAGES[1]);
+    expect(await text(page, '.pg-lede')).toMatch(/Only cities measured this way are here|Every city on this site/);
+    for (const borough of ['brooklyn', 'manhattan', 'queens', 'the-bronx', 'staten-island']) await expect(page.locator(`.rank a[href$="/${borough}/"]`)).toHaveCount(0);
+  });
+
+  test('arriving from a city marks its row, and the whole row is one tap target', async ({ page }) => {
+    await page.goto('/rankings/rents/#c-chicago');
+    const row = page.locator('#c-chicago');
+    expect(await row.evaluate((el) => el.matches(':target'))).toBe(true);
+    const box = await row.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    // The row's link covers the row: a tap in its right half lands on the city.
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), [box!.x + box!.width * 0.75, box!.y + box!.height / 2]);
+    expect(hit).toMatch(/\/chicago\//);
   });
 });
 
@@ -1245,6 +1271,19 @@ test.describe('/find/ site search', () => {
     await expect(page).toHaveURL(/\/chicago\/$/);
   });
 
+  test('everyday words find the pages, and the count is spoken', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    for (const [q, city, issue] of [
+      ['new york crime', 'new-york', 'safety'],
+      ['chicago jobs', 'chicago', 'economy'],
+    ]) {
+      await page.locator('[data-find-q]').fill(q);
+      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      expect(hrefs.some((h) => h.endsWith(`/${city}/${issue}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
+      await expect(page.locator('[data-find-status]')).toHaveText(/pages? found/);
+    }
+  });
+
   test('without script it is the full directory', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
@@ -1252,6 +1291,26 @@ test.describe('/find/ site search', () => {
     await expect(page.locator('[data-find]')).toBeHidden();
     expect(await page.locator('[data-find-all] a').count()).toBeGreaterThan(CITY_COUNT);
     await context.close();
+  });
+});
+
+test.describe('getting around', () => {
+  test('Rankings and Find are in the header, and the site links come before the city index', async ({ page }) => {
+    await page.goto(QUESTION_PAGES[0]);
+    await expect(page.locator('#mast-nav a[href$="/rankings/"]')).toHaveCount(1);
+    await expect(page.locator('#mast-nav a[href$="/find/"]')).toHaveCount(1);
+    const order = await page.evaluate(() => {
+      const site = document.querySelector('.foot__site');
+      const cities = document.querySelector('#cities');
+      return site && cities ? site.compareDocumentPosition(cities) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+    });
+    expect(order).toBeTruthy();
+  });
+
+  test('Status fits a phone', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/status/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });
 
@@ -1263,5 +1322,21 @@ test.describe('sitemap and share pictures', () => {
       await page.goto(path);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https?:\/\/.+\/share\/.+\.png$/);
     }
+  });
+
+  test('a picture says what its page says', async ({ page, request }) => {
+    const cards: { name: string; title: string; sub?: string; earth?: boolean; lines: unknown[] }[] = await (await request.get('/share/cards.json')).json();
+    const card = (name: string) => cards.find((c) => c.name === name)!;
+    expect(card('site').earth).toBe(true);
+    // A question's picture carries its answer word over its question.
+    await page.goto(QUESTION_PAGES[0]);
+    const q = card(QUESTION_PAGES[0].replace(/^\/([^/]+)\/([^/]+)\/$/, '$1--$2'));
+    expect(q.title).toBe(await text(page, '.qa__word'));
+    expect(q.sub).toBe(await text(page, 'h1'));
+    // A ranking's picture carries the page's own title.
+    await page.goto(RANKING_PAGES[1]);
+    expect(card('rankings--median-rent').title).toBe(await text(page, 'h1'));
+    // No picture holds a digit.
+    for (const c of cards) expect(`${c.title} ${c.sub ?? ''}`, c.name).not.toMatch(/\d/);
   });
 });

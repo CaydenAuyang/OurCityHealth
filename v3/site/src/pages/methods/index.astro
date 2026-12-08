@@ -21,7 +21,7 @@ const n = (f: Fact, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'id
 const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
 ---
 
-<Base title="How it works" description="How OurCityHealth turns official statistics, local news and searches side by side for each issue, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
+<Base title="How it works" description="How OurCityHealth sets official statistics, local news and searches side by side for each issue, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
   <div class="pg">
     <header class="pg-head pg-head--fill">
       <h1 class="display pg-title">How it works</h1>
@@ -47,7 +47,7 @@ const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
         <p>
           {m.news.outlets && (<>At least <Num n={n(m.news.outlets)} /> local outlets present every month{m.news.since && (<> since <Traced t={m.news.since} /></>)}</>)}
           {m.news.items && (<>, a median of at least <Num n={n(m.news.items)} /> stories a month</>)}
-          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked against independent models.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}
+          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}
         </p>
         <h3>Search</h3>
         <p>
