@@ -10,6 +10,9 @@ import { periodLabel } from '../../lib/format';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const s = loadStatus();
+// In the order of the city index: cities with every voice first, then by the name the site uses.
+const full = (c: (typeof s.cities)[number]) => c.city.issues.some((i) => i.news?.drawn || i.search?.drawn);
+s.cities.sort((a, b) => Number(full(b)) - Number(full(a)) || a.city.name.localeCompare(b.city.name));
 const issues = s.cities[0]?.city.issues.map((i) => ({ id: i.id, name: i.name })) ?? [];
 const stale = s.cities.flatMap((c) => c.official.filter((x) => x.stale).map((x) => ({ c, x })));
 const day = (t: { text: string }) => {
@@ -33,7 +36,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
       <h2 id="all-h" class="visually-hidden">Every city</h2>
       {/* The grid is one picture of the whole: a figure, read as one thing on the first screen. */}
       <figure class="st-fig">
-      <div class="pg-scroll st-scroll">
+      <div class="pg-scroll st-scroll" tabindex="0" role="region" aria-label="Every city's status. Use the arrow keys to see more columns.">
         <table class="pg-table st-table">
           <thead>
             <tr>
@@ -69,7 +72,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
       {
         stale.length ? (
           <details class="st-fold">
-          <summary class="st-fold__s"><span class="ul">Every late series, city by city</span></summary>
+          <summary class="st-fold__s"><span class="ul">Show all <span data-trace-exempt="ui">{stale.length}</span> late series, city by city</span></summary>
           <div class="pg-scroll">
             <table class="pg-table st-stale">
               <thead>
@@ -137,12 +140,35 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
   .st-fold {
     margin-top: var(--s-4);
   }
+  /* The fold reads as a control: a disclosure mark that turns when it opens, and the site's underline. */
   .st-fold__s {
     cursor: pointer;
     min-height: 2.75rem;
     display: flex;
     align-items: center;
+    gap: 0.6em;
     font-weight: 500;
+    list-style: none;
+  }
+  .st-fold__s::-webkit-details-marker {
+    display: none;
+  }
+  .st-fold__s::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s;
+  }
+  .st-fold[open] > .st-fold__s::before {
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-fold__s::before {
+      transition: none;
+    }
   }
   .st {
     display: inline-flex;

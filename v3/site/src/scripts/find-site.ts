@@ -45,8 +45,9 @@ if (form && input && out && status && all) {
     const indexed = list.map((r) => ({ r, w: words(`${r[0]} ${r[3]} ${r[4] ?? ''}`) }));
     const order = (a: { r: Row }, b: { r: Row }) => (ORDER[a.r[2]] ?? 9) - (ORDER[b.r[2]] ?? 9) || a.r[0].localeCompare(b.r[0]);
     let hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x))));
-    // Nothing found: allow one slip in a word of four letters or more ("chigago").
-    if (!hits.length) hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x) || (x.length >= 4 && (near(x, y) || near(x, y.slice(0, x.length)))))));
+    // Nothing found: allow one slip in a word of four letters or more ("chigago"), against a whole
+    // word only, so "best" never finds Boston and "house" never finds Houston.
+    if (!hits.length) hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x) || (x.length >= 4 && near(x, y)))));
     hits = hits.sort(order).slice(0, 40);
     all.hidden = hits.length > 0;
     out.replaceChildren(

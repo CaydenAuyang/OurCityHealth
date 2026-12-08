@@ -475,3 +475,44 @@ The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left 
   draws points on lines.
 - Boroughs are now folded into New York in the data (PR 14). The guard in
   `src/config/places.ts` stays, so a borough can never be ranked as a city again.
+
+### Thread 8, part 4: breaks in a series, and the second rescore (2026-12-08)
+
+- **One rule compares two official figures** (`src/lib/compare.ts`). The question page's answer,
+  the sentence under it, the open stave on the city page and the issue page all read it, so they
+  cannot disagree. The rule reads the months the comparison uses: a year and the one before, or
+  for a 12-month average the 24 months behind its latest point, or for a change on a year earlier
+  its month and the same month a year before. It looks for a break the data file marks in those
+  months.
+  - **A change of definition or method** means the figures either side do not count the same
+    thing. Munich's murders are 45 then 10 because the two years count different things. Phoenix's
+    police changed their reporting system in September 2025. These are not compared and get no
+    direction word. The sentence gives the latest figure and says why there is no comparison. No
+    question page is built, as Methods in full already promised. The "five years earlier" line
+    is dropped across such a break too.
+  - **A break the publisher flags** (Eurostat's flags on the German and Italian cities) is
+    compared, and the sentence says so beside the answer: "The publisher marks a break in this
+    series in 2024, so part of this change may come from how it is measured." Reason: the flags
+    are often small revisions, and the source still publishes both years as one series. The site
+    says the flag is there and does not hide the comparison. It is no less careful than its
+    source.
+  - **A change in behaviour** (working from home since 2021) is a real change, not a change in
+    the measure. It is left to the "Keep in mind" note.
+  - **Charts mark the breaks** as a thin dashed rule where the break falls: darker for a change
+    of definition or method, lighter for a publisher's flag. This applies to the city page's
+    staves, the issue page and question page charts, and the heads' lines.
+- **"Not clearly" holds everywhere.** The stave and the issue page now give both figures with no
+  direction word where the question page says "Not clearly". The chance note is neutral about
+  size: "A change of this size is within what chance alone gives a count like this from year to
+  year".
+- **Status.** The fold is a control: a disclosure mark that turns, the site's underline, and the
+  number of rows inside. That number is a count of rows listed on the same page, so it is marked
+  `ui` for the trace test. Anyone can check it by opening the list. The grid can be panned from
+  the keyboard, and cities follow the city index's order and names.
+- **Search slips only against whole words.** "best" no longer finds Boston, and "house" no longer
+  finds Houston. "house" and "property" are housing words now.
+- **Ranking first sentences** name the measure in written words (`rankingWords` in
+  `src/config/questions.ts`) instead of the stored unit. A twelve-month span stored as
+  "Jul 2025-Jun 2026" reads "June 2026".
+- **The search directory is grouped by country.** On a phone each country is folded until tapped.
+  As built every group is open, so without script the page is still the whole directory.

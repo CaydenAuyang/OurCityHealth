@@ -86,8 +86,23 @@ export interface OfficialVM {
   creditSet: boolean;
   construction: string;
   caveats: string;
-  breaks: { start: string; end: string; note: string }[];
+  /**
+   * Breaks the data file marks in the series. `kind`: definition or method (the figures before and
+   * after do not count the same thing), series (the publisher flags a break), behavior (people's
+   * behaviour changed, the measure did not). `t` is the first month after the break.
+   */
+  breaks: BreakVM[];
   backupTitle?: Text;
+}
+
+export interface BreakVM {
+  start: string;
+  end: string | null;
+  note: string;
+  kind: 'definition' | 'method' | 'series' | 'behavior' | string;
+  t: number;
+  startT: Text;
+  noteT: Text;
 }
 
 export interface AttentionVM {
@@ -189,7 +204,7 @@ interface RawOfficial {
   area: { name: string; scope?: string };
   // Contract 1.2 stores the license as an object and adds the credit line. 1.1 stored a plain string.
   source: { publisher: string; links: string[]; license: string | { name: string; url?: string | null } | null; attribution?: string | null };
-  breaks: { start: string; end: string; note: string }[];
+  breaks: { start: string; end: string | null; note: string; kind?: string }[] | null;
   freshness?: { stale: boolean };
   components: {
     id: string;
@@ -308,10 +323,24 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       creditSet: !!raw.source.attribution,
       construction: ind.construction,
       caveats: ind.caveats,
-      breaks: raw.breaks,
+      breaks: (raw.breaks ?? []).map((b, i) => ({
+        ...b,
+        kind: b.kind ?? 'series',
+        t: breakMonth(b.start),
+        startT: { text: b.start, ptr: `${file}#/breaks/${i}/start` },
+        noteT: { text: b.note, ptr: `${file}#/breaks/${i}/note` },
+      })),
       backupTitle: raw.backup ? { text: raw.backup.indicator.short_title, ptr: `${file}#/backup/indicator/short_title` } : undefined,
     },
   };
+}
+
+/** The first month a break applies to: "2024" is January 2024, "2024-Q2" is April, "2019-05" is May. */
+export function breakMonth(start: string): number {
+  const [y, rest] = start.split('-');
+  if (!rest) return monthIndex(`${y}-01`);
+  const q = /^Q([1-4])$/.exec(rest);
+  return q ? monthIndex(`${y}-${String((Number(q[1]) - 1) * 3 + 1).padStart(2, '0')}`) : monthIndex(`${y}-${rest}`);
 }
 
 function attention(kind: 'news' | 'search', city: string, issue: string, frozen: boolean): AttentionVM | undefined {
