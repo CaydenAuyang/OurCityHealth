@@ -418,6 +418,14 @@ button:focus-visible .go {
   border-left: 1.5px dashed var(--rule-strong);
   pointer-events: none;
 }
+.brk-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--rule);
+  opacity: 0.45;
+  pointer-events: none;
+}
 .brk--cut {
   border-left-color: var(--fg-2);
 }

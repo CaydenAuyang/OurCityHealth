@@ -170,15 +170,36 @@ export function answerFor(o: OfficialVM, k: OfficialComponent): Answer | undefin
  * between the two figures it separates. A change in people's behaviour (working from home) is not
  * a break in the measure and is left to the notes.
  */
-export function breakMarks(o: OfficialVM | undefined, t0: number, t1: number): { x: number; cut: boolean }[] {
-  if (!o) return [];
+/** Where a rule for month t stands: between the last figure before t and the first from t on. */
+function ruleAt(o: OfficialVM): (t: number) => number {
   const ts = [...new Set(o.components.flatMap((k) => k.raw.map((p) => p.t)))].sort((a, b) => a - b);
-  // The rule stands between the last figure before month t and the first from t on.
-  const at = (t: number) => {
+  return (t: number) => {
     const before = ts.filter((x) => x < t).pop();
     const after = ts.find((x) => x >= t);
     return before !== undefined && after !== undefined ? (before + after) / 2 : t - 0.5;
   };
+}
+
+/**
+ * The stretch between a range's two rules, as a share of the chart's width, so a light tint shows
+ * which pair of rules bounds one change (rescore 5: London's four rules read as four breaks).
+ */
+export function breakSpans(o: OfficialVM | undefined, t0: number, t1: number): { x: number; w: number }[] {
+  if (!o) return [];
+  const at = ruleAt(o);
+  const pct = (t: number) => Math.min(100, Math.max(0, ((t - t0) / (t1 - t0)) * 100));
+  return o.breaks
+    .filter((b) => measured(b) && b.endT !== undefined && b.endT > b.t && b.t < t1 && b.endT + 1 > t0)
+    .map((b) => {
+      const x = pct(at(b.t));
+      return { x, w: pct(at((b.endT as number) + 1)) - x };
+    })
+    .filter((s) => s.w > 0);
+}
+
+export function breakMarks(o: OfficialVM | undefined, t0: number, t1: number): { x: number; cut: boolean }[] {
+  if (!o) return [];
+  const at = ruleAt(o);
   // A change marked over a range of months gets a rule where it starts and another where it ends
   // (rescore 4), so the reader sees the whole stretch the source names, not only its first month.
   return o.breaks

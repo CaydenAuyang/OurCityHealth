@@ -71,7 +71,15 @@ export function pairFigures(p: PairVM): Part[] {
 
 /** What a single-form search reading rests on, in words (ALIGNMENT.md: a second form can take a band away and never give one). */
 export const SINGLE_FORM =
-  'This reading comes from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take the reading away and never add one, is not yet available here, so it has not had that check.';
+  'This reading comes from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take the reading away and never add one, is not yet available here, so it has not had that check, and no stretch in which attention and the official figure parted was looked for.';
+
+/** For a search reading too uncertain to give, which has said why already: why no gap was looked for. */
+export const SINGLE_FORM_NO_GAP =
+  'No gap was looked for: a gap must show in two forms of the attention measure, and this search series has only the share of tracked searches so far.';
+
+/** Small counts in words, so a sentence counted from the data carries no bare digit. */
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+export const inWords = (n: number): string => NUM[n] ?? String(n);
 
 /** Why a pair is too uncertain to read, as the data file gives it. */
 export const unclearWhy = (p: PairVM): Part[] => (p.band === 'unclear' && p.bandReason ? [' ', { text: p.bandReason.text, from: [p.bandReason.ptr] }] : []);
@@ -86,8 +94,11 @@ export function pairNotes(p: PairVM): Part[][] {
   if (p.rank) notes.push(['Place among the cities measured the same way: ', { v: p.rank.position.v, from: [p.rank.position.ptr], derive: 'identity', decimals: 0 }, ' of ', { v: p.rank.of.v, from: [p.rank.of.ptr], derive: 'identity', decimals: 0 }, '.']);
   const g = p.gapTest;
   if (g?.tested && !g.flagged) notes.push(['A stretch in which they parted was looked for. None could be confirmed, which does not mean they agree.']);
-  // A single-form search reading has already said it has no second form; the gap note would say it again.
-  else if (g && !g.tested && g.whyNot && !(p.singleForm && p.pairing === 'search' && p.band !== 'unclear')) notes.push(['No gap was looked for. ', { text: g.whyNot.text, from: [g.whyNot.ptr] }]);
+  // A single-form search reading says no gap was looked for in its own note (rescore 5): the data
+  // file's reason names the index by its field name, which a reader would not know.
+  else if (g && !g.tested && p.singleForm && p.pairing === 'search') {
+    if (p.band === 'unclear') notes.push([SINGLE_FORM_NO_GAP]);
+  } else if (g && !g.tested && g.whyNot) notes.push(['No gap was looked for. ', { text: g.whyNot.text, from: [g.whyNot.ptr] }]);
   return notes;
 }
 

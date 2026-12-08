@@ -80,7 +80,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   }
   if (o.displayKind === 'yoy') {
     if (!k.rate) {
-      // The stored rate is missing when the same month a year before was not published.
+      // The stored rate is missing when the same month a year before has no figure.
       // Fall back to the latest month that can be compared, worked out from the two stored values.
       const d = k.display[k.display.length - 1];
       if (!d) return { figure: [], rest: ['The change on a year earlier cannot be worked out for ', when, '.'] };
@@ -90,7 +90,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
       const rest: Part[] = [' in the year to ', dWhen];
       if (before) rest.push(`, after ${before.v >= 0 ? 'a rise' : 'a fall'} of `, dNum(before), ' the year before');
       rest.push('.');
-      if (!opts.brief) rest.push(' ', when, ' cannot be compared: the same month a year before was not published.');
+      if (!opts.brief) rest.push(' ', when, ' cannot be compared: the same month a year before has no figure.');
       return { figure: [`${d.v >= 0 ? 'Up' : 'Down'} `, dNum(d)], rest };
     }
     const figure: Part[] = [`${k.rate.v >= 0 ? 'Up' : 'Down'} `, num(k.rate, { abs: true, decimals: 1, suffix: '%' })];
@@ -114,7 +114,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   // A twelve-month average made with a month the publisher left out says so (lib/series.ts).
   const WORDS = ['', 'one', 'two'];
   const unpublished = (x: { missing?: number }): string =>
-    x.missing ? ` (${WORDS[x.missing] ?? 'some'} of its ${o.frequency === 'Q' ? 'quarters' : 'months'} ${x.missing === 1 ? 'was' : 'were'} not published)` : '';
+    x.missing ? ` (${WORDS[x.missing] ?? 'some'} of its ${o.frequency === 'Q' ? 'quarters' : 'months'} ${x.missing === 1 ? 'has' : 'have'} no figure)` : '';
   if (o.smoothed) {
     const d = k.trend[k.trend.length - 1];
     if (!d) return { figure: [], rest: ['Too few recent figures for a 12-month average.'] };

@@ -1414,7 +1414,7 @@ test.describe('figures already published as twelve months', () => {
 
   test('a twelve-month average with a month left out still compares, and says so', async ({ page }) => {
     await page.goto('/new-york/is-unemployment-going-up/');
-    expect(await text(page, '.qa')).toMatch(/the year before \(one of its months was not published\)/);
+    expect(await text(page, '.qa')).toMatch(/the year before \(one of its months has no figure\)/);
   });
 
   test("Liverpool's answer and the UK ranking follow the publisher's figures", async ({ page }) => {
@@ -1561,6 +1561,38 @@ test.describe('do the voices move together', () => {
     expect(all).toMatch(/comes from the share of tracked searches alone/);
   });
 
+  test('every reading set against an official figure says whether a gap was looked for', async ({ request }) => {
+    // /alignment/ says the issue pages say it (rescore 5): walk every published reading in the data.
+    const a = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+    let n = 0;
+    for (const [city, issues] of Object.entries(a.cities) as [string, Record<string, Record<string, { published: boolean; band: string | null; r: number | null }>>][]) {
+      for (const [issue, pairs] of Object.entries(issues)) {
+        const shown = Object.entries(pairs).filter(([k, p]) => k !== 'news_search' && p.published && p.band && p.r !== null);
+        if (!shown.length) continue;
+        const res = await request.get(`/${city}/${issue.replace(/_/g, '-')}/`);
+        if (res.status() !== 200) continue;
+        const html = await res.text();
+        const lis = [...html.matchAll(/<li class="pair"[^>]*>(.*?)<\/li>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+        for (const li of lis.filter((x) => !/^\s*News and searches/.test(x))) {
+          n++;
+          expect(li, `${city} ${issue}`).toMatch(/was looked for/);
+        }
+      }
+    }
+    expect(n).toBeGreaterThanOrEqual(10);
+  });
+
+  test('Methods in full counts the search readings that have had the second-form check', async ({ page }) => {
+    const a = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+    const search = Object.values(a.cities as Record<string, Record<string, Record<string, { published: boolean; band: string | null; r: number | null; single_form?: boolean }>>>)
+      .flatMap((issues) => Object.values(issues).map((p) => p.search))
+      .filter((p) => p && p.published && p.band && p.r !== null);
+    await page.goto('/methods/technical/');
+    const said = await text(page, '[data-search-checked]');
+    if (search.every((p) => p.single_form)) expect(said).toBe('Today no search reading has had that check.');
+    else expect(said).not.toMatch(/no search reading/);
+  });
+
   test('the city page says how attention followed the official figures across its issues', async ({ page }) => {
     await page.goto('/new-york/');
     expect(await text(page, 'main')).toMatch(/On average across \d+ issues, searches in New York tended to rise when the official figures got worse/);
@@ -1577,7 +1609,7 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Closely together/);
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
-    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the eighteen readings on this page were among those tested/);
+    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the fourteen readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });

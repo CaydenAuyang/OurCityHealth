@@ -289,8 +289,8 @@
   background:
     linear-gradient(to right, var(--bg), var(--bg)) left / 1.5rem 100% no-repeat local,
     linear-gradient(to left, var(--bg), var(--bg)) right / 1.5rem 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.24), transparent) left / 1rem 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.24), transparent) right / 1rem 100% no-repeat scroll;
+    linear-gradient(to right, rgb(0 0 0 / 0.2), transparent) left / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, rgb(0 0 0 / 0.2), transparent) right / 1rem 100% no-repeat scroll;
 }
 .pg-note {
   font-size: var(--t-small);

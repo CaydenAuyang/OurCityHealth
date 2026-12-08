@@ -9,7 +9,7 @@ import PageHead from '../../components/PageHead.astro';
 import Parts from '../../components/Parts.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { BAND_MEANS, BAND_NAME, BAND_ORDER, cityLevelParts, pairingName, pairingVoices, shownPairs } from '../../lib/alignment';
+import { BAND_MEANS, BAND_NAME, BAND_ORDER, cityLevelParts, pairingName, pairingVoices, shownPairs, inWords } from '../../lib/alignment';
 import { listedCities, loadMethods, type Fact, type Pairing } from '../../lib/data';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -27,15 +27,17 @@ const cities = listedCities()
 const gaps = cities.flatMap(({ c }) => c.issues.flatMap((i) => i.gaps.map((g) => ({ c, i, g }))));
 // Where a gap was looked for, from the pairs' own gap tests (alignment.json gap_test, the same tests
 // as the gaps files): which cities and voices, and how many of the readings shown here were among them.
-const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-const say = (n: number) => NUM[n] ?? String(n);
+const say = inWords;
 const tested = listedCities().flatMap((c) => {
   const t = c.issues.flatMap((i) => i.pairs.filter((p) => p.gapTest?.tested && p.pairing !== 'news_search'));
   const by = (['news', 'search'] as const).map((v) => ({ v, n: t.filter((p) => p.pairing === v).length })).filter((x) => x.n > 0);
   return by.length ? [{ c, by }] : [];
 });
-const testedShown = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.gapTest?.tested))).length;
-const shownCount = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i))).length;
+// Only a reading that sets attention against an official figure can have a gap, so news against
+// searches is left out of both counts (rescore 5).
+const againstOfficial = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing !== 'news_search')));
+const testedShown = againstOfficial.filter((p) => p.gapTest?.tested).length;
+const shownCount = againstOfficial.length;
 const testedWords = tested.map(({ c, by }) => `${by.map((x) => `${x.v === 'news' ? 'news' : 'searches'} on ${say(x.n)} ${x.n === 1 ? 'issue' : 'issues'}`).join(' and ')} in ${c.name}`);
 const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const searchReadings = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search' && p.band !== 'unclear')));
@@ -133,7 +135,7 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
             </ul>
           ) : (
             <p>
-              A stretch in which attention and the official figure moved in opposite directions was looked for where both forms of the attention measure were there: {listWords(testedWords)}. None could be confirmed. {say(testedShown).replace(/^./, (x) => x.toUpperCase())} of the {say(shownCount)} readings on this page {testedShown === 1 ? 'was' : 'were'} among those tested; for the rest no gap was looked for, which is said on each issue page. An empty result does not mean the voices agree: the test holds false alarms down across every city and issue, so it can miss a real one.
+              A stretch in which attention and the official figure moved in opposite directions was looked for where both forms of the attention measure were there: {listWords(testedWords)}. None could be confirmed. {say(testedShown).replace(/^./, (x) => x.toUpperCase())} of the {say(shownCount)} readings on this page that set attention against an official figure {testedShown === 1 ? 'was' : 'were'} among those tested; for the rest no gap was looked for, which each one's issue page says. An empty result does not mean the voices agree: the test holds false alarms down across every city and issue, so it can miss a real one.
             </p>
           )
         }
@@ -207,6 +209,13 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     }
     .al-table th[scope='col'] {
       font-size: var(--t-small);
+    }
+  }
+  /* Under 390 px the table sets in 14 px, which fits it at 360 and 375 (rescore 5); at 320 it still pans. */
+  @media (max-width: 24.3rem) {
+    .al-table,
+    .al-table th[scope='col'] {
+      font-size: 0.875rem;
     }
   }
   .al-none,
