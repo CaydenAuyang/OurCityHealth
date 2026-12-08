@@ -1086,3 +1086,14 @@ def test_extract_cap_is_one_budget_for_every_query(tmp_path, monkeypatch):
     assert budget.left() == pytest.approx(2.5, abs=1e-3)
     with pytest.raises(bq.QueryRefused):
         run.guarded(FakeBQ(int(0.5 * tib)), q, "b", c, cap_usd=budget.left())  # $3.13 > $2.50
+
+
+def test_batches_split_by_body_size():
+    from och_pipeline.news import batches
+
+    reqs = [{"custom_id": f"r{i}", "params": {"x": "y" * 1000}} for i in range(10)]
+    one = len(json.dumps(reqs[0]).encode()) + 1
+    parts = batches.split(reqs, max_requests=100, max_bytes=3 * one + 2)
+    assert [len(p) for p in parts] == [3, 3, 3, 1]
+    assert [r for p in parts for r in p] == reqs
+    assert [len(p) for p in batches.split(reqs, max_requests=4, max_bytes=10**9)] == [4, 4, 2]
