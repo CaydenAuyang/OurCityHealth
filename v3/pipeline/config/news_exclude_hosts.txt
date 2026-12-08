@@ -118,3 +118,7 @@ attitude.co.uk       # national LGBT lifestyle magazine
 bmmagazine.co.uk     # small business magazine
 bigissue.com         # national social affairs magazine
 socialistworker.co.uk  # party newspaper, national
+express.co.uk        # national daily, not local news (as the Mail, Mirror and Guardian)
+telegraph.co.uk      # national daily, not local news
+thesun.co.uk         # national daily, not local news
+metro.co.uk          # national free daily, not local news

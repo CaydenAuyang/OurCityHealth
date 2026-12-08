@@ -943,3 +943,13 @@ def test_plan_takes_whole_cities_largest_first():
     assert take == ["b", "a"] and left == ["c"] and len(todo) == 150
     todo, take, left = batches.plan_by_city(items, 0.01, 0.5)
     assert take == [] and left == ["b", "a", "c"]
+
+
+def test_every_step_is_on_the_command_line():
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    run.add_parser(ap.add_subparsers(dest="cmd"))
+    for name in run.STEP_NAMES:
+        assert ap.parse_args(["news", name]).step == name
+    assert "collect" in run.STEP_NAMES

@@ -184,23 +184,21 @@ def step_publishers(args) -> None:
         "signatures"
     ]
     today = str(dt.date.today())
-    out = []
-    for i, h in enumerate(hosts, 1):
+
+    def read(h: str) -> dict:
         status, body = 0, ""
         for url in (f"https://www.{h}/", f"https://{h}/"):
             status, body = F.http_get(url)
             if status == 200 and body:
                 break
-        out.append(
-            {
-                "host": h,
-                "publisher": panels.detect_publisher(body, sigs) or "",
-                "status": status,
-                "read": today,
-            }
-        )
-        if i % 50 == 0:
-            print(f"publishers: {i} of {len(hosts)}")
+        pub = panels.detect_publisher(body, sigs) or ""
+        return {"host": h, "publisher": pub, "status": status, "read": today}
+
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    # One request per host at a time (each host is a different site), many hosts at once.
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        out = sorted(pool.map(read, hosts), key=lambda r: r["host"])
     DOCS.mkdir(parents=True, exist_ok=True)
     with PUBLISHERS_DETECTED.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["host", "publisher", "status", "read"])
@@ -374,13 +372,15 @@ def _label_items(tag: str) -> list[dict]:
     city_names = {x.id: x.name for x in C.load()}
     out = []
     for r in read_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+        if (r["city"], r["outlet"]) not in names:
+            continue  # the outlet left the panel after the pull (panels.json is the record)
         out.append(
             {
                 "item_id": item_id(f"{r['city']}|{r['akey']}"),
                 "city": r["city"],
                 "city_name": city_names.get(r["city"], r["city"]),
                 "outlet": r["outlet"],
-                "outlet_name": names.get((r["city"], r["outlet"]), r["outlet"]),
+                "outlet_name": names[(r["city"], r["outlet"])],
                 "month": r["month"],
                 "pdate": r["pdate"],
                 "url": r["url"],
@@ -755,29 +755,34 @@ def step_score(args) -> None:
     print(f"scored {len(out)} cities")
 
 
+STEP_NAMES = [
+    "discover",
+    "publishers",
+    "panels",
+    "extract",
+    "estimate",
+    "label",
+    "collect",
+    "draw",
+    "fetch",
+    "code",
+    "score",
+    "build",
+]
+
+
 def add_parser(sub) -> None:
     p = sub.add_parser("news", help="news at scale: GDELT pulls, labeling, validation")
     p.add_argument(
         "step",
-        choices=[
-            "discover",
-            "panels",
-            "publishers",
-            "extract",
-            "estimate",
-            "label",
-            "draw",
-            "fetch",
-            "code",
-            "score",
-            "build",
-        ],
+        choices=STEP_NAMES,
     )
     p.add_argument("--cities", type=lambda s: s.split(","), default=None)
     p.add_argument("--tag", default="test", help="test (three test cities) or all")
     p.add_argument("--role", default=None)
     p.add_argument("--approved-usd", type=float, default=None)
     p.add_argument("--max-usd", type=float, default=10.0)
+    p.add_argument("--workers", type=int, default=24, help="publishers: hosts read at once")
 
 
 def main(args: argparse.Namespace) -> int:
@@ -797,5 +802,6 @@ def main(args: argparse.Namespace) -> int:
         "score": step_score,
         "build": publish.step_build,
     }
+    assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
     return 0

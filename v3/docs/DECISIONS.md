@@ -5,6 +5,26 @@ write the decision and its reason here, keep going. Newest first within each sec
 
 ## News (Thread 5)
 
+- 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
+  Sun and Metro passed the rule because they are based in London, but they are national
+  papers; the Mail, Mirror and Guardian were already out on share, and the national
+  weeklies were excluded. Items already labeled for these outlets are dropped at build
+  (the panel file is the record). London keeps the Evening Standard, MyLondon, City A.M.,
+  Londonist, LBC and the borough titles.
+- 2026-12-08. **One Newsquest title for London, borough papers included.** The cap keeps
+  This Is Local London and drops Ham&High, the Hackney Gazette, the Newham, Ilford and
+  Romford Recorders and others. They are real borough papers, but they run one shared
+  London feed, and counting them separately would overstate the number of independent
+  outlets. Kept as decided.
+- 2026-12-08. **Test-city panels were reviewed by hand; other cities are not.** About 90
+  exclusions came from reading the three test cities' candidate lists (trade titles,
+  entertainment and lifestyle magazines, fan sites, listings, aggregators, places of the
+  same name abroad). For the other cities the safeguards are the rule itself, the
+  exclusion list as it stands, the 85% about-the-city gate and per-category validation.
+- 2026-12-08. **Test-city labeling ran without a Console balance check.** The batch was
+  estimated at $5.70 (158,222 items) against $144.67 of Ultra credit read earlier the same
+  day; the Mac's browser profile for the Console was not reachable. Nothing can be billed
+  beyond the credit with auto-reload off.
 - 2026-12-07. **Panel stability check before any news category publishes** (Cayden's
   requirement). Shares were already per outlet, then averaged across the outlets present
   that month. Every month where the set of outlets changed is now marked in the news file
