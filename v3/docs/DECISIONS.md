@@ -123,3 +123,7 @@ Three tests compared the news and validation files with the fall study's publish
 ### 2026-12-08: Leipzig's gazetteer row is named after a district
 
 The v2 gazetteer names Leipzig's row "Großzschocher" (a district in the south-west of the city) while carrying Leipzig's population, 597,493. `gazetteer.NAME_FIXES` gives it its name, so its id is `leipzig`. The id was never published, so no published id changes.
+
+### 2026-12-08: All-cities BigQuery pull went $0.78 over the approved amount
+
+Cayden approved up to $6 on his card beyond the Cloud credit. The pull ran four queries at list price ($6.25 per TiB, December free tier already used): main extract 1.43 TB $8.14; city filter, cleaning and duplicates 400 GB $2.27; sample draw 38 GB $0.22; monthly counts 8.6 GB $0.05. Total $10.68. With $3.90 of credit left, about $6.78 falls on his card, $0.78 over. Cause: `--cap-usd 9.8` capped each query, not the step, and the city-filter step scales with the number of cities (it was $0.03 for three). Fix: `--cap-usd` is now one budget for the whole step; each query is capped at what is left (`run.Budget`, tested). Cayden was told the same day. No further BigQuery query is needed for labeling.
