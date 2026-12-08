@@ -4,9 +4,9 @@
    says what is drawn, and the way down. ---------- */
 .cityhead {
   position: relative;
+  /* Exactly one screen, however tall: the score starts on the next one. */
   height: 100svh;
   min-height: 34rem;
-  max-height: 70rem;
   padding: calc(var(--mast-h) + var(--s-2)) var(--gutter) var(--s-4);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

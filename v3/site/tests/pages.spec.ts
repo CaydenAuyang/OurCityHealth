@@ -386,6 +386,45 @@ test.describe('/ the globe', () => {
     const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
     expect(running).toBe(0);
   });
+
+  test('at rest the page asks for no frames and draws nothing, and the pointer wakes it', async ({ page }) => {
+    await page.addInitScript(() => {
+      const count = { frames: 0, draws: 0 };
+      (window as unknown as { ochCount: typeof count }).ochCount = count;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) =>
+        raf((t) => {
+          count.frames++;
+          cb(t);
+        });
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          count.draws++;
+          return draw.apply(this, a);
+        };
+      }
+    });
+    const read = (): Promise<{ frames: number; draws: number }> => page.evaluate(() => ({ ...(window as unknown as { ochCount: { frames: number; draws: number } }).ochCount }));
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    // The lights take a second and a half to come on, then the loop gives itself up to a second and a half more.
+    await page.waitForTimeout(6000);
+    const before = await read();
+    expect(before.draws, 'the globe was drawn').toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    const rest = await read();
+    expect(rest.frames - before.frames, 'frames asked for at rest').toBeLessThanOrEqual(1);
+    expect(rest.draws - before.draws, 'draws at rest').toBe(0);
+    // Moving the pointer over the Earth starts it again.
+    const box = (await page.locator('[data-earth]').boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.3);
+    await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.34, { steps: 6 });
+    await page.waitForTimeout(400);
+    const woken = await read();
+    expect(woken.frames - rest.frames, 'frames after the pointer moved').toBeGreaterThan(3);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -393,38 +432,50 @@ test.describe('/ the globe', () => {
 // reviewer counts: text is grouped by its nearest block, blocks in one list or nav are one, and
 // a control set as the last words of a sentence belongs to that sentence.
 
-for (const path of ['/', '/new-york/', '/paris/', '/new-york/housing/']) {
-  test(`${path} first screen: five blocks of text or fewer`, async ({ page }) => {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(path === '/' ? 4500 : 1500);
-    const blocks = await page.evaluate(() => {
-      const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,figcaption,label,button,a,summary,th,td,blockquote,legend,caption,input,output';
-      const LIST = 'nav,ul,ol,menu,dl,[role=list],[role=tablist],[role=listbox],[role=menu],[role=toolbar]';
-      const seen = new Set<Element>();
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      const visible = (el: Element): boolean => {
-        const cs = getComputedStyle(el);
-        if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-      };
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        const el = n.parentElement;
-        if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,[aria-hidden="true"],.visually-hidden,.skip')) continue;
-        if (!visible(el)) continue;
-        let block: Element = el.closest(BLOCK) ?? el;
-        // A control that ends a sentence, or a field that ends a headline, is part of it.
-        const inside = block.matches('button,a,input,label') ? block.parentElement?.closest('p,h1,h2,h3') : null;
-        if (inside) block = inside;
-        // The front door's headline and the search field it ends in are one form.
-        seen.add(block.closest('form[role=search]') ?? block.closest(LIST) ?? block);
-      }
-      const input = document.querySelector('input:not([type=hidden])');
-      if (input && visible(input)) seen.add(input.closest('form[role=search]') ?? input.closest('p,h1,h2,h3') ?? input);
-      return [...seen].map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`);
-    });
-    expect(blocks.length, blocks.join(' | ')).toBeLessThanOrEqual(5);
+const firstScreen = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,figcaption,label,button,a,summary,th,td,blockquote,legend,caption,input,output';
+    const LIST = 'nav,ul,ol,menu,dl,[role=list],[role=tablist],[role=listbox],[role=menu],[role=toolbar]';
+    const seen = new Set<Element>();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const visible = (el: Element): boolean => {
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    };
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !(n.textContent ?? '').trim() || el.closest('script,style,noscript,template,[aria-hidden="true"],.visually-hidden,.skip')) continue;
+      if (!visible(el)) continue;
+      let block: Element = el.closest(BLOCK) ?? el;
+      // A control that ends a sentence, or a field that ends a headline, is part of it.
+      const inside = block.matches('button,a,input,label') ? block.parentElement?.closest('p,h1,h2,h3') : null;
+      if (inside) block = inside;
+      // The front door's headline and the search field it ends in are one form.
+      seen.add(block.closest('form[role=search]') ?? block.closest(LIST) ?? block);
+    }
+    const input = document.querySelector('input:not([type=hidden])');
+    if (input && visible(input)) seen.add(input.closest('form[role=search]') ?? input.closest('p,h1,h2,h3') ?? input);
+    return [...seen].map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(' ')[0]}`);
   });
+
+// The window each project opens with, then the other sizes the design is reviewed at, a tablet
+// held upright and a tall desktop among them.
+const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [820, 1180], [1440, 1440]];
+
+for (const path of ['/', '/new-york/', '/paris/', '/new-york/housing/']) {
+  for (const size of WINDOWS) {
+    const at = size ? ` at ${size[0]} by ${size[1]}` : '';
+    test(`${path} first screen${at}: five blocks of text or fewer`, async ({ page }, info) => {
+      test.skip(size !== null && info.project.name !== 'desktop', 'the other sizes run once, from the desktop project');
+      if (size) await page.setViewportSize({ width: size[0], height: size[1] });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(path === '/' ? 4500 : 1500);
+      const blocks = await firstScreen(page);
+      expect(blocks.length, blocks.join(' | ')).toBeLessThanOrEqual(5);
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------------------------

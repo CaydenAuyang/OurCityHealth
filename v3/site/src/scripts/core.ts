@@ -76,9 +76,20 @@ export class Spring {
     private damping = 22,
   ) {}
   step(dt: number): number {
-    const a = (this.target - this.x) * this.stiffness - this.v * this.damping;
-    this.v += a * dt;
-    this.x += this.v * dt;
+    // Taken in short steps, so the spring moves the same at any frame rate and a long frame
+    // cannot throw it off (one step of a stiff spring over a slow frame grows without end).
+    const n = Math.max(1, Math.ceil(dt / 0.004));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      const a = (this.target - this.x) * this.stiffness - this.v * this.damping;
+      this.v += a * h;
+      this.x += this.v * h;
+    }
+    // Close enough is there: a spring at rest holds still, to the last digit.
+    if (Math.abs(this.v) < 1e-3 && Math.abs(this.target - this.x) < 1e-3) {
+      this.x = this.target;
+      this.v = 0;
+    }
     return this.x;
   }
   get resting(): boolean {

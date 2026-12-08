@@ -163,13 +163,20 @@ const begin = (): void => {
     host.classList.add('is-still');
   } else {
     layout();
-    new ResizeObserver(layout).observe(host);
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(host);
+    new ResizeObserver(() => {
+      layout();
+      wake();
+    }).observe(host);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) wake();
+    }).observe(host);
   }
   void document.fonts.ready.then(() => {
     measure();
     tiesOk = true;
     if (!touched && globe.ok) frameOn();
+    wake();
   });
   const image = (async (): Promise<void> => {
     if (!globe.ok) return;
@@ -198,12 +205,14 @@ const begin = (): void => {
       lights = f.places;
       globe.setLights(lights);
       if (!touched && globe.ok) frameOn();
+      wake();
     })
     .catch(() => undefined);
   // The one thing that moves by itself: the lights come on, region by region, in a second and a half.
   void Promise.all([image, data]).then(() => {
     if (!globe.ok) return;
     host.classList.add('is-live');
+    wake();
     void tween(
       1500,
       (v) => {
@@ -215,9 +224,22 @@ const begin = (): void => {
   });
 
   /* ---------- The frame ---------- */
+  // The loop runs only while something is changing. At rest it stops, and the page asks the
+  // browser for nothing until the visitor moves, types, or the window changes.
+  let stop: (() => void) | undefined;
+  let quiet = 0;
+  const sleep = (): void => {
+    stop?.();
+    stop = undefined;
+  };
+  const wake = (): void => {
+    quiet = 0;
+    if (!stop && globe.ok) stop = onFrame(frame);
+  };
   let drawn = '';
   const frame = (dt: number): void => {
-    if (!visible || !globe.ok) return;
+    if (!globe.ok) return;
+    if (!visible) return sleep();
     if (!dragging && !flying && (velLon || velLat)) {
       view.lon += velLon * dt;
       view.lat = clamp(view.lat + velLat * dt, -80, 52);
@@ -347,7 +369,12 @@ const begin = (): void => {
     const now = [view.lat, view.lon, cam.f, cam.px, cam.py, cam.eye[0], cam.eye[1], cam.eye[2], globe.on, globe.fall, globe.bloom.v, globe.lift, globe.out, hx, hy, chain[3].x.x, chain[3].y.x, w, h, quality]
       .map((n) => n.toFixed(3))
       .join();
-    if (now === drawn) return;
+    if (now === drawn) {
+      // The picture has held still for most of a second and nothing is in hand.
+      if (++quiet > 45 && !dragging && !flying && (!end || (ex.resting && ey.resting))) sleep();
+      return;
+    }
+    quiet = 0;
     drawn = now;
     slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 20 && quality > 0.45) {
@@ -479,6 +506,7 @@ const begin = (): void => {
       return;
     }
     flying = true;
+    wake();
     asked = undefined;
     tie = l;
     velLon = velLat = 0;
@@ -577,6 +605,7 @@ const begin = (): void => {
     globe.out = 0;
     host.classList.remove('is-diving', 'is-falling');
     layout();
+    wake();
   });
 
   /* ---------- "in your city": the last line of the headline is the search ---------- */
@@ -592,6 +621,7 @@ const begin = (): void => {
   const turnTo = (l: Place): void => {
     if (flying || !globe.ok) return;
     touched = true;
+    wake();
     turning?.stop();
     velLon = velLat = 0;
     const from = { lat: view.lat, lon: view.lon };
@@ -678,6 +708,10 @@ const begin = (): void => {
     if (open) dive(open);
   });
 
-  if (globe.ok) onFrame(frame);
+  // Anything the visitor does wakes the loop. Every change the frame draws starts from one of these.
+  for (const kind of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'wheel', 'touchstart', 'focusin', 'focusout', 'input', 'click'])
+    addEventListener(kind, wake, { capture: true, passive: true });
+  addEventListener('resize', wake);
+  wake();
 };
 void afterPaint().then(begin);
