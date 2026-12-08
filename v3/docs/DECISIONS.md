@@ -22,6 +22,29 @@ The full reasoning, with test results, is in `DESIGN.md`. This is the list.
 - 2026-12-07 · Browser checks run against a plain static server (`v3/site/tests/serve.mjs`), not `astro preview`. Reason: the preview command detaches from the test runner in CI-like shells, so the runner believed the server had died.
 - 2026-12-07 · The site study covers fourteen sites, not twelve, and leaves out three Awwwards winners that could not be opened from the capture network. Reason: two extra sites were captured to make up for them, and the notes say which were skipped.
 
+## Art direction: front door, city page and issue page
+
+The full description is in `DESIGN.md` sections 15 to 25. This is the list. The thread was reviewed round by round by a separate reviewer; its scores are in the pull request.
+
+- 2026-12-07 · The front door is the Earth at night, at `/` (Cayden). The two other directions built beside it, one sentence per city and a score that plays, are removed. Reason: he chose it after seeing all three.
+- 2026-12-07 · One big moment per page, nothing else moves unless the visitor causes it, no two effects at once, and a first screen holds at most five things (Cayden). Where his list of effects and this budget pull apart, the budget wins.
+- 2026-12-07 · How each effect he asked for fits that budget. Liquid pointer reveal: front door, caused by the pointer, pointer devices only. 3D fly-through: the front door's one moment, the fall into a city's light. Drag momentum: front door, caused by the drag. Particle disintegration: the city page's one moment, joined to the fall so they read as one. 3D flip: issue page, caused by a press. Clip path reveals: tied to the scroll position on city and issue pages, never to a clock. A page that assembles itself: not built, because there is no Methods page yet and no other page has room for a second moment.
+- 2026-12-07 · The 3D flip is on the issue page, and it is the reading's own text that turns to "How we know", with no box, radius or shadow. Reason: the city page has no cards by Cayden's reset, so a flipping card there would bring back what he removed. He was told.
+- 2026-12-07 · City and issue pages are day pages in a cool daylight (`#f3f6fa`), and the film grain is gone (Cayden asked for the cool paper). The front door is night. Reason: falling from night into the page reads as dawn, and warm cream paper with a high-contrast serif is the most common look of generated pages.
+- 2026-12-07 · The arrival is one moment with the fall: the fall ends in the city's light, the city page opens on the same light, and the light breaks into points that settle onto the head's lines. The lines are shown once. Reason: the reviewer found the earlier arrival drew the lines twice and passed through a dark frame.
+- 2026-12-08 · WebGL starts only after first paint, on the front door and for the arrival. Reason: the repaired test showed both asked for a context a few milliseconds before first paint.
+- 2026-12-07 · A closed stave draws one line, the official figure, with gap months as small ticks; the stave being read is drawn large with every voice (Cayden asked for the first half; the large open stave is how it was met). Reason: three thin lines and rose bands on nine rows were a tangle.
+- 2026-12-07 · The display serif is kept for a city's name, statements and the key to the score. Figures, sentences, labels and in-page headings are in the sans with tabular figures (Cayden's note 6). The city index keeps its serif names because he asked for the index to stay as it was.
+- 2026-12-07 · The city page's first screen is the name, the lead issue's lines, one caption that doubles as the legend, and "Read the score". Country, coordinates and the voice labels came off it. Reason: the count of five.
+- 2026-12-07 · The lead issue on a city page, and any sentence about a finding, come from one rule in `src/lib/finding.ts` (the longest gap, ties to the most recent). Reason: nothing on the site is chosen by hand or by a model.
+- 2026-12-07 · The front door reads the browser's time zone to choose which region to open on. It is read locally and sent nowhere. Without one the view is Europe to Asia (Cayden asked for the visitor's continent where the time zone gives it).
+- 2026-12-07 · Search on the front door names the nearest city with a page only when one is near, and otherwise says there is none nearby. Reason: offering a page on another continent as "nearest" misleads.
+- 2026-12-08 · The issue page's head is the breadcrumb, the measure's name, its official line and the figure sentence ending in "How we know". The separate "How we know" section is gone; each voice's reading turns over instead. The back of the official reading runs across the page under the line so the head keeps its height. Reason: the count of five, and one place for each voice's method.
+- 2026-12-08 · On the issue page a section's rule and its chart's lines are drawn as far as the page has been scrolled. Headings are not clipped. Reason: a half-shown heading reads as a fault in a still.
+- 2026-12-08 · The story's last step shows the city's other staves as one line each, names in a left column, and closes the stave that was read to its official line. Reason: it now matches what a city page looks like.
+- 2026-12-08 · On a phone, closing the city index returns focus to the Menu button. Reason: the link that opened it is back inside the folded menu.
+- 2026-12-08 · Held for Cayden: he suggested door B's real finding in large type as the story's first section, and his design notes a few minutes later said to keep the scroll story exactly as it is and to take things away. It is not built. If he wants it, the smallest form is the story's opening line, with no new section.
+
 ## Thread 4: official data at scale
 
 The method and evidence are in `v3/docs/feasibility/`. This is the list.

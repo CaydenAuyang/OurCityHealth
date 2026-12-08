@@ -443,3 +443,127 @@ The first sign-off, Cayden, 7 December 2026:
 1. The concept is signed off as built: the score, the stave rule (up means worse or louder, lower-is-worse lines drawn upside down with a note) and the day page with the Night strip.
 2. No sound.
 3. Every card's headline must use the same measure as its chart. This is rule 3 in section 6 and applies to every card on every page, including the question pages Thread 8 builds.
+
+## 15. Art direction: what changed and what stands
+
+Sections 1 to 13 describe the first version. The idea in them stands: three voices drawn as a score, each against its own average, with the stave rule, the headline rule, the trace convention, the budgets and the checks. How the pages look was redrawn on 7 and 8 December 2026 in an art direction thread, reviewed round by round by a separate reviewer acting as an Awwwards juror. Sections 15 to 25 describe the pages as they are now and replace sections 3, 4, 5, 7 and 8 where they differ.
+
+Cayden's decisions that shape these sections:
+
+- The front door is the Earth at night. Two other directions (one sentence per city, and a score that plays) were built and stopped.
+- The next step after choosing the door was to take things away. One big moment per page: the front door has the fall, the city page has the arrival. Nothing else moves unless the visitor causes it, and no two effects run at once.
+- A first screen holds at most five things, counting separate blocks of text and anything that moves by itself once the load moment is over. The reviewer counts this at 1440 by 900, 1920 by 1080, 1280 by 720, 820 by 1180 and 390 by 844.
+- The city page is a cool daylight, so falling from night into the page reads as dawn.
+- A closed stave draws only the official line. News and search appear when the stave opens.
+- The display serif is for the few big moments. Numbers, labels and anything under 20px are in the sans with tabular figures.
+- No text sits on lights without protection.
+
+Pages:
+
+| Page | First screen | Its one moment |
+| :-- | :-- | :-- |
+| Front door `/` | Wordmark, menu, the headline ending in the search field, one city label, one line of instruction | The fall into a city's light. On load the lights come on region by region over about a second and a half. |
+| City page `/{city}/` | Wordmark, menu, the city's name, one caption that is also the legend, "Read the score" | The arrival: the light breaks into points that settle onto the city's lines. On a direct load, one line draw. |
+| Issue page `/{city}/{issue}/` | Wordmark, menu, breadcrumb, the measure's name, the figure sentence ending in "How we know" | None of its own. Each reading turns over when asked. |
+
+## 16. The city page is one score
+
+There are no cards anywhere. A city page is one graphic: every issue's stave on one shared time axis, read from the top. The first screen is the city's name fitted to the window, with the lines of its lead issue drawn edge to edge under it. The lead issue is chosen by one rule in `src/lib/finding.ts` (the longest gap, ties to the most recent), never by hand. The caption under the lines names what they are and uses the line marks themselves as the legend. A second way of writing a city's name, where the data has one, is given once in the closing section of the page.
+
+Below the head comes "How to read it": one sentence in the display serif that uses the three line marks inline, and three short notes. Then the score (section 22), then a closing section with credits and what is not shown here yet.
+
+## 17. Colour
+
+By day (city and issue pages):
+
+| Token | Value | On Daylight | Use |
+| :-- | :-- | :-- | :-- |
+| `--daylight` | `#f3f6fa` | | Page |
+| `--ink` | `#0c1524` | 16.9:1 | Text, the official line |
+| `--ink-2` | `#3b4759` | 8.7:1 | Sentences |
+| `--ink-3` | `#566275` | 5.7:1 | Captions, axis text |
+| `--voice-news` | `#b06e00` | 3.8:1 | The news line (never text) |
+| `--search-blue` | `#2466cc` | 5.0:1 | The search line |
+| `--gap-rose` | `#d63a71` | 4.1:1 | Gap marks (never text) |
+| `--gap-text` | `#b40e57` | 6.2:1 | Rose where it is text |
+| `--rule` / `--rule-strong` | `#d3dbe6` / `#a3afc0` | | Rules |
+| `--staff` / `--staff-mid` | `#c6d0dd` / `#8794a8` | | Staff lines, the average line |
+
+The first version's warm paper was replaced: Cayden's note was that cream paper with a high-contrast serif is the most common look of generated pages, and the brief's own Daylight is cool. The film grain went with it. By night (front door) the ground is `#05070d`, text is white, news is Sodium `#ffb23f`, search is `#5b9bf0`. The arrival's light runs from `#fff6e2` at the city to `#ffd48f` at the far corner and is the only warm colour on a day page.
+
+A gap is a plain rose wash with a cap in the colour of the voice that parted. On a closed stave it is a small tick under the line.
+
+## 18. The shell
+
+- Masthead: the wordmark (the three line styles as its mark) and two links, Cities and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
+- Cities opens the city index over the page: every city's name with the marks of the voices it has. It holds focus while open and gives it back when closed (to the menu on a phone).
+- A page turn is a cross-document view transition. With reduced motion there is none.
+- The footer says "Free and non-commercial.", that every number is computed by code from a public data file, links to the data, the code and the issue tracker, and carries the sound switch (off until asked for) and the night lights credit.
+- "This goes somewhere" is a plain underlined link. The short line ending in a dot is used once, on the globe's city label.
+
+## 19. The motion budget and the seven effects
+
+One big moment per page. Everything else moves only when the visitor moves it, and never two things at once.
+
+| Effect | Where | How it fits the budget |
+| :-- | :-- | :-- |
+| Liquid pointer reveal | Front door | Caused by the visitor. A drop of four linked blobs follows the pointer with a soft edge that trails and settles, and brightens the lights under it. Pointer devices only; a touch screen has none. |
+| 3D fly-through | Front door | The front door's one moment: the fall into a city's light, started by choosing a city. |
+| Drag momentum | Front door | Caused by the visitor. The globe keeps turning after a drag and slows to rest. |
+| Particle disintegration | City page | The city page's one moment, joined to the fall so the two read as one: the light breaks into points that settle onto the city's lines. |
+| 3D flip | Issue page | Caused by the visitor. Each reading turns over to say how we know. The city page has no cards, so the flip went to the issue page, and it is the text itself that turns. |
+| Clip path reveals | City and issue pages | Tied to the scroll position, never to a clock: staves, chart lines and section rules are drawn as far as the page has been scrolled, and stay drawn. On a direct load the city page draws its head lines once; that is its load moment. |
+| A page that assembles itself | Not built | It was asked for "if it fits the Methods page". There is no Methods page yet, and neither the front door nor the city page has room for a second moment. |
+
+At rest nothing on any first screen moves: no running animation, no frame loop, no WebGL draw. The globe draws a frame only when something changes.
+
+Reduced motion: no fall, no arrival, no draw, no turn animation, no view transition. Every state is simply there.
+
+## 20. The front door
+
+A raw WebGL globe of the Earth at night (NASA Black Marble 2016), 300 KB script budget, started after first paint. Without WebGL or script the same view is a still image and the search still works.
+
+- Framing: it opens on the night side centred on a dense region. The region comes from the browser's time zone, read locally and sent nowhere; without one it is Europe to Asia. The globe is larger than the window so the lit surface fills it, the city glow is lifted from the Black Marble image, and the limb has a thin line of atmosphere. A phone has its own framing with the lights above the headline.
+- Load moment: the lights come on region by region over about a second and a half. No loader.
+- Headline: three lines, each ruled with its voice's line style, and the three rules run on to one city's light. The fourth line is the search field ("in your city").
+- Search: answers for cities with a page, and for places without one it names the nearest page when one is near, or says there is none nearby.
+- Lights with a page are ringed. One city label is shown at a time, on a dark backing, and it moves aside when it would sit on lights. The picture is dimmed under the headline.
+- The drop, the drag and the fall are in section 19. Keyboard: the globe takes focus, the arrow keys turn it, Enter opens the labelled city.
+
+## 21. Daylight and the arrival
+
+The fall ends by filling the window with the city's light. The city page opens on that same light, drawn first in CSS so nothing flashes, then by a small WebGL canvas that erodes it from the far edges inward and sends points from around the fall point to their places along the head's lines. The lines are shown once, when the points have landed; they are not drawn a second time. It takes about a second and a half, and any key or press ends it at once. `src/scripts/arrive-light.ts` holds the light's colours and shape for both pages, so the last frame of one and the first frame of the other match.
+
+The night-to-day turn is the point: the front door is night, the page you fall into is day.
+
+## 22. The score
+
+`src/components/Score.astro`, `src/styles/score.css`, `src/scripts/score.ts`.
+
+- Every stave is a thin row that stays in view: its name in a column on the left, the average line, and one line, the official figure (or the first voice where there is none). Gap months are small rose ticks under the line. An issue with nothing to draw keeps its row and says so.
+- The stave being read is drawn large at the top of its reading: five staff lines, every voice, gap washes, and a label at the end of each line. It sits on the same time axis as the rows. Rows above and below stay stuck to the top and bottom of the window, so the whole city is always in sight.
+- The reading under an open stave is the figure and its sentence in the sans, with attention and the latest gap beside it. The measure's name is a link to the issue page and stays pinned while its reading is on screen.
+- Drawing is tied to scroll: rows draw as the score comes into view, and an open stave draws as its reading is scrolled through.
+- The playhead: move along any stave, or touch it, and every stave reads out that month. On the keyboard, arrows move a month, Shift with arrows a year, Home and End go to the ends, Up and Down change stave, Escape leaves. The values come from the published data files, so the trace test covers them.
+- In windows under 34rem high the score falls back to plain flow.
+
+## 23. The issue page and the reading that turns over
+
+The head is the breadcrumb, the measure's name in the display serif, the official line alone drawn edge to edge (the attention lines where an issue has no official measure), and under the line's end the sentence that reads it, ending in its own control, "How we know". Pressing it turns the sentence over in 3D about its middle line to show where the figure comes from, how it was built, its caveats and any check still open. In the head, the back runs across the page in columns under the line, so the head keeps its height and the line does not move. News and search each have a reading that turns the same way.
+
+It is the text that turns: no box, no radius, no shadow, no card. The side turned away is `inert`. Focus follows the turn. Without script both sides are in the page one after the other. With reduced motion the sides swap with no turn. `src/components/Turn.astro`, `src/scripts/turn.ts`.
+
+Below: the voices over time in real units (one panel per voice, shared time axis, no dual axes) with the table behind it, the same lines on one stave, where the voices parted, what the search voice follows, and sources. Section headings are in the sans, in the margin.
+
+## 24. Type
+
+- Display: Noto Serif Display Variable, condensed and light. It is used for a city's name (fitted to the window), a statement (`--d-say`: the front door's headline, the story's lines, an issue's title, the footer's line), and a statement at reading distance (`--d-quote`: the key to the score, the closing section's heading). The city index sets its names in it as well.
+- Everything else is Archivo Variable: sentences, figures, labels, headings inside pages, tables and axes. Figures are tabular and lining. The figure that opens a reading is the sans at two and a half times its sentence.
+- Sizes: body 17px, small 15px, label 13px. Nothing is smaller than 13px.
+
+## 25. Fallbacks and checks
+
+- No script: every page reads in full; the front door is a still with a link to the city list; both sides of every reading are in the page.
+- No WebGL: the front door is the still with working search; the city page has no arrival.
+- Reduced motion: section 19.
+- `tests/pages.spec.ts` checks, on a desktop and a phone profile: script budgets, no sideways scroll, nothing loaded from another origin, one h1, reduced motion, no script, the score's shared axis, keyboard reading of staves and charts, the playhead against the sentences, the turning reading and its focus, scroll-tied reveals, WebGL only after first paint, the front door's search and keyboard path, nothing moving at rest, and the first-screen count of five.

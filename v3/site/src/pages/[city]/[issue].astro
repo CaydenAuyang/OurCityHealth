@@ -389,6 +389,7 @@ const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
   .ihead:has(.ihead__line) .ihead__says :global(.turn__face--front),
   .ihead:has(.ihead__line) .ihead__says > .say {
     justify-self: end;
+    left: auto;
     width: calc((100% - var(--s-7)) * 5 / 12);
   }
   .ihead__says .how {
@@ -668,6 +669,7 @@ const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
     .ihead:has(.ihead__line) .ihead__says :global(.turn__face--front),
     .ihead:has(.ihead__line) .ihead__says > .say {
       width: auto;
+      left: 0;
       justify-self: stretch;
     }
     .block > h2,

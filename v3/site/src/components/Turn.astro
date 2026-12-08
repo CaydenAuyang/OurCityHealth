@@ -56,10 +56,20 @@ const { id } = Astro.props;
   html:not(.js) .turn__face--back {
     margin-top: var(--s-4);
   }
-  /* With script the turn is as tall as the side that shows (scripts/turn.ts sets --turn-h
-     and the axis), so a long back never leaves a hole under a short front. */
+  /* With script the turn is as tall as the side that shows, so a long back never leaves a
+     hole under a short front. The side turned away is taken out of the flow in CSS, so the
+     page is laid out right before any script runs; scripts/turn.ts then sets --turn-h and
+     the axis so the change of height can be eased. */
   .js .turn {
+    position: relative;
     height: var(--turn-h, auto);
+  }
+  .js .turn:not(.is-turned) .turn__face--back,
+  .js .turn.is-turned .turn__face--front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
   }
   .js .turn__face {
     transform-origin: 50% var(--turn-axis, 50%);

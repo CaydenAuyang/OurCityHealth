@@ -3,25 +3,51 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": [
+        "http://localhost/",
         "http://localhost/london/",
         "http://localhost/new-york/",
         "http://localhost/hong-kong/",
         "http://localhost/london/safety/",
-        "http://localhost/new-york/economy/",
-        "http://localhost/hong-kong/housing/"
+        "http://localhost/hong-kong/housing/",
+        "http://localhost/new-york/housing/"
       ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox",
-        "onlyCategories": ["performance", "accessibility"]
+        "onlyCategories": [
+          "performance",
+          "accessibility"
+        ]
       }
     },
     "assert": {
       "assertions": {
-        "largest-contentful-paint": ["error", { "maxNumericValue": 2000, "aggregationMethod": "median" }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05, "aggregationMethod": "median" }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 153600 }],
-        "categories:accessibility": ["error", { "minScore": 0.95 }]
+        "largest-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 2000,
+            "aggregationMethod": "median"
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.05,
+            "aggregationMethod": "median"
+          }
+        ],
+        "resource-summary:script:size": [
+          "error",
+          {
+            "maxNumericValue": 153600
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.95
+          }
+        ]
       }
     },
     "upload": {
