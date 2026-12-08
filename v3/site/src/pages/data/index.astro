@@ -1,0 +1,89 @@
+---
+// Data and downloads: every file the pages are built from, published unchanged under /data/.
+import '../../styles/page.css';
+import Num from '../../components/Num.astro';
+import PageHead from '../../components/PageHead.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { listedCities, loadManifest } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const man = loadManifest();
+const repo = 'https://github.com/CaydenAuyang/OurCityHealth/blob/v3';
+const top = man.files.filter((f) => !f.path.includes('/'));
+const about: Record<string, string> = {
+  'cities.json': 'Every city: its names, country, coordinates, and which voices are published for which issues, with the area each voice covers.',
+  'methods.json': 'The issue list, every publishing check and its threshold, the models behind the news labels, and the study’s results.',
+  'status.json': 'For every city and voice: whether it is published, which checks failed, and when the next figure was expected.',
+  'alignment.json': 'How closely the voices move together, city by city and issue by issue, with intervals.',
+  'baseline.json': 'The places lit on the globe.',
+  'manifest.json': 'The data version, the inputs it was built from, and a fingerprint and size for every file.',
+};
+const folders = [
+  { dir: 'official', what: 'One file per city and issue: the indicator, its unit, which way is worse, every value with its period, the source, its terms of use, when it was retrieved, marked breaks and the publishing checks.', example: 'official/new-york/economy.json' },
+  { dir: 'news', what: 'One file per city: the outlet panel, stories a month, and for each issue the share of stories, with the publishing checks.', example: 'news/new-york.json' },
+  { dir: 'search', what: 'One file per city: the search area, the searches followed for each issue, and their share of all searches followed.', example: 'search/new-york.json' },
+  { dir: 'gaps', what: 'One file per city: the periods in which the official figure and attention moved in opposite directions.', example: 'gaps/new-york.json' },
+  { dir: 'validation', what: 'One file per city: the models that labelled the news, the checked sample and how well they agreed, issue by issue.', example: 'validation/new-york.json' },
+  { dir: 'schemas', what: 'A JSON Schema for every kind of file, so the files can be checked by anyone.', example: 'schemas/official.schema.json' },
+].map((f) => ({ ...f, has: man.files.some((x) => x.path === f.example) || f.dir === 'schemas' }));
+const listed = new Set(listedCities().map((c) => c.id));
+const kb = (f: (typeof man.files)[number]) => ({ v: f.bytes.v, from: [f.bytes.ptr], derive: 'identity' as const, scale: 0.001, decimals: 0, suffix: ' KB' });
+---
+
+<Base title="Data and downloads" description="Every data file OurCityHealth is built from, published unchanged, with what each one holds and the terms its figures come under.">
+  <div class="pg">
+    <PageHead title="Data and downloads">
+      Every page is built from these files, and they are published here unchanged. Anything on the site can be checked against them.
+      {man.dataVersion && (<> This is data version <Traced t={man.dataVersion} />{man.asOf && (<>, as of <Traced t={man.asOf} /></>)}.</>)}
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="files-h">
+      <h2 id="files-h">Files</h2>
+      <div>
+        <ul class="pg-list">
+          {top.map((f) => (
+            <li>
+              <a href={`${base}/data/${f.path}`}><span class="ul">{f.path}</span></a> <span class="dsize"><Num n={kb(f)} /></span>
+              {about[f.path] && <span class="pg-list__meta">{about[f.path]}</span>}
+            </li>
+          ))}
+          {folders.filter((f) => f.has).map((f) => (
+            <li>
+              <span class="dfolder">{f.dir}/</span>
+              <span class="pg-list__meta">{f.what} For example, <a href={`${base}/data/${f.example}`}>{f.example}</a>.</span>
+            </li>
+          ))}
+        </ul>
+        <p class="pg-note">A file for a city is named by the city's id, the last part of its page's address. {listed.size > 0 && 'Every city in the city index has one.'}</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="terms-h">
+      <h2 id="terms-h">Terms</h2>
+      <div class="prose">
+        <p>Official figures stay under their publisher's own terms. Each file records them under <code>source.license</code>, with the credit line the publisher asks for, and each issue page shows both. Please keep that credit when you reuse a figure.</p>
+        <p>The figures for Hong Kong, New York and London that come from the study the site grew out of are shared under the study's license, <span data-trace-exempt="name">Creative Commons Attribution 4.0</span>. The site's code is under the MIT license.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="build-h">
+      <h2 id="build-h">How the files are made</h2>
+      <div class="prose">
+        <p>The files are written only by the pipeline, never by hand, and a test fails if a file differs from what the pipeline builds. The contract they follow is <a href={`${repo}/v3/docs/DATA_CONTRACT.md`} rel="noopener"><code>DATA_CONTRACT.md</code></a>{man.contract && (<>, version <Traced t={man.contract} /></>)}, and the pipeline is in <a href={`${repo}/v3/pipeline`} rel="noopener"><code data-trace-exempt="name">v3/pipeline</code></a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .dsize {
+    font-size: var(--t-small);
+    color: var(--fg-3);
+    margin-left: 0.4em;
+  }
+  .dfolder {
+    font-weight: 600;
+    color: var(--fg);
+  }
+</style>

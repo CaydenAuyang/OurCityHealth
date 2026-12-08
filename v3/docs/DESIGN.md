@@ -521,7 +521,7 @@ One big moment per page. Everything else moves only when the visitor moves it, a
 | Particle disintegration | City page | The city page's one moment, joined to the fall so the two read as one: the light breaks into points that settle onto the city's lines. |
 | 3D flip | Issue page | Caused by the visitor. Each reading turns over to say how we know. The city page has no cards, so the flip went to the issue page, and it is the text itself that turns. |
 | Clip path reveals | City and issue pages | Tied to the scroll position, never to a clock: staves, chart lines and section rules are drawn as far as the page has been scrolled, and stay drawn. On a direct load the city page draws its head lines once; that is its load moment. |
-| A page that assembles itself | Not built | It was asked for "if it fits the Methods page". There is no Methods page yet, and neither the front door nor the city page has room for a second moment. |
+| A page that assembles itself | Methods page | The Methods page's one moment, caused by the scroll (Thread 8). One real stave is built step by step beside the words: the published figure in its own units, its twelve-month average, then the turn to the staff, the other voices and the gaps. Each part is drawn as far as its step has been read and comes back out on the way up. Reduced motion: each part is in or out. Without script: the finished stave. |
 
 At rest nothing on any first screen moves: no running animation, no frame loop, no WebGL draw. The globe draws a frame only when something changes.
 

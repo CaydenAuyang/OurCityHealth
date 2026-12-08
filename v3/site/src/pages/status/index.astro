@@ -1,0 +1,135 @@
+---
+// What is shown and what is not, city by city, read from status.json. A series past its expected
+// update is hidden by rule (BRIEF.md section 5) and listed here.
+import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadStatus, type StatusCell } from '../../lib/data';
+import { periodLabel } from '../../lib/format';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const s = loadStatus();
+const issues = s.cities[0]?.city.issues.map((i) => ({ id: i.id, name: i.name })) ?? [];
+const stale = s.cities.flatMap((c) => c.official.filter((x) => x.stale).map((x) => ({ c, x })));
+const day = (t: { text: string }) => {
+  const [y, mo, d] = t.text.split('-').map(Number);
+  return d ? `${Number(d)} ${periodLabel(`${y}-${String(mo).padStart(2, '0')}`)}` : periodLabel(t.text);
+};
+const mark = (x?: StatusCell) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : 'open');
+const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: s.gatesFrozen ? 'Hidden: a check failed' : 'Check still open' };
+---
+
+<Base title="Status" description="Which voices are shown for each city, which checks are still open, and which official series are past their expected update.">
+  <div class="pg">
+    <PageHead title="Status">
+      {s.asOf ? (<>Figures as of <span data-trace={s.asOf.ptr}>{day(s.asOf)}</span>{s.dataVersion && (<>, data version <Traced t={s.dataVersion} /></>)}. </>) : ''}
+      What is shown for each city, and what is not yet.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="stale-h">
+      <h2 id="stale-h">Past their expected update</h2>
+      {
+        stale.length ? (
+          <div class="pg-scroll">
+            <table class="pg-table">
+              <thead>
+                <tr><th scope="col">City</th><th scope="col">Issue</th><th scope="col">Newest figure ends</th><th scope="col">Next was expected by</th></tr>
+              </thead>
+              <tbody>
+                {stale.map(({ c, x }) => (
+                  <tr>
+                    <th scope="row"><a href={`${base}/${c.city.id}/${x.issue}/`}>{c.city.name}</a></th>
+                    <td>{issues.find((i) => i.id === x.issue)?.name}</td>
+                    <td>{x.last && <span data-trace={x.last.ptr}>{day(x.last)}</span>}</td>
+                    <td>{x.expected && <span data-trace={x.expected.ptr}>{day(x.expected)}</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="pg-say">None. Every official series is within its expected update.</p>
+        )
+      }
+      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
+    </section>
+
+    <section class="pg-block" aria-labelledby="all-h">
+      <h2 id="all-h">Every city</h2>
+      <p class="pg-note">
+        Official figures by issue, then news and search for the city as a whole. <span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span>
+      </p>
+      <div class="pg-scroll">
+        <table class="pg-table st-table">
+          <thead>
+            <tr>
+              <th scope="col">City</th>
+              {issues.filter((i) => s.cities.some((c) => c.official.some((x) => x.issue === i.id))).map((i) => <th scope="col">{i.name}</th>)}
+              <th scope="col">News</th>
+              <th scope="col">Search</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.cities.map((c) => (
+              <tr>
+                <th scope="row"><a href={`${base}/${c.city.id}/`}>{c.city.name}</a></th>
+                {issues
+                  .filter((i) => s.cities.some((cc) => cc.official.some((x) => x.issue === i.id)))
+                  .map((i) => {
+                    const k = mark(c.official.find((x) => x.issue === i.id));
+                    return <td><span class={`st st--${k}`}><span class="visually-hidden">{word[k]}</span></span></td>;
+                  })}
+                <td><span class={`st st--${mark(c.news)}`}><span class="visually-hidden">{word[mark(c.news)]}</span></span></td>
+                <td><span class={`st st--${mark(c.search)}`}><span class="visually-hidden">{word[mark(c.search)]}</span></span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .st {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    white-space: nowrap;
+    margin-right: 1.2em;
+  }
+  .st::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    flex: none;
+  }
+  .st--shown::before {
+    background: var(--ink);
+  }
+  .st--open::before {
+    background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+  }
+  .st--stale::before {
+    border-color: var(--gap-text);
+    background: repeating-linear-gradient(45deg, var(--gap-text) 0 1.5px, transparent 1.5px 4px);
+  }
+  .st--none::before {
+    border-color: var(--rule-strong);
+  }
+  .st-table td,
+  .st-table thead th:not(:first-child) {
+    text-align: center;
+    padding-right: 0.8em;
+    padding-left: 0.8em;
+  }
+  .st-table td .st {
+    margin: 0;
+  }
+  .st-table th[scope='row'] a {
+    color: var(--fg);
+  }
+</style>

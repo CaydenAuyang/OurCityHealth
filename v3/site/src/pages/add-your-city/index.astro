@@ -1,0 +1,43 @@
+---
+import '../../styles/page.css';
+import Num from '../../components/Num.astro';
+import PageHead from '../../components/PageHead.astro';
+import Base from '../../layouts/Base.astro';
+import { loadMethods } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+const repo = 'https://github.com/CaydenAuyang/OurCityHealth';
+const body = ['City and country:', '', 'Official statistics for the city (links):', '', 'Local news outlets that cover it:', '', 'Anything else we should know:', ''].join('\n');
+const href = `${repo}/issues/new?${new URLSearchParams({ title: 'Add a city: ', labels: 'v3-add-city', body }).toString()}`;
+---
+
+<Base title="Add your city" description="How cities get a page on OurCityHealth, and how to suggest one, with the official sources and local outlets that would let it pass.">
+  <div class="pg">
+    <PageHead title="Add your city">
+      Cities are not picked by hand. Every city in the list of places the site follows is tried, and a city gets a page when its figures pass the checks. You can help a city get there.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="what-h">
+      <h2 id="what-h">What a city needs</h2>
+      <div class="prose">
+        <h3>Official statistics</h3>
+        <p>An official series for an issue, published for the city or its metro area{m.official.years && (<>, with at least <Num n={{ v: m.official.years.v, from: [m.official.years.ptr], derive: 'identity', decimals: 0 }} /> years of figures</>)}, updated on a known timetable, and under terms that let a free, non-commercial site show it.</p>
+        <h3>Local news</h3>
+        <p>{m.news.outlets ? (<>At least <Num n={{ v: m.news.outlets.v, from: [m.news.outlets.ptr], derive: 'identity', decimals: 0 }} /> local outlets</>) : 'Several local outlets'} that have covered the city every month for years and appear in the open news record the site reads.</p>
+        <h3>Search</h3>
+        <p>Search figures for the city itself or its named metro area. Figures for a whole country or region are not enough.</p>
+        <p>A city can have a page with official figures alone. News and search are added when they pass their own checks. The <a href={`${base}/methods/`}>methods</a> give every check.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="ask-h">
+      <h2 id="ask-h">Suggest a city</h2>
+      <div class="prose">
+        <p>The most useful suggestion names the official sources and the local outlets. Suggestions are kept in the open, as issues on the site's code repository, and need a free GitHub account.</p>
+        <p><a href={href} rel="noopener"><span class="ul">Suggest a city</span></a></p>
+        <p>A suggestion cannot promise a page. A city is added when its figures pass, and the checks are the same for every city.</p>
+      </div>
+    </section>
+  </div>
+</Base>
