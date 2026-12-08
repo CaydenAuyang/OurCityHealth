@@ -3,6 +3,7 @@
     python -m och_pipeline news discover   # BigQuery: which hosts write about which city
     python -m och_pipeline news publishers # read outlets' home pages for their publisher
     python -m och_pipeline news panels     # choose outlet panels (no network)
+    python -m och_pipeline news prune      # after a pull: drop newly excluded outlets only
     python -m och_pipeline news extract    # BigQuery: panel items, city filter, sample
     python -m och_pipeline news estimate   # labeling cost estimate (no network)
     python -m och_pipeline news label --approved-usd N   # submits batches
@@ -304,6 +305,28 @@ def step_panels(args) -> None:
     need = config.load("gates")["news"]["min_outlets_every_month"]
     ok = sum(1 for outs in chosen.values() if len(outs) >= need)
     print(f"panels: {len(chosen)} cities with any outlet, {ok} with {need} or more")
+
+
+def step_prune(args) -> None:
+    """Drop outlets that are now on the exclusion list from panels.json, adding none.
+
+    For use after a pull: a fresh ``panels`` run would let new outlets in that were never
+    extracted."""
+    c = cfg()
+    excluded = {panels.domain(h) for h in exclude_hosts(c)}
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    dropped = {}
+    for city, outs in chosen.items():
+        keep = [
+            o
+            for o in outs
+            if o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded
+        ]
+        if len(keep) != len(outs):
+            dropped[city] = sorted({o["host"] for o in outs} - {o["host"] for o in keep})
+        chosen[city] = keep
+    (WORK / "panels.json").write_text(dumps(chosen), encoding="utf-8")
+    print(f"pruned: {dropped or 'nothing'}")
 
 
 def step_extract(args) -> None:
@@ -759,6 +782,7 @@ STEP_NAMES = [
     "discover",
     "publishers",
     "panels",
+    "prune",
     "extract",
     "estimate",
     "label",
@@ -791,6 +815,7 @@ def main(args: argparse.Namespace) -> int:
     steps = {
         "discover": step_discover,
         "panels": step_panels,
+        "prune": step_prune,
         "publishers": step_publishers,
         "extract": step_extract,
         "estimate": step_estimate,
