@@ -27,7 +27,10 @@ DOC = PIPELINE.parent / "docs" / "feasibility" / "stale.md"
 
 # Study series (Hong Kong, London, New York) are read from the fall study's frozen inputs; only
 # the ones in config/official/study_refetch.yml are downloaded again.
-STUDY_NOTE = "study copy, not downloaded again: the source may hold newer values"
+STUDY_NOTE = (
+    "the fall study's copy, which is not downloaded again; this is on our side, and the fix "
+    "is a refetch in config/official/study_refetch.yml"
+)
 
 
 def late() -> list[dict]:
@@ -105,9 +108,10 @@ def _fbi_latest(r: dict) -> None:
     r["asked"] = f"FBI Crime Data Explorer download of {ori}, retrieved " + "/".join(
         snapshot.retrieved_dates("us", [f"fbi_violent_{ori}.json"])
     )
-    r["note"] = (
-        f"the agency's last month with offenses is {max(months)}; later months up to "
-        f"{max(reported)} are reported as zero"
+    r["note"] = f"the agency's last month with offenses at the FBI is {max(months)}" + (
+        f"; months after it, up to {max(reported)}, are reported as zero"
+        if max(reported) > max(months)
+        else "; the FBI holds no later month for it"
     )
 
 
@@ -151,7 +155,7 @@ def run() -> dict:
 WORDS = {
     "source_delay": "Source delay: the source has nothing newer",
     "fetch_problem": "Fetch problem: the source has newer values than our copy",
-    "study": "Study series not downloaded again",
+    "study": "Our side: a study series never downloaded again",
     "source_has_nothing": "The source no longer lists the series",
 }
 

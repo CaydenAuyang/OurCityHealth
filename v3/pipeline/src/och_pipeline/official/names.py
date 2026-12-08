@@ -1,7 +1,9 @@
 """The name a city is shown under, and ``python -m och_pipeline official names``.
 
-Rule (2026-12-08): a city is shown under its English name, and the English name is the English
-label of the city's Wikidata item. The v2 gazetteer mixes forms (Köln and Sevilla beside Munich
+Rule (2026-12-08): a city is shown under its English name. If English Wikipedia has an article
+for the city under the gazetteer name, that name is English already. Otherwise the English name
+is the English label of the city's Wikidata item, found through the Wikipedia of the country's
+language. The v2 gazetteer mixes forms (Köln and Sevilla beside Munich
 and Vienna); Wikidata's English labels follow English usage (Cologne, Seville, Munich, Kraków).
 Where the gazetteer gives another form in a country whose language is not English, that form is
 kept as ``name_local``. The id never changes: it was made from the gazetteer name.
@@ -121,7 +123,11 @@ def lookup(cities) -> dict[str, dict]:
             xy = _coord(e)
             label = e.get("labels", {}).get("en", {}).get("value")
             if xy and label and _km(c.lat, c.lon, *xy) <= MAX_KM:
-                found[c.id] = {"name": label, "wikidata": e["id"], "gazetteer_name": c.name}
+                # An English Wikipedia article under the gazetteer name means that name is
+                # already English ("Brussels", whose item is labelled for the region).
+                name = c.name if site == "enwiki" else label
+                found[c.id] = {"name": name, "wikidata": e["id"], "gazetteer_name": c.name}
+                found[c.id]["via"] = site
     return found
 
 
