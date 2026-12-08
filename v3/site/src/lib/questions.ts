@@ -1,12 +1,12 @@
 // Question pages: one per city and issue whose official figure can answer "is it going up?"
 // The answer is worked out from the same comparison the reading under it makes, so the word
 // in large type and the sentence can never disagree (DESIGN.md section 6, rule 3).
-import { fallbackQuestion, questions } from '../config/questions';
+import { fallbackQuestion, phrases, questions } from '../config/questions';
 import { site } from '../config/site';
 import type { CityVM, IssueVM, OfficialComponent, OfficialVM } from './data';
 import { listedCities } from './data';
 import { COUNT_UNIT } from './rankings';
-import { decimalsOf, officialReading, type Reading } from './sentence';
+import { decimalsOf, officialReading, type Part, type Reading } from './sentence';
 import { monthIndex, type Derived } from './series';
 
 export type Way = 'up' | 'down' | 'same';
@@ -32,6 +32,18 @@ export interface QuestionVM {
   answer?: Answer;
   /** One per component with a reading (two for a measure like NO2 and PM10). */
   parts: { k: OfficialComponent; reading: Reading; answer?: Answer; fiveYears?: { now: Derived; then: Derived } }[];
+}
+
+/** The hand-written words that follow the figure (config/questions.ts `phrases`), with the stored unit where they name it. */
+function phraseFor(o: OfficialVM, k: OfficialComponent): Part[] | undefined {
+  const p = phrases[o.title];
+  const words = typeof p === 'string' ? p : p && k.name ? p[k.name] : undefined;
+  if (!words) return undefined;
+  const [before, after] = words.split('{unit}');
+  const out: Part[] = [' ', before];
+  if (after !== undefined) out.push({ text: o.unitShort, from: [o.unitShortT.ptr] }, after);
+  // "%" joins the figure, so the words after it need no extra space: " of the workforce".
+  return out.filter((x) => x !== '');
 }
 
 const slugify = (s: string): string =>
@@ -154,7 +166,7 @@ export function loadQuestions(): QuestionVM[] {
       const o = issue.official;
       if (!o || o.stale) return [];
       const parts = o.components.flatMap((k) => {
-        const reading = officialReading(o, k);
+        const reading = officialReading(o, k, { phrase: phraseFor(o, k), brief: true });
         if (!reading || reading.figure.length === 0) return [];
         return [{ k, reading, answer: answerFor(o, k, decimalsOf(o, k)), fiveYears: fiveYears(o, k) }];
       });

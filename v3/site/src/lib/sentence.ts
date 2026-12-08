@@ -61,7 +61,7 @@ export interface Reading {
  * - annual figures: the latest year against the year before;
  * - price indices: the change on a year earlier, now and a year ago.
  */
-export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | undefined {
+export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phrase?: Part[]; brief?: boolean } = {}): Reading | undefined {
   if (!k.latest) return undefined;
   const when = period(k.latest.period);
   if (o.displayKind === 'yoy') {
@@ -75,7 +75,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
       const before = k.display.find((x) => x.t === d.t - 12);
       const rest: Part[] = [' in the year to ', dWhen];
       if (before) rest.push(`, after ${before.v >= 0 ? 'a rise' : 'a fall'} of `, dNum(before), ' the year before');
-      rest.push('. ', when, ' cannot be compared: the same month a year before was not published.');
+      rest.push('.');
+      if (!opts.brief) rest.push(' ', when, ' cannot be compared: the same month a year before was not published.');
       return { figure: [`${d.v >= 0 ? 'Up' : 'Down'} `, dNum(d)], rest };
     }
     const figure: Part[] = [`${k.rate.v >= 0 ? 'Up' : 'Down'} `, num(k.rate, { abs: true, decimals: 1, suffix: '%' })];
@@ -102,11 +103,14 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
     const avg = (x: typeof d): NumPart => ({ v: x.v, from: x.from, derive: x.derive, decimals: dec, suffix });
     const dWhen: TextPart = { text: periodEndLabel(d.period), from: [d.from[d.from.length - 1].replace(/\/value$/, '/period')] };
     const rest: Part[] = [];
+    if (opts.phrase) rest.push(...opts.phrase, ' on average over the year to ', dWhen);
+    else {
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
     if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
     // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
+    }
     const before = k.trend.find((x) => x.t === d.t - 12);
     if (before) {
       if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
@@ -121,8 +125,11 @@ export function officialReading(o: OfficialVM, k: OfficialComponent): Reading | 
   const figure: Part[] = [num(k.latest, { decimals: dec, suffix })];
   // A component's name is a stored string and can carry digits (NO2, PM10), so it keeps its pointer.
   const rest: Part[] = [];
-  if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-  if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+  if (opts.phrase) rest.push(...opts.phrase);
+  else {
+    if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+  }
   rest.push(' in ', when);
   if (k.yearAgo) {
     if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');

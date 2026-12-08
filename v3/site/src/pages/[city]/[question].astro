@@ -4,6 +4,7 @@
 // same measure (DESIGN.md section 6, rule 3). The issue page has everything else.
 import '../../styles/page.css';
 import HeadLines from '../../components/HeadLines.astro';
+import { plainNote } from '../../config/notes';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -31,6 +32,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const only = { ...issue, news: undefined, search: undefined, gaps: [] };
 const win = o.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
 const word = answerWords(q.answer, q.parts.length);
+const plain = plainNote(o.caveats);
 const rule = chanceRange(o, o.components[0], 1, 1)?.rule;
 const countRule = rule === 'chance';
 const rareRule = rule === 'swing';
@@ -122,7 +124,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
           )
         }
         <dt>Keep in mind</dt>
-        <dd><Traced t={o.caveatsT} /></dd>
+        <dd>{plain ?? <Traced t={o.caveatsT} />}</dd>
       </dl>
       <p class="pg-note">
         "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight. {
