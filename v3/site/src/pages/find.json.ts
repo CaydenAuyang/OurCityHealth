@@ -7,7 +7,7 @@ export const GET: APIRoute = () =>
     JSON.stringify(
       allPages()
         .filter((p) => p.kind !== 'home')
-        .map((p) => [p.title, p.path, p.kind, p.country ?? '']),
+        .map((p) => [p.title, p.path, p.kind, p.country ?? '', p.also ?? '']),
     ),
     { headers: { 'content-type': 'application/json' } },
   );

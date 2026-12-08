@@ -125,6 +125,8 @@ const voicesOf = (c: (typeof cities)[number]) => ({
       <button type="button" class="mast__menu" data-menu aria-expanded="false" aria-controls="mast-nav"><span class="ul" data-menu-word>Menu</span></button>
       <nav class="mast__nav" id="mast-nav" aria-label="Site">
         <a href="#cities" data-cities-open aria-controls="cities" aria-expanded="false"><span class="ul">Cities</span></a>
+        <a href={`${base}/rankings/`}><span class="ul">Rankings</span></a>
+        <a href={`${base}/find/`}><span class="ul">Find</span></a>
         <a href={how}><span class="ul">How to read it</span></a>
       </nav>
     </header>
@@ -134,6 +136,22 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     </main>
 
     <footer class="foot" data-theme="night">
+      {/* The pages about the site come first, so they are one screen from the end of any page's content. */}
+      <nav class="foot__site" aria-label="The site">
+        <ul class="label">
+          <li><a href={`${base}/methods/`}><span class="ul">How it works</span></a></li>
+          <li><a href={`${base}/rankings/`}><span class="ul">Rankings</span></a></li>
+          <li><a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a></li>
+          <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
+          <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>
+          <li><a href={`${base}/status/`}><span class="ul">Status</span></a></li>
+          <li><a href={`${base}/about/`}><span class="ul">About</span></a></li>
+          <li><a href={`${base}/changelog/`}><span class="ul">Changelog</span></a></li>
+          <li><a href={`${base}/report/`}><span class="ul">Report a problem</span></a></li>
+          <li><a href={`${base}/add-your-city/`}><span class="ul">Add your city</span></a></li>
+          <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
+        </ul>
+      </nav>
       <section class="foot__cities" id="cities" aria-labelledby="cities-h" data-cities>
         <div class="foot__cities-head">
           <h2 id="cities-h" class="label">Cities</h2>
@@ -170,17 +188,6 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         <div class="foot__cols">
           <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
           <ul class="label foot__links">
-            <li><a href={`${base}/methods/`}><span class="ul">How it works</span></a></li>
-            <li><a href={`${base}/rankings/`}><span class="ul">Rankings</span></a></li>
-            <li><a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a></li>
-            <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
-            <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>
-            <li><a href={`${base}/status/`}><span class="ul">Status</span></a></li>
-            <li><a href={`${base}/about/`}><span class="ul">About</span></a></li>
-            <li><a href={`${base}/changelog/`}><span class="ul">Changelog</span></a></li>
-            <li><a href={`${base}/report/`}><span class="ul">Report a problem</span></a></li>
-            <li><a href={`${base}/add-your-city/`}><span class="ul">Add your city</span></a></li>
-            <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
             {
               sound && (
                 <li>
