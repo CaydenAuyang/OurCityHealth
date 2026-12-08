@@ -516,3 +516,37 @@ The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left 
   "Jul 2025-Jun 2026" reads "June 2026".
 - **The search directory is grouped by country.** On a phone each country is folded until tapped.
   As built every group is open, so without script the page is still the whole directory.
+
+### Thread 8, part 5: the alignment pages (2026-12-08)
+
+- **A pair is shown only where `alignment.json` publishes it**, with its band as the headline and
+  its figures under it (correlation, likely range, months of yearly change, steadiness). The band
+  is read off the likely range, so the words never rest on the single figure. Reason: the band is
+  what the pipeline committed to before any result; the point estimate alone overstates certainty.
+- **Where a gap was looked for and none confirmed, the issue page says so and adds that this does
+  not mean the voices agree.** Reason: Hong Kong, New York and London have no confirmed gap under
+  version 2 of the gap rule, and silence would read as agreement.
+- **The city page states the city-level figure once**, in "How to read it", with a link to the
+  whole table. The shaded-band note appears only where a city has a confirmed gap, and the
+  dashed-rule note only where a series on the page has a recorded break.
+- **One page, `/alignment/`, lists every reading, city by city and issue by issue.** A cell is a
+  band name or "Not shown"; places in order appear only where the pipeline set a rank (none do
+  today, since no intervals separate). It also says how many pairs were tested for gaps and that
+  none was confirmed. Reason: a reader who wants to compare across issues should not have to open
+  every issue page, and the page shows the unpublished pairs as gaps in coverage rather than
+  hiding them.
+- **With no gap to lead with, the city head now leads with the issue where a shown voice most
+  clearly moved with the official figure** (how far the likely range sits from zero, from
+  `clearness` in `lib/alignment.ts`; news-against-search pairs do not count). Failing that, the
+  old rule: the issue with the most official figures to draw. New York now leads with the economy
+  (searches "Closely together"), Hong Kong with the economy; London has no published pair and is
+  unchanged. Reason: with no gap, the head should show the clearest thing the data says about the
+  voices, chosen by rule and never by hand.
+- **Technical methods prints the pipeline's own texts** for the interval, bands, steadiness, ranks
+  and the city-level figure, and maps the band ids to the words the pages use. Limits adds that a
+  correlation over many years says the voices tended to move together, not that one moved the
+  other, and can hide a short stretch in which they parted.
+- **The search results list names the words it answers** (`data-find-for` on `[data-find-results]`),
+  and the search tests wait for it before reading. Reason: the tests read the links straight after
+  typing, before the lazily loaded index had answered, and failed on a slow runner (reproduced by
+  holding the index back 2.5 s: 0 links at once, 2 once answered).

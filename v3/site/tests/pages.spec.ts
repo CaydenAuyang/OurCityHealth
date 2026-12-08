@@ -18,7 +18,7 @@ const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housin
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
 const RANKING_PAGES = ['/rankings/', '/rankings/median-rent/'];
-const SITE_PAGES = ['/methods/', '/methods/technical/', '/find/', '/about/', '/limits/', '/data/', '/status/', '/changelog/', '/report/', '/add-your-city/'];
+const SITE_PAGES = ['/methods/', '/methods/technical/', '/alignment/', '/find/', '/about/', '/limits/', '/data/', '/status/', '/changelog/', '/report/', '/add-your-city/'];
 const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES];
 
 // Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
@@ -1288,6 +1288,16 @@ test.describe('/methods/ the stave that assembles itself', () => {
   });
 });
 
+// Types a query and reads the results it produced, once the search index has loaded and answered
+// that query (the results list names the words it answers). Reading straight after typing raced
+// the index on a slow machine.
+const findHrefs = async (page: Page, q: string): Promise<string[]> => {
+  await page.locator('[data-find-q]').fill(q);
+  const list = page.locator('[data-find-results]');
+  await expect(list).toHaveAttribute('data-find-for', q);
+  return list.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+};
+
 test.describe('/find/ site search', () => {
   test('a few letters find the city, and Enter goes to the first result', async ({ page }) => {
     await page.goto('/find/', { waitUntil: 'networkidle' });
@@ -1303,8 +1313,7 @@ test.describe('/find/ site search', () => {
       ['new york crime', 'new-york', 'safety'],
       ['chicago jobs', 'chicago', 'economy'],
     ]) {
-      await page.locator('[data-find-q]').fill(q);
-      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      const hrefs = await findHrefs(page, q);
       expect(hrefs.some((h) => h.endsWith(`/${city}/${issue}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
       await expect(page.locator('[data-find-status]')).toHaveText(/pages? found/);
     }
@@ -1319,8 +1328,7 @@ test.describe('/find/ site search', () => {
       ['chigago', 'chicago'],
       ['safest city new york', 'new-york'],
     ]) {
-      await page.locator('[data-find-q]').fill(q);
-      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      const hrefs = await findHrefs(page, q);
       expect(hrefs.some((h) => h.startsWith(`/${city}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
     }
     // A slip is forgiven against a whole word only: "best" is not Boston, "house" is not Houston.
@@ -1328,11 +1336,10 @@ test.describe('/find/ site search', () => {
       ['best city', '/boston/'],
       ['house prices', '/houston/are-prices-going-up/'],
     ]) {
-      await page.locator('[data-find-q]').fill(q);
-      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      const hrefs = await findHrefs(page, q);
       expect(hrefs.some((h) => h.startsWith(not)), `${q}: ${hrefs.join(' ')}`).toBe(false);
     }
-    await page.locator('[data-find-q]').fill('zzqx');
+    await findHrefs(page, 'zzqx');
     await expect(page.locator('[data-find-status] a[href$="/rankings/"]')).toHaveCount(1);
     await expect(page.locator('[data-find-all]')).toBeVisible();
   });
@@ -1368,6 +1375,39 @@ test.describe('breaks in a series', () => {
   test("a publisher's flagged break is said beside the answer", async ({ page }) => {
     await page.goto('/munich/is-unemployment-going-up/');
     expect(await text(page, '.qa')).toMatch(/The publisher marks a break in this series/);
+  });
+});
+
+test.describe('do the voices move together', () => {
+  test('the issue page gives each published pair its reading and figures', async ({ page }) => {
+    await page.goto('/new-york/economy/');
+    const pairs = page.locator('.pair');
+    expect(await pairs.count()).toBeGreaterThanOrEqual(2);
+    const all = (await pairs.allTextContents()).join(' ');
+    expect(all).toMatch(/Searches and the official figure: Closely together/);
+    expect(all).toMatch(/Correlation \d\.\d\d, likely between -?\d\.\d\d and -?\d\.\d\d/);
+    // No gap was confirmed, and the page says that this is not agreement.
+    expect(all).toMatch(/None could be confirmed, which does not mean they agree/);
+  });
+
+  test('the city page says how attention followed the official figures across its issues', async ({ page }) => {
+    await page.goto('/new-york/');
+    expect(await text(page, 'main')).toMatch(/Across \d+ issues, searches in New York tended to rise when the official figures got worse/);
+    // No gap confirmed: the shaded band is not explained, since none is drawn.
+    expect(await text(page, 'main')).not.toMatch(/A shaded band marks/);
+    // With no gap, the head leads with the issue the voices most clearly moved together on.
+    expect(await text(page, '.cityhead')).toMatch(/These lines are economy/);
+  });
+
+  test('one page gives every reading, city by city, and nothing where a pair did not pass', async ({ page }) => {
+    await page.goto('/alignment/');
+    await expect(page.locator('section#new-york .al-table tbody tr')).toHaveCount(8);
+    const ny = await text(page, 'section#new-york');
+    expect(ny).toMatch(/Closely together/);
+    expect(ny).toMatch(/Not shown/);
+    await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
+    expect(await text(page, 'main')).toMatch(/None could be confirmed in any of the cities tested/);
+    await expect(page.locator('section#london')).toHaveCount(0);
   });
 });
 

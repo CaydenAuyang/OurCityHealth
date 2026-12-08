@@ -66,6 +66,8 @@ if (form && input && out && status && all) {
         return li;
       }),
     );
+    // The words these results answer, so a test (or anything else) can tell fresh results from the last query's.
+    out.dataset.findFor = input.value;
     // Said aloud by a screen reader: how many were found, or that nothing was.
     if (hits.length) status.textContent = `${hits.length === 40 ? 'The first 40' : hits.length} ${hits.length === 1 ? 'page' : 'pages'} found.`;
     else {

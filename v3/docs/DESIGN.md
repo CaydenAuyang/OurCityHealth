@@ -476,7 +476,7 @@ Below the head comes "How to read it": one sentence in the display serif that us
 **Cities with official figures only** (107 of the 110 today) are designed as their own case, not as a three-voice page with parts missing.
 
 - A yearly figure is a point, joined to the next by a straight line (`.note` in `global.css`; `notes` on a voice in `src/lib/score.ts`). The points say how many figures there are.
-- With no gap to lead with, the line behind the name is the issue whose official line has the most figures to draw. A yearly line standing alone there is drawn over its own years (`ownWindow`), and the caption names them: "the official figure, one point a year, 2015 to 2023", the years taken from the stored periods.
+- With no gap to lead with, the line behind the name is the issue where a voice shown on the page most clearly moved with the official figure (`clearness` in `src/lib/alignment.ts`, Thread 8 part 5); with no published pair, the issue whose official line has the most figures to draw. A yearly line standing alone there is drawn over its own years (`ownWindow`), and the caption names them: "the official figure, one point a year, 2015 to 2023", the years taken from the stored periods.
 - The key says how many staves there are and why ("one for each issue with figures to draw"), says what a point is, and names the issues with too few figures once, each a link to its page. Those issues get no row.
 - A city with nothing to draw since the score begins has no chart at all: an empty staff behind its name, a sentence giving the year of its newest figure, and a list headed "The figures so far" in place of the score.
 

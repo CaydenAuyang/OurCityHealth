@@ -1,4 +1,5 @@
 ---
+import { BAND_NAME, bandSentence, pairFigures, pairingName, pairingVoices, pairNotes, shownPairs } from '../../lib/alignment';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -60,6 +61,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
 const win = alone && o?.frequency === 'A' ? ownWindow(issue, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
 const drawnVoices = scoreVoices(issue, win.t0, win.t1);
 const headLines = drawnVoices.some((v) => v.id === 'official') ? drawnVoices.filter((v) => v.id === 'official') : drawnVoices;
+const pairs = shownPairs(issue);
 const readings = o ? o.components.map((k) => officialReading(o, k)).filter((r) => !!r) : [];
 // An attention sentence opens with its figure when there is one.
 const split = (parts: Part[]): { fig?: Part; rest: Part[] } => (typeof parts[0] === 'object' && 'v' in parts[0] ? { fig: parts[0], rest: parts.slice(1) } : { rest: parts });
@@ -265,6 +267,26 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
       <div data-score>
         <Stave issue={issue} t0={city.t0} t1={city.t1} />
       </div>
+      {/* How closely they moved, pair by pair, where the pair passed its checks (alignment.json).
+          The band is read off the likely range, never off the single figure, and says what moved
+          with what, never why. */}
+      {
+        pairs.length > 0 && (
+          <ul class="pairs">
+            {pairs.map((pr) => (
+              <li class="pair">
+                <p class="pair__h">
+                  <span class="pair__marks" aria-hidden="true">{pairingVoices(pr.pairing).map((v) => <i class={`mark mark--${v}`} />)}</span>
+                  {pairingName(pr.pairing)}: <strong>{BAND_NAME[pr.band!]}</strong>
+                </p>
+                <p class="pair__say">{bandSentence(pr, issue)}</p>
+                <p class="pair__fig"><Parts parts={pairFigures(pr)} /></p>
+                {pairNotes(pr).map((n) => <p class="pair__note"><Parts parts={n} /></p>)}
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </section>
       )
     }
@@ -391,6 +413,38 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
 </script>
 
 <style>
+  .pairs {
+    list-style: none;
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-5);
+    max-width: 44rem;
+  }
+  .pair {
+    border-top: 1px solid var(--rule);
+    padding-top: var(--s-3);
+  }
+  .pair__h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .pair__marks {
+    display: inline-flex;
+    gap: 0.25em;
+  }
+  .pair__say {
+    margin-top: var(--s-2);
+  }
+  .pair__fig,
+  .pair__note {
+    margin-top: var(--s-2);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+  }
   .issue {
     padding: 0 var(--gutter) var(--s-9);
     --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);

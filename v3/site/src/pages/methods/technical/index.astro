@@ -2,6 +2,7 @@
 // The methods in full: the arithmetic behind every line, every publishing check with its
 // threshold (read from methods.json), the models behind the news labels (read from each
 // validation file), and the study's results.
+import { BAND_NAME, BAND_ORDER } from '../../../lib/alignment';
 import '../../../styles/page.css';
 import Num from '../../../components/Num.astro';
 import PageHead from '../../../components/PageHead.astro';
@@ -113,7 +114,14 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
           )
         }
         {m.alignment.summary && <p>How closely the voices move together, as measured now: <Traced t={m.alignment.summary} /></p>}
+        {m.alignment.interval && <p><Traced t={m.alignment.interval} /></p>}
         {m.alignment.caution && <p><Traced t={m.alignment.caution} /></p>}
+        {m.alignment.bands && <p>How a reading is chosen: <Traced t={m.alignment.bands} /></p>}
+        {m.alignment.bands && <p>On the city and issue pages these read: {BAND_ORDER.map((b, i) => <>{i > 0 && '; '}{b} as <q>{BAND_NAME[b]}</q></>)}.</p>}
+        {m.alignment.reliability && <p>Steadiness: <Traced t={m.alignment.reliability} /></p>}
+        {m.alignment.ranks && <p>Places in order: <Traced t={m.alignment.ranks} /></p>}
+        {m.alignment.cityLevel && <p>A city as a whole: <Traced t={m.alignment.cityLevel} /></p>}
+        <p><a href={`${base}/alignment/`}><span class="ul">Every city's readings, issue by issue</span></a></p>
       </div>
     </section>
 

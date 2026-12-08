@@ -147,6 +147,46 @@ export interface IssueVM {
   news?: AttentionVM;
   search?: AttentionVM;
   gaps: GapVM[];
+  /** How closely the voices move together (alignment.json), in the order news, search, news against search. */
+  pairs: PairVM[];
+}
+
+export type Pairing = 'news' | 'search' | 'news_search';
+export type Band = 'high' | 'middle' | 'low' | 'opposite' | 'unclear';
+
+/** One pairing of voices for one city and issue, from alignment.json. Shown only where published. */
+export interface PairVM {
+  pairing: Pairing;
+  published: boolean;
+  /** Why nothing was computed, where the pair failed its gate. */
+  excluded?: Text;
+  band?: Band;
+  bandReason?: Text;
+  r?: Fact;
+  lo?: Fact;
+  hi?: Fact;
+  /** Matched periods, in the official figure's frequency. */
+  n?: Fact;
+  first?: Text;
+  last?: Text;
+  frequency: Frequency;
+  reliability?: Fact;
+  reliabilityClass?: string;
+  singleForm: boolean;
+  /** Filled only where the intervals separate. */
+  rank?: { position: Fact; of: Fact };
+  /** Whether a gap was looked for and found. Runs that did not pass are not gaps and are not listed. */
+  gapTest?: { tested: boolean; flagged: boolean; runsFound?: Fact; whyNot?: Text };
+}
+
+/** A city's own figure for a voice: the mean correlation across its published pairs. */
+export interface CityLevelVM {
+  voice: 'news' | 'search';
+  nPairs: Fact;
+  r: Fact;
+  lo: Fact;
+  hi: Fact;
+  band: Band;
 }
 
 export interface CityVM {
@@ -174,6 +214,9 @@ export interface CityVM {
   listed: boolean;
   gapsProvisional: boolean;
   gapsSummary?: string;
+  /** The gap rule in words, where the gaps file is final. */
+  gapRule?: Text;
+  cityLevel: CityLevelVM[];
   asOf: string;
 }
 
@@ -236,6 +279,85 @@ interface RawSearch {
   months: string[];
   categories: Record<string, { published: boolean; gate: RawGate; terms: string[]; sparse: boolean; share: (number | null)[]; facts?: RawFacts }>;
 }
+interface RawPair {
+  published: boolean;
+  excluded: string | null;
+  frequency?: Frequency;
+  n?: number;
+  first?: string;
+  last?: string;
+  r?: number | null;
+  r_ci_low?: number | null;
+  r_ci_high?: number | null;
+  band?: Band | null;
+  band_reason?: string | null;
+  single_form?: boolean;
+  reliability?: number | null;
+  reliability_class?: string | null;
+  rank?: { position: number | null; of: number } | null;
+  gap_test?: { tested: boolean; why_not: string | null; flagged: boolean; runs_found: number | null } | null;
+}
+interface RawAlignment {
+  cities: Record<string, Record<string, Partial<Record<Pairing, RawPair>>>>;
+  city_level: Record<string, Partial<Record<'news' | 'search', { published: boolean; n_pairs: number; r_mean: number | null; r_ci_low: number | null; r_ci_high: number | null; band: Band | null }>>>;
+}
+const PAIRINGS: Pairing[] = ['news', 'search', 'news_search'];
+
+function pairsOf(al: RawAlignment | undefined, cityId: string, issueId: string): PairVM[] {
+  const byPair = al?.cities[cityId]?.[issueId];
+  if (!byPair) return [];
+  return PAIRINGS.flatMap((pairing): PairVM[] => {
+    const p = byPair[pairing];
+    if (!p) return [];
+    const base = `alignment.json#/cities/${cityId}/${issueId}/${pairing}`;
+    const fact = (key: keyof RawPair, v: unknown): Fact | undefined => (typeof v === 'number' ? { v, ptr: `${base}/${String(key)}` } : undefined);
+    const text = (key: string, v: unknown): Text | undefined => (typeof v === 'string' && v ? { text: v, ptr: `${base}/${key}` } : undefined);
+    const g = p.gap_test;
+    return [
+      {
+        pairing,
+        published: p.published,
+        excluded: text('excluded', p.excluded),
+        band: p.band ?? undefined,
+        bandReason: text('band_reason', p.band_reason),
+        r: fact('r', p.r),
+        lo: fact('r_ci_low', p.r_ci_low),
+        hi: fact('r_ci_high', p.r_ci_high),
+        n: fact('n', p.n),
+        first: text('first', p.first),
+        last: text('last', p.last),
+        frequency: p.frequency ?? 'M',
+        reliability: fact('reliability', p.reliability),
+        reliabilityClass: p.reliability_class ?? undefined,
+        singleForm: !!p.single_form,
+        rank:
+          p.rank && typeof p.rank.position === 'number'
+            ? { position: { v: p.rank.position, ptr: `${base}/rank/position` }, of: { v: p.rank.of, ptr: `${base}/rank/of` } }
+            : undefined,
+        gapTest: g
+          ? {
+              tested: g.tested,
+              flagged: g.flagged,
+              runsFound: typeof g.runs_found === 'number' ? { v: g.runs_found, ptr: `${base}/gap_test/runs_found` } : undefined,
+              whyNot: text('gap_test/why_not', g.why_not),
+            }
+          : undefined,
+      },
+    ];
+  });
+}
+
+function cityLevelOf(al: RawAlignment | undefined, cityId: string): CityLevelVM[] {
+  const lv = al?.city_level[cityId];
+  if (!lv) return [];
+  return (['news', 'search'] as const).flatMap((voice): CityLevelVM[] => {
+    const x = lv[voice];
+    if (!x?.published || x.r_mean == null || x.r_ci_low == null || x.r_ci_high == null || !x.band) return [];
+    const base = `alignment.json#/city_level/${cityId}/${voice}`;
+    return [{ voice, nPairs: { v: x.n_pairs, ptr: `${base}/n_pairs` }, r: { v: x.r_mean, ptr: `${base}/r_mean` }, lo: { v: x.r_ci_low, ptr: `${base}/r_ci_low` }, hi: { v: x.r_ci_high, ptr: `${base}/r_ci_high` }, band: x.band }];
+  });
+}
+
 interface RawGaps {
   status: string;
   method: { summary: string };
@@ -412,6 +534,7 @@ export function loadCities(): CityVM[] {
   const status = readJson<{ as_of: string }>('status.json');
   if (!raw || !methods) return (cache = []);
   const t0 = monthIndex(site.scoreWindowStart);
+  const al = readJson<RawAlignment>('alignment.json');
   cache = raw.cities.map((c, i): CityVM => {
     const gaps = readJson<RawGaps>(`gaps/${c.id}.json`);
     const vms = methods.issues.map((iss): IssueVM => {
@@ -440,6 +563,7 @@ export function loadCities(): CityVM[] {
         news: attention('news', c.id, iss.id, raw.gates_frozen),
         search: attention('search', c.id, iss.id, raw.gates_frozen),
         gaps: issueGaps,
+        pairs: pairsOf(al, c.id, iss.id),
       };
     });
     const ends = vms.flatMap((v) => [
@@ -469,6 +593,8 @@ export function loadCities(): CityVM[] {
       listed: !raw.gates_frozen || vms.some((v) => v.official || v.news?.drawn || v.search?.drawn),
       gapsProvisional: gaps?.status === 'provisional',
       gapsSummary: gaps?.method.summary,
+      gapRule: gaps && gaps.status !== 'provisional' && gaps.method.summary ? { text: gaps.method.summary, ptr: `gaps/${c.id}.json#/method/summary` } : undefined,
+      cityLevel: cityLevelOf(al, c.id),
       asOf: status?.as_of ?? '',
     };
   });
@@ -507,7 +633,7 @@ export interface MethodsVM {
   official: { years?: Fact; grace?: Fact };
   news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact };
   search: { zeroShare?: Fact; scopes: Text[] };
-  alignment: { periods?: Fact; summary?: Text; caution?: Text };
+  alignment: { periods?: Fact; summary?: Text; caution?: Text; interval?: Text; bands?: Text; reliability?: Text; ranks?: Text; cityLevel?: Text; computed?: Fact; committed?: Text };
   /** The gap rule as the gaps files state it. `provisional` while any city's gap bands are still the study's. */
   gaps: { provisional: boolean; rule?: Text; caution?: Text; history?: Text; tested?: Fact; flagged?: Fact };
   study: {
@@ -568,7 +694,15 @@ export function loadMethods(): MethodsVM {
       kappa: factAt(m, `${g}/news/min_kappa`),
     },
     search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
-    alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution') },
+    alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution'),
+      interval: textAt('alignment.json', '/method/interval'),
+      bands: textAt('alignment.json', '/method/bands'),
+      reliability: textAt('alignment.json', '/method/reliability'),
+      ranks: textAt('alignment.json', '/method/ranks'),
+      cityLevel: textAt('alignment.json', '/method/city_level'),
+      computed: factAt('alignment.json', '/method/pairs_computed'),
+      committed: textAt('alignment.json', '/method/thresholds_committed'),
+    },
     gaps: {
       provisional: gapFiles.some((file) => at(readJson(file), '/status') === 'provisional'),
       rule: gapFile ? textAt(gapFile, '/method/summary') : undefined,
