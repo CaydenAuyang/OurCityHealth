@@ -46,6 +46,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         var bars = c.bars || [];
         card.classList.toggle('card--silent', !c.lines.length && !bars.length);
         card.classList.toggle('card--bars', !!bars.length);
+        // A question's picture sets its answer and question as the page does: the answer in the
+        // sans at weight, the question in the serif.
+        card.classList.toggle('card--q', !!c.sub);
         document.querySelector('[data-card-kicker]').textContent = c.kicker;
         var sub = document.querySelector('[data-card-sub]');
         sub.textContent = c.sub || '';
@@ -60,21 +63,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           p.setAttribute('class', 'voice voice--' + l.id);
           g.appendChild(p);
         });
+        // A ranking's rows as its page draws them: a point on a line for each, here standing upright.
         var step = 1000 / Math.max(bars.length, 1);
         bars.forEach(function (b, i) {
-          var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          var h = Math.max(b * 200, 2);
-          r.setAttribute('x', (i * step + step * 0.3).toFixed(2));
-          r.setAttribute('width', (step * 0.4).toFixed(2));
-          r.setAttribute('y', (200 - h).toFixed(2));
-          r.setAttribute('height', h.toFixed(2));
-          r.setAttribute('class', 'bar');
-          g.appendChild(r);
+          var x = (i + 0.5) * step;
+          var y = 200 - b * 200;
+          var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          l.setAttribute('x1', x.toFixed(2));
+          l.setAttribute('x2', x.toFixed(2));
+          l.setAttribute('y1', '0');
+          l.setAttribute('y2', '200');
+          l.setAttribute('class', 'row');
+          // A dot that stays round in a stretched drawing: a round cap on a line of no length.
+          var d = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          d.setAttribute('d', 'M' + x.toFixed(2) + ' ' + y.toFixed(2) + 'h0.01');
+          d.setAttribute('class', 'dot');
+          g.appendChild(l);
+          g.appendChild(d);
         });
         // The drawing keeps the score's scale and drops only the empty room above and below the
         // staff and the lines, so the band shows the lines' shape at the size it has.
         var svg = g.ownerSVGElement;
-        svg.setAttribute('viewBox', bars.length ? '0 -40 1000 270' : '0 0 1000 200');
+        svg.setAttribute('viewBox', bars.length ? '0 -12 1000 224' : '0 0 1000 200');
         if (c.lines.length) {
           var bb = g.getBBox();
           var lo = Math.min(bb.y, 48) - 8;
@@ -83,10 +93,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         }
         return document.fonts.ready.then(function () {
           var lines = c.earth ? 3 : c.title.length > 60 ? 3 : c.title.length > 26 ? 2 : 1;
-          var size = c.earth ? 64 : lines === 1 ? (c.sub ? 120 : 150) : lines === 2 ? 104 : 72;
+          var size = c.earth ? 64 : lines === 1 ? (c.sub ? 108 : 150) : lines === 2 ? 104 : 72;
           for (; size > 40; size -= 2) {
             t.style.fontSize = size + 'px';
             if (t.getBoundingClientRect().height <= size * 0.92 * lines + 4) break;
+          }
+          // The question keeps to one line where it can, so the band of lines keeps its room.
+          sub.style.fontSize = '';
+          if (c.sub) {
+            for (var ss = 38; ss > 26; ss -= 2) {
+              sub.style.fontSize = ss + 'px';
+              if (sub.getBoundingClientRect().height <= ss * 1.1 + 4) break;
+            }
           }
           var band = document.querySelector('[data-card-band]');
           var foot = card.getBoundingClientRect().bottom - document.querySelector('.card__foot').getBoundingClientRect().top;
@@ -143,9 +161,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     left: 64px;
     right: 64px;
   }
-  .card :global(.bar) {
-    fill: var(--ink-2);
-    opacity: 0.55;
+  .card :global(.row) {
+    stroke: var(--staff);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .card :global(.dot) {
+    stroke: var(--ink);
+    stroke-width: 15;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .card--bars svg {
+    overflow: visible;
+  }
+  .card--q .card__title {
+    font-family: var(--font-sans, 'Archivo Variable', sans-serif);
+    font-stretch: 88%;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+  }
+  .card--q .card__sub {
+    font-family: var(--font-display, 'Noto Serif Display Variable', serif);
+    font-size: 38px;
+    line-height: 1.1;
   }
   .card :global(.voice) {
     stroke-width: 5;
@@ -198,7 +237,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .card__sub {
     position: relative;
-    margin-top: 18px;
+    margin-top: 12px;
     font-size: 34px;
     line-height: 1.2;
     max-width: 1000px;

@@ -72,11 +72,13 @@ export function rankPeriodWords(o: OfficialVM, p: string): string {
   return o.smoothed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p);
 }
 
-/** "cities in the United States", "metro areas in the United States", "greater cities reported to Eurostat". */
+/** "cities in the United States", "metro areas in the United States", "greater cities in Europe". */
 const placeOf = (members: { city: CityVM; o: OfficialVM }[], scope: string): string => {
   const countries = [...new Set(members.map((m) => m.city.country))];
   const noun = scope === 'wider' ? 'greater cities' : scope === 'metro' ? 'metro areas' : 'cities';
   if (countries.length === 1) return `${noun} in ${/^United /.test(countries[0]) ? 'the ' : ''}${countries[0]}`;
+  // Several countries come only from Eurostat's city statistics: named by the continent, as a reader would.
+  if (/^Eurostat/.test(members[0].o.publisher)) return scope === 'wider' ? 'greater cities in Europe' : 'European cities';
   return `${noun} reported to ${members[0].o.publisher.replace(/\s*\(.*$/, '')}`;
 };
 

@@ -110,7 +110,7 @@ export function chanceRange(o: OfficialVM, k: OfficialComponent, now: number, be
 /** Why a change was not called, in words, for the page. */
 export const withinWords = (a: Answer): string | undefined =>
   a.within === 'chance'
-    ? 'A change this small in a count of this size is within what chance alone gives from year to year, so it is not called a rise or a fall.'
+    ? 'In a count this small, a change of this size is within what chance alone gives from year to year, so it is not called a rise or a fall.'
     : a.within === 'swing'
       ? 'This change is no larger than this figure’s usual change from one year to the next, so it is not called a rise or a fall.'
       : undefined;
@@ -166,9 +166,10 @@ export function loadQuestions(): QuestionVM[] {
       const o = issue.official;
       if (!o || o.stale) return [];
       const parts = o.components.flatMap((k) => {
-        const reading = officialReading(o, k, { phrase: phraseFor(o, k), brief: true });
+        const answer = answerFor(o, k, decimalsOf(o, k));
+        const reading = officialReading(o, k, { phrase: phraseFor(o, k), brief: true, neutral: Boolean(answer?.within) });
         if (!reading || reading.figure.length === 0) return [];
-        return [{ k, reading, answer: answerFor(o, k, decimalsOf(o, k)), fiveYears: fiveYears(o, k) }];
+        return [{ k, reading, answer, fiveYears: fiveYears(o, k) }];
       });
       // A question the figures cannot answer yet (no comparable figure a year earlier) gets no page.
       if (!parts.length || parts.some((p) => !p.answer)) return [];

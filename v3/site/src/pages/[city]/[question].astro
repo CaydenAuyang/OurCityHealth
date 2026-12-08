@@ -183,8 +183,18 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
     max-width: 18em;
   }
   .qa {
-    max-width: 40rem;
     margin-top: var(--s-4);
+  }
+  /* The sentence keeps a reading measure; the answer word takes the width it needs, on one line
+     wherever the window is wide enough to hold it (a phone may wrap it). */
+  .qa__say,
+  .qa__open {
+    max-width: 40rem;
+  }
+  @media (min-width: 48rem) {
+    .qa__word {
+      white-space: nowrap;
+    }
   }
   .qa__word,
   .qa__say,

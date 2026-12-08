@@ -402,3 +402,35 @@ The reviewer scored the new page types against the bar of 8 and listed twelve fi
 - **Wording.** The news check is described as what ran: three independent models and the
   publishers' own sections (`validation/*.json` lists Claude Sonnet, Gemini Flash-Lite and GPT as
   coders A to C). The Methods description no longer says "one score per city".
+
+### Thread 8, part 3: the rescore's seven items (2026-12-08)
+
+The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left seven items.
+
+- **The answer word keeps to one line** from 768 px up. Only the sentence under it keeps the
+  reading measure. A phone may wrap the word.
+- **"Not clearly" pages give both figures with no direction word** ("8 in 2024, against 6 a year
+  earlier"). The note says it is the count that is small, not the change.
+- **The three voices open only the pages about them.** About, Limits and Methods in full keep the
+  example's lines at the foot, as do Data, Changelog, Report and Add your city, which have no
+  picture of their own. Those lines are now named for screen readers and in a tooltip. Status
+  opens on its own grid, the rankings index on its own largest ranking (names and points, no
+  figures), and Find on its field.
+- **Status on a phone.** The city column stays in place while the grid pans, the right edge
+  fades while more columns wait, and the long list of late series is folded behind one control.
+- **A ranking's first sentence** gives the measure, the year and which way is worse. Who is
+  measured another way is its own short sentence. Eurostat rankings are named by the continent
+  ("European cities", "greater cities in Europe") instead of "reported to Eurostat". Their slugs
+  are unchanged.
+- **Search** reads a city's local name from the data ("Köln") and hand-written short names
+  (`cityWords` in `src/config/search.ts`: nyc, la, sf, dc, hk, …). It drops words that do not
+  pick a page ("city", "the"). When nothing matches, it allows one slipped letter in a word of
+  four letters or more. When there is still nothing, it says so, links to Rankings and to the
+  directory, and shows the directory again. The field's label is kept for screen readers only.
+- **Small.** Median rent reads "US dollars a month for a typical rented home". Commute time reads
+  "minutes on the average trip to work". The work-from-home break stays in its Keep in mind
+  note. Question share pictures set the answer in the sans and the question in the serif, as
+  the page does. Ranking pictures draw a point on an upright line for each row, as the page
+  draws points on lines.
+- Boroughs are now folded into New York in the data (PR 14). The guard in
+  `src/config/places.ts` stays, so a borough can never be ranked as a city again.

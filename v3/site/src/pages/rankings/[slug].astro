@@ -47,13 +47,14 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
           one of them. The way back to every ranking is the last block and the footer. */}
       <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
       <p class="pg-lede">
-        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first{!yoy && <>, in <Traced t={o.unitT} /></>}. {worseHigh ? 'A higher' : 'A lower'} figure is worse.{' '}
+        {/* The measure, the year and which way is worse, then who is here, each its own short sentence. */}
+        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}
         {
           r.otherWay.length > 0
-            ? <>Only cities measured this way are here: {r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities` : listOf(r.otherWay.map((x) => x.city.name))} {r.otherWay.length > 1 ? 'are' : 'is'} measured another way, <a href="#other-h"><span class="ul">listed below</span></a>.</>
-            : <>Every city on this site in {countriesWords} with a figure on {r.issueName.toLowerCase()} is measured this way.</>
+            ? <>{r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities are` : `${listOf(r.otherWay.map((x) => x.city.name))} ${r.otherWay.length > 1 ? 'are' : 'is'}`} measured another way and <a href="#other-h"><span class="ul">listed below</span></a>.</>
+            : <>Every city on this site in {countriesWords} with a figure on {r.issueName.toLowerCase()} is here.</>
         }
-        {o.scope === 'wider' && ' A greater city is the wider area around a city that Eurostat reports on as well as the city itself.'}
+        {o.scope === 'wider' && ' A greater city is the city and the area around it.'}
       </p>
       <span id="opened" hidden></span>
     </header>

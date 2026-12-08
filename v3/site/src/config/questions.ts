@@ -70,11 +70,11 @@ export const phrases: Record<string, string | Record<string, string>> = {
   'Unemployment rate': 'of the workforce out of work',
   // Housing
   'Average rent per square meter': 'euros a year in rent for each square metre of home',
-  'Median rent': 'US dollars a month in median rent',
+  'Median rent': 'US dollars a month for a typical rented home',
   'People in city shelters': 'people staying in city shelters',
   // Transport
   'Road deaths per 10,000 people': 'road deaths {unit} people',
-  'Commute time': 'minutes each way to work, for people who do not work from home',
+  'Commute time': 'minutes on the average trip to work',
   'Killed or seriously injured on roads': 'people killed or seriously hurt on the roads a month',
   'Fatal and serious road accidents': 'fatal or serious road accidents a month',
   'Subway on-time performance': 'of trains on time',
