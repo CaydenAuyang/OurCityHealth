@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { issueAbout, site } from '../config/site';
+import { CUTS } from './compare';
 import { identity, monthIndex, trailingMean, yearOnYear, type Derived, type Obs } from './series';
 
 const DATA_DIR = path.resolve(process.env.OCH_DATA_DIR ?? path.join(process.cwd(), '..', 'data'));
@@ -69,6 +70,12 @@ export interface OfficialVM {
   scope: string;
   displayKind: 'level' | 'yoy';
   smoothed: boolean;
+  /**
+   * Each stored value already covers twelve months (a rolling year published each quarter, such
+   * as the UK's local unemployment rates). Used as published: never averaged again, compared
+   * with the value twelve months earlier.
+   */
+  windowed: boolean;
   components: OfficialComponent[];
   published: boolean;
   failed: FailedCheck[];
@@ -101,6 +108,9 @@ export interface BreakVM {
   note: string;
   kind: 'definition' | 'method' | 'series' | 'behavior' | string;
   t: number;
+  /** The last month of a break marked over a range of months; undefined for a break at a point. */
+  endT?: number;
+  endText?: Text;
   startT: Text;
   noteT: Text;
 }
@@ -240,6 +250,7 @@ interface RawOfficial {
     unit_short: string;
     worse_when: WorseWhen;
     frequency: Frequency;
+    window_months?: number | null;
     status: string;
     construction: string;
     caveats: string;
@@ -385,7 +396,20 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
     return { missing: { title: { text: ind.short_title, ptr: `${file}#/indicator/short_title` }, why: { text: ind.caveats, ptr: `${file}#/indicator/caveats` } } };
   }
   const displayKind = ind.worse_when === 'faster' ? 'yoy' : 'level';
-  const smoothed = displayKind === 'level' && ind.frequency !== 'A';
+  // A value that already covers twelve months is used as published; averaging four overlapping
+  // rolling years would describe about 21 months and call it a year (rescore 3).
+  const windowed = ind.frequency !== 'A' && (ind.window_months ?? 0) >= 12;
+  const smoothed = displayKind === 'level' && ind.frequency !== 'A' && !windowed;
+  // A line is not drawn across a change of definition, method or area at a point: the first
+  // figure after it starts the line again (rescore 3: Munich's line ran from 45 down to 10).
+  const cutAt = (raw.breaks ?? []).filter((b) => !b.end && CUTS.has(b.kind ?? 'series')).map((b) => breakMonth(b.start));
+  const markCuts = (pts: Derived[]): Derived[] => {
+    for (const c of cutAt) {
+      const first = pts.find((p) => p.t >= c);
+      if (first && pts[0] !== first) first.cut = true;
+    }
+    return pts;
+  };
   const components = raw.components.map((k, ci): OfficialComponent => {
     const base = `${file}#/components/${ci}`;
     const obs: Obs[] = [];
@@ -400,8 +424,8 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       name: k.name,
       nameT: k.name ? { text: k.name, ptr: `${base}/name` } : undefined,
       raw: obs,
-      display,
-      trend: smoothed ? trailingMean(obs, PER_YEAR[ind.frequency]) : display,
+      display: markCuts(display),
+      trend: smoothed ? markCuts(trailingMean(obs, PER_YEAR[ind.frequency])) : display,
       latest: f?.latest && { v: f.latest.value, ptr: `${base}/facts/latest/value`, period: { text: f.latest.period, ptr: `${base}/facts/latest/period` } },
       yearAgo: f?.year_ago ? { v: f.year_ago.value, ptr: `${base}/facts/year_ago/value` } : undefined,
       rate: typeof f?.rate_12m === 'number' ? { v: f.rate_12m, ptr: `${base}/facts/rate_12m` } : undefined,
@@ -429,6 +453,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       scope: raw.area.scope ?? 'city',
       displayKind,
       smoothed,
+      windowed,
       components,
       published: raw.published,
       failed: failedChecks(raw.gate, `${file}#/gate`),
@@ -449,6 +474,8 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
         ...b,
         kind: b.kind ?? 'series',
         t: breakMonth(b.start),
+        endT: b.end ? breakEnd(b.end) : undefined,
+        endText: b.end ? { text: b.end, ptr: `${file}#/breaks/${i}/end` } : undefined,
         startT: { text: b.start, ptr: `${file}#/breaks/${i}/start` },
         noteT: { text: b.note, ptr: `${file}#/breaks/${i}/note` },
       })),
@@ -458,6 +485,14 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
 }
 
 /** The first month a break applies to: "2024" is January 2024, "2024-Q2" is April, "2019-05" is May. */
+/** The last month a break's end names: "2024" is December 2024, "2024-Q2" is June, "2024-05" is May. */
+export function breakEnd(end: string): number {
+  const [y, rest] = end.split('-');
+  if (!rest) return monthIndex(`${y}-12`);
+  const q = /^Q([1-4])$/.exec(rest);
+  return q ? monthIndex(`${y}-${String(Number(q[1]) * 3).padStart(2, '0')}`) : monthIndex(`${y}-${rest}`);
+}
+
 export function breakMonth(start: string): number {
   const [y, rest] = start.split('-');
   if (!rest) return monthIndex(`${y}-01`);

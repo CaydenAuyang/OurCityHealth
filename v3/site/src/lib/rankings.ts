@@ -70,7 +70,7 @@ const periodText = (d: Derived): Text => ({ text: d.period, ptr: periodPtr(d) })
 
 /** "the year to October 2026" for a 12-month average or a yearly change, "2024" for a yearly figure. */
 export function rankPeriodWords(o: OfficialVM, p: string): string {
-  return o.smoothed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p);
+  return o.smoothed || o.windowed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p);
 }
 
 /** "cities in the United States", "metro areas in the United States", "greater cities in Europe". */

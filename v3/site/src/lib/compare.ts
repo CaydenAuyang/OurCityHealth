@@ -16,7 +16,8 @@ export interface Answer {
   way: Way;
   slight: boolean;
   /** Inside the range chance alone gives (`chanceRange`): not called a rise or a fall. */
-  within?: 'chance' | 'swing';
+  /** Why no rise or fall is called: chance in a count, a rare rate's usual swing, or a break the publisher flags between the two figures. */
+  within?: 'chance' | 'swing' | 'flag';
   /** A break the publisher flags between the two figures: compared, and said so. */
   marked?: BreakVM;
 }
@@ -32,8 +33,29 @@ export function decimalsOf(o: OfficialVM, k: OfficialComponent): number {
 
 /** Breaks that mean the figures before and after do not count the same thing. */
 export const CUTS = new Set(['definition', 'method', 'geography']);
-/** Breaks that say something about the measure, not about people's behaviour. */
-const MEASURED = new Set(['definition', 'method', 'geography', 'series', 'survey']);
+/**
+ * Marks that record something that happened, not a change in the measure (people working from
+ * home, a new emission zone). Every other kind counts as a break, including one never seen
+ * before: a kind nobody listed is safer read as a break than ignored.
+ */
+const EVENTS = new Set(['behavior', 'event']);
+const measured = (b: BreakVM): boolean => !EVENTS.has(b.kind);
+
+/** A break between the two figures compared, and whether it is a cut: a change of definition, method or area at a point inside the months read. */
+export type Across = BreakVM & { cut: boolean };
+
+/**
+ * The breaks a span of months crosses. A break at a point is crossed when it falls after the
+ * first month read and by the last. A break over a range of months (a recording system changing
+ * over a year) is crossed when any month read lies inside it. It is a cut only where its kind is
+ * one and its first month falls inside the span; a span that reads only the tail of a range is
+ * said, with no direction, like a publisher's flag.
+ */
+export function breaksIn(o: OfficialVM, lo: number, hi: number): Across[] {
+  return o.breaks
+    .filter((b) => measured(b) && (b.endT === undefined ? b.t > lo && b.t <= hi : b.t <= hi && b.endT >= lo))
+    .map((b) => ({ ...b, cut: CUTS.has(b.kind) && b.t > lo && b.t <= hi }));
+}
 
 /**
  * The months the comparison reads, earliest and latest. A yearly figure reads its own year and
@@ -49,17 +71,22 @@ function span(o: OfficialVM, k: OfficialComponent): { lo: number; hi: number } |
     const d = k.trend[k.trend.length - 1];
     return d && { lo: d.t - 23, hi: d.t };
   }
+  if (o.windowed) {
+    // Each value already covers the twelve months up to it, so the two compared cover 24.
+    const d = k.display[k.display.length - 1];
+    return d && { lo: d.t - 23, hi: d.t };
+  }
   const last = k.display[k.display.length - 1];
   const before = last && k.display.find((p) => p.t === last.t - 12);
   return last && before && { lo: before.t, hi: last.t };
 }
 
 /** The break between the two figures compared, if the data file marks one there. A cut first. */
-export function breakAcross(o: OfficialVM, k: OfficialComponent): BreakVM | undefined {
+export function breakAcross(o: OfficialVM, k: OfficialComponent): Across | undefined {
   const s = span(o, k);
   if (!s) return undefined;
-  const inside = o.breaks.filter((b) => MEASURED.has(b.kind) && b.t > s.lo && b.t <= s.hi);
-  return inside.find((b) => CUTS.has(b.kind)) ?? inside[0];
+  const inside = breaksIn(o, s.lo, s.hi);
+  return inside.find((b) => b.cut) ?? inside[0];
 }
 
 const compare = (now: number, before: number, range?: { v: number; rule: 'chance' | 'swing' }): Answer => {
@@ -104,7 +131,7 @@ export function chanceRange(o: OfficialVM, k: OfficialComponent, now: number, be
   if (RARE_RATE.test(o.unit)) return { v: usualSwing(o, k) ?? Infinity, rule: 'swing' };
   if (!COUNT_UNIT.test(o.unit) || !k.raw.every((p) => Number.isInteger(p.v))) return undefined;
   // A 12-month average of a monthly count is a yearly total divided by 12.
-  const perYear = o.smoothed ? (o.frequency === 'Q' ? 4 : 12) : 1;
+  const perYear = o.smoothed || o.windowed ? (o.frequency === 'Q' ? 4 : 12) : 1;
   return { v: (2 * Math.sqrt(Math.max(0, now * perYear) + Math.max(0, before * perYear))) / perYear, rule: 'chance' };
 }
 
@@ -115,8 +142,10 @@ export function chanceRange(o: OfficialVM, k: OfficialComponent, now: number, be
  */
 export function answerFor(o: OfficialVM, k: OfficialComponent): Answer | undefined {
   const brk = breakAcross(o, k);
-  if (brk && CUTS.has(brk.kind)) return undefined;
-  const marked = brk ? { marked: brk } : {};
+  if (brk?.cut) return undefined;
+  // Across a break the publisher flags, both figures are given and no rise or fall is called: the
+  // site is exactly as careful as its source, which says the two may not measure the same thing.
+  const marked = brk ? { marked: brk, within: 'flag' as const } : {};
   const decimals = decimalsOf(o, k);
   const r = (v: number) => Number(v.toFixed(decimals));
   if (o.displayKind === 'yoy') {
@@ -137,12 +166,19 @@ export function answerFor(o: OfficialVM, k: OfficialComponent): Answer | undefin
 
 /**
  * Where a chart marks the breaks the data file records in a series, as a share of the chart's
- * width: changes of definition or method, and breaks the publisher flags. A change in people's
- * behaviour (working from home) is not a break in the measure and is left to the notes.
+ * width: between the last figure before the break and the first after it, so the rule stands
+ * between the two figures it separates. A change in people's behaviour (working from home) is not
+ * a break in the measure and is left to the notes.
  */
 export function breakMarks(o: OfficialVM | undefined, t0: number, t1: number): { x: number; cut: boolean }[] {
   if (!o) return [];
+  const ts = [...new Set(o.components.flatMap((k) => k.raw.map((p) => p.t)))].sort((a, b) => a - b);
   return o.breaks
-    .filter((b) => MEASURED.has(b.kind) && b.t > t0 && b.t < t1)
-    .map((b) => ({ x: ((b.t - 0.5 - t0) / (t1 - t0)) * 100, cut: CUTS.has(b.kind) }));
+    .filter((b) => measured(b) && b.t > t0 && b.t < t1)
+    .map((b) => {
+      const before = ts.filter((t) => t < b.t).pop();
+      const after = ts.find((t) => t >= b.t);
+      const at = before !== undefined && after !== undefined ? (before + after) / 2 : b.t - 0.5;
+      return { x: ((at - t0) / (t1 - t0)) * 100, cut: CUTS.has(b.kind) };
+    });
 }

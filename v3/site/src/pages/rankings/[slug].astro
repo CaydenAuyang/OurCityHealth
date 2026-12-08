@@ -31,7 +31,7 @@ const x = (v: number) => ((v - sc.lo) / (sc.hi - sc.lo)) * 100;
 const dec = Math.max(...r.rows.map(() => decimalsOf(o, k)));
 const tickDec = tickDecimals(sc.ticks);
 const when = rankPeriodWords(o, r.rows[0].period.text);
-const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : 'The yearly figure';
+const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : o.windowed ? 'The figure for the twelve months' : 'The yearly figure';
 const worseHigh = o.worseWhen !== 'lower';
 // The measure in a person's words (config/questions.ts `rankingWords`); the stored unit where none is written.
 const words = rankingWords[o.title];
@@ -52,9 +52,9 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
       <p class="pg-lede">
         {/* The measure, the year and which way is worse, then who is here, each its own short sentence. */}
         {words ? (
-          <>{words} {yoy ? 'over the year to' : o.smoothed ? 'over the twelve months to' : 'in'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+          <>{words} {yoy ? 'over the year to' : o.smoothed || o.windowed ? 'over the twelve months to' : 'in'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed || o.windowed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
         ) : (
-          <>{what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+          <>{what} {yoy || o.smoothed || o.windowed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed || o.windowed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
         )}
         {
           r.otherWay.length > 0
@@ -146,7 +146,7 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
       <h2 id="how-h">How this is put in order</h2>
       <div class="prose">
         <p>Every city here is measured by the same indicator, published by the same source, in the same unit, for the same kind of area and the same period. Cities measured any other way are not in this list, even where the measure has the same name.</p>
-        <p>{yoy ? 'Each figure is the change in the price index on the same month a year earlier. The index levels themselves start from a different base in each area, so they are not compared.' : o.smoothed ? 'Each figure is the average of the twelve months ending in the same month, the same measure each city’s own page leads with.' : 'Each figure is that year’s figure as published.'}</p>
+        <p>{yoy ? 'Each figure is the change in the price index on the same month a year earlier. The index levels themselves start from a different base in each area, so they are not compared.' : o.smoothed ? 'Each figure is the average of the twelve months ending in the same month, the same measure each city’s own page leads with.' : o.windowed ? 'Each figure covers the twelve months to the same month, as the publisher gives it, the same measure each city’s own page leads with.' : 'Each figure is that year’s figure as published.'}</p>
         <p>No place in the list is numbered. Cities close together may not differ in any way that matters: these figures carry the source's own margins of error, which are not shown here.</p>
         {unpublished && <p>Preview: some of these figures have not passed every publishing check yet, and are marked.</p>}
       </div>

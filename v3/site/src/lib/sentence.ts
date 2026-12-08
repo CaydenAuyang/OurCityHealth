@@ -5,7 +5,7 @@ import { site } from '../config/site';
 import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } from './data';
 import { periodEndLabel, periodLabel } from './format';
 import type { Derived } from './series';
-import { answerFor, breakAcross, CUTS, decimalsOf } from './compare';
+import { answerFor, breakAcross, decimalsOf } from './compare';
 
 export interface NumPart {
   v: number;
@@ -61,12 +61,20 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   // One rule with the answer (lib/compare.ts): no direction across a change of definition or
   // method, none inside the range of chance, and a publisher's flagged break said beside it.
   const brk = breakAcross(o, k);
-  const cut = brk && CUTS.has(brk.kind) ? brk : undefined;
+  const cut = brk?.cut ? brk : undefined;
   const neutral = Boolean(answerFor(o, k)?.within);
   // What changed at a cut, in words: a definition, the way it is counted, or the area it covers.
-  const changed = (b: { kind: string }) => (b.kind === 'definition' ? 'the way it is defined' : b.kind === 'geography' ? 'the area it covers' : 'the way it is counted');
-  const cutWords: Part[] = cut ? [' It is not set against the year before: ', changed(cut), ' changed in ', period(cut.startT), ', so the figures before and after do not compare.'] : [];
-  const flagWords: Part[] = brk && !cut ? [' The publisher marks a break in this series in ', period(brk.startT), ', so part of this change may come from how it is measured.'] : [];
+  const changed = (b: { kind: string }) => (b.kind === 'definition' ? 'its definition' : b.kind === 'geography' ? 'the area it covers' : 'the way it is counted');
+  const cutWords: Part[] = cut ? [' It is not set against the year before, because ', changed(cut), ' changed in ', period(cut.startT), '.'] : [];
+  // A break that is not a cut: a publisher's flag, a survey reweighting, or the tail of a change
+  // marked over a range of months. Both figures are given and no rise or fall is called.
+  const flagWhen: Part[] = !brk ? [] : brk.endText && brk.endT !== brk.t ? [' from ', period(brk.startT), ' to ', period(brk.endText)] : [' in ', period(brk.startT)];
+  const flagWords: Part[] =
+    brk && !cut
+      ? brk.kind === 'series'
+        ? [' The publisher marks a break in this series', ...flagWhen, ', so the two figures may not measure quite the same thing, and no rise or fall is called across it.']
+        : [' The source records a change in how this series is measured', ...flagWhen, ', inside the months compared, so the two figures may not measure quite the same thing, and no rise or fall is called across it.']
+      : [];
   if (o.displayKind === 'yoy' && cut) {
     return { figure: [], rest: ['The change on a year earlier is not given for ', when, ': ', changed(cut), ' changed in ', period(cut.startT), '.'] };
   }
@@ -138,13 +146,16 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
     if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
   }
-  rest.push(' in ', when);
+  // A value that already covers twelve months reads as the twelve months to its last month.
+  if (o.windowed) rest.push(' over the twelve months to ', { text: periodEndLabel(k.latest.period.text), from: [k.latest.period.ptr] });
+  else rest.push(' in ', when);
+  const earlier = o.windowed ? ' the twelve months before' : ' a year earlier';
   if (k.yearAgo && !cut) {
-    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
+    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(`, the same as${earlier}`);
     else {
       const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
-      if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
-      else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
+      if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);
+      else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), earlier);
     }
   }
   rest.push('.', ...cutWords, ...flagWords);

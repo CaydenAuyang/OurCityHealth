@@ -4,7 +4,7 @@
 import { fallbackQuestion, phrases, questions } from '../config/questions';
 import type { CityVM, IssueVM, OfficialComponent, OfficialVM } from './data';
 import { listedCities } from './data';
-import { answerFor, chanceRange, CUTS, type Answer } from './compare';
+import { answerFor, breaksIn, chanceRange, CUTS, type Answer } from './compare';
 import { officialReading, type Part, type Reading } from './sentence';
 import { type Derived } from './series';
 
@@ -63,6 +63,7 @@ export const withinWords = (a: Answer): string | undefined =>
 /** The answer in words. It says which way the figure went, never whether that is good. */
 export function answerWords(a: Answer | undefined, parts: number): string {
   if (!a) return parts > 1 ? 'Mixed' : 'Not yet known';
+  if (a.within === 'flag') return 'Not clearly';
   if (a.way === 'same') return 'No change';
   if (a.within) return 'Not clearly';
   if (a.way === 'up') return a.slight ? 'Slightly' : 'Yes';
@@ -75,7 +76,7 @@ function fiveYears(o: OfficialVM, k: OfficialComponent): { now: Derived; then: D
   const now = line[line.length - 1];
   const then = now && line.find((p) => p.t === now.t - 60);
   // Not across a change of definition, method or area: the two would not count the same thing.
-  if (now && then && o.breaks.some((b) => CUTS.has(b.kind) && b.t > then.t - (o.smoothed ? 11 : 0) && b.t <= now.t)) return undefined;
+  if (now && then && breaksIn(o, then.t - (o.smoothed || o.windowed ? 11 : 0), now.t).some((b) => CUTS.has(b.kind))) return undefined;
   return now && then ? { now, then } : undefined;
 }
 

@@ -10,7 +10,8 @@ import Base from '../../layouts/Base.astro';
 import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
 import { BOX, ownWindow, scoreVoices } from '../../lib/score';
-import { attentionSentence, decimalsOf, gapParts, officialReading, type Part } from '../../lib/sentence';
+import { breakMarks } from '../../lib/compare';
+import { attentionSentence, decimalsOf, gapParts, officialReading, period, type Part } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
 import { loadQuestions } from '../../lib/questions';
 import { rankingFor } from '../../lib/rankings';
@@ -77,7 +78,7 @@ searchByT?.forEach((_, t) => periods.add(t));
 const months = [...periods].filter((t) => !drawable || (t >= city.t0 && t <= city.t1)).sort((a, b) => b - a);
 // Yearly and quarterly figures standing alone are listed by their own stored period, not by its last month.
 const byPeriod = alone && o && o.frequency !== 'M' ? new Map(o.components.flatMap((k) => k.display.map((p) => [p.t, p.period] as const))) : undefined;
-const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : 'Quarter') : 'Month';
+const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : o!.windowed ? 'Twelve months' : 'Quarter') : 'Month';
 const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
 // A source's own name for a table or a column (urb_clivcon, total_individuals_in_shelter) is part of the
 // stored text. It is set as what it is, a reference someone checking the figure can look up.
@@ -103,7 +104,11 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
               <line class="ihead__mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
               {headLines.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
             </svg>
-            <div class="ihead__notes">{headLines.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}</div>
+            <div class="ihead__notes">
+              {headLines.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}
+              {/* The breaks the source records, as on the chart and the stave below. */}
+              {breakMarks(o, win.t0, win.t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} />)}
+            </div>
           </div>
         )
       }
@@ -376,6 +381,19 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
               <div class="built" id="built">
                 {o.constructionT.text && <p><b>How it is built.</b> <span data-trace={o.constructionT.ptr}>{coded(o.constructionT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
                 {o.caveatsT.text && <p><b>Keep in mind.</b> <span data-trace={o.caveatsT.ptr}>{coded(o.caveatsT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
+                {/* Each break the data file records, with its own note: what changed, and when. */}
+                {o.breaks.length > 0 && (
+                  <>
+                    <p><b>Breaks in the series.</b> A dashed upright rule on the chart marks each one.</p>
+                    <ul class="brk-list">
+                      {o.breaks.map((b) => (
+                        <li>
+                          <Parts parts={[period(b.startT), ...(b.endText && b.endText.text !== b.startT.text ? [' to ', period(b.endText)] : [])]} />: <span data-trace={b.noteT.ptr}>{b.note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           )

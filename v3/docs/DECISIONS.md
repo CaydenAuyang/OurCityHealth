@@ -559,3 +559,57 @@ The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left 
   comparison stands with the note that part of the change may come from how it is measured. Today
   none of the 30 geography or 5 survey breaks falls inside a year-on-year window, so no page
   changes; the rule is there for when one does.
+
+### Thread 8, part 6: the third rescore's items (2026-12-08)
+
+Review: `/mnt/project-files/art-direction/pages-at-scale/RESCORE-3.md`. Taken as the reviewer
+recommended, under Cayden's autonomy rule.
+
+- **A series already published as twelve-month figures is used as published** (`windowed` in
+  `src/lib/data.ts`: `window_months` 12 or more on a monthly or quarterly series). It is never
+  averaged again, it is compared with the figure twelve months earlier, it reads "over the twelve
+  months to June 2026", and it is ranked on that figure. Reason: averaging four overlapping rolling
+  years described about 21 months and called it a year. It reversed Liverpool's answer, put the UK
+  ranking out of order in two places and gave Hong Kong's specialist waits 36.5 weeks against the
+  publisher's 34.6. A test walks every such file. Three-month rolling figures (London, Hong Kong
+  unemployment) are still averaged over twelve: that is close to a year's average.
+- **Across a break the publisher flags, no rise or fall is called.** Both figures are given with
+  "against", the flag is stated, and the answer is "Not clearly" (40 question pages, 32 of which
+  said a direction). This supersedes part 4's exception. Reason: a flag is by definition a change
+  in how the variable is observed. The site should be exactly as careful as its source, and the
+  share picture carried the bare word with no caveat. Methods in full now describes the whole rule
+  and names `compare.ts`; Limits has a line on breaks.
+- **Every kind of break counts unless it is listed as an event** (`behavior`, `event`). Reason: a
+  kind nobody has seen before is safer read as a break than ignored.
+- **A break marked over a range of months is read as a range.** A comparison that reads any month
+  inside it is affected. It is a cut only where the range begins inside the months compared. Where
+  the comparison reads only the tail of the range, it is said and no direction is given, like a
+  flag. Reason: London's unemployment (Labour Force Survey problems, January 2023 to December 2024)
+  and recorded crime (the police's new recording system, February 2024 to January 2025) both read
+  months inside those ranges. Removing a study city's two headline question pages for the tail
+  of a range would hide more than the source does. Both now read "Not clearly" with the range
+  stated.
+- **A test walks every official file** and fails if a question page exists across a cut or gives
+  a direction across any other break.
+- **Charts:** the dashed rule stands midway between the last figure before a break and the first
+  after it. The line is not drawn across a cut (the first point after it starts a new stroke, so
+  Munich's 45 and 10 are no longer joined, on the page or its share picture). Issue page heads
+  carry the marks. The chart caption says what a dashed rule is. Each issue page lists its breaks
+  with the data file's own note, under Sources.
+- **The cut sentence is shorter:** "It is not set against the year before, because its definition
+  changed in 2024."
+- **Small items:**
+  - Without script on a phone, the name in the header gives way to the four links (the mark
+    still goes home and is labelled). At 320 px wide the bar is still about 24 px too wide; 360
+    and up fit.
+  - The Status fold says "Hide the … late series" when open. The grid is a tab stop only when
+    there is something to pan.
+  - Search: a name typed as one word ("hongkong") matches. A forgiven slip is announced ("for a
+    close spelling"). A city whose own names hold the words comes first ("roma" gives Rome before
+    Bucharest). "best", "worst" and "safest" are quiet words, and nothing is guessed when only
+    quiet words are typed.
+  - "square meter" matches the title.
+  - The changelog has entries for the breaks rule, the twelve-month figures and the alignment
+    pages.
+- **Not done here, for the official data thread:** the unmarked jumps (San Francisco's air,
+  Lisbon's rents and others in the reviewer's `jumps.json`), and a pipeline screen for them.

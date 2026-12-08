@@ -47,4 +47,4 @@ export const cityWords: Record<string, string> = {
 };
 
 /** Words typed that say nothing about which page is meant, dropped unless they are all there is. */
-export const quietWords = ['city', 'cities', 'in', 'the', 'is', 'are', 'of', 'a', 'an', 'my', 'town', 'what', 'how', 'for', 'and'];
+export const quietWords = ['best', 'worst', 'safest', 'city', 'cities', 'in', 'the', 'is', 'are', 'of', 'a', 'an', 'my', 'town', 'what', 'how', 'for', 'and'];

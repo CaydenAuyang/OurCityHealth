@@ -50,11 +50,17 @@ const ticks = ownYears
 const yearly = !!o && !!sa && o.frequency === 'A';
 const averaged = (!!o && !!sa && o.smoothed) || voices.length > 0;
 const notes = [
+  o && sa && o.windowed && voices.length ? 'Official: each point is the figure for the twelve months up to it, as published.' : '',
   yearly ? (voices.length ? 'Official: each point is one year\u2019s figure, joined to the next by a straight line.' : 'Each point is one year\u2019s figure. A straight line joins it to the next.') : '',
   averaged
-    ? `${yearly ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
+    ? `${yearly || o?.windowed ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
     : '',
-  !yearly && !averaged && o && sa ? `The line joins the figures as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.` : '',
+  breakMarks(o, t0, t1).length ? 'A dashed upright rule marks a break the source records in the series; each is listed with what changed under Sources.' : '',
+  !yearly && !averaged && o && sa
+    ? o.windowed
+      ? `Each point is the figure for the twelve months up to it, as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.`
+      : `The line joins the figures as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.`
+    : '',
 ].filter(Boolean);
 
 // What the playhead reads out here: the bold lines, which are the same measure as the headline.

@@ -28,10 +28,10 @@ const sc = scaleFor([...raw, ...trend].map((p) => p.v), isCount);
 const PAD = 16;
 const y = (v: number) => PAD + (sc.y(v, BOX.h - PAD * 2) as number);
 const x = (t: number) => ((t - t0) / (t1 - t0)) * BOX.w;
-const path = (pts: { t: number; v: number }[], gap: number) => {
+const path = (pts: { t: number; v: number; cut?: boolean }[], gap: number) => {
   let d = '';
   pts.forEach((p, i) => {
-    d += `${i === 0 || p.t - pts[i - 1].t > gap ? 'M' : 'L'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`;
+    d += `${i === 0 || p.t - pts[i - 1].t > gap || p.cut ? 'M' : 'L'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`;
   });
   return d;
 };
@@ -92,7 +92,7 @@ const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
     <li class="asm__step" data-step="2">
       <p class="asm__n">Two</p>
       <p class="asm__say">Read it a year at a time.</p>
-      <p class="asm__more">{o.smoothed ? 'Monthly figures jump with the seasons. Each point of the bold line is the average of the twelve months ending there, which is what a yearly figure would be.' : 'Each point is one year’s figure, so it already is a year at a time.'} Every voice gets the same treatment, so their timing can be compared.</p>
+      <p class="asm__more">{o.smoothed ? 'Monthly figures jump with the seasons. Each point of the bold line is the average of the twelve months ending there, which is what a yearly figure would be.' : o.windowed ? 'Each point is already the figure for the twelve months up to it, as the publisher gives it, so it is used as it is.' : 'Each point is one year’s figure, so it already is a year at a time.'} Every voice gets the same treatment, so their timing can be compared.</p>
     </li>
     <li class="asm__step" data-step="3">
       <p class="asm__n">Three</p>

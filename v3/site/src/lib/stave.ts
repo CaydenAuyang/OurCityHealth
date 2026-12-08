@@ -50,10 +50,10 @@ function trace(pts: Derived[], t0: number, t1: number, flip: boolean, stepMonths
   // A line that would leave the staff is drawn smaller as a whole, never cut off flat at its edge (as in lib/score.ts).
   const peak = Math.max(...zs.map(Math.abs));
   const fit = peak > site.staveClamp ? site.staveClamp / peak : 1;
-  const xy = inWin.map((p, i) => ({ t: p.t, v: p.v, x: ((p.t - t0) / (t1 - t0)) * STAVE.width, y: MID - zs[i] * fit * STAVE.gap }));
+  const xy = inWin.map((p, i) => ({ cut: p.cut, t: p.t, v: p.v, x: ((p.t - t0) / (t1 - t0)) * STAVE.width, y: MID - zs[i] * fit * STAVE.gap }));
   let d = '';
   xy.forEach((p, i) => {
-    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths;
+    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths || p.cut;
     d += `${broken ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
   });
   const end = xy[xy.length - 1];

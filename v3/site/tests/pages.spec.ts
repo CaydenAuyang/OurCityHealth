@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
@@ -1344,6 +1344,16 @@ test.describe('/find/ site search', () => {
     await expect(page.locator('[data-find-all]')).toBeVisible();
   });
 
+  test('a name typed as one word, a forgiven slip said, own names first, and no guess at "worst"', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    expect((await findHrefs(page, 'hongkong')).some((h) => h.startsWith('/hong-kong/'))).toBe(true);
+    expect((await findHrefs(page, 'newyork')).some((h) => h.startsWith('/new-york/'))).toBe(true);
+    await findHrefs(page, 'essex');
+    expect(await text(page, '[data-find-status]')).toMatch(/close spelling/);
+    expect((await findHrefs(page, 'roma'))[0]).toBe('/rome/');
+    expect(await findHrefs(page, 'worst city')).toEqual([]);
+  });
+
   test('on a phone the directory is folded by country', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'a phone width');
     await page.goto('/find/', { waitUntil: 'networkidle' });
@@ -1361,6 +1371,37 @@ test.describe('/find/ site search', () => {
   });
 });
 
+test.describe('figures already published as twelve months', () => {
+  // A series whose every value already covers twelve months (window_months 12) is used as
+  // published: never averaged again (rescore 3 found four overlapping years averaged into one).
+  const root = new URL('../../data/official/', import.meta.url);
+  const windowed = readdirSync(root).flatMap((city) =>
+    readdirSync(new URL(`${city}/`, root)).flatMap((f) => {
+      const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+      const ind = d.indicator ?? {};
+      return ind.frequency !== 'A' && (ind.window_months ?? 0) >= 12 && d.published && d.components?.[0]?.facts?.latest ? [{ city, issue: f.replace(/\.json$/, ''), latest: d.components[0].facts.latest.value as number }] : [];
+    }),
+  );
+
+  test('every such series leads its issue page with the published figure', async ({ page }) => {
+    expect(windowed.length).toBeGreaterThanOrEqual(5);
+    for (const w of windowed) {
+      await page.goto(`/${w.city}/${w.issue}/`);
+      const words = await text(page, 'main');
+      expect(words, `${w.city} ${w.issue}`).toContain(w.latest.toFixed(1));
+      expect(words, `${w.city} ${w.issue}`).toMatch(/over the twelve months to/);
+    }
+  });
+
+  test("Liverpool's answer and the UK ranking follow the publisher's figures", async ({ page }) => {
+    await page.goto('/liverpool/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.9% .* up from 5\.4%/);
+    await page.goto('/rankings/unemployment-rate-united-kingdom/');
+    const names = await page.locator('.rank a').allTextContents();
+    expect(names.slice(0, 5).map((n) => n.trim())).toEqual(['Glasgow', 'Birmingham', 'Liverpool', 'Sheffield', 'Leeds']);
+  });
+});
+
 test.describe('breaks in a series', () => {
   test('a change of definition is not compared anywhere, and the chart marks it', async ({ page, request }) => {
     // Munich's murders: 45 then 10, counting different things (official/munich/safety.json breaks).
@@ -1372,9 +1413,71 @@ test.describe('breaks in a series', () => {
     expect(await page.locator('#safety .stave__body').evaluate((el) => el.textContent ?? '')).not.toMatch(/(up|down)( slightly)? from/);
   });
 
+  test('every official series: no comparison across a cut, no direction across any other break', async ({ request }) => {
+    // Walks every official data file, so a new series with a break inside its comparison fails
+    // here before it reaches a page (rescore 3). The months read: a yearly figure, its year and the
+    // one before; a twelve-month figure (averaged or as published), the 24 months behind it; a
+    // change on a year earlier, its month and the same month a year before.
+    const root = new URL('../../data/official/', import.meta.url);
+    const month = (s: string, last: boolean): number => {
+      const [y, r] = s.split('-');
+      const q = r && /^Q([1-4])$/.exec(r);
+      const m = !r ? (last ? 12 : 1) : q ? (Number(q[1]) - 1) * 3 + (last ? 3 : 1) : Number(r);
+      return Number(y) * 12 + m - 1;
+    };
+    const CUT = ['definition', 'method', 'geography'];
+    const EVENT = ['behavior', 'event'];
+    let checked = 0;
+    for (const city of readdirSync(root)) {
+      for (const f of readdirSync(new URL(`${city}/`, root))) {
+        const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+        const ind = d.indicator ?? {};
+        const vals = (d.components?.[0]?.values ?? []).filter((v: { value: number | null }) => v.value !== null);
+        if (!d.published || !vals.length) continue;
+        const hi = month(vals[vals.length - 1].period_end.slice(0, 7), false);
+        const lo = ind.worse_when === 'faster' || ind.frequency === 'A' ? hi - 12 : hi - 23;
+        const inside = ((d.breaks ?? []) as { start: string; end: string | null; kind?: string }[])
+          .filter((b) => !EVENT.includes(b.kind ?? 'series'))
+          .map((b) => ({ kind: b.kind ?? 'series', t: month(b.start, false), end: b.end ? month(b.end, true) : undefined }))
+          .filter((b) => (b.end === undefined ? b.t > lo && b.t <= hi : b.t <= hi && b.end >= lo));
+        if (!inside.length) continue;
+        const issue = f.replace(/\.json$/, '');
+        const res = await request.get(`/${city}/${issue}/`);
+        if (res.status() !== 200) continue;
+        const html = await res.text();
+        const q = /<ul class="short"[^>]*>.*?<a href="([^"]+)"/s.exec(html)?.[1];
+        const cut = inside.some((b) => CUT.includes(b.kind) && b.t > lo && b.t <= hi);
+        checked++;
+        if (cut) {
+          expect(q, `${city} ${issue}: a question page across a cut`).toBeUndefined();
+          continue;
+        }
+        if (!q) continue;
+        const word = /<span class="qa__word"[^>]*>([^<]*)</.exec(await (await request.get(q)).text())?.[1];
+        expect(word, `${city} ${issue}: a direction across a break`).toMatch(/^(Not clearly|Mixed)\.$/);
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+  });
+
+  test('a change in measurement over a range of months is read as a range', async ({ page }) => {
+    // London's Labour Force Survey problems are marked from January 2023 to December 2024; the
+    // year before the latest reads October to December 2024.
+    await page.goto('/london/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Not clearly\. .*from January 2023 to December 2024, inside the months compared/);
+  });
+
+  test('the line stops at a cut, and the issue page lists each break with what changed', async ({ page }) => {
+    await page.goto('/munich/safety/');
+    const d = await page.locator('.ihead__line path.voice--official').first().getAttribute('d');
+    expect((d ?? '').match(/M/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('.ihead__line .brk--cut')).toHaveCount(1);
+    expect(await text(page, '.brk-list')).toMatch(/2024: .*statistical yearbook/);
+  });
+
   test("a publisher's flagged break is said beside the answer", async ({ page }) => {
     await page.goto('/munich/is-unemployment-going-up/');
-    expect(await text(page, '.qa')).toMatch(/The publisher marks a break in this series/);
+    expect(await text(page, '.qa')).toMatch(/^Not clearly\. .* against .*The publisher marks a break in this series/);
   });
 });
 
@@ -1412,6 +1515,17 @@ test.describe('do the voices move together', () => {
 });
 
 test.describe('getting around', () => {
+  test('without script on a phone the header keeps its links on one line and the page its width', async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 660 }, javaScriptEnabled: false, isMobile: true, hasTouch: true });
+    const p = await ctx.newPage();
+    await p.goto(`${baseURL}/new-york/`);
+    const r = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, tall: Math.max(...[...document.querySelectorAll('.mast__nav a')].map((a) => a.getBoundingClientRect().height)) }));
+    expect(r.wide).toBeLessThanOrEqual(0);
+    expect(r.tall).toBeLessThan(60);
+    await ctx.close();
+  });
+
   test('Rankings and Find are in the header, and the site links come before the city index', async ({ page }) => {
     await page.goto(QUESTION_PAGES[0]);
     await expect(page.locator('#mast-nav a[href$="/rankings/"]')).toHaveCount(1);
@@ -1434,7 +1548,9 @@ test.describe('getting around', () => {
     expect(Math.abs((await name.boundingBox())!.x - before)).toBeLessThan(1);
     await expect(page.locator('.st-fold')).not.toHaveAttribute('open');
     // The fold says what is inside, and the grid can be panned from the keyboard.
-    expect(await text(page, '.st-fold__s')).toMatch(/^Show all \d+ late series/);
+    expect(await page.locator('.st-fold__s').innerText()).toMatch(/^Show all \d+ late series/);
+    await page.locator('.st-fold__s').click();
+    expect(await page.locator('.st-fold__s').innerText()).toMatch(/^Hide the \d+ late series/);
     await expect(page.locator('.st-scroll')).toHaveAttribute('tabindex', '0');
   });
 

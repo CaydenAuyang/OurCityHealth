@@ -9,7 +9,7 @@
 // is the same code the build uses (lib/series.ts).
 import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
 import { BOX } from '../lib/score';
-import { periodLabel } from '../lib/format';
+import { periodEndLabel, periodLabel } from '../lib/format';
 import { sound } from './audio';
 import { clamp, dataFile, monthLong, monthShort, reduced } from './core';
 
@@ -23,6 +23,7 @@ interface Play {
   scale: number;
   decimals: number;
   smoothed: boolean;
+  windowed?: boolean;
   words: string;
   freq: 'M' | 'Q' | 'A';
 }
@@ -320,6 +321,8 @@ export class ScoreView {
           ? `${name}change on a year earlier, ${when}`
           : p.smoothed
             ? `${name}${p.words ? `${esc(p.words)}, average of` : 'on average over'} the 12 months to ${when}`
+            : p.windowed
+              ? `${name}${esc(p.words)}${p.words ? ', ' : ''}the 12 months to ${periodEndLabel(r.period)}`
             : `${name}${esc(p.words)}${p.words ? ', ' : ''}${when}`;
       html += `<p class="reading"><span class="reading__fig">${sign}${fmt(r.v * p.scale, p.decimals)}${p.unit}</span> <span class="reading__rest">${rest}</span></p>`;
     }

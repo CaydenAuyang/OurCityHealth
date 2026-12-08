@@ -39,15 +39,25 @@ if (form && input && out && status && all) {
       return;
     }
     const list = await load();
-    // Words such as "city" or "the" are dropped unless they are all that was typed.
-    const said = q.filter((x) => !quietWords.includes(x));
-    const ask = said.length ? said : q;
-    const indexed = list.map((r) => ({ r, w: words(`${r[0]} ${r[3]} ${r[4] ?? ''}`) }));
-    const order = (a: { r: Row }, b: { r: Row }) => (ORDER[a.r[2]] ?? 9) - (ORDER[b.r[2]] ?? 9) || a.r[0].localeCompare(b.r[0]);
-    let hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x))));
+    // Words such as "city", "the" or "best" are dropped. If they are all that was typed, nothing is
+    // guessed ("worst city" is not a page): the site offers its rankings and its index instead.
+    const ask = q.filter((x) => !quietWords.includes(x));
+    // A name typed as one word ("hongkong") matches two words written apart: each pair of
+    // neighbouring words is also indexed joined.
+    const indexed = list.map((r) => {
+      const w = words(`${r[0]} ${r[3]} ${r[4] ?? ''}`);
+      const t = words(`${r[0]} ${r[4] ?? ''}`);
+      return { r, w: [...w, ...w.slice(1).map((y, i) => w[i] + y)], title: [...t, ...t.slice(1).map((y, i) => t[i] + y)] };
+    });
+    // Pages whose own name (or its other names and words) holds every word come first within
+    // their kind, so "roma" lists Rome before a city that is only in Romania.
+    const inTitle = (x: { title: string[] }) => (ask.every((q) => x.title.some((y) => y.startsWith(q))) ? 0 : 1);
+    const order = (a: (typeof indexed)[number], b: (typeof indexed)[number]) => (ORDER[a.r[2]] ?? 9) - (ORDER[b.r[2]] ?? 9) || inTitle(a) - inTitle(b) || a.r[0].localeCompare(b.r[0]);
+    let hits = ask.length ? indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x)))) : [];
+    const exact = hits.length > 0;
     // Nothing found: allow one slip in a word of four letters or more ("chigago"), against a whole
     // word only, so "best" never finds Boston and "house" never finds Houston.
-    if (!hits.length) hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x) || (x.length >= 4 && near(x, y)))));
+    if (!hits.length && ask.length) hits = indexed.filter(({ w }) => ask.every((x) => w.some((y) => y.startsWith(x) || (x.length >= 4 && near(x, y)))));
     hits = hits.sort(order).slice(0, 40);
     all.hidden = hits.length > 0;
     out.replaceChildren(
@@ -69,7 +79,8 @@ if (form && input && out && status && all) {
     // The words these results answer, so a test (or anything else) can tell fresh results from the last query's.
     out.dataset.findFor = input.value;
     // Said aloud by a screen reader: how many were found, or that nothing was.
-    if (hits.length) status.textContent = `${hits.length === 40 ? 'The first 40' : hits.length} ${hits.length === 1 ? 'page' : 'pages'} found.`;
+    // A slip that was forgiven is said, so "essex" is not taken for a place the site has.
+    if (hits.length) status.textContent = `${hits.length === 40 ? 'The first 40' : hits.length} ${hits.length === 1 ? 'page' : 'pages'} found${exact ? '' : ' for a close spelling: nothing matches those letters exactly'}.`;
     else {
       // Nothing found: say so, and give the next step. Every page is listed again below.
       const rank = document.createElement('a');
