@@ -9,7 +9,10 @@
         "http://localhost/hong-kong/",
         "http://localhost/london/safety/",
         "http://localhost/hong-kong/housing/",
-        "http://localhost/new-york/housing/"
+        "http://localhost/new-york/housing/",
+        "http://localhost/new-york/are-prices-going-up/",
+        "http://localhost/rankings/median-rent/",
+        "http://localhost/methods/"
       ],
       "numberOfRuns": 3,
       "settings": {

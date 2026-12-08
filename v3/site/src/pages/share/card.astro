@@ -1,0 +1,129 @@
+---
+// The share picture's page: 1200 by 630, drawn by tools/share.mjs one card at a time. Not a page
+// for visitors: it is left out of the sitemap and the search, and asks not to be indexed.
+import '../../styles/global.css';
+import '../../styles/shell.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
+import Mark from '../../components/Mark.astro';
+import { BOX, STAFF_LINES } from '../../lib/score';
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Share card</title>
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div class="card" data-card>
+      <div class="card__lines">
+        <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+          {STAFF_LINES.map((y, i) => <line class:list={['staff', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+          <g data-card-lines></g>
+        </svg>
+      </div>
+      <p class="card__mast"><Mark /> <span>OurCityHealth</span></p>
+      <p class="card__kicker" data-card-kicker></p>
+      <p class="card__title display" data-card-title></p>
+      <p class="card__foot"><span>Free and non-commercial.</span></p>
+    </div>
+    <script is:inline>
+      window.drawCard = function (c) {
+        document.querySelector('[data-card-kicker]').textContent = c.kicker;
+        var t = document.querySelector('[data-card-title]');
+        t.textContent = c.title;
+        t.dataset.len = c.title.length > 60 ? 'long' : c.title.length > 26 ? 'mid' : 'short';
+        var g = document.querySelector('[data-card-lines]');
+        g.innerHTML = '';
+        c.lines.forEach(function (l) {
+          var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', l.d);
+          p.setAttribute('class', 'voice voice--' + l.id);
+          g.appendChild(p);
+        });
+        document.querySelector('[data-card]').classList.toggle('card--silent', !c.lines.length);
+        return document.fonts.ready;
+      };
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--daylight);
+  }
+  .card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--daylight);
+    color: var(--ink);
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    padding: 48px 64px;
+    box-sizing: border-box;
+  }
+  /* The lines run in a band of their own under the words, so no word sits on a line. */
+  .card__lines {
+    position: absolute;
+    inset: 452px 0 88px;
+  }
+  .card__lines svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .staff {
+    stroke: var(--staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .staff.mid {
+    stroke: var(--staff-mid);
+  }
+  .card .voice {
+    stroke-width: 4;
+  }
+  .card--silent .card__lines {
+    inset: 480px 0 88px;
+  }
+  .card__mast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .card__kicker {
+    position: relative;
+    margin-top: 32px;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .card__title {
+    position: relative;
+    margin-top: 8px;
+    font-size: 150px;
+    line-height: 0.9;
+    max-width: 1060px;
+  }
+  .card__title[data-len='mid'] {
+    font-size: 104px;
+  }
+  .card__title[data-len='long'] {
+    font-size: 68px;
+  }
+  .card__foot {
+    position: relative;
+    font-size: 24px;
+    color: var(--ink-2);
+  }
+</style>

@@ -6,8 +6,9 @@ import '../styles/shell.css';
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
 import { site } from '../config/site';
-import { loadCities } from '../lib/data';
+import { listedCities } from '../lib/data';
 import Mark from '../components/Mark.astro';
+import { SITE_CARD } from '../lib/share';
 
 interface Props {
   title: string;
@@ -23,10 +24,17 @@ interface Props {
   credit?: string;
   /** The id of an empty marker the page sets at the end of the block that fills its first screen. The first frame waits until the page has arrived as far as the marker. */
   opened?: string;
+  /** The share picture's name under /share/ (lib/share.ts). */
+  share?: string;
 }
-const { title, description, theme = 'day', sound = false, how = '#how', mast = theme, credit, opened } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const cities = loadCities();
+const { title, description, theme = 'day', sound = false, how = `${base}/methods/`, mast = theme, credit, opened, share = SITE_CARD } = Astro.props;
+// Where this page and its share picture will be served, for links shared elsewhere (astro.config.mjs `site`).
+const root = new URL(import.meta.env.BASE_URL.replace(/^\//, ''), Astro.site ?? 'http://localhost/');
+const canonical = new URL(Astro.url.pathname.replace(/^\//, '').slice(import.meta.env.BASE_URL.length - 1), root).href;
+const image = new URL(`share/${share}.png`, root).href;
+const fullTitle = `${title} · ${site.name}`;
+const cities = listedCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
 const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
 const voicesOf = (c: (typeof cities)[number]) => ({
@@ -41,8 +49,18 @@ const voicesOf = (c: (typeof cities)[number]) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {site.name}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
     {/* The page turn's opt-in sits in the document itself. The browser reads it at its first frame, and when it was still on its way in a stylesheet the turn was dropped and the page logged an error. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
@@ -151,10 +169,18 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         <p class="foot__line display">Free and <span>non-commercial.</span></p>
         <div class="foot__cols">
           <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
-          <ul class="label">
-            <li><a href={`${base}/data/manifest.json`}><span class="ul">The data files</span></a></li>
+          <ul class="label foot__links">
+            <li><a href={`${base}/methods/`}><span class="ul">How it works</span></a></li>
+            <li><a href={`${base}/rankings/`}><span class="ul">Rankings</span></a></li>
+            <li><a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a></li>
+            <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
+            <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>
+            <li><a href={`${base}/status/`}><span class="ul">Status</span></a></li>
+            <li><a href={`${base}/about/`}><span class="ul">About</span></a></li>
+            <li><a href={`${base}/changelog/`}><span class="ul">Changelog</span></a></li>
+            <li><a href={`${base}/report/`}><span class="ul">Report a problem</span></a></li>
+            <li><a href={`${base}/add-your-city/`}><span class="ul">Add your city</span></a></li>
             <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
-            <li><a href="https://github.com/CaydenAuyang/OurCityHealth/issues" rel="noopener"><span class="ul">Report a problem</span></a></li>
             {
               sound && (
                 <li>

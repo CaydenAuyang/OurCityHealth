@@ -2,7 +2,7 @@
 // them have a page. Population only sets how large a light is drawn; it is never shown.
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadCities } from './data';
+import { listedCities } from './data';
 
 const DATA_DIR = path.resolve(process.env.OCH_DATA_DIR ?? path.join(process.cwd(), '..', 'data'));
 
@@ -16,7 +16,7 @@ export interface Lights {
 const size = (population: number): number => Math.round(Math.min(19, 3.6 + Math.sqrt(Math.max(0, population) / 1e6) * 4.4) * 10) / 10;
 
 export function loadLights(): Lights {
-  const cities = loadCities();
+  const cities = listedCities();
   const pages = cities.map((c) => ({
     id: c.id,
     name: c.name,

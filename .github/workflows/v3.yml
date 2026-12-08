@@ -157,6 +157,12 @@ jobs:
       # script budget, work from the keyboard and respect reduced motion.
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
+      # Share pictures are taken from the built site with the test browser (tools/share.mjs).
+      - name: Share pictures
+        run: npm run share
+      # Every link, file and #fragment on the site must exist, share pictures included (tools/links.mjs).
+      - name: Link check
+        run: npm run links -- --share
       - name: Keyboard, reduced-motion and no-WebGL checks
         run: npm test
       # Largest paint under 2 s on a mid-range phone on 4G (Lighthouse's default

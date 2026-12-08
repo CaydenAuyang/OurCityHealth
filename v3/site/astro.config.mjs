@@ -31,7 +31,10 @@ const publishData = () => ({
 
 // Static output only. City and question pages ship no WebGL and stay under
 // the script budget in v3/docs/BRIEF.md section 6.
+// `site` is where the pages will be served, for the sitemap and share links. Until launch picks a
+// home, it is where the live demo is served today (v3/docs/DECISIONS.md, Thread 8).
 export default defineConfig({
   output: 'static',
+  site: process.env.OCH_SITE_URL ?? 'https://caydenauyang.github.io/OurCityHealth/',
   integrations: [publishData()],
 });

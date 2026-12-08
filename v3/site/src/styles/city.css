@@ -381,3 +381,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Short answers: the city's question pages and the rankings it is in, one a line. */
+.colophon__links li + li {
+  margin-top: 0.35em;
+}
+.colophon__links a {
+  color: var(--fg);
+}
