@@ -59,6 +59,18 @@ for (const path of PAGES) {
       expect(scriptBytes + inline).toBeLessThan(door ? DOOR_BUDGET : PAGE_BUDGET);
     });
 
+    test('no full Latin Extended font file is fetched', async ({ page }) => {
+      // The few extended letters in city names come from a small cut (tools/subset_fonts.py).
+      // If this fails, the data has a letter the cut lacks: run that tool again.
+      const fonts: string[] = [];
+      page.on('request', (r) => r.resourceType() === 'font' && fonts.push(r.url().split('/').pop() ?? ''));
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(600);
+      expect(fonts.length).toBeGreaterThan(0);
+      expect(fonts.filter((f) => f.includes('latin-ext'))).toEqual([]);
+    });
+
     test('no sideways scrolling', async ({ page }) => {
       await page.goto(path);
       await page.waitForTimeout(400);
@@ -587,6 +599,29 @@ test.describe('/ the globe', () => {
     await watchCanvas(page, { noWebGL: true });
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('.earth img').first()).toBeVisible();
+    // The still keeps the signature: the three lines run to one city, and its label opens that city's page.
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toBeVisible({ timeout: 15000 });
+    await expect(tag).toHaveAttribute('href', '/hong-kong/');
+    const still = await page.evaluate(() => {
+      const ends = [...document.querySelectorAll('[data-tie]')].map((p) => (p.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+      const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
+      const words = document.querySelector('.earth__say')!.getBoundingClientRect();
+      return { ends, tag: [t.left, t.top, t.right, t.bottom], words: [words.left, words.top, words.right, words.bottom], w: innerWidth, h: innerHeight };
+    });
+    expect(still.ends.length).toBe(3);
+    for (const e of still.ends) {
+      expect(Math.abs(e[0] - still.ends[1][0])).toBeLessThan(24);
+      expect(Math.abs(e[1] - still.ends[1][1])).toBeLessThan(24);
+      expect(e[0]).toBeGreaterThan(0);
+      expect(e[0]).toBeLessThan(still.w);
+      expect(e[1]).toBeGreaterThan(60);
+      expect(e[1]).toBeLessThan(still.words[1]);
+    }
+    // The label is inside the window and clear of the headline.
+    expect(still.tag[0]).toBeGreaterThanOrEqual(0);
+    expect(still.tag[2]).toBeLessThanOrEqual(still.w);
+    expect(still.tag[3] <= still.words[1] || still.tag[0] >= still.words[2]).toBe(true);
     await page.locator('#earth-find').fill('hong');
     await expect(page.locator('#earth-hits [role="option"]').first()).toContainText('Hong Kong', { timeout: 15000 });
     await page.keyboard.press('Enter');

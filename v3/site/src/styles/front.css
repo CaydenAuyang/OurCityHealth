@@ -85,6 +85,18 @@ html:not(.js) .earth__words::before {
   background: radial-gradient(farthest-side at 0% 100%, rgb(5 7 13 / 0.97) 0, rgb(5 7 13 / 0.95) 52%, rgb(5 7 13 / 0.7) 74%, rgb(5 7 13 / 0) 100%);
   pointer-events: none;
 }
+/* The same for the city's label on the still: night under it, solid behind the words and soft at
+   the edge, so no lamp shows through the type and none is left as a grey ghost. */
+.earth.is-still .earth__tag::before {
+  content: '';
+  position: absolute;
+  inset: 0.1rem -0.35rem 0.1rem -0.5rem;
+  z-index: -1;
+  border-radius: 0.9rem;
+  background: rgb(5 8 17);
+  box-shadow: 0 0 0.9rem 0.7rem rgb(5 8 17);
+  pointer-events: none;
+}
 /* Two classes, so these win over the display voice's own size and leading wherever the sheets land. */
 .earth .earth__say,
 .earth .earth__in {

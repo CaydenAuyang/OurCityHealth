@@ -25,7 +25,7 @@ const lines = [
 >
   <section class="earth" data-earth>
     <picture class="earth__still" data-earth-still>
-      <source media="(max-width: 46rem)" srcset={`${base}/globe/still-tall.webp`} />
+      <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" srcset={`${base}/globe/still-tall.webp`} />
       <img src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" decoding="async" />
     </picture>
 

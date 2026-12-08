@@ -6,6 +6,7 @@ import { sound } from './audio';
 import { Spring, afterPaint, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
 import { GLOW, LIGHT } from './arrive-light';
+import STILL from '../config/still.json';
 import { DIST, Globe, aim, cast, cross, geo, homeCamera, place, project, projectPoint, unit, unturn, type Camera, type Seen, type Vec3, type View } from './globe';
 
 /** A dense part of the Earth to open on: the visitor's own where the device's time zone names it,
@@ -97,6 +98,8 @@ const begin = (): void => {
   const open = region();
   const view: View = { lat: open.lat - 28, lon: open.lon };
   let home: Camera = homeCamera(0, 0, 1);
+  let homeR = 1;
+  const probing = Boolean((window as unknown as { ochStill?: boolean }).ochStill);
   let cam: Camera = home;
   /** How fast a turning Earth comes to rest once it is let go. */
   const GLIDE = 2.1;
@@ -184,6 +187,7 @@ const begin = (): void => {
     // The sphere is larger than the window, so its lit side fills it and the limb arcs across the top.
     // A phone is framed by itself: a smaller sphere, seen more nearly face on, so the lights sit above the words.
     const r = tall() ? Math.max(h * 0.62, w * 0.95) : Math.max(w * 0.85, h * 1.25);
+    homeR = r;
     home = homeCamera(w / 2, h * 0.07 + r, r);
     if (!flying) cam = home;
     globe.resize(w, h, pixels(), home.f);
@@ -234,10 +238,13 @@ const begin = (): void => {
     Object.assign(view, pick);
   };
   globe.focus = geo(open.lat, open.lon);
-  globe.hushOn = 1;
+  // The still is taken with every lamp lit: its words stand elsewhere in another window.
+  globe.hushOn = probing ? 0 : 1;
   if (!globe.ok) {
-    // No WebGL: the still stays, and the search and the city index open every city.
+    // No WebGL: the still stays, with its lines and its label (stillOn, below), and the search and
+    // the city index open every city.
     host.classList.add('is-still');
+    new ResizeObserver(() => stillOn()).observe(host);
   } else {
     layout();
     new ResizeObserver(() => {
@@ -253,6 +260,7 @@ const begin = (): void => {
     measure();
     tiesOk = true;
     if (!touched && globe.ok) frameOn();
+    if (!globe.ok) stillOn();
     wake();
   });
   // The place list comes first. The search is the way in for anyone who never touches the globe,
@@ -268,6 +276,7 @@ const begin = (): void => {
       // The lights come on outward from the opening city.
       if (homeCity) globe.focus = geo(homeCity.lat, homeCity.lon);
       if (!touched && globe.ok) frameOn();
+      if (!globe.ok) stillOn();
     })
     .catch(() => undefined);
   void data.then(() => {
@@ -367,6 +376,66 @@ const begin = (): void => {
     }
   };
 
+  /* ---------- The three lines ---------- */
+  // From the end of each line of the headline to the city at (ex, ey).
+  const drawTies = (shown: boolean): void => {
+    ties.forEach((path, i) => {
+      const a = anchors[i];
+      if (!a || !shown) return path.setAttribute('d', '');
+      if (fromRight(ex.x)) {
+        // Round the end of the words and in from the right.
+        const tx = ex.x + 13;
+        const ty = ey.x;
+        const out = clamp(64 + (a.x - tx) * 0.1, 64, 130);
+        const back = clamp((a.x + out - tx) * 0.5, 70, 420);
+        path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${(tx + back).toFixed(1)} ${ty.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+        return;
+      }
+      // On a narrow window the three would run up as one braid, so each keeps its own track into the city.
+      const tx = ex.x + (tall() ? (i - 1) * 5 : 0);
+      const ty = ey.x + 13;
+      const out = Math.max(70, Math.abs(tx - a.x) * 0.5);
+      const up = Math.max(46, (a.y - ty) * 0.55);
+      path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${tx.toFixed(1)} ${(ty + up).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
+    });
+  };
+
+  /* ---------- No WebGL: the still keeps the three lines and the label ---------- */
+  // The still is the opening view drawn once, from a known place: tools/still.mjs writes the
+  // picture and config/still.json together. Here that view is laid over the picture as the
+  // window shows it (cover, held to the top), so the lines and the label land on the city the
+  // picture was framed on. Nothing moves and nothing is drawn.
+  const stillOn = (): void => {
+    w = host.clientWidth;
+    h = host.clientHeight;
+    // The page's own rule for which of the two pictures is showing.
+    const narrow = host.querySelector<HTMLSourceElement>('[data-earth-still] source')?.media ?? '(max-width: 46rem)';
+    const ref = matchMedia(narrow).matches ? STILL.tall : STILL.wide;
+    const k = Math.max(w / ref.w, h / ref.h);
+    home = cam = homeCamera((w - ref.w * k) / 2 + ref.cx * k, ref.cy * k, ref.r * k);
+    view.lat = ref.lat;
+    view.lon = ref.lon;
+    measure();
+    const city = lights.find((l) => l.page >= 0 && pages[l.page]?.id === ref.city);
+    const page = city && pages[city.page];
+    const end = city && project(city.lat, city.lon, view, cam);
+    const shown = Boolean(page && end && tiesOk && end.front && end.x > 24 && end.x < w - 24 && end.y > 72 && end.y < words.top - 30);
+    tag.hidden = !shown;
+    tag.classList.toggle('is-on', shown);
+    host.style.setProperty('--lit', shown ? '1' : '0');
+    if (!shown || !city || !page || !end) return drawTies(false);
+    tie = city;
+    tagName.textContent = city.name;
+    tagWhere.textContent = page.country ? `${page.country} · ` : '';
+    tag.href = pageUrl(`${page.id}/`);
+    ex.x = end.x;
+    ey.x = end.y;
+    seatTag(city);
+    drawTies(true);
+    const b = tagAt(end.x, end.y, spot);
+    tag.style.transform = `translate3d(${clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8)).toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
+  };
+
   /* ---------- The frame ---------- */
   // The loop runs only while something is changing. At rest it stops, and the page asks the
   // browser for nothing until the visitor moves, types, or the window changes.
@@ -375,6 +444,8 @@ const begin = (): void => {
   const sleep = (): void => {
     stop?.();
     stop = undefined;
+    // tools/still.mjs asks where the picture it is about to take was drawn from.
+    if (probing && homeCity) host.dataset.view = JSON.stringify({ w, h, cx: home.px, cy: home.py, r: homeR, lat: view.lat, lon: view.lon, city: pages[homeCity.page]?.id });
   };
   const wake = (): void => {
     quiet = 0;
@@ -508,25 +579,7 @@ const begin = (): void => {
       ey.step(dt);
     }
     const shown = Boolean(end && tiesOk);
-    ties.forEach((path, i) => {
-      const a = anchors[i];
-      if (!a || !shown) return path.setAttribute('d', '');
-      if (fromRight(ex.x)) {
-        // Round the end of the words and in from the right.
-        const tx = ex.x + 13;
-        const ty = ey.x;
-        const out = clamp(64 + (a.x - tx) * 0.1, 64, 130);
-        const back = clamp((a.x + out - tx) * 0.5, 70, 420);
-        path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${(tx + back).toFixed(1)} ${ty.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
-        return;
-      }
-      // On a narrow window the three would run up as one braid, so each keeps its own track into the city.
-      const tx = ex.x + (tall() ? (i - 1) * 5 : 0);
-      const ty = ey.x + 13;
-      const out = Math.max(70, Math.abs(tx - a.x) * 0.5);
-      const up = Math.max(46, (a.y - ty) * 0.55);
-      path.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)}C${(a.x + out).toFixed(1)} ${a.y.toFixed(1)} ${tx.toFixed(1)} ${(ty + up).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`);
-    });
+    drawTies(shown);
     tag.classList.toggle('is-on', shown);
     let tagBox: number[] = [0, 0, 0, 0];
     if (end && tie) {
