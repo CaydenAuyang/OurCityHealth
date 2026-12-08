@@ -1393,6 +1393,30 @@ test.describe('figures already published as twelve months', () => {
     }
   });
 
+  test('every published, current series compares its figure or says why not', async ({ request }) => {
+    // A figure alone, with no year before and no reason, is what a missing month used to leave
+    // (BLS has no October 2025: 32 US cities, rescore 4).
+    const root = new URL('../../data/official/', import.meta.url);
+    let seen = 0;
+    for (const city of readdirSync(root)) {
+      for (const f of readdirSync(new URL(`${city}/`, root))) {
+        const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+        if (!d.published || d.freshness?.stale) continue;
+        const res = await request.get(`/${city}/${f.replace(/\.json$/, '')}/`);
+        if (res.status() !== 200) continue;
+        const says = /<div class="ihead__says".*?<\/p>/s.exec(await res.text())?.[0].replace(/<[^>]+>/g, ' ') ?? '';
+        seen++;
+        expect(says, `${city} ${f}`).toMatch(/from|against|the same as|not set against|is not given|cannot be|after a (rise|fall)/);
+      }
+    }
+    expect(seen).toBeGreaterThan(300);
+  });
+
+  test('a twelve-month average with a month left out still compares, and says so', async ({ page }) => {
+    await page.goto('/new-york/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/the year before \(one of its months was not published\)/);
+  });
+
   test("Liverpool's answer and the UK ranking follow the publisher's figures", async ({ page }) => {
     await page.goto('/liverpool/is-unemployment-going-up/');
     expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.9% .* up from 5\.4%/);
@@ -1475,6 +1499,30 @@ test.describe('breaks in a series', () => {
     expect(await text(page, '.brk-list')).toMatch(/2024: .*statistical yearbook/);
   });
 
+  test('on the chart a break is ruled on the official panel only, a range at both ends, and no average spans a cut', async ({ page }) => {
+    // New York's air: the source marks a change of method from January to December 2025 (rescore 4).
+    await page.goto('/new-york/environment/');
+    const plot = page.locator('.chart__plot').first();
+    const marks = plot.locator('.brk');
+    await expect(marks).toHaveCount(2);
+    const first = plot.locator('.panel').first();
+    expect(await first.locator('.brk').count()).toBe(2);
+    const m = await plot.evaluate((el) => {
+      const t0 = Number(el.getAttribute('data-t0'));
+      const t1 = Number(el.getAttribute('data-t1'));
+      const svg = el.querySelector('.panel .panel__lines svg') as SVGSVGElement;
+      const w = svg.viewBox.baseVal.width;
+      const d = el.querySelectorAll('.panel')[0].querySelectorAll('path.voice--official:not(.voice--raw)')[0].getAttribute('d') ?? '';
+      const starts = [...d.matchAll(/M\s*([\d.]+)/g)].map((x) => (Number(x[1]) / w) * 100);
+      const brk = parseFloat((el.querySelector('.brk') as HTMLElement).style.left);
+      return { starts, brk, month: 100 / (t1 - t0) };
+    });
+    expect(m.starts.length).toBeGreaterThanOrEqual(2);
+    const after = m.starts.find((x) => x > m.brk) ?? 0;
+    // The first average after the cut is the one whose twelve months all sit after it.
+    expect(after - m.brk).toBeGreaterThanOrEqual(10.5 * m.month);
+  });
+
   test("a publisher's flagged break is said beside the answer", async ({ page }) => {
     await page.goto('/munich/is-unemployment-going-up/');
     expect(await text(page, '.qa')).toMatch(/^Not clearly\. .* against .*The publisher marks a break in this series/);
@@ -1493,9 +1541,29 @@ test.describe('do the voices move together', () => {
     expect(all).toMatch(/None could be confirmed, which does not mean they agree/);
   });
 
+  test('on a desktop the readings sit below the chart on every issue page that has them', async ({ page }) => {
+    const pages = ['/new-york/', '/hong-kong/'].flatMap((c) => ['safety', 'economy', 'housing', 'transport', 'environment', 'health', 'cost_of_living', 'governance'].map((i) => `${c}${i}/`));
+    for (const size of [{ width: 1100, height: 600 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      for (const path of pages) {
+        const res = await page.goto(path);
+        if (res?.status() !== 200 || (await page.locator('.pairs').count()) === 0) continue;
+        const [chart, list] = await Promise.all([page.locator('section[aria-labelledby="score-h"] [data-score]').boundingBox(), page.locator('.pairs').boundingBox()]);
+        expect(list!.y, `${path} at ${size.width}`).toBeGreaterThanOrEqual(chart!.y + chart!.height);
+      }
+    }
+  });
+
+  test('a reading too uncertain to give says why, and a search reading says it rests on one form', async ({ page }) => {
+    await page.goto('/new-york/economy/');
+    const all = (await page.locator('.pair').allTextContents()).join(' ');
+    expect(all).toMatch(/Too uncertain.*The two forms of the attention measure do not agree/s);
+    expect(all).toMatch(/comes from the share of tracked searches alone/);
+  });
+
   test('the city page says how attention followed the official figures across its issues', async ({ page }) => {
     await page.goto('/new-york/');
-    expect(await text(page, 'main')).toMatch(/Across \d+ issues, searches in New York tended to rise when the official figures got worse/);
+    expect(await text(page, 'main')).toMatch(/On average across \d+ issues, searches in New York tended to rise when the official figures got worse/);
     // No gap confirmed: the shaded band is not explained, since none is drawn.
     expect(await text(page, 'main')).not.toMatch(/A shaded band marks/);
     // With no gap, the head leads with the issue the voices most clearly moved together on.
@@ -1509,7 +1577,7 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Closely together/);
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
-    expect(await text(page, 'main')).toMatch(/None could be confirmed in any of the cities tested/);
+    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the eighteen readings on this page were among those tested/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });

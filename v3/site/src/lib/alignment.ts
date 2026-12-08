@@ -22,7 +22,7 @@ export const BAND_MEANS: Record<Band, string> = {
   middle: 'The whole likely range is above zero: attention tended to rise when the official figure got worse.',
   low: 'The likely range includes zero and rules out a strong link either way, and the attention series is steady enough to say so.',
   opposite: 'The whole likely range is below zero: attention tended to fall when the official figure got worse.',
-  unclear: 'The likely range is too wide to say which way, or how closely, they move.',
+  unclear: 'No reading is given. Each such pair says why, for one of three reasons: the likely range is too wide to say which way they move; the attention series is too noisy to tell a weak link from one hidden by noise; or two forms of the attention measure read differently.',
 };
 
 const who = (pairing: Pairing, issue: IssueVM): string =>
@@ -69,16 +69,25 @@ export function pairFigures(p: PairVM): Part[] {
   return out;
 }
 
+/** What a single-form search reading rests on, in words (ALIGNMENT.md: a second form can take a band away and never give one). */
+export const SINGLE_FORM =
+  'This reading comes from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take the reading away and never add one, is not yet available here, so it has not had that check.';
+
+/** Why a pair is too uncertain to read, as the data file gives it. */
+export const unclearWhy = (p: PairVM): Part[] => (p.band === 'unclear' && p.bandReason ? [' ', { text: p.bandReason.text, from: [p.bandReason.ptr] }] : []);
+
 /** Whether the series was steady enough to read, and whether a gap was looked for. */
 export function pairNotes(p: PairVM): Part[][] {
   const notes: Part[][] = [];
+  if (p.singleForm && p.pairing === 'search' && p.band !== 'unclear') notes.push([SINGLE_FORM]);
   if (p.reliability && p.pairing !== 'news_search') {
     notes.push([`Steadiness of the ${p.pairing === 'news' ? 'news' : 'search'} series: `, { v: p.reliability.v, from: [p.reliability.ptr], derive: 'identity', decimals: 2 }, ` on a scale up to one (${p.reliabilityClass ?? ''}).`]);
   }
   if (p.rank) notes.push(['Place among the cities measured the same way: ', { v: p.rank.position.v, from: [p.rank.position.ptr], derive: 'identity', decimals: 0 }, ' of ', { v: p.rank.of.v, from: [p.rank.of.ptr], derive: 'identity', decimals: 0 }, '.']);
   const g = p.gapTest;
   if (g?.tested && !g.flagged) notes.push(['A stretch in which they parted was looked for. None could be confirmed, which does not mean they agree.']);
-  else if (g && !g.tested && g.whyNot) notes.push(['No gap was looked for. ', { text: g.whyNot.text, from: [g.whyNot.ptr] }]);
+  // A single-form search reading has already said it has no second form; the gap note would say it again.
+  else if (g && !g.tested && g.whyNot && !(p.singleForm && p.pairing === 'search' && p.band !== 'unclear')) notes.push(['No gap was looked for. ', { text: g.whyNot.text, from: [g.whyNot.ptr] }]);
   return notes;
 }
 
@@ -96,7 +105,11 @@ export function cityLevelParts(c: CityLevelVM, city: CityVM): Part[] {
     unclear: 'moved too uncertainly to say how they follow the official figures',
   };
   const num = (f: { v: number; ptr: string }): Part => ({ v: f.v, from: [f.ptr], derive: 'identity', decimals: 2 });
-  return ['Across ', { v: c.nPairs.v, from: [c.nPairs.ptr], derive: 'identity', decimals: 0 }, ` issues, ${subject} in ${city.name} ${verb[c.band]}: average correlation `, num(c.r), ', likely between ', num(c.lo), ' and ', num(c.hi), '.'];
+  // "On average": the figure is the mean of the issues' correlations, and some of them may read the other way.
+  const out: Part[] = ['On average across ', { v: c.nPairs.v, from: [c.nPairs.ptr], derive: 'identity', decimals: 0 }, ` issues, ${subject} in ${city.name} ${verb[c.band]}: average correlation `, num(c.r), ', likely between ', num(c.lo), ' and ', num(c.hi), '.'];
+  const pairs = city.issues.flatMap(shownPairs).filter((p) => p.pairing === c.voice);
+  if (c.voice === 'search' && pairs.length && pairs.every((p) => p.singleForm)) out.push(' Every one of these readings comes from the share of tracked searches alone, with no second form of the measure to check it against yet.');
+  return out;
 }
 
 /** How clear a pair's reading is, for picking a city's lead issue by rule: how far its likely range sits from zero. */

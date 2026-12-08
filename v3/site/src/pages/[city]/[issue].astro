@@ -1,5 +1,5 @@
 ---
-import { BAND_NAME, bandSentence, pairFigures, pairingName, pairingVoices, pairNotes, shownPairs } from '../../lib/alignment';
+import { BAND_NAME, bandSentence, pairFigures, pairingName, pairingVoices, pairNotes, shownPairs, unclearWhy } from '../../lib/alignment';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -284,7 +284,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
                   <span class="pair__marks" aria-hidden="true">{pairingVoices(pr.pairing).map((v) => <i class={`mark mark--${v}`} />)}</span>
                   {pairingName(pr.pairing)}: <strong>{BAND_NAME[pr.band!]}</strong>
                 </p>
-                <p class="pair__say">{bandSentence(pr, issue)}</p>
+                <p class="pair__say">{bandSentence(pr, issue)}<Parts parts={unclearWhy(pr)} /></p>
                 <p class="pair__fig"><Parts parts={pairFigures(pr)} /></p>
                 {pairNotes(pr).map((n) => <p class="pair__note"><Parts parts={n} /></p>)}
               </li>
@@ -710,6 +710,12 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
   .block--noted > :global(*:not(h2):not(.block__note)) {
     grid-row: 1 / span 2;
   }
+  /* The readings come under the stave, in a row of their own: the rule above gives the thing
+     itself both rows beside the heading and the note, and matched the readings too, so the
+     chart was drawn through them (rescore 4). */
+  .block--noted > .pairs {
+    grid-row: 3;
+  }
   /* The one stave gets the room of an open stave on the city page. */
   [data-score] :global(.stave) {
     height: clamp(168px, 19vw, 288px);
@@ -952,6 +958,9 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     }
     .block--noted {
       grid-template-rows: none;
+    }
+    .block--noted > .pairs {
+      grid-row: auto;
     }
     .block > .block__note {
       max-width: 38em;

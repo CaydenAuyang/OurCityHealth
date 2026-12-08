@@ -621,3 +621,47 @@ recommended, under Cayden's autonomy rule.
     pages.
 - **Not done here, for the official data thread:** the unmarked jumps (San Francisco's air,
   Lisbon's rents and others in the reviewer's `jumps.json`), and a pipeline screen for them.
+
+### Thread 8, part 7: the fourth rescore's items (2026-12-08)
+
+- **The readings sit under the chart on a desktop.** The noted-block grid placed every child on
+  row 2, so the chart was drawn over the first reading. The pairs now take row 3; on a phone the
+  block flows as before. A test checks New York and Hong Kong at 1100, 1440 and 1920 wide.
+- **Single-form search readings say so.** All twelve search readings rest on the share of tracked
+  searches alone, with no second form to check them against yet. The issue page says it beside
+  each one, the city sentence says it once when every search reading is single-form, and
+  `/alignment/`, the technical methods page and Limits each say it. Reason: the gap test needs
+  both forms, so a reader should know why no search gap can be called.
+- **"Too uncertain" gives its reason**, from `band_reason` in the alignment data.
+- **The gap sentence on `/alignment/` says what was tested.** It names the cities and voices where
+  both forms of the attention measure existed (news on six issues in Hong Kong and in New York;
+  news on four and searches on two in London), says none could be confirmed, and says how many
+  of the readings on the page were among those tested. "Looked for in 18 pairs" overstated it.
+- **The city sentence starts "On average across N issues".**
+- **Wide tables show an edge shade where they continue** (every `.pg-scroll`, CSS only: covers
+  that scroll with the table hide the shade once its edge is reached). On a phone the alignment
+  table also wraps its band names and headings, so it fits at 390; at 320 and 360 New York's third
+  column still runs past the edge, now with the shade to say so.
+- **A twelve-month average with a month the publisher skipped is still made**, when the window
+  holds at least ten of its twelve months, and the sentence says "(one of its months was not
+  published)". Reason: the Bureau of Labor Statistics published no October 2025 (the federal
+  shutdown), which left 32 US cities' unemployment with no average after it, no comparison and no
+  question page. Ten of twelve is the same floor as `series.ts` used for gaps before.
+- **Breaks on the chart:**
+  - The dashed rule is drawn on the official panel only, not across the news and search panels,
+    which the source's change does not touch.
+  - A change marked over a range of months gets a rule at its first month and another after its
+    last, so the reader sees the whole stretch (New York's air, January to December 2025).
+  - A change of definition, method or area marked over a range now cuts the line at the range's
+    first month, like a change at a point (it was only point changes before). New York's air was
+    joined across one.
+  - A twelve-month average is made within the stretch between cuts only. After a cut the bold line
+    starts again with the first average whose twelve months all sit after it, so no average mixes
+    both sides. Before a cut nothing changes. The figures drawn are the same twelve-month means the
+    trace test recomputes, because each one's window lies wholly on one side.
+  - This does not change what is compared. A range read only in its tail still gives "Not clearly"
+    (part 6): London's recorded crime and unemployment keep their question pages. Their charts now
+    show the bold line stopping at the range's start and restarting a year later.
+- **The break sentence is shorter:** "The source records a change in how this is measured from
+  January 2023 to December 2024, inside the months compared, so no rise or fall is called across
+  it."

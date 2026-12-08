@@ -72,8 +72,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const flagWords: Part[] =
     brk && !cut
       ? brk.kind === 'series'
-        ? [' The publisher marks a break in this series', ...flagWhen, ', so the two figures may not measure quite the same thing, and no rise or fall is called across it.']
-        : [' The source records a change in how this series is measured', ...flagWhen, ', inside the months compared, so the two figures may not measure quite the same thing, and no rise or fall is called across it.']
+        ? [' The publisher marks a break in this series', ...flagWhen, ', so no rise or fall is called across it.']
+        : [' The source records a change in how this is measured', ...flagWhen, ', inside the months compared, so no rise or fall is called across it.']
       : [];
   if (o.displayKind === 'yoy' && cut) {
     return { figure: [], rest: ['The change on a year earlier is not given for ', when, ': ', changed(cut), ' changed in ', period(cut.startT), '.'] };
@@ -111,6 +111,10 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const unitPart: Part[] = counted
     ? [{ text: o.unitShort, from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
     : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
+  // A twelve-month average made with a month the publisher left out says so (lib/series.ts).
+  const WORDS = ['', 'one', 'two'];
+  const unpublished = (x: { missing?: number }): string =>
+    x.missing ? ` (${WORDS[x.missing] ?? 'some'} of its ${o.frequency === 'Q' ? 'quarters' : 'months'} ${x.missing === 1 ? 'was' : 'were'} not published)` : '';
   if (o.smoothed) {
     const d = k.trend[k.trend.length - 1];
     if (!d) return { figure: [], rest: ['Too few recent figures for a 12-month average.'] };
@@ -125,14 +129,15 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
     }
+    rest.push(unpublished(d));
     const before = cut ? undefined : k.trend.find((x) => x.t === d.t - 12);
     if (before) {
-      if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
+      if (d.v.toFixed(dec) === before.v.toFixed(dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
       else {
         const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
         // Where no rise or fall is called, the two figures stand side by side with no direction word.
-        if (neutral) rest.push(', against ', avg(before), ' the year before');
-        else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before');
+        if (neutral) rest.push(', against ', avg(before), ' the year before', unpublished(before));
+        else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before', unpublished(before));
       }
     }
     rest.push('.', ...cutWords, ...flagWords);
@@ -151,7 +156,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   else rest.push(' in ', when);
   const earlier = o.windowed ? ' the twelve months before' : ' a year earlier';
   if (k.yearAgo && !cut) {
-    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(`, the same as${earlier}`);
+    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec) && !neutral) rest.push(`, the same as${earlier}`);
     else {
       const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
       if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);

@@ -402,7 +402,19 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
   const smoothed = displayKind === 'level' && ind.frequency !== 'A' && !windowed;
   // A line is not drawn across a change of definition, method or area at a point: the first
   // figure after it starts the line again (rescore 3: Munich's line ran from 45 down to 10).
-  const cutAt = (raw.breaks ?? []).filter((b) => !b.end && CUTS.has(b.kind ?? 'series')).map((b) => breakMonth(b.start));
+  // A change marked over a range of months starts the line again at its first month (rescore 4:
+  // New York's air joined across one).
+  const cutAt = (raw.breaks ?? []).filter((b) => CUTS.has(b.kind ?? 'series')).map((b) => breakMonth(b.start)).sort((a, b) => a - b);
+  // A twelve-month average is made within the stretch between cuts only, so after a cut the bold
+  // line starts again once enough months sit on the new side, never averaging both sides.
+  const meanBetweenCuts = (obs: Obs[], perYear: number): Derived[] => {
+    const edges = [-Infinity, ...cutAt, Infinity];
+    // After a cut the first average drawn is the one whose twelve months all sit after it.
+    const lead = 12 - 12 / perYear;
+    return edges.slice(1).flatMap((hi, i) =>
+      trailingMean(obs.filter((o) => o.t >= edges[i] && o.t < hi), perYear).filter((d) => i === 0 || d.t - lead >= edges[i]),
+    );
+  };
   const markCuts = (pts: Derived[]): Derived[] => {
     for (const c of cutAt) {
       const first = pts.find((p) => p.t >= c);
@@ -425,7 +437,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       nameT: k.name ? { text: k.name, ptr: `${base}/name` } : undefined,
       raw: obs,
       display: markCuts(display),
-      trend: smoothed ? markCuts(trailingMean(obs, PER_YEAR[ind.frequency])) : display,
+      trend: smoothed ? markCuts(meanBetweenCuts(obs, PER_YEAR[ind.frequency])) : display,
       latest: f?.latest && { v: f.latest.value, ptr: `${base}/facts/latest/value`, period: { text: f.latest.period, ptr: `${base}/facts/latest/period` } },
       yearAgo: f?.year_ago ? { v: f.year_ago.value, ptr: `${base}/facts/year_ago/value` } : undefined,
       rate: typeof f?.rate_12m === 'number' ? { v: f.rate_12m, ptr: `${base}/facts/rate_12m` } : undefined,

@@ -25,6 +25,21 @@ const cities = listedCities()
     return { c, rows, cols };
   });
 const gaps = cities.flatMap(({ c }) => c.issues.flatMap((i) => i.gaps.map((g) => ({ c, i, g }))));
+// Where a gap was looked for, from the pairs' own gap tests (alignment.json gap_test, the same tests
+// as the gaps files): which cities and voices, and how many of the readings shown here were among them.
+const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const say = (n: number) => NUM[n] ?? String(n);
+const tested = listedCities().flatMap((c) => {
+  const t = c.issues.flatMap((i) => i.pairs.filter((p) => p.gapTest?.tested && p.pairing !== 'news_search'));
+  const by = (['news', 'search'] as const).map((v) => ({ v, n: t.filter((p) => p.pairing === v).length })).filter((x) => x.n > 0);
+  return by.length ? [{ c, by }] : [];
+});
+const testedShown = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.gapTest?.tested))).length;
+const shownCount = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i))).length;
+const testedWords = tested.map(({ c, by }) => `${by.map((x) => `${x.v === 'news' ? 'news' : 'searches'} on ${say(x.n)} ${x.n === 1 ? 'issue' : 'issues'}`).join(' and ')} in ${c.name}`);
+const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const searchReadings = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search' && p.band !== 'unclear')));
+const singleSearch = searchReadings.filter((p) => p.singleForm).length;
 const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) => shownPairs(i).some((p) => p.band === b))));
 ---
 
@@ -96,6 +111,11 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
           </div>
         ))}
       </dl>
+      {singleSearch > 0 && (
+        <p class="pg-note">
+          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
+        </p>
+      )}
       <p class="pg-note">
         "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
       </p>
@@ -113,7 +133,7 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
             </ul>
           ) : (
             <p>
-              A stretch in which attention and the official figure moved in opposite directions was looked for{m.gaps.tested && <> in <Num n={n(m.gaps.tested)} /> pairs</>}. None could be confirmed in any of the cities tested. That does not mean they agree: the test holds false alarms down across every city and issue, so it can miss a real one.
+              A stretch in which attention and the official figure moved in opposite directions was looked for where both forms of the attention measure were there: {listWords(testedWords)}. None could be confirmed. {say(testedShown).replace(/^./, (x) => x.toUpperCase())} of the {say(shownCount)} readings on this page {testedShown === 1 ? 'was' : 'were'} among those tested; for the rest no gap was looked for, which is said on each issue page. An empty result does not mean the voices agree: the test holds false alarms down across every city and issue, so it can miss a real one.
             </p>
           )
         }
@@ -173,6 +193,21 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
   .al-band--unclear::before {
     border-style: dotted;
     border-color: var(--fg-2);
+  }
+  /* On a phone the table fits the screen: band names and headings wrap, so no pairing sits
+     off the edge with nothing to show it is there (rescore 4). */
+  @media (max-width: 40rem) {
+    .al-band {
+      white-space: normal;
+    }
+    .al-table :global(th),
+    .al-table :global(td) {
+      padding-inline: 0.35em;
+      hyphens: auto;
+    }
+    .al-table th[scope='col'] {
+      font-size: var(--t-small);
+    }
   }
   .al-none,
   .al-rank {
