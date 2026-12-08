@@ -127,3 +127,9 @@ The v2 gazetteer names Leipzig's row "Großzschocher" (a district in the south-w
 ### 2026-12-08: All-cities BigQuery pull went $0.78 over the approved amount
 
 Cayden approved up to $6 on his card beyond the Cloud credit. The pull ran four queries at list price ($6.25 per TiB, December free tier already used): main extract 1.43 TB $8.14; city filter, cleaning and duplicates 400 GB $2.27; sample draw 38 GB $0.22; monthly counts 8.6 GB $0.05. Total $10.68. With $3.90 of credit left, about $6.78 falls on his card, $0.78 over. Cause: `--cap-usd 9.8` capped each query, not the step, and the city-filter step scales with the number of cities (it was $0.03 for three). Fix: `--cap-usd` is now one budget for the whole step; each query is capped at what is left (`run.Budget`, tested). Cayden was told the same day. No further BigQuery query is needed for labeling.
+
+### 2026-12-08: All-cities labeling, first credit cycle
+
+Submitted 10 batches: 48 cities, 3,404,340 items, estimated $122.73 on this cycle's Ultra credit (approved amount $128, leaving a $10 margin under the logged balance of about $138.49, because the Console balance could not be read). Hong Kong and New York are fully labeled from the test run; 122 cities wait for the next cycle (about 5.2 million items, roughly $190 at the test run's rate).
+
+The planner put cities with the most items first, not the most people, so Tyumen and Omsk went ahead of Singapore. Cayden asked for the largest cities first, which reads as population. The submitted batches stay (cancelling would waste what has already been processed, and the next cycle should cover almost every remaining city anyway). From the next run, `plan_by_city` orders by gazetteer population. Shenzhen has fewer than three panel outlets, so it is not in the news pull at all.

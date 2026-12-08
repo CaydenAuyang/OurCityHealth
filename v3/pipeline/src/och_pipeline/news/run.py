@@ -561,7 +561,12 @@ def step_label(args) -> None:
     tag = {"role": lab["role"], "prompt_version": lab["prompt_version"]}
     if r.get("batch_endpoint"):
         spent = sum(float(x.get("usd") or 0) for x in _model_cost_rows() if x["job"] == "label")
-        todo, take, left = batches.plan_by_city(items, per_item, args.approved_usd - spent)
+        from .. import gazetteer  # noqa: PLC0415
+
+        pop = {k: v.population for k, v in gazetteer.by_id().items()}
+        todo, take, left = batches.plan_by_city(
+            items, per_item, args.approved_usd - spent, population=pop
+        )
         if not todo:
             raise SystemExit(f"the approved amount does not cover the next city ({left[:1]})")
         # One small synchronous request with the batch's exact body first, so a refused

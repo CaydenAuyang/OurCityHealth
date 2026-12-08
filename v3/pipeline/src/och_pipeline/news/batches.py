@@ -256,17 +256,24 @@ def collect(
 
 
 def plan_by_city(
-    items: Sequence[Mapping], usd_per_item: float, budget_usd: float
+    items: Sequence[Mapping],
+    usd_per_item: float,
+    budget_usd: float,
+    population: Mapping[str, int] | None = None,
 ) -> tuple[list[Mapping], list[str], list[str]]:
     """Whole cities, largest first, while the estimate stays within the budget.
 
     Returns (items to submit, cities included, cities left for later). Cayden's rule: label
-    the largest cities first, stop at the limit, continue after the credits reset.
+    the largest cities first, stop at the limit, continue after the credits reset. Largest
+    means most people (``population``); without it, most items to label.
     """
     by_city: dict[str, list[Mapping]] = {}
     for it in items:
         by_city.setdefault(it["city"], []).append(it)
-    order = sorted(by_city, key=lambda c: (-len(by_city[c]), c))
+    if population is not None:
+        order = sorted(by_city, key=lambda c: (-population.get(c, 0), c))
+    else:
+        order = sorted(by_city, key=lambda c: (-len(by_city[c]), c))
     take, used, left = [], 0.0, []
     for c in order:
         cost = len(by_city[c]) * usd_per_item

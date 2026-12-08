@@ -1097,3 +1097,15 @@ def test_batches_split_by_body_size():
     assert [len(p) for p in parts] == [3, 3, 3, 1]
     assert [r for p in parts for r in p] == reqs
     assert [len(p) for p in batches.split(reqs, max_requests=4, max_bytes=10**9)] == [4, 4, 2]
+
+
+def test_largest_cities_first_means_most_people():
+    from och_pipeline.news import batches
+
+    items = [{"city": "big", "item_id": str(i)} for i in range(2)] + [
+        {"city": "busy", "item_id": f"b{i}"} for i in range(5)
+    ]
+    _, take, left = batches.plan_by_city(items, 1.0, 3.0, population={"big": 9, "busy": 1})
+    assert (take, left) == (["big"], ["busy"])
+    _, take, _ = batches.plan_by_city(items, 1.0, 9.0)
+    assert take == ["busy", "big"]
