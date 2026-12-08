@@ -173,12 +173,17 @@ export function answerFor(o: OfficialVM, k: OfficialComponent): Answer | undefin
 export function breakMarks(o: OfficialVM | undefined, t0: number, t1: number): { x: number; cut: boolean }[] {
   if (!o) return [];
   const ts = [...new Set(o.components.flatMap((k) => k.raw.map((p) => p.t)))].sort((a, b) => a - b);
+  // The rule stands between the last figure before month t and the first from t on.
+  const at = (t: number) => {
+    const before = ts.filter((x) => x < t).pop();
+    const after = ts.find((x) => x >= t);
+    return before !== undefined && after !== undefined ? (before + after) / 2 : t - 0.5;
+  };
+  // A change marked over a range of months gets a rule where it starts and another where it ends
+  // (rescore 4), so the reader sees the whole stretch the source names, not only its first month.
   return o.breaks
-    .filter((b) => measured(b) && b.t > t0 && b.t < t1)
-    .map((b) => {
-      const before = ts.filter((t) => t < b.t).pop();
-      const after = ts.find((t) => t >= b.t);
-      const at = before !== undefined && after !== undefined ? (before + after) / 2 : b.t - 0.5;
-      return { x: ((at - t0) / (t1 - t0)) * 100, cut: CUTS.has(b.kind) };
-    });
+    .filter(measured)
+    .flatMap((b) => [b.t, ...(b.endT !== undefined && b.endT > b.t ? [b.endT + 1] : [])].map((t) => ({ t, cut: CUTS.has(b.kind) })))
+    .filter((m) => m.t > t0 && m.t < t1)
+    .map((m) => ({ x: ((at(m.t) - t0) / (t1 - t0)) * 100, cut: m.cut }));
 }

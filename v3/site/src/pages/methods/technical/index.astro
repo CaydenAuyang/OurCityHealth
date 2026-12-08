@@ -118,6 +118,7 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
         {m.alignment.interval && <p><Traced t={m.alignment.interval} /></p>}
         {m.alignment.caution && <p><Traced t={m.alignment.caution} /></p>}
         {m.alignment.bands && <p>How a reading is chosen: <Traced t={m.alignment.bands} /></p>}
+        <p>For search, the second form is the term set's own search index. Where it is not available, a reading rests on the share of tracked searches alone and is marked so on its page: a share can move because searches on other issues moved, and a second form could take the reading away. Today no search reading has had that check.</p>
         {m.alignment.bands && <p>On the city and issue pages these read: {BAND_ORDER.map((b, i) => <>{i > 0 && '; '}{b} as <q>{BAND_NAME[b]}</q></>)}.</p>}
         {m.alignment.reliability && <p>Steadiness: <Traced t={m.alignment.reliability} /></p>}
         {m.alignment.ranks && <p>Places in order: <Traced t={m.alignment.ranks} /></p>}

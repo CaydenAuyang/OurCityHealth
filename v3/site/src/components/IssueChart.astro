@@ -55,7 +55,7 @@ const notes = [
   averaged
     ? `${yearly || o?.windowed ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
     : '',
-  breakMarks(o, t0, t1).length ? 'A dashed upright rule marks a break the source records in the series; each is listed with what changed under Sources.' : '',
+  breakMarks(o, t0, t1).length ? 'A dashed upright rule on the official line marks a break the source records in the series (a change over several months gets a rule at each end); each is listed with what changed under Sources.' : '',
   !yearly && !averaged && o && sa
     ? o.windowed
       ? `Each point is the figure for the twelve months up to it, as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.`
@@ -106,6 +106,7 @@ const play = JSON.stringify([
             </svg>
             {o.frequency === 'A' && o.components.flatMap((k) => inWin(k.display).map((p) => <i class="note" style={`left:${pct(p.t).toFixed(3)}%;top:${((sa.y(p.v, HA) / HA) * 100).toFixed(2)}%`} />))}
           </div>
+          {breakMarks(o, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
         </div>
       )
     }
@@ -132,7 +133,6 @@ const play = JSON.stringify([
       ))
     }
     {gaps.map((g) => <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
-    {breakMarks(issue.official, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
     <div class="stave__cursor" hidden></div>
     <div class="stave__readout" role="status" aria-live="polite" hidden></div>
   </div>

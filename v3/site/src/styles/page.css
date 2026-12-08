@@ -282,6 +282,16 @@
   /* Holds the hidden words in its cells, which would otherwise widen the page on a phone. */
   position: relative;
 }
+/* A table wider than the screen shows a soft shade at the edge it continues past (rescore 4: New
+   York's third column on /alignment/ sat off a phone's screen with nothing to say so). The covers
+   scroll with the table and hide each shade once that edge is reached. */
+.pg-scroll {
+  background:
+    linear-gradient(to right, var(--bg), var(--bg)) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg), var(--bg)) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.24), transparent) left / 1rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.24), transparent) right / 1rem 100% no-repeat scroll;
+}
 .pg-note {
   font-size: var(--t-small);
   line-height: 1.45;
