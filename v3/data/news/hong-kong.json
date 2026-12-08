@@ -61,7 +61,7 @@
    "prompt_version": "label-study-revised",
    "labels": 13,
    "reads": "The headline words in each article's web address plus GDELT's theme tags.",
-   "items_labeled": 144806
+   "items_labeled": 64220
   },
   "breaks": [
    {"years": [2020], "note": "Outlet set changed in 2020-03 (joined: hket-com); 2020-06 (left: hket-com); 2020-08 (joined: hket-com); 2020-09 (left: hket-com); 2020-12 (joined: hket-com)."},

@@ -1,10 +1,11 @@
 # Quality gates (BRIEF.md section 5). A voice is published for a city only when it passes.
 #
-# These are the brief's STARTING values. They are not calibrated and not frozen.
-# The three test cities were measured against them by the data spine; the measurements are in
-# each data file's `gate` block and summed up in v3/docs/DATA_CONTRACT.md.
-# Calibrate on the three test cities, set `frozen: true`, and only then run other cities.
-frozen: false
+# Calibrated on the three test cities and FROZEN on 2026-12-08, before any other city ran.
+# No news threshold moved in calibration: Hong Kong (81.9% about the city) and London (83.3%)
+# fail the 85% rule and stay failed (Cayden's rule: never move a gate to let a test city pass).
+# Reasons for every change made before the freeze are beside each value and in
+# v3/docs/DECISIONS.md. A change after the freeze needs a written reason and a rerun of every city.
+frozen: true
 
 official:
   min_history_years: 5

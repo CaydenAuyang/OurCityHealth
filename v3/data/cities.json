@@ -1,6 +1,6 @@
 {
  "contract_version": "1.0",
- "gates_frozen": false,
+ "gates_frozen": true,
  "cities": [
   {
    "id": "hong-kong",

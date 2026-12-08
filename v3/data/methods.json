@@ -31,7 +31,7 @@
    "min_matched_periods": 48
   }
  },
- "gates_frozen": false,
+ "gates_frozen": true,
  "issues": [
   {"id": "safety", "name": "Safety", "voices": ["official", "news", "search"]},
   {"id": "economy", "name": "Economy", "voices": ["official", "news", "search"]},

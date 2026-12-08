@@ -105,3 +105,21 @@ The validation fetch kept a paragraph only if it had six or more space-separated
 ### 2026-12-08: A language group too small to sample does not decide a city
 
 Hong Kong's labeled items include a few in languages other than English and Chinese. They form an "other" group, and the validation draw found one readable item in it. A category passes in a city only when it passes in every language group, so that one item would have failed every Hong Kong category, and scoring crashed on it. Rule now: a group with fewer labeled items than `min_language_items` (3,000, the size a language needs to be its own group) is scored and reported, but does not decide whether a category passes. Reason: a group that small cannot be sampled to the 300 the method asks for, and it carries too little weight to move the series. London's "other" group (283 sampled items) decides only if its labeled pool reaches 3,000; the validation report states which way it went. The validation report states the group's size and that it did not decide.
+
+### 2026-12-08: Test-city results, and the gates are frozen
+
+Score and build on the three test cities (validation report: `v3/docs/news/VALIDATION.md`, gates table: `v3/docs/news/GATES.md`):
+
+- New York passes the news gate (94.0% of sampled items about the city, median 476 labeled items a month, at least 5 outlets every month). Economy, Housing, Transport and Governance publish. Safety, Environment, Health and Education pass validation but fail the stable-panel check, so they are hidden. Cost of Living fails validation (kappa 0.52).
+- Hong Kong fails on share about the city: 81.9% against 85%. Outlets (at least 7 every month) and volume (median 818) pass. On the Chinese side Economy, Transport, Environment, Education and Cost of Living fall below kappa 0.61.
+- London fails on share about the city: 83.3%. Every issue also fails the stable-panel check: only two outlets are present in 90% of months, and their series does not track the panel's.
+
+Decision: no gate moves. Cayden's rule is that a gate never moves to let a test city pass, and there is no reason other than the result to move any of these. `gates.yml` is set to `frozen: true` before any other city runs. Hong Kong and London keep their news data files with `published: false` and the reasons in each file's `gate` block.
+
+### 2026-12-08: Tests follow the pipeline's figures, not the study's
+
+Three tests compared the news and validation files with the fall study's published numbers. Once the pipeline's own aggregates are in `v3/pipeline/inputs/news/`, the news files come from those instead, so the tests now recompute every monthly share from the label counts (independently of the build code), check each category's kappa against the scored languages that decide the city, and pin the new gate results. `method.labeling.items_labeled` now gives the city's own count; it was showing the total for all three cities.
+
+### 2026-12-08: Leipzig's gazetteer row is named after a district
+
+The v2 gazetteer names Leipzig's row "Großzschocher" (a district in the south-west of the city) while carrying Leipzig's population, 597,493. `gazetteer.NAME_FIXES` gives it its name, so its id is `leipzig`. The id was never published, so no published id changes.

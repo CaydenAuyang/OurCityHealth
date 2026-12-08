@@ -65,21 +65,19 @@ def test_what_the_three_cities_measure(built):
     failed = {
         cid: [c["id"] for c in d["gate"]["checks"] if not c["passes"]] for cid, d in news.items()
     }
-    assert failed == {"hong-kong": ["outlets", "about_city"], "new-york": ["outlets"], "london": []}
+    assert failed == {"hong-kong": ["about_city"], "new-york": [], "london": ["about_city"]}
     measured = {c["id"]: c["measured"] for c in news["new-york"]["gate"]["checks"]}
-    assert measured["outlets"] == {"fewest_outlets_in_a_month": 2, "months_below": 4}
-    assert measured["items"] == 400.0
-    assert news["hong-kong"]["gate"]["checks"][2]["measured"] == 0.848426
-    assert cities["london"]["voices"]["news"]["issues_published"] == [
-        "safety",
+    assert measured["outlets"] == {"fewest_outlets_in_a_month": 5, "months_below": 0}
+    assert measured["items"] == 476.0
+    assert news["hong-kong"]["gate"]["checks"][2]["measured"] == 0.818734
+    assert news["london"]["gate"]["checks"][2]["measured"] == 0.832517
+    assert cities["new-york"]["voices"]["news"]["issues_published"] == [
         "economy",
         "housing",
         "transport",
-        "environment",
-        "health",
-        "education",
         "governance",
     ]
+    assert cities["london"]["voices"]["news"]["issues_published"] == []
     # search: only Hong Kong's area is the city itself
     assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
         "economy",

@@ -73,7 +73,11 @@ def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
         months=meta["months"],
         city_val=city_val,
         retrieved_between=meta["retrieved_between"],
-        labeling=meta["labeling"],
+        # The pull's labeling record, with this city's own count (the pull's total is in meta).
+        labeling={
+            **meta["labeling"],
+            "items_labeled": sum(sum(c.values()) for c in counts.values()),
+        },
         city_filter=meta["city_filter"],
     )
     out = {"news": news}
