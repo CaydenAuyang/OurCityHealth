@@ -360,7 +360,7 @@ def test_three_api_shapes_parse():
     )
     r = c.complete("sys", "hi")
     assert (r.text, r.model_version, r.input_tokens) == ("[1]", "m-1-2026", 10)
-    assert seen["body"]["system"] == "sys" and seen["body"]["temperature"] == 0
+    assert seen["body"]["system"] == "sys" and "temperature" not in seen["body"]
     c, seen = _client(
         "generate_content",
         {
@@ -953,3 +953,40 @@ def test_every_step_is_on_the_command_line():
     for name in run.STEP_NAMES:
         assert ap.parse_args(["news", name]).step == name
     assert "collect" in run.STEP_NAMES
+
+
+def test_a_refused_temperature_is_dropped_and_batches_send_none():
+    from och_pipeline.news import batches
+
+    calls = []
+
+    def transport(url, headers, body, timeout):
+        calls.append(dict(body))
+        if "temperature" in body:
+            return 400, {"error": {"message": "`temperature` is deprecated for this model."}}, {}
+        return (
+            200,
+            {
+                "choices": [{"message": {"content": "[]"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                "model": "m",
+            },
+            {},
+        )
+
+    cfg = {
+        "role": "c",
+        "api": "chat_completions",
+        "endpoint": "https://x",
+        "model": "m",
+        "key_env": "X",
+        "temperature": 0,
+    }
+    cl = Client(cfg, transport=transport, key="k", sleep=lambda s: None, clock=lambda: 0.0)
+    cl.complete("s", "u")
+    cl.complete("s", "u")
+    assert ["temperature" in c for c in calls] == [True, False, False]
+    reqs, _ = batches.requests_for(
+        [{"item_id": "a"}], cfg={"model": "m"}, system="s", fmt=lambda n, r: "x", per_request=1
+    )
+    assert "temperature" not in reqs[0]["params"]

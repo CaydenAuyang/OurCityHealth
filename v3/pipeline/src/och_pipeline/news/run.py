@@ -522,6 +522,25 @@ def step_label(args) -> None:
         todo, take, left = batches.plan_by_city(items, per_item, args.approved_usd - spent)
         if not todo:
             raise SystemExit(f"the approved amount does not cover the next city ({left[:1]})")
+        # One small synchronous request with the batch's exact body first, so a refused
+        # setting fails here and not across the whole batch.
+        probe = batches.requests_for(
+            todo[:2], cfg=r, system=system, fmt=coding.fmt_label_item, per_request=2
+        )[0][0]["params"]
+        client = Client(r)
+        reply = client.complete(probe["system"], probe["messages"][0]["content"])
+        try:
+            ok = len([coding.parse_label(x) for x in coding.parse_array(reply.text)]) == 2
+        except ValueError:
+            ok = False
+        if not ok:
+            raise SystemExit(f"probe request did not return two labels: {reply.text[:300]}")
+        _log_model_cost(
+            "label-probe",
+            args.tag,
+            r,
+            {**client.usage, "labeled": 2, "cost_usd": client.cost_usd()},
+        )
         ids = batches.submit(
             todo,
             cfg=r,

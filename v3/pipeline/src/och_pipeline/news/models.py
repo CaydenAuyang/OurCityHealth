@@ -25,6 +25,20 @@ from .. import config
 Transport = Callable[[str, dict, dict, float], tuple[int, dict, dict]]
 
 
+def messages_body(c: Mapping, system: str, user: str) -> dict:
+    """The messages-shape request body. ``temperature`` is sent only when the role sets it:
+    the study sent none to the labeler, and current models of that family refuse it."""
+    body = {
+        "model": c["model"],
+        "max_tokens": int(c.get("max_output_tokens") or 8000),
+        "system": system,
+        "messages": [{"role": "user", "content": user}],
+    }
+    if c.get("temperature") is not None:
+        body["temperature"] = c["temperature"]
+    return body
+
+
 class ModelError(RuntimeError):
     pass
 
@@ -94,6 +108,7 @@ class Client:
         self._lock = threading.Lock()
         self._next = 0.0
         self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+        self._no_temperature = False
 
     # -- pacing -------------------------------------------------------------------------------
     def _wait(self) -> None:
@@ -118,13 +133,7 @@ class Client:
                     "x-api-key": self.key,
                     "anthropic-version": c.get("api_version", "2023-06-01"),
                 },
-                {
-                    "model": model,
-                    "max_tokens": max_out,
-                    "temperature": 0,
-                    "system": system,
-                    "messages": [{"role": "user", "content": user}],
-                },
+                messages_body(c, system, user),
             )
         if api == "generate_content":
             return (
@@ -148,8 +157,8 @@ class Client:
                 {"role": "user", "content": user},
             ],
         }
-        if c.get("temperature", 0) is not None:  # some models take no temperature: set null
-            body["temperature"] = c.get("temperature", 0)
+        if c.get("temperature") is not None and not self._no_temperature:
+            body["temperature"] = c["temperature"]
         return (
             c["endpoint"],
             {"content-type": "application/json", "authorization": f"Bearer {self.key}"},
@@ -201,6 +210,10 @@ class Client:
             except ValueError:
                 wait = 20.0
             raise RateLimited(wait)
+        if status == 400 and "temperature" in json.dumps(payload) and "temperature" in body:
+            # The model refuses a temperature setting: send without it from now on.
+            self._no_temperature = True
+            return self.complete(system, user, timeout=timeout)
         if status != 200:
             msg = json.dumps(payload)[:300]
             raise ModelError(f"HTTP {status}: {msg}")

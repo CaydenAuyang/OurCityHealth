@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from .coding import parse_array
-from .models import ModelError
+from .models import ModelError, messages_body
 
 MAX_REQUESTS_PER_BATCH = 50_000  # below the API's limit, and keeps each upload small
 
@@ -62,19 +62,11 @@ def requests_for(
         reqs.append(
             {
                 "custom_id": cid,
-                "params": {
-                    "model": cfg["model"],
-                    "max_tokens": int(cfg.get("max_output_tokens") or 8000),
-                    "temperature": 0,
-                    "system": system,
-                    "messages": [
-                        {
-                            "role": "user",
-                            "content": "ITEMS\n"
-                            + "\n".join(fmt(i + 1, r) for i, r in enumerate(chunk)),
-                        }
-                    ],
-                },
+                "params": messages_body(
+                    cfg,
+                    system,
+                    "ITEMS\n" + "\n".join(fmt(i + 1, r) for i, r in enumerate(chunk)),
+                ),
             }
         )
     return reqs, owners
@@ -159,6 +151,7 @@ def collect(
         "failed_requests": 0,
         "input_tokens": 0,
         "output_tokens": 0,
+        "first_error": None,
     }
     for s in states(work):
         if s["collected"]:
@@ -182,6 +175,8 @@ def collect(
             res = r.get("result", {})
             if res.get("type") != "succeeded":
                 summary["failed_requests"] += 1
+                if summary["first_error"] is None:  # shown so a refused request is not silent
+                    summary["first_error"] = json.dumps(res)[:300]
                 continue
             msg = res["message"]
             u = msg.get("usage", {})
