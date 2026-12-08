@@ -2,6 +2,7 @@
 // (BRIEF.md section 3). A ranking is one measure, one publisher, one unit, one kind of area and
 // one period. Nothing is ranked on a stave, there is no overall score, and no rank number is
 // printed: the list is in order and every value in it is traced to its data file.
+import { partOf } from '../config/places';
 import type { CityVM, OfficialVM, Text } from './data';
 import { listedCities } from './data';
 import { periodEndLabel, periodLabel } from './format';
@@ -47,6 +48,11 @@ export interface RankingVM {
   /** Cities measured the same way that have no figure for that period, with their newest one. */
   missing: { city: CityVM; latest?: Text }[];
   cityIds: Set<string>;
+  /**
+   * Cities on the site in the same countries with a figure on this issue that is measured another
+   * way, so they are not in this list: with the ranking they are in, if any. In the city list's order.
+   */
+  otherWay: { city: CityVM; ranking?: RankingVM }[];
 }
 
 const slugify = (s: string): string =>
@@ -80,6 +86,7 @@ export function loadRankings(): RankingVM[] {
   if (cache) return cache;
   const groups = new Map<string, { city: CityVM; o: OfficialVM; issueId: string; issueName: string }[]>();
   for (const city of listedCities()) {
+    if (partOf[city.id]) continue;
     for (const issue of city.issues) {
       const o = issue.official;
       if (!o || o.stale || o.components.length !== 1 || isCount(o)) continue;
@@ -133,6 +140,7 @@ export function loadRankings(): RankingVM[] {
       rows,
       missing: missing.sort((x, y) => x.city.name.localeCompare(y.city.name)),
       cityIds: new Set(members.map((m) => m.city.id)),
+      otherWay: [],
     });
   }
   // Slugs: the measure, then the place where two rankings share a measure.
@@ -143,6 +151,13 @@ export function loadRankings(): RankingVM[] {
     r.slug = slugify(same.length > 1 ? `${r.o.title} ${where}${r.o.scope === 'wider' ? ' wider' : ''}` : r.o.title);
   }
   out.sort((a, b) => a.issueId.localeCompare(b.issueId) || a.title.localeCompare(b.title));
+  // What is left out, and where it is instead.
+  for (const r of out) {
+    const countries = new Set([...r.cityIds].map((id) => listedCities().find((c) => c.id === id)!.country));
+    r.otherWay = listedCities()
+      .filter((c) => !partOf[c.id] && countries.has(c.country) && !r.cityIds.has(c.id) && c.issues.find((i) => i.id === r.issueId)?.official)
+      .map((city) => ({ city, ranking: out.find((x) => x !== r && x.issueId === r.issueId && x.cityIds.has(city.id)) }));
+  }
   return (cache = out);
 }
 

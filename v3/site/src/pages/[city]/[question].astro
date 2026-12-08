@@ -143,7 +143,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
         {
           ranking && (
             <li>
-              <a href={`${base}/rankings/${ranking.slug}/`}><span class="ul"><Traced t={ranking.titleT} /> across {ranking.place}</span></a>
+              <a href={`${base}/rankings/${ranking.slug}/#c-${city.id}`}><span class="ul"><Traced t={ranking.titleT} /> across {ranking.place}</span></a>
               <span class="pg-list__meta">Every city measured the same way, by the same source, in order.</span>
             </li>
           )

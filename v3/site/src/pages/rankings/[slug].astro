@@ -34,6 +34,9 @@ const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 
 const worseHigh = o.worseWhen !== 'lower';
 const others = loadRankings().filter((x) => x !== r && x.issueId === r.issueId);
 const unpublished = r.rows.some((row) => !row.published);
+const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const countries = [...new Set(r.rows.flatMap((x) => x.cities.map((c) => c.country)))];
+const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0]) ? 'the ' : ''}${countries[0]}` : 'these countries';
 ---
 
 <Base title={r.metaTitle} description={`${r.metaTitle}: every city measured the same way by ${o.publisher}, in order, for one period.`} opened="opened" share={rankingCard(r.slug)}>
@@ -44,7 +47,13 @@ const unpublished = r.rows.some((row) => !row.published);
           one of them. The way back to every ranking is the last block and the footer. */}
       <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
       <p class="pg-lede">
-        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first{!yoy && <>, in <Traced t={o.unitT} /></>}. {worseHigh ? 'A higher' : 'A lower'} figure is worse.
+        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first{!yoy && <>, in <Traced t={o.unitT} /></>}. {worseHigh ? 'A higher' : 'A lower'} figure is worse.{' '}
+        {
+          r.otherWay.length > 0
+            ? <>Only cities measured this way are here: {r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities` : listOf(r.otherWay.map((x) => x.city.name))} {r.otherWay.length > 1 ? 'are' : 'is'} measured another way, <a href="#other-h"><span class="ul">listed below</span></a>.</>
+            : <>Every city on this site in {countriesWords} with a figure on {r.issueName.toLowerCase()} is measured this way.</>
+        }
+        {o.scope === 'wider' && ' A greater city is the wider area around a city that Eurostat reports on as well as the city itself.'}
       </p>
       <span id="opened" hidden></span>
     </header>
@@ -55,7 +64,8 @@ const unpublished = r.rows.some((row) => !row.published);
         <ol class="rank__rows">
           {
             r.rows.map((row) => (
-              <li class="rank__row">
+              <li class:list={['rank__row', { 'rank__row--one': row.cities.length === 1 }]} id={`c-${row.cities[0].id}`}>
+                {row.cities.slice(1).map((c) => <span id={`c-${c.id}`} class="rank__also" />)}
                 <span class="rank__who">
                   {row.cities.map((c, i) => (
                     <>
@@ -92,13 +102,31 @@ const unpublished = r.rows.some((row) => !row.published);
           <h2 id="miss-h">Measured the same way, no figure for this period</h2>
           <ul class="pg-list">
             {r.missing.map((m) => (
-              <li>
+              <li id={`c-${m.city.id}`} class="rank__miss">
                 <a href={`${base}/${m.city.id}/${r.issueId}/`}><span class="ul">{m.city.name}</span></a>
                 {m.latest && (
                   <span class="pg-list__meta">
                     Newest figure: <span data-trace={m.latest.ptr}>{rankPeriodWords(o, m.latest.text)}</span>
                   </span>
                 )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      r.otherWay.length > 0 && (
+        <section class="pg-block" aria-labelledby="other-h" data-reveal>
+          <h2 id="other-h">Measured another way</h2>
+          <ul class="pg-list">
+            {r.otherWay.map((x) => (
+              <li>
+                <a href={`${base}/${x.city.id}/${r.issueId}/`}><span class="ul">{x.city.name}</span></a>
+                <span class="pg-list__meta">
+                  {x.ranking ? <>In <a href={`${base}/rankings/${x.ranking.slug}/#c-${x.city.id}`}><span class="ul"><Traced t={x.ranking.titleT} /> across {x.ranking.place}</span></a></> : 'Not ranked: too few cities are measured the same way.'}
+                </span>
               </li>
             ))}
           </ul>
@@ -164,6 +192,40 @@ const unpublished = r.rows.some((row) => !row.published);
   .rank__row:last-child {
     border-bottom: 1px solid var(--line);
   }
+  /* A row with one city is one link, the whole row: a finger needs no aim. */
+  .rank__row--one {
+    position: relative;
+  }
+  .rank__row--one .rank__who a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .rank__row--one:hover .ul {
+    text-decoration-thickness: 2px;
+  }
+  /* Arriving from a city's page, its row is marked. */
+  .rank__row:target,
+  .rank__row:has(.rank__also:target) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    box-shadow: inset 3px 0 0 var(--ink);
+    padding-left: 0.7rem;
+  }
+  .rank__row,
+  .rank__miss {
+    scroll-margin-top: 40svh;
+  }
+  .rank__miss:target {
+    box-shadow: inset 3px 0 0 var(--ink);
+    padding-left: 0.6rem;
+  }
+  .rank__also {
+    position: absolute;
+    top: 0;
+  }
+  .rank__who a:focus-visible {
+    outline-offset: 2px;
+  }
   .rank__who {
     font-size: var(--t-body);
     line-height: 1.25;
@@ -225,6 +287,13 @@ const unpublished = r.rows.some((row) => !row.published);
     top: 0.4rem;
     transform: translateX(-50%);
     white-space: nowrap;
+  }
+  /* The end labels stay inside the margin. */
+  .rank__axis span:first-child {
+    transform: none;
+  }
+  .rank__axis span:last-child {
+    transform: translateX(-100%);
   }
   .rank__facts {
     margin-top: var(--s-6);
