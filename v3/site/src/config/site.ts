@@ -3,7 +3,7 @@ export const site = {
   name: 'OurCityHealth',
   /** The score starts where the news record starts. */
   scoreWindowStart: '2015-01',
-  /** Standard deviations a line may travel above or below the middle line before it is clipped. */
+  /** Standard deviations a line may travel above or below the middle line before the whole line is drawn at a smaller scale to fit. */
   staveClamp: 3.3,
   /** A change smaller than this share of the earlier value reads as "about the same". */
   steadyBand: 0.05,

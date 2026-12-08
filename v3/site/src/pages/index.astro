@@ -1,17 +1,110 @@
 ---
-// Placeholder until Thread 2 (design system) and Thread 3 (front door).
-// It states nothing about cities or scale, so there is nothing to trace yet.
+// The front door: Earth at night, full screen. NASA's Black Marble image with every urban
+// centre in the baseline lit. The headline ends in the search field, and three lines run
+// from its words to a city on the globe. Choosing a city falls through its light into its
+// page (DESIGN.md section 20).
+import '../styles/front.css';
+import Story from '../components/Story.astro';
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const lines = [
+  { voice: 'official', text: 'What the figures say,' },
+  { voice: 'news', text: 'what the news covers,' },
+  { voice: 'search', text: 'what people search for' },
+];
 ---
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OurCityHealth</title>
-  </head>
-  <body>
-    <main>
-      <h1>OurCityHealth</h1>
-      <p>This site is being rebuilt.</p>
-    </main>
-  </body>
-</html>
+
+<Base
+  title="Find your city"
+  description="Find your city on the night side of the Earth and read what official statistics say, what local news covers and what people search for."
+  theme="night"
+  sound
+  how="#how"
+  credit="Night lights: NASA Earth Observatory, Black Marble 2016."
+  opened="opened"
+>
+  <section class="earth" data-earth>
+    {/* The still picture is for a visitor with no script (the noscript copy) or no WebGL (the script
+        takes the copy out of the template). Where the canvas runs, neither is ever fetched. */}
+    <noscript>
+      <picture class="earth__still">
+        <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" srcset={`${base}/globe/still-tall.webp`} />
+        <img src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" decoding="async" />
+      </picture>
+    </noscript>
+    <template data-earth-still>
+      <picture class="earth__still">
+        <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" srcset={`${base}/globe/still-tall.webp`} />
+        <img src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" decoding="async" />
+      </picture>
+    </template>
+
+    <form class="earth__words" data-earth-find role="search">
+      <h1 class="display earth__say">
+        {
+          lines.map((l) => (
+            <>
+              <span class="earth__line">
+                <span class={`v v--${l.voice}`} data-earth-line={l.voice}>
+                  {l.text}
+                </span>
+              </span>{' '}
+            </>
+          ))
+        }
+      </h1>
+      <p class="display earth__in earth__in--find">
+        <label for="earth-find">in</label>
+        <input
+          id="earth-find"
+          type="text"
+          name="city"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="earth-hits"
+          aria-autocomplete="list"
+          aria-describedby="earth-find-help"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          placeholder="your city"
+        />
+      </p>
+      <p class="display earth__in earth__in--plain"><a href="#cities"><span class="ul">in your city</span></a></p>
+      <ol class="earth__hits" id="earth-hits" role="listbox" aria-label="Matching places" data-earth-hits></ol>
+      <p class="earth__hint label" data-earth-hint>
+        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city.</span>
+        <span class="earth__hint-coarse">Drag to turn. Tap a ringed light to open it.</span>
+        <span class="earth__hint-keys">The arrow keys step from city to city. Enter opens the one the lines point to.</span>
+        <span class="earth__hint-none">No city with a page in this view yet. The nearest is <button type="button" class="ul" data-earth-nearest></button>.</span>
+        <span class="earth__hint-still">Type a city's name, or open Cities for the whole list.</span>
+      </p>
+      <p class="visually-hidden" id="earth-find-help">Type a city's name. The up and down arrow keys move through the matches. Enter opens the one selected.</p>
+      <p class="visually-hidden" aria-live="polite" data-earth-status></p>
+    </form>
+
+    <!-- The globe comes after the search in the page, so the field is the first stop for the Tab key. -->
+    <div class="earth__globe" data-earth-globe tabindex="0" role="application" aria-roledescription="globe" aria-label="The Earth at night. The arrow keys step from city to city, or turn the Earth with Shift held. Enter opens the city the three lines point to.">
+      <canvas class="earth__canvas" data-earth-canvas aria-hidden="true"></canvas>
+    </div>
+    <svg class="earth__ties" data-earth-ties aria-hidden="true">
+      <path class="tie tie--official" data-tie="official"></path>
+      <path class="tie tie--news" data-tie="news"></path>
+      <path class="tie tie--search" data-tie="search"></path>
+    </svg>
+    <a class="earth__tag" data-earth-tag hidden>
+      <b data-earth-tag-name></b>
+      <span class="label"><span data-earth-tag-where></span><span class="ul">Open</span><i class="go" aria-hidden="true"></i></span>
+    </a>
+    <p class="earth__note label" data-earth-note aria-hidden="true"></p>
+    {/* The first frame waits for this (Base.astro): the whole first screen is in it. */}
+    <span id="opened" hidden></span>
+  </section>
+
+  <Story />
+</Base>
+
+<script>
+  import '../scripts/front.ts';
+</script>

@@ -1,51 +1,79 @@
-/* OurCityHealth v3 design tokens. The reasoning and the test results behind
-   every value are in v3/docs/DESIGN.md. Change a value there first. */
+/* OurCityHealth v3 design tokens. The reasoning behind every value is in
+   v3/docs/DESIGN.md (section 15 onward for the art direction). Change a value there first. */
 :root {
-  /* Brand colors (BRIEF.md section 6) */
-  --night: #0b1026;
+  /* Brand colors. Night is deeper than the brief's #0b1026 so real night imagery sits on it. */
+  --night: #05070d;
+  --night-2: #0b1026; /* the brief's night: raised surfaces by night */
   --sodium: #ffb23f;
+  --sodium-hot: #ffe3b3;
+  /* Day is a cool daylight, in the family of the brief's #F3F6FA, with a blue-black ink.
+     Falling from the night of the front door into a city page reads as dawn (DESIGN.md section 21). */
   --daylight: #f3f6fa;
-  --ink: #0e1525;
-  --search-blue: #2c7be5;
-  --gap-rose: #e0457b;
+  --ink: #0c1524;
+  --search-blue: #2466cc; /* 5.0:1 on daylight */
+  --gap-rose: #d63a71; /* 4.1:1 on daylight */
 
   /* Day surfaces and text */
-  --paper: #ffffff;
-  --ink-2: #3d4963; /* secondary text, 8.3:1 on daylight */
-  --ink-3: #5a667f; /* captions and axis text, 5.3:1 on daylight */
-  --rule: #d5dbe6; /* hairlines */
-  --rule-strong: #aab3c5;
-  --staff: #cfd6e2; /* the five stave lines */
-  --staff-mid: #9aa5ba; /* the middle line: each voice's own average */
-  --wash: #e9eef5; /* quiet fills */
+  --paper: #fbfcfe;
+  --ink-2: #3b4759; /* secondary text, 8.7:1 on daylight */
+  --ink-3: #566275; /* captions and axis text, 5.7:1 on daylight */
+  --rule: #d3dbe6; /* hairlines */
+  --rule-strong: #a3afc0;
+  --staff: #c6d0dd; /* the five stave lines */
+  --staff-mid: #8794a8; /* the middle line: each voice's own average */
+  --wash: #e6ecf3; /* quiet fills */
 
   /* Voices by day. Marks only: text stays in ink. */
   --voice-official: var(--ink);
-  --voice-news: #c27d00; /* Sodium stepped down to 3.1:1 on daylight */
+  --voice-news: #b06e00; /* Sodium stepped down to 3.8:1 on daylight */
   --voice-search: var(--search-blue);
   --gap: var(--gap-rose);
-  --gap-wash: rgb(224 69 123 / 0.13);
+  --gap-wash: rgb(214 58 113 / 0.12);
   --gap-text: #b40e57; /* 6.2:1 on daylight */
   --focus: #0f64cc;
 
-  /* Voices by night (front door) */
+  /* The light a visitor falls through on the front door and lands in on a city page:
+     sodium light, hot at the city's point (scripts/arrive-light.ts holds the same two colours). */
+  --light-core: #fff6e2;
+  --light-edge: #ffd48f;
+
+  /* Voices by night */
   --night-text: #ffffff;
-  --night-text-2: #a9b4cc;
+  --night-text-2: #b3bccf; /* 10.6:1 on night */
+  --night-text-3: #8690a7; /* 6.2:1 on night */
+  --night-rule: rgb(255 255 255 / 0.16);
+  --night-staff: rgb(255 255 255 / 0.2);
+  --night-staff-mid: rgb(255 255 255 / 0.42);
   --night-official: #ffffff;
   --night-news: var(--sodium);
   --night-search: #5b9bf0;
   --night-gap: #f0679a;
 
-  /* Type */
-  --font-sans: 'Overpass Variable', 'Overpass fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Newsreader Variable', 'Songti SC', 'Noto Serif CJK TC', Georgia, serif;
-  --step--1: 0.8125rem; /* 13px: captions, axis, labels */
-  --step-0: 1.0625rem; /* 17px: body */
-  --step-1: 1.25rem; /* 20px: indicator titles */
-  --step-2: 1.5rem; /* 24px */
+  /* Type. One display serif with a width axis, one grotesque with a width axis. */
+  --font-display: 'Noto Serif Display Variable', 'OCH display fallback', 'Times New Roman', Times, serif;
+  --font-sans: 'Archivo Variable', 'OCH sans fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Kept so older components keep working: quoted headlines now use the grotesque, condensed. */
+  --font-serif: var(--font-display);
+
+  /* The display serif is kept for the few big moments (DESIGN.md section 24): a city's name,
+     a statement, and a statement at reading distance. Everything else, and every number,
+     is in the grotesque. */
+  --d-city: clamp(4rem, 14vw, 27rem); /* a city's name (the page fits it to the window) */
+  --d-say: clamp(2.5rem, min(6.5vw, 10.2svh), 8.4rem); /* a statement: the front door's headline, the story's lines, an issue's title, the footer's line */
+  --d-quote: clamp(2rem, 4.6vw, 4.75rem); /* at reading distance: the key to the score, a closing section's heading */
+  --t-read: clamp(1.1875rem, 1.02rem + 0.62vw, 1.625rem); /* text meant to be read: 19 to 26px */
+  --t-body: 1.0625rem; /* 17px */
+  --t-small: 0.9375rem; /* 15px */
+  --t-micro: 0.8125rem; /* 13px: nothing is smaller */
+
+  /* The earlier scale, still used by the issue page. */
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5rem;
   --step-3: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem);
-  --step-4: clamp(2.75rem, 1.9rem + 3.6vw, 4.5rem); /* city name */
-  --step-5: clamp(3.25rem, 2rem + 5.5vw, 6.5rem); /* front door headline */
+  --step-4: clamp(2.75rem, 1.9rem + 3.6vw, 4.5rem);
+  --step-5: clamp(3.25rem, 2rem + 5.5vw, 6.5rem);
   --leading-tight: 1.08;
   --leading-snug: 1.3;
   --leading-body: 1.55;
@@ -60,16 +88,55 @@
   --s-7: 3rem;
   --s-8: 4rem;
   --s-9: 6rem;
+  --s-10: 9rem;
 
   /* Layout */
-  --page: 75rem; /* 1200px sheet */
-  --measure: 34rem; /* reading column */
-  --gutter: clamp(1rem, 4vw, 2.5rem);
-  --radius: 3px;
+  --page: 75rem;
+  --measure: 34rem;
+  --gutter: clamp(1rem, 3.2vw, 2.75rem);
+  --radius: 2px;
+  --mast-h: 4.25rem;
 
   /* Motion. Every use has a reduced-motion version. */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --dur-draw: 1100ms; /* a line drawing in */
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-swift: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-draw: 1400ms; /* a line drawing in */
   --dur-wipe: 500ms; /* a gap band opening */
   --dur-flip: 480ms; /* the how-we-know card */
+  --dur-curtain: 620ms; /* a page turning */
+
+  /* The surface in use. A page is night or day; components read these. */
+  --bg: var(--daylight);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --fg-3: var(--ink-3);
+  --line: var(--rule);
+  --line-strong: var(--rule-strong);
+  --c-staff: var(--staff);
+  --c-staff-mid: var(--staff-mid);
+  --c-official: var(--voice-official);
+  --c-news: var(--voice-news);
+  --c-search: var(--voice-search);
+  --c-gap: var(--gap);
+  --c-gap-wash: var(--gap-wash);
+  --c-focus: var(--focus);
+}
+
+[data-theme='night'] {
+  --bg: var(--night);
+  --fg: var(--night-text);
+  --fg-2: var(--night-text-2);
+  --fg-3: var(--night-text-3);
+  --line: var(--night-rule);
+  --line-strong: rgb(255 255 255 / 0.34);
+  --c-staff: var(--night-staff);
+  --c-staff-mid: var(--night-staff-mid);
+  --c-official: var(--night-official);
+  --c-news: var(--night-news);
+  --c-search: var(--night-search);
+  --c-gap: var(--night-gap);
+  --c-gap-wash: rgb(240 103 154 / 0.16);
+  --c-focus: var(--sodium);
+  color-scheme: dark;
 }

@@ -1,0 +1,21 @@
+/* Written by tools/subset_fonts.py. Do not edit by hand.
+   The extended Latin letters the data uses (ĀāğīİŁłńōşŢţūŭźơșḨḩ), cut from the full
+   Latin Extended files. Declared after them, so these are chosen first. */
+@font-face {
+  font-family: 'Noto Serif Display Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  src: url('../fonts/noto-serif-display-names.woff2') format('woff2-variations');
+  unicode-range: U+0100, U+0101, U+011F, U+012B, U+0130, U+0141, U+0142, U+0144, U+014D, U+015F, U+0162, U+0163, U+016B, U+016D, U+017A, U+01A1, U+0219, U+1E28, U+1E29;
+}
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('../fonts/archivo-names.woff2') format('woff2-variations');
+  unicode-range: U+0100, U+0101, U+011F, U+012B, U+0130, U+0141, U+0142, U+0144, U+014D, U+015F, U+0162, U+0163, U+016B, U+016D, U+017A, U+01A1, U+0219;
+}

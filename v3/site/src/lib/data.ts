@@ -134,7 +134,11 @@ export interface IssueVM {
 export interface CityVM {
   id: string;
   name: string;
+  /** The city's name in its own language, where the data holds one that differs. */
+  nameLocal?: Text;
   country: string;
+  lat: Fact;
+  lon: Fact;
   /** The area each voice covers. Missing where the city has no figures for that voice. */
   areas: { official?: Text; news?: Text; search?: Text };
   issues: IssueVM[];
@@ -214,7 +218,7 @@ interface RawGaps {
 }
 interface RawCities {
   gates_frozen: boolean;
-  cities: { id: string; name: string; country: { name: string }; voices: Record<'official' | 'news' | 'search', { area: string | null }> }[];
+  cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null }> }[];
 }
 interface RawMethods {
   issues: { id: string; name: string }[];
@@ -410,7 +414,10 @@ export function loadCities(): CityVM[] {
     return {
       id: c.id,
       name: c.name,
+      nameLocal: c.name_local && c.name_local !== c.name ? { text: c.name_local, ptr: `cities.json#/cities/${i}/name_local` } : undefined,
       country: c.country.name,
+      lat: { v: c.coordinates.lat, ptr: `cities.json#/cities/${i}/coordinates/lat` },
+      lon: { v: c.coordinates.lon, ptr: `cities.json#/cities/${i}/coordinates/lon` },
       areas: { official: area('official'), news: area('news'), search: area('search') },
       issues: vms,
       t0,

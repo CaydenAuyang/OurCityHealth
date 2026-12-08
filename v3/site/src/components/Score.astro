@@ -1,0 +1,206 @@
+---
+// The score: every stave of a city as one graphic on one shared time axis (DESIGN.md
+// sections 16 and 22). Every stave stays in view as a thin row of one system. Closed, a row
+// is one line: the official figure, with a small mark under it for each gap. The system opens
+// at the stave being read, and there the stave is drawn large with all its voices, its gap
+// bands and its plain sentence.
+// Lines are SVG written at build time; dots, labels and readings are HTML.
+import '../styles/score.css';
+import type { CityVM, IssueVM } from '../lib/data';
+import { BOX, STAFF_LINES, scoreVoices, yearTicks, type ScoreVoice } from '../lib/score';
+import { attentionSentence, gapSentence, officialReading } from '../lib/sentence';
+import Parts from './Parts.astro';
+import Traced from './Traced.astro';
+
+interface Props {
+  city: CityVM;
+  /** The issues that get a stave: those with a line to draw, in the issue list's order. */
+  issues: IssueVM[];
+}
+const { city, issues } = Astro.props;
+const ticks = yearTicks(city.t0, city.t1);
+// Where a line's name sits beside its end. Each name is one line of type high, so the browser places
+// them at that size: the middle name stays level with its dot and the others move only as far as
+// they must to clear it. (A share of the plot's height, as before, left a name far from its dot on a tall plot.)
+const GAP = '1.35em';
+const endTop = (all: ScoreVoice[], v: ScoreVoice): string => {
+  const ys = [...all].sort((a, b) => a.endY - b.endY);
+  const i = ys.indexOf(v);
+  const y = (k: number) => `${ys[k].endY.toFixed(2)}%`;
+  if (ys.length === 1) return y(0);
+  if (ys.length === 2) {
+    const mid = `clamp(2% + ${GAP} / 2, ${((ys[0].endY + ys[1].endY) / 2).toFixed(2)}%, 98% - ${GAP} / 2)`;
+    return i === 0 ? `min(${y(0)}, ${mid} - ${GAP} / 2)` : `max(${y(1)}, ${mid} + ${GAP} / 2)`;
+  }
+  const mid = `clamp(2% + ${GAP}, ${y(1)}, 98% - ${GAP})`;
+  return i === 0 ? `min(${y(0)}, ${mid} - ${GAP})` : i === 1 ? mid : `max(${y(2)}, ${mid} + ${GAP})`;
+};
+const pct = (t: number) => ((t - city.t0) / (city.t1 - city.t0)) * 100;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const view = (issue: IssueVM) => {
+  const voices = scoreVoices(issue, city.t0, city.t1);
+  const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && issue.official);
+  const latestGap = [...gaps].sort((a, b) => b.end - a.end)[0];
+  const o = issue.official;
+  const unchecked = [o && !o.published ? 'official' : '', issue.news?.drawn && !issue.news.published ? 'news' : '', issue.search?.drawn && !issue.search.published ? 'search' : ''].filter(Boolean);
+  const heard = Boolean(issue.news?.drawn || issue.search?.drawn);
+  // The one line a closed row draws: the official figure, or the first voice there is.
+  const closed = voices.find((v) => v.id === 'official') ?? voices[0];
+  return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play: JSON.stringify(voices.map((v) => v.play)) };
+};
+// The issue list's own order in every city. An issue with nothing to draw takes no row: the
+// key above the staves names it in words (pages/[city]/index.astro).
+const rows = issues.map(view);
+---
+
+<section class="score score--open" data-score="open" data-city={city.id} data-t0={city.t0} data-t1={city.t1} aria-labelledby={`score-h-${city.id}`} style={`--n:${rows.length}`}>
+  <h2 id={`score-h-${city.id}`} class="visually-hidden">{city.name}: the score</h2>
+
+  <div class="score__system" data-system>
+    <div class="score__axis" data-axis aria-hidden="true" data-trace-exempt="axis-tick">
+      <div class="score__axis-in">
+        {ticks.map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+        <b class="score__chip" data-chip hidden></b>
+      </div>
+    </div>
+    <div class="score__intro">
+      <slot name="intro" />
+    </div>
+    {
+      rows.map((row, n) => {
+        const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play } = row;
+        return (
+          <div class="stave" data-stave={issue.id} data-voices={play} data-reveal style={`--k:${n + 1}`}>
+            <div class="stave__back" aria-hidden="true" />
+            <div class="stave__plot" tabindex="0" role="group" aria-label={`${issue.name} stave. Enter opens the score here. The left and right arrow keys read the values month by month.`}>
+              <p class="stave__name" aria-hidden="true">{issue.name}</p>
+              <div class="stave__field">
+                <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                  <line class="line mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
+                </svg>
+                {gaps.map((g) => <i class="gaptick" style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                <div class="stave__voices" data-row-voices>
+                  <div class="stave__live">
+                    <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                      <path class={`voice voice--${closed.id}`} d={closed.d} />
+                    </svg>
+                    {(closed.notes ?? []).map((p) => <i class="note" style={`left:${p.x.toFixed(3)}%;top:${p.y.toFixed(2)}%`} />)}
+                  </div>
+                  <span class={`dot dot--${closed.id}`} style={`left:${closed.endX.toFixed(3)}%;top:${closed.endY.toFixed(2)}%`} />
+                </div>
+              </div>
+            </div>
+
+            <div class="stave__reading" id={issue.id}>
+              <p class="stave__issue">{issue.name}</p>
+              <div class="stave__body">
+              <h3 class="stave__title">
+                <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : 'In the news and in search'}</a>
+              </h3>
+              <div class="stave__open" data-open>
+                <p class="stave__scale" aria-hidden="true">
+                  <span>Above average</span>
+                  <span>Below average</span>
+                </p>
+                <div class="stave__field">
+                  <svg class="stave__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                    {ticks.map((t) => <line class="bar" x1={(t.x * 10).toFixed(1)} x2={(t.x * 10).toFixed(1)} y1={STAFF_LINES[STAFF_LINES.length - 1]} y2={STAFF_LINES[0]} />)}
+                    {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+                  </svg>
+                  <div class="stave__bands">
+                    {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                  </div>
+                  <div class="stave__voices" data-open-voices>
+                    <div class="stave__live">
+                      <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+                        {voices.map((v) => <path class={`voice voice--${v.id}`} data-voice={v.id} d={v.d} />)}
+                      </svg>
+                      {voices.flatMap((v) => (v.notes ?? []).map((p) => <i class="note" style={`left:${p.x.toFixed(3)}%;top:${p.y.toFixed(2)}%`} />))}
+                    </div>
+                    {
+                      voices.map((v) => (
+                        <>
+                          <span class={`dot dot--${v.id}`} style={`left:${v.endX.toFixed(3)}%;top:${v.endY.toFixed(2)}%`} />
+                          <span class="end" style={`left:${v.endX.toFixed(3)}%;top:${endTop(voices, v)}`} data-trace={v.labelPtr}>
+                            {v.label}
+                          </span>
+                        </>
+                      ))
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="stave__now" data-now>
+                <div class="stave__says">
+                  {
+                    o ? (
+                      o.components.map((k) => {
+                        const r = officialReading(o, k);
+                        return (
+                          r && (
+                            <p class:list={['reading', { 'reading--none': r.figure.length === 0 }]}>
+                              {r.figure.length > 0 && (
+                                <span class="reading__fig">
+                                  <Parts parts={r.figure} />
+                                </span>
+                              )}
+                              <span class="reading__rest">
+                                <Parts parts={r.rest} />
+                              </span>
+                            </p>
+                          )
+                        );
+                      })
+                    ) : issue.officialMissing ? (
+                      <p class="reading reading--none">
+                        <span class="reading__rest">No official figure yet. The source could not be collected.</span>
+                      </p>
+                    ) : (
+                      <p class="reading reading--none">
+                        <span class="reading__rest">{heard ? 'No official measure. This issue is followed through attention only.' : 'No figures for this issue here yet.'}</span>
+                      </p>
+                    )
+                  }
+                </div>
+                <div class="stave__side">
+                  <ul class="atts">
+                    {
+                      [issue.news, issue.search].map(
+                        (a) =>
+                          a &&
+                          !a.cityWide && (
+                            <li class:list={['att', `att--${a.kind}`, { 'is-off': !a.drawn }]}>
+                              <i class={`mark mark--${a.kind}`} aria-hidden="true" />
+                              <span>
+                                <b class="att__who">{a.kind === 'news' ? 'News' : 'Search'}</b> <Parts parts={attentionSentence(a)} />
+                              </span>
+                            </li>
+                          ),
+                      )
+                    }
+                    {
+                      latestGap && (
+                        <li class="att att--gap">
+                          <i class="mark mark--gap" aria-hidden="true" />
+                          <span>
+                            <b class="att__who">Gap</b> <Parts parts={gapSentence(latestGap)} />
+                          </span>
+                        </li>
+                      )
+                    }
+                  </ul>
+                  {o?.worseWhen === 'lower' && <p class="stave__note">Drawn upside down: a lower figure is worse, so it sits higher.</p>}
+                  {unchecked.length > 0 && <p class="stave__note">Checks still open: {unchecked.join(', ')}.</p>}
+                </div>
+              </div>
+              <div class="stave__then" data-then hidden></div>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    }
+    <div class="score__end" aria-hidden="true"></div>
+  </div>
+</section>

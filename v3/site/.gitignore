@@ -5,3 +5,6 @@ node_modules/
 test-results/
 playwright-report/
 .lighthouseci/
+preview/
+.preview-published.json
+.preview-changed.json
