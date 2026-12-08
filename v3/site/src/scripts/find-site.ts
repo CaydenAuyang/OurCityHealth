@@ -4,7 +4,7 @@
 import { base } from './core';
 import { norm } from './find';
 
-type Row = [title: string, path: string, kind: string, country: string];
+type Row = [title: string, path: string, kind: string, country: string, also: string];
 const form = document.querySelector<HTMLFormElement>('[data-find]');
 const input = form?.querySelector<HTMLInputElement>('[data-find-q]');
 const out = form?.querySelector<HTMLUListElement>('[data-find-results]');
@@ -28,7 +28,7 @@ if (form && input && out && status && all) {
     }
     const list = await load();
     const hits = list
-      .map((r) => ({ r, w: words(`${r[0]} ${r[3]}`) }))
+      .map((r) => ({ r, w: words(`${r[0]} ${r[3]} ${r[4] ?? ''}`) }))
       .filter(({ w }) => q.every((x) => w.some((y) => y.startsWith(x))))
       .sort((a, b) => (ORDER[a.r[2]] ?? 9) - (ORDER[b.r[2]] ?? 9) || a.r[0].localeCompare(b.r[0]))
       .slice(0, 40);
@@ -49,9 +49,21 @@ if (form && input && out && status && all) {
         return li;
       }),
     );
-    status.textContent = hits.length ? '' : 'Nothing on the site matches that yet.';
+    // Said aloud by a screen reader: how many were found, or that nothing was.
+    status.textContent = hits.length ? `${hits.length === 40 ? 'The first 40' : hits.length} ${hits.length === 1 ? 'page' : 'pages'} found.` : 'Nothing on the site matches that yet.';
   };
   input.addEventListener('input', () => void run());
+  // Arrow keys move from the field into the results and between them.
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const links = [...out.querySelectorAll<HTMLAnchorElement>('a')];
+    if (!links.length) return;
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    e.preventDefault();
+    if (e.key === 'ArrowDown') links[Math.min(links.length - 1, at + 1)].focus();
+    else if (at <= 0) input.focus();
+    else links[at - 1].focus();
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const first = out.querySelector('a');

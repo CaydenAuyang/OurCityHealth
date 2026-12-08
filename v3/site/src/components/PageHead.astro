@@ -1,14 +1,22 @@
 ---
 // The head of a page about the site: where you are, a statement in the display serif and one
-// short paragraph. Ends with the marker the first frame waits for (layouts/Base.astro).
+// short paragraph, then the example's lines across the foot of the first screen. The head is the
+// whole first screen, so nothing else joins it there (five things at most, Cayden 2026-12-07).
+// Ends with the marker the first frame waits for (layouts/Base.astro).
+import HeadLines from './HeadLines.astro';
+import { example } from '../lib/example';
+
 interface Props {
   title: string;
   crumbs?: { href?: string; label: string }[];
+  /** Draw the example's lines at the foot. Off where the head holds a control that needs the room. */
+  lines?: boolean;
 }
-const { title, crumbs = [] } = Astro.props;
+const { title, crumbs = [], lines = true } = Astro.props;
+const ex = lines ? example() : undefined;
 ---
 
-<header class="pg-head">
+<header class="pg-head pg-head--fill">
   {
     crumbs.length > 0 && (
       <nav class="pg-crumbs" aria-label="Where you are">
@@ -22,6 +30,8 @@ const { title, crumbs = [] } = Astro.props;
     )
   }
   <h1 class="display pg-title">{title}</h1>
-  <div class="pg-lede"><slot /></div>
+  <p class="pg-lede"><slot /></p>
+  <slot name="after" />
+  {ex ? <HeadLines city={ex.city} issue={ex.issue} /> : <div class="pg-lines pg-lines--none" />}
   <span id="opened" hidden></span>
 </header>

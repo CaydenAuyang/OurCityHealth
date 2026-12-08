@@ -289,6 +289,24 @@ button:focus-visible > .ul {
 .foot__cols a {
   text-decoration: none;
 }
+/* The pages about the site, at the top of the footer: a few short rows, before the city index. */
+.foot__site {
+  padding-bottom: var(--s-6);
+  margin-bottom: var(--s-7);
+  border-bottom: 1px solid var(--line);
+}
+.foot__site ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+}
+.foot__site a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fg);
+  text-decoration: none;
+}
 /* The links to the pages about the site: two columns where there is room. */
 .foot__links {
   grid-template-columns: repeat(2, max-content);
