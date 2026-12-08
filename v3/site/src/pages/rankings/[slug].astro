@@ -2,6 +2,7 @@
 // One ranking: every city measured by the same indicator from the same source, for one period,
 // in order. Worse first, as on the staves. No rank numbers: the order is the answer, and every
 // figure in it is traced to its data file.
+import { rankingWords } from '../../config/questions';
 import '../../styles/page.css';
 import Num from '../../components/Num.astro';
 import Traced from '../../components/Traced.astro';
@@ -32,6 +33,8 @@ const tickDec = tickDecimals(sc.ticks);
 const when = rankPeriodWords(o, r.rows[0].period.text);
 const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : 'The yearly figure';
 const worseHigh = o.worseWhen !== 'lower';
+// The measure in a person's words (config/questions.ts `rankingWords`); the stored unit where none is written.
+const words = rankingWords[o.title];
 const others = loadRankings().filter((x) => x !== r && x.issueId === r.issueId);
 const unpublished = r.rows.some((row) => !row.published);
 const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -48,7 +51,11 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
       <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
       <p class="pg-lede">
         {/* The measure, the year and which way is worse, then who is here, each its own short sentence. */}
-        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}
+        {words ? (
+          <>{words} {yoy ? 'over the year to' : o.smoothed ? 'over the twelve months to' : 'in'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+        ) : (
+          <>{what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+        )}
         {
           r.otherWay.length > 0
             ? <>{r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities are` : `${listOf(r.otherWay.map((x) => x.city.name))} ${r.otherWay.length > 1 ? 'are' : 'is'}`} measured another way and <a href="#other-h"><span class="ul">listed below</span></a>.</>

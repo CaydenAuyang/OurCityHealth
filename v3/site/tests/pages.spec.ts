@@ -1224,6 +1224,13 @@ test.describe('rankings', () => {
     expect(await page.locator('.rank__rows').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
   });
 
+  test('every first sentence names its measure in words, with no stored unit or span', async ({ page }) => {
+    await page.goto('/rankings/unemployment-rate-united-kingdom/');
+    const lede = await text(page, '.pg-lede');
+    expect(lede).toMatch(/^The share of the workforce out of work over the twelve months to June \d{4}/);
+    expect(lede).not.toMatch(/economically active|Jul \d{4}-/);
+  });
+
   test('the lede states who is in the list, and boroughs are not ranked as cities', async ({ page }) => {
     await page.goto(RANKING_PAGES[1]);
     expect(await text(page, '.pg-lede')).toMatch(/measured another way and listed below\.|Every city on this site in .* is here\./);
@@ -1316,9 +1323,25 @@ test.describe('/find/ site search', () => {
       const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
       expect(hrefs.some((h) => h.startsWith(`/${city}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
     }
+    // A slip is forgiven against a whole word only: "best" is not Boston, "house" is not Houston.
+    for (const [q, not] of [
+      ['best city', '/boston/'],
+      ['house prices', '/houston/are-prices-going-up/'],
+    ]) {
+      await page.locator('[data-find-q]').fill(q);
+      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      expect(hrefs.some((h) => h.startsWith(not)), `${q}: ${hrefs.join(' ')}`).toBe(false);
+    }
     await page.locator('[data-find-q]').fill('zzqx');
     await expect(page.locator('[data-find-status] a[href$="/rankings/"]')).toHaveCount(1);
     await expect(page.locator('[data-find-all]')).toBeVisible();
+  });
+
+  test('on a phone the directory is folded by country', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    expect(await page.locator('[data-dir-group][open]').count()).toBe(0);
+    expect(await page.locator('[data-dir-group]').count()).toBeGreaterThan(5);
   });
 
   test('without script it is the full directory', async ({ browser, baseURL }) => {
@@ -1328,6 +1351,23 @@ test.describe('/find/ site search', () => {
     await expect(page.locator('[data-find]')).toBeHidden();
     expect(await page.locator('[data-find-all] a').count()).toBeGreaterThan(CITY_COUNT);
     await context.close();
+  });
+});
+
+test.describe('breaks in a series', () => {
+  test('a change of definition is not compared anywhere, and the chart marks it', async ({ page, request }) => {
+    // Munich's murders: 45 then 10, counting different things (official/munich/safety.json breaks).
+    expect((await request.get('/munich/are-murders-and-violent-deaths-going-up/')).status()).toBe(404);
+    await page.goto('/munich/safety/');
+    expect(await text(page, 'main')).toMatch(/not set against the year before/);
+    await expect(page.locator('.brk--cut').first()).toBeAttached();
+    await page.goto('/munich/');
+    expect(await page.locator('#safety .stave__body').evaluate((el) => el.textContent ?? '')).not.toMatch(/(up|down)( slightly)? from/);
+  });
+
+  test("a publisher's flagged break is said beside the answer", async ({ page }) => {
+    await page.goto('/munich/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/The publisher marks a break in this series/);
   });
 });
 
@@ -1353,6 +1393,9 @@ test.describe('getting around', () => {
     await page.locator('.st-scroll').evaluate((el) => (el.scrollLeft = 200));
     expect(Math.abs((await name.boundingBox())!.x - before)).toBeLessThan(1);
     await expect(page.locator('.st-fold')).not.toHaveAttribute('open');
+    // The fold says what is inside, and the grid can be panned from the keyboard.
+    expect(await text(page, '.st-fold__s')).toMatch(/^Show all \d+ late series/);
+    await expect(page.locator('.st-scroll')).toHaveAttribute('tabindex', '0');
   });
 
   test('the three voices open only the pages about them; Status and Rankings open on their own', async ({ page }) => {

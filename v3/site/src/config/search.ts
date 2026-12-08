@@ -4,7 +4,7 @@
 export const everydayWords: Record<string, string> = {
   safety: 'crime crimes police murder murders violence violent safe safest safety dangerous',
   economy: 'jobs job work workers unemployment unemployed employment economy',
-  housing: 'rent rents renting homes home housing shelter shelters homeless homelessness',
+  housing: 'rent rents renting house houses property prices homes home housing shelter shelters homeless homelessness',
   transport: 'traffic roads road crashes accidents subway trains buses commute commuting transport transit',
   environment: 'air pollution smog dirty clean environment',
   health: 'health hospital hospitals doctors insurance insured life deaths dying',

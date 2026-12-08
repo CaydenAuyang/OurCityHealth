@@ -407,3 +407,17 @@ button:focus-visible .go {
   --note: 0.5em;
   box-shadow: none;
 }
+
+/* A break the data file marks in a series: a thin dashed rule where it falls. A change of
+   definition or method (the figures either side do not compare) is drawn darker. */
+.brk {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed var(--rule-strong);
+  pointer-events: none;
+}
+.brk--cut {
+  border-left-color: var(--fg-2);
+}

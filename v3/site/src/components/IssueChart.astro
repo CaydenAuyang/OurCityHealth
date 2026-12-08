@@ -2,6 +2,7 @@
 // The issue chart: the official series in its own units on top, the two
 // attention voices as shares below, on one shared time axis. Two panels, so
 // no line ever needs a second y-axis.
+import { breakMarks } from '../lib/compare';
 import type { IssueVM } from '../lib/data';
 import Traced from './Traced.astro';
 import { formatNumber } from '../lib/format';
@@ -125,6 +126,7 @@ const play = JSON.stringify([
       ))
     }
     {gaps.map((g) => <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />)}
+    {breakMarks(issue.official, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
     <div class="stave__cursor" hidden></div>
     <div class="stave__readout" role="status" aria-live="polite" hidden></div>
   </div>

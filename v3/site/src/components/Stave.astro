@@ -1,6 +1,7 @@
 ---
 // One stave: five lines, three voices. Lines are SVG stretched to the column
 // width with non-scaling strokes; dots and labels are HTML so they stay crisp.
+import { breakMarks } from '../lib/compare';
 import type { IssueVM } from '../lib/data';
 import { STAVE, staveVoices, yearTicks } from '../lib/stave';
 
@@ -34,6 +35,7 @@ const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit:
       <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />
     ))
   }
+  {breakMarks(issue.official, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
   <div class="stave__voices">
     <svg viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
       {voices.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}

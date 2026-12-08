@@ -3,6 +3,7 @@
 // one period. Nothing is ranked on a stave, there is no overall score, and no rank number is
 // printed: the list is in order and every value in it is traced to its data file.
 import { partOf } from '../config/places';
+import { COUNT_UNIT } from '../config/units';
 import type { CityVM, OfficialVM, Text } from './data';
 import { listedCities } from './data';
 import { periodEndLabel, periodLabel } from './format';
@@ -13,7 +14,7 @@ import { periodPtr, type Derived } from './series';
  * cannot be put in order by it. These units are counts: murders a year, offences reported in a
  * month, people in shelters. A rate, a share, an average or an index of change can be ranked.
  */
-export const COUNT_UNIT = /^number\b|reported to the police|^offences per month$|^crimes$|^accidents$|^deaths$|^complaints$|^people$|^casualties\b/;
+export { COUNT_UNIT };
 export const isCount = (o: OfficialVM): boolean => COUNT_UNIT.test(o.unit);
 
 /** Fewer cities than this with a figure for the same period make no ranking. */

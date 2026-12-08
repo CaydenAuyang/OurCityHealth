@@ -98,3 +98,17 @@ export const phrases: Record<string, string | Record<string, string>> = {
   // Cost of living
   'Consumer price inflation (UK)': 'yearly inflation',
 };
+
+// How a ranking's first sentence names its measure, by hand, so no unit string is shown raw
+// (DECISIONS.md, Thread 8). No digits: a number here could not be traced.
+export const rankingWords: Record<string, string> = {
+  'Air quality index (median day)': 'The air quality index on a typical day',
+  'Average rent per square meter': 'Rent for each square metre of home, in euros a year,',
+  'Commute time': 'The average trip to work, in minutes,',
+  'Consumer prices': 'How much prices rose',
+  'Median rent': 'Monthly rent for a typical rented home, in US dollars,',
+  Rents: 'How much rents rose',
+  'Road deaths per 10,000 people': 'Road deaths, set against each city’s population,',
+  'Unemployment rate': 'The share of the workforce out of work',
+  'Without health insurance': 'The share of people with no health insurance',
+};
