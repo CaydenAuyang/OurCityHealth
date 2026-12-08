@@ -1,0 +1,50 @@
+---
+// What changed and when. Written by hand, newest first. Dates and version names here are
+// editorial, not measurements; the data version comes from the data itself.
+import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadManifest } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const man = loadManifest();
+const entries: { when: string; items: string[] }[] = [
+  {
+    when: 'December 2026',
+    items: [
+      'A question page for each city and issue whose official figure can say which way it is going, rankings between cities measured the same way, and the pages about the site: how it works, the full methods, limits, data and downloads, status, this changelog, reporting a problem and adding a city.',
+      'The front door, the Earth at night, and city pages drawn as one score, every issue on one time axis.',
+      'Official statistics collected for cities in the United States, the United Kingdom and the cities reported to Eurostat, each with its source, its terms of use and the area it covers.',
+      'Search areas matched to each city, with search figures left out where they only cover a country or region.',
+      'The first three cities, Hong Kong, New York and London, built from the published data of the study the site grew out of.',
+    ],
+  },
+];
+---
+
+<Base title="Changelog" description="What changed on OurCityHealth, and when.">
+  <div class="pg">
+    <PageHead title="Changelog">
+      {man.dataVersion ? (<>The data on the site now is version <Traced t={man.dataVersion} />{man.asOf && (<>, as of <Traced t={man.asOf} /></>)}. </>) : ''}Every change to the data and the code is also public in the <a href="https://github.com/CaydenAuyang/OurCityHealth/commits/v3" rel="noopener">repository's history</a>.
+    </PageHead>
+    {
+      entries.map((e, n) => (
+        <section class:list={['pg-block', { 'pg-block--first': n === 0 }]} aria-labelledby={`c-${n}`}>
+          <h2 id={`c-${n}`} data-trace-exempt="prose">{e.when}</h2>
+          <ul class="pg-list">
+            {e.items.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <section class="pg-block" aria-labelledby="pre-h">
+      <h2 id="pre-h">Before this</h2>
+      <div class="prose">
+        <p>An earlier demo scored cities from news coverage alone. It was replaced by this site after a study found news alone could not say how a city is doing. Its code is kept in the repository for the record. See <a href={`${base}/about/`}>About</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>

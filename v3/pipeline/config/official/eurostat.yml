@@ -23,6 +23,19 @@ aliases:
   lisbon: PT001C        # Lisboa (greater city)
 # Gazetteer entries that are neighborhoods of a larger city, not cities. Not matched.
 skip: [kleinzschocher]  # Großzschocher is Leipzig's own row (gazetteer.NAME_FIXES)
+# Breaks found on review that Eurostat does not flag, each with its evidence. The value is
+# kept as published; the change across the break is not computed.
+breaks:
+  - city: munich
+    code: SA3005V
+    start: "2024"
+    note: >-
+      Eurostat gives 10 for 2024, after 23 to 54 in every year since 2011, with no flag. 10 is
+      the murder (6) and manslaughter (4) cases in the City of Munich's statistical yearbook
+      for 2024 (Statistisches Amt München, jaz_2024_sicherheit). For 2023 Munich police
+      reported 32 murder and manslaughter cases, 10 completed and 22 attempted
+      (Sicherheitsreport 2023), while Eurostat gives 45. The two years do not count the same
+      thing, so this is marked as a change of definition from 2024.
 # The series used, one per issue (plus a backup where one fits).
 # release_lag_months: Eurostat's city statistics for a year usually arrive within two years
 # (values for 2024 were in the November 2026 release).

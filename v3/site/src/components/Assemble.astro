@@ -1,0 +1,281 @@
+---
+// The Methods page's one moment: a stave that assembles itself through the real steps the
+// pipeline takes, from one city's stored figures (DESIGN.md section 19, effect 7). Each step is
+// a paragraph; as it is scrolled through, its part of the drawing comes in as far as the reader
+// has scrolled, and goes back out if they scroll back. Tied to the scroll, never to a clock.
+// Without script the drawing is shown finished, beside every step's words.
+import type { CityVM, IssueVM } from '../lib/data';
+import { scaleFor, tickDecimals } from '../lib/chart';
+import { formatNumber } from '../lib/format';
+import { BOX, STAFF_LINES, scoreVoices } from '../lib/score';
+import { yearTicks } from '../lib/stave';
+import Traced from './Traced.astro';
+
+interface Props {
+  city: CityVM;
+  issue: IssueVM;
+}
+const { city, issue } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { t0, t1 } = city;
+const o = issue.official!;
+const k = o.components[0];
+const inWin = <T extends { t: number }>(pts: T[]) => pts.filter((p) => p.t >= t0 && p.t <= t1);
+const raw = inWin(o.displayKind === 'yoy' ? k.display : k.raw.map((p) => ({ t: p.t, v: p.v })));
+const trend = inWin(k.trend);
+const isCount = o.displayKind === 'level' && k.raw.every((p) => Number.isInteger(p.v));
+const sc = scaleFor([...raw, ...trend].map((p) => p.v), isCount);
+const PAD = 16;
+const y = (v: number) => PAD + (sc.y(v, BOX.h - PAD * 2) as number);
+const x = (t: number) => ((t - t0) / (t1 - t0)) * BOX.w;
+const path = (pts: { t: number; v: number }[], gap: number) => {
+  let d = '';
+  pts.forEach((p, i) => {
+    d += `${i === 0 || p.t - pts[i - 1].t > gap ? 'M' : 'L'}${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`;
+  });
+  return d;
+};
+const step = o.frequency === 'A' ? 12 : o.frequency === 'Q' ? 3 : 1;
+const voices = scoreVoices(issue, t0, t1);
+const off = voices.find((v) => v.id === 'official');
+const news = voices.find((v) => v.id === 'news');
+const search = voices.find((v) => v.id === 'search');
+const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn);
+const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+const ticks = yearTicks(t0, t1).filter((_, i, a) => i % 2 === 0 || i === a.length - 1);
+const unit = o.displayKind === 'yoy' ? '%' : o.unitShort === '%' ? '%' : '';
+const dec = tickDecimals(sc.ticks);
+const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
+---
+
+<section class="asm" aria-labelledby="asm-h" data-asm>
+  <h2 id="asm-h" class="visually-hidden">How one stave is made</h2>
+  <figure class="asm__fig" aria-hidden="true">
+    <div class="asm__plot">
+      <div class="asm__layer asm__units" data-layer="units">
+        <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+          {sc.ticks.map((v) => <line class="asm__grid" x1="0" x2={BOX.w} y1={y(v)} y2={y(v)} />)}
+          <g class="asm__wipe" data-part="1"><path class="voice voice--official voice--raw" d={path(raw, step)} /></g>
+          <g class="asm__wipe" data-part="2"><path class="voice voice--official" d={path(trend, step)} /></g>
+        </svg>
+        <div class="asm__y" data-trace-exempt="axis-tick">
+          {sc.ticks.map((v) => <span style={`top:${((y(v) / BOX.h) * 100).toFixed(2)}%`}>{formatNumber(v, dec)}{unit}</span>)}
+        </div>
+      </div>
+      <div class="asm__layer asm__staff" data-layer="staff">
+        {gaps.map((g) => <div class={`asm__gap gapband gapband--${g.voice} asm__wipe`} data-part={String(3 + n)} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+        <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+          {STAFF_LINES.map((yy, i) => <line class:list={['asm__line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={yy} y2={yy} />)}
+          {off && <g class="asm__wipe" data-part="3"><path class="voice voice--official" d={off.d} /></g>}
+          {news && <g class="asm__wipe" data-part="4"><path class="voice voice--news" d={news.d} /></g>}
+          {search && <g class="asm__wipe" data-part={String(4 + (news ? 1 : 0))}><path class="voice voice--search" d={search.d} /></g>}
+        </svg>
+      </div>
+    </div>
+    <div class="asm__x" data-trace-exempt="axis-tick">
+      {ticks.map((t) => <span style={`left:${t.x.toFixed(2)}%`}>{t.year}</span>)}
+    </div>
+  </figure>
+
+  <ol class="asm__steps">
+    <li class="asm__step" data-step="1">
+      <p class="asm__n">One</p>
+      <p class="asm__say">Start with what the city's statistics office publishes.</p>
+      <p class="asm__more">
+        This is <a href={`${base}/${city.id}/${issue.id}/`}><Traced t={o.titleT} /></a> in {city.name}, every figure as published, in its own unit. Nothing is estimated, filled in or written by a model.
+      </p>
+    </li>
+    <li class="asm__step" data-step="2">
+      <p class="asm__n">Two</p>
+      <p class="asm__say">Read it a year at a time.</p>
+      <p class="asm__more">{o.smoothed ? 'Monthly figures jump with the seasons. Each point of the bold line is the average of the twelve months ending there, which is what a yearly figure would be.' : 'Each point is one year’s figure, so it already is a year at a time.'} Every voice gets the same treatment, so their timing can be compared.</p>
+    </li>
+    <li class="asm__step" data-step="3">
+      <p class="asm__n">Three</p>
+      <p class="asm__say">Draw it against its own average.</p>
+      <p class="asm__more">The middle line of the staff is this figure's own average since the score begins. Each line above or below is one usual-sized swing away. Up always means worse than usual{o.worseWhen === 'lower' ? ', so a figure where lower is worse is drawn upside down' : ''}. The units are gone, and that is the point: lines in different units can now share one staff without a second axis.</p>
+    </li>
+    {
+      news && (
+        <li class="asm__step" data-step="4">
+          <p class="asm__n">Four</p>
+          <p class="asm__say">Add what local news covers.</p>
+          <p class="asm__more">The share of stories from a fixed panel of local outlets that are about {issue.about}, drawn the same way against its own average. Up means more coverage than usual.</p>
+        </li>
+      )
+    }
+    {
+      search && (
+        <li class="asm__step" data-step={String(4 + (news ? 1 : 0))}>
+          <p class="asm__n">{news ? 'Five' : 'Four'}</p>
+          <p class="asm__say">Add what people search for.</p>
+          <p class="asm__more">Search interest in a fixed set of searches about {issue.about}, as a share of all the sets followed, in an area that matches the city. Up means more searching than usual.</p>
+        </li>
+      )
+    }
+    {
+      gaps.length > 0 && (
+        <li class="asm__step" data-step={String(3 + n)}>
+          <p class="asm__n">{n === 3 ? 'Six' : 'Five'}</p>
+          <p class="asm__say">Mark where they part.</p>
+          <p class="asm__more">A shaded band marks months in which the official figure and attention moved in opposite directions. It describes what moved, never why.</p>
+        </li>
+      )
+    }
+    <li class="asm__step asm__step--end" data-step={String(4 + n)}>
+      <p class="asm__say">That is one stave. A city's score has one for every issue with figures to draw, on one time axis.</p>
+      <p class="asm__more"><a href={`${base}/${city.id}/`}><span class="ul">Read {city.name}'s score</span></a></p>
+    </li>
+  </ol>
+</section>
+
+<style>
+  .asm {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--s-8);
+    margin-top: var(--s-6);
+  }
+  .asm__fig {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--mast-h) + 12svh);
+    align-self: start;
+    padding-left: 3rem;
+  }
+  .asm__plot {
+    position: relative;
+    height: min(44svh, 24rem);
+  }
+  .asm__layer,
+  .asm__layer svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .asm__grid,
+  .asm__line {
+    stroke: var(--c-staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .asm__line.mid {
+    stroke: var(--c-staff-mid);
+  }
+  .asm__layer .voice {
+    stroke-width: 2.5;
+  }
+  .asm__layer .voice--raw {
+    stroke-width: 1;
+    opacity: 0.45;
+  }
+  .asm__y span {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    transform: translateY(-50%);
+    font-size: var(--t-micro);
+    color: var(--fg-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .asm__x {
+    position: relative;
+    height: 1.6rem;
+    margin-top: var(--s-2);
+    font-size: var(--t-micro);
+    color: var(--fg-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .asm__x span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .asm__gap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  /* Without script the drawing is the finished stave: the units layer is the one step left out. */
+  .asm__units {
+    display: none;
+  }
+  :global(.js) .asm__units {
+    display: block;
+    opacity: calc(1 - var(--p3, 0));
+  }
+  :global(.js) .asm__staff {
+    opacity: var(--p3, 0);
+  }
+  /* Each part comes in from the left as far as its step has been read: --pN, set by the scroll. */
+  :global(.js) .asm__wipe[data-part='1'] { clip-path: inset(-20% calc((1 - var(--p1, 0)) * 100%) -20% 0); }
+  :global(.js) .asm__wipe[data-part='2'] { clip-path: inset(-20% calc((1 - var(--p2, 0)) * 100%) -20% 0); }
+  :global(.js) .asm__wipe[data-part='3'] { clip-path: inset(-20% calc((1 - var(--p3, 0)) * 100%) -20% 0); }
+  :global(.js) .asm__wipe[data-part='4'] { clip-path: inset(-20% calc((1 - var(--p4, 0)) * 100%) -20% 0); }
+  :global(.js) .asm__wipe[data-part='5'] { clip-path: inset(-20% calc((1 - var(--p5, 0)) * 100%) -20% 0); }
+  :global(.js) .asm__wipe[data-part='6'] { clip-path: inset(-20% calc((1 - var(--p6, 0)) * 100%) -20% 0); }
+
+  .asm__steps {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .asm__step {
+    min-height: 62svh;
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+  .asm__step--end {
+    min-height: 40svh;
+  }
+  .asm__n {
+    font-size: var(--t-small);
+    font-weight: 600;
+    color: var(--fg-3);
+    margin-bottom: var(--s-2);
+  }
+  .asm__say {
+    font-family: var(--font-display);
+    font-stretch: 62.5%;
+    font-weight: 340;
+    font-size: var(--d-quote);
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+  .asm__more {
+    margin-top: var(--s-4);
+    font-size: var(--t-body);
+    line-height: 1.55;
+    color: var(--fg-2);
+    max-width: 30em;
+  }
+  .asm__more a {
+    color: var(--fg);
+  }
+  @media (max-width: 56rem) {
+    .asm {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .asm__fig {
+      grid-column: 1;
+      grid-row: 1;
+      top: var(--mast-h);
+      z-index: 1;
+      background: var(--bg);
+      padding: var(--s-3) 0 var(--s-2) 2.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .asm__plot {
+      height: 30svh;
+    }
+    .asm__steps {
+      grid-row: 2;
+    }
+    .asm__step {
+      min-height: 55svh;
+    }
+  }
+</style>

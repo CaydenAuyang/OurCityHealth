@@ -14,6 +14,21 @@ def run(args) -> int:
 
         print(f"wrote {coverage.write()}")
         return 0
+    if args.action == "stale":
+        from . import stale
+
+        return stale.main()
+    if args.action == "names":
+        from . import names
+        from .context import Ctx
+
+        ctx = Ctx.load()
+        from .check import DATA
+
+        done = {p.parent.name for p in (DATA / "official").glob("*/*.json")}
+        n, missing = names.fetch([c for c in ctx.cities if c.id in done])
+        print(f"named {n} cities; no Wikidata match: {missing}")
+        return 0
     if args.action == "keys":
         from . import keys
 

@@ -3,14 +3,14 @@
 // page scrolls. Without script, or with reduced motion, it is the finished stave and
 // the same steps as a list.
 import '../styles/story.css';
-import { loadCities } from '../lib/data';
+import { listedCities } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks } from '../lib/score';
 import { capital, countWord } from '../lib/words';
 import Traced from './Traced.astro';
 
 // The stave shown: the first issue, in data order, that has an official line, the most
 // attention voices drawn, and a gap to point at.
-const options = loadCities().flatMap((c) =>
+const options = listedCities().flatMap((c) =>
   c.issues
     .filter((i) => i.official && (i.news?.drawn || i.search?.drawn))
     .map((i) => ({ c, i, n: Number(Boolean(i.news?.drawn)) + Number(Boolean(i.search?.drawn)), g: i.gaps.filter((g) => i[g.voice]?.drawn).length })),

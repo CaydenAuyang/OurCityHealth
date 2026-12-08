@@ -7,14 +7,17 @@ import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { loadCities, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
 import { capital, countWord, listOf } from '../../lib/words';
+import { questionsOf } from '../../lib/questions';
+import { loadRankings } from '../../lib/rankings';
+import { cityCard } from '../../lib/share';
 
 export function getStaticPaths() {
-  return loadCities().map((city) => ({ params: { city: city.id }, props: { city } }));
+  return listedCities().map((city) => ({ params: { city: city.id }, props: { city } }));
 }
 interface Props {
   city: CityVM;
@@ -55,11 +58,14 @@ const newest = collected
   .sort((a, b) => b.t - a.t)[0];
 const uncollected = city.issues.filter((i) => !i.official);
 const issueLink = (i: IssueVM) => `${base}/${city.id}/${i.id}/`;
+// Each question this city's figures can answer, and each ranking it is in (lib/questions.ts, lib/rankings.ts).
+const questions = questionsOf(city.id);
+const rankings = loadRankings().filter((r) => r.cityIds.has(city.id));
 // The name is set as large as its length allows: by its whole length on a wide screen, by its longest word on a phone.
 const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
-<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how="#how" opened="opened">
+<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how={staves.length ? "#how" : `${base}/methods/`} opened="opened" share={cityCard(city.id)}>
   <header class:list={['cityhead', { 'cityhead--silent': !lead }]} data-cityhead>
     <div class="cityhead__lines" data-own-pointer>
       {
@@ -222,6 +228,21 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
           {city.gapsProvisional && (has.news || has.search) && <p>The gap bands are provisional. They use the measure from the study this site grew out of, and will be replaced by a stricter rule.</p>}
           <p>Every figure is computed from a public data file. Open any {staves.length ? "stave's" : "figure's"} title to see how each one is made and where it comes from.</p>
         </div>
+        {
+          (questions.length > 0 || rankings.length > 0) && (
+            <div>
+              <h3 class="label">Short answers</h3>
+              <ul class="colophon__links">
+                {questions.map((q) => (
+                  <li><a href={`${base}/${city.id}/${q.slug}/`}>{q.text}</a></li>
+                ))}
+                {rankings.map((r) => (
+                  <li><a href={`${base}/rankings/${r.slug}/`}><Traced t={r.titleT} />: {city.name} beside other {r.place}</a></li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
       </div>
     </section>
   </div>

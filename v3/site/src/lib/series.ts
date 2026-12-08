@@ -78,3 +78,8 @@ export function moments(pts: { t: number; v: number }[], t0: number, t1: number)
 
 /** Find the derived point exactly `months` before `t`, if it exists. */
 export const at = <T extends { t: number }>(pts: T[], t: number): T | undefined => pts.find((p) => p.t === t);
+
+/** The pointer to the stored period of the latest figure a derived value reads: the last month of a
+    12-month average, the later of the two months in a change on a year earlier. */
+export const latestPtr = (d: Derived): string => (d.derive === 'pct_change' ? d.from[0] : d.from[d.from.length - 1]);
+export const periodPtr = (d: Derived): string => latestPtr(d).replace(/\/value$/, '/period');

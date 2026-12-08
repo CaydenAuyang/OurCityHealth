@@ -103,7 +103,7 @@ jobs:
           echo "steps: $tag"
           for step in $(echo "$tag" | tr ',' ' '); do
             case "$step" in
-              probe|fetch|check|coverage|keys) python -m och_pipeline official "$step" ;;
+              probe|fetch|check|coverage|keys|names|stale) python -m och_pipeline official "$step" ;;
               fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
               probe-*) python -m och_pipeline official probe --name "${step#*-}" ;;
               build) python -m och_pipeline build && python -m och_pipeline validate ;;
@@ -157,6 +157,12 @@ jobs:
       # script budget, work from the keyboard and respect reduced motion.
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
+      # Share pictures are taken from the built site with the test browser (tools/share.mjs).
+      - name: Share pictures
+        run: npm run share
+      # Every link, file and #fragment on the site must exist, share pictures included (tools/links.mjs).
+      - name: Link check
+        run: npm run links -- --share
       - name: Keyboard, reduced-motion and no-WebGL checks
         run: npm test
       # Largest paint under 2 s on a mid-range phone on 4G (Lighthouse's default

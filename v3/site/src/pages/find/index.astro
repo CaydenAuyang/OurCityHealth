@@ -1,0 +1,125 @@
+---
+// Site search. With script, the field searches every page's title as you type (the list is
+// /find.json, fetched on first use). Without it, the page is the whole directory: every city,
+// its questions, every ranking and the pages about the site.
+import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
+import Base from '../../layouts/Base.astro';
+import { aboutPages } from '../../lib/pages';
+import { listedCities } from '../../lib/data';
+import { questionsOf } from '../../lib/questions';
+import { loadRankings } from '../../lib/rankings';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cities = [...listedCities()].sort((a, b) => a.name.localeCompare(b.name));
+const rankings = loadRankings();
+---
+
+<Base title="Find a city or a question" description="Search every city, issue, question and ranking on OurCityHealth.">
+  <div class="pg">
+    <PageHead title="Find a city or a question">
+      Type a city, an issue or a question. Every page on the site is listed below as well.
+    </PageHead>
+
+    <form class="find" role="search" action={`${base}/find/`} data-find hidden>
+      <label for="find-q" class="find__label">Search the site</label>
+      <input id="find-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Chicago, rents, unemployment" data-find-q />
+      <p class="find__count pg-note" role="status" aria-live="polite" data-find-status></p>
+      <ul class="pg-list find__results" data-find-results></ul>
+    </form>
+
+    <div data-find-all>
+      <section class="pg-block pg-block--first" aria-labelledby="cities-h">
+        <h2 id="cities-h">Cities</h2>
+        <ul class="dir">
+          {cities.map((c) => {
+            const qs = questionsOf(c.id);
+            return (
+              <li class="dir__city">
+                <a class="dir__name" href={`${base}/${c.id}/`}><span class="ul">{c.name}</span></a> <span class="dir__country">{c.country}</span>
+                {qs.length > 0 && (
+                  <ul class="dir__qs">
+                    {qs.map((q) => (
+                      <li><a href={`${base}/${c.id}/${q.slug}/`}>{q.text}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section class="pg-block" aria-labelledby="rank-h">
+        <h2 id="rank-h">Rankings</h2>
+        <ul class="pg-list">
+          {rankings.map((r) => <li><a href={`${base}/rankings/${r.slug}/`} data-trace-exempt="name">{r.title}</a></li>)}
+        </ul>
+      </section>
+      <section class="pg-block" aria-labelledby="site-h">
+        <h2 id="site-h">About the site</h2>
+        <ul class="pg-list">
+          {aboutPages.filter((p) => p.path !== 'find/').map((p) => <li><a href={`${base}/${p.path}`}>{p.title}</a></li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/find-site.ts';
+</script>
+
+<style>
+  .find {
+    max-width: 44rem;
+    margin-bottom: var(--s-8);
+  }
+  .find__label {
+    display: block;
+    font-size: var(--t-small);
+    font-weight: 600;
+    margin-bottom: var(--s-2);
+  }
+  .find input {
+    width: 100%;
+    font: inherit;
+    font-size: var(--read);
+    padding: 0.5em 0.1em;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+    background: transparent;
+    color: var(--fg);
+    border-radius: 0;
+  }
+  .find input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  .find__count {
+    margin-block: var(--s-3);
+  }
+  .dir {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--s-5) var(--s-6);
+  }
+  .dir__name {
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .dir__country {
+    font-size: var(--t-small);
+    color: var(--fg-3);
+  }
+  .dir__qs {
+    margin-top: var(--s-1);
+    font-size: var(--t-small);
+    line-height: 1.4;
+  }
+  .dir__qs li + li {
+    margin-top: 0.25em;
+  }
+  .dir__qs a {
+    color: var(--fg-2);
+  }
+</style>

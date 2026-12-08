@@ -110,6 +110,10 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
 - 2026-12-07 · Commuting time is marked as broken from 2021. Reason: the survey's commute figures exclude people who work from home, and that share jumped in 2021, so years either side are not comparable.
 - 2026-12-07 · US crime is the FBI's monthly violent offenses for the city's own police agency ("<city> Police Department" among City agencies), with four agencies set in config (Jacksonville, Nashville, Charlotte, Las Vegas) and Charlotte and Las Vegas marked as covering a wider area. Each agency's move to NIBRS is marked as a break. A month with no report or a zero is left out. Reason: the agency is the area the count describes, and a zero from a big-city force means no report, not no crime.
 - 2026-12-07 · Source checks draw ten values from each source an adapter reads (the US adapter reads four), not ten per adapter. Reason: with ten per adapter, BLS's 16,000 values crowd out the other sources and a broken Census or FBI reader could pass unseen.
+- 2026-12-08 · Boroughs and districts listed in `config/news_city_parts.yml` (Brooklyn, Manhattan, Queens, the Bronx, Kowloon and others) are not cities for official data: they get no official files and no place in `baseline.json`. Reason: the design review found Queens, the Bronx and Brooklyn topping a US commute ranking as "cities"; New York is one city, and one list of parts keeps every voice in agreement.
+- 2026-12-08 · A city is shown under its English name. If English Wikipedia has an article for it under the gazetteer name, that name stands (Munich, Brussels, Kraków); otherwise the English label of its Wikidata item, found through the Wikipedia of the country's language (Köln → Cologne, Sevilla → Seville, Göteborg → Gothenburg). The gazetteer form is kept as `name_local` outside English-speaking countries; ids never change. Reason: 338 page titles mixed local and English forms; Wikidata is CC0 and checkable, and the lookup is code (`official names`), not a hand list. It runs in GitHub Actions because Wikimedia rate-limits the cloud's address.
+- 2026-12-08 · Munich's murders and violent deaths are marked as a change of definition from 2024 and the value is kept. Reason: Eurostat gives 10 for 2024 with no flag; 10 equals the murder (6) plus manslaughter (4) cases in the City of Munich's 2024 yearbook, while for 2023 the police reported 32 cases (with attempts) and Eurostat gives 45. Eurostat publishes it, so we show it, but the change across 2024 is not a like-for-like change.
+- 2026-12-08 · Late series are classified by asking the source again (`official stale`, written to `docs/feasibility/stale.md`), and the gate is not moved. Reason: 231 series (178 main) fail freshness; 223 are source delays (Eurostat holds nothing newer for that city, or the police agency stopped reporting to the FBI) and 8 are study series that are not downloaded again, which is on our side.
 
 ## Search (Thread 6)
 
@@ -299,3 +303,47 @@ The news gate has two checks that need only label counts (3 or more outlets ever
 ### 2026-12-08: The news freeze sits in the news section of gates.yml
 
 Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
+
+## Thread 8: pages at scale (the parts that do not wait on alignment)
+
+- **2026-12-08 · Which cities are listed.** A city is listed while the gates are not frozen, and
+  after freezing only if at least one voice is drawn. A page with nothing on it would be a dead
+  end, and at launch the hiding is automatic (`listed` in `src/lib/data.ts`).
+- **2026-12-08 · Question pages are the official figure alone.** "Is crime going up in
+  Chicago?" is answered by the published figure with the same comparison and the same rounding
+  the reading uses, so the page and the issue page never disagree. Questions are phrased so "Yes"
+  means the figure rose. A question gets no page if any part of it cannot be answered (most are
+  US labour series with the Oct 2025 gap) or the series is stale: 338 pages today. Attention is
+  not in the answer because a rise in coverage is not a rise in crime.
+- **2026-12-08 · Rankings are strict.** Same publisher, same title, same unit, same frequency,
+  same kind of area, one component, at least three rows, and the period the most recent one at
+  least three quarters of the areas share. Counts are not ranked (they measure size, not
+  condition) and index levels are not (each area has its own base). Boroughs that share one
+  figure share one row. No place is numbered. 14 rankings today.
+- **2026-12-08 · The first screen rule holds on the new pages.** On a question page the answer,
+  its reading and any note are one paragraph and the head fills the window; a ranking drops its
+  breadcrumb and fills the window with the head and the list. Both pass the five-block count at
+  every size the tests use.
+- **2026-12-08 · Effect 7 is on Methods.** The page that assembles itself fits there, as its one
+  moment, tied to the scroll. The example stave is chosen by rule (the lead issue with the most
+  voices and a gap), today New York's shelters, so it changes with the data and is never picked
+  by hand.
+- **2026-12-08 · Share pictures carry no numbers.** A number in a picture cannot be traced, so
+  the pictures show the name, the issue and the lines only. They are made by Playwright from the
+  built site (`npm run share`), so the deploy must run it after the build (Thread 9).
+- **2026-12-08 · The site address** defaults to where the live demo is served
+  (`OCH_SITE_URL` overrides it) until launch picks a home. Canonical, sitemap and share links
+  follow it.
+- **2026-12-08 · The link check runs in CI** after the share pictures: every internal link,
+  image and `#fragment` on every page, and every `og:image`.
+- **2026-12-08 · Status is built now from `status.json`** so Thread 9 only has to keep that
+  file fresh. About names no person: "made and kept up by one person", which is checkable and
+  needs no name on a public page.
+- **2026-12-08 · Short answers are linked, not promoted.** The city page lists its questions
+  and rankings in the colophon, the issue page in a small "In short" block before Sources. The
+  city page's first screen and its one moment are unchanged.
+- **Waits on alignment (Thread 7):** the alignment page, the final gap bands and ledger (the
+  pages draw the study's provisional gaps today), the "Gaps and alignment" part of technical
+  methods, the lead issue rule where it reads gaps, and assembling the staged search files for
+  new cities.
+
