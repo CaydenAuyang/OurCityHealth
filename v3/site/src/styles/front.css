@@ -400,9 +400,19 @@ html:not(.js) .earth__hint span {
   .earth__in input {
     width: calc(100% - 1.2em);
   }
+  /* Two lines to a match: its name with the mark, then where it is or what it opens. */
   .earth__hits li {
     flex-wrap: wrap;
     gap: 0 0.6rem;
+  }
+  .earth__hits .go {
+    order: 1;
+    margin-left: 0;
+  }
+  .earth__hits .label {
+    order: 2;
+    flex-basis: 100%;
+    white-space: normal;
   }
   .earth__tag b {
     font-size: 1.125rem;
