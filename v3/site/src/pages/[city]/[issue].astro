@@ -79,7 +79,7 @@ const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
 const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)+)\b/);
 ---
 
-<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`}>
+<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`} opened="opened">
   <div class="issue">
     <header class="ihead" data-ihead>
       <nav class="crumbs" aria-label="Where you are">
@@ -152,6 +152,8 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
           )
         }
       </div>
+      {/* The first frame waits for this (Base.astro): the whole head is in it. */}
+      <span id="opened" hidden></span>
     </header>
 
     {

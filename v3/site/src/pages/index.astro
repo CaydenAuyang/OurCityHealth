@@ -22,6 +22,7 @@ const lines = [
   sound
   how="#how"
   credit="Night lights: NASA Earth Observatory, Black Marble 2016."
+  opened="opened"
 >
   <section class="earth" data-earth>
     {/* The still picture is for a visitor with no script (the noscript copy) or no WebGL (the script
@@ -97,6 +98,8 @@ const lines = [
       <span class="label"><span data-earth-tag-where></span><span class="ul">Open</span><i class="go" aria-hidden="true"></i></span>
     </a>
     <p class="earth__note label" data-earth-note aria-hidden="true"></p>
+    {/* The first frame waits for this (Base.astro): the whole first screen is in it. */}
+    <span id="opened" hidden></span>
   </section>
 
   <Story />

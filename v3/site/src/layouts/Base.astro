@@ -21,8 +21,10 @@ interface Props {
   mast?: 'day' | 'night';
   /** A credit this page owes, set in the footer. */
   credit?: string;
+  /** The id of an empty marker the page sets at the end of the block that fills its first screen. The first frame waits until the page has arrived as far as the marker. */
+  opened?: string;
 }
-const { title, description, theme = 'day', sound = false, how = '#how', mast = theme, credit } = Astro.props;
+const { title, description, theme = 'day', sound = false, how = '#how', mast = theme, credit, opened } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cities = loadCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
@@ -44,6 +46,8 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
     {/* The page turn's opt-in sits in the document itself. The browser reads it at its first frame, and when it was still on its way in a stylesheet the turn was dropped and the page logged an error. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+    {/* A browser paints whatever has arrived. On a slow line or a busy machine that was the masthead alone, with the page's name a frame behind it. This holds the first frame until the page has arrived as far as a marker at the end of its opening block. The marker sits in the first few kilobytes of every page, so nothing waits long, and a browser that does not know the instruction carries on as before. Browsers stop waiting when the marked element starts, not when it ends, which is why it is an empty marker after the content and not an id on the block. */}
+    {opened && <link rel="expect" href={`#${opened}`} blocking="render" />}
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline>

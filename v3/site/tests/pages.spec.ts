@@ -949,6 +949,64 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
 }
 
 // ---------------------------------------------------------------------------------------------
+// A page that arrives in pieces
+
+// A browser paints whatever has arrived. Sent in pieces, a page showed its masthead alone for a
+// frame and the city's name in the frame after: the name sits some 10 KB into a city page, behind
+// the line drawing. The speed check reads a name painted after the first paint as one that waited
+// for every font and script, and gave 2.4 s for a page it gives 1.06 s when it arrives whole. So
+// the first frame waits for a marker at the end of the block that fills the first screen
+// (`opened` in Base.astro).
+type Paints = { __first: number; __largest: { at: number; el: Element | null }[] };
+
+test.describe('a page that arrives in pieces', () => {
+  for (const path of ['/', '/london/', '/new-york/', '/london/safety/']) {
+    test(`${path}: the first frame holds the whole opening, its name included`, async ({ page }) => {
+      await page.addInitScript(() => {
+        const w = window as unknown as Paints;
+        w.__first = 0;
+        w.__largest = [];
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries()) if (e.name === 'first-contentful-paint') w.__first = e.startTime;
+        }).observe({ type: 'paint', buffered: true });
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { element?: Element | null })[]) w.__largest.push({ at: e.startTime, el: e.element ?? null });
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      // The test server sends a file asked for with ?slowly 2,000 bytes at a time.
+      await page.goto(`${path}?slowly`, { waitUntil: 'load' });
+      await expect.poll(() => page.evaluate(() => (window as unknown as Paints).__largest.length)).toBeGreaterThan(0);
+      await page.waitForTimeout(600);
+      const seen = await page.evaluate(() => {
+        const w = window as unknown as Paints;
+        const markers = document.querySelectorAll('#opened');
+        const opening = markers[0]?.parentElement;
+        return {
+          first: w.__first,
+          largest: w.__largest.map((l) => ({ at: l.at, inside: !!l.el && !!opening?.contains(l.el), text: (l.el?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) })),
+          waitsFor: document.querySelector('head > link[rel="expect"][blocking="render"]')?.getAttribute('href'),
+          markers: markers.length,
+          // The marker closes the opening block: nothing the visitor sees comes after it in there.
+          last: !!opening && opening.lastElementChild === markers[0],
+          shown: markers[0] ? getComputedStyle(markers[0]).display : '',
+        };
+      });
+      // The page names the marker its first frame waits for, and the marker is there, once, unseen,
+      // at the very end of the opening block.
+      expect(seen.waitsFor).toBe('#opened');
+      expect(seen.markers).toBe(1);
+      expect(seen.last).toBe(true);
+      expect(seen.shown).toBe('none');
+      // Whatever the browser took for the largest thing on the first screen, it was painted in the
+      // very first frame, and it is part of the opening.
+      expect(seen.first).toBeGreaterThan(0);
+      for (const l of seen.largest) expect(l.at, `"${l.text}" was painted after the first frame`).toBe(seen.first);
+      expect(seen.largest.at(-1)?.inside).toBe(true);
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
 // The shell
 
 test.describe('shell', () => {

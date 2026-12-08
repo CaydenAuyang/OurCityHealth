@@ -388,6 +388,7 @@ Charts are drawn at build time as SVG. The only script is the playhead, the draw
 CI fails a pull request that breaks a budget. Two steps in `.github/workflows/v3.yml` do it:
 
 - **Lighthouse** (`v3/site/lighthouserc.json`) loads each city page and one issue page per city three times with its default phone profile (a mid-range phone, 4G at 1.6 Mbps, processor slowed four times) and fails on a median largest paint over 2 seconds, layout shift over 0.05, script over 150 KB, or an accessibility score under 0.95.
+- **The first frame holds the whole first screen.** The front door, a city page and an issue page each end their opening block with an empty marker, `#opened`, and the layout holds the browser's first frame until the page has arrived that far (`opened` in `Base.astro`). A page that arrives in pieces therefore never shows its masthead a frame ahead of its name. A page test sends each page 2,000 bytes at a time and fails if anything the browser counts as the largest paint is painted after the first frame. A new page type sets its own marker; without one its first frame is whatever has arrived.
 - **Browser checks** (`v3/site/tests/pages.spec.ts`, at desktop and phone size) fail if a page creates a canvas or asks for a WebGL context, loads anything from another origin, scrolls sideways, cannot be driven from the keyboard (the playhead and the card), animates under reduced motion, or hides content when script is off. They also check that the playhead at the latest month reads the same figure as the sentence beside it.
 
 ## 10. Accessibility

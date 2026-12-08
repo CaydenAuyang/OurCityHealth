@@ -1,6 +1,8 @@
 // A plain static server for dist/, used by the browser checks. It does nothing
 // clever on purpose: the checks should see the files as a static host serves them.
-import { createReadStream, existsSync, statSync } from 'node:fs';
+// One exception: a file asked for with ?slowly is sent 2,000 bytes at a time with a
+// pause after each, the way a slow line or a busy machine hands a page to a browser.
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,5 +29,17 @@ createServer((req, res) => {
     return;
   }
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
+  if (/[?&]slowly\b/.test(req.url ?? '')) {
+    const bytes = readFileSync(file);
+    let sent = 0;
+    const next = () => {
+      if (res.destroyed) return;
+      if (sent >= bytes.length) return void res.end();
+      res.write(bytes.subarray(sent, (sent += 2000)));
+      setTimeout(next, 8);
+    };
+    next();
+    return;
+  }
   createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`dist served at http://127.0.0.1:${port}/`));

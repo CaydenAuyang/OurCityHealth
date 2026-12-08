@@ -59,7 +59,7 @@ const issueLink = (i: IssueVM) => `${base}/${city.id}/${i.id}/`;
 const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
-<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how="#how">
+<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how="#how" opened="opened">
   <header class:list={['cityhead', { 'cityhead--silent': !lead }]} data-cityhead>
     <div class="cityhead__lines" data-own-pointer>
       {
@@ -100,6 +100,8 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
       <a class="cityhead__down" href="#score"><span class="ul">{lead ? 'Read the score' : 'See what there is'}</span></a>
     </div>
     <canvas class="arrive" data-arrive-canvas aria-hidden="true"></canvas>
+    {/* The first frame waits for this (Base.astro): the whole head is in it. */}
+    <span id="opened" hidden></span>
   </header>
 
   <div class="sheet">

@@ -160,3 +160,14 @@ jobs:
       # Limits are in v3/site/lighthouserc.json.
       - name: Lighthouse budgets
         run: npx --yes @lhci/cli@0.16.1 autorun
+      # Every run's report: which element was the largest paint, when it was painted
+      # and when each file arrived. Without them a failed budget can only be guessed at.
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: v3/site/.lighthouseci/reports
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
