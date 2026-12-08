@@ -72,7 +72,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
       {
         stale.length ? (
           <details class="st-fold">
-          <summary class="st-fold__s"><span class="ul">Show all <span data-trace-exempt="ui">{stale.length}</span> late series, city by city</span></summary>
+          <summary class="st-fold__s"><span class="ul"><span class="st-fold__show">Show all</span><span class="st-fold__hide">Hide the</span> <span data-trace-exempt="ui">{stale.length}</span> late series, city by city</span></summary>
           <div class="pg-scroll">
             <table class="pg-table st-stale">
               <thead>
@@ -102,7 +102,17 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
     // The fade marks more columns to the right; it goes once the grid is panned to its end.
     const sc = document.querySelector<HTMLElement>('.st-scroll');
     const end = (): void => {
-      if (sc) sc.classList.toggle('is-end', sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 2);
+      if (!sc) return;
+      const pans = sc.scrollWidth > sc.clientWidth + 2;
+      sc.classList.toggle('is-end', sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 2);
+      // A tab stop that says to use the arrow keys only where there is something to pan.
+      if (pans) {
+        sc.setAttribute('tabindex', '0');
+        sc.setAttribute('aria-label', "Every city's status. Use the arrow keys to see more columns.");
+      } else {
+        sc.removeAttribute('tabindex');
+        sc.setAttribute('aria-label', "Every city's status.");
+      }
     };
     sc?.addEventListener('scroll', end, { passive: true });
     addEventListener('resize', end);
@@ -161,6 +171,13 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
     border-bottom: 2px solid currentColor;
     transform: rotate(-45deg);
     transition: transform 0.2s;
+  }
+  .st-fold__hide,
+  .st-fold[open] .st-fold__show {
+    display: none;
+  }
+  .st-fold[open] .st-fold__hide {
+    display: inline;
   }
   .st-fold[open] > .st-fold__s::before {
     transform: rotate(45deg);

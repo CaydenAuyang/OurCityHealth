@@ -20,10 +20,11 @@ export interface PageEntry {
 }
 
 /** The pages about the site, in the order the footer and the search list them. */
-export const aboutPages: { path: string; title: string }[] = [
+export const aboutPages: { path: string; title: string; also?: string }[] = [
   { path: 'methods/', title: 'How it works' },
   { path: 'methods/technical/', title: 'Methods, in full' },
   { path: 'rankings/', title: 'Rankings' },
+  { path: 'alignment/', title: 'Do the voices move together?', also: 'alignment correlation agree gaps' },
   { path: 'limits/', title: 'What it cannot tell you' },
   { path: 'data/', title: 'Data and downloads' },
   { path: 'status/', title: 'Status' },

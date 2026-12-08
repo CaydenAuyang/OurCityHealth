@@ -20,6 +20,8 @@ export interface Derived {
   from: string[];
   derive: 'mean' | 'pct_change' | 'identity';
   period: string;
+  /** The first point after a change of definition, method or area: a line is not drawn into it. */
+  cut?: boolean;
 }
 
 export const monthIndex = (ym: string): number => {

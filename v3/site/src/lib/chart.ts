@@ -40,13 +40,13 @@ export function scaleFor(values: number[], fromZero: boolean): Scale {
 }
 
 /** An SVG path through the points, broken where periods are missing. */
-export function linePath(pts: { t: number; v: number }[], t0: number, t1: number, scale: Scale, height: number, maxStep: number): string {
+export function linePath(pts: { t: number; v: number; cut?: boolean }[], t0: number, t1: number, scale: Scale, height: number, maxStep: number): string {
   let d = '';
   let prev: number | undefined;
   for (const p of pts) {
     if (p.t < t0 || p.t > t1) continue;
     const x = ((p.t - t0) / (t1 - t0)) * BOX;
-    d += `${prev === undefined || p.t - prev > maxStep ? 'M' : 'L'}${x.toFixed(1)} ${scale.y(p.v, height).toFixed(1)}`;
+    d += `${prev === undefined || p.t - prev > maxStep || p.cut ? 'M' : 'L'}${x.toFixed(1)} ${scale.y(p.v, height).toFixed(1)}`;
     prev = p.t;
   }
   return d;

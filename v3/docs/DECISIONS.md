@@ -524,3 +524,100 @@ The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left 
   "Jul 2025-Jun 2026" reads "June 2026".
 - **The search directory is grouped by country.** On a phone each country is folded until tapped.
   As built every group is open, so without script the page is still the whole directory.
+
+### Thread 8, part 5: the alignment pages (2026-12-08)
+
+- **A pair is shown only where `alignment.json` publishes it**, with its band as the headline and
+  its figures under it (correlation, likely range, months of yearly change, steadiness). The band
+  is read off the likely range, so the words never rest on the single figure. Reason: the band is
+  what the pipeline committed to before any result; the point estimate alone overstates certainty.
+- **Where a gap was looked for and none confirmed, the issue page says so and adds that this does
+  not mean the voices agree.** Reason: Hong Kong, New York and London have no confirmed gap under
+  version 2 of the gap rule, and silence would read as agreement.
+- **The city page states the city-level figure once**, in "How to read it", with a link to the
+  whole table. The shaded-band note appears only where a city has a confirmed gap, and the
+  dashed-rule note only where a series on the page has a recorded break.
+- **One page, `/alignment/`, lists every reading, city by city and issue by issue.** A cell is a
+  band name or "Not shown"; places in order appear only where the pipeline set a rank (none do
+  today, since no intervals separate). It also says how many pairs were tested for gaps and that
+  none was confirmed. Reason: a reader who wants to compare across issues should not have to open
+  every issue page, and the page shows the unpublished pairs as gaps in coverage rather than
+  hiding them.
+- **With no gap to lead with, the city head now leads with the issue where a shown voice most
+  clearly moved with the official figure** (how far the likely range sits from zero, from
+  `clearness` in `lib/alignment.ts`; news-against-search pairs do not count). Failing that, the
+  old rule: the issue with the most official figures to draw. New York now leads with the economy
+  (searches "Closely together"), Hong Kong with the economy; London has no published pair and is
+  unchanged. Reason: with no gap, the head should show the clearest thing the data says about the
+  voices, chosen by rule and never by hand.
+- **Technical methods prints the pipeline's own texts** for the interval, bands, steadiness, ranks
+  and the city-level figure, and maps the band ids to the words the pages use. Limits adds that a
+  correlation over many years says the voices tended to move together, not that one moved the
+  other, and can hide a short stretch in which they parted.
+- **The search results list names the words it answers** (`data-find-for` on `[data-find-results]`),
+  and the search tests wait for it before reading. Reason: the tests read the links straight after
+  typing, before the lazily loaded index had answered, and failed on a slow runner (reproduced by
+  holding the index back 2.5 s: 0 links at once, 2 once answered).
+- **A change of area is a cut; a survey reweighting is said, not cut** (integrator's question after
+  PR 17). `geography` joins `definition` and `method` in `CUTS` in `src/lib/compare.ts`: when a
+  publisher redraws the area a series covers (BLS redrew its CPI areas in January 2018), the
+  figures before and after describe different places, so they are not compared and the sentence
+  says "the area it covers changed". `survey` joins `MEASURED` only: a reweighting (the Labour
+  Force Survey, March 2020) keeps the thing counted and changes how it is estimated, so the
+  comparison stands with the note that part of the change may come from how it is measured. Today
+  none of the 30 geography or 5 survey breaks falls inside a year-on-year window, so no page
+  changes; the rule is there for when one does.
+
+### Thread 8, part 6: the third rescore's items (2026-12-08)
+
+Review: `/mnt/project-files/art-direction/pages-at-scale/RESCORE-3.md`. Taken as the reviewer
+recommended, under Cayden's autonomy rule.
+
+- **A series already published as twelve-month figures is used as published** (`windowed` in
+  `src/lib/data.ts`: `window_months` 12 or more on a monthly or quarterly series). It is never
+  averaged again, it is compared with the figure twelve months earlier, it reads "over the twelve
+  months to June 2026", and it is ranked on that figure. Reason: averaging four overlapping rolling
+  years described about 21 months and called it a year. It reversed Liverpool's answer, put the UK
+  ranking out of order in two places and gave Hong Kong's specialist waits 36.5 weeks against the
+  publisher's 34.6. A test walks every such file. Three-month rolling figures (London, Hong Kong
+  unemployment) are still averaged over twelve: that is close to a year's average.
+- **Across a break the publisher flags, no rise or fall is called.** Both figures are given with
+  "against", the flag is stated, and the answer is "Not clearly" (40 question pages, 32 of which
+  said a direction). This supersedes part 4's exception. Reason: a flag is by definition a change
+  in how the variable is observed. The site should be exactly as careful as its source, and the
+  share picture carried the bare word with no caveat. Methods in full now describes the whole rule
+  and names `compare.ts`; Limits has a line on breaks.
+- **Every kind of break counts unless it is listed as an event** (`behavior`, `event`). Reason: a
+  kind nobody has seen before is safer read as a break than ignored.
+- **A break marked over a range of months is read as a range.** A comparison that reads any month
+  inside it is affected. It is a cut only where the range begins inside the months compared. Where
+  the comparison reads only the tail of the range, it is said and no direction is given, like a
+  flag. Reason: London's unemployment (Labour Force Survey problems, January 2023 to December 2024)
+  and recorded crime (the police's new recording system, February 2024 to January 2025) both read
+  months inside those ranges. Removing a study city's two headline question pages for the tail
+  of a range would hide more than the source does. Both now read "Not clearly" with the range
+  stated.
+- **A test walks every official file** and fails if a question page exists across a cut or gives
+  a direction across any other break.
+- **Charts:** the dashed rule stands midway between the last figure before a break and the first
+  after it. The line is not drawn across a cut (the first point after it starts a new stroke, so
+  Munich's 45 and 10 are no longer joined, on the page or its share picture). Issue page heads
+  carry the marks. The chart caption says what a dashed rule is. Each issue page lists its breaks
+  with the data file's own note, under Sources.
+- **The cut sentence is shorter:** "It is not set against the year before, because its definition
+  changed in 2024."
+- **Small items:**
+  - Without script on a phone, the name in the header gives way to the four links (the mark
+    still goes home and is labelled). At 320 px wide the bar is still about 24 px too wide; 360
+    and up fit.
+  - The Status fold says "Hide the … late series" when open. The grid is a tab stop only when
+    there is something to pan.
+  - Search: a name typed as one word ("hongkong") matches. A forgiven slip is announced ("for a
+    close spelling"). A city whose own names hold the words comes first ("roma" gives Rome before
+    Bucharest). "best", "worst" and "safest" are quiet words, and nothing is guessed when only
+    quiet words are typed.
+  - "square meter" matches the title.
+  - The changelog has entries for the breaks rule, the twelve-month figures and the alignment
+    pages.
+- **Not done here, for the official data thread:** the unmarked jumps (San Francisco's air,
+  Lisbon's rents and others in the reviewer's `jumps.json`), and a pipeline screen for them.

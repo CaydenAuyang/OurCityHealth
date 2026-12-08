@@ -69,7 +69,7 @@ export const phrases: Record<string, string | Record<string, string>> = {
   // Economy
   'Unemployment rate': 'of the workforce out of work',
   // Housing
-  'Average rent per square meter': 'euros a year in rent for each square metre of home',
+  'Average rent per square meter': 'euros a year in rent for each square meter of home',
   'Median rent': 'US dollars a month for a typical rented home',
   'People in city shelters': 'people staying in city shelters',
   // Transport
@@ -103,7 +103,7 @@ export const phrases: Record<string, string | Record<string, string>> = {
 // (DECISIONS.md, Thread 8). No digits: a number here could not be traced.
 export const rankingWords: Record<string, string> = {
   'Air quality index (median day)': 'The air quality index on a typical day',
-  'Average rent per square meter': 'Rent for each square metre of home, in euros a year,',
+  'Average rent per square meter': 'Rent for each square meter of home, in euros a year,',
   'Commute time': 'The average trip to work, in minutes,',
   'Consumer prices': 'How much prices rose',
   'Median rent': 'Monthly rent for a typical rented home, in US dollars,',
