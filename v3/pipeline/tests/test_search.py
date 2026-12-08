@@ -201,3 +201,11 @@ def test_index_across_pulls_has_no_spread_with_one_pull():
     mean, sd = index_across_pulls(two, "safety")
     assert mean["2004-01"] == 2.25
     assert math.isclose(sd["2004-01"], statistics.stdev([4.0, 0.5]))
+
+
+def test_index_is_left_out_when_too_coarse():
+    from och_pipeline.search_shares import index_fine_enough
+
+    assert index_fine_enough({"a": 10.0, "b": 12.0, "c": 9.0}, 10)
+    assert not index_fine_enough({"a": 1.0, "b": 1.5, "c": 3.0}, 10)
+    assert not index_fine_enough({"a": None}, 10)

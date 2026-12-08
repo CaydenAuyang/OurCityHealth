@@ -21,7 +21,8 @@ from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import licenses, study_refetch
 from ..periods import add_months, month_index, month_text
-from ..search_shares import index_across_pulls
+from ..search import config as search_config
+from ..search_shares import index_across_pulls, index_fine_enough
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
 
@@ -471,6 +472,7 @@ def build_search(ctx: Context, code: str) -> dict:
     # The set's own index from the raw downloads of its request. Economy, the reference, is in
     # every request; its index comes from the first (A), as in the pipeline's search build.
     raw = load.trends_downloads()
+    min_median = float(search_config.pulls()["index_min_median"])
     index = {k: index_across_pulls(raw[(code, request[k].split("+")[0])], k) for k in issues}
     categories = {}
     for k in issues:
@@ -491,10 +493,11 @@ def build_search(ctx: Context, code: str) -> dict:
             "request": request[k],
             "share": share[k],
             "ratio_to_reference": ratio[k],
-            "index": [num(index[k][0].get(m), 6) for m in months],
-            "index_pull_sd": [num(index[k][1].get(m), 6) for m in months],
             "facts": f,
         }
+        if index_fine_enough(index[k][0], min_median):
+            categories[k]["index"] = [num(index[k][0].get(m), 6) for m in months]
+            categories[k]["index_pull_sd"] = [num(index[k][1].get(m), 6) for m in months]
     rest = [k for k in cats if k not in issues]
     downloads = max(r["n_downloads"] for r in rows)
     return {

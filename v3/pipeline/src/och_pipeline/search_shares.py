@@ -88,3 +88,10 @@ def index_across_pulls(
         mean[m] = sum(vals) / len(vals) if vals else None
         sd[m] = statistics.stdev(vals) if len(vals) >= 2 else None
     return mean, sd
+
+
+def index_fine_enough(mean: Mapping[str, float | None], min_median: float) -> bool:
+    """Whether a set's own index moves in steps small enough to read: its median monthly value
+    is at least ``min_median`` (Trends reports whole numbers)."""
+    vals = [v for v in mean.values() if v is not None]
+    return bool(vals) and statistics.median(vals) >= min_median

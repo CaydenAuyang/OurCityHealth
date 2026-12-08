@@ -23,6 +23,12 @@ max_terms_per_set: 6
 # comparison is 122 characters; every request that worked kept to 100 or fewer. Terms are
 # dropped from the end of a set until it fits.
 max_item_chars: 100
+# A set's own index (the second form of the series for alignment) is left out when its median
+# monthly value is below this. Trends reports whole numbers, so a value v carries a rounding
+# error of up to 0.5 / v; at 10 that is 5%. Below it, a small set's yearly change is mostly
+# rounding (New York Housing reads 1, 1.5, 2, 3 over 22 years). Fixed from that reason, before
+# any band was looked at with it.
+index_min_median: 10
 # Pause between requests in one round on the Mac, in seconds (random in this range).
 wait_seconds: [20, 40]
 # Marked breaks for every Trends series (the study's breaks table).

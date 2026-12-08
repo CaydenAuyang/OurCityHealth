@@ -21,7 +21,13 @@ from .. import config as base_config
 from .. import contract, facts, gates
 from ..jsonio import dumps, num
 from ..periods import month_index
-from ..search_shares import index_across_pulls, ratios_to_reference, shares, zero_month_share
+from ..search_shares import (
+    index_across_pulls,
+    index_fine_enough,
+    ratios_to_reference,
+    shares,
+    zero_month_share,
+)
 from . import areas as A
 from . import config
 from . import plan as P
@@ -139,10 +145,11 @@ def build_city(area: A.Area, jobs: dict[str, dict], pulls: dict[str, list[Pull]]
             "request": request_of[c],
             "share": [num(sh[c][m], 9) for m in months],
             "ratio_to_reference": [num(ratios[c].get(m), 9) for m in months],
-            "index": [num(index[c][0].get(m), 6) for m in months],
-            "index_pull_sd": [num(index[c][1].get(m), 6) for m in months],
             "facts": f,
         }
+        if index_fine_enough(index[c][0], float(p["index_min_median"])):
+            categories[c]["index"] = [num(index[c][0].get(m), 6) for m in months]
+            categories[c]["index_pull_sd"] = [num(index[c][1].get(m), 6) for m in months]
     every = [x for req in p["requests"] for x in pulls[req]]
     dates = sorted(x.retrieved_utc[:10] for x in every)
     n_pulls = min(len(pulls[req]) for req in p["requests"])

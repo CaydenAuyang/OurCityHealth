@@ -62,10 +62,25 @@ def test_raw_downloads_reproduce_the_studys_ratios():
     assert checked > 9_000  # 9,864 defined ratios across the three cities
 
 
-def test_study_search_files_carry_the_index():
-    for city in ("hong-kong", "new-york", "london"):
+def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
+    import statistics
+
+    from och_pipeline.search import config as search_config
+
+    floor = search_config.pulls()["index_min_median"]
+    raw = load.trends_downloads()
+    with_index = {}
+    for city, code in (("hong-kong", "hk"), ("new-york", "nyc"), ("london", "london")):
         doc = json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
-        econ = doc["categories"]["economy"]
-        assert len(econ["index"]) == len(doc["months"])
-        assert len({v for v in econ["index"] if v is not None}) > 1
-        assert any(v is not None for v in econ["index_pull_sd"])
+        for k, c in doc["categories"].items():
+            req = c["request"].split("+")[0]
+            vals = [
+                sum(d[m][k] for d in raw[(code, req)]) / len(raw[(code, req)])
+                for m in raw[(code, req)][0]
+            ]
+            assert ("index" in c) == (statistics.median(vals) >= floor), (city, k)
+            assert ("index" in c) == ("index_pull_sd" in c)
+            if "index" in c:
+                assert len(c["index"]) == len(doc["months"])
+                with_index.setdefault(city, []).append(k)
+    assert with_index == {"london": ["safety", "economy", "health"]}

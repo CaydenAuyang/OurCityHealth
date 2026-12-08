@@ -153,6 +153,10 @@ The alignment method (Thread 7) needs a second form of each search series, and `
 
 Hong Kong, New York and London are the only cities with all three voices, so they need the index as well. The study kept its 18 raw Trends CSVs (two pulls of requests A, B and C per city) on the study machine and left them out of its public data. They were copied unchanged, with their manifest and the study's long table, to `v3/pipeline/inputs/study_trends/`, with a hash of each file in `SOURCE.md`. They are Google Trends aggregate values and hold no article text. They sit beside `inputs/study/` and not inside it, because that folder holds only byte copies of the study's `data/public/`. Tests check the hashes, check that the long table is the CSVs, and check that the raw downloads reproduce all 9,864 of the study's defined ratios to Economy. Economy's index comes from request A, as in the pipeline build. Re-pulling these cities was the fallback. It was not needed, and it would have given a series on new term sets and a later end month, not the study's series.
 
+### 2026-12-08: A set's index is left out when it is too coarse to move
+
+The alignment thread found that in a shared request a small set's index barely moves. New York Housing reads 1, then 1.5, 2 and 3 across 22 years, because the largest set in the request fixes the scale. Its yearly change is zero in most months, so a gap test on it measures rounding. Trends reports whole numbers, so a value v carries a rounding error of up to 0.5/v. A set now carries `index` only when its median monthly value is at least 10, which is a 5% rounding error (`index_min_median` in `config/search/pulls.yml`). The threshold was set from that reason, not from the bands it keeps. The result: in the study cities only London Safety, Economy and Health keep an index. On the first pipeline pulls, about a quarter of sets (160 of 657) clear it. Sets below it stay single-form. The fix for the rest is a request per set; see the next entry.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
