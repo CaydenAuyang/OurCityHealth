@@ -33,15 +33,15 @@ export const norm = (s: string): string =>
     .toLowerCase()
     .trim();
 
-/** Places whose name starts with the words typed, then those that contain them. Pages first. */
+/** Places whose name starts with the words typed, then those with a later word that does. Pages first.
+    Letters in the middle of a word do not count: "lon" is London, not Barcelona. */
 export function match(q: string, places: Place[], max = 4): Place[] {
   const n = norm(q);
   if (!n) return [];
   const rank = (p: Place): number => {
     const name = norm(p.name);
-    const at = name.indexOf(n);
-    if (at < 0) return -1;
-    return (at === 0 ? 0 : 2) + (p.page >= 0 ? 0 : 1);
+    if (name.startsWith(n)) return p.page >= 0 ? 0 : 1;
+    return name.split(/[\s\-']+/).some((word) => word.startsWith(n)) ? (p.page >= 0 ? 2 : 3) : -1;
   };
   return places
     .map((p) => ({ p, r: rank(p) }))
@@ -52,10 +52,12 @@ export function match(q: string, places: Place[], max = 4): Place[] {
 }
 
 const RAD = Math.PI / 180;
-/** The nearest place that has a page, by distance over the ground. */
-export function nearestPage(to: Place, places: Place[]): Place | undefined {
+/** About 600 km, as an angle: further than this, another city's page is no answer for a place. */
+export const NEAR = 0.094;
+/** The nearest place that has a page, by distance over the ground, if one is within `within` radians. */
+export function nearestPage(to: Place, places: Place[], within = Infinity): Place | undefined {
   let best: Place | undefined;
-  let far = Infinity;
+  let far = within;
   for (const p of places) {
     if (p.page < 0) continue;
     const d = Math.acos(Math.min(1, Math.sin(to.lat * RAD) * Math.sin(p.lat * RAD) + Math.cos(to.lat * RAD) * Math.cos(p.lat * RAD) * Math.cos((to.lon - p.lon) * RAD)));

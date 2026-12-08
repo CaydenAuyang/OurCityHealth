@@ -102,6 +102,28 @@ function cityIndex(): void {
   });
 }
 
+/* ---------- A phone's menu: one button that opens the masthead's links ---------- */
+function menu(): void {
+  const mast = document.querySelector<HTMLElement>('.mast');
+  const btn = mast?.querySelector<HTMLButtonElement>('[data-menu]');
+  const word = btn?.querySelector<HTMLElement>('[data-menu-word]');
+  if (!mast || !btn) return;
+  const set = (open: boolean): void => {
+    mast.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (word) word.textContent = open ? 'Close' : 'Menu';
+  };
+  btn.addEventListener('click', () => set(!mast.classList.contains('is-open')));
+  mast.querySelector('nav')?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) set(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !mast.classList.contains('is-open')) return;
+    set(false);
+    btn.focus();
+  });
+}
+
 /* ---------- Sound switch ---------- */
 function soundSwitch(): void {
   const btn = document.querySelector<HTMLButtonElement>('[data-sound]');
@@ -130,5 +152,6 @@ function soundSwitch(): void {
 
 begin();
 pageTurns();
+menu();
 cityIndex();
 soundSwitch();

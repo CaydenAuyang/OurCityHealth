@@ -94,48 +94,41 @@ button:focus-visible > .ul {
 .mast__nav button {
   padding-block: var(--s-3);
 }
-.sound {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
+.mast__menu {
+  display: none;
+  padding-block: var(--s-3);
 }
 .sound[hidden] {
   display: none;
 }
-.sound__bars {
-  display: inline-grid;
-  grid-auto-flow: column;
-  gap: 2px;
-  align-items: center;
-  height: 12px;
-}
-.sound__bars i {
-  width: 2px;
-  height: 4px;
-  background: currentColor;
-  border-radius: 1px;
-  transition: height 0.3s var(--ease-out);
-}
-.sound[aria-pressed='true'] .sound__bars i {
-  animation: sound-bar 0.9s var(--ease-io) infinite alternate;
-}
-.sound[aria-pressed='true'] .sound__bars i:nth-child(2) {
-  animation-delay: -0.3s;
-}
-.sound[aria-pressed='true'] .sound__bars i:nth-child(3) {
-  animation-delay: -0.6s;
-}
-@keyframes sound-bar {
-  from {
-    height: 3px;
+/* A phone's masthead: the mark, the name, and one menu that holds the links. */
+@media (max-width: 40rem) {
+  .js .mast__menu {
+    display: inline-flex;
   }
-  to {
-    height: 12px;
-  }
-}
-@media (max-width: 30rem) {
-  .mast__name {
+  .js .mast__nav {
     display: none;
+    position: absolute;
+    inset: 100% 0 auto 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 var(--gutter) var(--s-3);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    pointer-events: auto;
+  }
+  .js .mast.is-open {
+    background: var(--bg);
+  }
+  .js .mast.is-open .mast__nav {
+    display: flex;
+  }
+  .js .mast__nav a {
+    padding-block: 0.95rem;
+    font-size: 1.25rem;
+    font-stretch: 100%;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -296,9 +289,16 @@ button:focus-visible > .ul {
 .foot__sign {
   margin-top: var(--s-6);
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem var(--s-6);
+  color: var(--fg-3);
+}
+.foot__sign > span:first-child {
+  display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  color: var(--fg-3);
 }
 @media (max-width: 40rem) {
   .foot__cols {

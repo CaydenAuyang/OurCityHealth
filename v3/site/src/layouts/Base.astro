@@ -19,8 +19,10 @@ interface Props {
   how?: string;
   /** The masthead's colours, when the top of a day page is night. */
   mast?: 'day' | 'night';
+  /** A credit this page owes, set in the footer. */
+  credit?: string;
 }
-const { title, description, theme = 'day', sound = false, how = '#how', mast = theme } = Astro.props;
+const { title, description, theme = 'day', sound = false, how = '#how', mast = theme, credit } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cities = loadCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
@@ -65,7 +67,10 @@ const voicesOf = (c: (typeof cities)[number]) => ({
           var done = function () {
             d.classList.remove('is-turning');
           };
+          // A turn that is skipped or cut short rejects its promises. That is expected, not an error.
           t.ready.catch(done);
+          t.finished.catch(done);
+          if (t.updateCallbackDone) t.updateCallbackDone.catch(done);
           if (d.dataset.arrive === 'dive') return t.skipTransition();
           if (d.dataset.arrive === 'lines') {
             var over = function () {
@@ -91,21 +96,11 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         <Mark />
         <span class="mast__name">{site.name}</span>
       </a>
-      <nav class="mast__nav" aria-label="Site">
+      <!-- On a phone the links fold into one menu. Without script they stay as they are. -->
+      <button type="button" class="mast__menu" data-menu aria-expanded="false" aria-controls="mast-nav"><span class="ul" data-menu-word>Menu</span></button>
+      <nav class="mast__nav" id="mast-nav" aria-label="Site">
         <a href="#cities" data-cities-open aria-controls="cities" aria-expanded="false"><span class="ul">Cities</span></a>
         <a href={how}><span class="ul">How to read it</span></a>
-        {
-          sound && (
-            <button type="button" class="sound" data-sound aria-pressed="false" hidden>
-              <span class="sound__bars" aria-hidden="true">
-                <i /><i /><i />
-              </span>
-              <span class="ul">
-                Sound <span data-sound-state>off</span>
-              </span>
-            </button>
-          )
-        }
       </nav>
     </header>
 
@@ -153,10 +148,24 @@ const voicesOf = (c: (typeof cities)[number]) => ({
             <li><a href={`${base}/data/manifest.json`}><span class="ul">The data files</span></a></li>
             <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
             <li><a href="https://github.com/CaydenAuyang/OurCityHealth/issues" rel="noopener"><span class="ul">Report a problem</span></a></li>
+            {
+              sound && (
+                <li>
+                  <button type="button" class="sound" data-sound aria-pressed="false" hidden>
+                    <span class="ul">
+                      Sound <span data-sound-state>off</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            }
           </ul>
         </div>
         <div class="foot__end" aria-hidden="true"><i class="mark"></i><i class="mark mark--news"></i><i class="mark mark--search"></i></div>
-        <p class="foot__sign label"><Mark /> {site.name}</p>
+        <p class="foot__sign label">
+          <span><Mark /> {site.name}</span>
+          {credit && <span data-trace-exempt="name">{credit}</span>}
+        </p>
       </div>
     </footer>
 
