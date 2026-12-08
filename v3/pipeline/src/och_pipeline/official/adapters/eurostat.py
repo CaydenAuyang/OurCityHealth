@@ -114,13 +114,18 @@ def build(ctx: Ctx) -> dict:
             rows = series(spec["dataset"], spec["code"], code)
             if not rows:
                 continue
+            found = {
+                b["start"]: b["note"]
+                for b in c.get("breaks") or []
+                if b["city"] == city.id and b["code"] == spec["code"]
+            }
             obs = [
                 I.Obs(
                     period=y,
                     period_end=f"{y}-12-31",
                     value=v,
                     provisional="p" in flag,
-                    brk="b" in flag,
+                    brk="b" in flag or y in found,
                 )
                 for y, v, flag in rows
             ]
@@ -128,6 +133,9 @@ def build(ctx: Ctx) -> dict:
                 {"start": y, "end": None, "kind": "series", "note": "Eurostat flags a break here."}
                 for y, _, flag in rows
                 if "b" in flag
+            ] + [
+                {"start": y, "end": None, "kind": "definition", "note": " ".join(note.split())}
+                for y, note in sorted(found.items())
             ]
             s = I.Spec(
                 id=f"eu_{spec['code'].lower()}_{code.lower()}",
