@@ -108,7 +108,14 @@ A gap states what moved. It never says why.
 
 ## What the made-up series show
 
-The full table is `v3/docs/alignment/calibration.md`, written by `python -m och_pipeline alignment calibrate`.
+The method was scored on made-up series, where the right answer is known, with the committed settings. The full table is `v3/docs/alignment/calibration.md`. It is written by `python -m och_pipeline alignment calibrate` from the stored results in `v3/pipeline/inputs/alignment/calibration.json`, and `methods.json` carries the summary so a page can quote it. A test fails if the page and the file differ, if the thresholds have changed since the run, or if the results fall below the bar. The figures below are from the run of 2026-12-08.
+
+- **Unrelated series.** 42 sets of 400 pairs: six kinds of series (no memory, some memory, strong memory, a random walk, a walk under heavy noise, a walk with bursts), against monthly, quarterly and yearly official series, with 83, 142 and 274 months of attention. A 95% interval should wrongly exclude zero 5% of the time. This one did so 5.0% of the time on average, between 2.5% and 7.8% in any one set. With 400 pairs, a true 5% shows up as anything from about 3% to 7%.
+- **The study's interval on the same pairs.** The 12-month block bootstrap wrongly excluded zero 15.4% of the time on average, between 6.8% and 23.2%.
+- **Related series.** Where the yearly changes were built to correlate at 0.3 or 0.6, the interval held the true value 93.5% to 99.8% of the time. It runs wide on strongly related series, so it errs toward `unclear`.
+- **The gap test on unrelated series.** p fell below 0.05 in 4.6% of pairs on average (2.5% to 7.2%).
+- **Small p-values.** False-discovery control leans on the smallest p-values, so three cases were run on 4,000 pairs each. On a plain random walk the test is slightly cautious. On a walk with bursts, p fell below 0.002 in 0.35% to 0.47% of pairs, about twice what it should. This is listed under Limits.
+- **Planted gaps.** A large planted gap of two or three years is not told from chance with 83 months of history (median p 0.06 to 0.12). With 142 months the median p is about 0.009, and with 274 months about 0.001 to 0.002.
 
 ## Limits
 
@@ -121,14 +128,14 @@ The full table is `v3/docs/alignment/calibration.md`, written by `python -m och_
 
 Search files carry `share` and `ratio_to_reference`. Neither is a second form: the ratio is the set over the Economy set, so it falls whenever Economy searches rise and is constant for Economy itself.
 
-Until search files carry a level form, search pairs are computed with bands marked `single_form: true`, and no search gap is tested or flagged. The search files for Hong Kong, New York and London come from the study, whose raw downloads were not published, so they have no `index` until the pipeline's own pulls for those cities replace them. The slot is `forms.search.level: index` in `thresholds.yml`. When each category in `search/{city}.json` gains a monthly `index` (the term set's own Trends index, averaged across pulls), the same code tests search gaps with no other change. `tests/test_alignment_build.py` runs that case on a made-up city.
+The second form for search is `index`: the term set's own Trends index, averaged across pulls (`forms.search.level` in `thresholds.yml`). Until a city's search file carries it, that city's search pairs are computed with bands marked `single_form: true`, and no search gap is tested or flagged for it. The search thread is adding `index` to the search files. A rebuild after that tests search gaps and drops `single_form`, with no change to this code. `tests/test_alignment_build.py` runs that case on a made-up city.
 
 ## What changed from the study
 
 | | Fall study | v3 |
 | :-- | :-- | :-- |
 | Interval | 12-month block bootstrap | Surrogates with the series' own rhythm |
-| Unrelated made-up series called related | 7 of 40 | About 1 in 20 |
+| Unrelated made-up series called related | 7 of 40 in the study's own check; 15.4% on the series used here | 5.0% on the same series |
 | Gap | Six months of opposite signs | Six months, a minimum size, two forms, false-discovery control |
 | Yearly series | Could not pass the 48-period rule | Pass with eight years |
 | Bands and ranks | None | Read off the interval |

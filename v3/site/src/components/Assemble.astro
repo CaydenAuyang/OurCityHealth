@@ -122,7 +122,7 @@ const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
         </li>
       )
     }
-    <li class="asm__step asm__step--end" data-step={String(4 + n)}>
+    <li class="asm__step asm__step--end" data-step={String(3 + n + (gaps.length > 0 ? 1 : 0))}>
       <p class="asm__say">That is one stave. A city's score has one for every issue with figures to draw, on one time axis.</p>
       <p class="asm__more"><a href={`${base}/${city.id}/`}><span class="ul">Read {city.name}'s score</span></a></p>
     </li>

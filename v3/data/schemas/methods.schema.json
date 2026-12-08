@@ -62,12 +62,16 @@
     },
     "thresholds": {
      "type": "object"
+    },
+    "calibration": {
+     "type": "object"
     }
    },
    "required": [
     "thresholds_file",
     "thresholds_sha256",
-    "thresholds"
+    "thresholds",
+    "calibration"
    ],
    "additionalProperties": false
   },

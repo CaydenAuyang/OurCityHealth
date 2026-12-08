@@ -264,12 +264,12 @@ def markdown(res: dict) -> str:
         )
     lines += [
         "",
-        "What this shows: seven years of attention (83 months, the length of the news series) "
-        "is too short to tell even a large gap from chance. Two unrelated sluggish series move "
-        "in opposite directions for a year or two quite often. With twelve years a large gap "
-        "usually gives a p-value under 0.05, and with twenty-two it nearly always gives one "
-        "under 0.01. False-discovery control across many pairs asks for smaller p-values "
-        "still, so a gap is confirmed only with long histories.",
+        "What this shows: seven years of attention (83 months, about the length of the news "
+        "series in December 2026) is too short to tell even a large gap from chance. Two "
+        "unrelated sluggish series move in opposite directions for a year or two quite often. "
+        "With twelve years a large gap usually gives a p-value under 0.05, and with twenty-two "
+        "it usually gives one under 0.01. False-discovery control across many pairs asks for "
+        "smaller p-values still, so a gap is confirmed only with long histories.",
         "",
     ]
     return "\n".join(lines)

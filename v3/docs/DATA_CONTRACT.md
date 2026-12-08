@@ -156,7 +156,7 @@ Stretches where the official figure moved one way and attention moved the other,
 | :-- | :-- |
 | `gaps[]` | The flagged gaps, and only these are gaps: `issue`, `voice`, `start`, `end`, `months`, `periods`, `official_direction` (`worsening` or `improving`), `attention_direction` (`rising` or `falling`), `mean_official_change_sd`, `mean_attention_change_sd`, `size`, `score`, `p`, `published` (whether both voices are shown). |
 | `tests[]` | One row per pair looked at: `issue`, `voice`, `published`, `tested`, `why_not`, `forms`, `p`, `p_adjusted`, `flagged`, `draws`, `runs_found`, and `runs[]`: every run that met the months, size and two-form rules, with its own `p`. A run under `tests` that is not under `gaps` could be chance and must not be shown as a gap. |
-| `method` | The rule in a sentence, `min_months`, `min_size`, `fdr`, how many pairs were tested and flagged across all cities, and the thresholds file's SHA-256. |
+| `method` | The rule in a sentence (`summary`), what an empty list means (`caution`), `min_months`, `min_size`, `fdr`, how many pairs were tested and flagged across all cities, and the thresholds file's SHA-256. |
 
 An empty `gaps` list means no gap could be confirmed. It does not mean the voices agree. A gap states what moved and never why.
 

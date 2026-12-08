@@ -97,7 +97,20 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
     <section class="pg-block" aria-labelledby="gap-h">
       <h2 id="gap-h">Gaps and alignment</h2>
       <div class="prose">
-        <p>The gap bands shown today are provisional: they use the measure from the study the site grew out of. A stricter rule replaces them, with its thresholds committed before it is run on new data, tested first on made-up series whose answers are known, and with false discoveries controlled across every city and issue.</p>
+        {
+          m.gaps.provisional ? (
+            <p>The gap bands shown today are provisional: they use the measure from the study the site grew out of. A stricter rule replaces them, with its thresholds committed before it is run on new data, tested first on made-up series whose answers are known, and with false discoveries controlled across every city and issue.</p>
+          ) : (
+            <>
+              {m.gaps.rule && <p><Traced t={m.gaps.rule} /></p>}
+              <p>
+                The thresholds were committed before the rule was run on any city, and the rule was tested first on made-up series whose answers are known.
+                {m.gaps.tested && m.gaps.flagged && <> Of the <Num n={n(m.gaps.tested)} /> pairs of an official figure and an attention voice tested so far, <Num n={n(m.gaps.flagged)} /> passed.</>}
+                {m.gaps.caution && <> <Traced t={m.gaps.caution} /></>}
+              </p>
+            </>
+          )
+        }
         {m.alignment.summary && <p>How closely the voices move together, as measured now: <Traced t={m.alignment.summary} /></p>}
         {m.alignment.caution && <p><Traced t={m.alignment.caution} /></p>}
       </div>
@@ -112,7 +125,7 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
         <ul>
           {m.study.news && (<li>News: <Num n={n(res(m.study.news).est, 2)} />, with a <span data-trace-exempt="prose">95%</span> interval from <Num n={n(res(m.study.news).lo, 2)} /> to <Num n={n(res(m.study.news).hi, 2)} />{m.study.news.pairs && <> across <Num n={n(m.study.news.pairs)} /> city and issue pairs</>}.</li>)}
           {m.study.search && (<li>Search: <Num n={n(res(m.study.search).est, 2)} />, with a <span data-trace-exempt="prose">95%</span> interval from <Num n={n(res(m.study.search).lo, 2)} /> to <Num n={n(res(m.study.search).hi, 2)} />{m.study.search.pairs && <> across <Num n={n(m.study.search.pairs)} /> city and issue pairs</>}.</li>)}
-          {m.study.fp && (<li>On made-up series with no link between them, <Num n={n(m.study.fp.wrong)} /> of <Num n={n(m.study.fp.trials)} /> of its intervals wrongly excluded zero{m.study.fp.nominal && <>, against the <Num n={pct(m.study.fp.nominal)} /> that would be expected</>}. Its intervals are likely too narrow, and the site's own measure is being built to fix that.</li>)}
+          {m.study.fp && (<li>On made-up series with no link between them, <Num n={n(m.study.fp.wrong)} /> of <Num n={n(m.study.fp.trials)} /> of its intervals wrongly excluded zero{m.study.fp.nominal && <>, against the <Num n={pct(m.study.fp.nominal)} /> that would be expected</>}. Its intervals are likely too narrow, and the site's own measure {m.gaps.provisional ? 'is being built' : 'was built'} to fix that.</li>)}
         </ul>
       </div>
     </section>

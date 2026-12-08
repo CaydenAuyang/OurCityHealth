@@ -687,6 +687,7 @@ GAPS = obj(
             {
                 "name": {"type": "string"},
                 "summary": {"type": "string"},
+                "caution": {"type": "string"},
                 "thresholds_committed": BOOL,
                 **THRESHOLDS_REF,
                 "min_months": {"type": "integer"},

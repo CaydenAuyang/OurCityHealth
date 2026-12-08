@@ -32,6 +32,9 @@
     "summary": {
      "type": "string"
     },
+    "caution": {
+     "type": "string"
+    },
     "thresholds_committed": {
      "type": "boolean"
     },
@@ -61,6 +64,7 @@
    "required": [
     "name",
     "summary",
+    "caution",
     "thresholds_committed",
     "thresholds_file",
     "thresholds_sha256",

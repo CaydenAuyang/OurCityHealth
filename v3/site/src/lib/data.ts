@@ -479,6 +479,8 @@ export interface MethodsVM {
   news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact };
   search: { zeroShare?: Fact; scopes: Text[] };
   alignment: { periods?: Fact; summary?: Text; caution?: Text };
+  /** The gap rule as the gaps files state it. `provisional` while any city's gap bands are still the study's. */
+  gaps: { provisional: boolean; rule?: Text; caution?: Text; tested?: Fact; flagged?: Fact };
   study: {
     title?: Text;
     repository?: string;
@@ -522,6 +524,10 @@ export function loadMethods(): MethodsVM {
       },
     ];
   });
+  const gapFiles = loadCities()
+    .map((c) => `gaps/${c.id}.json`)
+    .filter((file) => readJson(file));
+  const gapFile = gapFiles[0];
   return {
     gatesFrozen: Boolean(at(readJson(m), '/gates_frozen')),
     official: { years: factAt(m, `${g}/official/min_history_years`), grace: factAt(m, `${g}/official/stale_grace_months`) },
@@ -534,6 +540,13 @@ export function loadMethods(): MethodsVM {
     },
     search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
     alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution') },
+    gaps: {
+      provisional: gapFiles.some((file) => at(readJson(file), '/status') === 'provisional'),
+      rule: gapFile ? textAt(gapFile, '/method/summary') : undefined,
+      caution: gapFile ? textAt(gapFile, '/method/caution') : undefined,
+      tested: gapFile ? factAt(gapFile, '/method/pairs_tested') : undefined,
+      flagged: gapFile ? factAt(gapFile, '/method/pairs_flagged') : undefined,
+    },
     study: {
       title: textAt(m, '/study/title'),
       repository: textAt(m, '/study/repository')?.text,

@@ -699,6 +699,11 @@ def gaps_method(th: Mapping, n_tested: int, n_flagged: int) -> dict:
             f"large, after holding false discoveries to {g['fdr']:.0%} across every pair "
             "tested. A gap describes what moved. It says nothing about why."
         ),
+        "caution": (
+            "An empty list means no gap could be confirmed. It does not mean the voices "
+            "agree. Two unrelated slow-moving series often move apart for a year or two, so a "
+            "short history cannot tell a gap from chance."
+        ),
         "thresholds_committed": True,
         "thresholds_file": "v3/pipeline/config/thresholds.yml",
         "thresholds_sha256": rules.thresholds_sha256(),

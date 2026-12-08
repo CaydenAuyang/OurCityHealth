@@ -6,6 +6,7 @@
  "method": {
   "name": "v3_gap_rule",
   "summary": "A gap is a run of 6 or more months in a row in which the official figure moved one way and attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 5% across every pair tested. A gap describes what moved. It says nothing about why.",
+  "caution": "An empty list means no gap could be confirmed. It does not mean the voices agree. Two unrelated slow-moving series often move apart for a year or two, so a short history cannot tell a gap from chance.",
   "thresholds_committed": true,
   "thresholds_file": "v3/pipeline/config/thresholds.yml",
   "thresholds_sha256": "c3449326194a9fa7aa610fb01a7304573a7c68cf130edc147ab0014f7dab7043",

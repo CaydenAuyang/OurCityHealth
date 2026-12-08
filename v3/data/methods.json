@@ -319,6 +319,35 @@
    "city_level": {
     "min_pairs": 3
    }
+  },
+  "calibration": {
+   "thresholds_values_sha256": "d4b4f3dce7ff672a981d9e56342e1460542fb98bec39c923f1153ce20aa7c424",
+   "draws": 2000,
+   "block_reps": 1000,
+   "trials": 400,
+   "summary": {
+    "unrelated_cases": 42,
+    "interval_excludes_zero": {
+     "min": 0.025,
+     "max": 0.0775,
+     "mean": 0.0496
+    },
+    "block_bootstrap_excludes_zero": {
+     "min": 0.0675,
+     "max": 0.2325,
+     "mean": 0.1542
+    },
+    "gap_p_below_05": {
+     "min": 0.025,
+     "max": 0.0725,
+     "mean": 0.0464
+    },
+    "interval_holds_truth": {
+     "min": 0.935,
+     "max": 0.9975,
+     "mean": 0.9694
+    }
+   }
   }
  },
  "provenance": {
