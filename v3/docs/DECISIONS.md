@@ -810,3 +810,21 @@ itself, and a GitHub issue for any failure that says what broke and what to do. 
   email, a line of the private key) would have shown it. Now every string field is masked on its
   own, in raw and JSON-escaped form, and each private-key line too. Fields that are not secret and
   name every table (`project_id`, `type`, the Google endpoints) are left readable. Tested.
+
+### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
+
+- **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
+  The v2 workflow lives on `main` and outside `v3/`, which v3 work may not touch until launch.
+  Replacing it is a one-click disable at launch, and enabling it again is the rollback.
+- **Inert by a repository variable, `OCH_V3_LIVE`.** Living on `v3` already keeps it off before
+  launch; the variable also keeps it off after v3 reaches `main` until Cayden flips it, so the
+  merge and the switch can happen in either order without v2 and v3 racing for the Pages site.
+- **Base from the environment.** `OCH_BASE` (default `/OurCityHealth/` in the deploy, unset
+  elsewhere) drives Astro's `base`, the share-picture server and the link check, so local
+  builds, the browser tests and Lighthouse keep serving from `/` as before.
+- **CI checks the base on every pull request** by rebuilding under `/OurCityHealth/` and running
+  the share pictures and link check there, after Lighthouse. A runtime check under the base (front
+  door, find, a city, an issue page, Status) loaded with no failed request on 2026-12-09.
+- **The refresh calls the deploy after merging into `main`.** A merge made with `GITHUB_TOKEN`
+  starts no push workflow, and a reusable-workflow call is the documented way around it with no
+  personal token.

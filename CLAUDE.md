@@ -45,6 +45,8 @@ cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.
 
 ## Launch checklist
 
+- Publish v3, not v2 (launch blocker B3, `v3/docs/DEPLOY.md`): after the merge into `main`, disable the v2 workflow "Deploy Frontend to GitHub Pages", set the repository variable `OCH_V3_LIVE` to `true` (plus `OCH_SITE_URL` and `OCH_BASE` for a custom domain), and run "v3 deploy" once. Until the variable is set, `v3-deploy.yml` does nothing.
+
 - The monthly refresh's schedule starts firing once v3 is on `main` (GitHub runs schedules only from the default branch). Decide `auto_merge_main` in `v3/pipeline/config/refresh.yml`: with it off, each month's data pull request into `main` waits for a merge, and stale voices stay on the live site until then. Recommended: on.
 
 - Freeze the gates: set `frozen: true` in `v3/pipeline/config/gates.yml` and rebuild `v3/data/`. In preview a voice that fails a check still under calibration is drawn with a "check still open" note. Once `gates_frozen` is true in the data, the site hides every voice that fails a gate, with no site change (Cayden, 2026-12-07). Check that no page says "check still open" or "Preview" afterwards.

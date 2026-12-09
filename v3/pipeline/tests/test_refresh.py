@@ -425,3 +425,22 @@ def test_the_refresh_runs_every_check_ci_runs():
                     want = cmd.removesuffix(" \\").replace("pytest -v", "pytest")
                     want = want.replace("--site dist", "--site ../site/dist")  # run from pipeline/
                     assert want in refresh, f"refresh does not run: {cmd}"
+
+
+def test_the_v3_deploy_is_inert_until_launch():
+    """v3-deploy.yml publishes only from main and only once OCH_V3_LIVE is on (launch)."""
+    import yaml
+
+    wf = runner.V3.parent / ".github" / "workflows"
+    d = yaml.safe_load((wf / "v3-deploy.yml").read_text())
+    on = d[True]
+    assert "schedule" not in on and on["push"]["branches"] == ["main"]
+    cond = d["jobs"]["deploy"]["if"]
+    assert "vars.OCH_V3_LIVE == 'true'" in cond and "refs/heads/main" in cond
+    steps = " ".join(str(s.get("run", "")) for s in d["jobs"]["deploy"]["steps"])
+    for cmd in ("npm run build", "npm run share", "npm run links -- --share", "trace --site dist"):
+        assert cmd in steps
+    assert d["jobs"]["deploy"]["env"]["OCH_BASE"].endswith("'/OurCityHealth/' }}")
+    # the refresh publishes what it merges into main, since that merge starts no push run
+    r = yaml.safe_load((wf / "v3-refresh.yml").read_text())
+    assert r["jobs"]["deploy"]["uses"] == "./.github/workflows/v3-deploy.yml"

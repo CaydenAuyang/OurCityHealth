@@ -36,6 +36,9 @@ const publishData = () => ({
 export default defineConfig({
   output: 'static',
   site: process.env.OCH_SITE_URL ?? 'https://caydenauyang.github.io/OurCityHealth/',
+  // The path the site is served under. GitHub Pages serves a project site at /OurCityHealth/;
+  // a custom domain serves it at /, so leave OCH_BASE unset there. v3/docs/DEPLOY.md.
+  base: process.env.OCH_BASE || undefined,
   integrations: [publishData()],
   // Fonts stay files: a small one (the display voice's names cut) would otherwise be written into
   // the stylesheet, which blocks the first paint, as base64.

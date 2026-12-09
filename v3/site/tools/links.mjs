@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const share = process.argv.includes('--share');
+// With OCH_BASE (e.g. /OurCityHealth/), every link on this site must start with it, as on GitHub
+// Pages; the rest of the path is looked up in dist/. A root link that skips the base is broken.
+const base = (process.env.OCH_BASE || '/').replace(/\/?$/, '/');
 const pages = [];
 const walk = (dir) => {
   for (const f of readdirSync(dir)) {
@@ -30,7 +33,9 @@ const idsOf = (file) => {
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&#38;/g, '&').replace(/&quot;/g, '"');
 /** The file a site path is served from, or undefined. */
 const fileFor = (path) => {
-  const p = decodeURIComponent(path.split('?')[0]);
+  let p = decodeURIComponent(path.split('?')[0]);
+  if (!(p + '/').startsWith(base)) return undefined;
+  p = '/' + p.slice(base.length);
   const full = join(dist, p);
   if (!full.startsWith(dist)) return undefined;
   if (existsSync(full) && statSync(full).isFile()) return full;
@@ -44,7 +49,7 @@ let checked = 0;
 let site;
 for (const page of pages) {
   const html = readFileSync(page, 'utf8');
-  const here = '/' + relative(dist, dirname(page)).split('\\').join('/') + '/';
+  const here = base + relative(dist, dirname(page)).split('\\').join('/') + '/';
   const self = here.replace(/\/+/g, '/');
   site ??= html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]?.replace(new RegExp(`${self.slice(1)}$`), '');
   const refs = [...html.matchAll(/\s(href|src|srcset)="([^"]*)"/g)].map((m) => ({ attr: m[1], url: unescape(m[2]) }));
@@ -72,7 +77,7 @@ for (const page of pages) {
   }
 }
 
-console.log(`links: ${pages.length} pages, ${checked} links on this site checked, ${external.size} addresses on other sites listed, ${problems.length} broken`);
+console.log(`links${base === '/' ? '' : ` under ${base}`}: ${pages.length} pages, ${checked} links on this site checked, ${external.size} addresses on other sites listed, ${problems.length} broken`);
 if (process.argv.includes('--external')) for (const u of [...external].sort()) console.log(`  external: ${u}`);
 for (const p of problems.slice(0, 200)) console.log(`  ${p}`);
 if (problems.length > 200) console.log(`  ... and ${problems.length - 200} more`);
