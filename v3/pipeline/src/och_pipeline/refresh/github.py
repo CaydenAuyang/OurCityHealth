@@ -88,7 +88,9 @@ def issue_body(s: dict, record: dict, run_url: str, pr_url: str | None) -> str:
     return "\n".join(lines)
 
 
-def pr_body(record: dict, run_url: str, will_merge: bool, blocked: list[str]) -> str:
+def pr_body(
+    record: dict, run_url: str, will_merge: bool, blocked: list[str], base: str = "v3"
+) -> str:
     rows = ["| Step | Outcome | Detail |", "| :-- | :-- | :-- |"]
     for s in record["steps"]:
         rows.append(f"| {s['step']} | {s['outcome']} | {s['summary']} |")
@@ -111,7 +113,9 @@ def pr_body(record: dict, run_url: str, will_merge: bool, blocked: list[str]) ->
         + (
             "a check that guards the data failed (" + ", ".join(blocked) + ")."
             if blocked
-            else "it is set not to merge itself (config/refresh.yml or a branch rule)."
+            else "it goes into a working branch, not v3 or main (config/refresh.yml merge_into)."
+            if base not in RN.config.load("refresh")["merge_into"]
+            else "it is set not to merge itself, or it changes files that are not data."
         )
     )
     return "\n".join(
@@ -189,10 +193,19 @@ def sync_issues(
 
 # ------------------------------------------------------------------ pull request
 def only_data(repo: str, n: int, prefixes: list[str], call: Http) -> bool:
-    code, files = call("GET", f"/repos/{repo}/pulls/{n}/files?per_page=100", None)
-    if code != 200 or len(files) >= 100:
-        return False  # too many to list in one page: let a person look
-    return all(any(f["filename"].startswith(p) for p in prefixes) for f in files)
+    """Every changed file is data. A refresh rewrites hundreds of files (each carries the
+    date), so every page of the list is read; GitHub lists at most 3,000."""
+    names: list[str] = []
+    for page in range(1, 31):
+        code, files = call("GET", f"/repos/{repo}/pulls/{n}/files?per_page=100&page={page}", None)
+        if code != 200:
+            return False
+        names += [f["filename"] for f in files]
+        if len(files) < 100:
+            break
+    else:
+        return False  # more than GitHub lists: let a person look
+    return bool(names) and all(any(x.startswith(p) for p in prefixes) for x in names)
 
 
 def publish(repo: str, head: str, base: str, record: dict, run_url: str, call: Http = http) -> dict:
@@ -213,7 +226,7 @@ def publish(repo: str, head: str, base: str, record: dict, run_url: str, call: H
             "title": title_,
             "head": head,
             "base": base,
-            "body": pr_body(record, run_url, False, blocked),
+            "body": pr_body(record, run_url, False, blocked, base),
         },
     )
     out: dict = {"pr": None, "merged": False}
@@ -231,7 +244,9 @@ def publish(repo: str, head: str, base: str, record: dict, run_url: str, call: H
     call("POST", f"/repos/{repo}/issues/{n}/assignees", {"assignees": [maintainer]})
     will_merge = allowed and not blocked and only_data(repo, n, cfg["data_paths"], call)
     call(
-        "PATCH", f"/repos/{repo}/pulls/{n}", {"body": pr_body(record, run_url, will_merge, blocked)}
+        "PATCH",
+        f"/repos/{repo}/pulls/{n}",
+        {"body": pr_body(record, run_url, will_merge, blocked, base)},
     )
     if will_merge:
         # A plain message: no "[official:" or "[refresh]" tag, which would start a tagged job.

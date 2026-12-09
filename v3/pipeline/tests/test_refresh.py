@@ -152,8 +152,10 @@ class FakeGitHub:
         self.calls.append((method, path, body))
         if method == "GET" and "/issues?" in path:
             return 200, self.open
-        if method == "GET" and path.endswith("/files?per_page=100"):
-            return 200, [{"filename": f} for f in self.files]
+        if method == "GET" and "/files?per_page=100&page=" in path:
+            page = int(path.rsplit("=", 1)[1])
+            chunk = self.files[(page - 1) * 100 : page * 100]
+            return 200, [{"filename": f} for f in chunk]
         if method == "POST" and path.endswith("/pulls"):
             if self.pr_code != 201:
                 return self.pr_code, {
@@ -365,3 +367,14 @@ def test_a_tagged_run_on_a_working_branch_never_merges():
     gh = FakeGitHub()
     out = github.publish("o/r", "h", "claude/x", record(), "run", call=gh)
     assert out["pr"] and not out["merged"]
+
+
+def test_hundreds_of_data_files_still_merge():
+    gh = FakeGitHub(files=[f"v3/data/official/c{i}/economy.json" for i in range(586)])
+    assert github.publish("o/r", "h", "v3", record(), "run", call=gh)["merged"]
+
+
+def test_one_code_file_among_hundreds_blocks_the_merge():
+    files = [f"v3/data/official/c{i}/economy.json" for i in range(250)] + ["v3/site/x.astro"]
+    gh = FakeGitHub(files=files)
+    assert not github.publish("o/r", "h", "v3", record(), "run", call=gh)["merged"]

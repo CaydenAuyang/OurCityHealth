@@ -95,7 +95,8 @@ jobs:
         id: push
         run: |
           version=$(python -c "import yaml;print(yaml.safe_load(open('v3/pipeline/config/release.yml'))['data_version'])")
-          branch="refresh/data-$version"
+          # The run id keeps two runs of one day (same data version) from sharing a branch.
+          branch="refresh/data-$version-run${{ github.run_id }}"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
           git checkout -b "$branch"
           git add -A v3/
