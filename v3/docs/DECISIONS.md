@@ -864,3 +864,27 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
 - **Not done here: a deploy for v3.** The audit found that nothing publishes `v3/site` and that the
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
+
+## Exploring angles in the three voices (2026-12-09)
+
+Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
+convincing; the site informs, it does not make a claim). Nothing here touches `v3/data`, the
+site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
+
+- **Lead score instead of a "does the past predict" test.** A test of whether past search
+  predicts the official figure beyond its own past mistakes "less noisy" for "earlier". The lead
+  score compares the correlation k periods before with k periods after, which a same-month
+  relation keeps equal whatever the noise.
+- **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
+  called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
+  keep the same-month relation and shuffle the rest find it in 92%, and still call no false lead
+  above chance on made-up series.
+- **Shared phases for every pooled test.** Redrawn one at a time, unrelated families with a
+  shared national movement gave p below 0.05 in 22% of families; with shared phases, 6%.
+- **Plan committed before the real run.** The families, the false-discovery control and the
+  rule for "convincing" (passes the family, survives leaving out spring 2020 to mid 2021, holds
+  in both halves of the cities) are in `explore/lead-lag.md`, committed with the made-up results
+  before the test was run on any city.
+- **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
+  on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
+  thread owns them and will move them into `v3/data`. Their hashes are in the results file.
