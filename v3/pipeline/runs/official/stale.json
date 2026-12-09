@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-08T21:28:32Z",
+ "run_utc": "2026-12-09T20:03:58Z",
  "late": 235,
  "by_verdict": {
   "source_delay": 208,
@@ -591,7 +591,7 @@
    "expected_next_by": "2026-06-30",
    "source_newest": "2026-03",
    "left_out": false,
-   "asked": "FBI Crime Data Explorer download of ILCPD0000, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of ILCPD0000, retrieved 2026-12-09/2026-12-09",
    "note": "the agency's last month with offenses at the FBI is 2026-03; months after it, up to 2026-07, are reported as zero",
    "verdict": "source_delay"
   },
@@ -1394,7 +1394,7 @@
    "expected_next_by": "2026-10-31",
    "source_newest": "2026-08",
    "left_out": true,
-   "asked": "FBI Crime Data Explorer download of TXHPD0000, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of TXHPD0000, retrieved 2026-12-09/2026-12-09",
    "note": "the agency's last month with offenses at the FBI is 2026-08; months after it, up to 2026-11, are reported as zero",
    "verdict": "left_out"
   },
@@ -1408,7 +1408,7 @@
    "expected_next_by": "2026-04-30",
    "source_newest": "2026-02",
    "left_out": true,
-   "asked": "FBI Crime Data Explorer download of INIPD0000, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of INIPD0000, retrieved 2026-12-09/2026-12-09",
    "note": "the agency's last month with offenses at the FBI is 2026-02; months after it, up to 2026-03, are reported as zero",
    "verdict": "left_out"
   },
@@ -1646,7 +1646,7 @@
    "expected_next_by": "2026-10-31",
    "source_newest": "2026-08",
    "left_out": true,
-   "asked": "FBI Crime Data Explorer download of NV0020100, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of NV0020100, retrieved 2026-12-09/2026-12-09",
    "note": "the agency's last month with offenses at the FBI is 2026-08; the FBI holds no later month for it",
    "verdict": "left_out"
   },
@@ -2717,7 +2717,7 @@
    "expected_next_by": "2026-03-31",
    "source_newest": "2025-12",
    "left_out": false,
-   "asked": "FBI Crime Data Explorer download of CA0380100, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of CA0380100, retrieved 2026-12-09/2026-12-09",
    "note": "the agency's last month with offenses at the FBI is 2025-12; the FBI holds no later month for it",
    "verdict": "source_delay"
   },
