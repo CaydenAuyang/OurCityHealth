@@ -17,6 +17,9 @@ schedule_cron: "17 6 3 * *"
 # Into main (after launch) only when auto_merge_main is true: that is Cayden's launch call.
 auto_merge: true
 auto_merge_main: false
+# Only into these. A run started by "[refresh]" on a working branch opens its pull request
+# into that branch and leaves it open.
+merge_into: [v3, main]
 # A data pull request merges itself only when every changed file is under one of these.
 data_paths:
   - v3/data/

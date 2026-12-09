@@ -359,3 +359,9 @@ def test_news_month_end_to_end(tmp_path, monkeypatch):
     # nothing article-level is left in the repo's inputs
     assert not list(inputs.glob("sample*")) and not list(inputs.glob("labels*"))
     assert R.WORK != tmp_path / "work"  # restored
+
+
+def test_a_tagged_run_on_a_working_branch_never_merges():
+    gh = FakeGitHub()
+    out = github.publish("o/r", "h", "claude/x", record(), "run", call=gh)
+    assert out["pr"] and not out["merged"]

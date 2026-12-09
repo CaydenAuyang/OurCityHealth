@@ -199,7 +199,12 @@ def publish(repo: str, head: str, base: str, record: dict, run_url: str, call: H
     cfg = RN.config.load("refresh")
     maintainer = cfg.get("maintainer", "CaydenAuyang")
     blocked = RN.blocked(record)
-    allowed = bool(cfg["auto_merge"]) and (base != "main" or bool(cfg["auto_merge_main"]))
+    # A tagged run on a working branch only shows its pull request; it never merges into it.
+    allowed = (
+        bool(cfg["auto_merge"])
+        and base in cfg["merge_into"]
+        and (base != "main" or bool(cfg["auto_merge_main"]))
+    )
     title_ = f"Data refresh {record['data_version']} (as of {record['as_of']})"
     code, pr = call(
         "POST",

@@ -41,7 +41,7 @@ Every refresh has a version, a run record and, once merged, a tag `data-<version
 
 ## Before launch
 
-GitHub runs a schedule only from the default branch, `main`, which stays v2 until launch. Until then a push to a `claude/**` or `v3-*` branch whose commit message carries `[refresh]` runs the same job; its pull request goes into that branch. Pushes to `v3` and `main` never start it from a message.
+GitHub runs a schedule only from the default branch, `main`, which stays v2 until launch. Until then a push to a `claude/**` or `v3-*` branch whose commit message carries `[refresh]` runs the same job; its pull request goes into that branch and stays open (it merges itself only into `v3` or `main`). Pushes to `v3` and `main` never start it from a message.
 
 ## Secrets
 
