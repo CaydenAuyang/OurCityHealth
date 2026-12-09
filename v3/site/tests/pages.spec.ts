@@ -927,6 +927,51 @@ test.describe('/ the globe', () => {
     const woken = await read();
     expect(woken.frames - rest.frames, 'frames after the pointer moved').toBeGreaterThan(3);
   });
+
+  // A phone takes back the graphics memory of a page left in the background and returns it empty:
+  // every program, buffer and texture is gone. The Earth has to be made and drawn again. Before
+  // this check it stayed black until the page was loaded again (the audit of 2026-12-09).
+  test('the Earth is drawn again after the browser takes its graphics memory away and gives it back', async ({ page }) => {
+    await page.addInitScript(() => {
+      // After each draw to the screen: how many points of the picture are lit. The most seen is kept.
+      const lit = { most: 0, px: new Uint8Array(0) };
+      (window as unknown as { ochLit: typeof lit }).ochLit = lit;
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          draw.apply(this, a);
+          if (this.getParameter(this.FRAMEBUFFER_BINDING)) return;
+          const size = this.drawingBufferWidth * this.drawingBufferHeight * 4;
+          if (lit.px.length !== size) lit.px = new Uint8Array(size);
+          this.readPixels(0, 0, this.drawingBufferWidth, this.drawingBufferHeight, this.RGBA, this.UNSIGNED_BYTE, lit.px);
+          let n = 0;
+          for (let i = 0; i < size; i += 16) if (lit.px[i] > 90 || lit.px[i + 1] > 90 || lit.px[i + 2] > 90) n++;
+          lit.most = Math.max(lit.most, n);
+        };
+      }
+    });
+    const most = (): Promise<number> => page.evaluate(() => (window as unknown as { ochLit: { most: number } }).ochLit.most);
+    await page.goto('/');
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.waitForTimeout(3000);
+    const before = await most();
+    expect(before, 'lit points of the Earth as the page opens').toBeGreaterThan(50);
+    const lost = await page.evaluate(async () => {
+      const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (!ext) return null;
+      ext.loseContext();
+      await new Promise((done) => setTimeout(done, 400));
+      const away = gl.isContextLost();
+      (window as unknown as { ochLit: { most: number } }).ochLit.most = 0;
+      ext.restoreContext();
+      return away;
+    });
+    test.skip(lost === null, 'this browser cannot be asked to give up a context');
+    expect(lost, 'the context was taken away').toBe(true);
+    await expect.poll(most, { message: 'lit points of the Earth once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------

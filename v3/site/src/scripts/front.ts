@@ -311,16 +311,17 @@ const begin = (): void => {
     // A name typed before the places arrived is looked up now.
     if (lights.length && input.value.trim()) find();
   });
-  const image = (async (): Promise<void> => {
+  const picture = async (): Promise<void> => {
     if (!globe.ok) return;
     const big = globe.maxTexture >= 4096 && Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) > 1100;
     const url = `${base()}globe/night-${big ? 4096 : 2048}.webp`;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error('no image');
-      const picture = await createImageBitmap(await res.blob());
+      const bitmap = await createImageBitmap(await res.blob());
       await data;
-      globe.setImage(picture);
+      globe.setImage(bitmap);
+      bitmap.close();
     } catch {
       await new Promise<void>((resolve) => {
         const img = new Image();
@@ -334,7 +335,21 @@ const begin = (): void => {
         img.src = url;
       });
     }
-  })();
+  };
+  const image = picture();
+  // The browser can take the Earth's graphics memory away and hand it back empty (a phone does
+  // it to a page left in the background). The globe makes its programs again by itself; the
+  // lights and the image are put back from here, the image from the browser's cache, and the
+  // picture is drawn again although nothing in the view has changed.
+  globe.restored = () => {
+    globe.setLights(lights);
+    drawn = '';
+    wake();
+    void picture().then(() => {
+      drawn = '';
+      wake();
+    });
+  };
   // The one thing that moves by itself: the lights come on, region by region, in a second and a half.
   void Promise.all([image, data]).then(() => {
     if (!globe.ok) return;
