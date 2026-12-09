@@ -665,3 +665,27 @@ recommended, under Cayden's autonomy rule.
 - **The break sentence is shorter:** "The source records a change in how this is measured from
   January 2023 to December 2024, inside the months compared, so no rise or fall is called across
   it."
+
+### Thread 8, part 8: the fifth rescore's items (2026-12-08)
+
+- **Every reading set against an official figure says whether a gap was looked for.** The
+  single-form search note now ends "and no stretch in which attention and the official figure
+  parted was looked for". A too-uncertain search reading says "No gap was looked for: a gap must
+  show in two forms of the attention measure…" in place of the data file's reason, which names the
+  index by its field name ("(index)"). `/alignment/` counts only the readings that set attention
+  against an official figure ("two of the fourteen"), since news against searches can have no gap.
+  A test walks every published reading in `alignment.json` and checks its issue page.
+- **A month with no figure is said as "has no figure"**, not "was not published". Reason: the site
+  also leaves months out itself (Milwaukee's partly reported months, London's NO2 months with too
+  few monitoring hours), so "not published" stated a cause the data does not record.
+- **Methods in full counts the search readings that have had the second-form check** from the
+  alignment data, so the sentence changes by itself when a city's search index arrives. A test ties
+  it to the data.
+- **The alignment table sets in 14 px under 390 px wide.** It now fits at 360 and 375; at 320 it
+  still pans, with the edge shade.
+- **Small:** the edge shade is a straight gradient, so tall tables (Status) show it the whole way
+  down. A change over a range is tinted between its two rules on the issue chart, so London's four
+  rules read as two stretches.
+- **Left for the data owner:** New York's twelve unemployment rates to October 2026 sum to 64.2,
+  an average of exactly 5.35, which prints 5.3 because the sum is made in binary. The trace adds
+  the same way, so every page agrees; rounding the sum in decimal first would print 5.4.

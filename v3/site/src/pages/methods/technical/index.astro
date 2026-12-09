@@ -2,16 +2,26 @@
 // The methods in full: the arithmetic behind every line, every publishing check with its
 // threshold (read from methods.json), the models behind the news labels (read from each
 // validation file), and the study's results.
-import { BAND_NAME, BAND_ORDER } from '../../../lib/alignment';
+import { BAND_NAME, BAND_ORDER, inWords, shownPairs } from '../../../lib/alignment';
 import '../../../styles/page.css';
 import Num from '../../../components/Num.astro';
 import PageHead from '../../../components/PageHead.astro';
 import Traced from '../../../components/Traced.astro';
 import Base from '../../../layouts/Base.astro';
-import { loadMethods, type Fact } from '../../../lib/data';
+import { listedCities, loadMethods, type Fact } from '../../../lib/data';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const m = loadMethods();
+// How many search readings have had the second-form check, counted from the alignment data so the
+// sentence cannot go stale when a city's search index arrives (rescore 5).
+const searchShown = listedCities().flatMap((c) => c.issues.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search')));
+const searchChecked = searchShown.filter((p) => !p.singleForm).length;
+const checkedWords =
+  searchChecked === 0
+    ? 'Today no search reading has had that check.'
+    : searchChecked === searchShown.length
+      ? `Today every search reading has had that check.`
+      : `Today ${inWords(searchChecked)} of the ${inWords(searchShown.length)} search readings ${searchChecked === 1 ? 'has' : 'have'} had that check.`;
 const repo = 'https://github.com/CaydenAuyang/OurCityHealth/blob/v3';
 const n = (f: Fact, decimals = 0, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals, ...extra });
 const pct = (f: Fact) => n(f, 0, { scale: 100, suffix: '%' });
@@ -118,7 +128,7 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
         {m.alignment.interval && <p><Traced t={m.alignment.interval} /></p>}
         {m.alignment.caution && <p><Traced t={m.alignment.caution} /></p>}
         {m.alignment.bands && <p>How a reading is chosen: <Traced t={m.alignment.bands} /></p>}
-        <p>For search, the second form is the term set's own search index. Where it is not available, a reading rests on the share of tracked searches alone and is marked so on its page: a share can move because searches on other issues moved, and a second form could take the reading away. Today no search reading has had that check.</p>
+        <p>For search, the second form is the term set's own search index. Where it is not available, a reading rests on the share of tracked searches alone and is marked so on its page: a share can move because searches on other issues moved, and a second form could take the reading away. <span data-search-checked>{checkedWords}</span></p>
         {m.alignment.bands && <p>On the city and issue pages these read: {BAND_ORDER.map((b, i) => <>{i > 0 && '; '}{b} as <q>{BAND_NAME[b]}</q></>)}.</p>}
         {m.alignment.reliability && <p>Steadiness: <Traced t={m.alignment.reliability} /></p>}
         {m.alignment.ranks && <p>Places in order: <Traced t={m.alignment.ranks} /></p>}
