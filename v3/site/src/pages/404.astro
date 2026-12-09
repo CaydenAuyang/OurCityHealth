@@ -1,0 +1,18 @@
+---
+// The page for an address that is not on the site. A static host serves this file, 404.html at
+// the top of the site, in place of its own plain message (GitHub Pages does). Its words carry no
+// figures: the number trace reads every built page, and nothing here comes from the data.
+import '../styles/page.css';
+import PageHead from '../components/PageHead.astro';
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base missing title="Page not found" description="There is no page at this address on OurCityHealth. Find a city or a question, or start from the front door.">
+  <div class="pg">
+    <PageHead title="There is no page at this address">
+      The address may be mistyped, or the page may have been taken down. <a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a>, or start from <a href={`${base}/`}><span class="ul">the front door</span></a>.
+    </PageHead>
+  </div>
+</Base>

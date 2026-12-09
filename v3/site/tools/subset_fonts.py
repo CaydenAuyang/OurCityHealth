@@ -16,8 +16,9 @@ The extended letters: cut out of the full Latin Extended font files.
 City names such as İstanbul and Łódź need a handful of letters from the Latin Extended files,
 and the city index is on every page, so every page fetched the whole 318 KB serif file for
 them. This writes a small file per family holding only the letters found in v3/data, and a
-stylesheet that declares them after the full files, so the small file is chosen first and
-the full one stays as a net for a letter that is not in the cut.
+stylesheet that declares it beside the full file, which stays as a net for a letter that is not
+in the cut. The net's unicode-range leaves out every letter the data uses, so exactly one file
+answers for each letter (see net_range below for why).
 
 Run it again when the data gains a city or a source with a new letter (a page test fails
 when a page fetches a full Latin Extended file):
@@ -56,6 +57,30 @@ FAMILIES = [
 ]
 
 
+def net_range(taken: list[int]) -> str:
+    """The Latin Extended range less the letters the data uses, as a unicode-range.
+
+    The full file and the cut used to claim the same letters, with the cut declared last so it was
+    chosen first. Firefox still fetched the full Archivo file (86 KB) on the Find page and on the
+    page of any city whose name has such a letter (\u0141\u00f3d\u017a, \u0130zmir): when text in one weight
+    starts the cut loading and text in another weight asks for the same letter while it is on its
+    way, Firefox goes on to the next file that claims the letter. With the letter out of the net's
+    range there is no next file. A letter the fonts do not hold at all (\u1e28 in Archivo) is left out
+    too, so no browser fetches the net to look for it."""
+    out = []
+    # The Latin files hold three letters of this range, and the Latin cut answers for those.
+    gone = set(taken) | LATIN
+    for a, b in EXT:
+        start = None
+        for c in range(a, b + 2):
+            if c <= b and c not in gone:
+                start = c if start is None else start
+            elif start is not None:
+                out.append(f"U+{start:04X}" if start == c - 1 else f"U+{start:04X}-{c - 1:04X}")
+                start = None
+    return ", ".join(out)
+
+
 def letters() -> list[int]:
     found: set[int] = set()
     for path in sorted(DATA.rglob("*.json")):
@@ -77,6 +102,11 @@ LATIN_BASE = (set(range(0x20, 0x7F)) | {0xA0} | set(range(0xC0, 0x100))
               | {0xA3, 0xA9, 0xAB, 0xB0, 0xB1, 0xB2, 0xB3, 0xB5, 0xB7, 0xBB, 0x131, 0x152, 0x153,
                  0x2009, 0x200A, 0x2010, 0x2011, 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D,
                  0x2022, 0x2026, 0x2032, 0x2033, 0x20AC, 0x2212})
+# Tab, line feed and carriage return. Safari's engine looks up a font for the line break that
+# opens a paragraph in the page's source, and no cut claimed it, so it fetched the full Latin file
+# for it (90 KB of Archivo on eleven page types). The cuts claim all three in their unicode-range;
+# only the carriage return has a glyph in the fonts, and that one is kept.
+CONTROL = {0x09, 0x0A, 0x0D}
 # Features the site never asks for, whose extra glyphs only add weight (fractions).
 DROP_FEATURES = {"frac", "numr", "dnom"}
 LATIN_FAMILIES = [
@@ -114,7 +144,8 @@ def cut_latin() -> list[str]:
     for family, stretch, source, name in LATIN_FAMILIES:
         font = TTFont(SITE / "node_modules" / source)
         have = set(font.getBestCmap())
-        keep = [c for c in codes if c in have]
+        keep = [c for c in sorted(set(codes) | CONTROL) if c in have]
+        claim = sorted(set(keep) | CONTROL)
         feats = set()
         for tag in ("GSUB", "GPOS"):
             if tag in font:
@@ -129,7 +160,7 @@ def cut_latin() -> list[str]:
         sub.subset(font)
         subset.save_font(font, str(OUT / name), options)
         print(f"{name}: {len(keep)} characters, {(OUT / name).stat().st_size} bytes")
-        UNICODE_OF[name] = ", ".join(f"U+{c:04X}" for c in keep)
+        UNICODE_OF[name] = ", ".join(f"U+{c:04X}" for c in claim)
         rules.append(
             "@font-face {\n"
             f"  font-family: '{family}';\n"
@@ -138,7 +169,7 @@ def cut_latin() -> list[str]:
             "  font-weight: 100 900;\n"
             f"  font-stretch: {stretch};\n"
             f"  src: url('../fonts/{name}') format('woff2-variations');\n"
-            f"  unicode-range: {', '.join(f'U+{c:04X}' for c in keep)};\n"
+            f"  unicode-range: {UNICODE_OF[name]};\n"
             "}\n"
         )
     return rules
@@ -169,7 +200,7 @@ def display_family() -> None:
     for out, src, _ in faces:
         size = pin(src, out)
         print(f"{out}: pinned at {DISPLAY_POINT}, {size} bytes")
-        unicode = UNICODE_OF[src.name]
+        unicode = UNICODE_OF["net"] + MARKS if out == "och-display-ext.woff2" else UNICODE_OF[src.name]
         css += (
             "@font-face {\n  font-family: 'OCH Display';\n  font-style: normal;\n  font-display: swap;\n"
             + point
@@ -188,6 +219,8 @@ def display_family() -> None:
 UNICODE_OF: dict[str, str] = {}
 FULL_LATIN = ("U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, "
               "U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD")
+# The three combining marks fontsource's Latin Extended files claim besides the ranges in EXT.
+MARKS = ", U+0304, U+0308, U+0329"
 UNICODE_OF["noto-serif-display-latin-ext-wdth-normal.woff2"] = (
     "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, "
     "U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF")
@@ -207,7 +240,20 @@ def main() -> int:
         print("no extended Latin letters in the data; nothing to cut")
         return 1
     rules = []
+    UNICODE_OF["net"] = net_range(codes)
     for family, stretch, source, name in FAMILIES:
+        # The net: the full file, for a letter the data gains before this tool is run again.
+        rules.append(
+            "@font-face {\n"
+            f"  font-family: '{family}';\n"
+            "  font-style: normal;\n"
+            "  font-display: swap;\n"
+            "  font-weight: 100 900;\n"
+            f"  font-stretch: {stretch};\n"
+            f"  src: url('{source}') format('woff2-variations');\n"
+            f"  unicode-range: {UNICODE_OF['net']};\n"
+            "}\n"
+        )
         src = SITE / "node_modules" / source
         font = TTFont(src)
         have = set(font.getBestCmap())
@@ -240,7 +286,8 @@ def main() -> int:
     CSS.write_text(
         "/* Written by tools/subset_fonts.py. Do not edit by hand.\n"
         "   The extended Latin letters the data uses (" + "".join(map(chr, codes)) + "), cut from the full\n"
-        "   Latin Extended files. Declared after them, so these are chosen first. */\n" + "".join(rules),
+        "   Latin Extended files. For each family the full file comes first, as a net for a letter the\n"
+        "   data gains later; its range leaves those letters out, so only the cut answers for them. */\n" + "".join(rules),
         encoding="utf-8",
     )
     display_family()

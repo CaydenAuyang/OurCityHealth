@@ -87,7 +87,7 @@ if (form && input && out && status && all) {
       rank.href = `${base()}rankings/`;
       rank.innerHTML = '<span class="ul">every ranking</span>';
       const every = document.createElement('a');
-      every.href = '#cities-h';
+      every.href = '#find-cities-h';
       every.innerHTML = '<span class="ul">every page, listed below</span>';
       status.replaceChildren('Nothing on the site matches that yet. Try a city’s name, or look through ', rank, ' or ', every, '.');
     }

@@ -37,9 +37,13 @@
 }
 /* The picture is the still where there is no script or no WebGL, and it is in the page only
    then. Otherwise the page opens on plain night and the lights come on in the canvas. */
+/* A finger that moves up or down on the Earth scrolls the page, and two fingers zoom it: the
+   picture fills a phone's first screen, so with no touch action here a swipe had nowhere to start
+   and the story, the index and the footer could not be reached. A finger that sets off sideways
+   turns the Earth, and can then tilt it too. */
 .earth__canvas {
   visibility: hidden;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
 }
 .earth.is-live .earth__canvas {

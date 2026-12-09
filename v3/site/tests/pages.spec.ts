@@ -710,6 +710,84 @@ test.describe('/ the globe', () => {
     await expect(page.locator('[data-earth-tag-name]')).toHaveText(name);
   });
 
+  test('on a phone a finger that moves up the Earth scrolls the page and leaves the Earth as it was, and a finger that moves sideways turns it', async ({ page, browserName }, info) => {
+    test.skip(info.project.name !== 'phone', 'a finger is a phone\u2019s');
+    // The touches are real ones, sent through Chromium's own protocol: Playwright's tap and mouse never scroll a page.
+    test.skip(browserName !== 'chromium', 'real touches are sent through Chromium\u2019s protocol');
+    // Each touch waits for the page to take it, and a machine that draws the Earth in software
+    // (CI's has no graphics card) takes a frame or more over each one while the Earth turns.
+    test.slow();
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const earth = page.locator('[data-earth]');
+    await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    const cdp = await page.context().newCDPSession(page);
+    const { width, height } = page.viewportSize()!;
+    const finger = async (fx: number, fy: number, dx: number, dy: number): Promise<void> => {
+      const [x, y] = [Math.round(width * fx), Math.round(height * fy)];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 14; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + Math.round((width * dx * i) / 14), y: y + Math.round((height * dy * i) / 14) }] });
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    // Up, from the middle of the picture and from low on it, where the headline lies over the Earth.
+    // The picture fills the first screen, so if these do not scroll, nothing below it can be reached.
+    for (const fy of [0.4, 0.8]) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await finger(0.5, fy, 0, -0.4);
+      await expect.poll(() => page.evaluate(() => window.scrollY), { message: `a swipe up from ${fy} of the way down scrolls the page` }).toBeGreaterThan(height * 0.2);
+    }
+    // The scroll was not taken for a turn or a tap: the Earth, its label and the page are as they were.
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(earth).not.toHaveClass(/is-used/);
+    await expect(tag).toHaveClass(/is-on/);
+    // Sideways, the page stays where it is and the Earth turns.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await finger(0.75, 0.4, -0.5, 0);
+    await expect(earth).toHaveClass(/is-used/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  // The page opens on a city by the visitor's clock (Hong Kong from UTC, where CI runs; New York
+  // from an American time zone). New York is the hard case: Philadelphia's and Boston's lights lie
+  // under its ring on a phone, and a tap where the three lines end used to open Philadelphia.
+  for (const zone of ['UTC', 'America/New_York']) {
+    test.describe(`with the clock set to ${zone}`, () => {
+      test.use({ timezoneId: zone });
+      test('a press where the three lines end opens the city the label names: a tap on a phone, a click with a mouse', async ({ page }, info) => {
+        await page.goto('/', { waitUntil: 'networkidle' });
+        await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+        const tag = page.locator('[data-earth-tag]');
+        await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+        const href = (await tag.getAttribute('href')) ?? '';
+        expect(href).toBe(zone === 'UTC' ? '/hong-kong/' : '/new-york/');
+        // The lines end at the edge of the city's ring. They come to it like a spring, so their
+        // end is read once it has stopped moving: on a slow machine the label is on before that.
+        const end = (): Promise<number[]> => page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+        let [x, y] = await end();
+        await expect
+          .poll(
+            async () => {
+              const [wasX, wasY] = [x, y];
+              await page.waitForTimeout(300);
+              [x, y] = await end();
+              return Math.hypot(x - wasX, y - wasY);
+            },
+            { message: 'how far the end of the lines moved in the last third of a second', timeout: 15000 },
+          )
+          .toBeLessThan(0.5);
+        expect(x).toBeGreaterThan(0);
+        expect(y).toBeGreaterThan(0);
+        if (info.project.name === 'phone') await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+        await page.waitForURL(`**${href}`, { timeout: 15000 });
+      });
+    });
+  }
+
   test('with WebGL off the still stays and search still works', async ({ page }) => {
     await watchCanvas(page, { noWebGL: true });
     const stills: string[] = [];
@@ -817,6 +895,10 @@ test.describe('/ the globe', () => {
   });
 
   test('at rest the page asks for no frames and draws nothing, and the pointer wakes it', async ({ page }) => {
+    // This counts frames and draws; it does not time them. Its waits add up to about half the
+    // usual thirty seconds on a fast machine, and on CI's runner, which draws the Earth in
+    // software, the phone shape ran past thirty now and then. Three times the usual time.
+    test.slow();
     await page.addInitScript(() => {
       const count = { frames: 0, draws: 0 };
       (window as unknown as { ochCount: typeof count }).ochCount = count;
@@ -864,6 +946,51 @@ test.describe('/ the globe', () => {
     await page.waitForTimeout(400);
     const woken = await read();
     expect(woken.frames - rest.frames, 'frames after the pointer moved').toBeGreaterThan(3);
+  });
+
+  // A phone takes back the graphics memory of a page left in the background and returns it empty:
+  // every program, buffer and texture is gone. The Earth has to be made and drawn again. Before
+  // this check it stayed black until the page was loaded again (the audit of 2026-12-09).
+  test('the Earth is drawn again after the browser takes its graphics memory away and gives it back', async ({ page }) => {
+    await page.addInitScript(() => {
+      // After each draw to the screen: how many points of the picture are lit. The most seen is kept.
+      const lit = { most: 0, px: new Uint8Array(0) };
+      (window as unknown as { ochLit: typeof lit }).ochLit = lit;
+      for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+        if (!C) continue;
+        const draw = C.prototype.drawArrays;
+        C.prototype.drawArrays = function (...a) {
+          draw.apply(this, a);
+          if (this.getParameter(this.FRAMEBUFFER_BINDING)) return;
+          const size = this.drawingBufferWidth * this.drawingBufferHeight * 4;
+          if (lit.px.length !== size) lit.px = new Uint8Array(size);
+          this.readPixels(0, 0, this.drawingBufferWidth, this.drawingBufferHeight, this.RGBA, this.UNSIGNED_BYTE, lit.px);
+          let n = 0;
+          for (let i = 0; i < size; i += 16) if (lit.px[i] > 90 || lit.px[i + 1] > 90 || lit.px[i + 2] > 90) n++;
+          lit.most = Math.max(lit.most, n);
+        };
+      }
+    });
+    const most = (): Promise<number> => page.evaluate(() => (window as unknown as { ochLit: { most: number } }).ochLit.most);
+    await page.goto('/');
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await page.waitForTimeout(3000);
+    const before = await most();
+    expect(before, 'lit points of the Earth as the page opens').toBeGreaterThan(50);
+    const lost = await page.evaluate(async () => {
+      const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (!ext) return null;
+      ext.loseContext();
+      await new Promise((done) => setTimeout(done, 400));
+      const away = gl.isContextLost();
+      (window as unknown as { ochLit: { most: number } }).ochLit.most = 0;
+      ext.restoreContext();
+      return away;
+    });
+    test.skip(lost === null, 'this browser cannot be asked to give up a context');
+    expect(lost, 'the context was taken away').toBe(true);
+    await expect.poll(most, { message: 'lit points of the Earth once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
   });
 });
 
@@ -1038,6 +1165,9 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
 type Paints = { __first: number; __largest: { at: number; el: Element | null }[] };
 
 test.describe('a page that arrives in pieces', () => {
+  // Only Chromium holds its first frame for the marker (link rel="expect"). Firefox and Safari's
+  // engine paint what has arrived, so there the first frame can be the masthead alone (AUDIT.md).
+  test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium waits for the marker');
   for (const path of ['/', '/london/', '/new-york/', '/london/safety/']) {
     test(`${path}: the first frame holds the whole opening, its name included`, async ({ page }) => {
       await page.addInitScript(() => {
@@ -1261,7 +1391,8 @@ test.describe('/methods/ the stave that assembles itself', () => {
     const before = await page.locator('[data-asm]').evaluate((el, n) => getComputedStyle(el).getPropertyValue(`--p${n}`).trim(), parts);
     expect(Number(before || 0)).toBe(0);
     await page.locator('[data-asm] [data-step]').last().scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 600);
+    // Scrolled by the page itself: a phone's Safari engine has no mouse wheel to turn.
+    await page.evaluate(() => window.scrollBy(0, 600));
     await page.waitForTimeout(400);
     const p = await page.locator('[data-asm]').evaluate((el, n) => Array.from({ length: n }, (_, i) => Number(getComputedStyle(el).getPropertyValue(`--p${i + 1}`))), parts);
     expect(p.every((v) => v === 1), p.join(', ')).toBe(true);
@@ -1690,6 +1821,30 @@ test.describe('getting around', () => {
     }
     await page.goto('/rankings/');
     expect(await page.locator('.pg-head .rk-peek__row').count()).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('an address that is not on the site', () => {
+  test('gets the site\u2019s own page, with a way on, and stays out of search engines and the sitemap', async ({ page, request }) => {
+    const res = await page.goto('/no-such-city/no-such-page/');
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('There is no page at this address');
+    // The links work from any depth: the page is served for every address the site lacks.
+    await expect(page.locator('.pg-lede a[href="/find/"]')).toBeVisible();
+    await expect(page.locator('.pg-lede a[href="/"]')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('404');
+    await page.locator('.pg-lede a[href="/find/"]').click();
+    await page.waitForURL('**/find/');
+  });
+
+  test('every page names the tab\u2019s icon, and the files are there', async ({ page, request }) => {
+    await page.goto('/about/');
+    for (const sel of ['link[rel="icon"][type="image/svg+xml"]', 'link[rel="icon"][type="image/png"]', 'link[rel="apple-touch-icon"]']) {
+      const href = await page.locator(sel).getAttribute('href');
+      expect((await request.get(href ?? '/missing')).status(), sel).toBe(200);
+    }
   });
 });
 

@@ -2,6 +2,7 @@
 // clever on purpose: the checks should see the files as a static host serves them.
 // One exception: a file asked for with ?slowly is sent 2,000 bytes at a time with a
 // pause after each, the way a slow line or a busy machine hands a page to a browser.
+// An address with no file gets the site's own 404.html with the status 404, as GitHub Pages sends it.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -32,8 +33,10 @@ createServer((req, res) => {
   let file = normalize(join(root, path.slice(base.length - 1)));
   if (file.startsWith(root) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!file.startsWith(root) || !existsSync(file)) {
-    res.writeHead(404, { 'content-type': 'text/plain' });
-    res.end('Not found');
+    const missing = join(root, '404.html');
+    const page = existsSync(missing) && !extname(file);
+    res.writeHead(404, { 'content-type': page ? types['.html'] : 'text/plain' });
+    res.end(page ? readFileSync(missing) : 'Not found');
     return;
   }
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });

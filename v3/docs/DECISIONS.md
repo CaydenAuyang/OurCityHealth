@@ -811,6 +811,60 @@ itself, and a GitHub issue for any failure that says what broke and what to do. 
   own, in raw and JSON-escaped form, and each private-key line too. Fields that are not secret and
   name every table (`project_id`, `type`, the Google endpoints) are left readable. Tested.
 
+## Thread 10: independent audit, browser part (2026-12-09)
+
+The findings and what was run are in `AUDIT.md`. These are the choices made while fixing them.
+
+- **On a phone a finger that moves up or down on the Earth scrolls the page.** The canvas filled the
+  first screen with `touch-action: none`, so a swipe scrolled the page by 0 px and nothing below
+  the Earth could be reached. Now `pan-y pinch-zoom`: up or down is the page's, sideways is the
+  Earth's, two fingers zoom. Cost: a straight up or down drag no longer tilts the Earth on a
+  phone; it tilts once a drag has started sideways. Not taken: keeping the drag and adding a
+  "scroll" button, which leaves the page's most natural gesture broken.
+- **A finger's press changes nothing until it has moved eight pixels.** With the browser deciding
+  scroll or drag, each scroll would otherwise nudge the Earth, drop its label and mark it as turned
+  before the browser took the finger. A cancelled press chooses nothing.
+- **A tap on or beside the labelled city's ring opens that city.** The page opens on New York for
+  an American visitor, and Philadelphia's and Boston's lights lie under New York's ring on a phone.
+  The nearest light won, so a tap where the three lines end opened Philadelphia while the label
+  said "New York · Open". A finger within 24 px of the city the lines run to now opens it. A mouse
+  is unchanged, because its drop moves the label to the light it is over before the click. Cost: a
+  neighbour that close cannot be opened by a tap while the lines are on the larger city; it is
+  reached by turning, by Find or by the index.
+- **Each extended Latin letter is claimed by one font file.** The full Latin Extended files stay as
+  the net (Thread 8, part 10 keeps the nets), but the net's `unicode-range` now leaves out the
+  letters the data uses. Reason: with the letter claimed twice, Firefox fetched the 86 KB net
+  whenever two weights asked for the letter while the cut was still loading. The net's faces moved
+  from `fonts.css` to the generated `fonts-names.css`, because their range now follows the data.
+  The net is also kept away from the three letters the Latin files hold (ı, Œ, œ), or the move
+  would have brought back the Diyarbakır fault.
+- **The cut fonts claim tab, line feed and carriage return.** Safari's engine looks up a font for
+  the line break that opens a paragraph in the source. Claiming the characters in the cut was
+  chosen over trimming every template, which the next new page would forget.
+- **Under forced colours the official voice is the theme's text colour**, except over the picture
+  of the Earth. News and search keep their own colours, which read on a black or a white ground.
+- **A not-found page and a tab icon were added by the audit.** Both were missing and both are
+  mechanical: the page reuses the page head, and the icon is the mark's three lines on night. The
+  art direction can redraw either.
+- **The first-frame test runs in Chromium only.** `link rel="expect"` is Chromium's. In Firefox and
+  Safari's engine the test passed or failed by the timing of the pieces, which tests nothing.
+- **Firefox and Safari's engine are not added to CI here.** `playwright.engines.config.ts` runs
+  them by hand. Adding them to `v3.yml` changes how long every pull request waits, which is the
+  operations thread's to weigh.
+- **A lost graphics context is rebuilt, not replaced by the still picture.** When the browser
+  takes the Earth's WebGL context away and returns it, the globe makes its programs again and the
+  page puts back the lights and the image. Not taken: switching to the still picture, which is one
+  fixed view and would drop the visitor's turn of the Earth, and reloading the page, which would
+  drop a search half typed. The image is fetched again from the browser's cache instead of being
+  kept decoded in memory (about 33 MB for the large picture), and its decoded copy is now released
+  once the graphics card has it. If the programs cannot be made again the Earth stays dark and the
+  rest of the page works, as before.
+- **The lost-context test counts lit points of the picture.** Counting draw calls would pass on the
+  fault, because the calls are still made and the browser refuses them.
+- **Not done here: a deploy for v3.** The audit found that nothing publishes `v3/site` and that the
+  default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
+  workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
+
 ### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
 
 - **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
