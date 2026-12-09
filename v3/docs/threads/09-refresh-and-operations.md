@@ -4,7 +4,7 @@ Model and effort: Opus 5.5, Medium. A follow-up thread uses the same settings.
 
 Waits for: Thread 8.
 
-First, remind Cayden that no second maintainer is named yet (placeholder in the repo `CLAUDE.md`) and ask who it is.
+Cayden is the only maintainer (decided 2026-12-09): build the refresh for one person.
 
 ## Before you start
 

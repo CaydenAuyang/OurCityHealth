@@ -174,7 +174,11 @@ Harmonized country-level indicators, so that every city on the globe holds a rea
 
 ### `status.json`
 
-For every city and voice: `published`, the gate checks that failed, and `freshness`. `as_of` is the date the stale rule is judged on. It comes from `v3/pipeline/config/release.yml`, not the clock, so that a build is repeatable.
+For every city and voice: `published`, the gate checks that failed, and `freshness`. `as_of` is the date the stale rule is judged on. It comes from `v3/pipeline/config/release.yml`, not the clock, so that a build is repeatable. The monthly refresh moves it to the run date.
+
+The stale rule covers every voice. An official series fails its gate's `fresh` check; a news or search file gets a `fresh` check in its gate too (1.4), and when it fails the voice and every category in it are unpublished. All three use the official block's `stale_grace_months`.
+
+`refresh` (1.4, optional): `last_run` (the date of the last monthly refresh, null before the first) and, per voice, `last_updated` (the last date its figures were brought up to date) and `this_run` (`updated`, `unchanged`, `skipped`, `failed`, or null). Read from `v3/pipeline/state/refresh.json`, which the refresh writes.
 
 ### `methods.json`
 
@@ -259,5 +263,6 @@ CI runs it on the built site after `npm run build`.
 | 1.1 | Search area scope gains `metro`, `region` and `country`. Search files gain `area.must_be_named`. The search area check passes for the city or a metro area. |
 | 1.2 | Official `source.license` gains `reuse`, `conditions` and `checked`; `source` gains `attribution`. New file `baseline.json` (its cities carry a GeoNames population for sizing the globe's lights). A city in `cities.json` carries news, search, validation and gaps files only when that voice has data for it, and a city built by the pipeline (not the study) carries official files only for the issues it has data for. `voices.*.area` may be null. |
 | 1.3 | `alignment.json` and `gaps/{city}.json` are built by the v3 method (`v3/docs/ALIGNMENT.md`) and no longer hold the study's pair table and runs. Alignment entries gain `indicator_id`, `n_eff`, `band_reason`, `single_form`, `reliability`, `reliability_class`, `forms`, `rank`, `gap_test`, `backup`; `band` is filled; the pairing `news_search` and the block `city_level` are new; `method` is rewritten. The alignment gate has two checks. Gaps files gain `tests`, and each gap gains `periods`, `size`, `score`, `p`, `published`. A gaps file's `method` gains `summary`, `caution`, `version`, `history` and `smooth_months`. A city has a gaps file when it has news or search. `methods.json` gains `alignment` (the thresholds and the made-up-series results). Search categories gain optional `index` and `index_pull_sd` (added by the search thread; `index` is the second form the gap test needs). Replacing these two files was planned from 1.0, which marked them provisional. One field is gone, `method.bootstrap_reps` in `alignment.json` (now `draws`), and the site did not read it. Nothing the site reads was renamed or removed. |
+| 1.4 | `status.json` gains the optional `refresh` block (the monthly refresh, Thread 9). News and search gates gain a `fresh` check: a voice past its expected update, plus the official grace, is unpublished with every category (the brief's stale rule, applied to every voice). Search and news `freshness.expected_next_by` is unchanged; `stale` now allows the grace, as official series always did. |
 
 Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.

@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.3"
+VERSION = "1.4"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -761,7 +761,25 @@ STATUS = obj(
             )
         ),
         "provenance": PROVENANCE,
-    }
+    },
+    # the monthly refresh's last run, voice by voice (1.4)
+    {
+        "refresh": obj(
+            {
+                "last_run": nullable(DATE),
+                "voices": map_of(
+                    obj(
+                        {
+                            "last_updated": nullable(DATE),
+                            "this_run": {
+                                "enum": ["updated", "unchanged", "skipped", "failed", None]
+                            },
+                        }
+                    )
+                ),
+            }
+        )
+    },
 )
 
 METHODS = obj(
