@@ -2,7 +2,7 @@
  "fingertips_life_expectancy.csv": {
   "url": "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:02Z",
+  "retrieved_utc": "2026-12-09T01:05:41Z",
   "status": 200,
   "error": null,
   "sha256": "4663feb99d0a855e47123a66264457cad00b459231c24f3379503261bd694bb4",
@@ -11,7 +11,7 @@
  "nomis_aps.csv": {
   "url": "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=1778385135,1778385142,1778385147,1778385157,1778385245&date=latestMINUS120-latest&variable=84&measures=20599&select=date,date_name,geography_code,geography_name,obs_value,obs_status",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:59Z",
+  "retrieved_utc": "2026-12-09T01:05:38Z",
   "status": 200,
   "error": null,
   "sha256": "dbfcb087aa40544098f9a6d23827c4e38469a4935e877c796f5e10f42a146406",
@@ -20,7 +20,7 @@
  "nomis_claimant.csv": {
   "url": "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.data.csv?geography=1778385135,1778385142,1778385147,1778385157,1778385245&date=latestMINUS200-latest&gender=0&age=0&measure=2&measures=20100&select=date,date_name,geography_code,geography_name,obs_value,obs_status",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:00Z",
+  "retrieved_utc": "2026-12-09T01:05:39Z",
   "status": 200,
   "error": null,
   "sha256": "62f426031c454420baf63ac4ed4a3bb500dd946c972e4f43ec86e270d1f1d1de",
@@ -29,10 +29,10 @@
  "nomis_la_list.json": {
   "url": "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1/geography/TYPE424.def.sdmx.json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:57Z",
+  "retrieved_utc": "2026-12-09T01:05:37Z",
   "status": 200,
   "error": null,
-  "sha256": "93365685b8dc5eb4505759091bfdb8f83f21dcf1b33e07e6b9aaeed6a4eb41eb",
+  "sha256": "3ce13b362371f95cc42bfe005eda501453fac6df4a1294cab6656f74288324c3",
   "bytes": 130850
  }
 }

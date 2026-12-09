@@ -1,0 +1,28 @@
+{
+ "data_version": "2026.12.1",
+ "as_of": "2026-12-09",
+ "steps": [
+  {"step": "release", "outcome": "updated", "summary": "as_of 2026-12-09, data version 2026.12.1", "log": ""},
+  {"step": "official", "outcome": "updated", "summary": "fetched every source", "log": "BLS_API_KEY: works (REQUEST_SUCCEEDED)\nCENSUS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: works (HTTP 200)\n\nworldbank: fetching\nworldbank: 0 failed download(s)\nus: fetching\n  74 BLS series\nus: 0 failed download(s)\nuk: fetching\n  birmingham: Birmingham E08000025\n  liverpool: Liverpool E08000012\n  glasgow: Glasgow City S12000049\n  sheffield: Sheffield E08000019\n  leeds: Leeds E08000035\nuk: 0 failed download(s)\neurostat: fetching\neurostat: 0 failed download(s)\nstudy_refetch: fetching\n  FAILED study_refetch/hkeaa-hkdesstat-result-table3-2026.catalogue.json: 404 HTTP 404 https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2026\nstudy_refetch: 0 failed download(s)"},
+  {"step": "news", "outcome": "skipped", "summary": "not run in GitHub Actions: secrets not stored: OCH_GCP_SA_JSON, ANTHROPIC_API_KEY", "log": ""},
+  {"step": "search", "outcome": "skipped", "summary": "not run in GitHub Actions: Google Trends refuses cloud addresses; pulls run on the Mac and reach v3 through the search branch. Pull plan: 0 of 1327 jobs have 3 pulls", "log": ""},
+  {"step": "build", "outcome": "updated", "summary": "data rebuilt and valid", "log": "wrote 562 files to /home/runner/work/OurCityHealth/OurCityHealth/v3/data\n\ndata matches the contract\n\nwrote /home/runner/work/OurCityHealth/OurCityHealth/v3/docs/feasibility/coverage.md\n\nlate series: 235; source_delay 208, left_out 19, study 8\nwrote /home/runner/work/OurCityHealth/OurCityHealth/v3/docs/feasibility/stale.md"},
+  {"step": "official-check", "outcome": "unchanged", "summary": "ten random values per source match", "log": "worldbank: 10 of 10 match (pool 26295, seed 20261209)\nus: 40 of 40 match (pool 20450, seed 20261209)\n  acs: 10 of 10 (pool 1760)\n  bls: 10 of 10 (pool 13529)\n  epa: 10 of 10 (pool 831)\n  fbi: 10 of 10 (pool 4330)\nuk: 10 of 10 match (pool 1630, seed 20261209)\neurostat: 10 of 10 match (pool 4249, seed 20261209)"}
+ ],
+ "checks": {
+  "tests": {
+   "outcome": "passed",
+   "summary": "passed",
+   "log": ""
+  },
+  "site": {
+   "outcome": "passed",
+   "summary": "passed",
+   "log": ""
+  }
+ },
+ "changes": {
+  "now_hidden": [],
+  "now_shown": []
+ }
+}

@@ -61,7 +61,7 @@
  "freshness": {
   "last_period_end": "2026-10-31",
   "expected_next_by": "2026-12-31",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-09",
   "stale": false
  },
  "components": [
@@ -1017,7 +1017,7 @@
   "freshness": {
    "last_period_end": "2026-10-31",
    "expected_next_by": "2026-12-31",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-09",
    "stale": false
   },
   "components": [
