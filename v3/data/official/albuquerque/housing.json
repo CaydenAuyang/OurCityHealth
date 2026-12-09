@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "Census Bureau data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-07", "2026-12-09"],
   "fallback_used": null,
   "attribution": "Source: US Census Bureau"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-07", "2026-12-09"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
  "release_lag_months": 9.0,
@@ -59,7 +59,7 @@
  "freshness": {
   "last_period_end": "2025-12-31",
   "expected_next_by": "2027-09-30",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-09",
   "stale": false
  },
  "components": [
