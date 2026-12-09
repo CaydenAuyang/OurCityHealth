@@ -895,6 +895,10 @@ test.describe('/ the globe', () => {
   });
 
   test('at rest the page asks for no frames and draws nothing, and the pointer wakes it', async ({ page }) => {
+    // This counts frames and draws; it does not time them. Its waits add up to about half the
+    // usual thirty seconds on a fast machine, and on CI's runner, which draws the Earth in
+    // software, the phone shape ran past thirty now and then. Three times the usual time.
+    test.slow();
     await page.addInitScript(() => {
       const count = { frames: 0, draws: 0 };
       (window as unknown as { ochCount: typeof count }).ochCount = count;
