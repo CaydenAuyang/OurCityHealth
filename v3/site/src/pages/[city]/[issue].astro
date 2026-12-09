@@ -16,6 +16,7 @@ import { indexToYm } from '../../lib/series';
 import { loadQuestions } from '../../lib/questions';
 import { rankingFor } from '../../lib/rankings';
 import { cityCard } from '../../lib/share';
+import { chanceNote, observationSentence, voiceNotes } from '../../lib/voice-notes';
 
 export function getStaticPaths() {
   return listedCities().flatMap((city) => city.issues.map((issue) => ({ params: { city: city.id, issue: issue.id }, props: { city, issue } })));
@@ -42,7 +43,17 @@ const sourceLinks = (o?.links ?? []).map((stored, i) => {
   return { href, note: note.join(' '), short: tail ? `${host(href)} / ${tail}` : host(href), full: decodeURI(href).replace(/^https?:\/\//, ''), ptr: `${o!.file}#/source/links/${i}` };
 });
 const linkLabel = (l: (typeof sourceLinks)[number]) => (sourceLinks.filter((x) => x.short === l.short).length > 1 ? l.full : l.short);
-const gaps = issue.gaps.filter((g) => issue[g.voice]?.drawn && o).sort((a, b) => b.end - a.end);
+// Where the drawn lines parted: described in words, always with the note that a split like this
+// can happen by chance. A confirmed gap is listed among them; one the formal test found that
+// matches no described stretch keeps its own list below.
+const observations = issue.observations;
+const gaps = issue.gaps
+  .filter((g) => issue[g.voice]?.drawn && o)
+  .filter((g) => !observations.some((x) => x.voice === g.voice && x.start <= g.end && g.start <= x.end))
+  .sort((a, b) => b.end - a.end);
+// What each voice drawn here can and can't tell you (config/voice-notes.ts).
+const notes = voiceNotes(issue);
+const VOICE_NAME = { official: 'Official figure', news: 'News', search: 'Search' } as const;
 
 const offByT = o ? o.components.map((k) => new Map(k.display.map((p) => [p.t, p]))) : [];
 const news = issue.news?.drawn ? issue.news : undefined;
@@ -263,6 +274,23 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     }
 
     {
+      notes.length > 0 && (
+        <section class="block" aria-labelledby="know-h" data-reveal data-voice-notes>
+          <h2 id="know-h">{notes.length > 1 ? 'What each voice can and can’t tell you' : 'What this figure can and can’t tell you'}</h2>
+          <div class="know">
+            {notes.map((n) => (
+              <div class="know__voice" data-voice-note={n.voice}>
+                <h3 class="know__who"><i class={`mark mark--${n.voice}`} aria-hidden="true" />{VOICE_NAME[n.voice]}</h3>
+                <p><span class="know__lead">It can tell you.</span> <Parts parts={n.can} /></p>
+                <p><span class="know__lead">It can’t tell you.</span> <Parts parts={n.cant} /></p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
       drawnVoices.length > 1 && (
     <section class="block block--noted" aria-labelledby="score-h" data-reveal>
       <h2 id="score-h">Do the voices move together?</h2>
@@ -293,6 +321,24 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
         )
       }
     </section>
+      )
+    }
+    {
+      observations.length > 0 && (
+        <section class="block" aria-labelledby="parted-h" data-reveal data-observations>
+          <h2 id="parted-h">Where the lines parted</h2>
+          <div class="parted">
+            <ul class="parted__list">
+              {observations.map((x) => (
+                <li class="parted__item" data-confirmed={x.confirmed ? 'true' : undefined}>
+                  <i class={`mark mark--${x.voice}`} aria-hidden="true" />
+                  <span><Parts parts={observationSentence(x, issue)} />{x.confirmed && <strong class="parted__confirmed"> Confirmed by the formal gap test.</strong>}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="parted__chance" data-chance>{chanceNote(observations)}</p>
+          </div>
+        </section>
       )
     }
     {
@@ -788,6 +834,69 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
   }
   .table {
     margin-top: var(--s-5);
+  }
+  /* What each voice can and can't tell you: one column a voice, in the body size. */
+  .know {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-6) var(--s-7);
+    font-size: var(--t-body);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .know__voice {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+  .know__who {
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+  .know__lead {
+    font-weight: 600;
+  }
+  /* Where the lines parted: each stretch a sentence, then the note that always goes with them. */
+  .parted {
+    display: grid;
+    gap: var(--s-4);
+    max-width: 40em;
+  }
+  .parted__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: calc(var(--read) * 0.8);
+    line-height: 1.3;
+  }
+  .parted__item {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.62em;
+    border-top: 1px solid var(--line);
+  }
+  .parted__item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .parted__item .mark {
+    width: 1.4rem;
+    margin: 0;
+    border-top-width: 2px;
+    align-self: start;
+    margin-top: 0.6em;
+  }
+  .parted__item .mark--search {
+    border-top-width: 2.5px;
+  }
+  .parted__confirmed {
+    font-weight: 600;
+  }
+  .parted__chance {
+    color: var(--fg-2);
+    font-size: var(--t-body);
+    line-height: 1.5;
+    text-wrap: pretty;
   }
   .short {
     display: grid;

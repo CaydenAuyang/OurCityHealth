@@ -883,6 +883,80 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
   starts no push workflow, and a reusable-workflow call is the documented way around it with no
   personal token.
 
+### Thread 8, part 11: what each voice can tell you, and where the lines parted (2026-12-09)
+
+Cayden's framing (2026-12-09): the site informs and educates; it makes no claim and has no
+headline finding. Two changes follow on every issue page.
+
+- **Where the lines parted is computed in the pipeline, not on the page.** The dates in a sentence
+  must trace to a data file (rule 1), so the stretches are written to each gaps file as
+  `observations`, beside `tests` and `gaps`. The site reads them; it computes nothing.
+- **The description uses the gap rule's own settings and nothing new.** A stretch is six months or
+  more in which the yearly change in each 12-month average (the lines a page draws) moved in
+  opposite directions, each by at least half its own usual yearly swing: `min_months`, `min_size`
+  and `smooth_months` of `gaps_v2` in thresholds.yml, read as committed. No value was added or
+  changed. What differs is that it reads the one form a page draws (the share), runs no redraws,
+  has no p-value and no false-discovery step. That makes it a description of the lines, not a
+  third version of the gap rule: it confirms nothing and is never called a gap.
+- **A stretch ends where the official line turns.** A gap run only asks that the two move apart,
+  so one run can hold the official figure falling and then rising. A sentence says which way each
+  line went, so a stretch is cut where the official direction changes.
+- **Only pairs that passed the alignment gate are described** (48 months and 8 periods). Standing a
+  change against its own usual swing needs enough history to know the usual swing, and the gate
+  is the committed definition of enough.
+- **A stretch is listed only where both lines are drawn on the page**, and only if it ends inside
+  the score's months. Hidden voices hide their stretches, so the launch freeze needs no change here.
+- **The words.** "From April to November 2023, news coverage of the economy ran higher than a
+  year earlier, while the unemployment rate ran lower." Dates are the stored months; the measure's
+  name in the sentence is written by hand per measure (config/voice-notes.ts, `phrase`) with no
+  digits. Where lower is worse ("on-time performance ran higher") the sentence adds "which is
+  better" or "which is worse", or two highs would read as agreement. Price measures read "price
+  rises ran faster" or "slower".
+- **Against a year earlier, not "rose" or "fell" (pre-merge review, 2026-12-09).** The first
+  wording said "rose" and "fell", which reads as movement within the stated months. The data says
+  something else: in every month of a stretch, each drawn 12-month average stood above or below
+  its own value twelve months before. A line can do that while moving the other way inside the
+  stretch. Of the published stretches with a drawn 12-month level line on both sides, five of nine
+  did, two of them on stretches a page shows: New York's economy news line fell from April to
+  November 2023 while the sentence said coverage rose, and Hong Kong's economy search line edged
+  down from May 2022 to February 2023 while the sentence said searches rose. "Ran higher (lower)
+  than a year earlier" is what the data holds. "Ran" needs no agreement, so one verb fits singular
+  and plural measures.
+- **Issue page slugs keep the underscore** (`/new-york/cost_of_living/`). Three tests turned issue
+  ids into hyphen slugs, got no page for the cost of living and skipped it without failing. They
+  now use the id, and the stretch test fails if a page is missing.
+- **Notes by indicator id where a short title is shared.** "Private rent index" names Hong Kong's
+  RVD index and London's ONS index. Keyed by short title alone, London's page said subdivided flats
+  are left out, which is about Hong Kong. `officialNotesById` holds a note per indicator id for
+  those two; every other measure still goes by short title.
+- **The chance note is always there, under the list:** "Over this much history, a split like this
+  can happen by chance, so it does not show that either voice got it wrong." Then what the formal
+  test said: it has not confirmed this one, or it confirmed the ones marked. "Confirmed" appears
+  only where a gap the test listed overlaps the stretch (`confirmed: true` in the data). Today no
+  stretch is confirmed, because `gaps` is empty in every file.
+- **No shaded band on the chart for a described stretch.** The bands stay for confirmed gaps. A
+  band would look like a finding, and the sentence already gives the dates.
+- **A confirmed gap that matches no described stretch keeps the old list** ("Where the voices
+  parted"), so nothing the test finds can go unsaid.
+- **What each voice can and can't tell you** is a section after the chart, one column per drawn
+  voice. Official notes are written for each measure (34 short titles), news and search notes for
+  each issue, by hand, with no digits. The data adds the parts that are facts about this city:
+  the area the figure covers (city, metro, wider or part of the city, with its traced name, so a
+  city-wide figure says it hides neighbourhoods), how late it comes out (the file's
+  `release_lag_months`, traced), and for news how many of the panel's outlets published in the
+  first month against the latest, where that number fell. A measure with no written note gets
+  the data-made parts only. Hidden voices get no note, as they get no line.
+- **Contract 1.5.** Gaps files gain `observations` and `method.observations`. Adding a field is a
+  minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
+  nothing else in them changed.
+- **The lead-lag readings from the angles work are not in the notes yet.** They were offered as
+  input (PR 35): searches move with unemployment and prices in the same month, price searches
+  trail the inflation figure by about three months, and search does not lead official figures.
+  They are a write-up under `v3/docs/explore/` and nothing under `v3/data/` holds them, so a
+  figure from them could not be traced, and a sentence built on them would be a finding before
+  its own review. Once they are merged as data, the search notes for the economy and the cost of
+  living are the place for them, in the same inform-not-claim wording.
+
 ## Exploring angles in the three voices (2026-12-09)
 
 Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
@@ -890,9 +964,10 @@ convincing; the site informs, it does not make a claim). Nothing here touches `v
 site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
 
 - **Lead score instead of a "does the past predict" test.** A test of whether past search
-  predicts the official figure beyond its own past mistakes "less noisy" for "earlier". The lead
-  score compares the correlation k periods before with k periods after, which a same-month
-  relation keeps equal whatever the noise.
+  predicts the official figure beyond the figure's own past mistakes "less noisy" for "earlier":
+  when both see the same month and search is noisier, it calls an official lead that is not
+  there. The lead score compares the correlation k periods before with k periods after, which a
+  same-month relation keeps equal whatever the noise.
 - **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
   called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
   keep the same-month relation and shuffle the rest find it in 92%, and call false leads at about
