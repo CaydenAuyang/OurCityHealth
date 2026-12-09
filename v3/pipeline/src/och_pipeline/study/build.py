@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import __version__, config, facts, gates
+from .. import __version__, config, facts, freshness, gates
 from .. import pairs as P
 from ..alignment import build as alignment_build
 from ..alignment import calibrate as alignment_calibrate
@@ -669,12 +669,25 @@ def build_validation(ctx: Context, code: str) -> dict:
 
 # ------------------------------------------------------------------ whole build
 def _monthly_freshness(ctx: Context, last_month: str, lag: int) -> dict:
-    expected = add_months(last_month + "-01", 1 + lag)
+    return freshness.monthly(
+        ctx.as_of, last_month, lag, int(ctx.gates["official"]["stale_grace_months"])
+    )
+
+
+def _refresh_block() -> dict | None:
+    """The monthly refresh's last run, from ``state/refresh.json`` (Thread 9)."""
+    path = config.CONFIG_DIR.parent / "state" / "refresh.json"
+    if not path.exists():
+        return None
+    import json  # noqa: PLC0415
+
+    st = json.loads(path.read_text(encoding="utf-8"))
     return {
-        "last_month": last_month,
-        "expected_next_by": expected,
-        "as_of": ctx.as_of,
-        "stale": ctx.as_of > expected,
+        "last_run": st.get("last_run"),
+        "voices": {
+            v: {"last_updated": x.get("last_updated"), "this_run": x.get("this_run")}
+            for v, x in sorted(st.get("voices", {}).items())
+        },
     }
 
 
@@ -702,16 +715,19 @@ def build_all() -> dict[str, str]:
         docs[f"validation/{cid}.json"] = (
             pulled["validation"] if pulled else build_validation(ctx, code)
         )
-        for k, c in news["categories"].items():
-            published[(cid, k, "news")] = c["published"]
-        for k, c in search["categories"].items():
-            published[(cid, k, "search")] = c["published"]
         news_fresh = _monthly_freshness(
             ctx, news["months"][-1], ctx.gates["news"]["release_lag_months"]
         )
         search_fresh = _monthly_freshness(
             ctx, search["months"][-1], ctx.gates["search"]["release_lag_months"]
         )
+        # The stale-data rule: a voice past its expected update hides itself (Thread 9).
+        freshness.apply(news, news_fresh)
+        freshness.apply(search, search_fresh)
+        for k, c in news["categories"].items():
+            published[(cid, k, "news")] = c["published"]
+        for k, c in search["categories"].items():
+            published[(cid, k, "search")] = c["published"]
         status_cities[cid] = {
             "official": {
                 k: {
@@ -814,6 +830,9 @@ def build_all() -> dict[str, str]:
         "cities": status_cities,
         "provenance": ctx.provenance(),
     }
+    refresh = _refresh_block()
+    if refresh is not None:
+        docs["status.json"]["refresh"] = refresh
     docs["methods.json"] = build_methods(ctx)
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()

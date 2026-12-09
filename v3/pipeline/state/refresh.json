@@ -1,0 +1,10 @@
+{
+ "last_run": null,
+ "data_version": "2026.12.0",
+ "note": "Written by the monthly refresh (python -m och_pipeline refresh run). Seeded 2026-12-09 from the last manual pulls: official snapshots fetched 2026-12-08 (Thread 4), news retrieved 2026-12-07 (inputs/news/meta.json), search from the study's results of 2026-11-18.",
+ "voices": {
+  "news": {"last_updated": "2026-12-07", "this_run": null},
+  "official": {"last_updated": "2026-12-08", "this_run": null},
+  "search": {"last_updated": "2026-11-18", "this_run": null}
+ }
+}

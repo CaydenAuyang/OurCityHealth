@@ -726,3 +726,49 @@ recommended, under Cayden's autonomy rule.
   York's page.
 - **The playheads use the same cut-aware averages as the chart** (`meanBetweenCuts` in
   `lib/series.ts`), so a readout never shows an average the line does not draw.
+## Thread 9: refresh and operations (2026-12-09)
+
+Cayden's decision (2026-12-09): he is the only maintainer. The second-maintainer placeholder is
+dropped. The refresh is built for one person: a fully automated monthly run, stale data that hides
+itself, and a GitHub issue for any failure that says what broke and what to do. How it works:
+`v3/docs/REFRESH.md`.
+
+- **News and search follow the stale rule too.** The brief says a series past its expected update
+  is hidden. Only official series did that; news and search computed `stale` in `status.json` but
+  stayed published. Now a news or search file gets a `fresh` check, and a stale voice is unpublished
+  with every category (contract 1.4). This adds no threshold and moves none: it reuses the official
+  block's frozen `stale_grace_months` (1) and each voice's existing `release_lag_months`. The grace's
+  reason (we refresh monthly) holds for every voice. No published voice changed on today's data.
+- **The date moves even when a source fails.** A failed step never stops the run, so every voice
+  past its deadline hides on the first refresh after it. This is what makes a missing secret safe.
+- **Missing secrets skip, they do not fail.** No issue, no false alarm. The PR and the Status page
+  say which voice was not refreshed. Reason: Cayden asked for no alarms he cannot act on, and a
+  stale voice already removes itself.
+- **News is extended month by month in Actions**, not re-pulled. Same panels, city areas, extract,
+  sample and labeler as the full pull, into `*_refresh` tables so the full pull's tables are never
+  replaced. Validation is not redone monthly: it measures the labeler and the panel, which did not
+  change. A different labeler model stops the step (rule 5 needs a bridge sample). `city_areas.json`
+  (each city's GDELT first-level area, 20 KB, public) was copied from the Mac's work folder into
+  `inputs/news/` because Actions has no work folder.
+- **Money caps per run**: $1 of BigQuery (one month scans about 20 GB, inside the free tier) and $8
+  of labeling (about $3 for 172 cities at the measured rate). Over a cap the step fails with an
+  issue saying so. Both spend credit, never a card, unless the free tier is used up.
+- **Search is not run in Actions.** Trends returns 429 to cloud addresses (Thread 6). Pulls stay on
+  the Mac; search hides itself if they stop. When the Trends API is granted, its key goes in
+  `config/refresh.yml` and a search step follows.
+- **The data PR merges itself into the branch it ran on** when all checks pass and every changed
+  file is data. Reason: without it a stale voice stays on the site until someone presses merge,
+  which defeats "hides itself". A failed fetch does not block (old figures are still valid); a
+  failed build, value check, test or site check does. Into `main` only with `auto_merge_main: true`,
+  which is Cayden's launch decision, so it is off.
+- **Schedule: the 3rd at 06:17 UTC.** Most monthly publishers have released the previous month by
+  then. GitHub runs schedules only from the default branch, so the cron fires once v3 reaches
+  `main`. Until launch, a `[refresh]` commit on a `claude/**` or `v3-*` branch runs it.
+- **The refresh workflow is its own file**, `.github/workflows/v3-refresh.yml`, so its triggers
+  (schedule, contents and issue write access) stay out of CI. The protected-paths check now allows
+  `.github/workflows/v3*.yml`.
+- **Data versions**: `YYYY.MM.N`, a run record in `v3/pipeline/runs/refresh/`, and a git tag
+  `data-<version>` on each merged refresh. Rollback is a revert of that merge.
+- **Status page** gains a "Monthly update" section: when the last refresh ran and when each voice
+  was last brought up to date, read from `status.json` `refresh` (seeded from the last hand pulls:
+  official 2026-12-08, news 2026-12-07, search 2026-11-18).
