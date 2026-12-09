@@ -913,3 +913,10 @@ headline finding. Two changes follow on every issue page.
 - **Contract 1.5.** Gaps files gain `observations` and `method.observations`. Adding a field is a
   minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
   nothing else in them changed.
+- **The lead-lag readings from the angles work are not in the notes yet.** They were offered as
+  input (draft PR 35): searches move with unemployment and prices in the same month, price searches
+  trail the inflation figure by about three months, and search does not lead official figures.
+  They sit on an unmerged branch and nothing under `v3/data/` holds them, so a figure from them
+  could not be traced, and a sentence built on them would be a finding before its own review.
+  Once they are merged as data, the search notes for the economy and the cost of living are the
+  place for them, in the same inform-not-claim wording.
