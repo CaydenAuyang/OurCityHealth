@@ -9,6 +9,7 @@ are never averaged with new ones.
 from __future__ import annotations
 
 import hashlib
+import json
 from urllib.parse import quote
 
 from .. import gazetteer
@@ -59,6 +60,19 @@ def study_index_sets() -> dict[str, tuple[str, str, dict[str, str]]]:
     return out
 
 
+DATA_DIR = config.SEARCH_DIR.parents[2] / "data"
+
+
+def official_pairs() -> set[tuple[str, str]]:
+    """(city, issue) pairs with a published official figure in v3/data."""
+    out = set()
+    for f in sorted((DATA_DIR / "official").glob("*/*.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        if doc.get("published"):
+            out.add((doc["city"], doc["issue"]))
+    return out
+
+
 def build_plan() -> dict:
     p = config.pulls()
     requests = p["requests"]
@@ -95,13 +109,22 @@ def build_plan() -> dict:
             for c in T.search_issues():
                 add(area.geo, area.area, index_request(c), [c], [T.item(sets[c])], area.city)
 
-    # Order of need inside a phase: study cities first, then by the largest city a job serves.
+    # Order of need: an index job whose set has a published official figure to pair with goes
+    # first, because only those can enter alignment's gap test; then study cities; then by the
+    # largest city a job serves.
+    paired = official_pairs()
+
+    def pairs(job: dict) -> bool:
+        return job["phase"] == "index" and any(
+            (c, job["categories"][0]) in paired for c in job["cities"]
+        )
+
     def size(job: dict) -> float:
         if any(c in study for c in job["cities"]):
             return float("inf")
         return max(population.get(c, 0) for c in job["cities"])
 
-    ranked = sorted(jobs.values(), key=lambda j: (-size(j), j["id"]))
+    ranked = sorted(jobs.values(), key=lambda j: (not pairs(j), -size(j), j["id"]))
     for i, job in enumerate(ranked, 1):
         job["priority"] = i
     return {

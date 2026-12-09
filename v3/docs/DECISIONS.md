@@ -173,6 +173,10 @@ The alignment thread found that in a shared request a small set's index barely m
 
 So that most sets get a usable index, the plan adds one request per set per area. That is 1,089 jobs (119 areas plus Hong Kong and New York, 9 sets each), next to the 238 shared jobs, or about 2,200 more pulls at two each. They run on the Mac after every shared request has its two pulls, so they never delay the shares. Study cities go first, then the biggest cities. At the Mac's pace so far (about 300 pulls a day when Google doesn't block), they take a week or more. A granted Trends API would shorten that. Hong Kong and New York use the study's term sets, so the index measures the same searches as the study's shares. The pulls run to November 2026, while the study's end at October. London is left out because its area fails the gate. Grouping sets of similar size into fewer requests would cost a third as many pulls. It was not chosen, because the groups would differ by city and would be chosen from data already seen. A request that Trends answers twice with "not enough data" is dropped instead of being retried every round, because one-set requests for small places will hit that.
 
+### 2026-12-09: One-set requests with an official figure to pair with are pulled first
+
+The alignment thread pointed out that a set's index can enter the gap test only when its city and issue have a published official figure. 221 of the 1,089 one-set jobs qualify (442 pulls at two each). The plan now ranks those first (`official_pairs()` in `search/plan.py` reads `published` in `v3/data/official/`), so the gap test gets its inputs in two to three days instead of after the whole queue. The order depends only on which official figures are published, not on any search value. The plan is regenerated when official data changes, and a test keeps it current.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
