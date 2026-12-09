@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-09"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-09"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2020-09", "end": null, "kind": "method", "note": "Las Vegas Metropolitan Police Department moved to the FBI's incident-based reporting (NIBRS) from 2020-09; counts before and after are not fully comparable."}
@@ -61,7 +61,7 @@
  "freshness": {
   "last_period_end": "2026-07-31",
   "expected_next_by": "2026-10-31",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-09",
   "stale": true
  },
  "components": [

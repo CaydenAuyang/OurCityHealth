@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-09"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-09"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
  "release_lag_months": 2.0,
@@ -59,7 +59,7 @@
  "freshness": {
   "last_period_end": "2026-09-30",
   "expected_next_by": "2026-12-31",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-09",
   "stale": false
  },
  "components": [

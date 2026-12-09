@@ -2,7 +2,7 @@
  "hk-hkpf-figs-police-in-figures-crimes.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hk-hkpf-figs-police-in-figures-crimes",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:22Z",
+  "retrieved_utc": "2026-12-09T19:09:31Z",
   "status": 200,
   "error": null,
   "sha256": "2d898a07a4374d5a2692b67ceaf66a763d734c9437ee029cf3a9083689031757",
@@ -11,7 +11,7 @@
  "hk-hkpf-figs-police-in-figures-crimes.json": {
   "url": "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:24Z",
+  "retrieved_utc": "2026-12-09T19:09:32Z",
   "status": 200,
   "error": null,
   "sha256": "3036b40d3b4c5046c30e0f351543f2bb2b2520e47e6e130d5e3e1f7afea0e71b",
@@ -20,7 +20,7 @@
  "hkeaa-hkdesstat-result-table3-2017.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2017",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:25Z",
+  "retrieved_utc": "2026-12-09T19:09:33Z",
   "status": 200,
   "error": null,
   "sha256": "9c5403fbf860aad2f9b197ad553770a33294e06ec8fabe8205f9d4e05bdc2562",
@@ -29,7 +29,7 @@
  "hkeaa-hkdesstat-result-table3-2017.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2017_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:25Z",
+  "retrieved_utc": "2026-12-09T19:09:33Z",
   "status": 200,
   "error": null,
   "sha256": "ed568b3d1373946fe69c502e045890a5dd39164d533a2b174f3d070168ae1e1e",
@@ -38,7 +38,7 @@
  "hkeaa-hkdesstat-result-table3-2018.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2018",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:26Z",
+  "retrieved_utc": "2026-12-09T19:09:34Z",
   "status": 200,
   "error": null,
   "sha256": "a8b37efeb6e3fea8993546ca37d1b634854d2dbd1cb682dbde5a820106fb6b46",
@@ -47,7 +47,7 @@
  "hkeaa-hkdesstat-result-table3-2018.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2018_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:28Z",
+  "retrieved_utc": "2026-12-09T19:09:35Z",
   "status": 200,
   "error": null,
   "sha256": "25992c4515783676ba33f17467b58253709e5af057a35c0fad87fdeb572ecf64",
@@ -56,7 +56,7 @@
  "hkeaa-hkdesstat-result-table3-2019.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2019",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:29Z",
+  "retrieved_utc": "2026-12-09T19:09:36Z",
   "status": 200,
   "error": null,
   "sha256": "c5b035e5b39e9750ade96806da0737f6e98b2f45f050a9698d3eb41c2c94ab3b",
@@ -65,7 +65,7 @@
  "hkeaa-hkdesstat-result-table3-2019.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2019_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:30Z",
+  "retrieved_utc": "2026-12-09T19:09:36Z",
   "status": 200,
   "error": null,
   "sha256": "cff940f61d39d87fef686f75bc8ef9e669bd9effd93167807ac42f7ecbc1260d",
@@ -74,7 +74,7 @@
  "hkeaa-hkdesstat-result-table3-2020.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2020",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:31Z",
+  "retrieved_utc": "2026-12-09T19:09:37Z",
   "status": 200,
   "error": null,
   "sha256": "5221f0ad320c48ccac571cb80fe2324df2c4ce44621656ebba7c16b360a1bebe",
@@ -83,7 +83,7 @@
  "hkeaa-hkdesstat-result-table3-2020.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2020_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:32Z",
+  "retrieved_utc": "2026-12-09T19:09:38Z",
   "status": 200,
   "error": null,
   "sha256": "b15107214a471248e7efce41319da63b2560dca1f9bb095fdd491c06ca395060",
@@ -92,7 +92,7 @@
  "hkeaa-hkdesstat-result-table3-2021.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2021",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:33Z",
+  "retrieved_utc": "2026-12-09T19:09:39Z",
   "status": 200,
   "error": null,
   "sha256": "e156bb1f93aa4372974fe406a16952a19cc8d1bda56e066f12f9d50aaaec1303",
@@ -101,7 +101,7 @@
  "hkeaa-hkdesstat-result-table3-2021.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2021_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:34Z",
+  "retrieved_utc": "2026-12-09T19:09:39Z",
   "status": 200,
   "error": null,
   "sha256": "4695877315ec52a3bd9963a07fed941dda619a8dcfe1c5014e4be1d24e54180f",
@@ -110,7 +110,7 @@
  "hkeaa-hkdesstat-result-table3-2022.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2022",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:35Z",
+  "retrieved_utc": "2026-12-09T19:09:40Z",
   "status": 200,
   "error": null,
   "sha256": "7260d15934f332c2bbfe17f9fbbdd569cab35e6f7ad146d6190b30cd2d649a89",
@@ -119,7 +119,7 @@
  "hkeaa-hkdesstat-result-table3-2022.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2022_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:36Z",
+  "retrieved_utc": "2026-12-09T19:09:41Z",
   "status": 200,
   "error": null,
   "sha256": "ff8dce63027aa70451887a9e8d78fc435fdc8c4a30c7313b12e171a29cc29988",
@@ -128,7 +128,7 @@
  "hkeaa-hkdesstat-result-table3-2023.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2023",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:37Z",
+  "retrieved_utc": "2026-12-09T19:09:42Z",
   "status": 200,
   "error": null,
   "sha256": "44ee10fd7f33666ba4f67e026055bd8d6916c919c7c268e59b74381568c77c2c",
@@ -137,7 +137,7 @@
  "hkeaa-hkdesstat-result-table3-2023.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2023_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:38Z",
+  "retrieved_utc": "2026-12-09T19:09:42Z",
   "status": 200,
   "error": null,
   "sha256": "26be4a2c26f23b0b905cc90308d2c44ceb35d482cb87f00f429ba74829d2e38c",
@@ -146,7 +146,7 @@
  "hkeaa-hkdesstat-result-table3-2024.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2024",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:39Z",
+  "retrieved_utc": "2026-12-09T19:09:44Z",
   "status": 200,
   "error": null,
   "sha256": "a9aab185c7d8d0b2fec9255711a42bedcf8a48a5777d1ffd0ceeefbec4e42652",
@@ -155,7 +155,7 @@
  "hkeaa-hkdesstat-result-table3-2024.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2024_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:41Z",
+  "retrieved_utc": "2026-12-09T19:09:44Z",
   "status": 200,
   "error": null,
   "sha256": "91d8188e5967afa11a2397a6746653c58e463e70b73d0f9f05ad4223748bc081",
@@ -164,7 +164,7 @@
  "hkeaa-hkdesstat-result-table3-2025.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2025",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:42Z",
+  "retrieved_utc": "2026-12-09T19:09:45Z",
   "status": 200,
   "error": null,
   "sha256": "0c4c87c9b7030f94698cc524f484535714934439651a91c2fe1839f30668a437",
@@ -173,7 +173,7 @@
  "hkeaa-hkdesstat-result-table3-2025.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2025_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-07T21:01:42Z",
+  "retrieved_utc": "2026-12-09T19:09:46Z",
   "status": 200,
   "error": null,
   "sha256": "ffdd693e7e693272533c233a0b8ccc2dd803ea051eb5d87f3bb79de7dadc0e2a",
@@ -183,7 +183,7 @@
   "last_failure": {
    "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2026",
    "post": null,
-   "retrieved_utc": "2026-12-07T21:01:42Z",
+   "retrieved_utc": "2026-12-09T19:09:46Z",
    "status": 404,
    "error": "HTTP 404"
   }
@@ -191,55 +191,55 @@
  "nyc_economy_main_1976-1985.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1976\", \"endyear\": \"1985\"}",
-  "retrieved_utc": "2026-12-07T20:44:28Z",
+  "retrieved_utc": "2026-12-09T19:09:29Z",
   "status": 200,
   "error": null,
-  "sha256": "09849aa1ba228c6f74c3c06d5acb3962754d5068eb9bb49f911ef2271ff06e74",
+  "sha256": "9cafd558b068c0182246823ad42584b863f8f1d6a31534d422dd3d48b601ba00",
   "bytes": 10264
  },
  "nyc_economy_main_1986-1995.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1986\", \"endyear\": \"1995\"}",
-  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "retrieved_utc": "2026-12-09T19:09:29Z",
   "status": 200,
   "error": null,
-  "sha256": "68c9cacb38bf2f0bf6be654deeb51fbdf199feef0b7a728bd3b1678321215b1a",
+  "sha256": "fe84389d0d80c4c86025e55dd914bd131b7d9aa5251c8f2bdc6a0cc8c0ef19e4",
   "bytes": 10256
  },
  "nyc_economy_main_1996-2005.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1996\", \"endyear\": \"2005\"}",
-  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "retrieved_utc": "2026-12-09T19:09:30Z",
   "status": 200,
   "error": null,
-  "sha256": "0ec6e7cabdf9b3d80e03810248f46f03144d5680a77f04e5a3d0b7f2958658fd",
+  "sha256": "9a4990f7a25a1d0729f77703276c636fe57b2f52e40629172ee7185534276638",
   "bytes": 10232
  },
  "nyc_economy_main_2006-2015.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2006\", \"endyear\": \"2015\"}",
-  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "retrieved_utc": "2026-12-09T19:09:30Z",
   "status": 200,
   "error": null,
-  "sha256": "ec4fb8008526c95600c6e3dced618e12a4d4d9ce65c7e45b8a9de11ceb51b5b4",
+  "sha256": "3b6237a51a8d7778bafa33e2dfa675d79a99ec930de5436eeb61fb207be969e6",
   "bytes": 10238
  },
  "nyc_economy_main_2016-2025.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2016\", \"endyear\": \"2025\"}",
-  "retrieved_utc": "2026-12-07T20:44:29Z",
+  "retrieved_utc": "2026-12-09T19:09:30Z",
   "status": 200,
   "error": null,
-  "sha256": "1dcb9e2678a518cfbbd6c86d447fe0dadf3a54ca2ea6bf7e2e3e94aff1b084dd",
+  "sha256": "78b4c6e59682cc21c0460f21321a95b4fd74a0c4a47fbf7a3a8961f249c61f0b",
   "bytes": 10322
  },
  "nyc_economy_main_2026-2026.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2026\", \"endyear\": \"2026\"}",
-  "retrieved_utc": "2026-12-07T20:44:30Z",
+  "retrieved_utc": "2026-12-09T19:09:30Z",
   "status": 200,
   "error": null,
-  "sha256": "f7957cef0b528f3ba2af5d09c1bae4f2b3b3a0ff5881e2c921610faf196be669",
+  "sha256": "8397efab6b2ebd0c1f761a1d51fe105279d995b2d97889bd6adc98bcbbd25756",
   "bytes": 1018
  }
 }
