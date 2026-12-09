@@ -123,6 +123,8 @@ jobs:
               -m "Run ${{ github.run_id }} on GitHub Actions."
           git push origin "HEAD:${{ github.ref_name }}"
 
+  # The refresh (v3-refresh.yml) runs these same checks on its data pull requests, which
+  # start no CI. tests/test_refresh.py fails if a check here is missing there.
   site:
     runs-on: ubuntu-latest
     defaults:

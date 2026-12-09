@@ -378,3 +378,50 @@ def test_one_code_file_among_hundreds_blocks_the_merge():
     files = [f"v3/data/official/c{i}/economy.json" for i in range(250)] + ["v3/site/x.astro"]
     gh = FakeGitHub(files=files)
     assert not github.publish("o/r", "h", "v3", record(), "run", call=gh)["merged"]
+
+
+def test_service_account_fields_are_masked_one_by_one(monkeypatch):
+    key_lines = ["MIIEvQIBADANBgkqhkiG9w0BAQEFAASC", "BKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj"]
+    pk = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(key_lines) + "\n-----END PRIVATE KEY-----\n"
+    sa = {
+        "type": "service_account",
+        "project_id": "proj-123456",
+        "private_key_id": "0123456789abcdef0123456789abcdef01234567",
+        "private_key": pk,
+        "client_email": "runner@proj-123456.iam.gserviceaccount.com",
+        "client_id": "123456789012345678901",
+    }
+    monkeypatch.setenv("OCH_GCP_SA_JSON", json.dumps(sa))
+    log = "\n".join(
+        [
+            "Traceback: could not use key id 0123456789abcdef0123456789abcdef01234567",
+            "  line: BKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj",
+            "  as json: " + json.dumps(pk)[1:40],
+            "  account runner@proj-123456.iam.gserviceaccount.com",
+            "  whole: " + json.dumps(sa),
+        ]
+    )
+    out = runner.redact(log)
+    for secret in [sa["private_key_id"], sa["client_email"], *key_lines]:
+        assert secret not in out
+    assert "<OCH_GCP_SA_JSON>" in out and "<OCH_GCP_SA_JSON.private_key_id>" in out
+    assert "<OCH_GCP_SA_JSON.private_key>" in out
+
+
+def test_the_refresh_runs_every_check_ci_runs():
+    """Data pull requests start no CI, so the refresh must run each command CI runs."""
+    import yaml
+
+    wf = runner.V3.parent / ".github" / "workflows"
+    ci = yaml.safe_load((wf / "v3.yml").read_text())
+    refresh = (wf / "v3-refresh.yml").read_text()
+    skip = {"npm ci", "pip install -e '.[dev]'", "pip install -e ../pipeline"}
+    for job in ("pipeline", "site"):
+        for st in ci["jobs"][job]["steps"]:
+            for line in (st.get("run") or "").splitlines():
+                cmd = line.strip()
+                if cmd and cmd not in skip and not cmd.startswith("#"):
+                    # flags that only change how much is printed do not matter
+                    want = cmd.removesuffix(" \\").replace("pytest -v", "pytest")
+                    want = want.replace("--site dist", "--site ../site/dist")  # run from pipeline/
+                    assert want in refresh, f"refresh does not run: {cmd}"

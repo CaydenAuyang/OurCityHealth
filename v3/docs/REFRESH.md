@@ -13,7 +13,7 @@ On the 3rd at 06:17 UTC, `.github/workflows/v3-refresh.yml` runs `python -m och_
 5. **Build.** Rebuilds `v3/data/`, validates it against the contract, and rewrites the coverage and stale tables.
 6. **Check.** Draws ten values per source and compares them with the publishers (`official check`).
 
-Then the workflow runs the pipeline tests, builds the site, runs the trace test and the link check, pushes everything to a branch `refresh/data-<version>`, and opens a pull request into the branch it ran on.
+Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>`, and opens a pull request into the branch it ran on.
 
 ## Stale data hides itself
 
@@ -25,11 +25,14 @@ So a missing secret is not an emergency. News without its secrets keeps its last
 
 Each step records `updated`, `unchanged`, `skipped` or `failed` in `v3/pipeline/runs/refresh/<version>.json`. A failure never stops the run.
 
-For every failed step the run opens one issue labeled `refresh`, assigned to the maintainer, titled `Monthly refresh: <step> failed`. It says what broke, what it means for the site, the exact steps to fix it (which page, which secret), a prompt to paste into the OurCityHealth project when code has to change, and the last lines of the log with secret values removed. The fixes are in `och_pipeline/refresh/fixes.py`. A repeat failure comments on the open issue; a step that passes again closes its issue. A skipped step (secrets not stored) opens nothing.
+For every failed step the run opens one issue labeled `refresh`, assigned to the maintainer, titled `Monthly refresh: <step> failed`. It says what broke, what it means for the site, the exact steps to fix it (which page, which secret), a prompt to paste into the OurCityHealth project when code has to change, and the last lines of the log with secret values removed. A JSON secret (the service-account key) is masked whole and field by field, each line of the private key on its own, so a log that prints one field shows a placeholder. The fixes are in `och_pipeline/refresh/fixes.py`. A repeat failure comments on the open issue; a step that passes again closes its issue. A skipped step (secrets not stored) opens nothing.
 
 If the run crashes before it can report, a last step opens `Monthly refresh: the run itself failed`.
 
 ## When the pull request merges itself
+
+A pull request opened with the workflow's `GITHUB_TOKEN` starts no other workflow, so the repository's CI never runs on a data pull request. The refresh therefore runs the whole CI list itself before it opens one, and those results are its gate. Keep the list in `v3-refresh.yml` in step with `v3.yml`.
+
 
 When every check passed and every changed file is data (`data_paths` in `config/refresh.yml`), the run squash-merges its own pull request and tags the merge `data-<version>`. A failed fetch does not stop the merge: old figures stay valid, and merging is what lets stale ones hide. A failed build, value check, test or site check does: the pull request waits, with an issue.
 
