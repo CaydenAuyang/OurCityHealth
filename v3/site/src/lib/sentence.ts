@@ -3,8 +3,9 @@
 // came from, or a stored string (a period) with its pointer.
 import { site } from '../config/site';
 import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } from './data';
-import { periodEndLabel, periodLabel } from './format';
+import { periodEndLabel, periodLabel, roundHalfAway } from './format';
 import type { Derived } from './series';
+import { answerFor, breakAcross, decimalsOf } from './compare';
 
 export interface NumPart {
   v: number;
@@ -27,14 +28,7 @@ const num = (f: Fact, extra: Partial<NumPart> = {}): NumPart => ({ v: f.v, from:
 /** A stored period (2025, 2025-Q3, 2025-10) written out, still pointing at the stored string. */
 export const period = (t: Text): TextPart => ({ text: periodLabel(t.text), from: [t.ptr] });
 
-/** Whole numbers for counts, one decimal for rates and small measures. */
-export function decimalsOf(o: OfficialVM, k: OfficialComponent): number {
-  if (o.displayKind === 'yoy' || o.unitShort === '%') return 1;
-  if (k.raw.every((p) => Number.isInteger(p.v))) return 0;
-  // A rate below one (0.16 road deaths per 10,000 people) needs two places, or a real change reads as none.
-  const size = Math.abs(k.raw[k.raw.length - 1]?.v ?? 0);
-  return size >= 100 ? 0 : size < 1 ? 2 : 1;
-}
+export { decimalsOf };
 
 const direction = (now: number, before: number): 'up' | 'down' | 'same' => {
   if (before === 0) return now === 0 ? 'same' : 'up';
@@ -64,9 +58,29 @@ export interface Reading {
 export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phrase?: Part[]; brief?: boolean } = {}): Reading | undefined {
   if (!k.latest) return undefined;
   const when = period(k.latest.period);
+  // One rule with the answer (lib/compare.ts): no direction across a change of definition or
+  // method, none inside the range of chance, and a publisher's flagged break said beside it.
+  const brk = breakAcross(o, k);
+  const cut = brk?.cut ? brk : undefined;
+  const neutral = Boolean(answerFor(o, k)?.within);
+  // What changed at a cut, in words: a definition, the way it is counted, or the area it covers.
+  const changed = (b: { kind: string }) => (b.kind === 'definition' ? 'its definition' : b.kind === 'geography' ? 'the area it covers' : 'the way it is counted');
+  const cutWords: Part[] = cut ? [' It is not set against the year before, because ', changed(cut), ' changed in ', period(cut.startT), '.'] : [];
+  // A break that is not a cut: a publisher's flag, a survey reweighting, or the tail of a change
+  // marked over a range of months. Both figures are given and no rise or fall is called.
+  const flagWhen: Part[] = !brk ? [] : brk.endText && brk.endT !== brk.t ? [' from ', period(brk.startT), ' to ', period(brk.endText)] : [' in ', period(brk.startT)];
+  const flagWords: Part[] =
+    brk && !cut
+      ? brk.kind === 'series'
+        ? [' The publisher marks a break in this series', ...flagWhen, ', so no rise or fall is called across it.']
+        : [' The source records a change in how this is measured', ...flagWhen, ', inside the months compared, so no rise or fall is called across it.']
+      : [];
+  if (o.displayKind === 'yoy' && cut) {
+    return { figure: [], rest: ['The change on a year earlier is not given for ', when, ': ', changed(cut), ' changed in ', period(cut.startT), '.'] };
+  }
   if (o.displayKind === 'yoy') {
     if (!k.rate) {
-      // The stored rate is missing when the same month a year before was not published.
+      // The stored rate is missing when the same month a year before has no figure.
       // Fall back to the latest month that can be compared, worked out from the two stored values.
       const d = k.display[k.display.length - 1];
       if (!d) return { figure: [], rest: ['The change on a year earlier cannot be worked out for ', when, '.'] };
@@ -76,13 +90,13 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
       const rest: Part[] = [' in the year to ', dWhen];
       if (before) rest.push(`, after ${before.v >= 0 ? 'a rise' : 'a fall'} of `, dNum(before), ' the year before');
       rest.push('.');
-      if (!opts.brief) rest.push(' ', when, ' cannot be compared: the same month a year before was not published.');
+      if (!opts.brief) rest.push(' ', when, ' cannot be compared: the same month a year before has no figure.');
       return { figure: [`${d.v >= 0 ? 'Up' : 'Down'} `, dNum(d)], rest };
     }
     const figure: Part[] = [`${k.rate.v >= 0 ? 'Up' : 'Down'} `, num(k.rate, { abs: true, decimals: 1, suffix: '%' })];
     const rest: Part[] = [' in the year to ', when];
     if (k.rateYearAgo) rest.push(`, after ${k.rateYearAgo.v >= 0 ? 'a rise' : 'a fall'} of `, num(k.rateYearAgo, { abs: true, decimals: 1, suffix: '%' }), ' the year before');
-    rest.push('.');
+    rest.push('.', ...flagWords);
     return { figure, rest };
   }
   const pct = o.unitShort === '%';
@@ -97,6 +111,10 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const unitPart: Part[] = counted
     ? [{ text: o.unitShort, from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
     : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
+  // A twelve-month average made with a month the publisher left out says so (lib/series.ts).
+  const WORDS = ['', 'one', 'two'];
+  const unpublished = (x: { missing?: number }): string =>
+    x.missing ? ` (${WORDS[x.missing] ?? 'some'} of its ${o.frequency === 'Q' ? 'quarters' : 'months'} ${x.missing === 1 ? 'has' : 'have'} no figure)` : '';
   if (o.smoothed) {
     const d = k.trend[k.trend.length - 1];
     if (!d) return { figure: [], rest: ['Too few recent figures for a 12-month average.'] };
@@ -111,15 +129,18 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
     }
-    const before = k.trend.find((x) => x.t === d.t - 12);
+    rest.push(unpublished(d));
+    const before = cut ? undefined : k.trend.find((x) => x.t === d.t - 12);
     if (before) {
-      if (d.v.toFixed(dec) === before.v.toFixed(dec)) rest.push(', the same as the year before');
+      if (roundHalfAway(d.v, dec) === roundHalfAway(before.v, dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
       else {
         const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
-        rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before');
+        // Where no rise or fall is called, the two figures stand side by side with no direction word.
+        if (neutral) rest.push(', against ', avg(before), ' the year before', unpublished(before));
+        else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before', unpublished(before));
       }
     }
-    rest.push('.');
+    rest.push('.', ...cutWords, ...flagWords);
     return { figure: [avg(d)], rest };
   }
   const figure: Part[] = [num(k.latest, { decimals: dec, suffix })];
@@ -130,15 +151,19 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
     if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
   }
-  rest.push(' in ', when);
-  if (k.yearAgo) {
-    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec)) rest.push(', the same as a year earlier');
+  // A value that already covers twelve months reads as the twelve months to its last month.
+  if (o.windowed) rest.push(' over the twelve months to ', { text: periodEndLabel(k.latest.period.text), from: [k.latest.period.ptr] });
+  else rest.push(' in ', when);
+  const earlier = o.windowed ? ' the twelve months before' : ' a year earlier';
+  if (k.yearAgo && !cut) {
+    if (roundHalfAway(k.latest.v, dec) === roundHalfAway(k.yearAgo.v, dec) && !neutral) rest.push(`, the same as${earlier}`);
     else {
       const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
-      rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), ' a year earlier');
+      if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);
+      else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), earlier);
     }
   }
-  rest.push('.');
+  rest.push('.', ...cutWords, ...flagWords);
   return { figure, rest };
 }
 

@@ -54,6 +54,9 @@
   --font-sans: 'Archivo Variable', 'OCH sans fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Kept so older components keep working: quoted headlines now use the grotesque, condensed. */
   --font-serif: var(--font-display);
+  /* The display voice (62.5%, 340): static cuts at that point first (fonts-display.css). Anything
+     set in the serif at another width or weight uses --font-display. */
+  --font-display-voice: 'OCH Display', var(--font-display);
 
   /* The display serif is kept for the few big moments (DESIGN.md section 24): a city's name,
      a statement, and a statement at reading distance. Everything else, and every number,

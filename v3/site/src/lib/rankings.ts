@@ -3,6 +3,7 @@
 // one period. Nothing is ranked on a stave, there is no overall score, and no rank number is
 // printed: the list is in order and every value in it is traced to its data file.
 import { partOf } from '../config/places';
+import { COUNT_UNIT } from '../config/units';
 import type { CityVM, OfficialVM, Text } from './data';
 import { listedCities } from './data';
 import { periodEndLabel, periodLabel } from './format';
@@ -13,7 +14,7 @@ import { periodPtr, type Derived } from './series';
  * cannot be put in order by it. These units are counts: murders a year, offences reported in a
  * month, people in shelters. A rate, a share, an average or an index of change can be ranked.
  */
-export const COUNT_UNIT = /^number\b|reported to the police|^offences per month$|^crimes$|^accidents$|^deaths$|^complaints$|^people$|^casualties\b/;
+export { COUNT_UNIT };
 export const isCount = (o: OfficialVM): boolean => COUNT_UNIT.test(o.unit);
 
 /** Fewer cities than this with a figure for the same period make no ranking. */
@@ -69,14 +70,16 @@ const periodText = (d: Derived): Text => ({ text: d.period, ptr: periodPtr(d) })
 
 /** "the year to October 2026" for a 12-month average or a yearly change, "2024" for a yearly figure. */
 export function rankPeriodWords(o: OfficialVM, p: string): string {
-  return o.smoothed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p);
+  return o.smoothed || o.windowed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p);
 }
 
-/** "cities in the United States", "metro areas in the United States", "greater cities reported to Eurostat". */
+/** "cities in the United States", "metro areas in the United States", "greater cities in Europe". */
 const placeOf = (members: { city: CityVM; o: OfficialVM }[], scope: string): string => {
   const countries = [...new Set(members.map((m) => m.city.country))];
   const noun = scope === 'wider' ? 'greater cities' : scope === 'metro' ? 'metro areas' : 'cities';
   if (countries.length === 1) return `${noun} in ${/^United /.test(countries[0]) ? 'the ' : ''}${countries[0]}`;
+  // Several countries come only from Eurostat's city statistics: named by the continent, as a reader would.
+  if (/^Eurostat/.test(members[0].o.publisher)) return scope === 'wider' ? 'greater cities in Europe' : 'European cities';
   return `${noun} reported to ${members[0].o.publisher.replace(/\s*\(.*$/, '')}`;
 };
 

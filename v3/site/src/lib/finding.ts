@@ -1,9 +1,11 @@
 // One finding per city, picked by rule and written by template (BRIEF.md rule 1).
 // The rule: among the city's gaps (a run of months in which the official figure and
 // an attention voice moved in opposite directions), take the longest; if two are as
-// long, the one that ended most recently. A city with no gap leads with the issue whose
-// official line has the most figures to draw. Nothing here is chosen by hand or by a model.
+// long, the one that ended most recently. A city with no gap leads with the issue where a
+// shown voice most clearly moved with the official figure (alignment.json), and failing that
+// with the issue whose official line has the most figures to draw. Nothing here is chosen by hand or by a model.
 import type { CityVM, GapVM, IssueVM } from './data';
+import { clearness, shownPairs } from './alignment';
 import { officialFigures } from './score';
 import { period, type Part } from './sentence';
 
@@ -23,7 +25,25 @@ export function findingFor(city: CityVM): Finding | undefined {
     }
   }
   if (best) return { city, ...best };
-  // No gap: the issue whose official line has the most figures to draw, the first of them in
+  // No gap: the issue where a voice shown on the page most clearly moved with the official
+  // figure, read off the likely range (lib/alignment.ts clearness: how far it sits from zero);
+  // the first in the issue list's order on a tie. Only a published pair whose attention voices
+  // are drawn counts, and only when the official line has figures to draw.
+  let clearest: IssueVM | undefined;
+  let far = 0;
+  for (const issue of city.issues) {
+    if (officialFigures(issue, city.t0, city.t1) === 0) continue;
+    for (const p of shownPairs(issue)) {
+      if (p.pairing === 'news_search' || !issue[p.pairing]?.drawn) continue;
+      const c = clearness(p);
+      if (c > far) {
+        far = c;
+        clearest = issue;
+      }
+    }
+  }
+  if (clearest) return { city, issue: clearest };
+  // Otherwise the issue whose official line has the most figures to draw, the first of them in
   // the issue list's order. A city with no line to draw has no finding.
   let lead: IssueVM | undefined;
   let most = 0;

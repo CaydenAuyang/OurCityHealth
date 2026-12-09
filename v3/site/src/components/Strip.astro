@@ -1,6 +1,7 @@
 ---
 // One issue's voices as a single full-width strip: the same lines as its stave,
 // with no words. Used behind a city's name and behind a front door's sentence.
+import { breakMarks } from '../lib/compare';
 import type { GapVM, IssueVM } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices } from '../lib/score';
 
@@ -21,6 +22,7 @@ const pct = (t: number) => ((t - t0) / (t1 - t0)) * 100;
   <svg class="strip__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
     {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
   </svg>
+  {breakMarks(issue.official, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
   {gap && <div class={`gapband gapband--${gap.voice}`} style={`left:${pct(gap.start).toFixed(3)}%;width:${(pct(gap.end) - pct(gap.start)).toFixed(3)}%`} />}
   <div class="strip__live">
     <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">

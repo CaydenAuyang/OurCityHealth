@@ -3,8 +3,10 @@
 // footer. A page is night or day (DESIGN.md section 15).
 import '../styles/global.css';
 import '../styles/shell.css';
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
+// The Latin files cut to what the site uses (tools/subset_fonts.py, fonts-latin.css): the two
+// fonts fetched before the first paint, so the lighter the better for the speed check.
+import archivo from '../fonts/archivo-latin.woff2?url';
+import display from '../fonts/och-display-latin.woff2?url';
 import { site } from '../config/site';
 import { listedCities } from '../lib/data';
 import Mark from '../components/Mark.astro';
@@ -141,6 +143,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         <ul class="label">
           <li><a href={`${base}/methods/`}><span class="ul">How it works</span></a></li>
           <li><a href={`${base}/rankings/`}><span class="ul">Rankings</span></a></li>
+          <li><a href={`${base}/alignment/`}><span class="ul">Do the voices move together?</span></a></li>
           <li><a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a></li>
           <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
           <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>

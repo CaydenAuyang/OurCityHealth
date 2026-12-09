@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 5.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 5.7, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Jacksonville Sheriff's Office (ORI FL0160000), as the Crime Data Explorer gives them. Jacksonville and Duval County are consolidated; the Sheriff's Office is the city's police.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Jacksonville city, FL (Jacksonville Sheriff's Office)",
@@ -57,10 +57,10 @@
   {"start": "2021-01", "end": null, "kind": "method", "note": "Jacksonville Sheriff's Office moved to the FBI's incident-based reporting (NIBRS) from 2021-01; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 5.8,
+ "history_years": 5.7,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
+  "last_period_end": "2026-09-30",
+  "expected_next_by": "2026-12-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -137,41 +137,40 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 450.0, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 489.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 447.0, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 406.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 282.0, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 406.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 282.0
+     "period": "2026-09",
+     "value": 406.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 472.0
+     "period": "2025-09",
+     "value": 432.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 577.0
+     "period": "2021-09",
+     "value": 526.0
     },
-    "change_1y": -190.0,
-    "change_1y_pct": -40.254237,
-    "change_5y": -295.0,
-    "change_5y_pct": -51.126516,
-    "rate_12m": -40.254237,
-    "rate_12m_year_ago": 11.058824,
+    "change_1y": -26.0,
+    "change_1y_pct": -6.018519,
+    "change_5y": -120.0,
+    "change_5y_pct": -22.813688,
+    "rate_12m": -6.018519,
+    "rate_12m_year_ago": -3.139013,
     "highest": {
      "period": "2021-06",
      "value": 638.0
     },
     "lowest": {
-     "period": "2026-10",
-     "value": 282.0
+     "period": "2026-02",
+     "value": 363.0
     },
     "first": {
      "period": "2021-01",
      "value": 505.0
     },
-    "n_values": 70
+    "n_values": 69
    }
   }
  ],
@@ -232,12 +231,11 @@
   {"month": "2026-06", "value": 4.779066, "break": false},
   {"month": "2026-07", "value": 18.35493, "break": false},
   {"month": "2026-08", "value": 3.413301, "break": false},
-  {"month": "2026-09", "value": -6.207243, "break": false},
-  {"month": "2026-10", "value": -51.507191, "break": false}
+  {"month": "2026-09", "value": -6.207243, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": -51.507191,
+  "month": "2026-09",
+  "value": -6.207243,
   "break": false,
   "direction": "better"
  },

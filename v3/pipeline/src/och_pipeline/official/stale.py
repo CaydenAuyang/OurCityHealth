@@ -81,8 +81,14 @@ def _eurostat_latest(rows: list[dict]) -> None:
                 p //= n
             lab = {k: inv[k][c] for k, c in zip(ids, reversed(coords), strict=True)}
             newest[lab["cities"]] = max(newest.get(lab["cities"], ""), lab["time"])
+        from . import jumps
+
         for r in rs:
             r["source_newest"] = newest.get(r["series"].split("_")[2].upper())
+            if r["source_newest"]:
+                probe = jumps.Flag(r["series"], "value", "neighbours", "", r["source_newest"], 0, 0)
+                v = jumps.verdict(probe)
+                r["left_out"] = bool(v and v["verdict"] == "drop")
             r["asked"] = url
             r["source_updated"] = d.get("updated")
 
@@ -105,6 +111,7 @@ def _fbi_latest(r: dict) -> None:
         if v is not None
     ]
     r["source_newest"] = max(months)
+    r["left_out"] = max(months) > (r["ours"] or "")
     r["asked"] = f"FBI Crime Data Explorer download of {ori}, retrieved " + "/".join(
         snapshot.retrieved_dates("us", [f"fbi_violent_{ori}.json"])
     )
@@ -120,7 +127,27 @@ def classify(r: dict) -> str:
         return "study"
     if r["source_newest"] is None:
         return "source_has_nothing"
-    return "fetch_problem" if r["source_newest"] > (r["ours"] or "") else "source_delay"
+    if r["source_newest"] <= (r["ours"] or ""):
+        return "source_delay"
+    return "left_out" if r.get("left_out") else "fetch_problem"
+
+
+def _epa_latest(r: dict) -> None:
+    """EPA's newest yearly file for the CBSA, and whether the pipeline left that year out."""
+    from .adapters import us
+
+    cbsa = r["series"].rsplit("_", 1)[1]
+    years = us.aqi_rows().get(cbsa, {})
+    if not years:
+        r["source_newest"] = None
+        return
+    y = max(years)
+    r["source_newest"] = str(y)
+    days = int(years[y].get("Days with AQI") or 0)
+    r["asked"] = "EPA annual AQI by CBSA files, as downloaded"
+    if days < us.cfg()["epa_min_days"]:
+        r["left_out"] = True
+        r["note"] = f"EPA's {y} file has an index on {days} days, a part year, which is left out"
 
 
 def run() -> dict:
@@ -135,6 +162,8 @@ def run() -> dict:
     for r in rows:
         if r["series"].startswith("us_fbi_"):
             _fbi_latest(r)
+        elif r["series"].startswith("us_epa_aqi_"):
+            _epa_latest(r)
         elif r["series"] in refetched:
             r["source_newest"] = r["ours"]
             r["asked"] = "the open copy downloaded again (config/official/study_refetch.yml)"
@@ -156,6 +185,7 @@ WORDS = {
     "source_delay": "Source delay: the source has nothing newer",
     "fetch_problem": "Fetch problem: the source has newer values than our copy",
     "study": "Our side: a study series never downloaded again",
+    "left_out": "Left out on purpose: the source's newer values are a part period or off scale",
     "source_has_nothing": "The source no longer lists the series",
 }
 

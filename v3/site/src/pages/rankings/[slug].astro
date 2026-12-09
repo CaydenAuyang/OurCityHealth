@@ -2,6 +2,7 @@
 // One ranking: every city measured by the same indicator from the same source, for one period,
 // in order. Worse first, as on the staves. No rank numbers: the order is the answer, and every
 // figure in it is traced to its data file.
+import { rankingWords } from '../../config/questions';
 import '../../styles/page.css';
 import Num from '../../components/Num.astro';
 import Traced from '../../components/Traced.astro';
@@ -30,8 +31,10 @@ const x = (v: number) => ((v - sc.lo) / (sc.hi - sc.lo)) * 100;
 const dec = Math.max(...r.rows.map(() => decimalsOf(o, k)));
 const tickDec = tickDecimals(sc.ticks);
 const when = rankPeriodWords(o, r.rows[0].period.text);
-const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : 'The yearly figure';
+const what = yoy ? 'The change on the same month a year earlier' : o.smoothed ? 'The average of the twelve months' : o.windowed ? 'The figure for the twelve months' : 'The yearly figure';
 const worseHigh = o.worseWhen !== 'lower';
+// The measure in a person's words (config/questions.ts `rankingWords`); the stored unit where none is written.
+const words = rankingWords[o.title];
 const others = loadRankings().filter((x) => x !== r && x.issueId === r.issueId);
 const unpublished = r.rows.some((row) => !row.published);
 const listOf = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -47,13 +50,18 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
           one of them. The way back to every ranking is the last block and the footer. */}
       <h1 class="display pg-title"><Traced t={r.titleT} /> across {r.place}</h1>
       <p class="pg-lede">
-        {what} {yoy || o.smoothed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first{!yoy && <>, in <Traced t={o.unitT} /></>}. {worseHigh ? 'A higher' : 'A lower'} figure is worse.{' '}
+        {/* The measure, the year and which way is worse, then who is here, each its own short sentence. */}
+        {words ? (
+          <>{words} {yoy ? 'over the year to' : o.smoothed || o.windowed ? 'over the twelve months to' : 'in'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed || o.windowed ? when.replace(/^the year to /, '') : when}</span>, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+        ) : (
+          <>{what} {yoy || o.smoothed || o.windowed ? 'to' : 'for'} <span data-trace={r.rows[0].period.ptr}>{yoy || o.smoothed || o.windowed ? when.replace(/^the year to /, '') : when}</span>{!yoy && <> in <Traced t={o.unitT} /></>}, {worseHigh ? 'highest' : 'lowest'} first: {worseHigh ? 'a higher' : 'a lower'} figure is worse.{' '}</>
+        )}
         {
           r.otherWay.length > 0
-            ? <>Only cities measured this way are here: {r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities` : listOf(r.otherWay.map((x) => x.city.name))} {r.otherWay.length > 1 ? 'are' : 'is'} measured another way, <a href="#other-h"><span class="ul">listed below</span></a>.</>
-            : <>Every city on this site in {countriesWords} with a figure on {r.issueName.toLowerCase()} is measured this way.</>
+            ? <>{r.otherWay.length > 3 ? `${r.otherWay.slice(0, 3).map((x) => x.city.name).join(', ')} and other cities are` : `${listOf(r.otherWay.map((x) => x.city.name))} ${r.otherWay.length > 1 ? 'are' : 'is'}`} measured another way and <a href="#other-h"><span class="ul">listed below</span></a>.</>
+            : <>Every city on this site in {countriesWords} with a figure on {r.issueName.toLowerCase()} is here.</>
         }
-        {o.scope === 'wider' && ' A greater city is the wider area around a city that Eurostat reports on as well as the city itself.'}
+        {o.scope === 'wider' && ' A greater city is the city and the area around it.'}
       </p>
       <span id="opened" hidden></span>
     </header>
@@ -138,7 +146,7 @@ const countriesWords = countries.length === 1 ? `${/^United /.test(countries[0])
       <h2 id="how-h">How this is put in order</h2>
       <div class="prose">
         <p>Every city here is measured by the same indicator, published by the same source, in the same unit, for the same kind of area and the same period. Cities measured any other way are not in this list, even where the measure has the same name.</p>
-        <p>{yoy ? 'Each figure is the change in the price index on the same month a year earlier. The index levels themselves start from a different base in each area, so they are not compared.' : o.smoothed ? 'Each figure is the average of the twelve months ending in the same month, the same measure each city’s own page leads with.' : 'Each figure is that year’s figure as published.'}</p>
+        <p>{yoy ? 'Each figure is the change in the price index on the same month a year earlier. The index levels themselves start from a different base in each area, so they are not compared.' : o.smoothed ? 'Each figure is the average of the twelve months ending in the same month, the same measure each city’s own page leads with.' : o.windowed ? 'Each figure covers the twelve months to the same month, as the publisher gives it, the same measure each city’s own page leads with.' : 'Each figure is that year’s figure as published.'}</p>
         <p>No place in the list is numbered. Cities close together may not differ in any way that matters: these figures carry the source's own margins of error, which are not shown here.</p>
         {unpublished && <p>Preview: some of these figures have not passed every publishing check yet, and are marked.</p>}
       </div>

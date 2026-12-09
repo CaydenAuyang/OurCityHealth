@@ -705,8 +705,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -856,8 +856,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -1066,8 +1066,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -1295,8 +1295,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1693,8 +1693,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -1822,8 +1822,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -1892,8 +1892,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -1988,8 +1988,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -2129,8 +2129,8 @@
    "official": {
     "safety": {
      "indicator": "eu_sa3005v_de006c",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["breaks"],
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
@@ -2154,8 +2154,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -2305,8 +2305,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -2353,8 +2353,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -2637,8 +2637,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -2707,8 +2707,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -2822,13 +2822,13 @@
    "official": {
     "safety": {
      "indicator": "us_fbi_violent_txhpd0000",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2026-08-31",
-      "expected_next_by": "2026-11-30",
+      "last_period_end": "2026-07-31",
+      "expected_next_by": "2026-10-31",
       "as_of": "2026-12-07",
-      "stale": false
+      "stale": true
      }
     },
     "economy": {
@@ -2906,8 +2906,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2026-02-28",
-      "expected_next_by": "2026-05-31",
+      "last_period_end": "2026-01-31",
+      "expected_next_by": "2026-04-30",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -3028,8 +3028,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-10-31",
-      "expected_next_by": "2027-01-31",
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3146,8 +3146,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -3265,13 +3265,13 @@
    "official": {
     "safety": {
      "indicator": "us_fbi_violent_nv0020100",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2026-08-31",
-      "expected_next_by": "2026-11-30",
+      "last_period_end": "2026-07-31",
+      "expected_next_by": "2026-10-31",
       "as_of": "2026-12-07",
-      "stale": false
+      "stale": true
      }
     },
     "economy": {
@@ -3419,8 +3419,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -3464,8 +3464,8 @@
    "official": {
     "safety": {
      "indicator": "eu_sa3005v_pt001c",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["breaks"],
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
@@ -3486,13 +3486,13 @@
     },
     "housing": {
      "indicator": "eu_sa1049v_pt001c",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["history", "fresh"],
      "freshness": {
-      "last_period_end": "2024-12-31",
-      "expected_next_by": "2027-12-31",
+      "last_period_end": "2021-12-31",
+      "expected_next_by": "2024-12-31",
       "as_of": "2026-12-07",
-      "stale": false
+      "stale": true
      }
     },
     "transport": {
@@ -3622,8 +3622,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -3943,8 +3943,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4142,8 +4142,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -4227,8 +4227,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4308,8 +4308,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -4356,8 +4356,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-10-31",
-      "expected_next_by": "2027-01-31",
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4640,8 +4640,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -4681,8 +4681,8 @@
     },
     "environment": {
      "indicator": "us_epa_aqi_38060",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["breaks"],
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
@@ -5145,8 +5145,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-11-30",
-      "expected_next_by": "2027-02-28",
+      "last_period_end": "2026-10-31",
+      "expected_next_by": "2027-01-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -5267,13 +5267,13 @@
     },
     "environment": {
      "indicator": "us_epa_aqi_41860",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2025-12-31",
-      "expected_next_by": "2027-05-31",
+      "last_period_end": "2024-12-31",
+      "expected_next_by": "2026-05-31",
       "as_of": "2026-12-07",
-      "stale": false
+      "stale": true
      }
     },
     "health": {
@@ -5307,8 +5307,8 @@
      "published": true,
      "failed_checks": [],
      "freshness": {
-      "last_period_end": "2026-10-31",
-      "expected_next_by": "2027-01-31",
+      "last_period_end": "2026-09-30",
+      "expected_next_by": "2026-12-31",
       "as_of": "2026-12-07",
       "stale": false
      }
@@ -5504,7 +5504,7 @@
     "safety": {
      "indicator": "eu_sa3005v_uk010c",
      "published": false,
-     "failed_checks": ["fresh"],
+     "failed_checks": ["fresh", "breaks"],
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
@@ -5705,8 +5705,8 @@
      "published": false,
      "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2022-12-31",
-      "expected_next_by": "2025-12-31",
+      "last_period_end": "2018-12-31",
+      "expected_next_by": "2021-12-31",
       "as_of": "2026-12-07",
       "stale": true
      }
@@ -6237,8 +6237,8 @@
    "official": {
     "safety": {
      "indicator": "eu_sa3005v_hr001c",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["breaks"],
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",

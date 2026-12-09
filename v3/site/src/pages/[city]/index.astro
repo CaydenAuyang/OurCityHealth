@@ -1,6 +1,7 @@
 ---
 // A city, by day: its name over one issue's lines, then the score. One graphic, every issue
 // on one shared time axis, open at the stave being read (DESIGN.md sections 16 and 22).
+import { cityLevelParts } from '../../lib/alignment';
 import '../../styles/city.css';
 import Parts from '../../components/Parts.astro';
 import Score from '../../components/Score.astro';
@@ -143,7 +144,12 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                     <p>Every figure here is yearly. Each one is a point <i class="note note--key" aria-hidden="true" /> and a straight line joins it to the next. Move along any stave, or touch it, and every stave reads out that year.</p>
                   )
                 }
-                {(has.news || has.search) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks months in which the official figure and attention moved in opposite directions. On a closed stave it is a small mark under the line.</p>}
+                {staves.some((i) => i.gaps.length > 0) && <p><i class="mark mark--gap" aria-hidden="true" /> A shaded band marks a stretch in which the official figure and attention were confirmed to move in opposite directions. On a closed stave it is a small mark under the line.</p>}
+                {staves.some((i) => i.official?.breaks.length) && <p><i class="brk-key" aria-hidden="true" /> A dashed upright rule marks a break the source records in a series: before and after it, the figures may not count quite the same thing.</p>}
+                {/* Across the issues, how attention here followed the official figures (alignment.json city_level). */}
+                {city.cityLevel.map((c) => (
+                  <p><Parts parts={cityLevelParts(c, city)} /> <a href={`${base}/alignment/#${city.id}`}><span class="ul">Issue by issue</span></a></p>
+                ))}
                 {
                   unstaved.length > 0 && (
                     <p class="key__rest">

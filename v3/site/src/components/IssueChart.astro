@@ -2,6 +2,7 @@
 // The issue chart: the official series in its own units on top, the two
 // attention voices as shares below, on one shared time axis. Two panels, so
 // no line ever needs a second y-axis.
+import { breakMarks, breakSpans, cutMonths } from '../lib/compare';
 import type { IssueVM } from '../lib/data';
 import Traced from './Traced.astro';
 import { formatNumber } from '../lib/format';
@@ -49,11 +50,17 @@ const ticks = ownYears
 const yearly = !!o && !!sa && o.frequency === 'A';
 const averaged = (!!o && !!sa && o.smoothed) || voices.length > 0;
 const notes = [
+  o && sa && o.windowed && voices.length ? 'Official: each point is the figure for the twelve months up to it, as published.' : '',
   yearly ? (voices.length ? 'Official: each point is one year\u2019s figure, joined to the next by a straight line.' : 'Each point is one year\u2019s figure. A straight line joins it to the next.') : '',
   averaged
-    ? `${yearly ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
+    ? `${yearly || o?.windowed ? 'News and search, bold' : 'Bold'} lines: the average of the twelve months ending at each point. Faint lines: the monthly figures.`
     : '',
-  !yearly && !averaged && o && sa ? `The line joins the figures as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.` : '',
+  breakMarks(o, t0, t1).length ? 'A dashed upright rule on the official line marks a break the source records in the series (a change over several months is shaded between a rule at each end); each is listed with what changed under Sources.' : '',
+  !yearly && !averaged && o && sa
+    ? o.windowed
+      ? `Each point is the figure for the twelve months up to it, as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.`
+      : `The line joins the figures as published, one a ${o.frequency === 'Q' ? 'quarter' : 'month'}.`
+    : '',
 ].filter(Boolean);
 
 // What the playhead reads out here: the bold lines, which are the same measure as the headline.
@@ -69,6 +76,7 @@ const play = JSON.stringify([
         src: { file: o.file, component: ci },
         mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
         perYear: step === 12 ? 1 : step === 3 ? 4 : 12,
+        cuts: cutMonths(o),
       }))
     : []),
   ...voices.map(({ a }) => ({ id: a.kind, label: a.kind === 'news' ? 'News' : 'Search', unit: '%', scale: 100, decimals: 1, smoothed: true, src: { file: a.file, category: issue.id }, mode: 'mean', perYear: 12 })),
@@ -99,6 +107,8 @@ const play = JSON.stringify([
             </svg>
             {o.frequency === 'A' && o.components.flatMap((k) => inWin(k.display).map((p) => <i class="note" style={`left:${pct(p.t).toFixed(3)}%;top:${((sa.y(p.v, HA) / HA) * 100).toFixed(2)}%`} />))}
           </div>
+          {breakSpans(o, t0, t1).map((s) => <i class="brk-span" style={`left:${s.x.toFixed(3)}%;width:${s.w.toFixed(3)}%`} aria-hidden="true" />)}
+          {breakMarks(o, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
         </div>
       )
     }

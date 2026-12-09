@@ -39,7 +39,7 @@ const rareRule = rule === 'swing';
 const suffix = o.displayKind === 'yoy' || o.unitShort === '%' ? '%' : '';
 const ranking = rankingFor(city.id, issue.id);
 const others = questionsOf(city.id).filter((x) => x !== q);
-const fiveWhen = (p: string): string => (o.smoothed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p));
+const fiveWhen = (p: string): string => (o.smoothed || o.windowed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p));
 const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (typeof q.parts)[number]['k']): NumPart => ({
   v: d.v,
   from: d.from,
@@ -127,7 +127,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
         <dd>{plain ?? <Traced t={o.caveatsT} />}</dd>
       </dl>
       <p class="pg-note">
-        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight. {
+        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.windowed ? ': the latest twelve-month figure as published against the one for the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight. Across a break the publisher flags, the answer is “Not clearly”. {
           countRule ? 'For a count of events, a change is called only when it is larger than twice the square root of the two years’ counts added together, the usual range of chance in a count; otherwise the answer is “Not clearly”.' : rareRule ? 'For a rate of rare events, a change is called only when it is larger than the figure’s usual change from one year to the next (the middle of every year-on-year change in the table); otherwise the answer is “Not clearly”.' : ''
         }
       </p>
@@ -183,8 +183,18 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
     max-width: 18em;
   }
   .qa {
-    max-width: 40rem;
     margin-top: var(--s-4);
+  }
+  /* The sentence keeps a reading measure; the answer word takes the width it needs, on one line
+     wherever the window is wide enough to hold it (a phone may wrap it). */
+  .qa__say,
+  .qa__open {
+    max-width: 40rem;
+  }
+  @media (min-width: 48rem) {
+    .qa__word {
+      white-space: nowrap;
+    }
   }
   .qa__word,
   .qa__say,

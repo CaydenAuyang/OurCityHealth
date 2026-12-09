@@ -29,7 +29,7 @@
   "window_months": 1,
   "status": "ok",
   "construction": "Monthly violent offenses (murder and non-negligent manslaughter, rape, robbery, aggravated assault) reported by Charlotte-Mecklenburg Police Department (ORI NC0600100), as the Crime Data Explorer gives them. Charlotte-Mecklenburg Police Department also covers unincorporated Mecklenburg County.",
-  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out. The latest months can be revised as late reports arrive."
+  "caveats": "Counts crimes reported to and recorded by the police, not all crime. A month the agency did not report (no value, or zero) is left out, and so is a month it reported only in part (under 40% of its usual month, or under 70% of it and of the months either side) and the newest months, which the FBI is still filling in. Earlier months can be revised as late reports arrive."
  },
  "area": {
   "name": "Charlotte city, NC (Charlotte-Mecklenburg Police Department)",
@@ -59,8 +59,8 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-11-30",
-  "expected_next_by": "2027-02-28",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -210,41 +210,40 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 440.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 401.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 421.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 396.0, "provisional": false, "break": false},
-    {"period": "2026-11", "period_end": "2026-11-30", "value": 141.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 396.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-11",
-     "value": 141.0
+     "period": "2026-10",
+     "value": 396.0
     },
     "year_ago": {
-     "period": "2025-11",
-     "value": 457.0
+     "period": "2025-10",
+     "value": 511.0
     },
     "five_years_ago": {
-     "period": "2021-11",
-     "value": 579.0
+     "period": "2021-10",
+     "value": 583.0
     },
-    "change_1y": -316.0,
-    "change_1y_pct": -69.146608,
-    "change_5y": -438.0,
-    "change_5y_pct": -75.647668,
-    "rate_12m": -69.146608,
-    "rate_12m_year_ago": -23.063973,
+    "change_1y": -115.0,
+    "change_1y_pct": -22.504892,
+    "change_5y": -187.0,
+    "change_5y_pct": -32.075472,
+    "rate_12m": -22.504892,
+    "rate_12m_year_ago": -17.179903,
     "highest": {
      "period": "2021-07",
      "value": 882.0
     },
     "lowest": {
-     "period": "2026-11",
-     "value": 141.0
+     "period": "2026-02",
+     "value": 334.0
     },
     "first": {
      "period": "2015-01",
      "value": 486.0
     },
-    "n_values": 143
+    "n_values": 142
    }
   }
  ],
@@ -378,12 +377,11 @@
   {"month": "2026-07", "value": -46.001068, "break": false},
   {"month": "2026-08", "value": -31.958662, "break": false},
   {"month": "2026-09", "value": -10.369642, "break": false},
-  {"month": "2026-10", "value": -25.495538, "break": false},
-  {"month": "2026-11", "value": -117.59235, "break": false}
+  {"month": "2026-10", "value": -25.495538, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-11",
-  "value": -117.59235,
+  "month": "2026-10",
+  "value": -25.495538,
   "break": false,
   "direction": "better"
  },

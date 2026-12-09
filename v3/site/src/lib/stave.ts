@@ -4,6 +4,7 @@
 import { site } from '../config/site';
 import type { IssueVM } from './data';
 import { moments, type Derived } from './series';
+import { cutMonths } from './compare';
 
 export const STAVE = { height: 152, top: 36, gap: 20, width: 1000 } as const;
 const MID = STAVE.top + 2 * STAVE.gap;
@@ -25,6 +26,7 @@ export interface StaveVoice {
   /** How the playhead turns the stored series into the value it reads out. */
   mode: PlayMode;
   perYear: number;
+  cuts?: number[];
   unit: string;
   scale: number;
   /** Decimals to show; -1 picks by size. */
@@ -50,10 +52,10 @@ function trace(pts: Derived[], t0: number, t1: number, flip: boolean, stepMonths
   // A line that would leave the staff is drawn smaller as a whole, never cut off flat at its edge (as in lib/score.ts).
   const peak = Math.max(...zs.map(Math.abs));
   const fit = peak > site.staveClamp ? site.staveClamp / peak : 1;
-  const xy = inWin.map((p, i) => ({ t: p.t, v: p.v, x: ((p.t - t0) / (t1 - t0)) * STAVE.width, y: MID - zs[i] * fit * STAVE.gap }));
+  const xy = inWin.map((p, i) => ({ cut: p.cut, t: p.t, v: p.v, x: ((p.t - t0) / (t1 - t0)) * STAVE.width, y: MID - zs[i] * fit * STAVE.gap }));
   let d = '';
   xy.forEach((p, i) => {
-    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths;
+    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths || p.cut;
     d += `${broken ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
   });
   const end = xy[xy.length - 1];
@@ -81,6 +83,7 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
         src: { file: o.file, component: ci },
         mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
         perYear: PER_YEAR[o.frequency],
+        cuts: cutMonths(o),
         unit: pct ? '%' : '',
         scale: 1,
         decimals: pct ? 1 : whole ? 0 : -1,

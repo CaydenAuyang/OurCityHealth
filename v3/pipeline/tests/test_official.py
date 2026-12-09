@@ -285,3 +285,64 @@ def test_late_series_report_matches_the_data():
         (r["file"], r["role"]) for r in stale.late()
     }, "rerun: python -m och_pipeline official stale"
     assert all(r["verdict"] != "fetch_problem" for r in report["series"])
+
+
+def test_jump_screen_flags_a_scale_change_and_not_small_count_noise():
+    from och_pipeline.official import jumps
+
+    yearly = [("2019", 76.0), ("2020", 78.0), ("2021", 80.2), ("2022", 11.57)]
+    flags = jumps.screen("t", "euros a year", "pct_log", "A", {"value": yearly})
+    assert [(f.before_period, f.period) for f in flags] == [("2021", "2022")]
+    # an air index stepping from 53 to 21 in a series that moves by one or two
+    aqi = [(str(2018 + i), v) for i, v in enumerate([51, 53, 54, 53, 54, 53, 21])]
+    assert [f.period for f in jumps.screen("t", "AQI", "points", "A", {"value": aqi})] == ["2024"]
+    # 1 then 8 murders is chance; 12 then 305 is not
+    small = [("2020", 1.0), ("2021", 8.0), ("2022", 3.0)]
+    assert not jumps.screen("t", "number a year", "pct_log", "A", {"value": small})
+    big = [("2010", 10.0), ("2011", 12.0), ("2019", 305.0)]
+    assert [
+        f.period for f in jumps.screen("t", "number a year", "pct_log", "A", {"value": big})
+    ] == ["2019"]
+
+
+def test_no_shown_series_has_a_jump_without_a_verdict():
+    from och_pipeline.official import jumps
+
+    report = jumps.report()
+    saved = json.loads((check.PIPELINE / "runs" / "official" / "jumps.json").read_text())
+    key = lambda r: (r["file"], r["role"], r["test"], r["move"], r["verdict"])  # noqa: E731
+    assert sorted(map(key, report["flags"])) == sorted(map(key, saved["flags"])), (
+        "rerun: python -m och_pipeline official jumps"
+    )
+    for r in report["flags"]:
+        assert not (r["holds_back"] and r["shown"]), r
+
+
+def test_reviewed_jumps_are_fixed_in_the_data():
+    def values(city, issue):
+        doc = json.loads((check.DATA / "official" / city / f"{issue}.json").read_text())
+        return dict((v["period"], v["value"]) for v in doc["components"][0]["values"]), doc
+
+    sf, doc = values("san-francisco", "environment")
+    assert "2025" not in sf and sf["2024"] == 53.0  # a part year (95 days) is left out
+    assert not doc["published"]  # so the newest full year is 2024, past its expected update
+    lisbon, _ = values("lisbon", "housing")
+    assert max(lisbon) == "2021" and min(lisbon.values()) > 50  # no monthly-scale values
+    madrid, _ = values("madrid", "housing")
+    assert "2018" not in madrid and madrid["2024"] == 172.36
+    hk, doc = values("hong-kong", "transport")
+    assert ("2022", "method") in {(b["start"], b["kind"]) for b in doc["breaks"]}
+
+
+def test_fbi_months_reported_in_part_are_left_out():
+    from och_pipeline.official.adapters import us_fbi
+
+    usual = [(f"2021-{m:02d}", 1000.0) for m in range(1, 13)]
+    months = [*usual, ("2022-01", 3.0), ("2022-02", 980.0), ("2022-03", 600.0), ("2022-04", 990.0)]
+    months += [("2022-05", 1010.0), ("2022-06", 650.0), ("2022-07", 1000.0)]
+    kept = dict(us_fbi.complete_months(months, "2022-08-15", 2))
+    assert "2022-01" not in kept  # under 40% of the usual month
+    assert "2022-03" not in kept  # under 70% of the usual month and of both neighbours
+    assert "2022-06" not in kept  # the newest month, under 70% of the usual and of May
+    assert "2022-07" not in kept  # inside the release lag: still being filled in
+    assert len(kept) == 15

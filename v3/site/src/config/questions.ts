@@ -69,12 +69,12 @@ export const phrases: Record<string, string | Record<string, string>> = {
   // Economy
   'Unemployment rate': 'of the workforce out of work',
   // Housing
-  'Average rent per square meter': 'euros a year in rent for each square metre of home',
-  'Median rent': 'US dollars a month in median rent',
+  'Average rent per square meter': 'euros a year in rent for each square meter of home',
+  'Median rent': 'US dollars a month for a typical rented home',
   'People in city shelters': 'people staying in city shelters',
   // Transport
   'Road deaths per 10,000 people': 'road deaths {unit} people',
-  'Commute time': 'minutes each way to work, for people who do not work from home',
+  'Commute time': 'minutes on the average trip to work',
   'Killed or seriously injured on roads': 'people killed or seriously hurt on the roads a month',
   'Fatal and serious road accidents': 'fatal or serious road accidents a month',
   'Subway on-time performance': 'of trains on time',
@@ -97,4 +97,18 @@ export const phrases: Record<string, string | Record<string, string>> = {
   'Four-year graduation rate': 'of students graduating within four years',
   // Cost of living
   'Consumer price inflation (UK)': 'yearly inflation',
+};
+
+// How a ranking's first sentence names its measure, by hand, so no unit string is shown raw
+// (DECISIONS.md, Thread 8). No digits: a number here could not be traced.
+export const rankingWords: Record<string, string> = {
+  'Air quality index (median day)': 'The air quality index on a typical day',
+  'Average rent per square meter': 'Rent for each square meter of home, in euros a year,',
+  'Commute time': 'The average trip to work, in minutes,',
+  'Consumer prices': 'How much prices rose',
+  'Median rent': 'Monthly rent for a typical rented home, in US dollars,',
+  Rents: 'How much rents rose',
+  'Road deaths per 10,000 people': 'Road deaths, set against each city’s population,',
+  'Unemployment rate': 'The share of the workforce out of work',
+  'Without health insurance': 'The share of people with no health insurance',
 };

@@ -22,7 +22,7 @@ from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
 from ..news import publish as news_publish
 from ..official import build as official_build
-from ..official import licenses, study_refetch
+from ..official import jumps, licenses, study_refetch
 from ..periods import add_months, month_index, month_text
 from ..search import build as search_build
 from ..search import config as search_config
@@ -80,6 +80,32 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
     rows = load.series_rows(series_id)
     if study_refetch.active(series_id):  # an open copy replaces the study's values (Thread 4)
         rows = study_refetch.rows(series_id, rows)
+    screened = jumps.review(
+        series_id,
+        meta["unit"],
+        meta["change_rule"],
+        meta["frequency"],
+        {
+            c: [
+                (r["period"], r["value"])
+                for r in sorted(rows, key=lambda r: r["end"])
+                if r["component"] == c
+            ]
+            for c in {r["component"] for r in rows}
+        },
+        marked={b.get("start") for b in meta.get("breaks") or []},
+    )
+    new_breaks = [
+        b
+        for b in screened.breaks
+        if b["start"] not in {x.get("start") for x in meta.get("breaks") or []}
+    ]
+    starts = {b["start"] for b in new_breaks}
+    rows = [
+        {**r, "break_flag": r["break_flag"] or (r["period"] in starts)}
+        for r in rows
+        if (r["component"], r["period"]) not in screened.drop
+    ]
     series = load.official_series(series_id, rows)
     comp_names = sorted({r["component"] for r in rows})
     components = []
@@ -147,7 +173,7 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
             "window_months": int(meta["window_months"]),
             "status": meta["status"],
             "construction": meta.get("construction"),
-            "caveats": meta.get("caveats"),
+            "caveats": " ".join(x for x in (meta.get("caveats"), screened.caveat()) if x) or None,
         },
         "area": {"name": disp["area"], "scope": disp["area_scope"]},
         "source": _source(ctx, series_id, disp, meta),
@@ -165,7 +191,9 @@ def _indicator(ctx: Context, series_id: str) -> dict | None:
         "breaks": [
             {"start": b.get("start"), "end": b.get("end"), "kind": b.get("kind"), "note": b["note"]}
             for b in (meta.get("breaks") or [])
-        ],
+        ]
+        + new_breaks,
+        "breaks_reviewed": not screened.unreviewed,
         "release_lag_months": lag,
         "history_years": years,
         "freshness": freshness,
@@ -219,7 +247,8 @@ def _official_gate(ctx: Context, ind: dict) -> dict:
         stale=None if fresh is None else fresh["stale"],
         source_recorded=bool(ind["source"]["links"]),
         license_recorded=licenses.allows_republishing(ind["source"]["license"]),
-        breaks_reviewed=True,  # the study kept a breaks table for every series it built
+        # the study kept a breaks table for every series it built; the jump screen adds to it
+        breaks_reviewed=ind.pop("breaks_reviewed", True),
         cfg=ctx.gates,
     )
 

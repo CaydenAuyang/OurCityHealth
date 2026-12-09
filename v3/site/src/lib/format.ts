@@ -1,5 +1,9 @@
 // Number and date formatting. One place, so every page writes figures the same way.
 
+import { roundHalfAway } from './series';
+
+export { roundHalfAway };
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -13,7 +17,7 @@ export function decimalsFor(v: number, hint?: number): number {
 
 export function formatNumber(v: number, decimals?: number): string {
   const d = decimalsFor(v, decimals);
-  return new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  return new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(roundHalfAway(v, d));
 }
 
 /** 2025 -> "2025", 2025-10 -> "October 2025", 2025-Q3 -> "July to September 2025". */
@@ -26,13 +30,25 @@ export function periodLabel(period: string, short = false): string {
   }
   const m = period.match(/^(\d{4})-(\d{2})$/);
   if (m) return `${names[Number(m[2]) - 1]} ${m[1]}`;
+  // A twelve-month span as some publishers store it: "Jul 2025-Jun 2026".
+  const r = spanOf(period);
+  if (r) return `${names[r.m0]} ${r.y0} to ${names[r.m1]} ${r.y1}`;
   return period;
+}
+
+const SHORT3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function spanOf(period: string): { m0: number; y0: string; m1: number; y1: string } | undefined {
+  const r = period.match(/^([A-Z][a-z]{2}) (\d{4})-([A-Z][a-z]{2}) (\d{4})$/);
+  if (!r || !SHORT3.includes(r[1]) || !SHORT3.includes(r[3])) return undefined;
+  return { m0: SHORT3.indexOf(r[1]), y0: r[2], m1: SHORT3.indexOf(r[3]), y1: r[4] };
 }
 
 /** The month a period ends in: 2025-Q3 -> "September 2025", 2025-10 -> "October 2025". */
 export function periodEndLabel(period: string): string {
   const q = period.match(/^(\d{4})-Q([1-4])$/);
-  return q ? `${MONTHS[Number(q[2]) * 3 - 1]} ${q[1]}` : periodLabel(period);
+  if (q) return `${MONTHS[Number(q[2]) * 3 - 1]} ${q[1]}`;
+  const r = spanOf(period);
+  return r ? `${MONTHS[r.m1]} ${r.y1}` : periodLabel(period);
 }
 
 export function monthLabel(t: number, short = false): string {

@@ -63,6 +63,8 @@ acs:
 fbi_api: https://api.usa.gov/crime/fbi/cde
 fbi_first_month: "01-2015"
 fbi_release_lag_months: 2
+# EPA: a year needs an index on at least this many days (three quarters of a year).
+epa_min_days: 274
 fbi_agency_overrides:
   jacksonville: {ori: FL0160000, scope: city, why: "Jacksonville and Duval County are consolidated; the Sheriff's Office is the city's police."}
   nashville: {ori: TN0190100, scope: city, why: "Metropolitan Nashville Police Department, the police of the consolidated city."}

@@ -4,6 +4,7 @@
 import type { IssueVM, OfficialVM, Text } from './data';
 import { countedUnit } from './sentence';
 import { moments, type Derived } from './series';
+import { cutMonths } from './compare';
 
 /** The box every stave is drawn in. Staff lines sit one standard deviation apart. */
 export const BOX = { w: 1000, h: 200, mid: 100, unit: 26 } as const;
@@ -54,9 +55,13 @@ export interface ScoreVoice {
     scale: number;
     decimals: number;
     smoothed: boolean;
+    /** Each value already covers twelve months (lib/data.ts OfficialVM.windowed). */
+    windowed?: boolean;
     /** The words that follow the figure ("offences per month"), for the reading at the playhead. */
     words: string;
     freq: 'M' | 'Q' | 'A';
+    /** Months where a change of definition, method or area starts: no mean spans one. */
+    cuts?: number[];
   };
 }
 
@@ -71,10 +76,10 @@ function trace(pts: Derived[], t0: number, t1: number, flip: boolean, stepMonths
   // edge gave a peak a flat top it never had, and past the box it ran under the measure's name.
   const peak = Math.max(...zs.map(Math.abs));
   const fit = peak > REACH ? REACH / peak : 1;
-  const xy = inWin.map((p, i) => ({ t: p.t, x: ((p.t - t0) / (t1 - t0)) * BOX.w, y: BOX.mid - zs[i] * fit * BOX.unit }));
+  const xy = inWin.map((p, i) => ({ cut: p.cut, t: p.t, x: ((p.t - t0) / (t1 - t0)) * BOX.w, y: BOX.mid - zs[i] * fit * BOX.unit }));
   let d = '';
   xy.forEach((p, i) => {
-    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths;
+    const broken = i === 0 || p.t - xy[i - 1].t > stepMonths || p.cut;
     d += `${broken ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
   });
   return { d, xy, end: xy[xy.length - 1], from: periodOf(inWin[0]), to: periodOf(inWin[inWin.length - 1]) };
@@ -118,11 +123,13 @@ export function scoreVoices(issue: IssueVM, t0: number, t1: number): ScoreVoice[
           src: { file: o.file, component: ci },
           mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
           perYear: PER_YEAR[o.frequency],
+          cuts: cutMonths(o),
           unit: pct ? '%' : '',
           scale: 1,
           // The same places the sentence beside the stave uses (lib/sentence.ts, decimalsOf).
           decimals: pct ? 1 : whole || k.raw.every((p) => Number.isInteger(p.v)) ? 0 : size >= 100 ? 0 : size < 1 ? 2 : 1,
           smoothed: o.smoothed,
+          windowed: o.windowed,
           words: unitWords(o),
           freq: o.frequency,
         },

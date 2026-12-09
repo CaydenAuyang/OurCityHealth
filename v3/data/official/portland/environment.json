@@ -28,7 +28,7 @@
   "frequency": "A",
   "window_months": 12,
   "status": "ok",
-  "construction": "The Median AQI column for CBSA 38900 in EPA's annual AQI by CBSA files, used as published.",
+  "construction": "The Median AQI column for CBSA 38900 in EPA's annual AQI by CBSA files, used as published. A year with an index on fewer than 274 days is left out as a part year.",
   "caveats": "Covers the metro area. The index combines ozone, fine particles and other pollutants, so a change can come from any of them. Monitors open and close, and smoke from wildfires can lift single years."
  },
  "area": {

@@ -157,6 +157,16 @@ button:focus-visible > .ul {
 }
 .cities {
   border-top: 1px solid var(--line);
+  /* The city index sits at the foot of every page. Left unrendered until it nears the screen, its
+     few extended letters (the names font) are fetched after the first paint, not before it, which
+     keeps the speed check's estimate down. The sizes are the list's own at a desktop and a phone. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2060px;
+}
+@media (max-width: 44rem) {
+  .cities {
+    contain-intrinsic-size: auto 5260px;
+  }
 }
 .cities li {
   border-bottom: 1px solid var(--line);
@@ -438,5 +448,23 @@ html.is-locked {
   }
   to {
     transform: translateX(100vw);
+  }
+}
+/* A phone without script: no menu, so the four links stay in the bar. The name gives way to them
+   (the mark still goes home, and its label says the name), and each link keeps to one line. */
+@media (max-width: 40rem) {
+  html:not(.js) .mast__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html:not(.js) .mast__nav {
+    gap: var(--s-3);
+  }
+  html:not(.js) .mast__nav a {
+    white-space: nowrap;
   }
 }

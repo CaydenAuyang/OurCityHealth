@@ -1,4 +1,5 @@
 ---
+import { BAND_NAME, bandSentence, pairFigures, pairingName, pairingVoices, pairNotes, shownPairs, unclearWhy } from '../../lib/alignment';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -9,7 +10,8 @@ import Base from '../../layouts/Base.astro';
 import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
 import { BOX, ownWindow, scoreVoices } from '../../lib/score';
-import { attentionSentence, decimalsOf, gapParts, officialReading, type Part } from '../../lib/sentence';
+import { breakMarks } from '../../lib/compare';
+import { attentionSentence, decimalsOf, gapParts, officialReading, period, type Part } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
 import { loadQuestions } from '../../lib/questions';
 import { rankingFor } from '../../lib/rankings';
@@ -60,6 +62,7 @@ const uniq = <T extends { text: string }>(xs: T[]): T[] => xs.filter((x, i) => x
 const win = alone && o?.frequency === 'A' ? ownWindow(issue, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
 const drawnVoices = scoreVoices(issue, win.t0, win.t1);
 const headLines = drawnVoices.some((v) => v.id === 'official') ? drawnVoices.filter((v) => v.id === 'official') : drawnVoices;
+const pairs = shownPairs(issue);
 const readings = o ? o.components.map((k) => officialReading(o, k)).filter((r) => !!r) : [];
 // An attention sentence opens with its figure when there is one.
 const split = (parts: Part[]): { fig?: Part; rest: Part[] } => (typeof parts[0] === 'object' && 'v' in parts[0] ? { fig: parts[0], rest: parts.slice(1) } : { rest: parts });
@@ -75,7 +78,7 @@ searchByT?.forEach((_, t) => periods.add(t));
 const months = [...periods].filter((t) => !drawable || (t >= city.t0 && t <= city.t1)).sort((a, b) => b - a);
 // Yearly and quarterly figures standing alone are listed by their own stored period, not by its last month.
 const byPeriod = alone && o && o.frequency !== 'M' ? new Map(o.components.flatMap((k) => k.display.map((p) => [p.t, p.period] as const))) : undefined;
-const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : 'Quarter') : 'Month';
+const periodHead = byPeriod ? (o!.frequency === 'A' ? 'Year' : o!.windowed ? 'Twelve months' : 'Quarter') : 'Month';
 const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
 // A source's own name for a table or a column (urb_clivcon, total_individuals_in_shelter) is part of the
 // stored text. It is set as what it is, a reference someone checking the figure can look up.
@@ -101,7 +104,11 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
               <line class="ihead__mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
               {headLines.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
             </svg>
-            <div class="ihead__notes">{headLines.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}</div>
+            <div class="ihead__notes">
+              {headLines.flatMap((v) => (v.notes ?? []).map((n) => <i class="note" style={`left:${n.x.toFixed(3)}%;top:${n.y.toFixed(2)}%`} />))}
+              {/* The breaks the source records, as on the chart and the stave below. */}
+              {breakMarks(o, win.t0, win.t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} />)}
+            </div>
           </div>
         )
       }
@@ -265,6 +272,26 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
       <div data-score>
         <Stave issue={issue} t0={city.t0} t1={city.t1} />
       </div>
+      {/* How closely they moved, pair by pair, where the pair passed its checks (alignment.json).
+          The band is read off the likely range, never off the single figure, and says what moved
+          with what, never why. */}
+      {
+        pairs.length > 0 && (
+          <ul class="pairs">
+            {pairs.map((pr) => (
+              <li class="pair">
+                <p class="pair__h">
+                  <span class="pair__marks" aria-hidden="true">{pairingVoices(pr.pairing).map((v) => <i class={`mark mark--${v}`} />)}</span>
+                  {pairingName(pr.pairing)}: <strong>{BAND_NAME[pr.band!]}</strong>
+                </p>
+                <p class="pair__say">{bandSentence(pr, issue)}<Parts parts={unclearWhy(pr)} /></p>
+                <p class="pair__fig"><Parts parts={pairFigures(pr)} /></p>
+                {pairNotes(pr).map((n) => <p class="pair__note"><Parts parts={n} /></p>)}
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </section>
       )
     }
@@ -354,6 +381,19 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
               <div class="built" id="built">
                 {o.constructionT.text && <p><b>How it is built.</b> <span data-trace={o.constructionT.ptr}>{coded(o.constructionT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
                 {o.caveatsT.text && <p><b>Keep in mind.</b> <span data-trace={o.caveatsT.ptr}>{coded(o.caveatsT.text).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span></p>}
+                {/* Each break the data file records, with its own note: what changed, and when. */}
+                {o.breaks.length > 0 && (
+                  <>
+                    <p><b>Breaks in the series.</b> A dashed upright rule on the chart marks each one.</p>
+                    <ul class="brk-list">
+                      {o.breaks.map((b) => (
+                        <li>
+                          <Parts parts={[period(b.startT), ...(b.endText && b.endText.text !== b.startT.text ? [' to ', period(b.endText)] : [])]} />: <span data-trace={b.noteT.ptr}>{b.note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             </div>
           )
@@ -391,6 +431,38 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
 </script>
 
 <style>
+  .pairs {
+    list-style: none;
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-5);
+    max-width: 44rem;
+  }
+  .pair {
+    border-top: 1px solid var(--rule);
+    padding-top: var(--s-3);
+  }
+  .pair__h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .pair__marks {
+    display: inline-flex;
+    gap: 0.25em;
+  }
+  .pair__say {
+    margin-top: var(--s-2);
+  }
+  .pair__fig,
+  .pair__note {
+    margin-top: var(--s-2);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+  }
   .issue {
     padding: 0 var(--gutter) var(--s-9);
     --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
@@ -638,6 +710,12 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
   .block--noted > :global(*:not(h2):not(.block__note)) {
     grid-row: 1 / span 2;
   }
+  /* The readings come under the stave, in a row of their own: the rule above gives the thing
+     itself both rows beside the heading and the note, and matched the readings too, so the
+     chart was drawn through them (rescore 4). */
+  .block--noted > .pairs {
+    grid-row: 3;
+  }
   /* The one stave gets the room of an open stave on the city page. */
   [data-score] :global(.stave) {
     height: clamp(168px, 19vw, 288px);
@@ -880,6 +958,9 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     }
     .block--noted {
       grid-template-rows: none;
+    }
+    .block--noted > .pairs {
+      grid-row: auto;
     }
     .block > .block__note {
       max-width: 38em;

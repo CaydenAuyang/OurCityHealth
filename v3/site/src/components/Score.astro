@@ -5,6 +5,7 @@
 // at the stave being read, and there the stave is drawn large with all its voices, its gap
 // bands and its plain sentence.
 // Lines are SVG written at build time; dots, labels and readings are HTML.
+import { breakMarks } from '../lib/compare';
 import '../styles/score.css';
 import type { CityVM, IssueVM } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks, type ScoreVoice } from '../lib/score';
@@ -81,6 +82,7 @@ const rows = issues.map(view);
                   <line class="line mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
                 </svg>
                 {gaps.map((g) => <i class="gaptick" style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                {breakMarks(o, city.t0, city.t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
                 <div class="stave__voices" data-row-voices>
                   <div class="stave__live">
                     <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
@@ -111,6 +113,7 @@ const rows = issues.map(view);
                   </svg>
                   <div class="stave__bands">
                     {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+                    {breakMarks(o, city.t0, city.t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
                   </div>
                   <div class="stave__voices" data-open-voices>
                     <div class="stave__live">

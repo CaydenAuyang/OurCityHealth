@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { formatNumber, roundHalfAway } from '../src/lib/format';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
@@ -18,7 +19,7 @@ const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housin
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
 const RANKING_PAGES = ['/rankings/', '/rankings/median-rent/'];
-const SITE_PAGES = ['/methods/', '/methods/technical/', '/find/', '/about/', '/limits/', '/data/', '/status/', '/changelog/', '/report/', '/add-your-city/'];
+const SITE_PAGES = ['/methods/', '/methods/technical/', '/alignment/', '/find/', '/about/', '/limits/', '/data/', '/status/', '/changelog/', '/report/', '/add-your-city/'];
 const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES];
 
 // Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
@@ -80,7 +81,9 @@ for (const path of PAGES) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(600);
       expect(fonts.length).toBeGreaterThan(0);
-      expect(fonts.filter((f) => f.includes('latin-ext'))).toEqual([]);
+      expect(fonts.filter((f) => f.includes('latin-ext') || f.startsWith('och-display-ext'))).toEqual([]);
+      // Nor the full Latin files: the cut ones are preloaded (tools/subset_fonts.py, rescore 5).
+      expect(fonts.filter((f) => /-latin-wdth-normal/.test(f))).toEqual([]);
     });
 
     test('no sideways scrolling', async ({ page }) => {
@@ -1176,6 +1179,23 @@ test.describe('short answers', () => {
     await page.goto('/sevilla/are-murders-and-violent-deaths-going-up/');
     expect(await text(page, '.qa__word')).toBe('Not clearly.');
     expect(await text(page, '.qa')).toMatch(/chance|usual/);
+    // With no rise or fall called, the sentence gives both figures and no direction word.
+    expect(await text(page, '.qa__say')).not.toMatch(/\b(up|down)( slightly)? from\b/);
+    expect(await text(page, '.qa__say')).toMatch(/against/);
+  });
+
+  test('the answer word keeps to one line on a wide screen', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a phone may wrap it');
+    for (const width of [1024, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/new-york/are-more-people-staying-in-city-shelters/');
+      const lines = await page.locator('.qa__word').evaluate((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+      });
+      expect(lines, `${width} px`).toBe(1);
+    }
   });
 
   test('each open stave with a short answer ends its reading with a link to it', async ({ page }) => {
@@ -1207,9 +1227,16 @@ test.describe('rankings', () => {
     expect(await page.locator('.rank__rows').evaluate((el) => getComputedStyle(el).listStyleType)).toBe('none');
   });
 
+  test('every first sentence names its measure in words, with no stored unit or span', async ({ page }) => {
+    await page.goto('/rankings/unemployment-rate-united-kingdom/');
+    const lede = await text(page, '.pg-lede');
+    expect(lede).toMatch(/^The share of the workforce out of work over the twelve months to June \d{4}/);
+    expect(lede).not.toMatch(/economically active|Jul \d{4}-/);
+  });
+
   test('the lede states who is in the list, and boroughs are not ranked as cities', async ({ page }) => {
     await page.goto(RANKING_PAGES[1]);
-    expect(await text(page, '.pg-lede')).toMatch(/Only cities measured this way are here|Every city on this site/);
+    expect(await text(page, '.pg-lede')).toMatch(/measured another way and listed below\.|Every city on this site in .* is here\./);
     for (const borough of ['brooklyn', 'manhattan', 'queens', 'the-bronx', 'staten-island']) await expect(page.locator(`.rank a[href$="/${borough}/"]`)).toHaveCount(0);
   });
 
@@ -1264,6 +1291,16 @@ test.describe('/methods/ the stave that assembles itself', () => {
   });
 });
 
+// Types a query and reads the results it produced, once the search index has loaded and answered
+// that query (the results list names the words it answers). Reading straight after typing raced
+// the index on a slow machine.
+const findHrefs = async (page: Page, q: string): Promise<string[]> => {
+  await page.locator('[data-find-q]').fill(q);
+  const list = page.locator('[data-find-results]');
+  await expect(list).toHaveAttribute('data-find-for', q);
+  return list.locator('a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+};
+
 test.describe('/find/ site search', () => {
   test('a few letters find the city, and Enter goes to the first result', async ({ page }) => {
     await page.goto('/find/', { waitUntil: 'networkidle' });
@@ -1279,11 +1316,52 @@ test.describe('/find/ site search', () => {
       ['new york crime', 'new-york', 'safety'],
       ['chicago jobs', 'chicago', 'economy'],
     ]) {
-      await page.locator('[data-find-q]').fill(q);
-      const hrefs = await page.locator('[data-find-results] a').evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+      const hrefs = await findHrefs(page, q);
       expect(hrefs.some((h) => h.endsWith(`/${city}/${issue}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
       await expect(page.locator('[data-find-status]')).toHaveText(/pages? found/);
     }
+  });
+
+  test('short names, other names and one slip still find the city; nothing found offers a way on', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    for (const [q, city] of [
+      ['nyc', 'new-york'],
+      ['köln', 'koln'],
+      ['cologne', 'koln'],
+      ['chigago', 'chicago'],
+      ['safest city new york', 'new-york'],
+    ]) {
+      const hrefs = await findHrefs(page, q);
+      expect(hrefs.some((h) => h.startsWith(`/${city}/`)), `${q}: ${hrefs.join(' ')}`).toBe(true);
+    }
+    // A slip is forgiven against a whole word only: "best" is not Boston, "house" is not Houston.
+    for (const [q, not] of [
+      ['best city', '/boston/'],
+      ['house prices', '/houston/are-prices-going-up/'],
+    ]) {
+      const hrefs = await findHrefs(page, q);
+      expect(hrefs.some((h) => h.startsWith(not)), `${q}: ${hrefs.join(' ')}`).toBe(false);
+    }
+    await findHrefs(page, 'zzqx');
+    await expect(page.locator('[data-find-status] a[href$="/rankings/"]')).toHaveCount(1);
+    await expect(page.locator('[data-find-all]')).toBeVisible();
+  });
+
+  test('a name typed as one word, a forgiven slip said, own names first, and no guess at "worst"', async ({ page }) => {
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    expect((await findHrefs(page, 'hongkong')).some((h) => h.startsWith('/hong-kong/'))).toBe(true);
+    expect((await findHrefs(page, 'newyork')).some((h) => h.startsWith('/new-york/'))).toBe(true);
+    await findHrefs(page, 'essex');
+    expect(await text(page, '[data-find-status]')).toMatch(/close spelling/);
+    expect((await findHrefs(page, 'roma'))[0]).toBe('/rome/');
+    expect(await findHrefs(page, 'worst city')).toEqual([]);
+  });
+
+  test('on a phone the directory is folded by country', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/find/', { waitUntil: 'networkidle' });
+    expect(await page.locator('[data-dir-group][open]').count()).toBe(0);
+    expect(await page.locator('[data-dir-group]').count()).toBeGreaterThan(5);
   });
 
   test('without script it is the full directory', async ({ browser, baseURL }) => {
@@ -1296,7 +1374,283 @@ test.describe('/find/ site search', () => {
   });
 });
 
+test.describe('figures already published as twelve months', () => {
+  // A series whose every value already covers twelve months (window_months 12) is used as
+  // published: never averaged again (rescore 3 found four overlapping years averaged into one).
+  const root = new URL('../../data/official/', import.meta.url);
+  const windowed = readdirSync(root).flatMap((city) =>
+    readdirSync(new URL(`${city}/`, root)).flatMap((f) => {
+      const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+      const ind = d.indicator ?? {};
+      return ind.frequency !== 'A' && (ind.window_months ?? 0) >= 12 && d.published && d.components?.[0]?.facts?.latest ? [{ city, issue: f.replace(/\.json$/, ''), latest: d.components[0].facts.latest.value as number }] : [];
+    }),
+  );
+
+  test('every such series leads its issue page with the published figure', async ({ page }) => {
+    expect(windowed.length).toBeGreaterThanOrEqual(5);
+    for (const w of windowed) {
+      await page.goto(`/${w.city}/${w.issue}/`);
+      const words = await text(page, 'main');
+      expect(words, `${w.city} ${w.issue}`).toContain(w.latest.toFixed(1));
+      expect(words, `${w.city} ${w.issue}`).toMatch(/over the twelve months to/);
+    }
+  });
+
+  test('every published, current series compares its figure or says why not', async ({ request }) => {
+    // A figure alone, with no year before and no reason, is what a missing month used to leave
+    // (BLS has no October 2025: 32 US cities, rescore 4).
+    const root = new URL('../../data/official/', import.meta.url);
+    let seen = 0;
+    for (const city of readdirSync(root)) {
+      for (const f of readdirSync(new URL(`${city}/`, root))) {
+        const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+        if (!d.published || d.freshness?.stale) continue;
+        const res = await request.get(`/${city}/${f.replace(/\.json$/, '')}/`);
+        if (res.status() !== 200) continue;
+        const says = /<div class="ihead__says".*?<\/p>/s.exec(await res.text())?.[0].replace(/<[^>]+>/g, ' ') ?? '';
+        seen++;
+        expect(says, `${city} ${f}`).toMatch(/from|against|the same as|not set against|is not given|cannot be|after a (rise|fall)/);
+      }
+    }
+    expect(seen).toBeGreaterThan(300);
+  });
+
+  test('a twelve-month average with a month left out still compares, and says so', async ({ page }) => {
+    await page.goto('/new-york/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/the year before \(one of its months has no figure\)/);
+  });
+
+  test("Liverpool's answer and the UK ranking follow the publisher's figures", async ({ page }) => {
+    await page.goto('/liverpool/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.9% .* up from 5\.4%/);
+    await page.goto('/rankings/unemployment-rate-united-kingdom/');
+    const names = await page.locator('.rank a').allTextContents();
+    expect(names.slice(0, 5).map((n) => n.trim())).toEqual(['Glasgow', 'Birmingham', 'Liverpool', 'Sheffield', 'Leeds']);
+  });
+});
+
+test.describe('rounding', () => {
+  test('a figure rounds half away from zero, from its decimal form', () => {
+    // Twelve rates summing to 64.2 average 5.349999… in binary: as stored, Intl prints 5.3.
+    const ny = [5.7, 5.7, 5.7, 5.8, 5.7, 5.6, 5.4, 5.3, 5.0, 4.8, 4.8, 4.7];
+    const mean = ny.reduce((a, b) => a + b, 0) / ny.length;
+    expect(mean).toBeLessThan(5.35);
+    expect(formatNumber(mean, 1)).toBe('5.4');
+    expect(roundHalfAway(-2.5, 0)).toBe(-3);
+    expect(roundHalfAway(0.125, 2)).toBe(0.13);
+    expect(roundHalfAway(1.005, 2)).toBe(1.01);
+    expect(roundHalfAway(94746.5, 0)).toBe(94747);
+    expect(roundHalfAway(5.34, 1)).toBe(5.3);
+    expect(formatNumber(1234567.891, 0)).toBe('1,234,568');
+    expect(formatNumber(0.00012345, 2)).toBe('0.00');
+  });
+
+  test("New York's unemployment, twelve months summing to 64.2, reads 5.4", async ({ page }) => {
+    await page.goto('/new-york/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.4% /);
+  });
+});
+
+test.describe('breaks in a series', () => {
+  test('a change of definition is not compared anywhere, and the chart marks it', async ({ page, request }) => {
+    // Munich's murders: 45 then 10, counting different things (official/munich/safety.json breaks).
+    expect((await request.get('/munich/are-murders-and-violent-deaths-going-up/')).status()).toBe(404);
+    await page.goto('/munich/safety/');
+    expect(await text(page, 'main')).toMatch(/not set against the year before/);
+    await expect(page.locator('.brk--cut').first()).toBeAttached();
+    await page.goto('/munich/');
+    expect(await page.locator('#safety .stave__body').evaluate((el) => el.textContent ?? '')).not.toMatch(/(up|down)( slightly)? from/);
+  });
+
+  test('every official series: no comparison across a cut, no direction across any other break', async ({ request }) => {
+    // Walks every official data file, so a new series with a break inside its comparison fails
+    // here before it reaches a page (rescore 3). The months read: a yearly figure, its year and the
+    // one before; a twelve-month figure (averaged or as published), the 24 months behind it; a
+    // change on a year earlier, its month and the same month a year before.
+    const root = new URL('../../data/official/', import.meta.url);
+    const month = (s: string, last: boolean): number => {
+      const [y, r] = s.split('-');
+      const q = r && /^Q([1-4])$/.exec(r);
+      const m = !r ? (last ? 12 : 1) : q ? (Number(q[1]) - 1) * 3 + (last ? 3 : 1) : Number(r);
+      return Number(y) * 12 + m - 1;
+    };
+    const CUT = ['definition', 'method', 'geography'];
+    const EVENT = ['behavior', 'event'];
+    let checked = 0;
+    for (const city of readdirSync(root)) {
+      for (const f of readdirSync(new URL(`${city}/`, root))) {
+        const d = JSON.parse(readFileSync(new URL(`${city}/${f}`, root), 'utf8'));
+        const ind = d.indicator ?? {};
+        const vals = (d.components?.[0]?.values ?? []).filter((v: { value: number | null }) => v.value !== null);
+        if (!d.published || !vals.length) continue;
+        const hi = month(vals[vals.length - 1].period_end.slice(0, 7), false);
+        const lo = ind.worse_when === 'faster' || ind.frequency === 'A' ? hi - 12 : hi - 23;
+        const inside = ((d.breaks ?? []) as { start: string; end: string | null; kind?: string }[])
+          .filter((b) => !EVENT.includes(b.kind ?? 'series'))
+          .map((b) => ({ kind: b.kind ?? 'series', t: month(b.start, false), end: b.end ? month(b.end, true) : undefined }))
+          .filter((b) => (b.end === undefined ? b.t > lo && b.t <= hi : b.t <= hi && b.end >= lo));
+        if (!inside.length) continue;
+        const issue = f.replace(/\.json$/, '');
+        const res = await request.get(`/${city}/${issue}/`);
+        if (res.status() !== 200) continue;
+        const html = await res.text();
+        const q = /<ul class="short"[^>]*>.*?<a href="([^"]+)"/s.exec(html)?.[1];
+        const cut = inside.some((b) => CUT.includes(b.kind) && b.t > lo && b.t <= hi);
+        checked++;
+        if (cut) {
+          expect(q, `${city} ${issue}: a question page across a cut`).toBeUndefined();
+          continue;
+        }
+        if (!q) continue;
+        const word = /<span class="qa__word"[^>]*>([^<]*)</.exec(await (await request.get(q)).text())?.[1];
+        expect(word, `${city} ${issue}: a direction across a break`).toMatch(/^(Not clearly|Mixed)\.$/);
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+  });
+
+  test('a change in measurement over a range of months is read as a range', async ({ page }) => {
+    // London's Labour Force Survey problems are marked from January 2023 to December 2024; the
+    // year before the latest reads October to December 2024.
+    await page.goto('/london/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Not clearly\. .*from January 2023 to December 2024, inside the months compared/);
+  });
+
+  test('the line stops at a cut, and the issue page lists each break with what changed', async ({ page }) => {
+    await page.goto('/munich/safety/');
+    const d = await page.locator('.ihead__line path.voice--official').first().getAttribute('d');
+    expect((d ?? '').match(/M/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('.ihead__line .brk--cut')).toHaveCount(1);
+    expect(await text(page, '.brk-list')).toMatch(/2024: .*statistical yearbook/);
+  });
+
+  test('on the chart a break is ruled on the official panel only, a range at both ends, and no average spans a cut', async ({ page }) => {
+    // New York's air: the source marks a change of method from January to December 2025 (rescore 4).
+    await page.goto('/new-york/environment/');
+    const plot = page.locator('.chart__plot').first();
+    const marks = plot.locator('.brk');
+    await expect(marks).toHaveCount(2);
+    const first = plot.locator('.panel').first();
+    expect(await first.locator('.brk').count()).toBe(2);
+    const m = await plot.evaluate((el) => {
+      const t0 = Number(el.getAttribute('data-t0'));
+      const t1 = Number(el.getAttribute('data-t1'));
+      const svg = el.querySelector('.panel .panel__lines svg') as SVGSVGElement;
+      const w = svg.viewBox.baseVal.width;
+      const d = el.querySelectorAll('.panel')[0].querySelectorAll('path.voice--official:not(.voice--raw)')[0].getAttribute('d') ?? '';
+      const starts = [...d.matchAll(/M\s*([\d.]+)/g)].map((x) => (Number(x[1]) / w) * 100);
+      const brk = parseFloat((el.querySelector('.brk') as HTMLElement).style.left);
+      return { starts, brk, month: 100 / (t1 - t0) };
+    });
+    expect(m.starts.length).toBeGreaterThanOrEqual(2);
+    const after = m.starts.find((x) => x > m.brk) ?? 0;
+    // The first average after the cut is the one whose twelve months all sit after it.
+    expect(after - m.brk).toBeGreaterThanOrEqual(10.5 * m.month);
+  });
+
+  test("a publisher's flagged break is said beside the answer", async ({ page }) => {
+    await page.goto('/munich/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Not clearly\. .* against .*The publisher marks a break in this series/);
+  });
+});
+
+test.describe('do the voices move together', () => {
+  test('the issue page gives each published pair its reading and figures', async ({ page }) => {
+    await page.goto('/new-york/economy/');
+    const pairs = page.locator('.pair');
+    expect(await pairs.count()).toBeGreaterThanOrEqual(2);
+    const all = (await pairs.allTextContents()).join(' ');
+    expect(all).toMatch(/Searches and the official figure: Closely together/);
+    expect(all).toMatch(/Correlation \d\.\d\d, likely between -?\d\.\d\d and -?\d\.\d\d/);
+    // No gap was confirmed, and the page says that this is not agreement.
+    expect(all).toMatch(/None could be confirmed, which does not mean they agree/);
+  });
+
+  test('on a desktop the readings sit below the chart on every issue page that has them', async ({ page }) => {
+    const pages = ['/new-york/', '/hong-kong/'].flatMap((c) => ['safety', 'economy', 'housing', 'transport', 'environment', 'health', 'cost_of_living', 'governance'].map((i) => `${c}${i}/`));
+    for (const size of [{ width: 1100, height: 600 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(size);
+      for (const path of pages) {
+        const res = await page.goto(path);
+        if (res?.status() !== 200 || (await page.locator('.pairs').count()) === 0) continue;
+        const [chart, list] = await Promise.all([page.locator('section[aria-labelledby="score-h"] [data-score]').boundingBox(), page.locator('.pairs').boundingBox()]);
+        expect(list!.y, `${path} at ${size.width}`).toBeGreaterThanOrEqual(chart!.y + chart!.height);
+      }
+    }
+  });
+
+  test('a reading too uncertain to give says why, and a search reading says it rests on one form', async ({ page }) => {
+    await page.goto('/new-york/economy/');
+    const all = (await page.locator('.pair').allTextContents()).join(' ');
+    expect(all).toMatch(/Too uncertain.*The two forms of the attention measure do not agree/s);
+    expect(all).toMatch(/comes from the share of tracked searches alone/);
+  });
+
+  test('every reading set against an official figure says whether a gap was looked for', async ({ request }) => {
+    // /alignment/ says the issue pages say it (rescore 5): walk every published reading in the data.
+    const a = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+    let n = 0;
+    for (const [city, issues] of Object.entries(a.cities) as [string, Record<string, Record<string, { published: boolean; band: string | null; r: number | null }>>][]) {
+      for (const [issue, pairs] of Object.entries(issues)) {
+        const shown = Object.entries(pairs).filter(([k, p]) => k !== 'news_search' && p.published && p.band && p.r !== null);
+        if (!shown.length) continue;
+        const res = await request.get(`/${city}/${issue.replace(/_/g, '-')}/`);
+        if (res.status() !== 200) continue;
+        const html = await res.text();
+        const lis = [...html.matchAll(/<li class="pair"[^>]*>(.*?)<\/li>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+        for (const li of lis.filter((x) => !/^\s*News and searches/.test(x))) {
+          n++;
+          expect(li, `${city} ${issue}`).toMatch(/was looked for/);
+        }
+      }
+    }
+    expect(n).toBeGreaterThanOrEqual(10);
+  });
+
+  test('Methods in full counts the search readings that have had the second-form check', async ({ page }) => {
+    const a = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+    const search = Object.values(a.cities as Record<string, Record<string, Record<string, { published: boolean; band: string | null; r: number | null; single_form?: boolean }>>>)
+      .flatMap((issues) => Object.values(issues).map((p) => p.search))
+      .filter((p) => p && p.published && p.band && p.r !== null);
+    await page.goto('/methods/technical/');
+    const said = await text(page, '[data-search-checked]');
+    if (search.every((p) => p.single_form)) expect(said).toBe('Today no search reading has had that check.');
+    else expect(said).not.toMatch(/no search reading/);
+  });
+
+  test('the city page says how attention followed the official figures across its issues', async ({ page }) => {
+    await page.goto('/new-york/');
+    expect(await text(page, 'main')).toMatch(/On average across \d+ issues, searches in New York tended to rise when the official figures got worse/);
+    // No gap confirmed: the shaded band is not explained, since none is drawn.
+    expect(await text(page, 'main')).not.toMatch(/A shaded band marks/);
+    // With no gap, the head leads with the issue the voices most clearly moved together on.
+    expect(await text(page, '.cityhead')).toMatch(/These lines are economy/);
+  });
+
+  test('one page gives every reading, city by city, and nothing where a pair did not pass', async ({ page }) => {
+    await page.goto('/alignment/');
+    await expect(page.locator('section#new-york .al-table tbody tr')).toHaveCount(8);
+    const ny = await text(page, 'section#new-york');
+    expect(ny).toMatch(/Closely together/);
+    expect(ny).toMatch(/Not shown/);
+    await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
+    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the fourteen readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
+    await expect(page.locator('section#london')).toHaveCount(0);
+  });
+});
+
 test.describe('getting around', () => {
+  test('without script on a phone the header keeps its links on one line and the page its width', async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 660 }, javaScriptEnabled: false, isMobile: true, hasTouch: true });
+    const p = await ctx.newPage();
+    await p.goto(`${baseURL}/new-york/`);
+    const r = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, tall: Math.max(...[...document.querySelectorAll('.mast__nav a')].map((a) => a.getBoundingClientRect().height)) }));
+    expect(r.wide).toBeLessThanOrEqual(0);
+    expect(r.tall).toBeLessThan(60);
+    await ctx.close();
+  });
+
   test('Rankings and Find are in the header, and the site links come before the city index', async ({ page }) => {
     await page.goto(QUESTION_PAGES[0]);
     await expect(page.locator('#mast-nav a[href$="/rankings/"]')).toHaveCount(1);
@@ -1309,10 +1663,33 @@ test.describe('getting around', () => {
     expect(order).toBeTruthy();
   });
 
-  test('Status fits a phone', async ({ page }, info) => {
+  test('Status fits a phone, its city names stay while the grid pans, and the long list is folded', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'a phone width');
     await page.goto('/status/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const name = page.locator('.st-table tbody th').first();
+    const before = (await name.boundingBox())!.x;
+    await page.locator('.st-scroll').evaluate((el) => (el.scrollLeft = 200));
+    expect(Math.abs((await name.boundingBox())!.x - before)).toBeLessThan(1);
+    await expect(page.locator('.st-fold')).not.toHaveAttribute('open');
+    // The fold says what is inside, and the grid can be panned from the keyboard.
+    expect(await page.locator('.st-fold__s').innerText()).toMatch(/^Show all \d+ late series/);
+    await page.locator('.st-fold__s').click();
+    expect(await page.locator('.st-fold__s').innerText()).toMatch(/^Hide the \d+ late series/);
+    await expect(page.locator('.st-scroll')).toHaveAttribute('tabindex', '0');
+  });
+
+  test('the three voices open only the pages about them; Status and Rankings open on their own', async ({ page }) => {
+    for (const path of ['/about/', '/limits/', '/methods/technical/']) {
+      await page.goto(path);
+      await expect(page.locator('.pg-head .pg-lines[role="img"]'), path).toHaveCount(1);
+    }
+    for (const path of ['/status/', '/rankings/', '/find/']) {
+      await page.goto(path);
+      await expect(page.locator('.pg-head .strip'), path).toHaveCount(0);
+    }
+    await page.goto('/rankings/');
+    expect(await page.locator('.pg-head .rk-peek__row').count()).toBeGreaterThanOrEqual(3);
   });
 });
 

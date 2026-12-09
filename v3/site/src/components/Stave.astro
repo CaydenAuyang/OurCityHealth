@@ -1,6 +1,7 @@
 ---
 // One stave: five lines, three voices. Lines are SVG stretched to the column
 // width with non-scaling strokes; dots and labels are HTML so they stay crisp.
+import { breakMarks } from '../lib/compare';
 import type { IssueVM } from '../lib/data';
 import { STAVE, staveVoices, yearTicks } from '../lib/stave';
 
@@ -21,7 +22,7 @@ const py = (y: number) => `${((y / STAVE.height) * 100).toFixed(2)}%`;
 // What the playhead needs to read values out. The values themselves are not in the page:
 // the playhead fetches the public data file and reads them from there. This only says
 // which file and how to read it.
-const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit: v.unit, scale: v.scale, decimals: v.decimals, smoothed: v.smoothed, src: v.src, mode: v.mode, perYear: v.perYear })));
+const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit: v.unit, scale: v.scale, decimals: v.decimals, smoothed: v.smoothed, src: v.src, mode: v.mode, perYear: v.perYear, cuts: v.cuts })));
 ---
 
 <div class="stave" data-stave data-t0={t0} data-t1={t1} data-voices={play} data-reveal tabindex="0" role="group" aria-label={`${issue.name} stave. Use the left and right arrow keys to read the values month by month.`}>
@@ -34,6 +35,7 @@ const play = JSON.stringify(voices.map((v) => ({ id: v.id, label: v.label, unit:
       <div class={`stave__gap stave__gap--${g.voice}`} style={`left:${pct(g.start)}%;width:${pct(g.end) - pct(g.start)}%`} />
     ))
   }
+  {breakMarks(issue.official, t0, t1).map((b) => <i class:list={['brk', { 'brk--cut': b.cut }]} style={`left:${b.x.toFixed(3)}%`} aria-hidden="true" />)}
   <div class="stave__voices">
     <svg viewBox={`0 0 ${STAVE.width} ${STAVE.height}`} preserveAspectRatio="none" aria-hidden="true">
       {voices.map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}

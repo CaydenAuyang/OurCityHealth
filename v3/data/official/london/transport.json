@@ -931,7 +931,7 @@
     {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
-    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+    {"id": "breaks", "passes": false, "measured": false, "required": true, "rule": "Breaks in the series have been looked for and marked."}
    ]
   }
  },
