@@ -794,6 +794,14 @@ const begin = (): void => {
     const px = e.clientX - r.left;
     const py = e.clientY - r.top;
     let pick = hover && hover.page >= 0 ? hover : undefined;
+    // A finger has no drop to say which light it is on. The city the three lines run to is the one
+    // the label offers to open, so a tap on or beside its ring opens that city, even where a
+    // neighbour's light lies a little nearer: on a phone Philadelphia and Boston sit under New
+    // York's ring, and a tap where the lines end used to open Philadelphia.
+    if (!pick && e.pointerType !== 'mouse' && tie && tie.page >= 0) {
+      const p = project(tie.lat, tie.lon, view, cam);
+      if (p.front && Math.hypot(p.x - px, p.y - py) < 24) pick = tie;
+    }
     if (!pick) {
       let best = e.pointerType === 'mouse' ? 26 : 44;
       for (const l of lights) {

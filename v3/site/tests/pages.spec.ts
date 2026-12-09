@@ -748,21 +748,29 @@ test.describe('/ the globe', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test('a press on the ringed light opens its city: a tap on a phone, a click with a mouse', async ({ page }, info) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
-    const tag = page.locator('[data-earth-tag]');
-    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-    const href = (await tag.getAttribute('href')) ?? '';
-    expect(href).toMatch(/^\/[a-z-]+\/$/);
-    // The three lines end on the city's light.
-    const [x, y] = await page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
-    expect(x).toBeGreaterThan(0);
-    expect(y).toBeGreaterThan(0);
-    if (info.project.name === 'phone') await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-    await page.waitForURL(`**${href}`, { timeout: 15000 });
-  });
+  // The page opens on a city by the visitor's clock (Hong Kong from UTC, where CI runs; New York
+  // from an American time zone). New York is the hard case: Philadelphia's and Boston's lights lie
+  // under its ring on a phone, and a tap where the three lines end used to open Philadelphia.
+  for (const zone of ['UTC', 'America/New_York']) {
+    test.describe(`with the clock set to ${zone}`, () => {
+      test.use({ timezoneId: zone });
+      test('a press where the three lines end opens the city the label names: a tap on a phone, a click with a mouse', async ({ page }, info) => {
+        await page.goto('/', { waitUntil: 'networkidle' });
+        await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+        const tag = page.locator('[data-earth-tag]');
+        await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+        const href = (await tag.getAttribute('href')) ?? '';
+        expect(href).toBe(zone === 'UTC' ? '/hong-kong/' : '/new-york/');
+        // The lines end at the edge of the city's ring.
+        const [x, y] = await page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+        expect(x).toBeGreaterThan(0);
+        expect(y).toBeGreaterThan(0);
+        if (info.project.name === 'phone') await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+        await page.waitForURL(`**${href}`, { timeout: 15000 });
+      });
+    });
+  }
 
   test('with WebGL off the still stays and search still works', async ({ page }) => {
     await watchCanvas(page, { noWebGL: true });
