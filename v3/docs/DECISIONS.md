@@ -776,3 +776,16 @@ itself, and a GitHub issue for any failure that says what broke and what to do. 
 - **Status page** gains a "Monthly update" section: when the last refresh ran and when each voice
   was last brought up to date, read from `status.json` `refresh` (seeded from the last hand pulls:
   official 2026-12-08, news 2026-12-07, search 2026-11-18).
+
+### Thread 8, part 10: no automatic hyphens on the alignment table (2026-12-09)
+
+- **The alignment table no longer sets `hyphens: auto` on phones.** To draw a hyphen, Chrome asks
+  for U+2010. Neither Archivo file has that glyph, the cut or fontsource's full Latin file. The full
+  file's face claims U+2000-206F, so each hyphenated word made a phone fetch about 90 KB for nothing.
+  The font test on `/alignment/` failed whenever that happened, and the heading broke as "of-ficial".
+  The cells use `overflow-wrap: break-word` instead. The table still fits from 360 px wide, and no
+  heading breaks inside a word.
+- **Not taken: removing fontsource's full Latin faces.** They are the net for a character outside
+  the cut (a new city's punctuation, say). Without them, that character would fall to a system
+  font. The test that fails when a full file is fetched is what reports a gap in the cut, and it
+  did its job here.
