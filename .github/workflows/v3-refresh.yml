@@ -68,23 +68,30 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m och_pipeline refresh run
 
-      # The checks CI runs, on the refreshed data. A failure keeps the pull request open.
-      - name: Pipeline tests
+      # Every check CI (v3.yml) runs, on the refreshed data. A pull request opened with
+      # GITHUB_TOKEN starts no workflow, so CI never runs on it: these are its only gate, and a
+      # failure keeps it open. Keep this list in step with v3.yml.
+      - name: Pipeline lint and tests
         id: tests
         continue-on-error: true
         working-directory: v3/pipeline
         run: |
           set -o pipefail
-          (ruff check . && pytest -q) 2>&1 | tee /tmp/tests.log
-      - name: Site build, trace and link check
+          (ruff check . && ruff format --check . && pytest -q) 2>&1 | tee /tmp/tests.log
+      - name: Site build, trace, share pictures, links, browser checks, Lighthouse
         id: site
         continue-on-error: true
         working-directory: v3/site
         run: |
           set -o pipefail
           (npm ci && npm run check && npm run build \
-            && (cd ../pipeline && python -m och_pipeline trace --site ../site/dist) \
-            && npm run links) 2>&1 | tee /tmp/site.log
+            && (cd ../pipeline && python -m och_pipeline validate \
+                && python -m och_pipeline trace --site ../site/dist) \
+            && npx playwright install --with-deps chromium \
+            && npm run share \
+            && npm run links -- --share \
+            && npm test \
+            && npx --yes @lhci/cli@0.16.1 autorun) 2>&1 | tee /tmp/site.log
       - name: Record the checks
         working-directory: v3/pipeline
         run: |

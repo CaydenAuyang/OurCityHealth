@@ -795,3 +795,18 @@ itself, and a GitHub issue for any failure that says what broke and what to do. 
   the cut (a new city's punctuation, say). Without them, that character would fall to a system
   font. The test that fails when a full file is fetched is what reports a gap in the cut, and it
   did its job here.
+
+### Thread 9, part 2: the integrator's two caveats (2026-12-09)
+
+- **Data pull requests run the whole CI list inside the refresh.** A pull request opened with
+  `GITHUB_TOKEN` starts no workflow, so ruff format, the browser tests and Lighthouse never ran on
+  it. Two fixes were possible: run the checks in the refresh, or open the pull request with a
+  personal token that does start CI. Chosen: run them in the refresh. Reason: a personal token is a
+  long-lived secret Cayden would have to create, store and renew, which is a manual step and a
+  standing credential; the in-run checks need nothing from him. Cost: the list in
+  `v3-refresh.yml` must be kept in step with `v3.yml` (noted in both docs).
+- **The service-account key is masked field by field.** Redaction replaced only a secret's whole
+  value, so a log that printed one field of `OCH_GCP_SA_JSON` (the private key id, the client
+  email, a line of the private key) would have shown it. Now every string field is masked on its
+  own, in raw and JSON-escaped form, and each private-key line too. Fields that are not secret and
+  name every table (`project_id`, `type`, the Google endpoints) are left readable. Tested.
