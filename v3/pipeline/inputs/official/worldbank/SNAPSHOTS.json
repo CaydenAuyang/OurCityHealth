@@ -2,7 +2,7 @@
  "data_EN.ATM.PM25.MC.M3.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/EN.ATM.PM25.MC.M3?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:39Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "93607ee4144cd8c18a9a6bcd64e9bf52cb7f654709a87a7954260b98f4cc59bc",
@@ -11,7 +11,7 @@
  "data_FP.CPI.TOTL.ZG.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:08:24Z",
+  "retrieved_utc": "2026-12-09T02:07:12Z",
   "status": 200,
   "error": null,
   "sha256": "5bff9d963ff71649629520eea2cdf771a8433a942850bd842080623889c19da4",
@@ -20,7 +20,7 @@
  "data_SE.SEC.ENRR.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/SE.SEC.ENRR?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:42Z",
+  "retrieved_utc": "2026-12-09T02:07:15Z",
   "status": 200,
   "error": null,
   "sha256": "0a4c2c144dd849190be5e7208ab1cb34c0a9ec44da31771d2adce08095657fb4",
@@ -29,7 +29,7 @@
  "data_SH.STA.TRAF.P5.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/SH.STA.TRAF.P5?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:24Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "f9481595e7e7236f92a29c4e168f75f5243ddf24e13f02b32d537677ed8c8a9a",
@@ -38,7 +38,7 @@
  "data_SL.UEM.TOTL.ZS.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:08:24Z",
+  "retrieved_utc": "2026-12-09T02:07:12Z",
   "status": 200,
   "error": null,
   "sha256": "a202db9ec6af5fb8bf88472f326ef67bbe5826cde093c80d57aa7f4b4cb007cb",
@@ -47,7 +47,7 @@
  "data_SP.DYN.LE00.IN.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:41Z",
+  "retrieved_utc": "2026-12-09T02:07:15Z",
   "status": 200,
   "error": null,
   "sha256": "2ca4bce64ea319ce6648fa9a111a81ab5728684566773de82d6c4b2f04c6cecc",
@@ -56,7 +56,7 @@
  "data_VC.IHR.PSRC.P5.json": {
   "url": "https://api.worldbank.org/v2/country/all/indicator/VC.IHR.PSRC.P5?format=json&per_page=20000&date=1990:2030",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:09:31Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "e8d6c0d1fc9becd3d940386d3e16b1d3d8d7b7d7fe99efb778e4974a8eaa1e0d",
@@ -65,7 +65,7 @@
  "meta_EN.ATM.PM25.MC.M3.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/EN.ATM.PM25.MC.M3/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:40Z",
+  "retrieved_utc": "2026-12-09T02:07:14Z",
   "status": 200,
   "error": null,
   "sha256": "c4b3d8d70ea94845cdb585048e584db6d170b50358d4841307044d7e8f70e482",
@@ -74,7 +74,7 @@
  "meta_FP.CPI.TOTL.ZG.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/FP.CPI.TOTL.ZG/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:08:25Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "32934d850d21ee8d2bf8cc1225851faddfbbd0afd11b4c007cc8a22fcde114b6",
@@ -83,7 +83,7 @@
  "meta_SE.SEC.ENRR.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/SE.SEC.ENRR/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:42Z",
+  "retrieved_utc": "2026-12-09T02:07:15Z",
   "status": 200,
   "error": null,
   "sha256": "c2405af7e8c995091a6e88ceb6e2c46c8502f871d175df768457151d925d63a2",
@@ -92,7 +92,7 @@
  "meta_SH.STA.TRAF.P5.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/SH.STA.TRAF.P5/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:25Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "416cf704bdd8365c57b85f7405a41674b7c55f5579e68e401111fa7f44a36de7",
@@ -101,7 +101,7 @@
  "meta_SL.UEM.TOTL.ZS.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/SL.UEM.TOTL.ZS/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:08:24Z",
+  "retrieved_utc": "2026-12-09T02:07:12Z",
   "status": 200,
   "error": null,
   "sha256": "5c70955373acd70a9945730fd0a0ff19e5846dcec5a5d1778e4100c7590afa1b",
@@ -110,7 +110,7 @@
  "meta_SP.DYN.LE00.IN.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/SP.DYN.LE00.IN/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:10:41Z",
+  "retrieved_utc": "2026-12-09T02:07:15Z",
   "status": 200,
   "error": null,
   "sha256": "83d8ce9d276ba5fa1aad1846f135ec51b7bf5f7aff818b171c24945ed08acd68",
@@ -119,7 +119,7 @@
  "meta_VC.IHR.PSRC.P5.json": {
   "url": "https://api.worldbank.org/v2/sources/2/series/VC.IHR.PSRC.P5/metadata?format=json",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:09:32Z",
+  "retrieved_utc": "2026-12-09T02:07:13Z",
   "status": 200,
   "error": null,
   "sha256": "f4cc578fcbf1e305c043e0958aa09e6fba9ff9dc88dfdb0075e5e37206501c08",
