@@ -3,7 +3,7 @@
 // came from, or a stored string (a period) with its pointer.
 import { site } from '../config/site';
 import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } from './data';
-import { periodEndLabel, periodLabel } from './format';
+import { periodEndLabel, periodLabel, roundHalfAway } from './format';
 import type { Derived } from './series';
 import { answerFor, breakAcross, decimalsOf } from './compare';
 
@@ -132,7 +132,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     rest.push(unpublished(d));
     const before = cut ? undefined : k.trend.find((x) => x.t === d.t - 12);
     if (before) {
-      if (d.v.toFixed(dec) === before.v.toFixed(dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
+      if (roundHalfAway(d.v, dec) === roundHalfAway(before.v, dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
       else {
         const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
         // Where no rise or fall is called, the two figures stand side by side with no direction word.
@@ -156,7 +156,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   else rest.push(' in ', when);
   const earlier = o.windowed ? ' the twelve months before' : ' a year earlier';
   if (k.yearAgo && !cut) {
-    if (k.latest.v.toFixed(dec) === k.yearAgo.v.toFixed(dec) && !neutral) rest.push(`, the same as${earlier}`);
+    if (roundHalfAway(k.latest.v, dec) === roundHalfAway(k.yearAgo.v, dec) && !neutral) rest.push(`, the same as${earlier}`);
     else {
       const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
       if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);

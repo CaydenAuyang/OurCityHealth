@@ -4,6 +4,7 @@
 import type { IssueVM, OfficialVM, Text } from './data';
 import { countedUnit } from './sentence';
 import { moments, type Derived } from './series';
+import { cutMonths } from './compare';
 
 /** The box every stave is drawn in. Staff lines sit one standard deviation apart. */
 export const BOX = { w: 1000, h: 200, mid: 100, unit: 26 } as const;
@@ -59,6 +60,8 @@ export interface ScoreVoice {
     /** The words that follow the figure ("offences per month"), for the reading at the playhead. */
     words: string;
     freq: 'M' | 'Q' | 'A';
+    /** Months where a change of definition, method or area starts: no mean spans one. */
+    cuts?: number[];
   };
 }
 
@@ -120,6 +123,7 @@ export function scoreVoices(issue: IssueVM, t0: number, t1: number): ScoreVoice[
           src: { file: o.file, component: ci },
           mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
           perYear: PER_YEAR[o.frequency],
+          cuts: cutMonths(o),
           unit: pct ? '%' : '',
           scale: 1,
           // The same places the sentence beside the stave uses (lib/sentence.ts, decimalsOf).

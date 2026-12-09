@@ -1,5 +1,9 @@
 // Number and date formatting. One place, so every page writes figures the same way.
 
+import { roundHalfAway } from './series';
+
+export { roundHalfAway };
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -13,7 +17,7 @@ export function decimalsFor(v: number, hint?: number): number {
 
 export function formatNumber(v: number, decimals?: number): string {
   const d = decimalsFor(v, decimals);
-  return new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+  return new Intl.NumberFormat('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).format(roundHalfAway(v, d));
 }
 
 /** 2025 -> "2025", 2025-10 -> "October 2025", 2025-Q3 -> "July to September 2025". */
