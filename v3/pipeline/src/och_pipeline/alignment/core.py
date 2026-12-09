@@ -354,6 +354,57 @@ def gap_runs(
     return out
 
 
+def parted_runs(
+    official: Official,
+    level: np.ndarray,
+    first: int,
+    *,
+    smooth_months: int,
+    rule: GapRule,
+    min_frac: float = 0.75,
+) -> dict | None:
+    """Stretches in which the lines a page draws moved in opposite directions. A description,
+    not a test: no redraws, no p-value, one form of the attention measure.
+
+    It reads what the gap rule's version 2 reads, with the one form a page draws: the yearly
+    change in each 12-month average (`smooth_months`), each in its own standard deviations,
+    and keeps the runs that meet the gap rule's months and size. Returns the runs with the
+    periods they were read at, or None when the pair has too few periods to read.
+    """
+    ends_all = np.asarray(official.ends, dtype=np.int64)
+    w = official.window
+    if smooth_months and smooth_months > w:
+        o = smoothed_official(official, smooth_months, min_frac)
+        w = smooth_months
+    else:
+        o = np.asarray(official.change, dtype=float)
+    a_all = window_mean(yearly_change(level), w, min_frac)
+    pos = ends_all - first
+    keep = (pos >= 0) & (pos < len(a_all)) & ~np.isnan(o)
+    ok = np.zeros(len(pos), dtype=bool)
+    ok[keep] = ~np.isnan(a_all[pos[keep]])
+    keep &= ok
+    ends, o, a = ends_all[keep], o[keep], a_all[pos[keep]]
+    if len(ends) < 4:
+        return None
+    o_sd, a_sd = standardize(o), standardize(a)
+    if np.isnan(o_sd).any() or np.isnan(a_sd).any():
+        return None
+    # A page says which way each line went over the whole stretch, so a run ends where the
+    # official line turns. (The gap rule only asks that the two move apart.)
+    runs: list[dict] = []
+    for sign in (1.0, -1.0):
+        one_way = np.where(np.sign(o_sd) == sign, o_sd, 0.0)
+        runs += gap_runs(one_way, [a_sd], ends, official.step, rule)
+    runs.sort(key=lambda r: r["first"])
+    return {
+        "runs": runs,
+        "o": o_sd,
+        "a": a_sd,
+        "ends": ends,
+    }
+
+
 def gap_max_scores(
     o: np.ndarray,
     forms: Sequence[np.ndarray],

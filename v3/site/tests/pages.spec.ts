@@ -1725,7 +1725,8 @@ test.describe('do the voices move together', () => {
       for (const [issue, pairs] of Object.entries(issues)) {
         const shown = Object.entries(pairs).filter(([k, p]) => k !== 'news_search' && p.published && p.band && p.r !== null);
         if (!shown.length) continue;
-        const res = await request.get(`/${city}/${issue.replace(/_/g, '-')}/`);
+        // Issue pages keep the issue id as their slug (/new-york/cost_of_living/).
+        const res = await request.get(`/${city}/${issue}/`);
         if (res.status() !== 200) continue;
         const html = await res.text();
         const lis = [...html.matchAll(/<li class="pair"[^>]*>(.*?)<\/li>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ''));
@@ -1821,6 +1822,134 @@ test.describe('getting around', () => {
     }
     await page.goto('/rankings/');
     expect(await page.locator('.pg-head .rk-peek__row').count()).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('what each voice can tell you, and where the lines parted', () => {
+  // Cayden, 2026-12-09: the site informs and educates; it makes no claim. Every issue page says
+  // what each voice it draws can and can't tell you, written for that issue and that measure.
+  // Where the drawn lines part for a stretch, the page may say so in plain words with dates,
+  // always with the note that a split like this can happen by chance, and never "confirmed"
+  // unless the formal gap test confirmed it.
+  const dist = new URL('../dist/', import.meta.url);
+  // Issue pages keep the issue id as their slug, underscore included (/new-york/cost_of_living/).
+  const issueIds: string[] = JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues.map((i: { id: string }) => i.id);
+  const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const issuePages = (): { path: string; html: string }[] =>
+    readdirSync(dist, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .flatMap((d) =>
+        issueIds.flatMap((i) => {
+          try {
+            return [{ path: `/${d.name}/${i}/`, html: readFileSync(new URL(`${d.name}/${i}/index.html`, dist), 'utf8') }];
+          } catch {
+            return [];
+          }
+        }),
+      );
+
+  test('every issue page with a figure explains each voice it draws', () => {
+    const pages = issuePages();
+    expect(pages.length).toBeGreaterThan(300);
+    for (const { path, html } of pages) {
+      const hasChart = html.includes('id="chart-h"');
+      expect(html.includes('data-voice-notes'), path).toBe(hasChart);
+      if (!hasChart) continue;
+      const voices = [...html.matchAll(/data-voice-note="(\w+)"/g)].map((m) => m[1]);
+      const drawn = ['news', 'search'].filter((v) => html.includes(`class="voice voice--${v}`) || html.includes(`stave__line--${v}`));
+      for (const v of drawn) expect(voices, `${path} ${v}`).toContain(v);
+      for (const m of html.matchAll(/data-voice-note="\w+"[^>]*>(.*?)<\/div>/gs)) {
+        const t = text(m[1]);
+        expect(t, path).toMatch(/It can tell you\. \S/);
+        expect(t, path).toMatch(/It can’t tell you\. \S/);
+      }
+    }
+  });
+
+  test('the notes are written for the issue and the measure, not the same lines everywhere', async ({ page }) => {
+    const seen: Record<string, Set<string>> = { official: new Set(), news: new Set(), search: new Set() };
+    let withOfficial = 0;
+    for (const issue of issueIds.filter((i) => i !== 'governance')) {
+      await page.goto(`/new-york/${issue}/`);
+      for (const v of ['official', 'news', 'search']) {
+        const note = page.locator(`[data-voice-note="${v}"] p`).first();
+        if (!(await note.count())) continue;
+        withOfficial += v === 'official' ? 1 : 0;
+        seen[v].add(await note.innerText());
+      }
+    }
+    // Each voice's first line differs from one issue to the next.
+    expect(withOfficial).toBeGreaterThanOrEqual(6);
+    expect(seen.official.size).toBe(withOfficial);
+    expect(seen.search.size).toBeGreaterThanOrEqual(3);
+    expect(seen.news.size).toBeGreaterThanOrEqual(2);
+    await page.goto('/new-york/safety/');
+    const official = await page.locator('[data-voice-note="official"]').innerText();
+    // What gets counted, that a city figure hides its neighbourhoods, and how late it comes.
+    expect(official).toMatch(/never reported|nobody reports/);
+    expect(official).toMatch(/neighbourhoods/);
+    await page.goto('/amsterdam/environment/');
+    const ams = await page.locator('[data-voice-note="official"]').innerText();
+    expect(ams).toMatch(/wider than the city/);
+    expect(ams).toMatch(/comes out about \d+ months after the year it covers/);
+  });
+
+  test('a stretch where the lines parted is said with its dates, and always with the chance note', () => {
+    let n = 0;
+    for (const { path, html } of issuePages()) {
+      const sec = /<section[^>]*data-observations[^>]*>(.*?)<\/section>/s.exec(html);
+      const all = text(html);
+      // Never a claim, on any issue page.
+      expect(all, path).not.toMatch(/gap the site found|proof that|got it right|news was wrong/i);
+      if (!sec) continue;
+      const items = [...sec[1].matchAll(/<li class="parted__item"([^>]*)>(.*?)<\/li>/gs)];
+      expect(items.length, path).toBeGreaterThan(0);
+      for (const [, attrs, body] of items) {
+        n++;
+        const t = text(body);
+        // Each line against its own value a year earlier, which is what the data holds: "rose"
+        // would read as movement within the months, which a drawn line need not show.
+        expect(t, path).toMatch(/^(In \d{4}|From [A-Z][a-z]+( \d{4})? to [A-Z][a-z]+ \d{4}), (news coverage of|searches about) .+ ran (higher|lower) than a year earlier, while .+ ran (higher|lower|faster|slower)(, which is (better|worse))?\.( Confirmed by the formal gap test\.)?$/);
+        expect(/Confirmed/.test(t), path).toBe(attrs.includes('data-confirmed'));
+      }
+      const chance = /data-chance[^>]*>(.*?)<\/p>/s.exec(sec[1]);
+      expect(chance, path).not.toBeNull();
+      expect(text(chance![1]), path).toMatch(/^Over this much history, (a split like this|splits like these) can happen by chance/);
+      expect(text(chance![1]), path).toMatch(/formal gap test/);
+    }
+    expect(n).toBeGreaterThanOrEqual(3);
+  });
+
+  test('a measure where lower is worse says which way is better', async ({ page }) => {
+    await page.goto('/new-york/transport/');
+    await expect(page.locator('[data-observations] li').first()).toContainText('on-time performance ran higher, which is better');
+    await page.goto('/new-york/economy/');
+    await expect(page.locator('[data-observations] li').first()).toContainText('From April to November 2023, news coverage of the economy ran higher than a year earlier, while the unemployment rate ran lower.');
+  });
+
+  test('a short title shared by two measures gets the note for its own measure', async ({ page }) => {
+    // "Private rent index" is Hong Kong's RVD index and London's ONS index.
+    await page.goto('/hong-kong/housing/');
+    await expect(page.locator('[data-voice-note="official"]')).toContainText('Subdivided flats');
+    await page.goto('/london/housing/');
+    const london = page.locator('[data-voice-note="official"]');
+    await expect(london).toContainText('new lets');
+    await expect(london).not.toContainText('Subdivided');
+  });
+
+  test('every stretch in the data whose lines are both drawn is on its page', async ({ request }) => {
+    const raw = (c: string) => JSON.parse(readFileSync(new URL(`../../data/gaps/${c}.json`, import.meta.url), 'utf8'));
+    for (const city of ['new-york', 'hong-kong']) {
+      const obs = raw(city).observations as { issue: string; voice: string; end: string }[];
+      for (const issue of new Set(obs.map((o) => o.issue))) {
+        const res = await request.get(`/${city}/${issue}/`);
+        expect(res.status(), `${city} ${issue}`).toBe(200);
+        const html = await res.text();
+        const listed = [...html.matchAll(/<li class="parted__item"/g)].length;
+        const drawn = obs.filter((o) => o.issue === issue && o.end >= '2015-01' && html.includes(`data-voice-note="${o.voice}"`) && html.includes('data-voice-note="official"'));
+        expect(listed, `${city} ${issue}`).toBe(drawn.length);
+      }
+    }
   });
 });
 
