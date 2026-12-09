@@ -950,9 +950,36 @@ headline finding. Two changes follow on every issue page.
   minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
   nothing else in them changed.
 - **The lead-lag readings from the angles work are not in the notes yet.** They were offered as
-  input (draft PR 35): searches move with unemployment and prices in the same month, price searches
+  input (PR 35): searches move with unemployment and prices in the same month, price searches
   trail the inflation figure by about three months, and search does not lead official figures.
-  They sit on an unmerged branch and nothing under `v3/data/` holds them, so a figure from them
-  could not be traced, and a sentence built on them would be a finding before its own review.
-  Once they are merged as data, the search notes for the economy and the cost of living are the
-  place for them, in the same inform-not-claim wording.
+  They are a write-up under `v3/docs/explore/` and nothing under `v3/data/` holds them, so a
+  figure from them could not be traced, and a sentence built on them would be a finding before
+  its own review. Once they are merged as data, the search notes for the economy and the cost of
+  living are the place for them, in the same inform-not-claim wording.
+
+## Exploring angles in the three voices (2026-12-09)
+
+Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
+convincing; the site informs, it does not make a claim). Nothing here touches `v3/data`, the
+site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
+
+- **Lead score instead of a "does the past predict" test.** A test of whether past search
+  predicts the official figure beyond the figure's own past mistakes "less noisy" for "earlier":
+  when both see the same month and search is noisier, it calls an official lead that is not
+  there. The lead score compares the correlation k periods before with k periods after, which a
+  same-month relation keeps equal whatever the noise.
+- **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
+  called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
+  keep the same-month relation and shuffle the rest find it in 92%, and call false leads at about
+  the chance rate on made-up series of 275 months (up to 7% at 5%). On 83 months, the length of
+  the news series, they call them about twice as often (10%), so news results are weaker than
+  their p-values say.
+- **Shared phases for every pooled test.** Redrawn one at a time, unrelated families with a
+  shared national movement gave p below 0.05 in 22% of families; with shared phases, 6%.
+- **Plan committed before the real run.** The families, the false-discovery control and the
+  rule for "convincing" (passes the family, survives leaving out spring 2020 to mid 2021, holds
+  in both halves of the cities) are in `explore/lead-lag.md`, committed with the made-up results
+  before the test was run on any city.
+- **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
+  on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
+  thread owns them and will move them into `v3/data`. Their hashes are in the results file.
