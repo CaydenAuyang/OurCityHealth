@@ -1,100 +1,119 @@
 {
  "adapter": "eurostat",
- "run_utc": "2026-12-07T20:22:24Z",
- "seed": 20261207,
- "pool": 4147,
+ "run_utc": "2026-12-09T21:27:14Z",
+ "seed": 20261209,
+ "pool": 4249,
  "drawn": 10,
  "matched": 10,
+ "by_source": {
+  "eurostat": {
+   "pool": 4249,
+   "drawn": 10,
+   "matched": 10,
+   "unreachable": false
+  }
+ },
  "values": [
   {
-   "label": "TE1039V DE005C 2017",
-   "file": "official/frankfurt-am-main/education.json",
-   "pointer": "/components/0/values/5/value",
-   "stored": 5.8,
-   "source": 5.8,
-   "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ceduc?format=JSON&lang=EN&indic_ur=TE1039V&cities=DE005C&time=2017"
-  },
-  {
-   "label": "SA3005V DE010C 2022",
-   "file": "official/dortmund/safety.json",
-   "pointer": "/components/0/values/22/value",
-   "stored": 20.0,
-   "source": 20.0,
-   "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=DE010C&time=2022"
-  },
-  {
-   "label": "SA1049V DE006C 2004",
-   "file": "official/essen/housing.json",
+   "label": "EN2026V PL002C 1999",
+   "family": "eurostat",
+   "file": "official/lodz/environment.json",
    "pointer": "/components/0/values/2/value",
-   "stored": 70.5,
-   "source": 70.5,
+   "stored": 26.9,
+   "source": 26.9,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA1049V&cities=DE006C&time=2004"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=PL002C&time=1999"
   },
   {
-   "label": "EN2026V DE006C 2013",
-   "file": "official/essen/environment.json",
-   "pointer": "/components/0/values/24/value",
-   "stored": 30.9,
-   "source": 30.9,
+   "label": "SA3005V IT005C 2021",
+   "family": "eurostat",
+   "file": "official/palermo/safety.json",
+   "pointer": "/components/0/values/10/value",
+   "stored": 2.0,
+   "source": 2.0,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=DE006C&time=2013"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=IT005C&time=2021"
   },
   {
-   "label": "EN2026V DE003C 2013",
-   "file": "official/munich/environment.json",
-   "pointer": "/components/0/values/21/value",
-   "stored": 26.7,
-   "source": 26.7,
+   "label": "EN2026V NL037C 2007",
+   "family": "eurostat",
+   "file": "official/rotterdam/environment.json",
+   "pointer": "/components/0/values/18/value",
+   "stored": 37.2,
+   "source": 37.2,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=DE003C&time=2013"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=NL037C&time=2007"
   },
   {
-   "label": "TT1060I ES006C 2019",
-   "file": "official/malaga/transport.json",
-   "pointer": "/components/0/values/6/value",
-   "stored": 0.28,
-   "source": 0.28,
+   "label": "TT1060I DE008C 2019",
+   "family": "eurostat",
+   "file": "official/leipzig/transport.json",
+   "pointer": "/components/0/values/16/value",
+   "stored": 0.24,
+   "source": 0.24,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN&indic_ur=TT1060I&cities=ES006C&time=2019"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN&indic_ur=TT1060I&cities=DE008C&time=2019"
   },
   {
-   "label": "SA3005V ES001C 2024",
-   "file": "official/madrid/safety.json",
-   "pointer": "/components/0/values/21/value",
-   "stored": 12.0,
-   "source": 12.0,
+   "label": "TT1060I FR004C 2015",
+   "family": "eurostat",
+   "file": "official/marseille/transport.json",
+   "pointer": "/components/0/values/2/value",
+   "stored": 0.38,
+   "source": 0.38,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=ES001C&time=2024"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN&indic_ur=TT1060I&cities=FR004C&time=2015"
   },
   {
-   "label": "EN2027V HU001C 2011",
-   "file": "official/budapest/environment.json",
-   "pointer": "/backup/components/0/values/8/value",
-   "stored": 33.2,
-   "source": 33.2,
-   "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2027V&cities=HU001C&time=2011"
-  },
-  {
-   "label": "SA3005V ES002C 2022",
+   "label": "SA3005V ES002C 2016",
+   "family": "eurostat",
    "file": "official/barcelona-es/safety.json",
-   "pointer": "/components/0/values/6/value",
-   "stored": 24.0,
-   "source": 24.0,
+   "pointer": "/components/0/values/4/value",
+   "stored": 31.0,
+   "source": 31.0,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=ES002C&time=2022"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=ES002C&time=2016"
   },
   {
-   "label": "EN2026V HU001C 1997",
-   "file": "official/budapest/environment.json",
-   "pointer": "/components/0/values/0/value",
-   "stored": 53.2,
-   "source": 53.2,
+   "label": "SA1049V DE004C 2007",
+   "family": "eurostat",
+   "file": "official/koln/housing.json",
+   "pointer": "/components/0/values/5/value",
+   "stored": 90.39,
+   "source": 90.39,
    "matches": true,
-   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=HU001C&time=1997"
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA1049V&cities=DE004C&time=2007"
+  },
+  {
+   "label": "EN2026V DE002C 1994",
+   "family": "eurostat",
+   "file": "official/hamburg/environment.json",
+   "pointer": "/components/0/values/5/value",
+   "stored": 30.1,
+   "source": 30.1,
+   "matches": true,
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&indic_ur=EN2026V&cities=DE002C&time=1994"
+  },
+  {
+   "label": "TE1039V DE002C 2018",
+   "family": "eurostat",
+   "file": "official/hamburg/education.json",
+   "pointer": "/components/0/values/6/value",
+   "stored": 7.9,
+   "source": 7.9,
+   "matches": true,
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ceduc?format=JSON&lang=EN&indic_ur=TE1039V&cities=DE002C&time=2018"
+  },
+  {
+   "label": "EC1020I TR012C 2000",
+   "family": "eurostat",
+   "file": "official/istanbul/economy.json",
+   "pointer": "/components/0/values/0/value",
+   "stored": 16.65,
+   "source": 16.65,
+   "matches": true,
+   "request": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN&indic_ur=EC1020I&cities=TR012C&time=2000"
   }
- ]
+ ],
+ "unreachable": []
 }

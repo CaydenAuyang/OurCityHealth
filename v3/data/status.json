@@ -1,7 +1,7 @@
 {
  "contract_version": "1.5",
- "data_version": "2026.12.0",
- "as_of": "2026-12-07",
+ "data_version": "2026.12.1",
+ "as_of": "2026-12-09",
  "gates_frozen": false,
  "note": "A series is stale when as_of is past the day its next value was expected. The gates are the brief's starting values and are not frozen, so `published` here is provisional.",
  "cities": {
@@ -14,7 +14,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2026-02-28",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -25,7 +25,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -36,7 +36,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -47,7 +47,7 @@
      "freshness": {
       "last_period_end": "2026-08-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -58,7 +58,7 @@
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-11-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -69,7 +69,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -80,7 +80,7 @@
      "freshness": {
       "last_period_end": "2025-08-31",
       "expected_next_by": "2026-08-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -91,7 +91,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -102,7 +102,7 @@
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    },
@@ -112,7 +112,7 @@
     "freshness": {
      "last_month": "2026-10",
      "expected_next_by": "2026-12-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    }
@@ -126,7 +126,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -137,7 +137,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -148,7 +148,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -159,7 +159,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -170,7 +170,7 @@
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -181,7 +181,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -192,7 +192,7 @@
      "freshness": {
       "last_period_end": "2025-08-31",
       "expected_next_by": "2027-02-28",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -203,7 +203,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -214,7 +214,7 @@
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    },
@@ -224,7 +224,7 @@
     "freshness": {
      "last_month": "2026-10",
      "expected_next_by": "2026-12-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    }
@@ -238,7 +238,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -249,7 +249,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -260,7 +260,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -271,7 +271,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2026-10-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -282,7 +282,7 @@
      "freshness": {
       "last_period_end": "2026-05-31",
       "expected_next_by": "2026-06-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -299,7 +299,7 @@
      "freshness": {
       "last_period_end": "2026-08-31",
       "expected_next_by": "2028-02-29",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -310,7 +310,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-11-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -321,7 +321,7 @@
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    },
@@ -331,7 +331,7 @@
     "freshness": {
      "last_month": "2026-10",
      "expected_next_by": "2026-12-31",
-     "as_of": "2026-12-07",
+     "as_of": "2026-12-09",
      "stale": false
     }
    }
@@ -345,7 +345,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -356,7 +356,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -371,7 +371,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -382,7 +382,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -393,7 +393,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -404,7 +404,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -415,7 +415,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -426,7 +426,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -441,7 +441,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -452,7 +452,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -463,7 +463,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -474,7 +474,7 @@
      "freshness": {
       "last_period_end": "2020-12-31",
       "expected_next_by": "2023-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -485,7 +485,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -500,7 +500,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -511,7 +511,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -526,7 +526,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -537,7 +537,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -552,7 +552,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -563,7 +563,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -574,7 +574,7 @@
      "freshness": {
       "last_period_end": "2001-12-31",
       "expected_next_by": "2004-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -585,7 +585,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -596,7 +596,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -611,7 +611,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -622,7 +622,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -637,7 +637,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -648,7 +648,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -659,7 +659,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -670,7 +670,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -681,7 +681,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -692,7 +692,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -707,7 +707,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -718,7 +718,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -729,7 +729,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -740,7 +740,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -751,7 +751,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -762,7 +762,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -773,7 +773,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -788,7 +788,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -799,7 +799,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -810,7 +810,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -821,7 +821,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -836,7 +836,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -847,7 +847,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -858,7 +858,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -869,7 +869,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -880,7 +880,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -891,7 +891,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -906,7 +906,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -917,7 +917,7 @@
      "freshness": {
       "last_period_end": "2026-06-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -928,7 +928,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -939,7 +939,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -950,7 +950,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -965,7 +965,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -976,7 +976,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -987,7 +987,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -998,7 +998,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1009,7 +1009,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1020,7 +1020,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1031,7 +1031,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1046,7 +1046,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1057,7 +1057,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1068,7 +1068,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1079,7 +1079,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1090,7 +1090,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1101,7 +1101,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1116,7 +1116,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1127,7 +1127,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1138,7 +1138,7 @@
      "freshness": {
       "last_period_end": "2001-12-31",
       "expected_next_by": "2004-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1149,7 +1149,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1160,7 +1160,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1175,7 +1175,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1186,7 +1186,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1197,7 +1197,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1208,7 +1208,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1223,7 +1223,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1234,7 +1234,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1245,7 +1245,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1256,7 +1256,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1271,7 +1271,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1282,7 +1282,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1297,7 +1297,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1308,7 +1308,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1319,7 +1319,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1330,7 +1330,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1341,7 +1341,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1352,7 +1352,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1367,7 +1367,7 @@
      "freshness": {
       "last_period_end": "2026-03-31",
       "expected_next_by": "2026-06-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1378,7 +1378,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1389,7 +1389,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1400,7 +1400,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1411,7 +1411,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1422,7 +1422,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1433,7 +1433,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1448,7 +1448,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1459,7 +1459,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1470,7 +1470,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1481,7 +1481,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1492,7 +1492,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1503,7 +1503,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1518,7 +1518,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1533,7 +1533,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1544,7 +1544,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1555,7 +1555,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1566,7 +1566,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1577,7 +1577,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1588,7 +1588,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1599,7 +1599,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1614,7 +1614,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1625,7 +1625,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1636,7 +1636,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1647,7 +1647,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1658,7 +1658,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1669,7 +1669,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1680,7 +1680,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1695,7 +1695,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1706,7 +1706,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1717,7 +1717,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1728,7 +1728,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1739,7 +1739,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1750,7 +1750,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1761,7 +1761,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -1776,7 +1776,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1787,7 +1787,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1802,7 +1802,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1813,7 +1813,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1824,7 +1824,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1835,7 +1835,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1846,7 +1846,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1857,7 +1857,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1872,7 +1872,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1883,7 +1883,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1894,7 +1894,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1905,7 +1905,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1916,7 +1916,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1927,7 +1927,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1942,7 +1942,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -1953,7 +1953,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -1968,7 +1968,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1979,7 +1979,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -1990,7 +1990,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2001,7 +2001,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2012,7 +2012,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2023,7 +2023,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2038,7 +2038,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2049,7 +2049,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2060,7 +2060,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2071,7 +2071,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2082,7 +2082,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2093,7 +2093,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -2108,7 +2108,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2119,7 +2119,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2134,7 +2134,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2145,7 +2145,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2156,7 +2156,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2167,7 +2167,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2178,7 +2178,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2189,7 +2189,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2204,7 +2204,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2215,7 +2215,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2226,7 +2226,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2237,7 +2237,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2248,7 +2248,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2259,7 +2259,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2270,7 +2270,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -2285,7 +2285,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2296,7 +2296,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2307,7 +2307,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2318,7 +2318,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2329,7 +2329,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2340,7 +2340,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2355,7 +2355,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2366,7 +2366,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2377,7 +2377,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2388,7 +2388,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2399,7 +2399,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2410,7 +2410,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -2425,7 +2425,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2436,7 +2436,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2451,7 +2451,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2462,7 +2462,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2473,7 +2473,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2484,7 +2484,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2499,7 +2499,7 @@
      "freshness": {
       "last_period_end": "2017-12-31",
       "expected_next_by": "2020-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2510,7 +2510,7 @@
      "freshness": {
       "last_period_end": "2026-06-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2521,7 +2521,7 @@
      "freshness": {
       "last_period_end": "2016-12-31",
       "expected_next_by": "2019-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2532,7 +2532,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2547,7 +2547,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2558,7 +2558,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2569,7 +2569,7 @@
      "freshness": {
       "last_period_end": "2009-12-31",
       "expected_next_by": "2012-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2580,7 +2580,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2591,7 +2591,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2602,7 +2602,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2617,7 +2617,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2628,7 +2628,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2639,7 +2639,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2650,7 +2650,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2661,7 +2661,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2672,7 +2672,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2687,7 +2687,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2698,7 +2698,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2709,7 +2709,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2720,7 +2720,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2731,7 +2731,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2742,7 +2742,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2757,7 +2757,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2768,7 +2768,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2779,7 +2779,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2790,7 +2790,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2801,7 +2801,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2812,7 +2812,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -2827,7 +2827,7 @@
      "freshness": {
       "last_period_end": "2026-07-31",
       "expected_next_by": "2026-10-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2838,7 +2838,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2849,7 +2849,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2860,7 +2860,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2871,7 +2871,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2882,7 +2882,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2893,7 +2893,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -2908,7 +2908,7 @@
      "freshness": {
       "last_period_end": "2026-01-31",
       "expected_next_by": "2026-04-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2919,7 +2919,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2930,7 +2930,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2941,7 +2941,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2952,7 +2952,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -2963,7 +2963,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -2978,7 +2978,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -2989,7 +2989,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3004,7 +3004,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3015,7 +3015,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3030,7 +3030,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3041,7 +3041,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3052,7 +3052,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3063,7 +3063,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3074,7 +3074,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3085,7 +3085,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3100,7 +3100,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3111,7 +3111,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3126,7 +3126,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3137,7 +3137,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3148,7 +3148,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3159,7 +3159,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3170,7 +3170,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3181,7 +3181,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3196,7 +3196,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3207,7 +3207,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3222,7 +3222,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3233,7 +3233,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3244,7 +3244,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3255,7 +3255,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3270,7 +3270,7 @@
      "freshness": {
       "last_period_end": "2026-07-31",
       "expected_next_by": "2026-10-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3281,7 +3281,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3292,7 +3292,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3303,7 +3303,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3314,7 +3314,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3325,7 +3325,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3340,7 +3340,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3351,7 +3351,7 @@
      "freshness": {
       "last_period_end": "2026-06-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3362,7 +3362,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3373,7 +3373,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3384,7 +3384,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3399,7 +3399,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3410,7 +3410,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3421,7 +3421,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3432,7 +3432,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3443,7 +3443,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3454,7 +3454,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3469,7 +3469,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3480,7 +3480,7 @@
      "freshness": {
       "last_period_end": "2021-12-31",
       "expected_next_by": "2024-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3491,7 +3491,7 @@
      "freshness": {
       "last_period_end": "2021-12-31",
       "expected_next_by": "2024-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3502,7 +3502,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3517,7 +3517,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3528,7 +3528,7 @@
      "freshness": {
       "last_period_end": "2026-06-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3539,7 +3539,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3550,7 +3550,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3561,7 +3561,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3576,7 +3576,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3587,7 +3587,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3598,7 +3598,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3609,7 +3609,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3624,7 +3624,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3635,7 +3635,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3646,7 +3646,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3657,7 +3657,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3668,7 +3668,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3679,7 +3679,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3690,7 +3690,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -3705,7 +3705,7 @@
      "freshness": {
       "last_period_end": "2020-12-31",
       "expected_next_by": "2023-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3716,7 +3716,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3727,7 +3727,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3738,7 +3738,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3753,7 +3753,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3764,7 +3764,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3775,7 +3775,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3786,7 +3786,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3797,7 +3797,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3812,7 +3812,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3823,7 +3823,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3834,7 +3834,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3845,7 +3845,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3856,7 +3856,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3871,7 +3871,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3882,7 +3882,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3897,7 +3897,7 @@
      "freshness": {
       "last_period_end": "2020-12-31",
       "expected_next_by": "2023-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3908,7 +3908,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3919,7 +3919,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -3930,7 +3930,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -3945,7 +3945,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3956,7 +3956,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3967,7 +3967,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3978,7 +3978,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -3989,7 +3989,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4000,7 +4000,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4015,7 +4015,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4026,7 +4026,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4037,7 +4037,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4052,7 +4052,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4063,7 +4063,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4074,7 +4074,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4085,7 +4085,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4096,7 +4096,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4107,7 +4107,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4122,7 +4122,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4133,7 +4133,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4144,7 +4144,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4155,7 +4155,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4166,7 +4166,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4177,7 +4177,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4192,7 +4192,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4203,7 +4203,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4214,7 +4214,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4229,7 +4229,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4240,7 +4240,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4251,7 +4251,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4262,7 +4262,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4273,7 +4273,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4288,7 +4288,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4299,7 +4299,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4310,7 +4310,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4321,7 +4321,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4332,7 +4332,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4343,7 +4343,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4358,7 +4358,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4369,7 +4369,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4380,7 +4380,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4391,7 +4391,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4402,7 +4402,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4413,7 +4413,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4428,7 +4428,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4439,7 +4439,7 @@
      "freshness": {
       "last_period_end": "2009-12-31",
       "expected_next_by": "2012-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4450,7 +4450,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4461,7 +4461,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4476,7 +4476,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4487,7 +4487,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4498,7 +4498,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4509,7 +4509,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4524,7 +4524,7 @@
      "freshness": {
       "last_period_end": "2020-12-31",
       "expected_next_by": "2023-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4535,7 +4535,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4546,7 +4546,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4561,7 +4561,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4572,7 +4572,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4583,7 +4583,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4594,7 +4594,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4605,7 +4605,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4616,7 +4616,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4627,7 +4627,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4642,7 +4642,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4653,7 +4653,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4664,7 +4664,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4675,7 +4675,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4686,7 +4686,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4697,7 +4697,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4708,7 +4708,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4723,7 +4723,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4734,7 +4734,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4745,7 +4745,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4756,7 +4756,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4767,7 +4767,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4778,7 +4778,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -4793,7 +4793,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4804,7 +4804,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4815,7 +4815,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4826,7 +4826,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4841,7 +4841,7 @@
      "freshness": {
       "last_period_end": "2017-12-31",
       "expected_next_by": "2020-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4852,7 +4852,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4863,7 +4863,7 @@
      "freshness": {
       "last_period_end": "2017-12-31",
       "expected_next_by": "2020-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4874,7 +4874,7 @@
      "freshness": {
       "last_period_end": "2017-12-31",
       "expected_next_by": "2020-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4885,7 +4885,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4900,7 +4900,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4911,7 +4911,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4922,7 +4922,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4933,7 +4933,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4944,7 +4944,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -4955,7 +4955,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -4970,7 +4970,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4981,7 +4981,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -4992,7 +4992,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5003,7 +5003,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5018,7 +5018,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5029,7 +5029,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5040,7 +5040,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5051,7 +5051,7 @@
      "freshness": {
       "last_period_end": "2020-12-31",
       "expected_next_by": "2023-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5062,7 +5062,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5077,7 +5077,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5088,7 +5088,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5099,7 +5099,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5110,7 +5110,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5121,7 +5121,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5132,7 +5132,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5147,7 +5147,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5158,7 +5158,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5169,7 +5169,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5180,7 +5180,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5191,7 +5191,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5202,7 +5202,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5213,7 +5213,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5228,7 +5228,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2026-03-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5239,7 +5239,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5250,7 +5250,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5261,7 +5261,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5272,7 +5272,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2026-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5283,7 +5283,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5294,7 +5294,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5309,7 +5309,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5320,7 +5320,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5331,7 +5331,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5342,7 +5342,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5353,7 +5353,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5364,7 +5364,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5379,7 +5379,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5390,7 +5390,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5401,7 +5401,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5412,7 +5412,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5423,7 +5423,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5434,7 +5434,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5445,7 +5445,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5460,7 +5460,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5471,7 +5471,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5482,7 +5482,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5493,7 +5493,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5508,7 +5508,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5519,7 +5519,7 @@
      "freshness": {
       "last_period_end": "2026-06-30",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5530,7 +5530,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5541,7 +5541,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5552,7 +5552,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5567,7 +5567,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5578,7 +5578,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5589,7 +5589,7 @@
      "freshness": {
       "last_period_end": "2022-12-31",
       "expected_next_by": "2025-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5600,7 +5600,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5611,7 +5611,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5622,7 +5622,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5637,7 +5637,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5648,7 +5648,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5659,7 +5659,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5670,7 +5670,7 @@
      "freshness": {
       "last_period_end": "2011-12-31",
       "expected_next_by": "2014-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5685,7 +5685,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5696,7 +5696,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5707,7 +5707,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5718,7 +5718,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5729,7 +5729,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5740,7 +5740,7 @@
      "freshness": {
       "last_period_end": "2019-12-31",
       "expected_next_by": "2022-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5755,7 +5755,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5766,7 +5766,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5777,7 +5777,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5788,7 +5788,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5799,7 +5799,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5810,7 +5810,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5825,7 +5825,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5836,7 +5836,7 @@
      "freshness": {
       "last_period_end": "2023-12-31",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5847,7 +5847,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5858,7 +5858,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5873,7 +5873,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5884,7 +5884,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5895,7 +5895,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -5906,7 +5906,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -5921,7 +5921,7 @@
      "freshness": {
       "last_period_end": "2004-12-31",
       "expected_next_by": "2007-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5932,7 +5932,7 @@
      "freshness": {
       "last_period_end": "2000-12-31",
       "expected_next_by": "2003-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -5947,7 +5947,7 @@
      "freshness": {
       "last_period_end": "2009-12-31",
       "expected_next_by": "2012-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5958,7 +5958,7 @@
      "freshness": {
       "last_period_end": "2014-12-31",
       "expected_next_by": "2017-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5969,7 +5969,7 @@
      "freshness": {
       "last_period_end": "2005-12-31",
       "expected_next_by": "2008-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5980,7 +5980,7 @@
      "freshness": {
       "last_period_end": "2014-12-31",
       "expected_next_by": "2017-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -5991,7 +5991,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6006,7 +6006,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6017,7 +6017,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6028,7 +6028,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6039,7 +6039,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2028-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6050,7 +6050,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6065,7 +6065,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -6076,7 +6076,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -6087,7 +6087,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6098,7 +6098,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6113,7 +6113,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6124,7 +6124,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6135,7 +6135,7 @@
      "freshness": {
       "last_period_end": "2026-10-31",
       "expected_next_by": "2027-01-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6146,7 +6146,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6157,7 +6157,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-05-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6168,7 +6168,7 @@
      "freshness": {
       "last_period_end": "2025-12-31",
       "expected_next_by": "2027-09-30",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6179,7 +6179,7 @@
      "freshness": {
       "last_period_end": "2026-09-30",
       "expected_next_by": "2026-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     }
@@ -6194,7 +6194,7 @@
      "freshness": {
       "last_period_end": "2018-12-31",
       "expected_next_by": "2021-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -6205,7 +6205,7 @@
      "freshness": {
       "last_period_end": "2008-12-31",
       "expected_next_by": "2011-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     },
@@ -6216,7 +6216,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6227,7 +6227,7 @@
      "freshness": {
       "last_period_end": "2012-12-31",
       "expected_next_by": "2015-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6242,7 +6242,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6253,7 +6253,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6264,7 +6264,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6275,7 +6275,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6286,7 +6286,7 @@
      "freshness": {
       "last_period_end": "2016-12-31",
       "expected_next_by": "2019-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6301,7 +6301,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6312,7 +6312,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6323,7 +6323,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6334,7 +6334,7 @@
      "freshness": {
       "last_period_end": "2024-12-31",
       "expected_next_by": "2027-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": false
      }
     },
@@ -6345,7 +6345,7 @@
      "freshness": {
       "last_period_end": "2013-12-31",
       "expected_next_by": "2016-12-31",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-09",
       "stale": true
      }
     }
@@ -6358,19 +6358,19 @@
   "inputs": []
  },
  "refresh": {
-  "last_run": null,
+  "last_run": "2026-12-09",
   "voices": {
    "news": {
     "last_updated": "2026-12-07",
-    "this_run": null
+    "this_run": "failed"
    },
    "official": {
-    "last_updated": "2026-12-08",
-    "this_run": null
+    "last_updated": "2026-12-09",
+    "this_run": "updated"
    },
    "search": {
     "last_updated": "2026-11-18",
-    "this_run": null
+    "this_run": "skipped"
    }
   }
  }

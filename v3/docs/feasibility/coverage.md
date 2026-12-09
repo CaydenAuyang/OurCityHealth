@@ -1,6 +1,6 @@
 # Official data coverage by city
 
-Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2026-12-07). Do not edit by hand.
+Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2026-12-09). Do not edit by hand.
 
 Each cell is one issue's official series for the city. **shown** means it passes the official gate. **hidden** names the checks it fails: *stale* (past its expected update), *short* (under five years of history), *license* (the publisher's terms do not let us show it). The source is in brackets. An empty cell means no city-level series yet.
 

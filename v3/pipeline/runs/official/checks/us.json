@@ -1,432 +1,437 @@
 {
  "adapter": "us",
- "run_utc": "2026-12-08T00:01:03Z",
- "seed": 20261207,
- "pool": 23931,
+ "run_utc": "2026-12-09T21:27:04Z",
+ "seed": 20261209,
+ "pool": 20450,
  "drawn": 40,
  "matched": 40,
  "by_source": {
   "acs": {
-   "pool": 1980,
+   "pool": 1760,
    "drawn": 10,
-   "matched": 10
+   "matched": 10,
+   "unreachable": false
   },
   "bls": {
-   "pool": 16661,
+   "pool": 13529,
    "drawn": 10,
-   "matched": 10
+   "matched": 10,
+   "unreachable": false
   },
   "epa": {
-   "pool": 936,
+   "pool": 831,
    "drawn": 10,
-   "matched": 10
+   "matched": 10,
+   "unreachable": false
   },
   "fbi": {
-   "pool": 4354,
+   "pool": 4330,
    "drawn": 10,
-   "matched": 10
+   "matched": 10,
+   "unreachable": false
   }
  },
  "values": [
   {
-   "label": "us_acs_rent_place_1150000 2022",
+   "label": "us_acs_commute_place_4824000 2009",
    "family": "acs",
-   "file": "official/washington/housing.json",
-   "pointer": "/backup/components/0/values/16/value",
-   "stored": 1843.0,
-   "source": 1843.0,
-   "matches": true,
-   "request": "https://api.census.gov/data/2022/acs/acs1?get=B25064_001E&for=place:50000&in=state:11"
-  },
-  {
-   "label": "us_acs_commute_place_3712000 2012",
-   "family": "acs",
-   "file": "official/charlotte/transport.json",
-   "pointer": "/components/0/values/6/value",
-   "stored": 24.41,
-   "source": 24.41,
-   "matches": true,
-   "request": "https://api.census.gov/data/2012/acs/acs1?get=B08013_001E,B08303_001E&for=place:12000&in=state:37"
-  },
-  {
-   "label": "us_acs_rent_place_0666000 2008",
-   "family": "acs",
-   "file": "official/san-diego/housing.json",
-   "pointer": "/backup/components/0/values/3/value",
-   "stored": 1245.0,
-   "source": 1245.0,
-   "matches": true,
-   "request": "https://api.census.gov/data/2008/acs/acs1?get=B25064_001E&for=place:66000&in=state:06"
-  },
-  {
-   "label": "us_acs_commute_place_2507000 2014",
-   "family": "acs",
-   "file": "official/boston/transport.json",
-   "pointer": "/components/0/values/8/value",
-   "stored": 30.78,
-   "source": 30.78,
-   "matches": true,
-   "request": "https://api.census.gov/data/2014/acs/acs1?get=B08013_001E,B08303_001E&for=place:07000&in=state:25"
-  },
-  {
-   "label": "us_acs_commute_place_0477000 2007",
-   "family": "acs",
-   "file": "official/tucson/transport.json",
-   "pointer": "/components/0/values/1/value",
-   "stored": 21.41,
-   "source": 21.41,
-   "matches": true,
-   "request": "https://api.census.gov/data/2007/acs/acs1?get=B08013_001E,B08303_001E&for=place:77000&in=state:04"
-  },
-  {
-   "label": "us_acs_uninsured_place_4159000 2014",
-   "family": "acs",
-   "file": "official/portland/health.json",
-   "pointer": "/components/0/values/5/value",
-   "stored": 9.28,
-   "source": 9.28,
-   "matches": true,
-   "request": "https://api.census.gov/data/2014/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:59000&in=state:41"
-  },
-  {
-   "label": "us_acs_rent_place_3712000 2010",
-   "family": "acs",
-   "file": "official/charlotte/housing.json",
-   "pointer": "/components/0/values/5/value",
-   "stored": 823.0,
-   "source": 823.0,
-   "matches": true,
-   "request": "https://api.census.gov/data/2010/acs/acs1?get=B25064_001E&for=place:12000&in=state:37"
-  },
-  {
-   "label": "us_acs_rent_place_3712000 2006",
-   "family": "acs",
-   "file": "official/charlotte/housing.json",
-   "pointer": "/components/0/values/1/value",
-   "stored": 739.0,
-   "source": 739.0,
-   "matches": true,
-   "request": "https://api.census.gov/data/2006/acs/acs1?get=B25064_001E&for=place:12000&in=state:37"
-  },
-  {
-   "label": "us_acs_uninsured_place_4260000 2012",
-   "family": "acs",
-   "file": "official/philadelphia/health.json",
+   "file": "official/el-paso/transport.json",
    "pointer": "/components/0/values/3/value",
-   "stored": 14.03,
-   "source": 14.03,
+   "stored": 22.75,
+   "source": 22.75,
    "matches": true,
-   "request": "https://api.census.gov/data/2012/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:60000&in=state:42"
+   "request": "https://api.census.gov/data/2009/acs/acs1?get=B08013_001E,B08303_001E&for=place:24000&in=state:48"
   },
   {
-   "label": "us_acs_uninsured_place_4827000 2023",
+   "label": "us_acs_rent_place_0668000 2023",
    "family": "acs",
-   "file": "official/fort-worth/health.json",
-   "pointer": "/components/0/values/13/value",
-   "stored": 17.36,
-   "source": 17.36,
+   "file": "official/san-jose/housing.json",
+   "pointer": "/components/0/values/17/value",
+   "stored": 2574.0,
+   "source": 2574.0,
    "matches": true,
-   "request": "https://api.census.gov/data/2023/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:27000&in=state:48"
+   "request": "https://api.census.gov/data/2023/acs/acs1?get=B25064_001E&for=place:68000&in=state:06"
   },
   {
-   "label": "us_laus_ct5553000000000 2013-02",
+   "label": "us_acs_commute_place_1150000 2024",
+   "family": "acs",
+   "file": "official/washington/transport.json",
+   "pointer": "/components/0/values/17/value",
+   "stored": 31.01,
+   "source": 31.01,
+   "matches": true,
+   "request": "https://api.census.gov/data/2024/acs/acs1?get=B08013_001E,B08303_001E&for=place:50000&in=state:11"
+  },
+  {
+   "label": "us_acs_uninsured_place_0666000 2021",
+   "family": "acs",
+   "file": "official/san-diego/health.json",
+   "pointer": "/components/0/values/11/value",
+   "stored": 6.13,
+   "source": 6.13,
+   "matches": true,
+   "request": "https://api.census.gov/data/2021/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:66000&in=state:06"
+  },
+  {
+   "label": "us_acs_commute_place_4835000 2023",
+   "family": "acs",
+   "file": "official/houston/transport.json",
+   "pointer": "/components/0/values/16/value",
+   "stored": 27.6,
+   "source": 27.6,
+   "matches": true,
+   "request": "https://api.census.gov/data/2023/acs/acs1?get=B08013_001E,B08303_001E&for=place:35000&in=state:48"
+  },
+  {
+   "label": "us_acs_rent_place_1235000 2021",
+   "family": "acs",
+   "file": "official/jacksonville/housing.json",
+   "pointer": "/components/0/values/15/value",
+   "stored": 1194.0,
+   "source": 1194.0,
+   "matches": true,
+   "request": "https://api.census.gov/data/2021/acs/acs1?get=B25064_001E&for=place:35000&in=state:12"
+  },
+  {
+   "label": "us_acs_uninsured_place_4752006 2021",
+   "family": "acs",
+   "file": "official/nashville/health.json",
+   "pointer": "/components/0/values/11/value",
+   "stored": 12.95,
+   "source": 12.95,
+   "matches": true,
+   "request": "https://api.census.gov/data/2021/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:52006&in=state:47"
+  },
+  {
+   "label": "us_acs_rent_place_0667000 2023",
+   "family": "acs",
+   "file": "official/san-francisco/housing.json",
+   "pointer": "/backup/components/0/values/17/value",
+   "stored": 2356.0,
+   "source": 2356.0,
+   "matches": true,
+   "request": "https://api.census.gov/data/2023/acs/acs1?get=B25064_001E&for=place:67000&in=state:06"
+  },
+  {
+   "label": "us_acs_uninsured_place_4824000 2024",
+   "family": "acs",
+   "file": "official/el-paso/health.json",
+   "pointer": "/components/0/values/14/value",
+   "stored": 20.76,
+   "source": 20.76,
+   "matches": true,
+   "request": "https://api.census.gov/data/2024/acs/acs1?get=B27001_005E,B27001_008E,B27001_011E,B27001_014E,B27001_017E,B27001_020E,B27001_023E,B27001_026E,B27001_029E,B27001_033E,B27001_036E,B27001_039E,B27001_042E,B27001_045E,B27001_048E,B27001_051E,B27001_054E,B27001_057E,B27001_001E&for=place:24000&in=state:48"
+  },
+  {
+   "label": "us_acs_commute_place_0455000 2012",
+   "family": "acs",
+   "file": "official/phoenix/transport.json",
+   "pointer": "/components/0/values/6/value",
+   "stored": 24.34,
+   "source": 24.34,
+   "matches": true,
+   "request": "https://api.census.gov/data/2012/acs/acs1?get=B08013_001E,B08303_001E&for=place:55000&in=state:04"
+  },
+  {
+   "label": "us_cpi_s49e_sa0l2 2022-11",
    "family": "bls",
-   "file": "official/milwaukee/economy.json",
-   "pointer": "/components/0/values/97/value",
-   "stored": 10.8,
-   "source": 10.8,
+   "file": "official/san-diego/cost_of_living.json",
+   "pointer": "/components/0/values/30/value",
+   "stored": 300.863,
+   "source": 300.863,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT555300000000003\"], \"startyear\": \"2013\", \"endyear\": \"2013\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS49ESA0L2\"], \"startyear\": \"2022\", \"endyear\": \"2022\"}"
   },
   {
-   "label": "us_cpi_s12a_seha 2026-03",
-   "family": "bls",
-   "file": "official/manhattan/housing.json",
-   "pointer": "/components/0/values/253/value",
-   "stored": 499.433,
-   "source": 499.433,
-   "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS12ASEHA\"], \"startyear\": \"2026\", \"endyear\": \"2026\"}"
-  },
-  {
-   "label": "us_laus_ct3712000000000 2016-05",
+   "label": "us_laus_ct3712000000000 2026-07",
    "family": "bls",
    "file": "official/charlotte/economy.json",
-   "pointer": "/components/0/values/136/value",
-   "stored": 4.7,
-   "source": 4.7,
+   "pointer": "/components/0/values/257/value",
+   "stored": 3.8,
+   "source": 3.8,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT371200000000003\"], \"startyear\": \"2016\", \"endyear\": \"2016\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT371200000000003\"], \"startyear\": \"2026\", \"endyear\": \"2026\"}"
   },
   {
-   "label": "us_laus_ct2404000000000 2018-07",
+   "label": "us_cpi_s48b_seha 2022-04",
+   "family": "bls",
+   "file": "official/denver/housing.json",
+   "pointer": "/components/0/values/52/value",
+   "stored": 354.753,
+   "source": 354.753,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS48BSEHA\"], \"startyear\": \"2022\", \"endyear\": \"2022\"}"
+  },
+  {
+   "label": "us_laus_ct3240000000000 2014-09",
+   "family": "bls",
+   "file": "official/las-vegas/economy.json",
+   "pointer": "/components/0/values/116/value",
+   "stored": 8.1,
+   "source": 8.1,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT324000000000003\"], \"startyear\": \"2014\", \"endyear\": \"2014\"}"
+  },
+  {
+   "label": "us_laus_ct3918000000000 2020-09",
+   "family": "bls",
+   "file": "official/columbus/economy.json",
+   "pointer": "/components/0/values/188/value",
+   "stored": 8.2,
+   "source": 8.2,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT391800000000003\"], \"startyear\": \"2020\", \"endyear\": \"2020\"}"
+  },
+  {
+   "label": "us_cpi_s49a_sa0l2 2020-09",
+   "family": "bls",
+   "file": "official/los-angeles/cost_of_living.json",
+   "pointer": "/components/0/values/188/value",
+   "stored": 237.055,
+   "source": 237.055,
+   "matches": true,
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS49ASA0L2\"], \"startyear\": \"2020\", \"endyear\": \"2020\"}"
+  },
+  {
+   "label": "us_laus_ct2404000000000 2024-09",
    "family": "bls",
    "file": "official/baltimore/economy.json",
-   "pointer": "/components/0/values/162/value",
-   "stored": 5.7,
-   "source": 5.7,
+   "pointer": "/components/0/values/236/value",
+   "stored": 4.1,
+   "source": 4.1,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT240400000000003\"], \"startyear\": \"2018\", \"endyear\": \"2018\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT240400000000003\"], \"startyear\": \"2024\", \"endyear\": \"2024\"}"
   },
   {
-   "label": "us_laus_ct3712000000000 2009-07",
+   "label": "us_laus_ct5363000000000 2024-07",
    "family": "bls",
-   "file": "official/charlotte/economy.json",
-   "pointer": "/components/0/values/54/value",
-   "stored": 10.2,
-   "source": 10.2,
+   "file": "official/seattle/economy.json",
+   "pointer": "/components/0/values/234/value",
+   "stored": 4.2,
+   "source": 4.2,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT371200000000003\"], \"startyear\": \"2009\", \"endyear\": \"2009\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT536300000000003\"], \"startyear\": \"2024\", \"endyear\": \"2024\"}"
   },
   {
-   "label": "us_laus_ct4055000000000 2014-01",
+   "label": "us_cpi_s48b_seha 2022-05",
    "family": "bls",
-   "file": "official/oklahoma-city/economy.json",
-   "pointer": "/components/0/values/108/value",
-   "stored": 4.3,
-   "source": 4.3,
+   "file": "official/denver/housing.json",
+   "pointer": "/components/0/values/53/value",
+   "stored": 355.358,
+   "source": 355.358,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT405500000000003\"], \"startyear\": \"2014\", \"endyear\": \"2014\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS48BSEHA\"], \"startyear\": \"2022\", \"endyear\": \"2022\"}"
   },
   {
-   "label": "us_laus_ct0820000000000 2022-09",
+   "label": "us_laus_ct0644000000000 2015-11",
    "family": "bls",
-   "file": "official/denver/economy.json",
-   "pointer": "/components/0/values/212/value",
-   "stored": 2.7,
-   "source": 2.7,
+   "file": "official/los-angeles/economy.json",
+   "pointer": "/components/0/values/130/value",
+   "stored": 6.0,
+   "source": 6.0,
    "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT082000000000003\"], \"startyear\": \"2022\", \"endyear\": \"2022\"}"
+   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT064400000000003\"], \"startyear\": \"2015\", \"endyear\": \"2015\"}"
   },
   {
-   "label": "us_cpi_s37b_seha 2023-03",
-   "family": "bls",
-   "file": "official/houston/housing.json",
-   "pointer": "/components/0/values/218/value",
-   "stored": 307.055,
-   "source": 307.055,
-   "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS37BSEHA\"], \"startyear\": \"2023\", \"endyear\": \"2023\"}"
-  },
-  {
-   "label": "us_laus_ct4805000000000 2014-05",
-   "family": "bls",
-   "file": "official/austin/economy.json",
-   "pointer": "/components/0/values/112/value",
-   "stored": 3.7,
-   "source": 3.7,
-   "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"LAUCT480500000000003\"], \"startyear\": \"2014\", \"endyear\": \"2014\"}"
-  },
-  {
-   "label": "us_cpi_s37a_seha 2026-10",
-   "family": "bls",
-   "file": "official/fort-worth/housing.json",
-   "pointer": "/components/0/values/260/value",
-   "stored": 374.173,
-   "source": 374.173,
-   "matches": true,
-   "request": "https://api.bls.gov/publicAPI/v2/timeseries/data/ POST {\"seriesid\": [\"CUURS37ASEHA\"], \"startyear\": \"2026\", \"endyear\": \"2026\"}"
-  },
-  {
-   "label": "us_epa_aqi_26900 2024",
+   "label": "us_epa_aqi_42660 2022",
    "family": "epa",
-   "file": "official/indianapolis/environment.json",
-   "pointer": "/components/0/values/24/value",
-   "stored": 55.0,
-   "source": 55.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2024.zip"
-  },
-  {
-   "label": "us_epa_aqi_29820 2004",
-   "family": "epa",
-   "file": "official/las-vegas/environment.json",
-   "pointer": "/components/0/values/4/value",
-   "stored": 66.0,
-   "source": 66.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2004.zip"
-  },
-  {
-   "label": "us_epa_aqi_35620 2025",
-   "family": "epa",
-   "file": "official/brooklyn/environment.json",
-   "pointer": "/components/0/values/25/value",
-   "stored": 53.0,
-   "source": 53.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2025.zip"
-  },
-  {
-   "label": "us_epa_aqi_19100 2007",
-   "family": "epa",
-   "file": "official/dallas/environment.json",
-   "pointer": "/components/0/values/7/value",
-   "stored": 59.0,
-   "source": 59.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2007.zip"
-  },
-  {
-   "label": "us_epa_aqi_19100 2000",
-   "family": "epa",
-   "file": "official/dallas/environment.json",
-   "pointer": "/components/0/values/0/value",
-   "stored": 65.0,
-   "source": 65.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2000.zip"
-  },
-  {
-   "label": "us_epa_aqi_19740 2010",
-   "family": "epa",
-   "file": "official/denver/environment.json",
-   "pointer": "/components/0/values/10/value",
-   "stored": 62.0,
-   "source": 62.0,
-   "matches": true,
-   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2010.zip"
-  },
-  {
-   "label": "us_epa_aqi_26420 2022",
-   "family": "epa",
-   "file": "official/houston/environment.json",
+   "file": "official/seattle/environment.json",
    "pointer": "/components/0/values/22/value",
-   "stored": 61.0,
-   "source": 61.0,
+   "stored": 51.0,
+   "source": 51.0,
    "matches": true,
    "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2022.zip"
   },
   {
-   "label": "us_epa_aqi_46060 2001",
+   "label": "us_epa_aqi_46060 2011",
    "family": "epa",
    "file": "official/tucson/environment.json",
+   "pointer": "/components/0/values/11/value",
+   "stored": 51.0,
+   "source": 51.0,
+   "matches": true,
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2011.zip"
+  },
+  {
+   "label": "us_epa_aqi_41940 2004",
+   "family": "epa",
+   "file": "official/san-jose/environment.json",
+   "pointer": "/components/0/values/4/value",
+   "stored": 55.0,
+   "source": 55.0,
+   "matches": true,
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2004.zip"
+  },
+  {
+   "label": "us_epa_aqi_38060 2015",
+   "family": "epa",
+   "file": "official/phoenix/environment.json",
+   "pointer": "/components/0/values/15/value",
+   "stored": 72.0,
+   "source": 72.0,
+   "matches": true,
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2015.zip"
+  },
+  {
+   "label": "us_epa_aqi_47900 2001",
+   "family": "epa",
+   "file": "official/washington/environment.json",
    "pointer": "/components/0/values/1/value",
-   "stored": 49.0,
-   "source": 49.0,
+   "stored": 69.0,
+   "source": 69.0,
    "matches": true,
    "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2001.zip"
   },
   {
-   "label": "us_epa_aqi_36420 2010",
+   "label": "us_epa_aqi_47900 2012",
    "family": "epa",
-   "file": "official/oklahoma-city/environment.json",
+   "file": "official/washington/environment.json",
+   "pointer": "/components/0/values/12/value",
+   "stored": 62.0,
+   "source": 62.0,
+   "matches": true,
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2012.zip"
+  },
+  {
+   "label": "us_epa_aqi_26420 2010",
+   "family": "epa",
+   "file": "official/houston/environment.json",
    "pointer": "/components/0/values/10/value",
-   "stored": 55.0,
-   "source": 55.0,
+   "stored": 61.0,
+   "source": 61.0,
    "matches": true,
    "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2010.zip"
   },
   {
-   "label": "us_epa_aqi_38060 2007",
+   "label": "us_epa_aqi_26900 2007",
    "family": "epa",
-   "file": "official/phoenix/environment.json",
+   "file": "official/indianapolis/environment.json",
    "pointer": "/components/0/values/7/value",
-   "stored": 113.0,
-   "source": 113.0,
+   "stored": 67.0,
+   "source": 67.0,
    "matches": true,
    "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2007.zip"
   },
   {
-   "label": "us_fbi_violent_ca0431300 2020-07",
-   "family": "fbi",
-   "file": "official/san-jose/safety.json",
-   "pointer": "/components/0/values/66/value",
-   "stored": 386.0,
-   "source": 386.0,
+   "label": "us_epa_aqi_34980 2012",
+   "family": "epa",
+   "file": "official/nashville/environment.json",
+   "pointer": "/components/0/values/12/value",
+   "stored": 55.0,
+   "source": 55.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/CA0431300/V?from=07-2020&to=07-2020"
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2012.zip"
   },
   {
-   "label": "us_fbi_violent_waspd0000 2018-05",
-   "family": "fbi",
-   "file": "official/seattle/safety.json",
-   "pointer": "/components/0/values/40/value",
-   "stored": 475.0,
-   "source": 475.0,
+   "label": "us_epa_aqi_19820 2022",
+   "family": "epa",
+   "file": "official/detroit/environment.json",
+   "pointer": "/components/0/values/22/value",
+   "stored": 58.0,
+   "source": 58.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/WASPD0000/V?from=05-2018&to=05-2018"
+   "request": "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2022.zip"
   },
   {
-   "label": "us_fbi_violent_nv0020100 2015-01",
+   "label": "us_fbi_violent_ok0550600 2018-02",
    "family": "fbi",
-   "file": "official/las-vegas/safety.json",
-   "pointer": "/components/0/values/0/value",
-   "stored": 953.0,
-   "source": 953.0,
+   "file": "official/oklahoma-city/safety.json",
+   "pointer": "/components/0/values/37/value",
+   "stored": 392.0,
+   "source": 392.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/NV0020100/V?from=01-2015&to=01-2015"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/OK0550600/V?from=02-2018&to=02-2018"
   },
   {
-   "label": "us_fbi_violent_or0260200 2015-01",
+   "label": "us_fbi_violent_mdbpd0000 2024-06",
    "family": "fbi",
-   "file": "official/portland/safety.json",
-   "pointer": "/components/0/values/0/value",
-   "stored": 218.0,
-   "source": 218.0,
+   "file": "official/baltimore/safety.json",
+   "pointer": "/components/0/values/107/value",
+   "stored": 795.0,
+   "source": 795.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/OR0260200/V?from=01-2015&to=01-2015"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/MDBPD0000/V?from=06-2024&to=06-2024"
   },
   {
-   "label": "us_fbi_violent_txdpd0000 2020-09",
+   "label": "us_fbi_violent_tnmpd0000 2024-06",
    "family": "fbi",
-   "file": "official/dallas/safety.json",
-   "pointer": "/components/0/values/68/value",
-   "stored": 1013.0,
-   "source": 1013.0,
+   "file": "official/memphis/safety.json",
+   "pointer": "/components/0/values/113/value",
+   "stored": 1581.0,
+   "source": 1581.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/TXDPD0000/V?from=09-2020&to=09-2020"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/TNMPD0000/V?from=06-2024&to=06-2024"
   },
   {
-   "label": "us_fbi_violent_nv0020100 2024-08",
+   "label": "us_fbi_violent_papep0000 2024-12",
    "family": "fbi",
-   "file": "official/las-vegas/safety.json",
-   "pointer": "/components/0/values/115/value",
-   "stored": 636.0,
-   "source": 636.0,
+   "file": "official/philadelphia/safety.json",
+   "pointer": "/components/0/values/118/value",
+   "stored": 1011.0,
+   "source": 1011.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/NV0020100/V?from=08-2024&to=08-2024"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/PAPEP0000/V?from=12-2024&to=12-2024"
   },
   {
-   "label": "us_fbi_violent_ca0194200 2020-11",
+   "label": "us_fbi_violent_nm0010100 2020-01",
    "family": "fbi",
-   "file": "official/los-angeles/safety.json",
-   "pointer": "/components/0/values/70/value",
-   "stored": 2389.0,
-   "source": 2389.0,
+   "file": "official/albuquerque/safety.json",
+   "pointer": "/components/0/values/60/value",
+   "stored": 630.0,
+   "source": 630.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/CA0194200/V?from=11-2020&to=11-2020"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/NM0010100/V?from=01-2020&to=01-2020"
   },
   {
-   "label": "us_fbi_violent_inipd0000 2022-09",
+   "label": "us_fbi_violent_tnmpd0000 2024-11",
    "family": "fbi",
-   "file": "official/indianapolis/safety.json",
-   "pointer": "/components/0/values/92/value",
-   "stored": 865.0,
-   "source": 865.0,
+   "file": "official/memphis/safety.json",
+   "pointer": "/components/0/values/118/value",
+   "stored": 1139.0,
+   "source": 1139.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/INIPD0000/V?from=09-2022&to=09-2022"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/TNMPD0000/V?from=11-2024&to=11-2024"
   },
   {
-   "label": "us_fbi_violent_ma0130100 2016-10",
+   "label": "us_fbi_violent_ma0130100 2016-06",
    "family": "fbi",
    "file": "official/boston/safety.json",
-   "pointer": "/components/0/values/21/value",
-   "stored": 398.0,
-   "source": 398.0,
+   "pointer": "/components/0/values/17/value",
+   "stored": 426.0,
+   "source": 426.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/MA0130100/V?from=10-2016&to=10-2016"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/MA0130100/V?from=06-2016&to=06-2016"
   },
   {
-   "label": "us_fbi_violent_ilcpd0000 2020-06",
+   "label": "us_fbi_violent_ohcop0000 2017-02",
    "family": "fbi",
-   "file": "official/chicago/safety.json",
-   "pointer": "/components/0/values/65/value",
-   "stored": 2662.0,
-   "source": 2662.0,
+   "file": "official/columbus/safety.json",
+   "pointer": "/components/0/values/25/value",
+   "stored": 323.0,
+   "source": 323.0,
    "matches": true,
-   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/ILCPD0000/V?from=06-2020&to=06-2020"
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/OHCOP0000/V?from=02-2017&to=02-2017"
+  },
+  {
+   "label": "us_fbi_violent_mdbpd0000 2025-02",
+   "family": "fbi",
+   "file": "official/baltimore/safety.json",
+   "pointer": "/components/0/values/115/value",
+   "stored": 552.0,
+   "source": 552.0,
+   "matches": true,
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/MDBPD0000/V?from=02-2025&to=02-2025"
+  },
+  {
+   "label": "us_fbi_violent_ohcop0000 2019-02",
+   "family": "fbi",
+   "file": "official/columbus/safety.json",
+   "pointer": "/components/0/values/49/value",
+   "stored": 324.0,
+   "source": 324.0,
+   "matches": true,
+   "request": "https://api.usa.gov/crime/fbi/cde/summarized/agency/OHCOP0000/V?from=02-2019&to=02-2019"
   }
- ]
+ ],
+ "unreachable": []
 }

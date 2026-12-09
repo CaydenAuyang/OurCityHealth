@@ -2,7 +2,7 @@
  "urb_ceduc.json": {
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ceduc?format=JSON&lang=EN",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:21Z",
+  "retrieved_utc": "2026-12-09T21:25:52Z",
   "status": 200,
   "error": null,
   "sha256": "4d4c56230e12b44c15e5cee6ae20ab4ea577c6eaccce94b09d51618995f2c289",
@@ -11,7 +11,7 @@
  "urb_cenv.json": {
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:16Z",
+  "retrieved_utc": "2026-12-09T21:25:48Z",
   "status": 200,
   "error": null,
   "sha256": "ac4d0d1e28f48a25aeab7da81a68bc9154687af67b166ce3e20a3d3ad28c21d2",
@@ -20,7 +20,7 @@
  "urb_clivcon.json": {
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:14Z",
+  "retrieved_utc": "2026-12-09T21:25:46Z",
   "status": 200,
   "error": null,
   "sha256": "fd6f84458e77a68bd174ce5a62cfd2164b886704eff1db0daf9ea02058d45022",
@@ -29,7 +29,7 @@
  "urb_clma.json": {
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:09Z",
+  "retrieved_utc": "2026-12-09T21:25:42Z",
   "status": 200,
   "error": null,
   "sha256": "072fbd0cb63d6a3f67b767c98669f51cb0e0e5ae39e788c05b64e67a9e49a2bf",
@@ -38,7 +38,7 @@
  "urb_ctran.json": {
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN",
   "post": null,
-  "retrieved_utc": "2026-12-07T20:11:18Z",
+  "retrieved_utc": "2026-12-09T21:25:50Z",
   "status": 200,
   "error": null,
   "sha256": "97263262e9c23bf2709a9e77c8850fae2c9da5e0564d279942f1fe3d23d39386",
