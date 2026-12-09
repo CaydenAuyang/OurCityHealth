@@ -26,7 +26,8 @@ const lines = [
 >
   <section class="earth" data-earth>
     {/* The still picture is for a visitor with no script (the noscript copy) or no WebGL (the script
-        takes the copy out of the template). Where the canvas runs, neither is ever fetched. */}
+        takes the copy out of the template). Where the canvas runs, neither is ever fetched: the
+        template's copy keeps its addresses in data attributes until the script needs it. */}
     <noscript>
       <picture class="earth__still">
         <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" srcset={`${base}/globe/still-tall.webp`} />
@@ -35,8 +36,8 @@ const lines = [
     </noscript>
     <template data-earth-still>
       <picture class="earth__still">
-        <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" srcset={`${base}/globe/still-tall.webp`} />
-        <img src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" decoding="async" />
+        <source media="(max-width: 46rem), (max-aspect-ratio: 4/5)" data-srcset={`${base}/globe/still-tall.webp`} />
+        <img data-src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" decoding="async" />
       </picture>
     </template>
 

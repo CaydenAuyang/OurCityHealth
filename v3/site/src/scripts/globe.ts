@@ -356,6 +356,10 @@ void main() {
 
 export class Globe {
   readonly ok: boolean;
+  /** True while the browser has taken the picture's memory away (see the constructor). */
+  private lost = false;
+  /** Called once that memory is back and the programs are made again; the image and the lights are the caller's to put back. */
+  restored: (() => void) | undefined;
   /** How bright the lights are drawn. */
   gain = 1;
   /** 0 to 1 as the lights come on, region by region. */
@@ -407,24 +411,48 @@ export class Globe {
       return;
     }
     this.gl = gl;
+    this.ok = this.build();
+    if (!this.ok) return;
+    // A browser may take a page's graphics memory back: a phone does it to a page left in the
+    // background, a desktop when its driver restarts. The context comes back empty, with every
+    // program, buffer and texture gone, and nothing drawn with the old ones shows. So nothing is
+    // drawn while it is away, and when it returns everything made here is made again and the
+    // caller is asked for the image and the lights. Without this the Earth stayed black until
+    // the page was loaded again.
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.lost = true;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.lost = !this.build();
+      if (!this.lost) this.restored?.();
+    });
+  }
+
+  /** Everything the context holds that does not depend on the data: the programs, the square, a first texture. */
+  private build(): boolean {
+    const gl = this.gl;
+    this.loc.clear();
+    this.target = null;
+    this.buf = null;
+    this.count = 0;
+    this.mips = false;
     const derivatives = Boolean(gl.getExtension('OES_standard_derivatives'));
     const g = this.program(QUAD_VS, GLOBE_FS(derivatives));
     const p = this.program(LIGHT_VS, LIGHT_FS);
-    if (!g || !p) {
-      this.ok = false;
-      return;
-    }
+    const quad = gl.createBuffer();
+    if (!g || !p || !quad) return false;
     this.globe = g;
     this.points = p;
     this.drop = this.program(QUAD_VS, DROP_FS);
-    this.quad = gl.createBuffer()!;
+    this.quad = quad;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     // Until the image arrives the sphere is a single dark texel.
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([3, 5, 12]));
-    this.ok = true;
-    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    return true;
   }
 
   private program(vs: string, fs: string): WebGLProgram | null {
@@ -466,7 +494,7 @@ export class Globe {
   }
 
   setImage(img: HTMLImageElement | ImageBitmap): void {
-    if (!this.ok) return;
+    if (!this.ok || this.lost) return;
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
@@ -486,7 +514,7 @@ export class Globe {
   }
 
   setLights(lights: Light[]): void {
-    if (!this.ok) return;
+    if (!this.ok || this.lost) return;
     const gl = this.gl;
     const data = new Float32Array(lights.length * 5);
     lights.forEach((l, i) => {
@@ -542,7 +570,7 @@ export class Globe {
   }
 
   draw(view: View, cam: Camera): void {
-    if (!this.ok) return;
+    if (!this.ok || this.lost) return;
     const gl = this.gl;
     const rot = rotation(view.lat, view.lon);
     const camM = [...cam.right, ...cam.up, ...cam.fwd];

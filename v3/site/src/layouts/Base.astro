@@ -28,9 +28,11 @@ interface Props {
   opened?: string;
   /** The share picture's name under /share/ (lib/share.ts). */
   share?: string;
+  /** The page shown for an address that is not on the site: it has no address of its own to give, and is kept out of search engines. */
+  missing?: boolean;
 }
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const { title, description, theme = 'day', sound = false, how = `${base}/methods/`, mast = theme, credit, opened, share = SITE_CARD } = Astro.props;
+const { title, description, theme = 'day', sound = false, how = `${base}/methods/`, mast = theme, credit, opened, share = SITE_CARD, missing = false } = Astro.props;
 // Where this page and its share picture will be served, for links shared elsewhere (astro.config.mjs `site`).
 const root = new URL(import.meta.env.BASE_URL.replace(/^\//, ''), Astro.site ?? 'http://localhost/');
 const canonical = new URL(Astro.url.pathname.replace(/^\//, '').slice(import.meta.env.BASE_URL.length - 1), root).href;
@@ -53,17 +55,21 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!missing && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
+    {/* The tab's icon: the mark's three lines on night. Without one, every first visit asked the host for a favicon it did not have. */}
+    <link rel="icon" href={`${base}/favicon-32.png`} sizes="32x32" type="image/png" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
     {/* The page turn's opt-in sits in the document itself. The browser reads it at its first frame, and when it was still on its way in a stylesheet the turn was dropped and the page logged an error. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
     {/* A browser paints whatever has arrived. On a slow line or a busy machine that was the masthead alone, with the page's name a frame behind it. This holds the first frame until the page has arrived as far as a marker at the end of its opening block. The marker sits in the first few kilobytes of every page, so nothing waits long, and a browser that does not know the instruction carries on as before. Browsers stop waiting when the marked element starts, not when it ends, which is why it is an empty marker after the content and not an id on the block. */}
