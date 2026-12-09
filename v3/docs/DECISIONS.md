@@ -957,6 +957,12 @@ headline finding. Two changes follow on every issue page.
   its own review. Once they are merged as data, the search notes for the economy and the cost of
   living are the place for them, in the same inform-not-claim wording.
 
+### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
+
+- **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
+- **Role for the service account.** BigQuery Job User on the project plus BigQuery Data Editor on the dataset `och_v3_news` only. The step never creates a dataset, so no project-wide data role is needed.
+- **A publisher that does not answer is not a mismatch.** In the same test run the FBI crime site returned 503s while the source check ran. Two drawn values came back empty and were scored as mismatches, which held the data pull request and opened two issues (official-check, tests) for something that was not wrong with the data. Now an unanswered request (network error, 429 or 5xx after retries) is recorded under `unreachable` and the next value in that source's seeded draw takes its place, up to three times the sample size. A source that cannot reach ten answered values is marked unreachable and fails nothing; the fetch step already reports a source that is down. A value the source answers differently, or answers without, is still a mismatch. The draw is now a seeded shuffle of each source's pool, so the values checked differ from earlier runs for the same seed; the check is still repeatable.
+
 ## Exploring angles in the three voices (2026-12-09)
 
 Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
