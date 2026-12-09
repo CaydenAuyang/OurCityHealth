@@ -865,6 +865,24 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
 
+### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
+
+- **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
+  The v2 workflow lives on `main` and outside `v3/`, which v3 work may not touch until launch.
+  Replacing it is a one-click disable at launch, and enabling it again is the rollback.
+- **Inert by a repository variable, `OCH_V3_LIVE`.** Living on `v3` already keeps it off before
+  launch; the variable also keeps it off after v3 reaches `main` until Cayden flips it, so the
+  merge and the switch can happen in either order without v2 and v3 racing for the Pages site.
+- **Base from the environment.** `OCH_BASE` (default `/OurCityHealth/` in the deploy, unset
+  elsewhere) drives Astro's `base`, the share-picture server and the link check, so local
+  builds, the browser tests and Lighthouse keep serving from `/` as before.
+- **CI checks the base on every pull request** by rebuilding under `/OurCityHealth/` and running
+  the share pictures and link check there, after Lighthouse. A runtime check under the base (front
+  door, find, a city, an issue page, Status) loaded with no failed request on 2026-12-09.
+- **The refresh calls the deploy after merging into `main`.** A merge made with `GITHUB_TOKEN`
+  starts no push workflow, and a reusable-workflow call is the documented way around it with no
+  personal token.
+
 ### Thread 8, part 11: what each voice can tell you, and where the lines parted (2026-12-09)
 
 Cayden's framing (2026-12-09): the site informs and educates; it makes no claim and has no
