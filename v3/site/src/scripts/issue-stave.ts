@@ -1,7 +1,7 @@
 // The issue page's playhead (the city page's is scripts/score.ts): point at any stave (or focus it and use the arrow keys) and one
 // line runs through every stave at the same month, like a cursor in a score.
 // Also draws each chart as far as the page has been scrolled, and turns the readings over.
-import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
+import { meanBetweenCuts, monthIndex, roundHalfAway, yearOnYear, type Obs } from '../lib/series';
 import { dataFile } from './core';
 import { scrollReveal } from './reveal';
 import './turn';
@@ -26,6 +26,7 @@ interface VoiceData {
   src: SeriesRef;
   mode: 'identity' | 'mean' | 'yoy';
   perYear: number;
+  cuts?: number[];
 }
 interface StaveData {
   t0: number;
@@ -59,14 +60,14 @@ async function loadPoints(v: VoiceData): Promise<void> {
       if (x !== null && x !== undefined) obs.push({ t: monthIndex(f.months[i]), v: x, ptr: '', period: f.months[i] });
     });
   }
-  series.set(key, v.mode === 'mean' ? trailingMean(obs, v.perYear) : v.mode === 'yoy' ? yearOnYear(obs) : obs);
+  series.set(key, v.mode === 'mean' ? meanBetweenCuts(obs, v.perYear, v.cuts) : v.mode === 'yoy' ? yearOnYear(obs) : obs);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (t: number) => `${MONTHS[((t % 12) + 12) % 12]} ${2000 + Math.floor(t / 12)}`;
 const fmt = (v: number, d: number) => {
   const dec = d >= 0 ? d : Math.abs(v) >= 100 ? 0 : 1;
-  return v.toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return roundHalfAway(v, dec).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 };
 
 const score = document.querySelector<HTMLElement>('[data-score]');

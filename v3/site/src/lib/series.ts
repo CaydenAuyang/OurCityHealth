@@ -77,6 +77,20 @@ export function trailingMean(obs: Obs[], perYear: number): Derived[] {
   return out;
 }
 
+/**
+ * Twelve-month means made within the stretch between cuts only (a change of definition, method or
+ * area). After a cut the first mean is the one whose twelve months all sit after it, so no mean
+ * mixes both sides. The page and the playhead both use this, so a readout never shows a mean the
+ * line does not draw.
+ */
+export function meanBetweenCuts(obs: Obs[], perYear: number, cuts: number[] = []): Derived[] {
+  const edges = [-Infinity, ...[...cuts].sort((a, b) => a - b), Infinity];
+  const lead = 12 - 12 / perYear;
+  return edges.slice(1).flatMap((hi, i) =>
+    trailingMean(obs.filter((o) => o.t >= edges[i] && o.t < hi), perYear).filter((d) => i === 0 || d.t - lead >= edges[i]),
+  );
+}
+
 /** The stored form of the period ending at month `t`: "2025-10" for a month, "2025-Q4" for a quarter. */
 function periodAt(t: number, perYear: number): string {
   const { y, m } = indexToYm(t);
@@ -102,3 +116,18 @@ export const at = <T extends { t: number }>(pts: T[], t: number): T | undefined 
     12-month average, the later of the two months in a change on a year earlier. */
 export const latestPtr = (d: Derived): string => (d.derive === 'pct_change' ? d.from[0] : d.from[d.from.length - 1]);
 export const periodPtr = (d: Derived): string => latestPtr(d).replace(/\/value$/, '/period');
+
+/**
+ * A figure rounded to d decimals as a person would round its decimal digits: half away from zero,
+ * from the value's own decimal form. A mean computed in binary can land a hair under a half (twelve
+ * rates summing to 64.2 give 5.349999…), and rounding that as stored would print 5.3 for 5.35.
+ * Twelve significant digits drop the binary dust and keep every digit a source publishes.
+ */
+export function roundHalfAway(v: number, d: number): number {
+  if (!Number.isFinite(v)) return v;
+  const clean = Math.abs(Number(v.toPrecision(12)));
+  const [m, e = '0'] = clean.toExponential().split('e');
+  const up = Math.round(Number(`${m}e${Number(e) + d}`));
+  const r = Number(`${up}e${-d}`);
+  return v < 0 ? -r : r;
+}

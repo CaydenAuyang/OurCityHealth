@@ -157,6 +157,16 @@ button:focus-visible > .ul {
 }
 .cities {
   border-top: 1px solid var(--line);
+  /* The city index sits at the foot of every page. Left unrendered until it nears the screen, its
+     few extended letters (the names font) are fetched after the first paint, not before it, which
+     keeps the speed check's estimate down. The sizes are the list's own at a desktop and a phone. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2060px;
+}
+@media (max-width: 44rem) {
+  .cities {
+    contain-intrinsic-size: auto 5260px;
+  }
 }
 .cities li {
   border-bottom: 1px solid var(--line);

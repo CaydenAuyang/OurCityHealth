@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { formatNumber, roundHalfAway } from '../src/lib/format';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
@@ -80,7 +81,9 @@ for (const path of PAGES) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(600);
       expect(fonts.length).toBeGreaterThan(0);
-      expect(fonts.filter((f) => f.includes('latin-ext'))).toEqual([]);
+      expect(fonts.filter((f) => f.includes('latin-ext') || f.startsWith('och-display-ext'))).toEqual([]);
+      // Nor the full Latin files: the cut ones are preloaded (tools/subset_fonts.py, rescore 5).
+      expect(fonts.filter((f) => /-latin-wdth-normal/.test(f))).toEqual([]);
     });
 
     test('no sideways scrolling', async ({ page }) => {
@@ -1423,6 +1426,28 @@ test.describe('figures already published as twelve months', () => {
     await page.goto('/rankings/unemployment-rate-united-kingdom/');
     const names = await page.locator('.rank a').allTextContents();
     expect(names.slice(0, 5).map((n) => n.trim())).toEqual(['Glasgow', 'Birmingham', 'Liverpool', 'Sheffield', 'Leeds']);
+  });
+});
+
+test.describe('rounding', () => {
+  test('a figure rounds half away from zero, from its decimal form', () => {
+    // Twelve rates summing to 64.2 average 5.349999… in binary: as stored, Intl prints 5.3.
+    const ny = [5.7, 5.7, 5.7, 5.8, 5.7, 5.6, 5.4, 5.3, 5.0, 4.8, 4.8, 4.7];
+    const mean = ny.reduce((a, b) => a + b, 0) / ny.length;
+    expect(mean).toBeLessThan(5.35);
+    expect(formatNumber(mean, 1)).toBe('5.4');
+    expect(roundHalfAway(-2.5, 0)).toBe(-3);
+    expect(roundHalfAway(0.125, 2)).toBe(0.13);
+    expect(roundHalfAway(1.005, 2)).toBe(1.01);
+    expect(roundHalfAway(94746.5, 0)).toBe(94747);
+    expect(roundHalfAway(5.34, 1)).toBe(5.3);
+    expect(formatNumber(1234567.891, 0)).toBe('1,234,568');
+    expect(formatNumber(0.00012345, 2)).toBe('0.00');
+  });
+
+  test("New York's unemployment, twelve months summing to 64.2, reads 5.4", async ({ page }) => {
+    await page.goto('/new-york/is-unemployment-going-up/');
+    expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.4% /);
   });
 });
 

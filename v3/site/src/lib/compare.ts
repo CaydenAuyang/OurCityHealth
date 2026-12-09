@@ -10,6 +10,7 @@
 import { site } from '../config/site';
 import type { BreakVM, OfficialComponent, OfficialVM } from './data';
 import { COUNT_UNIT } from '../config/units';
+import { roundHalfAway } from './format';
 
 export type Way = 'up' | 'down' | 'same';
 export interface Answer {
@@ -147,7 +148,7 @@ export function answerFor(o: OfficialVM, k: OfficialComponent): Answer | undefin
   // site is exactly as careful as its source, which says the two may not measure the same thing.
   const marked = brk ? { marked: brk, within: 'flag' as const } : {};
   const decimals = decimalsOf(o, k);
-  const r = (v: number) => Number(v.toFixed(decimals));
+  const r = (v: number) => roundHalfAway(v, decimals);
   if (o.displayKind === 'yoy') {
     const v = k.rate?.v ?? k.display[k.display.length - 1]?.v;
     if (v === undefined) return undefined;
@@ -196,6 +197,9 @@ export function breakSpans(o: OfficialVM | undefined, t0: number, t1: number): {
     })
     .filter((s) => s.w > 0);
 }
+
+/** The months where a change of definition, method or area starts, where the line and its means stop. */
+export const cutMonths = (o: OfficialVM): number[] => o.breaks.filter((b) => CUTS.has(b.kind)).map((b) => b.t);
 
 export function breakMarks(o: OfficialVM | undefined, t0: number, t1: number): { x: number; cut: boolean }[] {
   if (!o) return [];

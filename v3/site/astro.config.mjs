@@ -37,4 +37,7 @@ export default defineConfig({
   output: 'static',
   site: process.env.OCH_SITE_URL ?? 'https://caydenauyang.github.io/OurCityHealth/',
   integrations: [publishData()],
+  // Fonts stay files: a small one (the display voice's names cut) would otherwise be written into
+  // the stylesheet, which blocks the first paint, as base64.
+  vite: { build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) } },
 });
