@@ -1725,7 +1725,8 @@ test.describe('do the voices move together', () => {
       for (const [issue, pairs] of Object.entries(issues)) {
         const shown = Object.entries(pairs).filter(([k, p]) => k !== 'news_search' && p.published && p.band && p.r !== null);
         if (!shown.length) continue;
-        const res = await request.get(`/${city}/${issue.replace(/_/g, '-')}/`);
+        // Issue pages keep the issue id as their slug (/new-york/cost_of_living/).
+        const res = await request.get(`/${city}/${issue}/`);
         if (res.status() !== 200) continue;
         const html = await res.text();
         const lis = [...html.matchAll(/<li class="pair"[^>]*>(.*?)<\/li>/gs)].map((m) => m[1].replace(/<[^>]+>/g, ''));
@@ -1831,7 +1832,8 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
   // always with the note that a split like this can happen by chance, and never "confirmed"
   // unless the formal gap test confirmed it.
   const dist = new URL('../dist/', import.meta.url);
-  const issueIds: string[] = JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues.map((i: { id: string }) => i.id.replace(/_/g, '-'));
+  // Issue pages keep the issue id as their slug, underscore included (/new-york/cost_of_living/).
+  const issueIds: string[] = JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues.map((i: { id: string }) => i.id);
   const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const issuePages = (): { path: string; html: string }[] =>
     readdirSync(dist, { withFileTypes: true })
@@ -1905,7 +1907,9 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
       for (const [, attrs, body] of items) {
         n++;
         const t = text(body);
-        expect(t, path).toMatch(/^(In \d{4}|From [A-Z][a-z]+( \d{4})? to [A-Z][a-z]+ \d{4}), (news coverage of|searches about) .+ (rose|fell) while .+\.( Confirmed by the formal gap test\.)?$/);
+        // Each line against its own value a year earlier, which is what the data holds: "rose"
+        // would read as movement within the months, which a drawn line need not show.
+        expect(t, path).toMatch(/^(In \d{4}|From [A-Z][a-z]+( \d{4})? to [A-Z][a-z]+ \d{4}), (news coverage of|searches about) .+ ran (higher|lower) than a year earlier, while .+ ran (higher|lower|faster|slower)(, which is (better|worse))?\.( Confirmed by the formal gap test\.)?$/);
         expect(/Confirmed/.test(t), path).toBe(attrs.includes('data-confirmed'));
       }
       const chance = /data-chance[^>]*>(.*?)<\/p>/s.exec(sec[1]);
@@ -1918,9 +1922,19 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
 
   test('a measure where lower is worse says which way is better', async ({ page }) => {
     await page.goto('/new-york/transport/');
-    await expect(page.locator('[data-observations] li').first()).toContainText('on-time performance rose, which is better');
+    await expect(page.locator('[data-observations] li').first()).toContainText('on-time performance ran higher, which is better');
     await page.goto('/new-york/economy/');
-    await expect(page.locator('[data-observations] li').first()).toContainText('From April to November 2023, news coverage of the economy rose while the unemployment rate fell.');
+    await expect(page.locator('[data-observations] li').first()).toContainText('From April to November 2023, news coverage of the economy ran higher than a year earlier, while the unemployment rate ran lower.');
+  });
+
+  test('a short title shared by two measures gets the note for its own measure', async ({ page }) => {
+    // "Private rent index" is Hong Kong's RVD index and London's ONS index.
+    await page.goto('/hong-kong/housing/');
+    await expect(page.locator('[data-voice-note="official"]')).toContainText('Subdivided flats');
+    await page.goto('/london/housing/');
+    const london = page.locator('[data-voice-note="official"]');
+    await expect(london).toContainText('new lets');
+    await expect(london).not.toContainText('Subdivided');
   });
 
   test('every stretch in the data whose lines are both drawn is on its page', async ({ request }) => {
@@ -1928,7 +1942,9 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
     for (const city of ['new-york', 'hong-kong']) {
       const obs = raw(city).observations as { issue: string; voice: string; end: string }[];
       for (const issue of new Set(obs.map((o) => o.issue))) {
-        const html = await (await request.get(`/${city}/${issue.replace(/_/g, '-')}/`)).text();
+        const res = await request.get(`/${city}/${issue}/`);
+        expect(res.status(), `${city} ${issue}`).toBe(200);
+        const html = await res.text();
         const listed = [...html.matchAll(/<li class="parted__item"/g)].length;
         const drawn = obs.filter((o) => o.issue === issue && o.end >= '2015-01' && html.includes(`data-voice-note="${o.voice}"`) && html.includes('data-voice-note="official"'));
         expect(listed, `${city} ${issue}`).toBe(drawn.length);

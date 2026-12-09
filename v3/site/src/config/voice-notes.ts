@@ -73,7 +73,7 @@ export const officialNotes: Record<string, OfficialNote> = {
     phrase: 'the median rent',
   },
   'Consumer prices': {
-    can: 'How fast the prices of everyday goods and services rose over a year, housing left out.',
+    can: 'How fast the prices of everyday goods and services rose over a year, leaving out shelter: rent and the cost of owning a home.',
     cant: 'It follows an average basket: a household that spends more on food, fuel or care can feel a different rise, and it says nothing about whether pay kept up.',
     phrase: 'price rises',
   },
@@ -88,8 +88,8 @@ export const officialNotes: Record<string, OfficialNote> = {
     phrase: 'life expectancy',
   },
   'Private rent index': {
-    can: 'How rents for private flats moved, against a fixed starting point.',
-    cant: 'Subdivided flats, where many low-income households live, are left out, so it says little about the cheapest end of the market.',
+    can: 'How rents for private homes moved, against a fixed starting point.',
+    cant: 'It follows the homes the publisher samples, so it says nothing about people who cannot find a place at all.',
     phrase: 'private rent rises',
   },
   'Consumer prices excluding housing': {
@@ -153,8 +153,8 @@ export const officialNotes: Record<string, OfficialNote> = {
     phrase: 'road deaths and serious injuries',
   },
   'Consumer prices excluding shelter': {
-    can: 'How fast prices other than housing rose over a year.',
-    cant: 'It leaves out housing, the largest cost for most households, and an average basket can differ from what any one household buys.',
+    can: 'How fast prices other than shelter (rent and the cost of owning a home) rose over a year.',
+    cant: 'It leaves out shelter, the largest cost for most households, and an average basket can differ from what any one household buys.',
     phrase: 'price rises',
   },
   'Four-year graduation rate': {
@@ -186,6 +186,24 @@ export const officialNotes: Record<string, OfficialNote> = {
     can: 'The share of weekday trains that reached the end of the line on time.',
     cant: 'It says nothing about crowding, weekends or the wait between trains, and a new timetable can move it on its own.',
     phrase: 'on-time performance',
+  },
+};
+
+/**
+ * Notes by indicator id, for a short title that names different measures in different places.
+ * "Private rent index" is Hong Kong's RVD index and London's ONS index: what each leaves out
+ * differs, and a note about subdivided flats would be wrong on London's page.
+ */
+export const officialNotesById: Record<string, OfficialNote> = {
+  hk_housing_main: {
+    can: 'How rents for private flats moved, against a fixed starting point.',
+    cant: 'Subdivided flats, where many low-income households live, are left out, so it says little about the cheapest end of the market.',
+    phrase: 'private rent rises',
+  },
+  london_housing_main: {
+    can: 'How private rents moved, against a fixed starting point.',
+    cant: 'It covers tenancies already running as well as new lets, so it lags what new tenants are asked, and two indexes with different methods are joined, the older one smoother than the current one.',
+    phrase: 'private rent rises',
   },
 };
 
@@ -237,39 +255,39 @@ export const newsNotes: Record<string, AttentionNote> = {
 /** Search: worry, curiosity and practical need look the same, issue by issue. */
 export const searchNotes: Record<string, AttentionNote> = {
   safety: {
-    can: 'How often people searched for the safety terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to crime and scams, in the words listed below.',
     cant: 'A rise can be worry after a crime in the news, curiosity about a trial, or a practical need such as checking a neighbourhood before a move. The figure cannot tell these apart.',
   },
   economy: {
-    can: 'How often people searched for the economy terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to losing work, finding it and getting help, in the words listed below.',
     cant: 'Someone looking for a job, someone who has just lost one and someone reading about a closure all count the same, and seasonal hiring moves it every year.',
   },
   housing: {
-    can: 'How often people searched for the housing terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to rents, evictions, homelessness and finding a home, in the words listed below.',
     cant: 'People search for rents and homes when they plan to move, for many reasons. A search is not a sign that someone is struggling to pay.',
   },
   transport: {
-    can: 'How often people searched for the transport terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to traffic, crashes, delays and closures, in the words listed below.',
     cant: 'Searches jump with a strike, a new line or a snowy day, and many are trip planning rather than complaint.',
   },
   environment: {
-    can: 'How often people searched for the environment terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to air quality and pollution, in the words listed below.',
     cant: 'Searches follow the weather and the headlines: a smoky week or a heatwave lifts them whether or not the year’s average changed.',
   },
   health: {
-    can: 'How often people searched for the health terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to emergency care, illness and mental health, in the words listed below.',
     cant: 'People search for symptoms, for a clinic, or because of a news story, so the figure mixes illness, worry and curiosity. The pandemic years tower over the rest.',
   },
   education: {
-    can: 'How often people searched for the education terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to trouble at school, such as closures, teacher shortages and strikes, in the words listed below.',
     cant: 'Searches peak around term dates, exams and admissions every year, so the yearly rhythm can be larger than any real change.',
   },
   cost_of_living: {
-    can: 'How often people searched for the cost of living terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to inflation and the prices of food, fuel and power, in the words listed below.',
     cant: 'People search for prices and bills when they pay them, when a rise is announced and when inflation is in the news. The figure cannot tell hardship from attention.',
   },
   governance: {
-    can: 'How often people searched for the governance terms listed below, against the other topics tracked.',
+    can: 'How much of the searching on the topics we track went to city leaders, corruption and protest, in the words listed below.',
     cant: 'Elections and scandals drive it, and there is no official figure to set it against.',
   },
 };

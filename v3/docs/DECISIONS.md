@@ -906,11 +906,29 @@ headline finding. Two changes follow on every issue page.
   is the committed definition of enough.
 - **A stretch is listed only where both lines are drawn on the page**, and only if it ends inside
   the score's months. Hidden voices hide their stretches, so the launch freeze needs no change here.
-- **The words.** "From April to November 2023, news coverage of the economy rose while the
-  unemployment rate fell." Dates are the stored months; the measure's name in the sentence is
-  written by hand per measure (config/voice-notes.ts, `phrase`) with no digits. Where lower is
-  worse ("on-time performance rose") the sentence adds "which is better" or "which is worse", or
-  two rises would read as agreement. Price measures read "price rises sped up" or "slowed".
+- **The words.** "From April to November 2023, news coverage of the economy ran higher than a
+  year earlier, while the unemployment rate ran lower." Dates are the stored months; the measure's
+  name in the sentence is written by hand per measure (config/voice-notes.ts, `phrase`) with no
+  digits. Where lower is worse ("on-time performance ran higher") the sentence adds "which is
+  better" or "which is worse", or two highs would read as agreement. Price measures read "price
+  rises ran faster" or "slower".
+- **Against a year earlier, not "rose" or "fell" (pre-merge review, 2026-12-09).** The first
+  wording said "rose" and "fell", which reads as movement within the stated months. The data says
+  something else: in every month of a stretch, each drawn 12-month average stood above or below
+  its own value twelve months before. A line can do that while moving the other way inside the
+  stretch. Of the published stretches with a drawn 12-month level line on both sides, five of nine
+  did, two of them on stretches a page shows: New York's economy news line fell from April to
+  November 2023 while the sentence said coverage rose, and Hong Kong's economy search line edged
+  down from May 2022 to February 2023 while the sentence said searches rose. "Ran higher (lower)
+  than a year earlier" is what the data holds. "Ran" needs no agreement, so one verb fits singular
+  and plural measures.
+- **Issue page slugs keep the underscore** (`/new-york/cost_of_living/`). Three tests turned issue
+  ids into hyphen slugs, got no page for the cost of living and skipped it without failing. They
+  now use the id, and the stretch test fails if a page is missing.
+- **Notes by indicator id where a short title is shared.** "Private rent index" names Hong Kong's
+  RVD index and London's ONS index. Keyed by short title alone, London's page said subdivided flats
+  are left out, which is about Hong Kong. `officialNotesById` holds a note per indicator id for
+  those two; every other measure still goes by short title.
 - **The chance note is always there, under the list:** "Over this much history, a split like this
   can happen by chance, so it does not show that either voice got it wrong." Then what the formal
   test said: it has not confirmed this one, or it confirmed the ones marked. "Confirmed" appears

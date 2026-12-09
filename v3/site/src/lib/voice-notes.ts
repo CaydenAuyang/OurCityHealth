@@ -2,7 +2,7 @@
 // sentences (Cayden, 2026-12-09: the site informs and educates; it makes no claim).
 // The words are written by hand in config/voice-notes.ts; every number and period here comes
 // from a data file and keeps its pointer (BRIEF.md rule 1).
-import { newsNotes, officialNotes, searchNotes } from '../config/voice-notes';
+import { newsNotes, officialNotes, officialNotesById, searchNotes, type OfficialNote } from '../config/voice-notes';
 import type { AttentionVM, IssueVM, ObservationVM, OfficialVM } from './data';
 import { lowerFirst, periodLabel } from './format';
 import { roundHalfAway } from './series';
@@ -41,8 +41,14 @@ function lagWords(o: OfficialVM): Part[] {
   return [' Each figure comes out about ', { v: o.lag.v, from: [o.lag.ptr], derive: 'identity', decimals: 0 }, ` months after the ${per} it covers${far}.`];
 }
 
+/** The hand-written note for a measure: by indicator id where one short title names different
+ * measures in different places, otherwise by short title. */
+function noteFor(o: OfficialVM): OfficialNote | undefined {
+  return officialNotesById[o.indicatorId] ?? officialNotes[o.title];
+}
+
 export function officialNote(o: OfficialVM): VoiceNote {
-  const n = officialNotes[o.title];
+  const n = noteFor(o);
   return {
     voice: 'official',
     can: n ? [n.can] : ['How ', { text: lowerFirst(o.titleT.text), from: [o.titleT.ptr] }, ' moved, as the publisher counts it.'],
@@ -83,15 +89,19 @@ export function voiceNotes(issue: IssueVM): VoiceNote[] {
 
 // ------------------------------------------------------------------ where the lines parted
 
-/** How the official figure moved, in its own words: "the unemployment rate fell", "price rises slowed". */
+/**
+ * Where the official line stood against a year earlier, in its own words: "the unemployment rate
+ * ran lower", "price rises ran faster". "Ran" needs no agreement, so one verb fits "the shelter
+ * count" and "felony complaints" alike.
+ */
 function officialMoved(o: OfficialVM, dir: ObservationVM['officialDirection']): Part[] {
   const worse = dir === 'worsening';
-  const verb = o.worseWhen === 'faster' ? (worse ? 'sped up' : 'slowed') : o.worseWhen === 'lower' ? (worse ? 'fell' : 'rose') : worse ? 'rose' : 'fell';
-  // Where a fall is the bad direction, "rose" alone would read like agreement with attention
-  // that also rose, so the words say which way is better.
-  const plain = o.worseWhen === 'lower' ? (worse ? `${verb}, which is worse` : `${verb}, which is better`) : verb;
-  const phrase = officialNotes[o.title]?.phrase;
-  return phrase ? [`${phrase} ${plain}`] : ['the official figure (', { text: o.titleT.text, from: [o.titleT.ptr] }, `) ${plain}`];
+  const cmp = o.worseWhen === 'faster' ? (worse ? 'faster' : 'slower') : o.worseWhen === 'lower' ? (worse ? 'lower' : 'higher') : worse ? 'higher' : 'lower';
+  // Where lower is the bad direction, "higher" alone would read like agreement with attention
+  // that also ran higher, so the words say which way is better.
+  const plain = o.worseWhen === 'lower' ? `${cmp}, which is ${worse ? 'worse' : 'better'}` : cmp;
+  const phrase = noteFor(o)?.phrase;
+  return phrase ? [`${phrase} ran ${plain}`] : ['the official figure (', { text: o.titleT.text, from: [o.titleT.ptr] }, `) ran ${plain}`];
 }
 
 /** When: "In 2023" for a calendar year, otherwise "From August 2022 to May 2024". */
@@ -106,13 +116,19 @@ function when(x: ObservationVM): Part[] {
 
 /**
  * One stretch in plain words, with its dates. It says what the lines did and never why, and never
- * that one voice was right: "From August 2022 to May 2024, news coverage of the economy rose while
- * the unemployment rate fell."
+ * that one voice was right: "From April to November 2023, news coverage of the economy ran higher
+ * than a year earlier, while the unemployment rate ran lower."
+ *
+ * The comparison is with a year earlier because that is what the data holds: in every month of a
+ * stretch, each drawn 12-month average stood above or below its own value twelve months before.
+ * "Rose" or "fell" would read as movement within those months, which a line need not show: New
+ * York's economy news line fell from April to November 2023 while it still stood above a year
+ * earlier (pre-merge review, 2026-12-09).
  */
 export function observationSentence(x: ObservationVM, issue: IssueVM): Part[] {
   const who = x.voice === 'news' ? `news coverage of ${issue.about}` : `searches about ${issue.about}`;
-  const att = x.attentionDirection === 'rising' ? 'rose' : 'fell';
-  return [...when(x), `, ${who} ${att} while `, ...officialMoved(issue.official!, x.officialDirection), '.'];
+  const att = x.attentionDirection === 'rising' ? 'higher' : 'lower';
+  return [...when(x), `, ${who} ran ${att} than a year earlier, while `, ...officialMoved(issue.official!, x.officialDirection), '.'];
 }
 
 /**
