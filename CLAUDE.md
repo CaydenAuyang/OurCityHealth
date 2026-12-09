@@ -5,7 +5,7 @@ This repo holds three generations of OurCityHealth. v1 is in `archive/`, v2 is i
 ## v3 rules (from BRIEF.md section 2; they do not bend)
 
 1. **No number on the site is written by a language model.** Code computes every figure from a stored series. Models may label headlines, summarize what coverage was about, and draft text that is marked as drafted. A build test fails if any rendered number cannot be traced to a data file.
-2. **v1 and v2 stay untouched.** Everything new lives under `v3/`. Do not edit `archive/`, `v2_engine/`, the root `README.md`, `docs/` or the live demo. `main` changes only when Cayden says launch. CI fails a pull request into `v3` that touches files outside `v3/`, `.github/workflows/v3.yml` and this file.
+2. **v1 and v2 stay untouched.** Everything new lives under `v3/`. Do not edit `archive/`, `v2_engine/`, the root `README.md`, `docs/` or the live demo. `main` changes only when Cayden says launch. CI fails a pull request into `v3` that touches files outside `v3/`, `.github/workflows/v3*.yml` and this file.
 3. **Branches.** `v3` is the integration branch. Each thread branches from `v3` (or from the open branch it depends on, stated in the pull request), opens one draft pull request into `v3`, and never merges without Cayden's go-ahead. Commit and push work in progress often. The pull request `v3` into `main` stays a draft until launch.
 4. **BigQuery.** Filter on `_PARTITIONTIME`, run a dry run first, set `maximum_bytes_billed`, and log bytes and cost for every query. The pattern is `src/gdelt_extract.py` in `CaydenAuyang/measuring-what-matters`.
 5. **Models.** Code reads the model from config and names no provider. The methods data records the exact model and version behind every labeling run. A model change needs a relabeled bridge sample and a reported agreement figure.
@@ -39,11 +39,13 @@ cd v3/pipeline && python -m och_pipeline validate && python -m och_pipeline trac
 cd v3/site && npx playwright install chromium && npm test && npx @lhci/cli@0.16.1 autorun
 ```
 
-## Open questions for Cayden
+## Maintainer
 
-- Who the second maintainer is. None yet. Remind Cayden before Thread 9 starts.
+- Cayden is the only maintainer (decided 2026-12-09). The monthly refresh is built for one person: it runs itself, stale voices hide themselves, and a failure opens an issue labeled `refresh` with the fix. See `v3/docs/REFRESH.md`.
 
 ## Launch checklist
+
+- The monthly refresh's schedule starts firing once v3 is on `main` (GitHub runs schedules only from the default branch). Decide `auto_merge_main` in `v3/pipeline/config/refresh.yml`: with it off, each month's data pull request into `main` waits for a merge, and stale voices stay on the live site until then. Recommended: on.
 
 - Freeze the gates: set `frozen: true` in `v3/pipeline/config/gates.yml` and rebuild `v3/data/`. In preview a voice that fails a check still under calibration is drawn with a "check still open" note. Once `gates_frozen` is true in the data, the site hides every voice that fails a gate, with no site change (Cayden, 2026-12-07). Check that no page says "check still open" or "Preview" afterwards.
 

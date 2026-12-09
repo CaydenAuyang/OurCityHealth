@@ -19,6 +19,7 @@ const day = (t: { text: string }) => {
   const [y, mo, d] = t.text.split('-').map(Number);
   return d ? `${Number(d)} ${periodLabel(`${y}-${String(mo).padStart(2, '0')}`)}` : periodLabel(t.text);
 };
+const voiceName: Record<string, string> = { official: 'Official figures', news: 'Local news', search: 'Searches' };
 const mark = (x?: StatusCell) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : 'open');
 const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: s.gatesFrozen ? 'Hidden: a check failed' : 'Check still open' };
 ---
@@ -68,7 +69,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
 
     <section class="pg-block" aria-labelledby="stale-h">
       <h2 id="stale-h">Past their expected update</h2>
-      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected.</p>
+      <p class="pg-note">A series is hidden once the day its next figure was expected has passed. It comes back as soon as the publisher's next figure is collected. News and search follow the same rule, shown in their columns above.</p>
       {
         stale.length ? (
           <details class="st-fold">
@@ -96,6 +97,29 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
         )
       }
     </section>
+
+    {s.refresh && (
+      <section class="pg-block" aria-labelledby="refresh-h">
+        <h2 id="refresh-h">Monthly update</h2>
+        <p class="pg-note">
+          Every figure is collected again early each month, with no one pressing a button. When a voice's new figures do not arrive, its old ones stay only until they pass their expected update; then they are hidden, here and on every page, until new figures come in.
+          {s.refresh.lastRun ? (<> The last update ran on <span data-trace={s.refresh.lastRun.ptr}>{day(s.refresh.lastRun)}</span>.</>) : ' No monthly update has run yet; the figures below were collected by hand.'}
+        </p>
+        <table class="pg-table st-refresh">
+          <thead>
+            <tr><th scope="col">Voice</th><th scope="col">Last brought up to date</th></tr>
+          </thead>
+          <tbody>
+            {s.refresh.voices.map((v) => (
+              <tr>
+                <th scope="row">{voiceName[v.voice] ?? v.voice}</th>
+                <td>{v.lastUpdated ? <span data-trace={v.lastUpdated.ptr}>{day(v.lastUpdated)}</span> : 'Not yet'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
 
   </div>
   <script>
