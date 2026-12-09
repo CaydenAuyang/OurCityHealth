@@ -30,8 +30,8 @@ const countries = [...cities.reduce((m, c) => m.set(c.country, [...(m.get(c.coun
 
 
     <div data-find-all>
-      <section class="pg-block pg-block--first" aria-labelledby="cities-h">
-        <h2 id="cities-h">Cities</h2>
+      <section class="pg-block pg-block--first" aria-labelledby="find-cities-h">
+        <h2 id="find-cities-h">Cities</h2>
         {/* By country. Every country is open as built, so the page without script is the whole
             directory; on a phone the script folds them, so the list is a screen of countries. */}
         {countries.map(([country, cs]) => (

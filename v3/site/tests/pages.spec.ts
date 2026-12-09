@@ -710,6 +710,60 @@ test.describe('/ the globe', () => {
     await expect(page.locator('[data-earth-tag-name]')).toHaveText(name);
   });
 
+  test('on a phone a finger that moves up the Earth scrolls the page and leaves the Earth as it was, and a finger that moves sideways turns it', async ({ page, browserName }, info) => {
+    test.skip(info.project.name !== 'phone', 'a finger is a phone\u2019s');
+    // The touches are real ones, sent through Chromium's own protocol: Playwright's tap and mouse never scroll a page.
+    test.skip(browserName !== 'chromium', 'real touches are sent through Chromium\u2019s protocol');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const earth = page.locator('[data-earth]');
+    await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    const cdp = await page.context().newCDPSession(page);
+    const { width, height } = page.viewportSize()!;
+    const finger = async (fx: number, fy: number, dx: number, dy: number): Promise<void> => {
+      const [x, y] = [Math.round(width * fx), Math.round(height * fy)];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 14; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + Math.round((width * dx * i) / 14), y: y + Math.round((height * dy * i) / 14) }] });
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    // Up, from the middle of the picture and from low on it, where the headline lies over the Earth.
+    // The picture fills the first screen, so if these do not scroll, nothing below it can be reached.
+    for (const fy of [0.4, 0.8]) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await finger(0.5, fy, 0, -0.4);
+      await expect.poll(() => page.evaluate(() => window.scrollY), { message: `a swipe up from ${fy} of the way down scrolls the page` }).toBeGreaterThan(height * 0.2);
+    }
+    // The scroll was not taken for a turn or a tap: the Earth, its label and the page are as they were.
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(earth).not.toHaveClass(/is-used/);
+    await expect(tag).toHaveClass(/is-on/);
+    // Sideways, the page stays where it is and the Earth turns.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await finger(0.75, 0.4, -0.5, 0);
+    await expect(earth).toHaveClass(/is-used/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('a press on the ringed light opens its city: a tap on a phone, a click with a mouse', async ({ page }, info) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    const href = (await tag.getAttribute('href')) ?? '';
+    expect(href).toMatch(/^\/[a-z-]+\/$/);
+    // The three lines end on the city's light.
+    const [x, y] = await page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+    expect(x).toBeGreaterThan(0);
+    expect(y).toBeGreaterThan(0);
+    if (info.project.name === 'phone') await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await page.waitForURL(`**${href}`, { timeout: 15000 });
+  });
+
   test('with WebGL off the still stays and search still works', async ({ page }) => {
     await watchCanvas(page, { noWebGL: true });
     const stills: string[] = [];
@@ -1038,6 +1092,9 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
 type Paints = { __first: number; __largest: { at: number; el: Element | null }[] };
 
 test.describe('a page that arrives in pieces', () => {
+  // Only Chromium holds its first frame for the marker (link rel="expect"). Firefox and Safari's
+  // engine paint what has arrived, so there the first frame can be the masthead alone (AUDIT.md).
+  test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium waits for the marker');
   for (const path of ['/', '/london/', '/new-york/', '/london/safety/']) {
     test(`${path}: the first frame holds the whole opening, its name included`, async ({ page }) => {
       await page.addInitScript(() => {
@@ -1261,7 +1318,8 @@ test.describe('/methods/ the stave that assembles itself', () => {
     const before = await page.locator('[data-asm]').evaluate((el, n) => getComputedStyle(el).getPropertyValue(`--p${n}`).trim(), parts);
     expect(Number(before || 0)).toBe(0);
     await page.locator('[data-asm] [data-step]').last().scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 600);
+    // Scrolled by the page itself: a phone's Safari engine has no mouse wheel to turn.
+    await page.evaluate(() => window.scrollBy(0, 600));
     await page.waitForTimeout(400);
     const p = await page.locator('[data-asm]').evaluate((el, n) => Array.from({ length: n }, (_, i) => Number(getComputedStyle(el).getPropertyValue(`--p${i + 1}`))), parts);
     expect(p.every((v) => v === 1), p.join(', ')).toBe(true);
@@ -1690,6 +1748,30 @@ test.describe('getting around', () => {
     }
     await page.goto('/rankings/');
     expect(await page.locator('.pg-head .rk-peek__row').count()).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('an address that is not on the site', () => {
+  test('gets the site\u2019s own page, with a way on, and stays out of search engines and the sitemap', async ({ page, request }) => {
+    const res = await page.goto('/no-such-city/no-such-page/');
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText('There is no page at this address');
+    // The links work from any depth: the page is served for every address the site lacks.
+    await expect(page.locator('.pg-lede a[href="/find/"]')).toBeVisible();
+    await expect(page.locator('.pg-lede a[href="/"]')).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('404');
+    await page.locator('.pg-lede a[href="/find/"]').click();
+    await page.waitForURL('**/find/');
+  });
+
+  test('every page names the tab\u2019s icon, and the files are there', async ({ page, request }) => {
+    await page.goto('/about/');
+    for (const sel of ['link[rel="icon"][type="image/svg+xml"]', 'link[rel="icon"][type="image/png"]', 'link[rel="apple-touch-icon"]']) {
+      const href = await page.locator(sel).getAttribute('href');
+      expect((await request.get(href ?? '/missing')).status(), sel).toBe(200);
+    }
   });
 });
 
