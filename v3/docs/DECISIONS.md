@@ -689,3 +689,40 @@ recommended, under Cayden's autonomy rule.
 - **Left for the data owner:** New York's twelve unemployment rates to October 2026 sum to 64.2,
   an average of exactly 5.35, which prints 5.3 because the sum is made in binary. The trace adds
   the same way, so every page agrees; rounding the sum in decimal first would print 5.4.
+
+### Thread 8, part 9: the largest-paint check and rounding (2026-12-08)
+
+- **Why the speed check failed now and then.** Lighthouse estimates the largest paint from a
+  simulation. When the first paint and the largest paint carry the same time in the trace, it
+  reuses the first paint's estimate (about 0.9 to 1.05 s). Chrome sometimes stamps the largest paint
+  one microsecond later in the same frame. Lighthouse then counts every request made before it as
+  blocking, fonts included, and the estimate jumped to about 2.1 s (2.25 s on city pages), over the
+  2 s budget. It hit random text pages on PR 18, PR 20 and locally. Forcing the one-microsecond
+  stamp on a saved trace reproduces it every time, which is how each change below was measured.
+- **The fix is less font before the first paint, with the same look.** Forced worst case went from
+  2.1 to 2.25 s down to 1.65 to 1.96 s on the ten pages the check runs. Every page and figure keeps
+  its widths: the same outlines are drawn.
+  - The display voice is set at one width and one weight everywhere (62.5%, 340). It now has its
+    own family, OCH Display: static files pinned at that point from the same Noto Serif Display
+    files, 11 KB in place of 76 KB. The italic words inside it use the variable italics. Anything
+    set in the serif at another width or weight (the share pictures, the design page) keeps the
+    variable family, `--font-display`.
+  - Archivo's Latin file is cut to the characters the site and its data use, plus every Latin-1
+    letter and common punctuation (90 KB to 70 KB). Its widths and weights stay variable, since
+    the site sets it at twelve combinations. The fraction glyphs go, as the site never asks for
+    them. The full files stay declared as a net for any character outside the cut, and a test
+    fails if one is fetched.
+  - The city index at the foot of every page is left unrendered until it nears the screen
+    (`content-visibility: auto`), so its extended letters are fetched after the first paint.
+  - Fonts are never inlined into the stylesheet as base64.
+  - `tools/subset_fonts.py` writes all three cuts. Run it again when the data gains a character.
+  - Not done: modulepreload for nested scripts, which an earlier attempt found made the page
+    script run before the first paint.
+- **Rounding.** Figures round half away from zero, from their decimal form (`roundHalfAway` in
+  `lib/series.ts`, used by `formatNumber`, the comparisons and both playheads). Reason: a twelve-
+  month mean made in binary can land a hair under a half. New York's twelve unemployment rates to
+  October 2026 sum to 64.2, which gives 5.349999…, and that printed as 5.3 for 5.35. It now reads 5.4.
+  The trace check allows half a unit either way, so it agrees. A test covers the function and New
+  York's page.
+- **The playheads use the same cut-aware averages as the chart** (`meanBetweenCuts` in
+  `lib/series.ts`), so a readout never shows an average the line does not draw.

@@ -7,9 +7,9 @@
 // each voice says which file to read and how: as stored, as the average of the 12
 // months ending at each point, or as the change on a year earlier. The arithmetic
 // is the same code the build uses (lib/series.ts).
-import { monthIndex, trailingMean, yearOnYear, type Obs } from '../lib/series';
+import { meanBetweenCuts, monthIndex, yearOnYear, type Obs } from '../lib/series';
 import { BOX } from '../lib/score';
-import { periodEndLabel, periodLabel } from '../lib/format';
+import { formatNumber, periodEndLabel, periodLabel } from '../lib/format';
 import { sound } from './audio';
 import { clamp, dataFile, monthLong, monthShort, reduced } from './core';
 
@@ -19,6 +19,7 @@ interface Play {
   src: { file: string; component?: number; category?: string };
   mode: 'identity' | 'mean' | 'yoy';
   perYear: number;
+  cuts?: number[];
   unit: string;
   scale: number;
   decimals: number;
@@ -78,13 +79,13 @@ async function loadValues(v: Voice): Promise<void> {
       if (x !== null && x !== undefined) obs.push({ t: monthIndex(f.months[i]), v: x, ptr: '', period: f.months[i] });
     });
   }
-  const pts = p.mode === 'mean' ? trailingMean(obs, p.perYear) : p.mode === 'yoy' ? yearOnYear(obs) : obs;
+  const pts = p.mode === 'mean' ? meanBetweenCuts(obs, p.perYear, p.cuts) : p.mode === 'yoy' ? yearOnYear(obs) : obs;
   v.values = new Map(pts.map((d) => [d.t, { v: d.v, period: d.period }]));
   const end = pts[pts.length - 1];
   if (end) v.last = { v: end.v, period: end.period, t: end.t };
 }
 
-const fmt = (v: number, d: number): string => v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (v: number, d: number): string => formatNumber(v, d);
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
 /** Where a voice's line is at a month (between stored periods the line is straight). */

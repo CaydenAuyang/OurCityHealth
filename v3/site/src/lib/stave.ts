@@ -4,6 +4,7 @@
 import { site } from '../config/site';
 import type { IssueVM } from './data';
 import { moments, type Derived } from './series';
+import { cutMonths } from './compare';
 
 export const STAVE = { height: 152, top: 36, gap: 20, width: 1000 } as const;
 const MID = STAVE.top + 2 * STAVE.gap;
@@ -25,6 +26,7 @@ export interface StaveVoice {
   /** How the playhead turns the stored series into the value it reads out. */
   mode: PlayMode;
   perYear: number;
+  cuts?: number[];
   unit: string;
   scale: number;
   /** Decimals to show; -1 picks by size. */
@@ -81,6 +83,7 @@ export function staveVoices(issue: IssueVM, t0: number, t1: number): StaveVoice[
         src: { file: o.file, component: ci },
         mode: o.smoothed ? 'mean' : o.displayKind === 'yoy' ? 'yoy' : 'identity',
         perYear: PER_YEAR[o.frequency],
+        cuts: cutMonths(o),
         unit: pct ? '%' : '',
         scale: 1,
         decimals: pct ? 1 : whole ? 0 : -1,
