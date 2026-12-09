@@ -36,7 +36,7 @@ A pull request opened with the workflow's `GITHUB_TOKEN` starts no other workflo
 
 When every check passed and every changed file is data (`data_paths` in `config/refresh.yml`), the run squash-merges its own pull request and tags the merge `data-<version>`. A failed fetch does not stop the merge: old figures stay valid, and merging is what lets stale ones hide. A failed build, value check, test or site check does: the pull request waits, with an issue.
 
-Into `main` (after launch) it merges itself only if `auto_merge_main` is true. That is Cayden's launch call.
+Into `main` (after launch) it merges itself only if `auto_merge_main` is true. That is Cayden's launch call. After a merge into `main` the run calls `v3-deploy.yml`, because a merge made with `GITHUB_TOKEN` starts no push workflow (`DEPLOY.md`).
 
 ## Data versions
 

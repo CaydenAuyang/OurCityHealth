@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, '..', 'dist');
 const port = Number(process.env.SHARE_PORT ?? 4399);
 const server = spawn(process.execPath, [join(here, '..', 'tests', 'serve.mjs')], { env: { ...process.env, PORT: String(port) }, stdio: 'ignore' });
-const origin = `http://127.0.0.1:${port}`;
+// Under OCH_BASE the server serves dist/ at that path, so every address carries it.
+const origin = `http://127.0.0.1:${port}${(process.env.OCH_BASE || '/').replace(/\/?$/, '')}`;
 try {
   for (let i = 0; ; i++) {
     try {

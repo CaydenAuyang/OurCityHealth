@@ -32,6 +32,8 @@ jobs:
           && contains(github.event.head_commit.message, '[refresh]'))
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    outputs:
+      merged: ${{ steps.publish.outputs.merged }}
     env:
       BASE: ${{ github.ref_name }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -91,7 +93,10 @@ jobs:
             && npm run share \
             && npm run links -- --share \
             && npm test \
-            && npx --yes @lhci/cli@0.16.1 autorun) 2>&1 | tee /tmp/site.log
+            && npx --yes @lhci/cli@0.16.1 autorun \
+            && OCH_SITE_URL=https://caydenauyang.github.io OCH_BASE=/OurCityHealth/ npm run build \
+            && OCH_BASE=/OurCityHealth/ npm run share \
+            && OCH_BASE=/OurCityHealth/ npm run links -- --share) 2>&1 | tee /tmp/site.log
       - name: Record the checks
         working-directory: v3/pipeline
         run: |
@@ -116,6 +121,7 @@ jobs:
       # Opens the data pull request into the branch the run started from, merges it when every
       # check passed and only data changed, tags the data version, and opens or closes issues.
       - name: Open the data pull request and the issues
+        id: publish
         working-directory: v3/pipeline
         run: |
           python -m och_pipeline refresh publish --repo "${{ github.repository }}" \
@@ -135,3 +141,15 @@ jobs:
           **What to do.** Open $RUN_URL and press **Re-run all jobs**. If it fails at the same step again, paste this into the OurCityHealth project:
 
           > The monthly refresh workflow crashed (run $RUN_URL). Read its log, fix the cause on a branch from v3 with a draft pull request, and re-run it."
+
+  # A data pull request merged into main by the run above starts no push workflow (GITHUB_TOKEN),
+  # so the site is published from here. v3-deploy.yml does nothing until the launch switch
+  # (repository variable OCH_V3_LIVE) is on, and only on main.
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.merged == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/v3-deploy.yml
