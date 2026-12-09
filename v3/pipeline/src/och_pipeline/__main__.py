@@ -39,7 +39,13 @@ def main(argv: list[str] | None = None) -> int:
     from .news import run as news_run
 
     news_run.add_parser(sub)
+    from .refresh import cli as refresh_cli
+
+    refresh_cli.add_parser(sub)
     args = ap.parse_args(argv)
+
+    if args.cmd == "refresh":
+        return refresh_cli.main(args)
 
     if args.cmd == "search":
         from .search import cli

@@ -1,0 +1,361 @@
+"""The monthly refresh (Thread 9): release bump, stale rule, failure issues, data pull request."""
+
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import gzip
+import json
+
+import pytest
+
+from och_pipeline import freshness
+from och_pipeline.refresh import fixes, github, news_monthly, runner
+
+
+# ------------------------------------------------------------------ release
+def test_next_version_counts_runs_within_a_month():
+    assert runner.next_version("2026.12.0", dt.date(2026, 12, 9)) == "2026.12.1"
+    assert runner.next_version("2026.12.4", dt.date(2027, 1, 3)) == "2027.01.0"
+
+
+def test_bump_keeps_comments(tmp_path):
+    p = tmp_path / "release.yml"
+    p.write_text('# keep me\ndata_version: "2026.12.0"\n# and me\nas_of: "2026-12-07"\n')
+    assert runner.bump_release(dt.date(2027, 1, 3), p) == ("2027.01.0", "2027-01-03")
+    assert p.read_text() == '# keep me\ndata_version: "2027.01.0"\n# and me\nas_of: "2027-01-03"\n'
+
+
+# ------------------------------------------------------------------ stale rule
+def test_monthly_freshness_uses_the_grace():
+    # November news is expected by the end of January (one month plus a one-month lag);
+    # with the one-month grace it hides only after the end of February.
+    f = freshness.monthly("2027-02-28", "2026-11", 1, 1)
+    assert f["expected_next_by"] == "2027-01-31" and not f["stale"]
+    assert freshness.monthly("2027-03-01", "2026-11", 1, 1)["stale"]
+
+
+def test_a_stale_voice_hides_every_category():
+    doc = {
+        "published": True,
+        "gate": {"passes": True, "checks": [{"id": "outlets", "passes": True}]},
+        "categories": {"economy": {"published": True}, "housing": {"published": False}},
+    }
+    freshness.apply(doc, {"stale": True})
+    assert doc["published"] is False and doc["gate"]["passes"] is False
+    assert not any(c["published"] for c in doc["categories"].values())
+    assert [c["id"] for c in doc["gate"]["checks"]] == ["outlets", "fresh"]
+    # applying twice keeps one fresh check
+    freshness.apply(doc, {"stale": False})
+    assert [c["id"] for c in doc["gate"]["checks"]] == ["outlets", "fresh"]
+
+
+def test_a_fresh_voice_is_left_as_its_gates_decided():
+    doc = {"published": True, "gate": {"passes": True, "checks": []}, "categories": {}}
+    freshness.apply(doc, {"stale": False})
+    assert doc["published"] is True and doc["gate"]["passes"] is True
+
+
+# ------------------------------------------------------------------ fixes
+def test_fixes_name_the_exact_secret():
+    f = fixes.lookup("official", "BLS_API_KEY: REFUSED (HTTP 400)\nus: 0 failed download(s)")
+    assert "BLS_API_KEY" in f.broke and any("registrationEngine" in t for t in f.todo)
+    f = fixes.lookup("news", "google.auth.exceptions.RefreshError: invalid_grant")
+    assert "OCH_GCP_SA_JSON" in f.broke
+    f = fixes.lookup(
+        "publish", "GitHub Actions is not permitted to create or approve pull requests"
+    )
+    assert any("Allow GitHub Actions" in t for t in f.todo)
+
+
+def test_every_step_has_a_catch_all():
+    for step in ("official", "official-check", "news", "search", "build", "tests", "site"):
+        f = fixes.lookup(step, "something nobody expected")
+        assert f.broke and f.effect and f.todo
+
+
+def test_logs_lose_secret_values(monkeypatch):
+    monkeypatch.setenv("BLS_API_KEY", "abcdef123456")
+    assert (
+        runner.tail("url?registrationkey=abcdef123456 ok") == "url?registrationkey=<BLS_API_KEY> ok"
+    )
+
+
+# ------------------------------------------------------------------ news without secrets
+def test_news_is_skipped_not_failed_without_its_secrets(monkeypatch):
+    monkeypatch.delenv("OCH_GCP_SA_JSON", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    s = runner.run_news("2027-01-03")
+    assert s["outcome"] == "skipped" and "OCH_GCP_SA_JSON" in s["summary"]
+
+
+def test_new_months_run_to_the_last_full_month():
+    assert news_monthly.new_months(["2026-10", "2026-11"], "2027-01-03") == ["2026-12"]
+    assert news_monthly.new_months(["2026-11"], "2026-12-09") == []
+
+
+def _gz(path, header, rows):
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def test_merge_replaces_only_the_new_months(tmp_path, monkeypatch):
+    monkeypatch.setattr(news_monthly, "INPUTS", tmp_path)
+    _gz(
+        tmp_path / "counts.csv.gz",
+        ["city", "outlet", "month", "category", "n"],
+        [["a", "o1", "2026-11", "economy", 5], ["a", "o1", "2026-12", "economy", 99]],
+    )
+    _gz(
+        tmp_path / "volume.csv.gz",
+        ["city", "outlet", "month", "n_pulled", "n_after_filter"],
+        [["a", "o1", "2026-11", 10, 9]],
+    )
+    meta = {
+        "months": ["2026-11"],
+        "window": ["2026-11", "2026-11"],
+        "retrieved_between": ["2026-12-07", "2026-12-07"],
+        "labeling": {"items_labeled": 5},
+    }
+    (tmp_path / "meta.json").write_text(json.dumps(meta))
+    labeled = [
+        {"city": "a", "outlet": "o1", "month": "2026-12", "category": "economy"},
+        {"city": "a", "outlet": "o1", "month": "2026-12", "category": "housing"},
+    ]
+    vol = [{"city": "a", "outlet": "o1", "month": "2026-12", "n_pulled": 3, "n_after_filter": 2}]
+    out = news_monthly.merge_into_inputs(labeled, vol, ["2026-12"], ["a"], "2027-01-03")
+    assert out == {"months": ["2026-12"], "items": 2, "cities": 1}
+    with gzip.open(tmp_path / "counts.csv.gz", "rt") as fh:
+        rows = list(csv.DictReader(fh))
+    assert [(r["month"], r["category"], r["n"]) for r in rows] == [
+        ("2026-11", "economy", "5"),
+        ("2026-12", "economy", "1"),
+        ("2026-12", "housing", "1"),
+    ]
+    m = json.loads((tmp_path / "meta.json").read_text())
+    assert m["months"] == ["2026-11", "2026-12"] and m["window"] == ["2026-11", "2026-12"]
+    assert m["retrieved_between"] == ["2026-12-07", "2027-01-03"]
+    assert m["labeling"]["items_labeled"] == 7
+
+
+# ------------------------------------------------------------------ GitHub
+class FakeGitHub:
+    def __init__(self, files=("v3/data/status.json",), open_titles=(), pr_code=201):
+        self.calls = []
+        self.files = list(files)
+        self.open = [{"number": 100 + i, "title": t} for i, t in enumerate(open_titles)]
+        self.pr_code = pr_code
+
+    def __call__(self, method, path, body):
+        self.calls.append((method, path, body))
+        if method == "GET" and "/issues?" in path:
+            return 200, self.open
+        if method == "GET" and path.endswith("/files?per_page=100"):
+            return 200, [{"filename": f} for f in self.files]
+        if method == "POST" and path.endswith("/pulls"):
+            if self.pr_code != 201:
+                return self.pr_code, {
+                    "message": "GitHub Actions is not permitted to create or approve pull requests."
+                }
+            return 201, {"number": 7, "html_url": "https://example.test/pull/7"}
+        if method == "PUT" and path.endswith("/merge"):
+            return 200, {"merged": True, "sha": "abc"}
+        if method == "POST" and path.endswith("/issues"):
+            return 201, {"number": 200}
+        return 200, {}
+
+    def did(self, method, suffix):
+        return [c for c in self.calls if c[0] == method and c[1].endswith(suffix)]
+
+
+def record(failed_step=None, check_fail=None):
+    steps = [
+        {"step": s, "outcome": "updated", "summary": "ok", "log": ""}
+        for s in ("release", "official", "build")
+    ]
+    steps.append({"step": "news", "outcome": "skipped", "summary": "secrets", "log": ""})
+    if failed_step:
+        steps.append({"step": failed_step, "outcome": "failed", "summary": "boom", "log": "x"})
+    checks = {"tests": {"outcome": "passed", "summary": "passed", "log": ""}}
+    if check_fail:
+        checks[check_fail] = {"outcome": "failed", "summary": "failed", "log": "y"}
+    return {
+        "data_version": "2027.01.0",
+        "as_of": "2027-01-03",
+        "steps": steps,
+        "checks": checks,
+        "changes": {"now_hidden": ["hong-kong/news"], "now_shown": []},
+    }
+
+
+def test_clean_run_opens_merges_and_tags():
+    gh = FakeGitHub()
+    out = github.publish("o/r", "refresh/data-2027.01.0", "v3", record(), "run", call=gh)
+    assert out["pr"] and out["merged"]
+    assert gh.did("POST", "/git/refs")[0][2]["ref"] == "refs/tags/data-2027.01.0"
+    msg = gh.did("PUT", "/merge")[0][2]
+    assert "[official:" not in json.dumps(msg) and "[refresh]" not in json.dumps(msg)
+    assert not gh.did("POST", "/issues")
+
+
+def test_a_failed_fetch_still_merges_and_opens_one_issue():
+    gh = FakeGitHub()
+    out = github.publish("o/r", "h", "v3", record(failed_step="official"), "run", call=gh)
+    assert out["merged"]  # old figures stay valid; merging lets stale ones hide
+    opened = gh.did("POST", "/issues")
+    assert len(opened) == 1 and opened[0][2]["title"] == "Monthly refresh: official failed"
+    assert opened[0][2]["assignees"] == ["CaydenAuyang"]
+
+
+def test_a_failed_site_check_keeps_the_pull_request_open():
+    gh = FakeGitHub()
+    out = github.publish("o/r", "h", "v3", record(check_fail="site"), "run", call=gh)
+    assert out["pr"] and not out["merged"] and not gh.did("PUT", "/merge")
+
+
+def test_code_changes_never_merge_themselves():
+    gh = FakeGitHub(files=["v3/data/status.json", "v3/site/src/pages/index.astro"])
+    assert not github.publish("o/r", "h", "v3", record(), "run", call=gh)["merged"]
+
+
+def test_main_needs_its_own_switch():
+    gh = FakeGitHub()
+    assert not github.publish("o/r", "h", "main", record(), "run", call=gh)["merged"]
+
+
+def test_repeat_failure_comments_and_a_pass_closes():
+    gh = FakeGitHub(
+        open_titles=["Monthly refresh: official failed", "Monthly refresh: news failed"]
+    )
+    github.publish("o/r", "h", "v3", record(failed_step="official"), "run", call=gh)
+    assert gh.did("POST", "/issues/100/comments") and not gh.did("POST", "/issues")
+    # news was skipped (no secrets), so its open issue is left alone
+    assert not gh.did("PATCH", "/issues/101")
+
+
+def test_a_passing_step_closes_its_issue():
+    gh = FakeGitHub(open_titles=["Monthly refresh: build failed"])
+    github.publish("o/r", "h", "v3", record(), "run", call=gh)
+    assert gh.did("PATCH", "/issues/100")[0][2] == {"state": "closed"}
+
+
+def test_refused_pull_request_opens_an_issue_with_the_setting():
+    gh = FakeGitHub(pr_code=403)
+    out = github.publish("o/r", "h", "v3", record(), "run", call=gh)
+    assert out["pr"] is None
+    body = gh.did("POST", "/issues")[0][2]["body"]
+    assert "Allow GitHub Actions to create and approve pull requests" in body
+
+
+@pytest.mark.parametrize("step", ["official", "news", "build", "site"])
+def test_issue_body_has_the_three_parts(step):
+    s = {"step": step, "outcome": "failed", "summary": "boom", "log": "trace"}
+    body = github.issue_body(s, record(), "https://run", None)
+    for part in ("**What broke.**", "**What it means for the site.**", "**What to do.**"):
+        assert part in body
+
+
+# ------------------------------------------------------------------ news month, end to end
+class FakeBigQuery:
+    """Writes a two-outlet sample for December for each labeled city."""
+
+    def __init__(self, panels):
+        self.panels = panels
+
+    def download(self, table, out):
+        if table.endswith("sample_refresh"):
+            header = ["city", "akey", "outlet", "month", "pdate", "url", "lang", "themes40"]
+            rows = [
+                [
+                    c,
+                    f"{c}/{o['id']}/{i}",
+                    o["id"],
+                    "2026-12",
+                    "2026-12-05",
+                    f"https://x.test/{c}/{o['id']}/rent-rises-{i}",
+                    "en",
+                    "ECON",
+                ]
+                for c, outs in self.panels.items()
+                for o in outs[:2]
+                for i in range(3)
+            ]
+        else:
+            header = ["city", "outlet", "month", "n_pulled", "n_after_filter"]
+            rows = [
+                [c, o["id"], "2026-12", 40, 30] for c, outs in self.panels.items() for o in outs[:2]
+            ]
+        _gz(out, header, rows)
+        return len(rows)
+
+
+class FakeBatches:
+    def __init__(self):
+        self.reqs = []
+        self.polls = 0
+
+    def __call__(self, method, url, headers, body):
+        if method == "POST":
+            self.reqs = body["requests"]
+            return 200, json.dumps({"id": "b1", "processing_status": "in_progress"}).encode()
+        if url.endswith("/b1"):
+            self.polls += 1
+            st = "ended" if self.polls > 1 else "in_progress"
+            return 200, json.dumps(
+                {"processing_status": st, "results_url": "https://r.test/results"}
+            ).encode()
+        lines = []
+        for r in self.reqs:
+            n = r["params"]["messages"][0]["content"].count("\n")
+            text = json.dumps([f"{i}:housing:negative" for i in range(1, n + 1)])
+            lines.append(
+                json.dumps(
+                    {
+                        "custom_id": r["custom_id"],
+                        "result": {
+                            "type": "succeeded",
+                            "message": {
+                                "model": "m",
+                                "usage": {"input_tokens": 10, "output_tokens": 5},
+                                "content": [{"type": "text", "text": text}],
+                            },
+                        },
+                    }
+                )
+            )
+        return 200, "\n".join(lines).encode()
+
+
+def test_news_month_end_to_end(tmp_path, monkeypatch):
+    import shutil
+
+    from och_pipeline.news import run as R
+
+    src = news_monthly.INPUTS
+    inputs = tmp_path / "inputs"
+    shutil.copytree(src, inputs)
+    monkeypatch.setattr(news_monthly, "INPUTS", inputs)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(R, "guarded", lambda *a, **k: (None, 0))
+    monkeypatch.setattr(R, "_log_model_cost", lambda *a, **k: None)
+    panels = json.loads((inputs / "panels.json").read_text())
+    fb = FakeBatches()
+    slept = []
+    out = news_monthly.run(
+        "2027-01-03",
+        client=FakeBigQuery(panels),
+        http_fn=fb,
+        sleep=slept.append,
+        work=tmp_path / "work",
+    )
+    assert out["months"] == ["2026-12"] and out["items"] == 18 and out["cities"] == 3
+    assert len(slept) == 1  # waited once for the batch
+    with gzip.open(inputs / "counts.csv.gz", "rt") as fh:
+        dec = [r for r in csv.DictReader(fh) if r["month"] == "2026-12"]
+    assert sum(int(r["n"]) for r in dec) == 18 and {r["category"] for r in dec} == {"housing"}
+    assert json.loads((inputs / "meta.json").read_text())["months"][-1] == "2026-12"
+    # nothing article-level is left in the repo's inputs
+    assert not list(inputs.glob("sample*")) and not list(inputs.glob("labels*"))
+    assert R.WORK != tmp_path / "work"  # restored

@@ -783,6 +783,8 @@ export interface StatusVM {
   dataVersion?: Text;
   gatesFrozen: boolean;
   cities: { city: CityVM; official: StatusCell[]; news?: StatusCell; search?: StatusCell }[];
+  /** The monthly refresh (contract 1.4): its last run, and when each voice was last brought up to date. */
+  refresh?: { lastRun?: Text; voices: { voice: string; lastUpdated?: Text }[] };
 }
 
 interface RawFresh {
@@ -800,7 +802,7 @@ interface RawStatusVoice {
 /** status.json: which voices are published for each city, which checks failed, and which series are past their expected update. */
 export function loadStatus(): StatusVM {
   const f = 'status.json';
-  const raw = readJson<{ gates_frozen: boolean; cities: Record<string, { official?: Record<string, RawStatusVoice>; news?: RawStatusVoice; search?: RawStatusVoice }> }>(f);
+  const raw = readJson<{ gates_frozen: boolean; cities: Record<string, { official?: Record<string, RawStatusVoice>; news?: RawStatusVoice; search?: RawStatusVoice }>; refresh?: { voices?: Record<string, unknown> } }>(f);
   const cell = (r: RawStatusVoice, issue: string, base: string): StatusCell => {
     const lastKey = r.freshness?.last_period_end !== undefined ? 'last_period_end' : 'last_month';
     return {
@@ -816,6 +818,14 @@ export function loadStatus(): StatusVM {
     asOf: textAt(f, '/as_of'),
     dataVersion: textAt(f, '/data_version'),
     gatesFrozen: !!raw?.gates_frozen,
+    refresh: raw?.refresh
+      ? {
+          lastRun: textAt(f, '/refresh/last_run'),
+          voices: ['official', 'news', 'search']
+            .filter((v) => raw.refresh?.voices && v in raw.refresh.voices)
+            .map((voice) => ({ voice, lastUpdated: textAt(f, `/refresh/voices/${voice}/last_updated`) })),
+        }
+      : undefined,
     cities: listedCities().map((city) => {
       const s = raw?.cities[city.id];
       const b = `/cities/${city.id}`;

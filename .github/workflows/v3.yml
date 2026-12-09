@@ -6,7 +6,7 @@ name: v3
 on:
   push:
     branches: [v3, "v3-*", "claude/**"]
-    paths: ["v3/**", ".github/workflows/v3.yml", "CLAUDE.md"]
+    paths: ["v3/**", ".github/workflows/v3*.yml", "CLAUDE.md"]
   pull_request:
     branches: [v3, main]
   workflow_dispatch:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   protected-paths:
-    # Work for v3 may only touch v3/, this workflow and CLAUDE.md
+    # Work for v3 may only touch v3/, the v3 workflows and CLAUDE.md
     # (BRIEF.md section 2, rule 2). Checked on pull requests into v3.
     if: github.event_name == 'pull_request' && github.base_ref == 'v3'
     runs-on: ubuntu-latest
@@ -32,7 +32,7 @@ jobs:
         run: |
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed.txt
           cat changed.txt
-          if grep -vE '^(v3/|\.github/workflows/v3\.yml$|CLAUDE\.md$)' changed.txt; then
+          if grep -vE '^(v3/|\.github/workflows/v3(-[a-z]+)?\.yml$|CLAUDE\.md$)' changed.txt; then
             echo "::error::These files are outside v3/. v1, v2 and main stay untouched until launch."
             exit 1
           fi

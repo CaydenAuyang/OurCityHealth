@@ -1,0 +1,59 @@
+# The monthly refresh (Thread 9). Read by `python -m och_pipeline refresh` and by
+# .github/workflows/v3-refresh.yml. One maintainer: the run needs no one to start it, stale
+# voices hide themselves, and any failure opens a GitHub issue that says what broke and the fix.
+# Decisions and reasons: v3/docs/DECISIONS.md, "Refresh and operations (Thread 9)".
+
+# Failure issues are assigned to this GitHub login (the one maintainer, 2026-12-09).
+maintainer: CaydenAuyang
+
+# When the run starts (UTC). The 3rd: most monthly publishers have put out the previous
+# month by then, and the last full month of news exists. GitHub runs schedules only from the
+# default branch, so this starts firing when v3 reaches main at launch. Until then a push
+# whose commit message carries "[refresh]" (on any branch but v3 and main) runs it.
+schedule_cron: "17 6 3 * *"
+
+# The pull request the run opens goes into the branch it ran on. Once its own checks pass it
+# merges itself, so stale voices disappear from the site without anyone pressing a button.
+# Into main (after launch) only when auto_merge_main is true: that is Cayden's launch call.
+auto_merge: true
+auto_merge_main: false
+# A data pull request merges itself only when every changed file is under one of these.
+data_paths:
+  - v3/data/
+  - v3/pipeline/config/release.yml
+  - v3/pipeline/state/
+  - v3/pipeline/inputs/official/
+  - v3/pipeline/runs/
+  - v3/pipeline/logs/
+  - v3/pipeline/inputs/news/
+  - v3/docs/feasibility/
+  - v3/docs/refresh/
+
+# Voices, and the secrets each needs in GitHub Actions. A voice whose secrets are missing is
+# skipped, not failed: it opens no issue, keeps its last data, and hides itself by the
+# stale-data rule once it is past its expected update.
+voices:
+  official:
+    # Each of these unlocks some sources; without one, those sources stay as last fetched.
+    secrets: []
+    optional_secrets: [BLS_API_KEY, CENSUS_API_KEY, DATA_GOV_API_KEY]
+  news:
+    # GDELT through BigQuery, then labeling with the labeler role in models.yml.
+    secrets: [OCH_GCP_SA_JSON, ANTHROPIC_API_KEY]
+  search:
+    # Not run in Actions. Google Trends refuses cloud addresses (HTTP 429) and the Trends API
+    # (applied for on 2026-12-07) is not granted yet, so pulls run on Cayden's Mac and reach
+    # v3 through the search branch. When the API is granted, its key goes here.
+    secrets: []
+
+news:
+  # Money per run, list prices. BigQuery's monthly free tier normally covers the extract
+  # (about 20 GB for one month), so the cap is a ceiling, not an expected bill.
+  max_bigquery_usd: 1.0
+  # Labeling one month of every labeled city, at the batch price. About $3 for 172 cities.
+  max_label_usd: 8.0
+  # How long the run waits for labeling batches, and how often it asks.
+  wait_hours: 5
+  poll_seconds: 120
+  # Below this share of the month's items labeled, the month is not added.
+  min_labeled_share: 0.95
