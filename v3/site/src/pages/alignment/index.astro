@@ -205,7 +205,10 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     .al-table :global(th),
     .al-table :global(td) {
       padding-inline: 0.35em;
-      hyphens: auto;
+      /* No automatic hyphens: Chrome asks for the hyphen U+2010 to draw one, which neither Archivo
+         file holds, so it fetched the whole Latin file for nothing and broke "of-ficial". A word
+         too long for its cell breaks without a mark instead. */
+      overflow-wrap: break-word;
     }
     .al-table th[scope='col'] {
       font-size: var(--t-small);
