@@ -109,10 +109,12 @@ def with_planted_gap(
     size: float = 2.0,
     phi: float = 0.9,
     jitter: float = 0.0,
+    freq: str = "M",
 ) -> tuple[core.Official, core.Attention]:
     """Unrelated monthly series, except that from ``start`` for ``length`` months the official
     figure worsens steadily while attention falls steadily, in both forms. ``size`` is the
-    climb per year, in units of each series' own usual yearly swing.
+    climb per year, in units of each series' own usual yearly swing. ``freq`` is how often the
+    official figure is published (M, Q or A); the attention series is always monthly.
 
     ``jitter`` adds month-to-month noise to attention, the kind a monthly count has: its
     standard deviation in units of the series' usual yearly swing. It is added last, so it
@@ -129,7 +131,7 @@ def with_planted_gap(
     if jitter:
         la = la + jitter * swing * rng.normal(size=months)
     forms = {"share": la, "rate": second_form(la, rng)}
-    return official_from_level(lo, "M"), core.Attention(first=FIRST, forms=forms)
+    return official_from_level(lo, freq), core.Attention(first=FIRST, forms=forms)
 
 
 def settings(draws: int = 1000, max_draws: int | None = None, smooth: int = 0) -> core.Settings:
