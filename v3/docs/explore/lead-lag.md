@@ -117,3 +117,103 @@ Anything short of that is described as not shown. An effect that passes 1 but no
 - News: `v3/data/news/`.
 
 167 search-and-official pairs in 33 cities: 84 monthly (26 Economy, 22 Safety, 16 Housing, 16 Cost of living, and 4 others), 82 yearly (31 Transport, 24 Health, 19 Environment, and 8 others) and 1 quarterly. Most are US cities. 4,000 redraws per test.
+
+## Results
+
+Run once on 2026-12-09, as planned, with `python -m och_pipeline.explore.real_leadlag`. Two faults in the script stopped the first two tries before any result was written, and were fixed without changing the method: two cities' search starts a year later than the rest, which the shared redraws did not allow for, and the mean lag profile could not mix the one quarterly pair with the yearly ones. A third fault was found in the output: the news-before-search test had been left out of the family by a pair-count rule meant for the city tests, against the plan above. It was put back as planned. That added one test to the family, which made every adjusted p-value slightly larger, and changed no pass or fail.
+
+### The primary family
+
+18 pooled tests, Benjamini-Hochberg at 5% across all of them. Lead score: positive means attention first, negative means the official figure first. Same period: the mean correlation across the pairs.
+
+| Test | Pairs | Score | p | Adjusted p | Passes |
+| :-- | --: | --: | --: | --: | :-- |
+| Search before official, all monthly pairs | 80 | -0.05 | 0.21 | 0.34 | no |
+| Search before official, Safety, monthly | 21 | 0.03 | 0.56 | 0.67 | no |
+| Search before official, Economy, monthly | 26 | -0.12 | 0.094 | 0.17 | no |
+| Search before official, Housing, monthly | 16 | 0.15 | 0.051 | 0.12 | no |
+| Search before official, Cost of living, monthly | 13 | **-0.34** | 0.009 | 0.033 | **yes** |
+| Search before official, all yearly or quarterly pairs | 82 | -0.01 | 0.94 | 0.94 | no |
+| Search before official, Transport, yearly | 30 | 0.11 | 0.29 | 0.43 | no |
+| Search before official, Environment, yearly | 19 | 0.05 | 0.69 | 0.78 | no |
+| Search before official, Health, yearly | 25 | -0.34 | 0.046 | 0.12 | no |
+| News before official, New York | 2 | 0.31 | 0.076 | 0.15 | no |
+| News before search, New York | 4 | 0.20 | 0.008 | 0.033 | yes |
+| Same period, Safety, monthly | 21 | 0.06 | 0.36 | 0.46 | no |
+| Same period, Economy, monthly | 26 | **0.77** | 0.0003 | 0.002 | **yes** |
+| Same period, Housing, monthly | 16 | -0.04 | 0.75 | 0.80 | no |
+| Same period, Cost of living, monthly | 13 | **0.62** | 0.0003 | 0.002 | **yes** |
+| Same period, Transport, yearly | 30 | 0.22 | 0.013 | 0.040 | yes |
+| Same period, Environment, yearly | 19 | 0.33 | 0.004 | 0.024 | yes |
+| Same period, Health, yearly | 25 | 0.16 | 0.32 | 0.45 | no |
+
+A pair counts toward a test only where every lag has enough periods (36 months, or 8 years), which is why some counts are below the number of pairs listed under Data. New York's Housing news has too few months once a year is trimmed from each end. p of 0.0003 is the smallest 4,000 redraws can give.
+
+### Does search move before the official figure?
+
+**Not shown.** Across 80 monthly pairs the lead score is -0.05 (p 0.21), and across 82 yearly pairs -0.01 (p 0.94). The pooled correlation peaks at the same month (0.47), and falls off about evenly on both sides. No single pair's lead passes false-discovery control across the 168 pairs tested.
+
+Housing came closest (0.15, p 0.051 before correction, 0.12 after): searches about rent and eviction line up best with official rents measured about a year later. That is not shown, and it is the kind of result that is easy to want. One reason it could be real is worth writing down for a later check: the official rent series here is the consumer price index for rent, which measures rents people already pay, and it is known to trail new-lease rents by about a year. With more cities and the search thread's final files, this one test could be run again as a single, named question.
+
+### Cost of living: the official figure moves first
+
+**Convincing by the rule set before the run.** Searches about inflation, gas prices, grocery prices and electric bills move with the official price figure (same-month correlation 0.62), and they trail it. The correlation stays high when search is read a few months after the official figure (0.56 at three months after, 0.40 at six) and falls quickly when it is read before (0.40 at three months before, 0.02 at six). Read as a shift, search trails by roughly three months.
+
+| Check | Pairs | Score | p |
+| :-- | --: | --: | --: |
+| All, as planned | 13 | -0.34 | 0.009 (adjusted 0.033) |
+| Without the months touching March 2020 to June 2021 | 13 | -0.31 | 0.008 |
+| First half of the cities | 4 | -0.40 | 0.006 |
+| Second half | 9 | -0.31 | 0.011 |
+| After the run, no weight: without March 2020 to December 2023 | 13 | -0.47 | 0.0003 |
+
+The last row was decided after seeing the results, to ask whether it all rests on the 2021 to 2023 rise in prices. It does not: with those years out the pattern is stronger, so it comes mostly from 2005 to 2019.
+
+What holds it back from being more than an observation:
+
+- **It is mostly one country.** 12 of the 13 pairs are US cities with BLS regional price indexes, and Dallas and Fort Worth share both their price index and their search area, so they are one pair counted twice (and they fall in different halves of the split). Hong Kong, the one city outside the US, shows no lead either way (score 0.01).
+- **Part of it may be built into the measures.** The official figure is a 12-month inflation rate, which sums a year of price changes. Search is a level of attention. If people search in response to the inflation figure as it is published and reported, search trails it by construction. The test cannot tell "people notice prices late" from "people search when the figure makes the news".
+- **It says nothing about why.** Under the site's framing, the most it supports is a teaching line on a Cost of living page, such as: in US cities, searches about prices have tended to follow the official inflation figure by a few months rather than run ahead of it. Not a claim, and not a finding the site found.
+
+### Which searches move with the official figure at all
+
+This is the same-period angle, pooled by issue across cities, with no-relation redraws. It passes for four issues and every one of them holds without spring 2020 to mid 2021 and in both halves of the cities.
+
+| Issue | Official figure | Pairs | Mean correlation | Without 2020 to mid 2021 |
+| :-- | :-- | --: | --: | --: |
+| Economy | Unemployment rate (BLS, monthly) | 26 | 0.77 | 0.47 |
+| Cost of living | Consumer prices (BLS regional, monthly) | 13 | 0.62 | 0.58 |
+| Environment | Air quality index, median day (EPA, yearly) | 19 | 0.33 | 0.33 |
+| Transport | Commute time (ACS) and road deaths (Eurostat), yearly | 30 | 0.22 | 0.20 |
+| Safety | Violent crime (monthly) | 21 | 0.06 | not shown |
+| Housing | Rents (BLS, monthly) | 16 | -0.04 | not shown |
+| Health | Without health insurance (ACS, yearly) | 25 | 0.16 | not shown |
+
+46 of the 168 pairs pass false-discovery control on their own.
+
+This is the most useful angle for the "what each voice can and can't tell you" notes, because it is about what the voices are rather than about one city. Searches about jobs rise and fall with the unemployment rate, and much of that is spring 2020, when both jumped in the same month. Searches about crime and shootings do not move with reported violent crime in these cities, and searches about rent do not move with the official rent index in the same month. Neither of those says one voice is wrong. They measure different things: reported crime counts what is recorded, searches follow what people hear about and worry about, and the official rent index trails the rents new tenants face.
+
+### News
+
+**Not convincing, as expected.** Only New York's news passes its gates, so the news tests rest on three and four pairs in one city over 83 months, where the made-up series show p-values about twice as generous as they should be. News before search passed the family (0.20, adjusted p 0.033), and nearly all of it is Economy: news about jobs ran ahead of searches about jobs by several months between 2021 and 2026. It cannot pass the rule, because one city cannot be split in half. With Hong Kong's and London's news included, though it fails their gates, the same test gives 0.11 (p 0.035, outside the family). Worth running again once more cities' news passes its gates.
+
+## What this means
+
+Nothing here is a headline, and nothing changes on the site. Two observations are solid enough to use as teaching material if Cayden wants them, each with its limits:
+
+1. In US cities, searches about prices have followed the official inflation figure by a few months rather than run ahead of it.
+2. Searches about jobs and prices move with the official figures; searches about crime and rent do not.
+
+The one thing asked about, search moving before official figures, is not shown. With 80 monthly pairs the test would very likely have found a one-month lead had it been there across the board (it found one in every made-up family of 30), so this is a fair negative for the issues and cities tested, not just a lack of data.
+
+## Limits
+
+- Most pairs are US cities, because that is where monthly official data and matched search areas overlap. Turkish and most European cities have search but no monthly official figures here.
+- The search files for 31 of the 33 cities are scratch builds from the raw pulls at `cbc58487`, not files in `v3/data`. The search thread's final build averages more pulls, so figures may shift a little.
+- Two pairs of cities share a search area (Dallas and Fort Worth, San Francisco and San Jose). The shared redraws keep pooled p-values honest about that, but the pair counts overstate how many separate places there are.
+- Search is a share of searches across nine term sets, so a rise in one issue lowers the others. That cannot create a lead, but it adds noise.
+- A lag can be built into how a figure is made (a 12-month rate, a yearly survey, an index of existing leases). The test sees timing, not cause.
+
+## After the run
+
+Only the row marked "after the run" above. Nothing else was tried on real data.

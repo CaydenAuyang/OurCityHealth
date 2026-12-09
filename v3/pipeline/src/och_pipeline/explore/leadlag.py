@@ -248,15 +248,19 @@ def run_group(pairs: list[Pair], first: int, opt: Options) -> dict:
     # The redraws are made from each series' monthly yearly change, filled inside and laid on
     # one common stretch, so one set of phases fits all of them.
     def stack_of(series: list[np.ndarray]) -> tuple[np.ndarray, int, int]:
+        # A series that starts late or ends early (two cities' search starts a year or two
+        # after the rest) is held at its first and last value over the missing months, so one
+        # set of phases fits all. Those months are never read: the redraws are masked to the
+        # months the real series has.
         filled, starts, stops = zip(*(core.fill_inside(x) for x in series), strict=True)
-        start, stop = max(starts), min(stops)
-        if stop - start < 24:
-            raise ValueError("series do not share a long enough stretch")
-        return (
-            np.stack([f[start - s0 : stop - s0] for f, s0 in zip(filled, starts, strict=True)]),
-            start,
-            stop,
-        )
+        start, stop = min(starts), max(stops)
+        if min(b - a for a, b in zip(starts, stops, strict=True)) < 24:
+            raise ValueError("a series is too short to redraw")
+        rows = [
+            np.pad(f, (s0 - start, stop - s1), mode="edge")
+            for f, s0, s1 in zip(filled, starts, stops, strict=True)
+        ]
+        return np.stack(rows), start, stop
 
     raw = [p.att_change for p in pairs]
     remainder = [p.att_change - slopes[i] * filled_o[i] for i, p in enumerate(pairs)]

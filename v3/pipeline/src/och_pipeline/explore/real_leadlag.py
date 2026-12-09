@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import pickle
 import sys
 import zlib
 from pathlib import Path
@@ -193,6 +195,9 @@ def _mean_profile(res: dict, members, step_months: int) -> dict:
     ]
     if not profs:
         return {}
+    # Only pairs with the group's usual lags (the one quarterly pair sits with the yearly ones).
+    usual = max({len(p) for p in profs}, key=[len(p) for p in profs].count)
+    profs = [p for p in profs if len(p) == usual]
     # Sign each pair by its own relation, so a negative relation does not cancel a positive.
     signed = [p * (1 if np.nanmean(p) >= 0 else -1) for p in profs]
     z = np.tanh(np.nanmean(np.arctanh(np.clip(np.array(signed), -0.999, 0.999)), axis=0))
@@ -226,7 +231,12 @@ def run(search_dir: Path | None) -> dict:
         "news_search_gate_failed_included": (news_search_all, first_n),
     }
     results, results_drop = {}, {}
+    cache = Path(os.environ["OCH_EXPLORE_CACHE"]) if os.environ.get("OCH_EXPLORE_CACHE") else None
+    if cache and cache.exists():
+        results, results_drop = pickle.loads(cache.read_bytes())
     for gi, (name, (pairs, first)) in enumerate(groups.items()):
+        if name in results:
+            continue
         if not pairs:
             continue
         opt = L.Options(draws=DRAWS, seed=20261209 + gi)
@@ -237,13 +247,16 @@ def run(search_dir: Path | None) -> dict:
                 pairs, first, L.Options(draws=DRAWS, seed=20261309 + gi, drop=PANDEMIC)
             )
 
+    if cache:
+        cache.write_bytes(pickle.dumps((results, results_drop)))
+
     # ---- the primary family (Benjamini-Hochberg at 5% across all of it)
     family = []
 
-    def add(test_id, angle, group, members, label, stat):
+    def add(test_id, angle, group, members, label, stat, min_n=MIN_POOL):
         res = results[group]
         s = _summ(res, np.asarray(members), stat)
-        if s["n"] < (MIN_POOL if len(members) > 3 else 1):
+        if s["n"] < min_n:
             return
         family.append(
             {
@@ -302,6 +315,7 @@ def run(search_dir: Path | None) -> dict:
                 list(range(len(results[group]["keys"]))),
                 label + " (published news only)",
                 "lead",
+                min_n=1,
             )
 
     adj = rules.adjust([t["p"] for t in family])
@@ -343,6 +357,20 @@ def run(search_dir: Path | None) -> dict:
             else False
         )
         t["robustness"] = rob
+
+    # ---- after the run (decided after seeing the results, so it carries no weight): every
+    # lead that passed, with spring 2020 to the end of 2023 left out, which also removes the
+    # 2021 to 2023 rise in prices.
+    after = (month_index("2020-03"), month_index("2023-12"))
+    for t in family:
+        if not (t["passes_family"] and t["angle"] == "lead"):
+            continue
+        if not t["group"].startswith("search_official"):
+            continue
+        pairs = groups[t["group"]][0]
+        sub = [p for p in pairs if list(p.key) in t["members"]]
+        r = L.run_group(sub, groups[t["group"]][1], L.Options(draws=DRAWS, seed=777, drop=after))
+        t["after_run_without_2020_to_2023"] = _summ(r, np.arange(len(sub)), "lead")
 
     # ---- per pair, for the record (its own family, Benjamini-Hochberg at 5%)
     per_pair = []
