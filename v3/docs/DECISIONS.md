@@ -895,8 +895,10 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
   relation keeps equal whatever the noise.
 - **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
   called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
-  keep the same-month relation and shuffle the rest find it in 92%, and still call no false lead
-  above chance on made-up series.
+  keep the same-month relation and shuffle the rest find it in 92%, and call false leads at about
+  the chance rate on made-up series of 275 months (up to 7% at 5%). On 83 months, the length of
+  the news series, they call them about twice as often (10%), so news results are weaker than
+  their p-values say.
 - **Shared phases for every pooled test.** Redrawn one at a time, unrelated families with a
   shared national movement gave p below 0.05 in 22% of families; with shared phases, 6%.
 - **Plan committed before the real run.** The families, the false-discovery control and the
