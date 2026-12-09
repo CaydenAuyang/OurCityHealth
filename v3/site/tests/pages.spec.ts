@@ -714,6 +714,9 @@ test.describe('/ the globe', () => {
     test.skip(info.project.name !== 'phone', 'a finger is a phone\u2019s');
     // The touches are real ones, sent through Chromium's own protocol: Playwright's tap and mouse never scroll a page.
     test.skip(browserName !== 'chromium', 'real touches are sent through Chromium\u2019s protocol');
+    // Each touch waits for the page to take it, and a machine that draws the Earth in software
+    // (CI's has no graphics card) takes a frame or more over each one while the Earth turns.
+    test.slow();
     await page.goto('/', { waitUntil: 'networkidle' });
     const earth = page.locator('[data-earth]');
     await expect(earth).toHaveClass(/is-live/, { timeout: 30000 });
@@ -761,8 +764,21 @@ test.describe('/ the globe', () => {
         await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
         const href = (await tag.getAttribute('href')) ?? '';
         expect(href).toBe(zone === 'UTC' ? '/hong-kong/' : '/new-york/');
-        // The lines end at the edge of the city's ring.
-        const [x, y] = await page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+        // The lines end at the edge of the city's ring. They come to it like a spring, so their
+        // end is read once it has stopped moving: on a slow machine the label is on before that.
+        const end = (): Promise<number[]> => page.evaluate(() => (document.querySelector('[data-tie="news"]')?.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
+        let [x, y] = await end();
+        await expect
+          .poll(
+            async () => {
+              const [wasX, wasY] = [x, y];
+              await page.waitForTimeout(300);
+              [x, y] = await end();
+              return Math.hypot(x - wasX, y - wasY);
+            },
+            { message: 'how far the end of the lines moved in the last third of a second', timeout: 15000 },
+          )
+          .toBeLessThan(0.5);
         expect(x).toBeGreaterThan(0);
         expect(y).toBeGreaterThan(0);
         if (info.project.name === 'phone') await page.touchscreen.tap(x, y);
