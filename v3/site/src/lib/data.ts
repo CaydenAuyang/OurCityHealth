@@ -68,6 +68,8 @@ export interface OfficialVM {
   /** The pipeline's id for the indicator, and the kind of area it covers (city, metro, wider, narrower). */
   indicatorId: string;
   scope: string;
+  /** Months from the end of a period to when its figure comes out, as the data file records it. */
+  lag?: Fact;
   displayKind: 'level' | 'yoy';
   smoothed: boolean;
   /**
@@ -134,6 +136,8 @@ export interface AttentionVM {
   prior12?: Fact;
   kappa?: Fact;
   terms?: string[];
+  /** News only: how many of the panel's outlets published in the first month and in the latest. */
+  outlets?: { first: Fact & { month: Text }; latest: Fact & { month: Text } };
 }
 
 export interface GapVM {
@@ -147,6 +151,22 @@ export interface GapVM {
   attentionDirection: string;
 }
 
+/**
+ * A stretch in which the drawn lines of the official figure and one attention voice moved in
+ * opposite directions (gaps file, `observations`). A description of the lines, not a test: only
+ * `confirmed` ones were found by the gap test. The page always says a split like this can happen by chance.
+ */
+export interface ObservationVM {
+  voice: 'news' | 'search';
+  start: number;
+  end: number;
+  startText: Text;
+  endText: Text;
+  officialDirection: 'worsening' | 'improving';
+  attentionDirection: 'rising' | 'falling';
+  confirmed: boolean;
+}
+
 export interface IssueVM {
   id: string;
   name: string;
@@ -157,6 +177,8 @@ export interface IssueVM {
   news?: AttentionVM;
   search?: AttentionVM;
   gaps: GapVM[];
+  /** Where the drawn lines parted, newest first. Only where the official figure and that voice are both drawn. */
+  observations: ObservationVM[];
   /** How closely the voices move together (alignment.json), in the order news, search, news against search. */
   pairs: PairVM[];
 }
@@ -260,6 +282,7 @@ interface RawOfficial {
   source: { publisher: string; links: string[]; license: string | { name: string; url?: string | null } | null; attribution?: string | null };
   breaks: { start: string; end: string | null; note: string; kind?: string }[] | null;
   freshness?: { stale: boolean };
+  release_lag_months?: number | null;
   components: {
     id: string;
     name: string | null;
@@ -282,6 +305,7 @@ interface RawNews {
   gate: RawGate;
   panel: { outlets: { name: string; domain: string }[]; note?: string };
   months: string[];
+  n_outlets?: number[];
   categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null; kappa_retest?: number | null }; share: (number | null)[]; facts?: RawFacts }>;
 }
 interface RawSearch {
@@ -373,6 +397,7 @@ interface RawGaps {
   status: string;
   method: { summary: string };
   gaps: { issue: string; voice: 'news' | 'search'; start: string; end: string; months: number; official_direction: string; attention_direction: string }[];
+  observations?: { issue: string; voice: 'news' | 'search'; start: string; end: string; official_direction: 'worsening' | 'improving'; attention_direction: 'rising' | 'falling'; confirmed: boolean }[];
 }
 interface RawCities {
   gates_frozen: boolean;
@@ -455,6 +480,7 @@ function official(city: string, issue: string): { vm?: OfficialVM; missing?: Iss
       worseWhen: ind.worse_when,
       indicatorId: ind.id,
       scope: raw.area.scope ?? 'city',
+      lag: typeof raw.release_lag_months === 'number' ? { v: raw.release_lag_months, ptr: `${file}#/release_lag_months` } : undefined,
       displayKind,
       smoothed,
       windowed,
@@ -535,9 +561,12 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
             ? 'Not shown. The labels for this issue did not pass our agreement check here.'
             : 'Not shown. Too few searches for these terms in this area.';
   const f = cat.facts;
+  const nOut = kind === 'news' ? raw.n_outlets : undefined;
+  const outletsAt = (i: number) => ({ v: nOut![i], ptr: `${file}#/n_outlets/${i}`, month: { text: raw.months[i], ptr: `${file}#/months/${i}` } });
   return {
     kind,
     file,
+    outlets: nOut && nOut.length === raw.months.length && nOut.length > 1 ? { first: outletsAt(0), latest: outletsAt(nOut.length - 1) } : undefined,
     published: cat.published,
     drawn,
     reason,
@@ -593,15 +622,37 @@ export function loadCities(): CityVM[] {
           attentionDirection: g.attention_direction,
         });
       });
+      const shownOfficial = o.vm && (o.vm.published || !raw.gates_frozen) ? o.vm : undefined;
+      const news = attention('news', c.id, iss.id, raw.gates_frozen);
+      const search = attention('search', c.id, iss.id, raw.gates_frozen);
+      const drawnVoice = { news: news?.drawn, search: search?.drawn };
+      const observations: ObservationVM[] = [];
+      gaps?.observations?.forEach((g, gi) => {
+        // Only a stretch the page draws: both lines on it, and ending inside the score's months.
+        if (g.issue !== iss.id || !shownOfficial || !drawnVoice[g.voice] || monthIndex(g.end) < t0) return;
+        const base = `gaps/${c.id}.json#/observations/${gi}`;
+        observations.push({
+          voice: g.voice,
+          start: monthIndex(g.start),
+          end: monthIndex(g.end),
+          startText: { text: g.start, ptr: `${base}/start` },
+          endText: { text: g.end, ptr: `${base}/end` },
+          officialDirection: g.official_direction,
+          attentionDirection: g.attention_direction,
+          confirmed: g.confirmed,
+        });
+      });
+      observations.sort((a, b) => b.end - a.end || (a.voice < b.voice ? -1 : 1));
       return {
         id: iss.id,
         name: iss.name,
         about: issueAbout[iss.id] ?? iss.name.toLowerCase(),
-        official: o.vm && (o.vm.published || !raw.gates_frozen) ? o.vm : undefined,
+        official: shownOfficial,
         officialMissing: o.missing,
-        news: attention('news', c.id, iss.id, raw.gates_frozen),
-        search: attention('search', c.id, iss.id, raw.gates_frozen),
+        news,
+        search,
         gaps: issueGaps,
+        observations,
         pairs: pairsOf(al, c.id, iss.id),
       };
     });

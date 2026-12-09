@@ -864,3 +864,52 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
 - **Not done here: a deploy for v3.** The audit found that nothing publishes `v3/site` and that the
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
+
+### Thread 8, part 11: what each voice can tell you, and where the lines parted (2026-12-09)
+
+Cayden's framing (2026-12-09): the site informs and educates; it makes no claim and has no
+headline finding. Two changes follow on every issue page.
+
+- **Where the lines parted is computed in the pipeline, not on the page.** The dates in a sentence
+  must trace to a data file (rule 1), so the stretches are written to each gaps file as
+  `observations`, beside `tests` and `gaps`. The site reads them; it computes nothing.
+- **The description uses the gap rule's own settings and nothing new.** A stretch is six months or
+  more in which the yearly change in each 12-month average (the lines a page draws) moved in
+  opposite directions, each by at least half its own usual yearly swing: `min_months`, `min_size`
+  and `smooth_months` of `gaps_v2` in thresholds.yml, read as committed. No value was added or
+  changed. What differs is that it reads the one form a page draws (the share), runs no redraws,
+  has no p-value and no false-discovery step. That makes it a description of the lines, not a
+  third version of the gap rule: it confirms nothing and is never called a gap.
+- **A stretch ends where the official line turns.** A gap run only asks that the two move apart,
+  so one run can hold the official figure falling and then rising. A sentence says which way each
+  line went, so a stretch is cut where the official direction changes.
+- **Only pairs that passed the alignment gate are described** (48 months and 8 periods). Standing a
+  change against its own usual swing needs enough history to know the usual swing, and the gate
+  is the committed definition of enough.
+- **A stretch is listed only where both lines are drawn on the page**, and only if it ends inside
+  the score's months. Hidden voices hide their stretches, so the launch freeze needs no change here.
+- **The words.** "From April to November 2023, news coverage of the economy rose while the
+  unemployment rate fell." Dates are the stored months; the measure's name in the sentence is
+  written by hand per measure (config/voice-notes.ts, `phrase`) with no digits. Where lower is
+  worse ("on-time performance rose") the sentence adds "which is better" or "which is worse", or
+  two rises would read as agreement. Price measures read "price rises sped up" or "slowed".
+- **The chance note is always there, under the list:** "Over this much history, a split like this
+  can happen by chance, so it does not show that either voice got it wrong." Then what the formal
+  test said: it has not confirmed this one, or it confirmed the ones marked. "Confirmed" appears
+  only where a gap the test listed overlaps the stretch (`confirmed: true` in the data). Today no
+  stretch is confirmed, because `gaps` is empty in every file.
+- **No shaded band on the chart for a described stretch.** The bands stay for confirmed gaps. A
+  band would look like a finding, and the sentence already gives the dates.
+- **A confirmed gap that matches no described stretch keeps the old list** ("Where the voices
+  parted"), so nothing the test finds can go unsaid.
+- **What each voice can and can't tell you** is a section after the chart, one column per drawn
+  voice. Official notes are written for each measure (34 short titles), news and search notes for
+  each issue, by hand, with no digits. The data adds the parts that are facts about this city:
+  the area the figure covers (city, metro, wider or part of the city, with its traced name, so a
+  city-wide figure says it hides neighbourhoods), how late it comes out (the file's
+  `release_lag_months`, traced), and for news how many of the panel's outlets published in the
+  first month against the latest, where that number fell. A measure with no written note gets
+  the data-made parts only. Hidden voices get no note, as they get no line.
+- **Contract 1.5.** Gaps files gain `observations` and `method.observations`. Adding a field is a
+  minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
+  nothing else in them changed.

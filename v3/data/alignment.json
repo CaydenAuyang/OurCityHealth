@@ -1,5 +1,5 @@
 {
- "contract_version": "1.4",
+ "contract_version": "1.5",
  "basis": "pipeline",
  "method": {
   "summary": "For each city, issue and attention voice: the yearly change in the official indicator, signed so that positive means worse, against the yearly change in attention over the same months. r is their correlation. A positive r means attention rose when the official figure got worse. A third pairing compares news with search directly.",

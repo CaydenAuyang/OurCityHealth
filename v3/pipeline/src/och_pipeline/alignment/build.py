@@ -6,6 +6,8 @@ from exactly the figures the pages show. Order of work:
 1. Every pair: matched yearly changes, correlation with its interval, reliability, band.
 2. The gap test for every pair that has a second form of the attention measure.
 3. False-discovery control across all pairs, then ranks and each city's own figure.
+4. For each pair that passed its gate, the stretches in which the lines a page draws parted
+   (``observations``): a description, never a test, and never called a gap.
 """
 
 from __future__ import annotations
@@ -343,6 +345,51 @@ def _run_row(m: core.Matched, g: Mapping, run: Mapping, primary: str) -> dict:
     }
 
 
+def observations(official: core.Official | None, forms: Mapping | None, th: Mapping) -> list[dict]:
+    """Stretches in which the drawn lines of one pair parted, as a gaps file states them.
+
+    The same months, size and averaging as the gap rule in force, read on the one form a page
+    draws, with no redraws and no p-value. A page may describe these in words; only a row
+    under ``gaps`` was confirmed.
+    """
+    if official is None or forms is None:
+        return []
+    g = gap_rule(th)
+    res = core.parted_runs(
+        official,
+        forms["attention"].forms[forms["primary"]],
+        forms["attention"].first,
+        smooth_months=int(g.get("smooth_months", 0)),
+        rule=core.GapRule(min_months=int(g["min_months"]), min_size=float(g["min_size"])),
+        min_frac=settings(th).window_min_frac,
+    )
+    rows = []
+    for run in (res or {}).get("runs", []):
+        i, j = run["first"], run["last"] + 1
+        o_mean = float(res["o"][i:j].mean())
+        a_mean = float(res["a"][i:j].mean())
+        rows.append(
+            {
+                # Where the lines are drawn: from the first month of the first period (a
+                # month, a quarter or a year), so two stretches never share a month.
+                "start": month_text(int(res["ends"][i]) - official.step + 1),
+                "end": month_text(int(res["ends"][j - 1])),
+                "months": run["months"],
+                "periods": run["periods"],
+                "official_direction": "worsening" if o_mean > 0 else "improving",
+                "attention_direction": "rising" if a_mean > 0 else "falling",
+                "mean_official_change_sd": num(o_mean),
+                "mean_attention_change_sd": num(a_mean),
+                "size": num(run["size"]),
+            }
+        )
+    return rows
+
+
+def _overlaps(a: Mapping, b: Mapping) -> bool:
+    return a["start"] <= b["end"] and b["start"] <= a["end"]
+
+
 # ------------------------------------------------------------------ the whole build
 def _comparable(ind: Mapping | None) -> tuple | None:
     """Two official indicators are the same measure from the same source when these match."""
@@ -371,6 +418,7 @@ def build(
     raw: dict[tuple[str, str, str], dict] = {}
     groups: dict[tuple[str, str, str], tuple | None] = {}
     inputs: set[str] = set()
+    obs_rows: dict[str, list[dict]] = {}
 
     for cid in city_ids:
         voice_docs = {v: docs.get(f"{v}/{cid}.json") for v in ATTENTION}
@@ -414,6 +462,11 @@ def build(
                     )
                     entry["backup"] = backup_block(b)
                 cell[voice] = entry
+                if entry["excluded"] is None:
+                    obs_rows.setdefault(cid, []).extend(
+                        {"issue": issue, "voice": voice, "published": entry["published"], **row}
+                        for row in observations(official_change(off), forms[voice], th)
+                    )
                 if res is not None:
                     raw[(cid, issue, voice)] = res
                     groups[(cid, issue, voice)] = _comparable(off)
@@ -558,6 +611,19 @@ def build(
         rows = sorted(
             gap_rows.get(cid, []), key=lambda g: (g["issue"], g["voice"], g["start"], g["end"])
         )
+        seen = [
+            {
+                **o,
+                # Confirmed only where the gap test listed an overlapping stretch of the same pair.
+                "confirmed": any(
+                    g["issue"] == o["issue"] and g["voice"] == o["voice"] and _overlaps(g, o)
+                    for g in rows
+                ),
+            }
+            for o in sorted(
+                obs_rows.get(cid, []), key=lambda r: (r["issue"], r["voice"], r["start"])
+            )
+        ]
         out[f"gaps/{cid}.json"] = {
             "contract_version": contract_version,
             "city": cid,
@@ -566,6 +632,7 @@ def build(
             "method": gaps_method(th, len(tested), len(flagged)),
             "tests": test_rows.get(cid, []),
             "gaps": rows,
+            "observations": seen,
             "provenance": {"basis": "pipeline", "note": NOTE, "inputs": used},
         }
     return out
@@ -744,4 +811,16 @@ def gaps_method(th: Mapping, n_tested: int, n_flagged: int) -> dict:
         "fdr": float(g["fdr"]),
         "pairs_tested": n_tested,
         "pairs_flagged": n_flagged,
+        "observations": (
+            f"Where the lines a page draws moved apart for {g['min_months']} months or more "
+            f"(the {smooth}-month averages, each by at least {g['min_size']} of its own usual "
+            "yearly swing), the stretch is listed under observations so a page can describe "
+            "it. This is a description of the lines, not a test. Over this much history a "
+            "split like this can happen by chance, and only a stretch the gap test confirmed "
+            "is marked confirmed."
+            if smooth
+            else f"Where the lines a page draws moved apart for {g['min_months']} months or "
+            "more, the stretch is listed under observations. This is a description, not a "
+            "test, and a split like this can happen by chance."
+        ),
     }

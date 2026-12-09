@@ -132,6 +132,18 @@ The made-up series never had a form with missing months, so the scoring did not 
 
 The fix has no setting in it. The pair is now averaged over the months its redraws cover and no others, so the pair and the redraws are read alike, as the rule says. And a gap test now stops with an error if any redraw has a missing value, in either version, instead of answering. On the corrected run New York's Cost of Living has no run at all. Where every form has the same months the fix changes nothing: 40 made-up pairs gave the same runs and p-values before and after, so the made-up-series results above stand. Version 1 was run again with the stop in place and its empty result stands. Two tests in `tests/test_alignment_made_up.py` reproduce the case and fail on the code as first run.
 
+### What a page may describe (observations)
+
+Since 2026-12-09 the site makes no claim. Where the lines an issue page draws visibly part, the
+page may say so in plain words with dates. Those stretches are written to each gaps file as
+`observations`: six months or more in which the yearly change in each 12-month average moved in
+opposite directions, each by at least `min_size` of its own usual yearly swing, read on the one form
+a page draws and cut where the official line turns. The settings are the gap rule's own
+(`gaps_v2`), unchanged. There are no redraws, no p-value and no false-discovery step, so a stretch
+is a description, not a finding. A page always adds that a split like this can happen by chance
+over this much history, and says "confirmed" only where a row under `gaps` overlaps it. It is not
+a version of the gap rule and does not count as one.
+
 ## What the made-up series show
 
 The method was scored on made-up series, where the right answer is known, with the committed settings. The full table is `v3/docs/alignment/calibration.md`. It is written by `python -m och_pipeline alignment calibrate` from the stored results in `v3/pipeline/inputs/alignment/calibration.json`, and `methods.json` carries the summary so a page can quote it. A test fails if the page and the file differ, if the thresholds have changed since the run, or if the results fall below the bar. The figures below are from the run of 2026-12-08.
