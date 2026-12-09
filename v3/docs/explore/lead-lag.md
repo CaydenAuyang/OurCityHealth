@@ -151,13 +151,13 @@ A pair counts toward a test only where every lag has enough periods (36 months, 
 
 ### Does search move before the official figure?
 
-**Not shown.** Across 80 monthly pairs the lead score is -0.05 (p 0.21), and across 82 yearly pairs -0.01 (p 0.94). The pooled correlation peaks at the same month (0.47), and falls off about evenly on both sides. No single pair's lead passes false-discovery control across the 168 pairs tested.
+**Not shown.** Across 80 monthly pairs the lead score is -0.05 (p 0.21), and across 82 yearly pairs -0.01 (p 0.94). The pooled correlation peaks at the same month (0.47) and falls off on both sides, a little more slowly on the side where search comes after (0.24 at six months after, 0.15 at six months before); the pooled lead score of -0.05 is well within chance. No single pair's lead passes false-discovery control across the 168 pairs tested.
 
 Housing came closest (0.15, p 0.051 before correction, 0.12 after): searches about rent and eviction line up best with official rents measured about a year later. That is not shown, and it is the kind of result that is easy to want. One reason it could be real is worth writing down for a later check: the official rent series here is the consumer price index for rent, which measures rents people already pay, and it is known to trail new-lease rents by about a year. With more cities and the search thread's final files, this one test could be run again as a single, named question.
 
 ### Cost of living: the official figure moves first
 
-**Convincing by the rule set before the run.** Searches about inflation, gas prices, grocery prices and electric bills move with the official price figure (same-month correlation 0.62), and they trail it. The correlation stays high when search is read a few months after the official figure (0.56 at three months after, 0.40 at six) and falls quickly when it is read before (0.40 at three months before, 0.02 at six). Read as a shift, search trails by roughly three months.
+**Convincing by the rule set before the run.** Searches about inflation, gas prices, grocery prices and electric bills move with the official price figure (same-month correlation 0.62), and they trail it. The correlation stays high when search is read a few months after the official figure (0.56 at three months after, 0.40 at six) and falls quickly when it is read before (0.40 at three months before, 0.02 at six). Read as a shift, search trails by roughly three months: on the made-up series a planted lag of three months gives a median score of about 0.27 in size (either way round) and six months 0.42 (`lead-lag-made-up.json`), against 0.34 here.
 
 | Check | Pairs | Score | p |
 | :-- | --: | --: | --: |
@@ -171,8 +171,9 @@ The last row was decided after seeing the results, to ask whether it all rests o
 
 What holds it back from being more than an observation:
 
-- **It is mostly one country.** 12 of the 13 pairs are US cities with BLS regional price indexes, and Dallas and Fort Worth share both their price index and their search area, so they are one pair counted twice (and they fall in different halves of the split). Hong Kong, the one city outside the US, shows no lead either way (score 0.01).
-- **Part of it may be built into the measures.** The official figure is a 12-month inflation rate, which sums a year of price changes. Search is a level of attention. If people search in response to the inflation figure as it is published and reported, search trails it by construction. The test cannot tell "people notice prices late" from "people search when the figure makes the news".
+- **It is mostly one country.** 12 of the 13 pairs are US cities with BLS metro-area price indexes (all items less shelter; outside New York, Chicago and Los Angeles, BLS prices each area every other month). Dallas and Fort Worth share both their price index and their search area, so they are one pair counted twice; both fall in the second half of the split, so its nine pairs are eight places. Hong Kong, the one city outside the US, shows no lead either way (score 0.01).
+- **The two halves are not two separate samples.** All 11 US indexes follow the same national inflation cycle, and the shared redraws keep the national cycle in search too. Passing in both halves shows the pattern is not carried by one or two cities, but it is closer to one national pattern seen twice than to two independent results.
+- **Part of it may be people reacting to the figure itself.** Both sides are compared as changes over a year: for prices, the official side is the change in the 12-month inflation rate (the `inflation_points` rule) and the search side is the change in the share of searches. If people searched when the inflation figure was published and reported, search would trail it by at least the publication delay, about a month. The test cannot tell "people notice prices late" from "people search when the figure makes the news". (Corrected in review: an earlier version said the lag was built in by comparing a 12-month rate with a level of attention. Neither side is a level here, so that reasoning did not apply.)
 - **It says nothing about why.** Under the site's framing, the most it supports is a teaching line on a Cost of living page, such as: in US cities, searches about prices have tended to follow the official inflation figure by a few months rather than run ahead of it. Not a claim, and not a finding the site found.
 
 ### Which searches move with the official figure at all
@@ -204,7 +205,7 @@ Nothing here is a headline, and nothing changes on the site. Two observations ar
 1. In US cities, searches about prices have followed the official inflation figure by a few months rather than run ahead of it.
 2. Searches about jobs and prices move with the official figures; searches about crime and rent do not.
 
-The one thing asked about, search moving before official figures, is not shown. With 80 monthly pairs the test would very likely have found a one-month lead had it been there across the board (it found one in every made-up family of 30), so this is a fair negative for the issues and cities tested, not just a lack of data.
+The one thing asked about, search moving before official figures, is not shown. For jobs and prices, where search and the official figure move together about as strongly as in the made-up families (same-month correlation 0.77 and 0.62), the test would very likely have found a one-month lead (it found one in every made-up family of 30), so for those two this is a fair negative, not just a lack of data. For crime and rents, where search and the official figure barely move together at all, a lead test has little to work with, and "not shown" means only that.
 
 ## Limits
 
