@@ -849,6 +849,8 @@ def step_code(args) -> None:
     )
     _log_model_cost("validate", args.tag, cl.cfg, stats)
     print(json.dumps(stats, indent=1))
+    if stats.get("stopped"):
+        raise SystemExit(f"{args.role} stopped: {stats['stopped']}. Add balance, then run again.")
 
 
 def step_score(args) -> None:

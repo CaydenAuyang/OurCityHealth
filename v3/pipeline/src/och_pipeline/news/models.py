@@ -43,6 +43,10 @@ class ModelError(RuntimeError):
     pass
 
 
+class OutOfCredit(ModelError):
+    """The account has no balance left (a 429 that says so). Retrying cannot help."""
+
+
 class RateLimited(ModelError):
     def __init__(self, retry_after: float):
         super().__init__(f"rate limited, retry after {retry_after}s")
@@ -203,12 +207,21 @@ class Client:
         url, headers, body = self._request(system, user)
         self._wait()
         status, payload, resp_headers = self.transport(url, headers, body, timeout)
-        if status == 429:
-            ra = resp_headers.get("retry-after") or resp_headers.get("Retry-After") or "20"
+        text = json.dumps(payload).lower() if status != 200 else ""
+        # Only an empty balance stops a run. Per-minute and daily quota messages (which can
+        # also say "exhausted" or mention billing) are waited out like any rate limit.
+        if status in (402, 429) and any(
+            w in text for w in ("insufficient_quota", "credit_balance")
+        ):
+            raise OutOfCredit(f"HTTP {status}: {text[:200]}")
+        if status in (429, 500, 502, 503, 529):
+            # Rate limits and "high demand" overloads pass; wait and try again.
+            ra = resp_headers.get("retry-after") or resp_headers.get("Retry-After")
+            ra = ra or ("20" if status == 429 else "30")
             try:
                 wait = float(ra)
             except ValueError:
-                wait = 20.0
+                wait = 20.0 if status == 429 else 30.0
             raise RateLimited(wait)
         if status == 400 and "temperature" in json.dumps(payload) and "temperature" in body:
             # The model refuses a temperature setting: send without it from now on.

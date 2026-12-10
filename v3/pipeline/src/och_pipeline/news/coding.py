@@ -23,7 +23,7 @@ import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-from .models import Client, ModelError, RateLimited
+from .models import Client, ModelError, OutOfCredit, RateLimited
 
 LABELS = [
     "safety",
@@ -120,7 +120,7 @@ def run(
     max_usd: float,
     tag: Mapping[str, str],
     workers: int = 8,
-    max_attempts: int = 4,
+    max_attempts: int = 6,
     log: Callable[[str], None] = print,
 ) -> dict:
     """Label every item not already in ``out``. Returns a summary.
@@ -159,8 +159,15 @@ def run(
                     continue
                 if 1 <= n <= len(rows) and n not in got:
                     got[n] = fields
+        except OutOfCredit as e:
+            # No balance left: stop the whole run and say so, instead of retrying quietly.
+            log(f"stopped: out of credit ({str(e)[:120]})")
+            stats["stopped"] = "out of credit"
+            stop.set()
+            return
         except RateLimited as e:
-            client.sleep(e.retry_after + 1)
+            # Back off longer on each retry (overloads can last minutes).
+            client.sleep(e.retry_after * (2 ** min(attempt, 4)) + 1)
             if attempt + 1 < max_attempts:
                 one(rows, attempt + 1)
             else:

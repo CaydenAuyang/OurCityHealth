@@ -991,3 +991,7 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
 - **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
   on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
   thread owns them and will move them into `v3/data`. Their hashes are in the results file.
+
+### 2026-12-10: Coders stop on an empty balance and wait out overloads
+
+Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read the 429 "insufficient_quota" reply as a rate limit and retried without a word. Coder B's Gemini calls returned 503 "high demand" for long stretches and its run ended with failures. Now a reply that says the balance is empty (`insufficient_quota`, `credit_balance`) stops the run with a clear message, and rate limits and overloads (429, 500, 502, 503, 529) are retried with a growing wait (up to six tries per batch; failed items are picked up on the next run). Per-minute and daily quota replies, which can say "exhausted", are not treated as an empty balance.

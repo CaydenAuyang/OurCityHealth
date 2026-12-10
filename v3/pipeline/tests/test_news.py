@@ -388,7 +388,21 @@ def test_rate_limit_and_errors():
     with pytest.raises(RateLimited) as e:
         c.complete("s", "u")
     assert e.value.retry_after == 7
-    c, _ = _client("messages", {"error": "x"}, status=500)
+    # An overload ("high demand") is waited out like a rate limit.
+    c, _ = _client("messages", {"error": "overloaded"}, status=503)
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+    # An empty balance stops the run: retrying cannot help.
+    from och_pipeline.news.models import OutOfCredit
+
+    c, _ = _client("chat_completions", {"error": {"code": "insufficient_quota"}}, status=429)
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+    c, _ = _client("generate_content", {"error": {"status": "RESOURCE_EXHAUSTED"}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+    c, _ = _client("messages", {"error": "x"}, status=400)
     with pytest.raises(ModelError):
         c.complete("s", "u")
     with pytest.raises(ModelError):
