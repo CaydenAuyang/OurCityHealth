@@ -389,8 +389,9 @@ test.describe('official figures only', () => {
     await expect(box).toHaveAttribute('tabindex', '0');
     await box.focus();
     expect(await box.evaluate((el) => document.activeElement === el)).toBe(true);
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
+    // The key is held as long as a finger holds one. Safari's engine on a Mac moves a box for as long
+    // as an arrow key is down, so a press of no length at all moves nothing there, not even the page.
+    await page.keyboard.press('ArrowDown', { delay: 150 });
     await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 });

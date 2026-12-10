@@ -3,7 +3,7 @@
 // had (a table that scrolls in a box the keyboard could not reach), because none of the ten opens
 // on a long table. This tool reads every page instead (the audit's second run, 2026-12-10).
 //
-//   npm run build && npm run axe                 every page, both widths (about ten minutes)
+//   npm run build && npm run axe                 every page, both widths (about twenty minutes)
 //   npm run axe -- /berlin/environment/ /find/   only the pages named
 //   npm run axe -- --phone                       one width only (--desktop for the other)
 //
