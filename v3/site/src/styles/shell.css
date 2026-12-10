@@ -1,23 +1,34 @@
 /* The shell: masthead, city index, footer and page turn. */
 
-.mark3 {
+.ring {
   flex: none;
   overflow: visible;
 }
-.mark3 line {
+.ring__arcs {
   fill: none;
-  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ring__o {
   stroke: currentColor;
 }
-.mark3__n {
-  stroke: var(--c-news) !important;
-  stroke-dasharray: 5 3;
+.ring__n {
+  stroke: var(--c-news);
 }
-.mark3__s {
-  stroke: var(--c-search) !important;
-  stroke-width: 2.6 !important;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 4.4;
+.ring__s {
+  fill: var(--c-search);
+}
+/* The city's light: an amber point by day, a warm white one with a sodium glow by night. */
+.ring__core {
+  fill: #d98a00;
+}
+.ring__glow {
+  display: none;
+}
+[data-theme='night'] .ring__core {
+  fill: var(--light-core);
+}
+[data-theme='night'] .ring__glow {
+  display: inline;
 }
 
 /* A link's underline is a staff line: it draws in from the left. */
@@ -71,22 +82,26 @@ button:focus-visible > .ul {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
   /* A target a thumb can hit, without moving the mark. */
   padding-block: 0.8rem;
   margin-block: -0.8rem;
 }
-.mast__home .mark3 line {
-  transition: transform 0.6s var(--ease-swift);
-  transform-box: fill-box;
-  transform-origin: left center;
+.mast__home .ring {
+  width: 2.125rem;
+  height: 2.125rem;
 }
-.mast__home:hover .mark3__n {
-  transform: scaleX(0.72);
-}
-.mast__home:hover .mark3__s {
-  transform: scaleX(0.46);
+/* The wordmark: the headline serif, a little wider and heavier than the headline so it holds at
+   25 px (Cayden's pick, 2026-12-10, v3/docs/logo). Its own small cut, OCH Wordmark. */
+.mast__name {
+  /* No web font behind it: while the cut loads, a browser draws the next family in the list and
+     would fetch the 62 KB variable serif for that. */
+  font-family: 'OCH Wordmark', 'OCH display fallback', 'Times New Roman', Times, serif;
+  font-size: 1.5625rem;
+  font-weight: 430;
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
 }
 .mast__nav {
   display: flex;
@@ -109,6 +124,13 @@ button:focus-visible > .ul {
 }
 /* A phone's masthead: the mark, the name, and one menu that holds the links. */
 @media (max-width: 40rem) {
+  .mast__home .ring {
+    width: 2rem;
+    height: 2rem;
+  }
+  .mast__name {
+    font-size: 1.4375rem;
+  }
   .js .mast__menu {
     display: inline-flex;
   }
@@ -335,6 +357,10 @@ button:focus-visible > .ul {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
+}
+.foot__sign .ring {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 @media (max-width: 40rem) {
   .foot__cols {

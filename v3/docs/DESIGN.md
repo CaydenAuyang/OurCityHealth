@@ -503,7 +503,7 @@ A gap is a plain rose wash with a cap in the colour of the voice that parted. On
 
 ## 18. The shell
 
-- Masthead: the wordmark (the three line styles as its mark) and two links, Cities and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
+- Masthead: the mark and the wordmark, then the links. The mark is the ring: three arcs of the same length round one city's light, solid, dashed and dotted for the three voices (`src/lib/ring.mjs`; the favicon has its own cut for 16 px). The wordmark is "OurCityHealth" in the headline serif, set at 72% width and weight 430 so it holds at 25 px, from its own 1.6 KB font cut (OCH Wordmark). Cayden picked both on 2026-12-10 from the sheet in `v3/docs/logo/`. The links: Cities, Rankings, Find and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
 - Cities opens the city index over the page: every city's name with the marks of the voices it has. It holds focus while open and gives it back when closed (to the menu on a phone).
 - A page turn is a cross-document view transition. With reduced motion there is none. Its opt-in is a line of style in the head of every page (`layouts/Base.astro`), because the browser reads it at its first frame and drops the turn if it is still on its way in a stylesheet.
 - The footer says "Free and non-commercial.", that every number is computed by code from a public data file, links to the data, the code and the issue tracker, and carries the sound switch (off until asked for) and the night lights credit.
