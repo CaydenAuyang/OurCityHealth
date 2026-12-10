@@ -803,7 +803,7 @@ test.describe('/ the globe', () => {
     const still = await page.evaluate(() => {
       const ends = [...document.querySelectorAll('[data-tie]')].map((p) => (p.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
       const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
-      const words = document.querySelector('.earth__say')!.getBoundingClientRect();
+      const words = document.querySelector('.earth__key')!.getBoundingClientRect();
       return { ends, tag: [t.left, t.top, t.right, t.bottom], words: [words.left, words.top, words.right, words.bottom], w: innerWidth, h: innerHeight };
     });
     expect(still.ends.length).toBe(3);

@@ -991,3 +991,13 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
 - **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
   on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
   thread owns them and will move them into `v3/data`. Their hashes are in the results file.
+
+## Front door headline and logo (2026-12-10)
+
+Cayden's design notes on the front door, 10 December 2026. Branch `claude/project-thread-ierckl`.
+
+- **The headline is a key over one display line.** "What the figures say, / what the news covers, / what people search for / in [your city]" was four display lines: on a 1190 by 744 window the last fell below the fold, and on a phone the words filled the bottom third. The three voices are now a key in the reading size (17 px, the sans), each label ending in a short sample of its line, and the only display line is the search field, "in your city". Reason: he asked for a display line of at most about five words with the field as that line or right under it, and for the three voices as a small key. Making the field the display line keeps his sentence whole (the key reads as its start) and adds no new words. The big underlines are gone. Measured from the top of the key down, the words now take 31% of a 1190 by 744 window (51% before) and 21% of a 390 by 844 phone (28% before); on a phone the key's rows sit closer (line height 1.4).
+- **The three lines start at the samples, not at the ends of the words.** The samples stand in one column, so the three lines leave the key together and run on to the city as one bundle. Each sample is drawn with the same stroke as its line, so the join does not show. Reason: "each label carrying its line style where its thread starts".
+- **The search field's rule is shorter** (6.6 em, was 8.2 em at display size). San Francisco, the longest name with a page, still fits. Reason: with one display line a rule reaching past the middle of the window read as another big underline.
+- **The no-WebGL still is not retaken.** The opening view moved a little because the words take less room, but the still carries its own view (`src/config/still.json`), so its lines and label still land on Hong Kong (the still test passes). Retaking it would change two pictures for no visible gain.
+

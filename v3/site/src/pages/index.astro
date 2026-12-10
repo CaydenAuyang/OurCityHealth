@@ -1,16 +1,19 @@
 ---
 // The front door: Earth at night, full screen. NASA's Black Marble image with every urban
-// centre in the baseline lit. The headline ends in the search field, and three lines run
-// from its words to a city on the globe. Choosing a city falls through its light into its
-// page (DESIGN.md section 20).
+// centre in the baseline lit. The words are short: a small key of the three voices, each ending
+// in its own line, and under it one display line that is the search field ("in your city").
+// The three lines run on from the key to a city on the globe. Choosing a city falls through its
+// light into its page (DESIGN.md section 20).
 import '../styles/front.css';
 import Story from '../components/Story.astro';
 import Base from '../layouts/Base.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The key reads as the start of one sentence that the display line ends: "What the figures say,
+// what the news covers, what people search for, in your city." The commas are for a screen reader.
 const lines = [
-  { voice: 'official', text: 'What the figures say,' },
-  { voice: 'news', text: 'what the news covers,' },
+  { voice: 'official', text: 'What the figures say' },
+  { voice: 'news', text: 'what the news covers' },
   { voice: 'search', text: 'what people search for' },
 ];
 ---
@@ -42,16 +45,17 @@ const lines = [
     </template>
 
     <form class="earth__words" data-earth-find role="search">
-      <h1 class="display earth__say">
+      {/* The key: each voice's words, then its line, which the drawing carries on to the city. */}
+      <h1 class="earth__key">
         {
           lines.map((l) => (
-            <>
-              <span class="earth__line">
-                <span class={`v v--${l.voice}`} data-earth-line={l.voice}>
-                  {l.text}
-                </span>
-              </span>{' '}
-            </>
+            <span class="earth__line" data-earth-line={l.voice}>
+              <span class="earth__label">{l.text}</span>
+              <span class="visually-hidden">,</span>
+              <svg class="earth__swatch" aria-hidden="true" focusable="false">
+                <line class={`tie--${l.voice}`} x1="0" x2="100%" y1="50%" y2="50%" />
+              </svg>
+            </span>
           ))
         }
       </h1>
