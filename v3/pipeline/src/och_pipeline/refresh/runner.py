@@ -204,9 +204,12 @@ def run_news(as_of: str) -> dict:
     from . import news_monthly  # noqa: PLC0415
 
     try:
+        # Every run proves the keys, so a revoked key or a missing role is found the month
+        # it breaks, not the month news next needs it.
+        keys = news_monthly.check_keys()
         r = news_monthly.run(as_of)
     except news_monthly.Skip as e:
-        return step("news", "unchanged", str(e))
+        return step("news", "unchanged", f"{e}; {keys}")
     except Exception as e:  # noqa: BLE001  (any failure becomes an issue, never a crash)
         import traceback  # noqa: PLC0415
 

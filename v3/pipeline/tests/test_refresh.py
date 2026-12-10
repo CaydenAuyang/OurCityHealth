@@ -425,3 +425,119 @@ def test_the_refresh_runs_every_check_ci_runs():
                     want = cmd.removesuffix(" \\").replace("pytest -v", "pytest")
                     want = want.replace("--site dist", "--site ../site/dist")  # run from pipeline/
                     assert want in refresh, f"refresh does not run: {cmd}"
+
+
+def test_the_v3_deploy_is_inert_until_launch():
+    """v3-deploy.yml publishes only from main and only once OCH_V3_LIVE is on (launch)."""
+    import yaml
+
+    wf = runner.V3.parent / ".github" / "workflows"
+    d = yaml.safe_load((wf / "v3-deploy.yml").read_text())
+    on = d[True]
+    assert "schedule" not in on and on["push"]["branches"] == ["main"]
+    cond = d["jobs"]["deploy"]["if"]
+    assert "vars.OCH_V3_LIVE == 'true'" in cond and "refs/heads/main" in cond
+    steps = " ".join(str(s.get("run", "")) for s in d["jobs"]["deploy"]["steps"])
+    for cmd in ("npm run build", "npm run share", "npm run links -- --share", "trace --site dist"):
+        assert cmd in steps
+    assert d["jobs"]["deploy"]["env"]["OCH_BASE"].endswith("'/OurCityHealth/' }}")
+    # the refresh publishes what it merges into main, since that merge starts no push run
+    r = yaml.safe_load((wf / "v3-refresh.yml").read_text())
+    assert r["jobs"]["deploy"]["uses"] == "./.github/workflows/v3-deploy.yml"
+
+
+# ------------------------------------------------------------------ keys, every run
+class KeyBigQuery:
+    """Records what the key check asks BigQuery to do; ``refuse`` names the call that fails."""
+
+    def __init__(self, refuse=None):
+        self.refuse, self.calls, self.tables = refuse, [], set()
+
+    def _maybe(self, what):
+        self.calls.append(what)
+        if what == self.refuse:
+            raise PermissionError(f"403 Access Denied: {what}")
+
+    def dry_run(self, sql):
+        self._maybe("dry_run")
+        assert "gdelt" not in sql or "_PARTITIONTIME" in sql
+        return 0
+
+    def execute(self, sql, maximum_bytes_billed):
+        self._maybe("execute")
+        self.tables.add(sql.split("`")[1])
+        return [], 0
+
+    def download(self, table, out):
+        self._maybe("download")
+        _gz(out, ["ok"], [[1]])
+        return 1
+
+    def drop(self, table):
+        self._maybe("drop")
+        self.tables.discard(table)
+
+
+def _ok_http(method, url, headers, body):
+    assert method == "GET" and url.endswith("/models/claude-haiku-5-5")
+    assert headers["x-api-key"] == "k"
+    return 200, b"{}"
+
+
+def test_key_check_proves_both_secrets_and_leaves_no_table(monkeypatch, tmp_path):
+    from och_pipeline.news import run as R
+
+    monkeypatch.setattr(R, "V3", tmp_path / "v3")  # cost log goes to a scratch folder
+    bq = KeyBigQuery()
+    assert "work" in news_monthly.check_keys(client=bq, http_fn=_ok_http, key="k")
+    assert bq.calls[0] == "dry_run" and "drop" in bq.calls and not bq.tables
+
+
+def test_key_check_names_the_missing_dataset_role(monkeypatch, tmp_path):
+    from och_pipeline.news import run as R
+
+    monkeypatch.setattr(R, "V3", tmp_path / "v3")
+    with pytest.raises(news_monthly.Fail) as e:
+        news_monthly.check_keys(client=KeyBigQuery("execute"), http_fn=_ok_http, key="k")
+    assert "roles/bigquery.dataEditor" in str(e.value)
+    fix = fixes.lookup("news", str(e.value))
+    assert "Data Editor" in " ".join(fix.todo)
+
+
+def test_key_check_reports_a_refused_labeling_key(monkeypatch, tmp_path):
+    from och_pipeline.news import run as R
+
+    monkeypatch.setattr(R, "V3", tmp_path / "v3")
+    with pytest.raises(news_monthly.Fail) as e:
+        news_monthly.check_keys(
+            client=KeyBigQuery(),
+            http_fn=lambda *a: (401, b'{"type":"authentication_error"}'),
+            key="bad",
+        )
+    assert fixes.lookup("news", str(e.value)).broke.startswith("The labeling key")
+
+
+def test_news_runs_the_key_check_even_when_no_month_is_due(monkeypatch):
+    monkeypatch.setenv("OCH_GCP_SA_JSON", "{}")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(news_monthly, "check_keys", lambda: "BigQuery and labeling keys work")
+
+    def nothing_due(as_of):
+        raise news_monthly.Skip("news already runs to 2026-11")
+
+    monkeypatch.setattr(news_monthly, "run", nothing_due)
+    s = runner.run_news("2026-12-09")
+    assert s["outcome"] == "unchanged" and "keys work" in s["summary"]
+
+    def refused():
+        raise news_monthly.Fail("keycheck: the service account cannot write tables in dataset x")
+
+    monkeypatch.setattr(news_monthly, "check_keys", refused)
+    s = runner.run_news("2026-12-09")
+    assert s["outcome"] == "failed" and "cannot write tables" in s["summary"]
+
+
+def test_a_rerun_pushes_to_a_branch_of_its_own():
+    """Re-run all jobs keeps the run id, so the data branch also carries the attempt number."""
+    wf = (runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text()
+    assert 'branch="refresh/data-$version-run${{ github.run_id }}-${{ github.run_attempt }}"' in wf

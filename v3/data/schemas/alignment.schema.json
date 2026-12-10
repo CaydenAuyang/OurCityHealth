@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.4"
+   "const": "1.5"
   },
   "basis": {
    "enum": [

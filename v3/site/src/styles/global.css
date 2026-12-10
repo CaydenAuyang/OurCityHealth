@@ -140,6 +140,13 @@ data {
   font-style: italic;
   font-weight: 300;
 }
+/* An empty box inside the voice draws a line sample or marks a baseline. It holds no words, so it
+   stays upright: Safari's engine fetched the italic file (91 KB) for it on the front door and on
+   every city page. */
+.display i:empty {
+  font-style: normal;
+  font-weight: inherit;
+}
 /* The small voice: the grotesque set a little wide. Labels, never capitals. */
 .label {
   font-family: var(--font-sans);

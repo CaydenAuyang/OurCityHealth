@@ -172,6 +172,22 @@ jobs:
       # Limits are in v3/site/lighthouserc.json.
       - name: Lighthouse budgets
         run: npx --yes @lhci/cli@0.16.1 autorun
+      # Launch blocker B3: on GitHub Pages the site is served under /OurCityHealth/. Build it
+      # there, as v3-deploy.yml does, and check that every link and share picture resolves
+      # under that base. Last, because it rebuilds dist/.
+      - name: Build under the Pages base
+        env:
+          OCH_SITE_URL: https://caydenauyang.github.io
+          OCH_BASE: /OurCityHealth/
+        run: npm run build
+      - name: Share pictures under the Pages base
+        env:
+          OCH_BASE: /OurCityHealth/
+        run: npm run share
+      - name: Link check under the Pages base
+        env:
+          OCH_BASE: /OurCityHealth/
+        run: npm run links -- --share
       # Every run's report: which element was the largest paint, when it was painted
       # and when each file arrived. Without them a failed budget can only be guessed at.
       - name: Keep the Lighthouse reports

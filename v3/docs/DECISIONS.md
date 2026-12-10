@@ -810,3 +810,184 @@ itself, and a GitHub issue for any failure that says what broke and what to do. 
   email, a line of the private key) would have shown it. Now every string field is masked on its
   own, in raw and JSON-escaped form, and each private-key line too. Fields that are not secret and
   name every table (`project_id`, `type`, the Google endpoints) are left readable. Tested.
+
+## Thread 10: independent audit, browser part (2026-12-09)
+
+The findings and what was run are in `AUDIT.md`. These are the choices made while fixing them.
+
+- **On a phone a finger that moves up or down on the Earth scrolls the page.** The canvas filled the
+  first screen with `touch-action: none`, so a swipe scrolled the page by 0 px and nothing below
+  the Earth could be reached. Now `pan-y pinch-zoom`: up or down is the page's, sideways is the
+  Earth's, two fingers zoom. Cost: a straight up or down drag no longer tilts the Earth on a
+  phone; it tilts once a drag has started sideways. Not taken: keeping the drag and adding a
+  "scroll" button, which leaves the page's most natural gesture broken.
+- **A finger's press changes nothing until it has moved eight pixels.** With the browser deciding
+  scroll or drag, each scroll would otherwise nudge the Earth, drop its label and mark it as turned
+  before the browser took the finger. A cancelled press chooses nothing.
+- **A tap on or beside the labelled city's ring opens that city.** The page opens on New York for
+  an American visitor, and Philadelphia's and Boston's lights lie under New York's ring on a phone.
+  The nearest light won, so a tap where the three lines end opened Philadelphia while the label
+  said "New York · Open". A finger within 24 px of the city the lines run to now opens it. A mouse
+  is unchanged, because its drop moves the label to the light it is over before the click. Cost: a
+  neighbour that close cannot be opened by a tap while the lines are on the larger city; it is
+  reached by turning, by Find or by the index.
+- **Each extended Latin letter is claimed by one font file.** The full Latin Extended files stay as
+  the net (Thread 8, part 10 keeps the nets), but the net's `unicode-range` now leaves out the
+  letters the data uses. Reason: with the letter claimed twice, Firefox fetched the 86 KB net
+  whenever two weights asked for the letter while the cut was still loading. The net's faces moved
+  from `fonts.css` to the generated `fonts-names.css`, because their range now follows the data.
+  The net is also kept away from the three letters the Latin files hold (ı, Œ, œ), or the move
+  would have brought back the Diyarbakır fault.
+- **The cut fonts claim tab, line feed and carriage return.** Safari's engine looks up a font for
+  the line break that opens a paragraph in the source. Claiming the characters in the cut was
+  chosen over trimming every template, which the next new page would forget.
+- **Under forced colours the official voice is the theme's text colour**, except over the picture
+  of the Earth. News and search keep their own colours, which read on a black or a white ground.
+- **A not-found page and a tab icon were added by the audit.** Both were missing and both are
+  mechanical: the page reuses the page head, and the icon is the mark's three lines on night. The
+  art direction can redraw either.
+- **The first-frame test runs in Chromium only.** `link rel="expect"` is Chromium's. In Firefox and
+  Safari's engine the test passed or failed by the timing of the pieces, which tests nothing.
+- **Firefox and Safari's engine are not added to CI here.** `playwright.engines.config.ts` runs
+  them by hand. Adding them to `v3.yml` changes how long every pull request waits, which is the
+  operations thread's to weigh.
+- **A lost graphics context is rebuilt, not replaced by the still picture.** When the browser
+  takes the Earth's WebGL context away and returns it, the globe makes its programs again and the
+  page puts back the lights and the image. Not taken: switching to the still picture, which is one
+  fixed view and would drop the visitor's turn of the Earth, and reloading the page, which would
+  drop a search half typed. The image is fetched again from the browser's cache instead of being
+  kept decoded in memory (about 33 MB for the large picture), and its decoded copy is now released
+  once the graphics card has it. If the programs cannot be made again the Earth stays dark and the
+  rest of the page works, as before.
+- **The lost-context test counts lit points of the picture.** Counting draw calls would pass on the
+  fault, because the calls are still made and the browser refuses them.
+- **Not done here: a deploy for v3.** The audit found that nothing publishes `v3/site` and that the
+  default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
+  workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
+
+### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
+
+- **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
+  The v2 workflow lives on `main` and outside `v3/`, which v3 work may not touch until launch.
+  Replacing it is a one-click disable at launch, and enabling it again is the rollback.
+- **Inert by a repository variable, `OCH_V3_LIVE`.** Living on `v3` already keeps it off before
+  launch; the variable also keeps it off after v3 reaches `main` until Cayden flips it, so the
+  merge and the switch can happen in either order without v2 and v3 racing for the Pages site.
+- **Base from the environment.** `OCH_BASE` (default `/OurCityHealth/` in the deploy, unset
+  elsewhere) drives Astro's `base`, the share-picture server and the link check, so local
+  builds, the browser tests and Lighthouse keep serving from `/` as before.
+- **CI checks the base on every pull request** by rebuilding under `/OurCityHealth/` and running
+  the share pictures and link check there, after Lighthouse. A runtime check under the base (front
+  door, find, a city, an issue page, Status) loaded with no failed request on 2026-12-09.
+- **The refresh calls the deploy after merging into `main`.** A merge made with `GITHUB_TOKEN`
+  starts no push workflow, and a reusable-workflow call is the documented way around it with no
+  personal token.
+
+### Thread 8, part 11: what each voice can tell you, and where the lines parted (2026-12-09)
+
+Cayden's framing (2026-12-09): the site informs and educates; it makes no claim and has no
+headline finding. Two changes follow on every issue page.
+
+- **Where the lines parted is computed in the pipeline, not on the page.** The dates in a sentence
+  must trace to a data file (rule 1), so the stretches are written to each gaps file as
+  `observations`, beside `tests` and `gaps`. The site reads them; it computes nothing.
+- **The description uses the gap rule's own settings and nothing new.** A stretch is six months or
+  more in which the yearly change in each 12-month average (the lines a page draws) moved in
+  opposite directions, each by at least half its own usual yearly swing: `min_months`, `min_size`
+  and `smooth_months` of `gaps_v2` in thresholds.yml, read as committed. No value was added or
+  changed. What differs is that it reads the one form a page draws (the share), runs no redraws,
+  has no p-value and no false-discovery step. That makes it a description of the lines, not a
+  third version of the gap rule: it confirms nothing and is never called a gap.
+- **A stretch ends where the official line turns.** A gap run only asks that the two move apart,
+  so one run can hold the official figure falling and then rising. A sentence says which way each
+  line went, so a stretch is cut where the official direction changes.
+- **Only pairs that passed the alignment gate are described** (48 months and 8 periods). Standing a
+  change against its own usual swing needs enough history to know the usual swing, and the gate
+  is the committed definition of enough.
+- **A stretch is listed only where both lines are drawn on the page**, and only if it ends inside
+  the score's months. Hidden voices hide their stretches, so the launch freeze needs no change here.
+- **The words.** "From April to November 2023, news coverage of the economy ran higher than a
+  year earlier, while the unemployment rate ran lower." Dates are the stored months; the measure's
+  name in the sentence is written by hand per measure (config/voice-notes.ts, `phrase`) with no
+  digits. Where lower is worse ("on-time performance ran higher") the sentence adds "which is
+  better" or "which is worse", or two highs would read as agreement. Price measures read "price
+  rises ran faster" or "slower".
+- **Against a year earlier, not "rose" or "fell" (pre-merge review, 2026-12-09).** The first
+  wording said "rose" and "fell", which reads as movement within the stated months. The data says
+  something else: in every month of a stretch, each drawn 12-month average stood above or below
+  its own value twelve months before. A line can do that while moving the other way inside the
+  stretch. Of the published stretches with a drawn 12-month level line on both sides, five of nine
+  did, two of them on stretches a page shows: New York's economy news line fell from April to
+  November 2023 while the sentence said coverage rose, and Hong Kong's economy search line edged
+  down from May 2022 to February 2023 while the sentence said searches rose. "Ran higher (lower)
+  than a year earlier" is what the data holds. "Ran" needs no agreement, so one verb fits singular
+  and plural measures.
+- **Issue page slugs keep the underscore** (`/new-york/cost_of_living/`). Three tests turned issue
+  ids into hyphen slugs, got no page for the cost of living and skipped it without failing. They
+  now use the id, and the stretch test fails if a page is missing.
+- **Notes by indicator id where a short title is shared.** "Private rent index" names Hong Kong's
+  RVD index and London's ONS index. Keyed by short title alone, London's page said subdivided flats
+  are left out, which is about Hong Kong. `officialNotesById` holds a note per indicator id for
+  those two; every other measure still goes by short title.
+- **The chance note is always there, under the list:** "Over this much history, a split like this
+  can happen by chance, so it does not show that either voice got it wrong." Then what the formal
+  test said: it has not confirmed this one, or it confirmed the ones marked. "Confirmed" appears
+  only where a gap the test listed overlaps the stretch (`confirmed: true` in the data). Today no
+  stretch is confirmed, because `gaps` is empty in every file.
+- **No shaded band on the chart for a described stretch.** The bands stay for confirmed gaps. A
+  band would look like a finding, and the sentence already gives the dates.
+- **A confirmed gap that matches no described stretch keeps the old list** ("Where the voices
+  parted"), so nothing the test finds can go unsaid.
+- **What each voice can and can't tell you** is a section after the chart, one column per drawn
+  voice. Official notes are written for each measure (34 short titles), news and search notes for
+  each issue, by hand, with no digits. The data adds the parts that are facts about this city:
+  the area the figure covers (city, metro, wider or part of the city, with its traced name, so a
+  city-wide figure says it hides neighbourhoods), how late it comes out (the file's
+  `release_lag_months`, traced), and for news how many of the panel's outlets published in the
+  first month against the latest, where that number fell. A measure with no written note gets
+  the data-made parts only. Hidden voices get no note, as they get no line.
+- **Contract 1.5.** Gaps files gain `observations` and `method.observations`. Adding a field is a
+  minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
+  nothing else in them changed.
+- **The lead-lag readings from the angles work are not in the notes yet.** They were offered as
+  input (PR 35): searches move with unemployment and prices in the same month, price searches
+  trail the inflation figure by about three months, and search does not lead official figures.
+  They are a write-up under `v3/docs/explore/` and nothing under `v3/data/` holds them, so a
+  figure from them could not be traced, and a sentence built on them would be a finding before
+  its own review. Once they are merged as data, the search notes for the economy and the cost of
+  living are the place for them, in the same inform-not-claim wording.
+
+### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
+
+- **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
+- **Role for the service account.** BigQuery Job User on the project plus BigQuery Data Editor on the dataset `och_v3_news` only. The step never creates a dataset, so no project-wide data role is needed.
+- **A publisher that does not answer is not a mismatch.** In the same test run the FBI crime site returned 503s while the source check ran. Two drawn values came back empty and were scored as mismatches, which held the data pull request and opened two issues (official-check, tests) for something that was not wrong with the data. Now an unanswered request (network error, 429 or 5xx after retries) is recorded under `unreachable` and the next value in that source's seeded draw takes its place, up to three times the sample size. A source that cannot reach ten answered values is marked unreachable and fails nothing; the fetch step already reports a source that is down. A value the source answers differently, or answers without, is still a mismatch. The draw is now a seeded shuffle of each source's pool, so the values checked differ from earlier runs for the same seed; the check is still repeatable.
+
+- **A re-run gets its own data branch.** Cayden added the role and pressed Re-run all jobs on the failed run. News passed, but the push was refused: the second attempt reused the first attempt's branch `refresh/data-2026.12.1-run48408145455` (issue 45). The branch name now ends in the run attempt number as well as the run id, which is what the failure issue tells the maintainer to press.
+
+## Exploring angles in the three voices (2026-12-09)
+
+Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
+convincing; the site informs, it does not make a claim). Nothing here touches `v3/data`, the
+site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
+
+- **Lead score instead of a "does the past predict" test.** A test of whether past search
+  predicts the official figure beyond the figure's own past mistakes "less noisy" for "earlier":
+  when both see the same month and search is noisier, it calls an official lead that is not
+  there. The lead score compares the correlation k periods before with k periods after, which a
+  same-month relation keeps equal whatever the noise.
+- **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
+  called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
+  keep the same-month relation and shuffle the rest find it in 92%, and call false leads at about
+  the chance rate on made-up series of 275 months (up to 7% at 5%). On 83 months, the length of
+  the news series, they call them about twice as often (10%), so news results are weaker than
+  their p-values say.
+- **Shared phases for every pooled test.** Redrawn one at a time, unrelated families with a
+  shared national movement gave p below 0.05 in 22% of families; with shared phases, 6%.
+- **Plan committed before the real run.** The families, the false-discovery control and the
+  rule for "convincing" (passes the family, survives leaving out spring 2020 to mid 2021, holds
+  in both halves of the cities) are in `explore/lead-lag.md`, committed with the made-up results
+  before the test was run on any city.
+- **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
+  on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
+  thread owns them and will move them into `v3/data`. Their hashes are in the results file.

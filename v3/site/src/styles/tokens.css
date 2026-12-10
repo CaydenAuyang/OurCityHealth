@@ -143,3 +143,16 @@
   --c-focus: var(--sodium);
   color-scheme: dark;
 }
+
+/* A high-contrast theme (forced colours) repaints a page's ground and its words and leaves a
+   drawing's own colours alone. On a dark theme the official line, drawn in ink, sank into the
+   ground, and on a light one a night page's white line would. The official voice takes the
+   theme's text colour, except on the front door's Earth, whose picture no theme repaints. */
+@media (forced-colors: active) {
+  :root {
+    --c-official: CanvasText;
+  }
+  .earth {
+    --c-official: var(--night-official);
+  }
+}

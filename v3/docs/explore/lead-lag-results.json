@@ -1,0 +1,6031 @@
+{
+ "what": "Lead-lag and same-period angles, exploratory (v3/docs/explore/lead-lag.md).",
+ "draws": 4000,
+ "search_grid": [
+  "2004-01",
+  "2026-10"
+ ],
+ "news_grid": [
+  "2020-01",
+  "2026-10"
+ ],
+ "pandemic_months_removed_in_check": [
+  "2020-03",
+  "2021-06"
+ ],
+ "family": [
+  {
+   "id": "lead:search_official_monthly:all",
+   "angle": "lead",
+   "group": "search_official_monthly",
+   "label": "Search before official, all monthly pairs",
+   "members": [
+    [
+     "austin",
+     "safety",
+     "search"
+    ],
+    [
+     "austin",
+     "economy",
+     "search"
+    ],
+    [
+     "baltimore",
+     "safety",
+     "search"
+    ],
+    [
+     "baltimore",
+     "economy",
+     "search"
+    ],
+    [
+     "baltimore",
+     "housing",
+     "search"
+    ],
+    [
+     "baltimore",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "boston",
+     "safety",
+     "search"
+    ],
+    [
+     "boston",
+     "economy",
+     "search"
+    ],
+    [
+     "boston",
+     "housing",
+     "search"
+    ],
+    [
+     "boston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "charlotte",
+     "safety",
+     "search"
+    ],
+    [
+     "charlotte",
+     "economy",
+     "search"
+    ],
+    [
+     "chicago",
+     "economy",
+     "search"
+    ],
+    [
+     "chicago",
+     "housing",
+     "search"
+    ],
+    [
+     "chicago",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "columbus",
+     "safety",
+     "search"
+    ],
+    [
+     "columbus",
+     "economy",
+     "search"
+    ],
+    [
+     "dallas",
+     "safety",
+     "search"
+    ],
+    [
+     "dallas",
+     "economy",
+     "search"
+    ],
+    [
+     "dallas",
+     "housing",
+     "search"
+    ],
+    [
+     "dallas",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "denver",
+     "safety",
+     "search"
+    ],
+    [
+     "denver",
+     "economy",
+     "search"
+    ],
+    [
+     "denver",
+     "housing",
+     "search"
+    ],
+    [
+     "denver",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "el-paso",
+     "safety",
+     "search"
+    ],
+    [
+     "el-paso",
+     "economy",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "safety",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "economy",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "housing",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "fresno",
+     "safety",
+     "search"
+    ],
+    [
+     "fresno",
+     "economy",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "economy",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "housing",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "environment",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "houston",
+     "economy",
+     "search"
+    ],
+    [
+     "houston",
+     "housing",
+     "search"
+    ],
+    [
+     "houston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "economy",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "safety",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "economy",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "safety",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "economy",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "housing",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "nashville",
+     "safety",
+     "search"
+    ],
+    [
+     "new-york",
+     "safety",
+     "search"
+    ],
+    [
+     "new-york",
+     "economy",
+     "search"
+    ],
+    [
+     "new-york",
+     "housing",
+     "search"
+    ],
+    [
+     "new-york",
+     "transport",
+     "search"
+    ],
+    [
+     "new-york",
+     "environment",
+     "search"
+    ],
+    [
+     "new-york",
+     "health",
+     "search"
+    ],
+    [
+     "new-york",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "safety",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "economy",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "housing",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "phoenix",
+     "safety",
+     "search"
+    ],
+    [
+     "phoenix",
+     "economy",
+     "search"
+    ],
+    [
+     "phoenix",
+     "housing",
+     "search"
+    ],
+    [
+     "phoenix",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "safety",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "economy",
+     "search"
+    ],
+    [
+     "san-diego",
+     "safety",
+     "search"
+    ],
+    [
+     "san-diego",
+     "economy",
+     "search"
+    ],
+    [
+     "san-diego",
+     "housing",
+     "search"
+    ],
+    [
+     "san-diego",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "economy",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "housing",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-jose",
+     "safety",
+     "search"
+    ],
+    [
+     "san-jose",
+     "economy",
+     "search"
+    ],
+    [
+     "seattle",
+     "safety",
+     "search"
+    ],
+    [
+     "seattle",
+     "economy",
+     "search"
+    ],
+    [
+     "seattle",
+     "housing",
+     "search"
+    ],
+    [
+     "seattle",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "tucson",
+     "safety",
+     "search"
+    ],
+    [
+     "tucson",
+     "economy",
+     "search"
+    ],
+    [
+     "washington",
+     "safety",
+     "search"
+    ],
+    [
+     "washington",
+     "economy",
+     "search"
+    ],
+    [
+     "washington",
+     "housing",
+     "search"
+    ],
+    [
+     "washington",
+     "cost_of_living",
+     "search"
+    ]
+   ],
+   "n": 80,
+   "mean": -0.054226,
+   "p": 0.208198,
+   "null_sd": 0.042833,
+   "p_adjusted": 0.340688,
+   "passes_family": false
+  },
+  {
+   "id": "lead:search_official_monthly:safety",
+   "angle": "lead",
+   "group": "search_official_monthly",
+   "label": "Search before official, safety, monthly",
+   "members": [
+    [
+     "austin",
+     "safety",
+     "search"
+    ],
+    [
+     "baltimore",
+     "safety",
+     "search"
+    ],
+    [
+     "boston",
+     "safety",
+     "search"
+    ],
+    [
+     "charlotte",
+     "safety",
+     "search"
+    ],
+    [
+     "columbus",
+     "safety",
+     "search"
+    ],
+    [
+     "dallas",
+     "safety",
+     "search"
+    ],
+    [
+     "denver",
+     "safety",
+     "search"
+    ],
+    [
+     "el-paso",
+     "safety",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "safety",
+     "search"
+    ],
+    [
+     "fresno",
+     "safety",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "safety",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "safety",
+     "search"
+    ],
+    [
+     "nashville",
+     "safety",
+     "search"
+    ],
+    [
+     "new-york",
+     "safety",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "safety",
+     "search"
+    ],
+    [
+     "phoenix",
+     "safety",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "safety",
+     "search"
+    ],
+    [
+     "san-diego",
+     "safety",
+     "search"
+    ],
+    [
+     "san-jose",
+     "safety",
+     "search"
+    ],
+    [
+     "seattle",
+     "safety",
+     "search"
+    ],
+    [
+     "tucson",
+     "safety",
+     "search"
+    ],
+    [
+     "washington",
+     "safety",
+     "search"
+    ]
+   ],
+   "n": 21,
+   "mean": 0.028103,
+   "p": 0.555111,
+   "null_sd": 0.048753,
+   "p_adjusted": 0.666133,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_monthly:safety",
+   "angle": "same_month",
+   "group": "search_official_monthly",
+   "label": "Search moves with official in the same period, safety, monthly",
+   "members": [
+    [
+     "austin",
+     "safety",
+     "search"
+    ],
+    [
+     "baltimore",
+     "safety",
+     "search"
+    ],
+    [
+     "boston",
+     "safety",
+     "search"
+    ],
+    [
+     "charlotte",
+     "safety",
+     "search"
+    ],
+    [
+     "columbus",
+     "safety",
+     "search"
+    ],
+    [
+     "dallas",
+     "safety",
+     "search"
+    ],
+    [
+     "denver",
+     "safety",
+     "search"
+    ],
+    [
+     "el-paso",
+     "safety",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "safety",
+     "search"
+    ],
+    [
+     "fresno",
+     "safety",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "safety",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "safety",
+     "search"
+    ],
+    [
+     "nashville",
+     "safety",
+     "search"
+    ],
+    [
+     "new-york",
+     "safety",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "safety",
+     "search"
+    ],
+    [
+     "phoenix",
+     "safety",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "safety",
+     "search"
+    ],
+    [
+     "san-diego",
+     "safety",
+     "search"
+    ],
+    [
+     "san-jose",
+     "safety",
+     "search"
+    ],
+    [
+     "seattle",
+     "safety",
+     "search"
+    ],
+    [
+     "tucson",
+     "safety",
+     "search"
+    ],
+    [
+     "washington",
+     "safety",
+     "search"
+    ]
+   ],
+   "n": 21,
+   "mean": 0.059467,
+   "p": 0.355661,
+   "null_sd": 0.062457,
+   "p_adjusted": 0.457279,
+   "passes_family": false
+  },
+  {
+   "id": "lead:search_official_monthly:economy",
+   "angle": "lead",
+   "group": "search_official_monthly",
+   "label": "Search before official, economy, monthly",
+   "members": [
+    [
+     "austin",
+     "economy",
+     "search"
+    ],
+    [
+     "baltimore",
+     "economy",
+     "search"
+    ],
+    [
+     "boston",
+     "economy",
+     "search"
+    ],
+    [
+     "charlotte",
+     "economy",
+     "search"
+    ],
+    [
+     "chicago",
+     "economy",
+     "search"
+    ],
+    [
+     "columbus",
+     "economy",
+     "search"
+    ],
+    [
+     "dallas",
+     "economy",
+     "search"
+    ],
+    [
+     "denver",
+     "economy",
+     "search"
+    ],
+    [
+     "el-paso",
+     "economy",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "economy",
+     "search"
+    ],
+    [
+     "fresno",
+     "economy",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "economy",
+     "search"
+    ],
+    [
+     "houston",
+     "economy",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "economy",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "economy",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "economy",
+     "search"
+    ],
+    [
+     "new-york",
+     "economy",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "economy",
+     "search"
+    ],
+    [
+     "phoenix",
+     "economy",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "economy",
+     "search"
+    ],
+    [
+     "san-diego",
+     "economy",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "economy",
+     "search"
+    ],
+    [
+     "san-jose",
+     "economy",
+     "search"
+    ],
+    [
+     "seattle",
+     "economy",
+     "search"
+    ],
+    [
+     "tucson",
+     "economy",
+     "search"
+    ],
+    [
+     "washington",
+     "economy",
+     "search"
+    ]
+   ],
+   "n": 26,
+   "mean": -0.117146,
+   "p": 0.093727,
+   "null_sd": 0.070295,
+   "p_adjusted": 0.168708,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_monthly:economy",
+   "angle": "same_month",
+   "group": "search_official_monthly",
+   "label": "Search moves with official in the same period, economy, monthly",
+   "members": [
+    [
+     "austin",
+     "economy",
+     "search"
+    ],
+    [
+     "baltimore",
+     "economy",
+     "search"
+    ],
+    [
+     "boston",
+     "economy",
+     "search"
+    ],
+    [
+     "charlotte",
+     "economy",
+     "search"
+    ],
+    [
+     "chicago",
+     "economy",
+     "search"
+    ],
+    [
+     "columbus",
+     "economy",
+     "search"
+    ],
+    [
+     "dallas",
+     "economy",
+     "search"
+    ],
+    [
+     "denver",
+     "economy",
+     "search"
+    ],
+    [
+     "el-paso",
+     "economy",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "economy",
+     "search"
+    ],
+    [
+     "fresno",
+     "economy",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "economy",
+     "search"
+    ],
+    [
+     "houston",
+     "economy",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "economy",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "economy",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "economy",
+     "search"
+    ],
+    [
+     "new-york",
+     "economy",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "economy",
+     "search"
+    ],
+    [
+     "phoenix",
+     "economy",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "economy",
+     "search"
+    ],
+    [
+     "san-diego",
+     "economy",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "economy",
+     "search"
+    ],
+    [
+     "san-jose",
+     "economy",
+     "search"
+    ],
+    [
+     "seattle",
+     "economy",
+     "search"
+    ],
+    [
+     "tucson",
+     "economy",
+     "search"
+    ],
+    [
+     "washington",
+     "economy",
+     "search"
+    ]
+   ],
+   "n": 26,
+   "mean": 0.769531,
+   "p": 0.00025,
+   "null_sd": 0.150758,
+   "p_adjusted": 0.002249,
+   "passes_family": true,
+   "robustness": {
+    "without_pandemic": {
+     "n": 26,
+     "mean": 0.470086,
+     "p": 0.00175,
+     "null_sd": 0.164381
+    },
+    "half_0": {
+     "n": 10,
+     "mean": 0.771124,
+     "p": 0.00025,
+     "null_sd": 0.152491
+    },
+    "half_1": {
+     "n": 16,
+     "mean": 0.76853,
+     "p": 0.00025,
+     "null_sd": 0.15017
+    },
+    "convincing": true
+   }
+  },
+  {
+   "id": "lead:search_official_monthly:housing",
+   "angle": "lead",
+   "group": "search_official_monthly",
+   "label": "Search before official, housing, monthly",
+   "members": [
+    [
+     "baltimore",
+     "housing",
+     "search"
+    ],
+    [
+     "boston",
+     "housing",
+     "search"
+    ],
+    [
+     "chicago",
+     "housing",
+     "search"
+    ],
+    [
+     "dallas",
+     "housing",
+     "search"
+    ],
+    [
+     "denver",
+     "housing",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "housing",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "housing",
+     "search"
+    ],
+    [
+     "houston",
+     "housing",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "housing",
+     "search"
+    ],
+    [
+     "new-york",
+     "housing",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "housing",
+     "search"
+    ],
+    [
+     "phoenix",
+     "housing",
+     "search"
+    ],
+    [
+     "san-diego",
+     "housing",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "housing",
+     "search"
+    ],
+    [
+     "seattle",
+     "housing",
+     "search"
+    ],
+    [
+     "washington",
+     "housing",
+     "search"
+    ]
+   ],
+   "n": 16,
+   "mean": 0.153789,
+   "p": 0.050987,
+   "null_sd": 0.07493,
+   "p_adjusted": 0.114721,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_monthly:housing",
+   "angle": "same_month",
+   "group": "search_official_monthly",
+   "label": "Search moves with official in the same period, housing, monthly",
+   "members": [
+    [
+     "baltimore",
+     "housing",
+     "search"
+    ],
+    [
+     "boston",
+     "housing",
+     "search"
+    ],
+    [
+     "chicago",
+     "housing",
+     "search"
+    ],
+    [
+     "dallas",
+     "housing",
+     "search"
+    ],
+    [
+     "denver",
+     "housing",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "housing",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "housing",
+     "search"
+    ],
+    [
+     "houston",
+     "housing",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "housing",
+     "search"
+    ],
+    [
+     "new-york",
+     "housing",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "housing",
+     "search"
+    ],
+    [
+     "phoenix",
+     "housing",
+     "search"
+    ],
+    [
+     "san-diego",
+     "housing",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "housing",
+     "search"
+    ],
+    [
+     "seattle",
+     "housing",
+     "search"
+    ],
+    [
+     "washington",
+     "housing",
+     "search"
+    ]
+   ],
+   "n": 16,
+   "mean": -0.038718,
+   "p": 0.751062,
+   "null_sd": 0.115256,
+   "p_adjusted": 0.795242,
+   "passes_family": false
+  },
+  {
+   "id": "lead:search_official_monthly:cost_of_living",
+   "angle": "lead",
+   "group": "search_official_monthly",
+   "label": "Search before official, cost_of_living, monthly",
+   "members": [
+    [
+     "baltimore",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "boston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "chicago",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "dallas",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "denver",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "houston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "new-york",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "phoenix",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-diego",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "seattle",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "washington",
+     "cost_of_living",
+     "search"
+    ]
+   ],
+   "n": 13,
+   "mean": -0.337595,
+   "p": 0.009248,
+   "null_sd": 0.132554,
+   "p_adjusted": 0.033292,
+   "passes_family": true,
+   "robustness": {
+    "without_pandemic": {
+     "n": 13,
+     "mean": -0.308034,
+     "p": 0.008248,
+     "null_sd": 0.121286
+    },
+    "half_0": {
+     "n": 4,
+     "mean": -0.402274,
+     "p": 0.005999,
+     "null_sd": 0.151348
+    },
+    "half_1": {
+     "n": 9,
+     "mean": -0.308849,
+     "p": 0.011247,
+     "null_sd": 0.125933
+    },
+    "convincing": true
+   },
+   "after_run_without_2020_to_2023": {
+    "n": 13,
+    "mean": -0.465747,
+    "p": 0.00025,
+    "null_sd": 0.119023
+   }
+  },
+  {
+   "id": "level:search_official_monthly:cost_of_living",
+   "angle": "same_month",
+   "group": "search_official_monthly",
+   "label": "Search moves with official in the same period, cost_of_living, monthly",
+   "members": [
+    [
+     "baltimore",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "boston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "chicago",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "dallas",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "denver",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "houston",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "new-york",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "phoenix",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-diego",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "seattle",
+     "cost_of_living",
+     "search"
+    ],
+    [
+     "washington",
+     "cost_of_living",
+     "search"
+    ]
+   ],
+   "n": 13,
+   "mean": 0.618387,
+   "p": 0.00025,
+   "null_sd": 0.160415,
+   "p_adjusted": 0.002249,
+   "passes_family": true,
+   "robustness": {
+    "without_pandemic": {
+     "n": 13,
+     "mean": 0.582482,
+     "p": 0.00025,
+     "null_sd": 0.154046
+    },
+    "half_0": {
+     "n": 4,
+     "mean": 0.624287,
+     "p": 0.00025,
+     "null_sd": 0.168246
+    },
+    "half_1": {
+     "n": 9,
+     "mean": 0.615742,
+     "p": 0.00025,
+     "null_sd": 0.15829
+    },
+    "convincing": true
+   }
+  },
+  {
+   "id": "lead:search_official_yearly:all",
+   "angle": "lead",
+   "group": "search_official_yearly",
+   "label": "Search before official, all yearly or quarterly pairs",
+   "members": [
+    [
+     "austin",
+     "transport",
+     "search"
+    ],
+    [
+     "austin",
+     "environment",
+     "search"
+    ],
+    [
+     "austin",
+     "health",
+     "search"
+    ],
+    [
+     "baltimore",
+     "transport",
+     "search"
+    ],
+    [
+     "baltimore",
+     "environment",
+     "search"
+    ],
+    [
+     "baltimore",
+     "health",
+     "search"
+    ],
+    [
+     "berlin",
+     "safety",
+     "search"
+    ],
+    [
+     "berlin",
+     "economy",
+     "search"
+    ],
+    [
+     "berlin",
+     "transport",
+     "search"
+    ],
+    [
+     "boston",
+     "transport",
+     "search"
+    ],
+    [
+     "boston",
+     "environment",
+     "search"
+    ],
+    [
+     "boston",
+     "health",
+     "search"
+    ],
+    [
+     "brussels",
+     "safety",
+     "search"
+    ],
+    [
+     "brussels",
+     "economy",
+     "search"
+    ],
+    [
+     "brussels",
+     "transport",
+     "search"
+    ],
+    [
+     "budapest",
+     "transport",
+     "search"
+    ],
+    [
+     "charlotte",
+     "transport",
+     "search"
+    ],
+    [
+     "charlotte",
+     "environment",
+     "search"
+    ],
+    [
+     "charlotte",
+     "health",
+     "search"
+    ],
+    [
+     "chicago",
+     "transport",
+     "search"
+    ],
+    [
+     "chicago",
+     "environment",
+     "search"
+    ],
+    [
+     "chicago",
+     "health",
+     "search"
+    ],
+    [
+     "columbus",
+     "transport",
+     "search"
+    ],
+    [
+     "columbus",
+     "environment",
+     "search"
+    ],
+    [
+     "columbus",
+     "health",
+     "search"
+    ],
+    [
+     "dallas",
+     "transport",
+     "search"
+    ],
+    [
+     "dallas",
+     "environment",
+     "search"
+    ],
+    [
+     "dallas",
+     "health",
+     "search"
+    ],
+    [
+     "denver",
+     "transport",
+     "search"
+    ],
+    [
+     "denver",
+     "environment",
+     "search"
+    ],
+    [
+     "denver",
+     "health",
+     "search"
+    ],
+    [
+     "el-paso",
+     "transport",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "transport",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "environment",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "health",
+     "search"
+    ],
+    [
+     "fresno",
+     "transport",
+     "search"
+    ],
+    [
+     "fresno",
+     "environment",
+     "search"
+    ],
+    [
+     "fresno",
+     "health",
+     "search"
+    ],
+    [
+     "hamburg",
+     "safety",
+     "search"
+    ],
+    [
+     "hamburg",
+     "economy",
+     "search"
+    ],
+    [
+     "hamburg",
+     "transport",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "health",
+     "search"
+    ],
+    [
+     "houston",
+     "transport",
+     "search"
+    ],
+    [
+     "houston",
+     "environment",
+     "search"
+    ],
+    [
+     "houston",
+     "health",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "transport",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "environment",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "health",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "transport",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "health",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "transport",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "environment",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "health",
+     "search"
+    ],
+    [
+     "nashville",
+     "transport",
+     "search"
+    ],
+    [
+     "nashville",
+     "environment",
+     "search"
+    ],
+    [
+     "nashville",
+     "health",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "transport",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "environment",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "health",
+     "search"
+    ],
+    [
+     "phoenix",
+     "transport",
+     "search"
+    ],
+    [
+     "phoenix",
+     "health",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "transport",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "health",
+     "search"
+    ],
+    [
+     "san-diego",
+     "transport",
+     "search"
+    ],
+    [
+     "san-diego",
+     "environment",
+     "search"
+    ],
+    [
+     "san-diego",
+     "health",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "transport",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "health",
+     "search"
+    ],
+    [
+     "san-jose",
+     "housing",
+     "search"
+    ],
+    [
+     "san-jose",
+     "transport",
+     "search"
+    ],
+    [
+     "san-jose",
+     "environment",
+     "search"
+    ],
+    [
+     "san-jose",
+     "health",
+     "search"
+    ],
+    [
+     "seattle",
+     "transport",
+     "search"
+    ],
+    [
+     "seattle",
+     "environment",
+     "search"
+    ],
+    [
+     "seattle",
+     "health",
+     "search"
+    ],
+    [
+     "sofia",
+     "transport",
+     "search"
+    ],
+    [
+     "tucson",
+     "transport",
+     "search"
+    ],
+    [
+     "tucson",
+     "health",
+     "search"
+    ],
+    [
+     "washington",
+     "transport",
+     "search"
+    ],
+    [
+     "washington",
+     "environment",
+     "search"
+    ],
+    [
+     "washington",
+     "health",
+     "search"
+    ],
+    [
+     "zagreb",
+     "economy",
+     "search"
+    ],
+    [
+     "zagreb",
+     "transport",
+     "search"
+    ]
+   ],
+   "n": 82,
+   "mean": -0.00708,
+   "p": 0.935016,
+   "null_sd": 0.069764,
+   "p_adjusted": 0.935016,
+   "passes_family": false
+  },
+  {
+   "id": "lead:search_official_yearly:transport",
+   "angle": "lead",
+   "group": "search_official_yearly",
+   "label": "Search before official, transport, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "transport",
+     "search"
+    ],
+    [
+     "baltimore",
+     "transport",
+     "search"
+    ],
+    [
+     "berlin",
+     "transport",
+     "search"
+    ],
+    [
+     "boston",
+     "transport",
+     "search"
+    ],
+    [
+     "brussels",
+     "transport",
+     "search"
+    ],
+    [
+     "budapest",
+     "transport",
+     "search"
+    ],
+    [
+     "charlotte",
+     "transport",
+     "search"
+    ],
+    [
+     "chicago",
+     "transport",
+     "search"
+    ],
+    [
+     "columbus",
+     "transport",
+     "search"
+    ],
+    [
+     "dallas",
+     "transport",
+     "search"
+    ],
+    [
+     "denver",
+     "transport",
+     "search"
+    ],
+    [
+     "el-paso",
+     "transport",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "transport",
+     "search"
+    ],
+    [
+     "fresno",
+     "transport",
+     "search"
+    ],
+    [
+     "hamburg",
+     "transport",
+     "search"
+    ],
+    [
+     "houston",
+     "transport",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "transport",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "transport",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "transport",
+     "search"
+    ],
+    [
+     "nashville",
+     "transport",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "transport",
+     "search"
+    ],
+    [
+     "phoenix",
+     "transport",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "transport",
+     "search"
+    ],
+    [
+     "san-diego",
+     "transport",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "transport",
+     "search"
+    ],
+    [
+     "san-jose",
+     "transport",
+     "search"
+    ],
+    [
+     "seattle",
+     "transport",
+     "search"
+    ],
+    [
+     "sofia",
+     "transport",
+     "search"
+    ],
+    [
+     "tucson",
+     "transport",
+     "search"
+    ],
+    [
+     "washington",
+     "transport",
+     "search"
+    ],
+    [
+     "zagreb",
+     "transport",
+     "search"
+    ]
+   ],
+   "n": 30,
+   "mean": 0.111089,
+   "p": 0.286428,
+   "null_sd": 0.090927,
+   "p_adjusted": 0.429643,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_yearly:transport",
+   "angle": "same_month",
+   "group": "search_official_yearly",
+   "label": "Search moves with official in the same period, transport, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "transport",
+     "search"
+    ],
+    [
+     "baltimore",
+     "transport",
+     "search"
+    ],
+    [
+     "berlin",
+     "transport",
+     "search"
+    ],
+    [
+     "boston",
+     "transport",
+     "search"
+    ],
+    [
+     "brussels",
+     "transport",
+     "search"
+    ],
+    [
+     "budapest",
+     "transport",
+     "search"
+    ],
+    [
+     "charlotte",
+     "transport",
+     "search"
+    ],
+    [
+     "chicago",
+     "transport",
+     "search"
+    ],
+    [
+     "columbus",
+     "transport",
+     "search"
+    ],
+    [
+     "dallas",
+     "transport",
+     "search"
+    ],
+    [
+     "denver",
+     "transport",
+     "search"
+    ],
+    [
+     "el-paso",
+     "transport",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "transport",
+     "search"
+    ],
+    [
+     "fresno",
+     "transport",
+     "search"
+    ],
+    [
+     "hamburg",
+     "transport",
+     "search"
+    ],
+    [
+     "houston",
+     "transport",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "transport",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "transport",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "transport",
+     "search"
+    ],
+    [
+     "nashville",
+     "transport",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "transport",
+     "search"
+    ],
+    [
+     "phoenix",
+     "transport",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "transport",
+     "search"
+    ],
+    [
+     "san-diego",
+     "transport",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "transport",
+     "search"
+    ],
+    [
+     "san-jose",
+     "transport",
+     "search"
+    ],
+    [
+     "seattle",
+     "transport",
+     "search"
+    ],
+    [
+     "sofia",
+     "transport",
+     "search"
+    ],
+    [
+     "tucson",
+     "transport",
+     "search"
+    ],
+    [
+     "washington",
+     "transport",
+     "search"
+    ],
+    [
+     "zagreb",
+     "transport",
+     "search"
+    ]
+   ],
+   "n": 30,
+   "mean": 0.216286,
+   "p": 0.013247,
+   "null_sd": 0.09289,
+   "p_adjusted": 0.03974,
+   "passes_family": true,
+   "robustness": {
+    "without_pandemic": {
+     "n": 30,
+     "mean": 0.203942,
+     "p": 0.04049,
+     "null_sd": 0.103217
+    },
+    "half_0": {
+     "n": 12,
+     "mean": 0.303573,
+     "p": 0.011747,
+     "null_sd": 0.13153
+    },
+    "half_1": {
+     "n": 18,
+     "mean": 0.156009,
+     "p": 0.054986,
+     "null_sd": 0.083812
+    },
+    "convincing": true
+   }
+  },
+  {
+   "id": "lead:search_official_yearly:environment",
+   "angle": "lead",
+   "group": "search_official_yearly",
+   "label": "Search before official, environment, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "environment",
+     "search"
+    ],
+    [
+     "baltimore",
+     "environment",
+     "search"
+    ],
+    [
+     "boston",
+     "environment",
+     "search"
+    ],
+    [
+     "charlotte",
+     "environment",
+     "search"
+    ],
+    [
+     "chicago",
+     "environment",
+     "search"
+    ],
+    [
+     "columbus",
+     "environment",
+     "search"
+    ],
+    [
+     "dallas",
+     "environment",
+     "search"
+    ],
+    [
+     "denver",
+     "environment",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "environment",
+     "search"
+    ],
+    [
+     "fresno",
+     "environment",
+     "search"
+    ],
+    [
+     "houston",
+     "environment",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "environment",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "environment",
+     "search"
+    ],
+    [
+     "nashville",
+     "environment",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "environment",
+     "search"
+    ],
+    [
+     "san-diego",
+     "environment",
+     "search"
+    ],
+    [
+     "san-jose",
+     "environment",
+     "search"
+    ],
+    [
+     "seattle",
+     "environment",
+     "search"
+    ],
+    [
+     "washington",
+     "environment",
+     "search"
+    ]
+   ],
+   "n": 19,
+   "mean": 0.054258,
+   "p": 0.690827,
+   "null_sd": 0.120658,
+   "p_adjusted": 0.777181,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_yearly:environment",
+   "angle": "same_month",
+   "group": "search_official_yearly",
+   "label": "Search moves with official in the same period, environment, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "environment",
+     "search"
+    ],
+    [
+     "baltimore",
+     "environment",
+     "search"
+    ],
+    [
+     "boston",
+     "environment",
+     "search"
+    ],
+    [
+     "charlotte",
+     "environment",
+     "search"
+    ],
+    [
+     "chicago",
+     "environment",
+     "search"
+    ],
+    [
+     "columbus",
+     "environment",
+     "search"
+    ],
+    [
+     "dallas",
+     "environment",
+     "search"
+    ],
+    [
+     "denver",
+     "environment",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "environment",
+     "search"
+    ],
+    [
+     "fresno",
+     "environment",
+     "search"
+    ],
+    [
+     "houston",
+     "environment",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "environment",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "environment",
+     "search"
+    ],
+    [
+     "nashville",
+     "environment",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "environment",
+     "search"
+    ],
+    [
+     "san-diego",
+     "environment",
+     "search"
+    ],
+    [
+     "san-jose",
+     "environment",
+     "search"
+    ],
+    [
+     "seattle",
+     "environment",
+     "search"
+    ],
+    [
+     "washington",
+     "environment",
+     "search"
+    ]
+   ],
+   "n": 19,
+   "mean": 0.325555,
+   "p": 0.003999,
+   "null_sd": 0.116184,
+   "p_adjusted": 0.023994,
+   "passes_family": true,
+   "robustness": {
+    "without_pandemic": {
+     "n": 19,
+     "mean": 0.332515,
+     "p": 0.004999,
+     "null_sd": 0.12975
+    },
+    "half_0": {
+     "n": 10,
+     "mean": 0.364455,
+     "p": 0.005749,
+     "null_sd": 0.144523
+    },
+    "half_1": {
+     "n": 9,
+     "mean": 0.281006,
+     "p": 0.009748,
+     "null_sd": 0.110378
+    },
+    "convincing": true
+   }
+  },
+  {
+   "id": "lead:search_official_yearly:health",
+   "angle": "lead",
+   "group": "search_official_yearly",
+   "label": "Search before official, health, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "health",
+     "search"
+    ],
+    [
+     "baltimore",
+     "health",
+     "search"
+    ],
+    [
+     "boston",
+     "health",
+     "search"
+    ],
+    [
+     "charlotte",
+     "health",
+     "search"
+    ],
+    [
+     "chicago",
+     "health",
+     "search"
+    ],
+    [
+     "columbus",
+     "health",
+     "search"
+    ],
+    [
+     "dallas",
+     "health",
+     "search"
+    ],
+    [
+     "denver",
+     "health",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "health",
+     "search"
+    ],
+    [
+     "fresno",
+     "health",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "health",
+     "search"
+    ],
+    [
+     "houston",
+     "health",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "health",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "health",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "health",
+     "search"
+    ],
+    [
+     "nashville",
+     "health",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "health",
+     "search"
+    ],
+    [
+     "phoenix",
+     "health",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "health",
+     "search"
+    ],
+    [
+     "san-diego",
+     "health",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "health",
+     "search"
+    ],
+    [
+     "san-jose",
+     "health",
+     "search"
+    ],
+    [
+     "seattle",
+     "health",
+     "search"
+    ],
+    [
+     "tucson",
+     "health",
+     "search"
+    ],
+    [
+     "washington",
+     "health",
+     "search"
+    ]
+   ],
+   "n": 25,
+   "mean": -0.339677,
+   "p": 0.045989,
+   "null_sd": 0.160517,
+   "p_adjusted": 0.114721,
+   "passes_family": false
+  },
+  {
+   "id": "level:search_official_yearly:health",
+   "angle": "same_month",
+   "group": "search_official_yearly",
+   "label": "Search moves with official in the same period, health, yearly or quarterly",
+   "members": [
+    [
+     "austin",
+     "health",
+     "search"
+    ],
+    [
+     "baltimore",
+     "health",
+     "search"
+    ],
+    [
+     "boston",
+     "health",
+     "search"
+    ],
+    [
+     "charlotte",
+     "health",
+     "search"
+    ],
+    [
+     "chicago",
+     "health",
+     "search"
+    ],
+    [
+     "columbus",
+     "health",
+     "search"
+    ],
+    [
+     "dallas",
+     "health",
+     "search"
+    ],
+    [
+     "denver",
+     "health",
+     "search"
+    ],
+    [
+     "fort-worth",
+     "health",
+     "search"
+    ],
+    [
+     "fresno",
+     "health",
+     "search"
+    ],
+    [
+     "hong-kong",
+     "health",
+     "search"
+    ],
+    [
+     "houston",
+     "health",
+     "search"
+    ],
+    [
+     "indianapolis",
+     "health",
+     "search"
+    ],
+    [
+     "jacksonville",
+     "health",
+     "search"
+    ],
+    [
+     "los-angeles",
+     "health",
+     "search"
+    ],
+    [
+     "nashville",
+     "health",
+     "search"
+    ],
+    [
+     "philadelphia",
+     "health",
+     "search"
+    ],
+    [
+     "phoenix",
+     "health",
+     "search"
+    ],
+    [
+     "san-antonio",
+     "health",
+     "search"
+    ],
+    [
+     "san-diego",
+     "health",
+     "search"
+    ],
+    [
+     "san-francisco",
+     "health",
+     "search"
+    ],
+    [
+     "san-jose",
+     "health",
+     "search"
+    ],
+    [
+     "seattle",
+     "health",
+     "search"
+    ],
+    [
+     "tucson",
+     "health",
+     "search"
+    ],
+    [
+     "washington",
+     "health",
+     "search"
+    ]
+   ],
+   "n": 25,
+   "mean": 0.162939,
+   "p": 0.322419,
+   "null_sd": 0.161799,
+   "p_adjusted": 0.446427,
+   "passes_family": false
+  },
+  {
+   "id": "lead:news_official:all",
+   "angle": "lead",
+   "group": "news_official",
+   "label": "News before official (published news only)",
+   "members": [
+    [
+     "new-york",
+     "economy",
+     "news"
+    ],
+    [
+     "new-york",
+     "housing",
+     "news"
+    ],
+    [
+     "new-york",
+     "transport",
+     "news"
+    ]
+   ],
+   "n": 2,
+   "mean": 0.309014,
+   "p": 0.075481,
+   "null_sd": 0.172518,
+   "p_adjusted": 0.150962,
+   "passes_family": false
+  },
+  {
+   "id": "lead:news_search:all",
+   "angle": "lead",
+   "group": "news_search",
+   "label": "News before search (published news only)",
+   "members": [
+    [
+     "new-york",
+     "economy",
+     "news_search"
+    ],
+    [
+     "new-york",
+     "housing",
+     "news_search"
+    ],
+    [
+     "new-york",
+     "transport",
+     "news_search"
+    ],
+    [
+     "new-york",
+     "governance",
+     "news_search"
+    ]
+   ],
+   "n": 4,
+   "mean": 0.195232,
+   "p": 0.008498,
+   "null_sd": 0.080386,
+   "p_adjusted": 0.033292,
+   "passes_family": true,
+   "robustness": {
+    "half_0": {
+     "n": 0
+    },
+    "half_1": {
+     "n": 4,
+     "mean": 0.195232,
+     "p": 0.008498,
+     "null_sd": 0.080386
+    },
+    "convincing": false
+   }
+  }
+ ],
+ "per_pair": [
+  {
+   "group": "search_official_monthly",
+   "city": "austin",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1052,
+   "p_lead": 0.315421,
+   "r_same_period": -0.0306,
+   "p_same_period": 0.79855,
+   "peak_lag_months": 8,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.662384,
+   "p_same_period_adjusted": 0.925217
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "austin",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1355,
+   "p_lead": 0.102974,
+   "r_same_period": 0.8022,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.346619,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "baltimore",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.0053,
+   "p_lead": 0.968008,
+   "r_same_period": 0.308,
+   "p_same_period": 0.030992,
+   "peak_lag_months": 0,
+   "periods_per_lag": 93,
+   "p_lead_adjusted": 0.973804,
+   "p_same_period_adjusted": 0.104134
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "baltimore",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.0263,
+   "p_lead": 0.783554,
+   "r_same_period": 0.7659,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "baltimore",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.3383,
+   "p_lead": 0.033992,
+   "r_same_period": 0.148,
+   "p_same_period": 0.258935,
+   "peak_lag_months": 11,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.208448,
+   "p_same_period_adjusted": 0.483346
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "baltimore",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.3479,
+   "p_lead": 0.012747,
+   "r_same_period": 0.6622,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -2,
+   "periods_per_lag": 95,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "boston",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.354,
+   "p_lead": 0.009248,
+   "r_same_period": 0.0122,
+   "p_same_period": 0.933767,
+   "peak_lag_months": -4,
+   "periods_per_lag": 105,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "boston",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.246,
+   "p_lead": 0.020745,
+   "r_same_period": 0.7901,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "boston",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.1764,
+   "p_lead": 0.395401,
+   "r_same_period": 0.0168,
+   "p_same_period": 0.915271,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.763533,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "boston",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.2136,
+   "p_lead": 0.105224,
+   "r_same_period": 0.6307,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -1,
+   "periods_per_lag": 107,
+   "p_lead_adjusted": 0.346619,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "charlotte",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1399,
+   "p_lead": 0.44064,
+   "r_same_period": -0.21,
+   "p_same_period": 0.176456,
+   "peak_lag_months": 5,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.393375
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "charlotte",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1943,
+   "p_lead": 0.070232,
+   "r_same_period": 0.7374,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.274397,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "chicago",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2287,
+   "p_lead": 0.051487,
+   "r_same_period": 0.7941,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.250737,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "chicago",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": -0.041,
+   "p_lead": 0.845539,
+   "r_same_period": -0.0076,
+   "p_same_period": 0.96076,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.934543,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "chicago",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.3219,
+   "p_lead": 0.028993,
+   "r_same_period": 0.6144,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.196511,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "columbus",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.3179,
+   "p_lead": 0.085479,
+   "r_same_period": -0.2009,
+   "p_same_period": 0.251937,
+   "peak_lag_months": 9,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.326373,
+   "p_same_period_adjusted": 0.475567
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "columbus",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2619,
+   "p_lead": 0.008498,
+   "r_same_period": 0.7925,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "dallas",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.0324,
+   "p_lead": 0.813547,
+   "r_same_period": -0.0815,
+   "p_same_period": 0.588853,
+   "peak_lag_months": 3,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.761302
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "dallas",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1162,
+   "p_lead": 0.177206,
+   "r_same_period": 0.8148,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.458009,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "dallas",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.256,
+   "p_lead": 0.129468,
+   "r_same_period": -0.1109,
+   "p_same_period": 0.430142,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.381589,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "dallas",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.4074,
+   "p_lead": 0.005499,
+   "r_same_period": 0.6508,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -3,
+   "periods_per_lag": 107,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "denver",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.0737,
+   "p_lead": 0.497626,
+   "r_same_period": 0.0074,
+   "p_same_period": 0.950262,
+   "peak_lag_months": -11,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "denver",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.0138,
+   "p_lead": 0.854036,
+   "r_same_period": 0.7716,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 1,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.935221,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "denver",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.3022,
+   "p_lead": 0.36166,
+   "r_same_period": -0.002,
+   "p_same_period": 0.994501,
+   "peak_lag_months": 9,
+   "periods_per_lag": 58,
+   "p_lead_adjusted": 0.738105,
+   "p_same_period_adjusted": 0.994501
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "el-paso",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.3122,
+   "p_lead": 0.109473,
+   "r_same_period": 0.2398,
+   "p_same_period": 0.165709,
+   "peak_lag_months": 6,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.353681,
+   "p_same_period_adjusted": 0.376203
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "el-paso",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2557,
+   "p_lead": 0.021245,
+   "r_same_period": 0.7844,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 224,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fort-worth",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1841,
+   "p_lead": 0.282179,
+   "r_same_period": -0.2511,
+   "p_same_period": 0.123969,
+   "peak_lag_months": -12,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.615664,
+   "p_same_period_adjusted": 0.310848
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fort-worth",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1163,
+   "p_lead": 0.19895,
+   "r_same_period": 0.7983,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.49886,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fort-worth",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.256,
+   "p_lead": 0.129468,
+   "r_same_period": -0.1109,
+   "p_same_period": 0.430142,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.381589,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fort-worth",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.4074,
+   "p_lead": 0.005499,
+   "r_same_period": 0.6508,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -3,
+   "periods_per_lag": 107,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fresno",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.2997,
+   "p_lead": 0.061735,
+   "r_same_period": -0.0306,
+   "p_same_period": 0.850537,
+   "peak_lag_months": 11,
+   "periods_per_lag": 102,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "fresno",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.0711,
+   "p_lead": 0.494126,
+   "r_same_period": 0.7306,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "hong-kong",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.2905,
+   "p_lead": 0.165459,
+   "r_same_period": 0.5795,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 1,
+   "periods_per_lag": 224,
+   "p_lead_adjusted": 0.434329,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "hong-kong",
+   "issue": "housing",
+   "indicator": "Private rent index",
+   "lead_score": 0.161,
+   "p_lead": 0.460385,
+   "r_same_period": 0.1485,
+   "p_same_period": 0.338165,
+   "peak_lag_months": 3,
+   "periods_per_lag": 237,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.585689
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "hong-kong",
+   "issue": "environment",
+   "indicator": "NO2 and PM10 air pollution",
+   "lead_score": 0.1028,
+   "p_lead": 0.104724,
+   "r_same_period": 0.2198,
+   "p_same_period": 0.006998,
+   "peak_lag_months": -12,
+   "periods_per_lag": 233,
+   "p_lead_adjusted": 0.346619,
+   "p_same_period_adjusted": 0.027342
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "hong-kong",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices excluding housing",
+   "lead_score": 0.011,
+   "p_lead": 0.950512,
+   "r_same_period": 0.5178,
+   "p_same_period": 0.002249,
+   "peak_lag_months": 1,
+   "periods_per_lag": 216,
+   "p_lead_adjusted": 0.967794,
+   "p_same_period_adjusted": 0.008998
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "houston",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1905,
+   "p_lead": 0.052237,
+   "r_same_period": 0.805,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.250737,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "houston",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.3133,
+   "p_lead": 0.045489,
+   "r_same_period": 0.2747,
+   "p_same_period": 0.052737,
+   "peak_lag_months": 8,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.232851,
+   "p_same_period_adjusted": 0.16046
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "houston",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.4468,
+   "p_lead": 0.010997,
+   "r_same_period": 0.5772,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -4,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "indianapolis",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.3176,
+   "p_lead": 0.006998,
+   "r_same_period": 0.7629,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "jacksonville",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1707,
+   "p_lead": 0.062234,
+   "r_same_period": 0.7489,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "los-angeles",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.144,
+   "p_lead": 0.449388,
+   "r_same_period": 0.1367,
+   "p_same_period": 0.44014,
+   "peak_lag_months": 5,
+   "periods_per_lag": 82,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "los-angeles",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.0106,
+   "p_lead": 0.895026,
+   "r_same_period": 0.828,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "los-angeles",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.4921,
+   "p_lead": 0.006248,
+   "r_same_period": -0.0945,
+   "p_same_period": 0.577856,
+   "peak_lag_months": 11,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.758435
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "los-angeles",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.3727,
+   "p_lead": 0.023244,
+   "r_same_period": 0.5933,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "nashville",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.0849,
+   "p_lead": 0.483879,
+   "r_same_period": -0.123,
+   "p_same_period": 0.370157,
+   "peak_lag_months": -12,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "safety",
+   "indicator": "Felony complaints",
+   "lead_score": -0.0421,
+   "p_lead": 0.666833,
+   "r_same_period": 0.5035,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.873642,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.1406,
+   "p_lead": 0.099975,
+   "r_same_period": 0.8312,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 237,
+   "p_lead_adjusted": 0.346619,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "housing",
+   "indicator": "People in city shelters",
+   "lead_score": -0.3842,
+   "p_lead": 0.022244,
+   "r_same_period": -0.1064,
+   "p_same_period": 0.469383,
+   "peak_lag_months": -7,
+   "periods_per_lag": 180,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "transport",
+   "indicator": "Subway on-time performance",
+   "lead_score": -0.1511,
+   "p_lead": 0.432392,
+   "r_same_period": 0.3697,
+   "p_same_period": 0.042989,
+   "peak_lag_months": 1,
+   "periods_per_lag": 159,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.138888
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "environment",
+   "indicator": "PM2.5 air pollution",
+   "lead_score": 0.0323,
+   "p_lead": 0.56136,
+   "r_same_period": 0.2267,
+   "p_same_period": 0.002,
+   "peak_lag_months": 0,
+   "periods_per_lag": 220,
+   "p_lead_adjusted": 0.789403,
+   "p_same_period_adjusted": 0.008193
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "health",
+   "indicator": "Deaths from all causes",
+   "lead_score": 0.0617,
+   "p_lead": 0.636591,
+   "r_same_period": 0.0114,
+   "p_same_period": 0.949263,
+   "peak_lag_months": 2,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.86949,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "new-york",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices excluding shelter",
+   "lead_score": -0.3413,
+   "p_lead": 0.034741,
+   "r_same_period": 0.6317,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.208448,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "philadelphia",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.0175,
+   "p_lead": 0.903024,
+   "r_same_period": 0.2595,
+   "p_same_period": 0.07823,
+   "peak_lag_months": 0,
+   "periods_per_lag": 104,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.211979
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "philadelphia",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.257,
+   "p_lead": 0.021245,
+   "r_same_period": 0.8221,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "philadelphia",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.2168,
+   "p_lead": 0.24044,
+   "r_same_period": 0.2304,
+   "p_same_period": 0.147463,
+   "peak_lag_months": 7,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.561026,
+   "p_same_period_adjusted": 0.353912
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "philadelphia",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.3571,
+   "p_lead": 0.009498,
+   "r_same_period": 0.6435,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "phoenix",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1931,
+   "p_lead": 0.515871,
+   "r_same_period": -0.0921,
+   "p_same_period": 0.684829,
+   "peak_lag_months": 5,
+   "periods_per_lag": 81,
+   "p_lead_adjusted": 0.766493,
+   "p_same_period_adjusted": 0.852231
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "phoenix",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2117,
+   "p_lead": 0.044489,
+   "r_same_period": 0.7382,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.232851,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "phoenix",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.1177,
+   "p_lead": 0.757061,
+   "r_same_period": -0.2085,
+   "p_same_period": 0.529618,
+   "peak_lag_months": 12,
+   "periods_per_lag": 58,
+   "p_lead_adjusted": 0.902625,
+   "p_same_period_adjusted": 0.717546
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-antonio",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1928,
+   "p_lead": 0.306173,
+   "r_same_period": 0.1155,
+   "p_same_period": 0.465884,
+   "peak_lag_months": 4,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.659451,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-antonio",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2442,
+   "p_lead": 0.014496,
+   "r_same_period": 0.7984,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-diego",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.2357,
+   "p_lead": 0.024994,
+   "r_same_period": 0.1707,
+   "p_same_period": 0.1982,
+   "peak_lag_months": 6,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.190861,
+   "p_same_period_adjusted": 0.411082
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-diego",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.0215,
+   "p_lead": 0.757561,
+   "r_same_period": 0.8287,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.902625,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-diego",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.2408,
+   "p_lead": 0.52012,
+   "r_same_period": -0.0557,
+   "p_same_period": 0.850287,
+   "peak_lag_months": 12,
+   "periods_per_lag": 58,
+   "p_lead_adjusted": 0.766493,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-francisco",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.2169,
+   "p_lead": 0.037491,
+   "r_same_period": 0.7177,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 1,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.217187,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-francisco",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": -0.0683,
+   "p_lead": 0.725569,
+   "r_same_period": -0.2993,
+   "p_same_period": 0.065234,
+   "peak_lag_months": -2,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.896291,
+   "p_same_period_adjusted": 0.183354
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-francisco",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.2963,
+   "p_lead": 0.070232,
+   "r_same_period": 0.6432,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.274397,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-jose",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.1412,
+   "p_lead": 0.499625,
+   "r_same_period": 0.1094,
+   "p_same_period": 0.554861,
+   "peak_lag_months": -1,
+   "periods_per_lag": 81,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.73399
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "san-jose",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.1947,
+   "p_lead": 0.056236,
+   "r_same_period": 0.681,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 1,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "seattle",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.2452,
+   "p_lead": 0.138215,
+   "r_same_period": 0.3469,
+   "p_same_period": 0.028993,
+   "peak_lag_months": 0,
+   "periods_per_lag": 105,
+   "p_lead_adjusted": 0.3989,
+   "p_same_period_adjusted": 0.099404
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "seattle",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2555,
+   "p_lead": 0.017496,
+   "r_same_period": 0.7145,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "seattle",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": 0.154,
+   "p_lead": 0.437891,
+   "r_same_period": -0.0895,
+   "p_same_period": 0.589103,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.761302
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "seattle",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.3299,
+   "p_lead": 0.034491,
+   "r_same_period": 0.5588,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -2,
+   "periods_per_lag": 106,
+   "p_lead_adjusted": 0.208448,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "tucson",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": 0.0522,
+   "p_lead": 0.84179,
+   "r_same_period": -0.0575,
+   "p_same_period": 0.779555,
+   "peak_lag_months": 4,
+   "periods_per_lag": 72,
+   "p_lead_adjusted": 0.934543,
+   "p_same_period_adjusted": 0.915841
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "tucson",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2815,
+   "p_lead": 0.018745,
+   "r_same_period": 0.7282,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "washington",
+   "issue": "safety",
+   "indicator": "Violent crime",
+   "lead_score": -0.2239,
+   "p_lead": 0.433142,
+   "r_same_period": 0.0404,
+   "p_same_period": 0.842789,
+   "peak_lag_months": -7,
+   "periods_per_lag": 92,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "washington",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.0726,
+   "p_lead": 0.528368,
+   "r_same_period": 0.7141,
+   "p_same_period": 0.00025,
+   "peak_lag_months": 0,
+   "periods_per_lag": 225,
+   "p_lead_adjusted": 0.771877,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "washington",
+   "issue": "housing",
+   "indicator": "Rents",
+   "lead_score": -0.0708,
+   "p_lead": 0.670832,
+   "r_same_period": -0.3383,
+   "p_same_period": 0.063234,
+   "peak_lag_months": 12,
+   "periods_per_lag": 213,
+   "p_lead_adjusted": 0.873642,
+   "p_same_period_adjusted": 0.183161
+  },
+  {
+   "group": "search_official_monthly",
+   "city": "washington",
+   "issue": "cost_of_living",
+   "indicator": "Consumer prices",
+   "lead_score": -0.5575,
+   "p_lead": 0.001,
+   "r_same_period": 0.6441,
+   "p_same_period": 0.00025,
+   "peak_lag_months": -3,
+   "periods_per_lag": 107,
+   "p_lead_adjusted": 0.167958,
+   "p_same_period_adjusted": 0.001077
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "austin",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.5612,
+   "p_lead": 0.420895,
+   "r_same_period": 0.2519,
+   "p_same_period": 0.450887,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "austin",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.1341,
+   "p_lead": 0.738315,
+   "r_same_period": 0.2211,
+   "p_same_period": 0.380905,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.902625,
+   "p_same_period_adjusted": 0.609448
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "austin",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": 0.064,
+   "p_lead": 0.886028,
+   "r_same_period": 0.2049,
+   "p_same_period": 0.465134,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "baltimore",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.183,
+   "p_lead": 0.563859,
+   "r_same_period": 0.3014,
+   "p_same_period": 0.246188,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.789403,
+   "p_same_period_adjusted": 0.469996
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "baltimore",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.0862,
+   "p_lead": 0.857286,
+   "r_same_period": 0.22,
+   "p_same_period": 0.462884,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.935221,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "baltimore",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.283,
+   "p_lead": 0.341915,
+   "r_same_period": 0.169,
+   "p_same_period": 0.446388,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.709156,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "berlin",
+   "issue": "safety",
+   "indicator": "Murders and violent deaths",
+   "lead_score": 0.3688,
+   "p_lead": 0.389653,
+   "r_same_period": -0.2042,
+   "p_same_period": 0.442139,
+   "peak_lag_months": -12,
+   "periods_per_lag": 18,
+   "p_lead_adjusted": 0.761182,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "berlin",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.7348,
+   "p_lead": 0.04174,
+   "r_same_period": 0.1825,
+   "p_same_period": 0.471632,
+   "peak_lag_months": 12,
+   "periods_per_lag": 17,
+   "p_lead_adjusted": 0.232851,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "berlin",
+   "issue": "transport",
+   "indicator": "Road deaths per 10,000 people",
+   "lead_score": -0.1252,
+   "p_lead": 0.661085,
+   "r_same_period": -0.0244,
+   "p_same_period": 0.908523,
+   "peak_lag_months": -12,
+   "periods_per_lag": 17,
+   "p_lead_adjusted": 0.873642,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "boston",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.1129,
+   "p_lead": 0.809048,
+   "r_same_period": 0.4285,
+   "p_same_period": 0.098475,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.254521
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "boston",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.5433,
+   "p_lead": 0.231442,
+   "r_same_period": 0.5013,
+   "p_same_period": 0.024994,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.548229,
+   "p_same_period_adjusted": 0.087478
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "boston",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": 0.0428,
+   "p_lead": 0.932767,
+   "r_same_period": -0.0687,
+   "p_same_period": 0.83804,
+   "peak_lag_months": 12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.95859,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "brussels",
+   "issue": "safety",
+   "indicator": "Murders and violent deaths",
+   "lead_score": 0.0873,
+   "p_lead": 0.904024,
+   "r_same_period": 0.0247,
+   "p_same_period": 0.956011,
+   "peak_lag_months": 12,
+   "periods_per_lag": 8,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "brussels",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": -0.2684,
+   "p_lead": 0.656086,
+   "r_same_period": 0.2841,
+   "p_same_period": 0.420145,
+   "peak_lag_months": 0,
+   "periods_per_lag": 11,
+   "p_lead_adjusted": 0.873642,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "brussels",
+   "issue": "transport",
+   "indicator": "Road deaths per 10,000 people",
+   "lead_score": 0.2846,
+   "p_lead": 0.455636,
+   "r_same_period": 0.3556,
+   "p_same_period": 0.137716,
+   "peak_lag_months": 12,
+   "periods_per_lag": 17,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.340238
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "budapest",
+   "issue": "transport",
+   "indicator": "Road deaths per 10,000 people",
+   "lead_score": 0.2139,
+   "p_lead": 0.549863,
+   "r_same_period": -0.0244,
+   "p_same_period": 0.929018,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.789403,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "charlotte",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.2707,
+   "p_lead": 0.642089,
+   "r_same_period": 0.1224,
+   "p_same_period": 0.710572,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.869928,
+   "p_same_period_adjusted": 0.867479
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "charlotte",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.0779,
+   "p_lead": 0.890527,
+   "r_same_period": 0.2741,
+   "p_same_period": 0.36166,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "charlotte",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.3213,
+   "p_lead": 0.456136,
+   "r_same_period": -0.0834,
+   "p_same_period": 0.774556,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.915841
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "chicago",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.8459,
+   "p_lead": 0.087478,
+   "r_same_period": 0.3276,
+   "p_same_period": 0.299425,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.326585,
+   "p_same_period_adjusted": 0.52951
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "chicago",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.1867,
+   "p_lead": 0.677331,
+   "r_same_period": 0.3672,
+   "p_same_period": 0.23919,
+   "peak_lag_months": -12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.87515,
+   "p_same_period_adjusted": 0.467255
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "chicago",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.4878,
+   "p_lead": 0.250687,
+   "r_same_period": 0.385,
+   "p_same_period": 0.155211,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.568818,
+   "p_same_period_adjusted": 0.362159
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "columbus",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.3179,
+   "p_lead": 0.500375,
+   "r_same_period": 0.0624,
+   "p_same_period": 0.828543,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "columbus",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.2869,
+   "p_lead": 0.515371,
+   "r_same_period": 0.3641,
+   "p_same_period": 0.217446,
+   "peak_lag_months": -12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.766493,
+   "p_same_period_adjusted": 0.440131
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "columbus",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.2858,
+   "p_lead": 0.467883,
+   "r_same_period": 0.0796,
+   "p_same_period": 0.742564,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.897488
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "dallas",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.438,
+   "p_lead": 0.315421,
+   "r_same_period": 0.3573,
+   "p_same_period": 0.140965,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.662384,
+   "p_same_period_adjusted": 0.343219
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "dallas",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.551,
+   "p_lead": 0.128968,
+   "r_same_period": 0.2053,
+   "p_same_period": 0.374406,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.381589,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "dallas",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.6337,
+   "p_lead": 0.093477,
+   "r_same_period": 0.221,
+   "p_same_period": 0.462634,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.334129,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "denver",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.7457,
+   "p_lead": 0.058485,
+   "r_same_period": -0.0734,
+   "p_same_period": 0.806548,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.928083
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "denver",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.1197,
+   "p_lead": 0.809548,
+   "r_same_period": 0.4093,
+   "p_same_period": 0.107973,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.27484
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "denver",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.3221,
+   "p_lead": 0.47938,
+   "r_same_period": -0.3222,
+   "p_same_period": 0.276681,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.510795
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "el-paso",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.1231,
+   "p_lead": 0.692827,
+   "r_same_period": -0.057,
+   "p_same_period": 0.797051,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.87515,
+   "p_same_period_adjusted": 0.925217
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fort-worth",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.3224,
+   "p_lead": 0.364659,
+   "r_same_period": -0.0992,
+   "p_same_period": 0.707073,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.738105,
+   "p_same_period_adjusted": 0.867479
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fort-worth",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.551,
+   "p_lead": 0.128968,
+   "r_same_period": 0.2053,
+   "p_same_period": 0.374406,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.381589,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fort-worth",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.626,
+   "p_lead": 0.253437,
+   "r_same_period": 0.0082,
+   "p_same_period": 0.981755,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.568818,
+   "p_same_period_adjusted": 0.987633
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fresno",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.1573,
+   "p_lead": 0.791302,
+   "r_same_period": -0.4447,
+   "p_same_period": 0.177956,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.393375
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fresno",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.4355,
+   "p_lead": 0.142464,
+   "r_same_period": 0.1784,
+   "p_same_period": 0.437891,
+   "peak_lag_months": -12,
+   "periods_per_lag": 18,
+   "p_lead_adjusted": 0.3989,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "fresno",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.5686,
+   "p_lead": 0.045739,
+   "r_same_period": 0.0671,
+   "p_same_period": 0.770307,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.232851,
+   "p_same_period_adjusted": 0.915841
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "hamburg",
+   "issue": "safety",
+   "indicator": "Murders and violent deaths",
+   "lead_score": 0.5093,
+   "p_lead": 0.126968,
+   "r_same_period": 0.5041,
+   "p_same_period": 0.049238,
+   "peak_lag_months": 12,
+   "periods_per_lag": 18,
+   "p_lead_adjusted": 0.381589,
+   "p_same_period_adjusted": 0.153184
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "hamburg",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.99,
+   "p_lead": 0.020245,
+   "r_same_period": 0.3339,
+   "p_same_period": 0.32017,
+   "peak_lag_months": 12,
+   "periods_per_lag": 17,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.560297
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "hamburg",
+   "issue": "transport",
+   "indicator": "Road deaths per 10,000 people",
+   "lead_score": 0.0315,
+   "p_lead": 0.928018,
+   "r_same_period": 0.2795,
+   "p_same_period": 0.192702,
+   "peak_lag_months": 0,
+   "periods_per_lag": 17,
+   "p_lead_adjusted": 0.95859,
+   "p_same_period_adjusted": 0.404674
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "hong-kong",
+   "issue": "health",
+   "indicator": "Specialist outpatient waiting time",
+   "lead_score": -0.1811,
+   "p_lead": 0.805299,
+   "r_same_period": -0.4834,
+   "p_same_period": 0.231942,
+   "peak_lag_months": 0,
+   "periods_per_lag": 21,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.463884
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "houston",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.7696,
+   "p_lead": 0.026993,
+   "r_same_period": 0.2908,
+   "p_same_period": 0.282179,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.196511,
+   "p_same_period_adjusted": 0.515284
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "houston",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.1421,
+   "p_lead": 0.755561,
+   "r_same_period": 0.5042,
+   "p_same_period": 0.048988,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.902625,
+   "p_same_period_adjusted": 0.153184
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "houston",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.0989,
+   "p_lead": 0.822794,
+   "r_same_period": 0.4611,
+   "p_same_period": 0.053487,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.927714,
+   "p_same_period_adjusted": 0.16046
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "indianapolis",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.4792,
+   "p_lead": 0.216946,
+   "r_same_period": -0.0289,
+   "p_same_period": 0.91852,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.528216,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "indianapolis",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.0929,
+   "p_lead": 0.815796,
+   "r_same_period": 0.5219,
+   "p_same_period": 0.058735,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.926039,
+   "p_same_period_adjusted": 0.173115
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "indianapolis",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.3013,
+   "p_lead": 0.476131,
+   "r_same_period": 0.3901,
+   "p_same_period": 0.15871,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.365251
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "jacksonville",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.2156,
+   "p_lead": 0.495126,
+   "r_same_period": 0.1345,
+   "p_same_period": 0.627093,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.786206
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "jacksonville",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.5485,
+   "p_lead": 0.15846,
+   "r_same_period": 0.1732,
+   "p_same_period": 0.47963,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.422561,
+   "p_same_period_adjusted": 0.655105
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "los-angeles",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 1.049,
+   "p_lead": 0.056236,
+   "r_same_period": 0.4018,
+   "p_same_period": 0.208948,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.428088
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "los-angeles",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.4845,
+   "p_lead": 0.142214,
+   "r_same_period": -0.0318,
+   "p_same_period": 0.899275,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.3989,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "los-angeles",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.2496,
+   "p_lead": 0.511872,
+   "r_same_period": 0.3854,
+   "p_same_period": 0.085979,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.766493,
+   "p_same_period_adjusted": 0.225694
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "nashville",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.1294,
+   "p_lead": 0.71882,
+   "r_same_period": 0.3495,
+   "p_same_period": 0.188203,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.894532,
+   "p_same_period_adjusted": 0.40395
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "nashville",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.1355,
+   "p_lead": 0.756061,
+   "r_same_period": 0.7299,
+   "p_same_period": 0.001,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.902625,
+   "p_same_period_adjusted": 0.004199
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "nashville",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.2517,
+   "p_lead": 0.654336,
+   "r_same_period": 0.4939,
+   "p_same_period": 0.068983,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.873642,
+   "p_same_period_adjusted": 0.189985
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "philadelphia",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.1804,
+   "p_lead": 0.60035,
+   "r_same_period": 0.2341,
+   "p_same_period": 0.376156,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.833544,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "philadelphia",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.3632,
+   "p_lead": 0.490377,
+   "r_same_period": 0.6602,
+   "p_same_period": 0.009248,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.035309
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "philadelphia",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.2359,
+   "p_lead": 0.55961,
+   "r_same_period": 0.154,
+   "p_same_period": 0.542114,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.789403,
+   "p_same_period_adjusted": 0.728602
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "phoenix",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.4116,
+   "p_lead": 0.424394,
+   "r_same_period": 0.49,
+   "p_same_period": 0.08148,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.217279
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "phoenix",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.5273,
+   "p_lead": 0.153212,
+   "r_same_period": 0.443,
+   "p_same_period": 0.04024,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.415154,
+   "p_same_period_adjusted": 0.132555
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-antonio",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.8377,
+   "p_lead": 0.091727,
+   "r_same_period": -0.0154,
+   "p_same_period": 0.96026,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.334129,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-antonio",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.0067,
+   "p_lead": 0.988003,
+   "r_same_period": 0.3363,
+   "p_same_period": 0.293677,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.988003,
+   "p_same_period_adjusted": 0.524869
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-diego",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.3906,
+   "p_lead": 0.544364,
+   "r_same_period": 0.5922,
+   "p_same_period": 0.016746,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.788389,
+   "p_same_period_adjusted": 0.059857
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-diego",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.3119,
+   "p_lead": 0.436141,
+   "r_same_period": 0.0502,
+   "p_same_period": 0.830542,
+   "peak_lag_months": -12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.940068
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-diego",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.395,
+   "p_lead": 0.231692,
+   "r_same_period": 0.2888,
+   "p_same_period": 0.153712,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.548229,
+   "p_same_period_adjusted": 0.362159
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-francisco",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.035,
+   "p_lead": 0.935766,
+   "r_same_period": 0.216,
+   "p_same_period": 0.397151,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.95859,
+   "p_same_period_adjusted": 0.629446
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-francisco",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.6263,
+   "p_lead": 0.029243,
+   "r_same_period": 0.1412,
+   "p_same_period": 0.468133,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.196511,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-jose",
+   "issue": "housing",
+   "indicator": "Median rent",
+   "lead_score": 0.132,
+   "p_lead": 0.687328,
+   "r_same_period": -0.2908,
+   "p_same_period": 0.189953,
+   "peak_lag_months": 0,
+   "periods_per_lag": 16,
+   "p_lead_adjusted": 0.87515,
+   "p_same_period_adjusted": 0.40395
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-jose",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.2754,
+   "p_lead": 0.484879,
+   "r_same_period": 0.6417,
+   "p_same_period": 0.009498,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.035458
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-jose",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": -0.3665,
+   "p_lead": 0.274431,
+   "r_same_period": 0.2657,
+   "p_same_period": 0.352162,
+   "peak_lag_months": -12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.606638,
+   "p_same_period_adjusted": 0.603706
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "san-jose",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.6778,
+   "p_lead": 0.060485,
+   "r_same_period": -0.0704,
+   "p_same_period": 0.752812,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.255009,
+   "p_same_period_adjusted": 0.903374
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "seattle",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.0571,
+   "p_lead": 0.88028,
+   "r_same_period": 0.0179,
+   "p_same_period": 0.938765,
+   "peak_lag_months": 12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.943329,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "seattle",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.0635,
+   "p_lead": 0.869533,
+   "r_same_period": 0.0432,
+   "p_same_period": 0.905524,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.942461,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "seattle",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.5056,
+   "p_lead": 0.253937,
+   "r_same_period": 0.3346,
+   "p_same_period": 0.23869,
+   "peak_lag_months": 0,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.568818,
+   "p_same_period_adjusted": 0.467255
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "sofia",
+   "issue": "transport",
+   "indicator": "Road deaths per 10,000 people",
+   "lead_score": 0.1788,
+   "p_lead": 0.627093,
+   "r_same_period": 0.2353,
+   "p_same_period": 0.285679,
+   "peak_lag_months": 0,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.863538,
+   "p_same_period_adjusted": 0.516065
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "tucson",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": -0.3741,
+   "p_lead": 0.372157,
+   "r_same_period": 0.3503,
+   "p_same_period": 0.185954,
+   "peak_lag_months": -12,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.744314,
+   "p_same_period_adjusted": 0.40395
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "tucson",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.4409,
+   "p_lead": 0.190202,
+   "r_same_period": 0.1072,
+   "p_same_period": 0.602599,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.484152,
+   "p_same_period_adjusted": 0.766945
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "washington",
+   "issue": "transport",
+   "indicator": "Commute time",
+   "lead_score": 0.0739,
+   "p_lead": 0.845039,
+   "r_same_period": 0.4807,
+   "p_same_period": 0.065484,
+   "peak_lag_months": 0,
+   "periods_per_lag": 15,
+   "p_lead_adjusted": 0.934543,
+   "p_same_period_adjusted": 0.183354
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "washington",
+   "issue": "environment",
+   "indicator": "Air quality index (median day)",
+   "lead_score": 0.2914,
+   "p_lead": 0.381655,
+   "r_same_period": 0.1493,
+   "p_same_period": 0.554611,
+   "peak_lag_months": 12,
+   "periods_per_lag": 19,
+   "p_lead_adjusted": 0.754329,
+   "p_same_period_adjusted": 0.73399
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "washington",
+   "issue": "health",
+   "indicator": "Without health insurance",
+   "lead_score": -0.024,
+   "p_lead": 0.963009,
+   "r_same_period": 0.1205,
+   "p_same_period": 0.712572,
+   "peak_lag_months": -12,
+   "periods_per_lag": 12,
+   "p_lead_adjusted": 0.973804,
+   "p_same_period_adjusted": 0.867479
+  },
+  {
+   "group": "search_official_yearly",
+   "city": "zagreb",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.994,
+   "p_lead": 0.148213,
+   "r_same_period": 0.058,
+   "p_same_period": 0.904274,
+   "peak_lag_months": 12,
+   "periods_per_lag": 9,
+   "p_lead_adjusted": 0.408193,
+   "p_same_period_adjusted": 0.972335
+  },
+  {
+   "group": "news_official",
+   "city": "new-york",
+   "issue": "economy",
+   "indicator": "Unemployment rate",
+   "lead_score": 0.6801,
+   "p_lead": 0.015746,
+   "r_same_period": 0.1376,
+   "p_same_period": 0.623344,
+   "peak_lag_months": 8,
+   "periods_per_lag": 45,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.786206
+  },
+  {
+   "group": "news_official",
+   "city": "new-york",
+   "issue": "transport",
+   "indicator": "Subway on-time performance",
+   "lead_score": -0.0621,
+   "p_lead": 0.715321,
+   "r_same_period": -0.1292,
+   "p_same_period": 0.433642,
+   "peak_lag_months": 9,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.894532,
+   "p_same_period_adjusted": 0.649461
+  },
+  {
+   "group": "news_search",
+   "city": "new-york",
+   "issue": "economy",
+   "indicator": "search share",
+   "lead_score": 0.6356,
+   "p_lead": 0.013247,
+   "r_same_period": 0.2367,
+   "p_same_period": 0.367658,
+   "peak_lag_months": 8,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.185954,
+   "p_same_period_adjusted": 0.607637
+  },
+  {
+   "group": "news_search",
+   "city": "new-york",
+   "issue": "housing",
+   "indicator": "search share",
+   "lead_score": 0.0622,
+   "p_lead": 0.690327,
+   "r_same_period": 0.0992,
+   "p_same_period": 0.59985,
+   "peak_lag_months": -3,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.87515,
+   "p_same_period_adjusted": 0.766945
+  },
+  {
+   "group": "news_search",
+   "city": "new-york",
+   "issue": "transport",
+   "indicator": "search share",
+   "lead_score": -0.0701,
+   "p_lead": 0.489378,
+   "r_same_period": 0.1825,
+   "p_same_period": 0.242689,
+   "peak_lag_months": -10,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.764209,
+   "p_same_period_adjusted": 0.468641
+  },
+  {
+   "group": "news_search",
+   "city": "new-york",
+   "issue": "governance",
+   "indicator": "search share",
+   "lead_score": 0.1532,
+   "p_lead": 0.216446,
+   "r_same_period": 0.3594,
+   "p_same_period": 0.010747,
+   "peak_lag_months": 4,
+   "periods_per_lag": 46,
+   "p_lead_adjusted": 0.528216,
+   "p_same_period_adjusted": 0.039251
+  }
+ ],
+ "descriptive": {
+  "search_official_monthly": {
+   "pairs": 84,
+   "pooled_lead": {
+    "n": 80,
+    "mean": -0.054226,
+    "p": 0.208198,
+    "null_sd": 0.042833
+   },
+   "pooled_same_period": {
+    "n": 80,
+    "mean": 0.435912,
+    "p": 0.00025,
+    "null_sd": 0.076845
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     -11,
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "mean_r": [
+     -0.0449,
+     0.0051,
+     0.0569,
+     0.1137,
+     0.1678,
+     0.21,
+     0.2395,
+     0.2753,
+     0.316,
+     0.3445,
+     0.3691,
+     0.4017,
+     0.467,
+     0.4282,
+     0.3577,
+     0.2982,
+     0.2434,
+     0.1891,
+     0.1525,
+     0.1072,
+     0.063,
+     0.0312,
+     -0.0078,
+     -0.0469,
+     -0.1026
+    ],
+    "peak_lag_months": 0
+   },
+   "pooled_lead_without_pandemic": {
+    "n": 76,
+    "mean": -0.017438,
+    "p": 0.767308,
+    "null_sd": 0.056922
+   }
+  },
+  "search_official_yearly": {
+   "pairs": 83,
+   "pooled_lead": {
+    "n": 82,
+    "mean": -0.00708,
+    "p": 0.935016,
+    "null_sd": 0.069764
+   },
+   "pooled_same_period": {
+    "n": 82,
+    "mean": 0.216946,
+    "p": 0.002999,
+    "null_sd": 0.078121
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     0,
+     12
+    ],
+    "mean_r": [
+     0.1416,
+     0.1444,
+     0.1402
+    ],
+    "peak_lag_months": 0
+   },
+   "pooled_lead_without_pandemic": {
+    "n": 78,
+    "mean": -0.061271,
+    "p": 0.549613,
+    "null_sd": 0.086504
+   }
+  },
+  "news_official": {
+   "pairs": 3,
+   "pooled_lead": {
+    "n": 2,
+    "mean": 0.309014,
+    "p": 0.075481,
+    "null_sd": 0.172518
+   },
+   "pooled_same_period": {
+    "n": 2,
+    "mean": 0.00432,
+    "p": 0.975256,
+    "null_sd": 0.15595
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     -11,
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "mean_r": [
+     -0.0097,
+     -0.0449,
+     -0.0997,
+     -0.1208,
+     -0.0993,
+     -0.1247,
+     -0.1763,
+     -0.1088,
+     -0.0778,
+     -0.0489,
+     -0.087,
+     -0.0313,
+     0.0043,
+     0.043,
+     0.1833,
+     0.2806,
+     0.1544,
+     0.1772,
+     0.3138,
+     0.3356,
+     0.3381,
+     0.398,
+     0.35,
+     0.1857,
+     0.1288
+    ],
+    "peak_lag_months": 9
+   }
+  },
+  "news_search": {
+   "pairs": 4,
+   "pooled_lead": {
+    "n": 4,
+    "mean": 0.195232,
+    "p": 0.008498,
+    "null_sd": 0.080386
+   },
+   "pooled_same_period": {
+    "n": 4,
+    "mean": 0.221648,
+    "p": 0.025244,
+    "null_sd": 0.099386
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     -11,
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "mean_r": [
+     -0.1488,
+     -0.1083,
+     -0.0623,
+     -0.1043,
+     -0.1763,
+     0.081,
+     0.1105,
+     -0.0234,
+     0.0132,
+     0.0742,
+     -0.0082,
+     0.1272,
+     0.2216,
+     0.1469,
+     0.1141,
+     0.2081,
+     0.3122,
+     0.1974,
+     0.163,
+     0.2806,
+     0.2228,
+     0.2409,
+     0.1851,
+     0.0888,
+     0.0661
+    ],
+    "peak_lag_months": 4
+   }
+  },
+  "news_official_gate_failed_included": {
+   "pairs": 16,
+   "pooled_lead": {
+    "n": 12,
+    "mean": 0.077133,
+    "p": 0.194701,
+    "null_sd": 0.058446
+   },
+   "pooled_same_period": {
+    "n": 12,
+    "mean": 0.081415,
+    "p": 0.463384,
+    "null_sd": 0.10462
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     -11,
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "mean_r": [
+     0.059,
+     0.04,
+     0.0572,
+     -0.0056,
+     0.0046,
+     0.0399,
+     0.0873,
+     0.1314,
+     0.1189,
+     0.1703,
+     0.1884,
+     0.1915,
+     0.1472,
+     0.2106,
+     0.2381,
+     0.2595,
+     0.2276,
+     0.2163,
+     0.1982,
+     0.156,
+     0.1575,
+     0.1435,
+     0.1185,
+     0.1111,
+     0.0737
+    ],
+    "peak_lag_months": 3
+   }
+  },
+  "news_search_gate_failed_included": {
+   "pairs": 14,
+   "pooled_lead": {
+    "n": 14,
+    "mean": 0.107015,
+    "p": 0.034741,
+    "null_sd": 0.050881
+   },
+   "pooled_same_period": {
+    "n": 14,
+    "mean": 0.119092,
+    "p": 0.028243,
+    "null_sd": 0.055472
+   },
+   "mean_profile": {
+    "lag_months": [
+     -12,
+     -11,
+     -10,
+     -9,
+     -8,
+     -7,
+     -6,
+     -5,
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "mean_r": [
+     -0.0847,
+     -0.0515,
+     -0.0108,
+     -0.0168,
+     -0.0112,
+     0.0471,
+     0.0922,
+     0.0279,
+     0.0924,
+     0.1442,
+     0.066,
+     0.1507,
+     0.2829,
+     0.2238,
+     0.1785,
+     0.2055,
+     0.2219,
+     0.1901,
+     0.1481,
+     0.2046,
+     0.1431,
+     0.1442,
+     0.1442,
+     0.0626,
+     -0.0631
+    ],
+    "peak_lag_months": 0
+   }
+  }
+ },
+ "search_sources": {
+  "hong-kong": {
+   "file": "v3/data/search/hong-kong.json",
+   "sha256": "1187f0dd4773b3e752299676cf943c1eebb5f8e6f6d2ef24f7c1a2c9fa8db177"
+  },
+  "london": {
+   "file": "v3/data/search/london.json",
+   "sha256": "70eca74c96ef7a4451955263965ac8f953100f7b7e7237400ff47eacecf640e6"
+  },
+  "new-york": {
+   "file": "v3/data/search/new-york.json",
+   "sha256": "f40131521d301edaa597efe3294e7a4487f4379708c60eae6862a7337f23a6e9"
+  },
+  "adana": {
+   "file": "staged/search/adana.json",
+   "sha256": "b3acc7d7400ba0613c356bced8315f0a798d3ce5cb403337a26944e272c9e445"
+  },
+  "addis-ababa": {
+   "file": "staged/search/addis-ababa.json",
+   "sha256": "90b4c8c90c64208c74e5fabb4b5b6a81ed81d1cd8e8f87409af6733724fd477e"
+  },
+  "alexandria": {
+   "file": "staged/search/alexandria.json",
+   "sha256": "8eddef6c7cfcb38a44cfe35a74c03e87cf15424536e46eab163009f07ad6a49a"
+  },
+  "ankara": {
+   "file": "staged/search/ankara.json",
+   "sha256": "f73e72d73d34247048c86e16279a00c5e3af99b0d3c14de44cd0574680627b74"
+  },
+  "antalya": {
+   "file": "staged/search/antalya.json",
+   "sha256": "dfed78ba923c163679f7df7e3999062479bfaf1914b534633ce4d8b6c94ea686"
+  },
+  "ashgabat": {
+   "file": "staged/search/ashgabat.json",
+   "sha256": "22f56208962a1dbfa91826944d94cc0120154af7cc9ab6bf17fb9baa8568e8be"
+  },
+  "asuncion": {
+   "file": "staged/search/asuncion.json",
+   "sha256": "096181df8d5654d5b6c4c52f1fec3f3343c1c329fa105bae775336e8a76f8fff"
+  },
+  "austin": {
+   "file": "staged/search/austin.json",
+   "sha256": "550aa69304c9c5118f1940c01c8927fa28008721df574205a0452e8cf8d51caf"
+  },
+  "baltimore": {
+   "file": "staged/search/baltimore.json",
+   "sha256": "9a964b69163ce152af829c2f524b305a3051e259e79ec186eeb4d620ebc586fa"
+  },
+  "bamako": {
+   "file": "staged/search/bamako.json",
+   "sha256": "3c970fe01ce034db67dd2e83a6f30d70361c16c53b42349a42e6ae5dbea2e923"
+  },
+  "bangkok": {
+   "file": "staged/search/bangkok.json",
+   "sha256": "8565dcc5b262593382676ee850c93441926f958826445e4fdbb298f96fa5fb57"
+  },
+  "bangui": {
+   "file": "staged/search/bangui.json",
+   "sha256": "2f3aeea840fd53c9d652e432d09fd2bf97d962602be52d3abcd95c7edca90292"
+  },
+  "beirut": {
+   "file": "staged/search/beirut.json",
+   "sha256": "3827502201c14df086b407dbd57549a0fa86dbaa9d7a1acc7bda9e4cfd659119"
+  },
+  "berlin": {
+   "file": "staged/search/berlin.json",
+   "sha256": "6ac6df919e527f1c25ebdc830cc54b33910348323607ce62a2ac15cac2d9af8d"
+  },
+  "bogota": {
+   "file": "staged/search/bogota.json",
+   "sha256": "3b5cdb5548338d9d2a97999cb856c41459a2a9cec10c70cdfc1b9256fd8a72ca"
+  },
+  "boston": {
+   "file": "staged/search/boston.json",
+   "sha256": "8b3f1c46f6a590482c79f32de4803f6a326bb91ae86a0b822cd7a36e68398b43"
+  },
+  "brasilia": {
+   "file": "staged/search/brasilia.json",
+   "sha256": "c9a0546a525f72db4dca71583efa04382221742aa4859d886762ac6d49067230"
+  },
+  "brazzaville": {
+   "file": "staged/search/brazzaville.json",
+   "sha256": "39f9d3565c86d189a358c3ca20ef4d493a89bd242975d03a4e8a62a45d9946f4"
+  },
+  "brussels": {
+   "file": "staged/search/brussels.json",
+   "sha256": "59271e6b7c6c7caa2bc41d281c7467739ebcee2748d09713e50ffcc736b46f81"
+  },
+  "bucharest": {
+   "file": "staged/search/bucharest.json",
+   "sha256": "4aa56447a79846c574a407ed2f513681277cf60581c787b3f23433571ea5d8ff"
+  },
+  "budapest": {
+   "file": "staged/search/budapest.json",
+   "sha256": "763946c2cc963579754540ca5f9ad601c2dfa57a1f57582a8564111d009f57b0"
+  },
+  "buenos-aires": {
+   "file": "staged/search/buenos-aires.json",
+   "sha256": "6713137122c0377170a10b8da6e39848cb8d5c788ec77e3c9484b58ac0d6acb6"
+  },
+  "bujumbura": {
+   "file": "staged/search/bujumbura.json",
+   "sha256": "5b6ba4b5accf7ca4b06b4f0bfdfd88c80a9aadb770e96c4696132a1bfccc07df"
+  },
+  "bursa": {
+   "file": "staged/search/bursa.json",
+   "sha256": "6ebbfd249b517671913e59b35307666668736c229651b75b94fd703ff1b4fdcd"
+  },
+  "busan": {
+   "file": "staged/search/busan.json",
+   "sha256": "730d9c4f619b3c4e2c1890940d6f525338b7895e47c47f49ffed2403c27ef2be"
+  },
+  "cairo": {
+   "file": "staged/search/cairo.json",
+   "sha256": "5ec1906fb9c1925c25c48ffbe72346cef0f19465e0599b9e6c115021f3fcd419"
+  },
+  "callao": {
+   "file": "staged/search/callao.json",
+   "sha256": "35e471d038a41b3e30e7f422fcfb02727077fd801c8d3d858ff19faa20ba77cb"
+  },
+  "charlotte": {
+   "file": "staged/search/charlotte.json",
+   "sha256": "63b6b271c1123dab7f5e56865d9ff32c3e3751be41b5afda5776c6e1d696ed43"
+  },
+  "chicago": {
+   "file": "staged/search/chicago.json",
+   "sha256": "9219cd58578305b3e97f069d864e5fc485301b078ec2bed12fcd0ec254be3781"
+  },
+  "chisinau": {
+   "file": "staged/search/chisinau.json",
+   "sha256": "ae971c5abcf0a651e3a764843425bd5dc1133694e0a25222b2be71f66bc4f7d6"
+  },
+  "columbus": {
+   "file": "staged/search/columbus.json",
+   "sha256": "abc5c220d044cac1dc66a3d1a890ab8ede2270e52a89ede445d235d288fc828a"
+  },
+  "conakry": {
+   "file": "staged/search/conakry.json",
+   "sha256": "54ad489dbf1338c56666ed1536f09cf89da21dfe7623a9a893357b956993bbf9"
+  },
+  "cotonou": {
+   "file": "staged/search/cotonou.json",
+   "sha256": "e7faaa396a8ffd6628be6254b5f601c155bae42f2073f85979d7d08a58b766fb"
+  },
+  "daegu": {
+   "file": "staged/search/daegu.json",
+   "sha256": "13ee5078503f8a160c2b0977f89906edbea53676bbf797d421526d7f49f7edca"
+  },
+  "daejeon": {
+   "file": "staged/search/daejeon.json",
+   "sha256": "56c29d1fac4dc91286c0225778bb7144b4b84a0f08f6b29352fb5ae7649e89b2"
+  },
+  "dallas": {
+   "file": "staged/search/dallas.json",
+   "sha256": "55614bc01c566089bce2fc33a0a68e13af6c3dc36fcd6ded7a1a64b2a0fc7533"
+  },
+  "damascus": {
+   "file": "staged/search/damascus.json",
+   "sha256": "286fe4f718bddfadf7a2c8d424978129fa9630c08f347ec02071e903625950ab"
+  },
+  "delhi": {
+   "file": "staged/search/delhi.json",
+   "sha256": "af43fa951f90d9f2c88e45a76cec3d239aad0e09250af0a18be82a67eb724297"
+  },
+  "denver": {
+   "file": "staged/search/denver.json",
+   "sha256": "802bd17885b5c95c655f6a1043e001c6072f43e3368a65d85166e121d1301869"
+  },
+  "diyarbakir": {
+   "file": "staged/search/diyarbakir.json",
+   "sha256": "aa722966a65685a5777ea10669a75de9abc467862d9f9130ac6843e55618db0c"
+  },
+  "djibouti": {
+   "file": "staged/search/djibouti.json",
+   "sha256": "e975aaa0c294b95a17f478aa10d7d01e7c26d82bf1bb058254eb76fb7ab140e4"
+  },
+  "dubai": {
+   "file": "staged/search/dubai.json",
+   "sha256": "f1227941e18b318f1612dd7e3d3bda9fae7346f2498b1dc4d2d006ebf36c2d18"
+  },
+  "el-paso": {
+   "file": "staged/search/el-paso.json",
+   "sha256": "675f849650f55ecd3b664beab833c240163531cb13f33a68faec2147a4db5da8"
+  },
+  "erzurum": {
+   "file": "staged/search/erzurum.json",
+   "sha256": "27ba96ecd1df1e8daaa7d923bf4196ce41fbd0c6aa790328864a6ea8831f878e"
+  },
+  "eskisehir": {
+   "file": "staged/search/eskisehir.json",
+   "sha256": "851ef634e9d8f86e4ca47518f9137f4e1bca611fb2e75de01c9acb8742b988de"
+  },
+  "fort-worth": {
+   "file": "staged/search/fort-worth.json",
+   "sha256": "50b946fd3b6caceffccc7d4fb4248594b2358cb7579753566d665eeec0e943f2"
+  },
+  "fresno": {
+   "file": "staged/search/fresno.json",
+   "sha256": "efbe4ca58b2620aa8944c867844f03a13bff17b0b17a803b6ddf96a8e31af8ab"
+  },
+  "gaziantep": {
+   "file": "staged/search/gaziantep.json",
+   "sha256": "62ee56a6a53d3345d3a0a2a50acf95e000e66486e4c9697ca9dea18dd0138cfd"
+  },
+  "gwangju": {
+   "file": "staged/search/gwangju.json",
+   "sha256": "850fbab0aca8c87611b81db0ffee8b37ff642c803c51cd32120a1fa58a3af90a"
+  },
+  "hamburg": {
+   "file": "staged/search/hamburg.json",
+   "sha256": "ce0a76334e6b32204374d9a8ecd1ff11f182ce09725aaf686efa02f427ebed0e"
+  },
+  "hanoi": {
+   "file": "staged/search/hanoi.json",
+   "sha256": "481cf9f98e88f802d28c5c997b71f016da19d660e6c8e66cf5957147da7fef13"
+  },
+  "havana": {
+   "file": "staged/search/havana.json",
+   "sha256": "ca8a15177059435dd838e1f5b873bcb72c45f5424e04da9d41478f3632c95b2a"
+  },
+  "houston": {
+   "file": "staged/search/houston.json",
+   "sha256": "47c5d878343596664f59dd260165b6a81a0915b8ec011a5365a1006c27c80bb8"
+  },
+  "incheon": {
+   "file": "staged/search/incheon.json",
+   "sha256": "a0fa35f86ab87cc8d1bbd9fa48517466ff80d1916ed1bfaecc59b40b9edab7be"
+  },
+  "indianapolis": {
+   "file": "staged/search/indianapolis.json",
+   "sha256": "c2da74e263984c06ab565fb9c7dee234ac070a319eba8af6592c88fd1c120fd1"
+  },
+  "islamabad": {
+   "file": "staged/search/islamabad.json",
+   "sha256": "adf5408bb98bc768dbbe2907864601f66a969d5e2b60bd2f81c8d8d7ecc724c4"
+  },
+  "istanbul": {
+   "file": "staged/search/istanbul.json",
+   "sha256": "34dceeaed91f04472f7ef0da1a73f1f74f4abde28910b5b23877f7c3bf416f80"
+  },
+  "izmir": {
+   "file": "staged/search/izmir.json",
+   "sha256": "375e378e88b1e20b61f1deff2b269c5ff533a9c23c02c06df84341a6e12b4c8e"
+  },
+  "jacksonville": {
+   "file": "staged/search/jacksonville.json",
+   "sha256": "12da4cb24bb1edb6d4e4afbd7f93e45a7ed8fbb64d70cf3a542bdfb74e66b244"
+  },
+  "jakarta": {
+   "file": "staged/search/jakarta.json",
+   "sha256": "108f1e380e76ee5c5c4306b9eab785745bc49b472e76a70b18bbbeef3d7b4be4"
+  },
+  "kaohsiung": {
+   "file": "staged/search/kaohsiung.json",
+   "sha256": "f2d128ea03079f5862f7df2a5d3080875bdfce33f6a1e7272bd3d456c6b6ec24"
+  },
+  "kayseri": {
+   "file": "staged/search/kayseri.json",
+   "sha256": "8adf554a8811365c50ea5ccccfbb6b6c9b7ba660c7c7b7594b57edc0d4073a8a"
+  },
+  "kigali": {
+   "file": "staged/search/kigali.json",
+   "sha256": "7cc2d887b870a328abcbc950414b0d32b2c5df916d6fbed99029e3f7ed01344d"
+  },
+  "kinshasa": {
+   "file": "staged/search/kinshasa.json",
+   "sha256": "893dc2443252075384f717f80a0ca5c54d5fce429381a0c7effdaf5a0c050f33"
+  },
+  "konya": {
+   "file": "staged/search/konya.json",
+   "sha256": "a0bea911277db61db8c401f1109ae145961b0d3cbc794f2ea15b86504551b59d"
+  },
+  "kuala-lumpur": {
+   "file": "staged/search/kuala-lumpur.json",
+   "sha256": "80229126cefdd94fa45ffe58e83024f00ce9cbee3b8aaf25c5c4ac9e91fcf108"
+  },
+  "kyiv": {
+   "file": "staged/search/kyiv.json",
+   "sha256": "76c538c9bfc76350df7395ebd378433a645006bea6f11c45b30d56a1638105c1"
+  },
+  "los-angeles": {
+   "file": "staged/search/los-angeles.json",
+   "sha256": "1f5446d29ec6c9a6bb1b8b6353b5db11bfcce3fa7a7a224a0740c248ef042568"
+  },
+  "macau": {
+   "file": "staged/search/macau.json",
+   "sha256": "08290f89a24bd3a581237ecde18eb43474b481dbe11a43c47749645ba2ed131e"
+  },
+  "malatya": {
+   "file": "staged/search/malatya.json",
+   "sha256": "7650d2eec3f0d57ada2ec87fb04f6a15346bfdd31b3742f9403bdaeefcec2772"
+  },
+  "maputo": {
+   "file": "staged/search/maputo.json",
+   "sha256": "4ed6ff159437600ddc7eb2a0d61716d88f9a236be4db29cb87d79cc97659cbf5"
+  },
+  "mersin": {
+   "file": "staged/search/mersin.json",
+   "sha256": "06bc5db9cf960ad425b613308442926a87080b78c370ec901e95155a4659e3ed"
+  },
+  "mexico-city": {
+   "file": "staged/search/mexico-city.json",
+   "sha256": "34c1e36f3b5fc3de418bb051ebb932ec6b753a3e2c6167fb3282006ccd72b230"
+  },
+  "mogadishu": {
+   "file": "staged/search/mogadishu.json",
+   "sha256": "b9231382c10d758a07e11a004b3aa0b52ac787c02d6687c95e3fa4af843f99c4"
+  },
+  "montevideo": {
+   "file": "staged/search/montevideo.json",
+   "sha256": "3c47f8aef340971f2bc47ba13128ec3b0948bedbdf6fbd93f0709c167fcb4fe1"
+  },
+  "moscow": {
+   "file": "staged/search/moscow.json",
+   "sha256": "9c5623070c1e0c92fb8e3750d19a93c5006566cb10b58f40ab3967ecdedaf539"
+  },
+  "nashville": {
+   "file": "staged/search/nashville.json",
+   "sha256": "68a46e9ee4c357e40183e304c79c2ff064967d87a11aa74f8aa906e6b888b5bb"
+  },
+  "ndjamena": {
+   "file": "staged/search/ndjamena.json",
+   "sha256": "38d419c21c7fef07efd5639af6ca81a1c48df2ccacf0173039de73bacb3d54a4"
+  },
+  "niamey": {
+   "file": "staged/search/niamey.json",
+   "sha256": "30bad2572507df8c550503a014f08a105e7efa42a47f3ac574d80f47e40e7236"
+  },
+  "oslo": {
+   "file": "staged/search/oslo.json",
+   "sha256": "950369db6400ebf695875ed9071ae3e807dad1febe67b2b0d1236ccf8fd285ce"
+  },
+  "philadelphia": {
+   "file": "staged/search/philadelphia.json",
+   "sha256": "b783f6356d0f2ddc097c48920d8a375d7c5bf0c3a65befd856f7e4d0658cfccc"
+  },
+  "phnom-penh": {
+   "file": "staged/search/phnom-penh.json",
+   "sha256": "25d68dd191e5c12fb4c7e8ccbfeab03ca9e37e5cef1a2e95aae194b2d99273e2"
+  },
+  "phoenix": {
+   "file": "staged/search/phoenix.json",
+   "sha256": "7ffedd937f2ae8c64512cfe78f548331b393a2def204ad3f5581979240977eeb"
+  },
+  "port-said": {
+   "file": "staged/search/port-said.json",
+   "sha256": "42090847bc7b6f1a544ea3f25abc45181b269c4f0f1b41c7ad9161a015a61406"
+  },
+  "prague": {
+   "file": "staged/search/prague.json",
+   "sha256": "715724c6f19e401e4f1b7a358858b1b3e92a50e4b1d93f7bc13a9d9351dc11df"
+  },
+  "riga": {
+   "file": "staged/search/riga.json",
+   "sha256": "996f5758dcc6367a7790ac152d802ae8e07653acad2f7f32d9f6bfa240426b69"
+  },
+  "saint-petersburg": {
+   "file": "staged/search/saint-petersburg.json",
+   "sha256": "f94a28cb4e37beda9b372852cf7fcab9607f1fc55ad2d832a7d041f58a488499"
+  },
+  "san-antonio": {
+   "file": "staged/search/san-antonio.json",
+   "sha256": "b1f09b168331487ed315efd4e5843177b99319066232c356bd6ff3d3d3b32c9a"
+  },
+  "san-diego": {
+   "file": "staged/search/san-diego.json",
+   "sha256": "d7f82c8aa0cf28d02735d04e6a79afb009d3645f8b36a23793b042a1312f2e1f"
+  },
+  "san-francisco": {
+   "file": "staged/search/san-francisco.json",
+   "sha256": "54857390476d3669cd907ddf1427984f7f6b20aee99c6348e1a16aceaaebea61"
+  },
+  "san-jose": {
+   "file": "staged/search/san-jose.json",
+   "sha256": "ea94132f887fb4f9b31dee7d963ad2acf38b792524900fa81250c264547a1f4b"
+  },
+  "sanaa": {
+   "file": "staged/search/sanaa.json",
+   "sha256": "76c7ab89fcfd70f783a2a45c8e0a2ecefc30979eb1dade6ff8ebe3396352e151"
+  },
+  "santo-domingo": {
+   "file": "staged/search/santo-domingo.json",
+   "sha256": "eb09cb2eb7e12823c3f690cef9b233474c2d9bf783debabc6664c1f4405c8877"
+  },
+  "seattle": {
+   "file": "staged/search/seattle.json",
+   "sha256": "d1b7c5645f24e79f63cc87e337c21fa2084679845f0859b4ba23e832c918571f"
+  },
+  "seoul": {
+   "file": "staged/search/seoul.json",
+   "sha256": "0c7ae11cdbfd3962ac8f70fc37d261a5d85cac264ce191c095b38d0ba4435bcd"
+  },
+  "sevastopol": {
+   "file": "staged/search/sevastopol.json",
+   "sha256": "2ac01d5cbca0982d31d21cb14cd0b54c1eec506ed7e84dbf2026b1c6ba5a1b28"
+  },
+  "singapore": {
+   "file": "staged/search/singapore.json",
+   "sha256": "d8acf6352bd33f6b63ebaa52c84ef3817a57b82860b830fcf7e41da26967d426"
+  },
+  "sofia": {
+   "file": "staged/search/sofia.json",
+   "sha256": "7491df4113e0d5859901acb4d35a58bfd5817c063ea357f8ca92fa782dfa89d5"
+  },
+  "suez": {
+   "file": "staged/search/suez.json",
+   "sha256": "1f59a37f71bab3d98a51182483762cb2421ebb7b36311e510ed4c11d5d817f13"
+  },
+  "taichung": {
+   "file": "staged/search/taichung.json",
+   "sha256": "e0f86223a4108127e147015c7deda9c6616bae8957cb0755ff53ca4af9d73c6e"
+  },
+  "tainan": {
+   "file": "staged/search/tainan.json",
+   "sha256": "6137c1840ff67c9003ce084902be330bd774dfdc16ae01de1ade537a6e9f4549"
+  },
+  "taipei": {
+   "file": "staged/search/taipei.json",
+   "sha256": "ec772dbef99456738fa25fbc450f97946bf89977b0b18dbb05795e0a25d5e78e"
+  },
+  "tbilisi": {
+   "file": "staged/search/tbilisi.json",
+   "sha256": "0332506c715576feab11c5b29abbf1b97f372c8abfcc7c0ce952641d9549d4fd"
+  },
+  "tokyo": {
+   "file": "staged/search/tokyo.json",
+   "sha256": "76be50eb044a7b25323377b2ce2882d3b45b2dbe2ff4a18687d8c1956345337e"
+  },
+  "tucson": {
+   "file": "staged/search/tucson.json",
+   "sha256": "d3e784158d4e4a6bb17b16555fb765f761ed5c5f407e5c5f7fa53b8b3aaf5b44"
+  },
+  "ulan-bator": {
+   "file": "staged/search/ulan-bator.json",
+   "sha256": "d1ac79f83e30061dab05256ab8c07088694f3f55284f3b284f0b1efc33e7c14b"
+  },
+  "ulsan": {
+   "file": "staged/search/ulsan.json",
+   "sha256": "18ac242025d2fb5ad8eeae14bd44f0f311447f7a16892a871cab99b39cc04276"
+  },
+  "van": {
+   "file": "staged/search/van.json",
+   "sha256": "d4a0aa2fffb33a2ae4d9132d25bdcd82ea35b3cd1fcb08684ef01460be4d9663"
+  },
+  "vienna": {
+   "file": "staged/search/vienna.json",
+   "sha256": "4c29ceb1d7f2ecbdd86742e4329cd8ea3655cccb6c60e30cae8589b23dd315fb"
+  },
+  "washington": {
+   "file": "staged/search/washington.json",
+   "sha256": "ecf2110d2db74981a420817056f492cf0712aa3cd3a3b754b1c95beefbffaefb"
+  },
+  "yerevan": {
+   "file": "staged/search/yerevan.json",
+   "sha256": "17dda5db90157c7d03962c375ad55b94133e766a9d044001b7d57a5b69fdff14"
+  },
+  "zagreb": {
+   "file": "staged/search/zagreb.json",
+   "sha256": "2520c2c31ca15fa3ff19d5b7990a2e99235472f867f38661633aacab7470cd1a"
+  }
+ }
+}

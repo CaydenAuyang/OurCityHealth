@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.4"
+VERSION = "1.5"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -705,6 +705,7 @@ GAPS = obj(
                 "fdr": NUM,
                 "pairs_tested": {"type": "integer"},
                 "pairs_flagged": {"type": "integer"},
+                "observations": {"type": "string"},  # 1.5
             }
         ),
         "tests": arr(
@@ -725,6 +726,18 @@ GAPS = obj(
                     "voice": {"enum": ["news", "search"]},
                     **GAP_RUN,
                     "published": BOOL,
+                }
+            )
+        ),
+        # Stretches in which the drawn lines parted: a description, not a test (1.5).
+        "observations": arr(
+            obj(
+                {
+                    "issue": ISSUE_ID,
+                    "voice": {"enum": ["news", "search"]},
+                    "published": BOOL,
+                    **{k: v for k, v in GAP_RUN.items() if k not in ("score", "p")},
+                    "confirmed": BOOL,
                 }
             )
         ),
