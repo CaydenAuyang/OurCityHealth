@@ -304,7 +304,10 @@ try {
       ym(parsed[parsed.length - 1]) === d2.slice(0, 7) &&
       parsed.length === expectedMonths();
     check.legend = seen.legend;
-    check.legend_ok = seen.legend.length === items.length && seen.legend.every((l, i) => norm(l) === norm(items[i]));
+    // A chart with one set draws no legend table, so an empty legend is right for one-set jobs.
+    check.legend_ok =
+      (items.length === 1 && seen.legend.length === 0) ||
+      (seen.legend.length === items.length && seen.legend.every((l, i) => norm(l) === norm(items[i])));
     check.page_averages = seen.averages;
     check.filters_ok = seen.category_shown === "All categories" && seen.property_shown === "Web Search";
     check.title_ok = seen.title === "Interest over time";
@@ -315,7 +318,7 @@ try {
     if (!check.geo_ok) result.problems.push(`geography shown "${seen.geo_shown}" (url geo=${check.url_geo}), wanted ${geo}`);
     if (!check.range_ok) result.problems.push(`date range: picker "${seen.date_shown}", ${parsed.length} points ${check.first_point} to ${check.last_point}; wanted ${expectedDatePickerText()} and ${expectedMonths()} months`);
     if (!check.monthly) result.problems.push("chart points are not one per month");
-    if (!check.legend_ok) result.problems.push("chart legend does not list the five sets");
+    if (!check.legend_ok) result.problems.push(`chart legend does not list the ${items.length} set(s)`);
     if (!check.filters_ok) result.problems.push(`filters: category "${seen.category_shown}", search type "${seen.property_shown}"`);
     if (!check.title_ok) result.problems.push(`chart title "${seen.title}"`);
     if (seen.nExport !== 1) result.problems.push(`found ${seen.nExport} CSV buttons in the chart`);
