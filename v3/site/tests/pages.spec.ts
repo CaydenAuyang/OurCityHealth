@@ -1189,9 +1189,21 @@ test.describe('a page that arrives in pieces', () => {
         const w = window as unknown as Paints;
         const markers = document.querySelectorAll('#opened');
         const opening = markers[0]?.parentElement;
+        // The words in a form field (the front door's "your city") sit in the browser's own closed
+        // shadow tree, so when they are the largest thing the entry names no element. Such an entry
+        // is the opening's only if every field showing on the first screen is in the opening.
+        const fields = [...document.querySelectorAll<HTMLElement>('input, textarea, select')].filter((f) => {
+          const r = f.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(f).visibility !== 'hidden';
+        });
+        const fieldIsOpening = fields.length > 0 && fields.every((f) => !!opening?.contains(f));
         return {
           first: w.__first,
-          largest: w.__largest.map((l) => ({ at: l.at, inside: !!l.el && !!opening?.contains(l.el), text: (l.el?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) })),
+          largest: w.__largest.map((l) => ({
+            at: l.at,
+            inside: l.el ? !!opening?.contains(l.el) : fieldIsOpening,
+            text: l.el ? (l.el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) : '(the words in a form field)',
+          })),
           waitsFor: document.querySelector('head > link[rel="expect"][blocking="render"]')?.getAttribute('href'),
           markers: markers.length,
           // The marker closes the opening block: nothing the visitor sees comes after it in there.
