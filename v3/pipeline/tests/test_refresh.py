@@ -535,3 +535,9 @@ def test_news_runs_the_key_check_even_when_no_month_is_due(monkeypatch):
     monkeypatch.setattr(news_monthly, "check_keys", refused)
     s = runner.run_news("2026-12-09")
     assert s["outcome"] == "failed" and "cannot write tables" in s["summary"]
+
+
+def test_a_rerun_pushes_to_a_branch_of_its_own():
+    """Re-run all jobs keeps the run id, so the data branch also carries the attempt number."""
+    wf = (runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text()
+    assert 'branch="refresh/data-$version-run${{ github.run_id }}-${{ github.run_attempt }}"' in wf

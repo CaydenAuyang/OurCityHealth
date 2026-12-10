@@ -963,6 +963,8 @@ headline finding. Two changes follow on every issue page.
 - **Role for the service account.** BigQuery Job User on the project plus BigQuery Data Editor on the dataset `och_v3_news` only. The step never creates a dataset, so no project-wide data role is needed.
 - **A publisher that does not answer is not a mismatch.** In the same test run the FBI crime site returned 503s while the source check ran. Two drawn values came back empty and were scored as mismatches, which held the data pull request and opened two issues (official-check, tests) for something that was not wrong with the data. Now an unanswered request (network error, 429 or 5xx after retries) is recorded under `unreachable` and the next value in that source's seeded draw takes its place, up to three times the sample size. A source that cannot reach ten answered values is marked unreachable and fails nothing; the fetch step already reports a source that is down. A value the source answers differently, or answers without, is still a mismatch. The draw is now a seeded shuffle of each source's pool, so the values checked differ from earlier runs for the same seed; the check is still repeatable.
 
+- **A re-run gets its own data branch.** Cayden added the role and pressed Re-run all jobs on the failed run. News passed, but the push was refused: the second attempt reused the first attempt's branch `refresh/data-2026.12.1-run48408145455` (issue 45). The branch name now ends in the run attempt number as well as the run id, which is what the failure issue tells the maintainer to press.
+
 ## Exploring angles in the three voices (2026-12-09)
 
 Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is

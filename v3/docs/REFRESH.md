@@ -13,7 +13,7 @@ On the 3rd at 06:17 UTC, `.github/workflows/v3-refresh.yml` runs `python -m och_
 5. **Build.** Rebuilds `v3/data/`, validates it against the contract, and rewrites the coverage and stale tables.
 6. **Check.** Draws ten values per source and compares them with the publishers (`official check`). A request the publisher does not answer (network error, 429 or 5xx after retries) is not a mismatch: the next value in the draw takes its place, and a source that stays down is marked unreachable and left to the fetch step.
 
-Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>`, and opens a pull request into the branch it ran on.
+Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>-run<run id>-<attempt>` (so a second run that day, or Re-run all jobs, gets a branch of its own), and opens a pull request into the branch it ran on.
 
 ## Stale data hides itself
 
