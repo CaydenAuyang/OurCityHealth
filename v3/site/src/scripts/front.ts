@@ -69,7 +69,14 @@ const begin = (): void => {
   // No WebGL: the still picture is brought into the page now. Where the canvas runs it is never fetched.
   if (!globe.ok) {
     const kept = host.querySelector<HTMLTemplateElement>('template[data-earth-still]');
-    if (kept) host.prepend(kept.content.cloneNode(true));
+    if (kept) {
+      // The copy names its files in data attributes, so no browser's look-ahead fetches a picture
+      // that is never shown (Firefox did). They become real addresses here, the source first.
+      const copy = kept.content.cloneNode(true) as DocumentFragment;
+      copy.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((s) => (s.srcset = s.dataset.srcset ?? ''));
+      copy.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((i) => (i.src = i.dataset.src ?? ''));
+      host.prepend(copy);
+    }
   }
   const still = reduced();
   const q = <T extends Element>(s: string): T => host.querySelector<T>(s)!;
@@ -304,16 +311,17 @@ const begin = (): void => {
     // A name typed before the places arrived is looked up now.
     if (lights.length && input.value.trim()) find();
   });
-  const image = (async (): Promise<void> => {
+  const picture = async (): Promise<void> => {
     if (!globe.ok) return;
     const big = globe.maxTexture >= 4096 && Math.max(innerWidth, innerHeight) * (devicePixelRatio || 1) > 1100;
     const url = `${base()}globe/night-${big ? 4096 : 2048}.webp`;
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error('no image');
-      const picture = await createImageBitmap(await res.blob());
+      const bitmap = await createImageBitmap(await res.blob());
       await data;
-      globe.setImage(picture);
+      globe.setImage(bitmap);
+      bitmap.close();
     } catch {
       await new Promise<void>((resolve) => {
         const img = new Image();
@@ -327,7 +335,21 @@ const begin = (): void => {
         img.src = url;
       });
     }
-  })();
+  };
+  const image = picture();
+  // The browser can take the Earth's graphics memory away and hand it back empty (a phone does
+  // it to a page left in the background). The globe makes its programs again by itself; the
+  // lights and the image are put back from here, the image from the browser's cache, and the
+  // picture is drawn again although nothing in the view has changed.
+  globe.restored = () => {
+    globe.setLights(lights);
+    drawn = '';
+    wake();
+    void picture().then(() => {
+      drawn = '';
+      wake();
+    });
+  };
   // The one thing that moves by itself: the lights come on, region by region, in a second and a half.
   void Promise.all([image, data]).then(() => {
     if (!globe.ok) return;
@@ -695,14 +717,31 @@ const begin = (): void => {
   };
   // How far the ground under the hand moves for one pixel, near the middle of the picture.
   const degPerPx = (): number => 130 / home.f;
+  // A finger's press is not yet the Earth's: it may be the start of a scroll of the page, which the
+  // browser takes when the finger sets off up or down (touch-action in front.css). Until the finger
+  // has gone eight pixels the press changes nothing, so a scroll leaves the Earth, its lines and its
+  // label exactly as they were.
+  let waiting = false;
+  const take = (): void => {
+    waiting = false;
+    // A hand on the Earth takes over from a city stepped to with the keys.
+    if (!host.classList.contains('is-finding')) ask(undefined);
+    turning?.stop();
+  };
+  // The press ends with nothing chosen and nothing set gliding.
+  const drop = (e: PointerEvent): void => {
+    dragging = waiting = false;
+    velLon = velLat = 0;
+    host.classList.remove('is-dragging');
+    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  };
   canvas.addEventListener('pointerdown', (e) => {
     if (flying) return;
     dragging = true;
     moved = 0;
     velLon = velLat = 0;
-    // A hand on the Earth takes over from a city stepped to with the keys.
-    if (!host.classList.contains('is-finding')) ask(undefined);
-    turning?.stop();
+    waiting = e.pointerType === 'touch';
+    if (!waiting) take();
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     host.classList.add('is-dragging');
@@ -731,6 +770,16 @@ const begin = (): void => {
     const now = performance.now();
     const dx = e.clientX - last.x;
     const dy = e.clientY - last.y;
+    if (waiting) {
+      // Measured from the press: `last` stays where the finger came down until the choice is made.
+      if (Math.abs(dx) + Math.abs(dy) <= 8) return;
+      // Up or down is the page's scroll. The Earth lets go; the browser's cancel may follow.
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drop(e);
+        return;
+      }
+      take();
+    }
     const dt = Math.max(8, now - last.t) / 1000;
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 8) used();
@@ -743,6 +792,13 @@ const begin = (): void => {
   });
   const release = (e: PointerEvent): void => {
     if (!dragging) return;
+    // The browser took the finger for a scroll of the page.
+    if (e.type === 'pointercancel') {
+      drop(e);
+      return;
+    }
+    // A finger that came down and went up where it was: a tap, which is the Earth's.
+    if (waiting) take();
     dragging = false;
     host.classList.remove('is-dragging');
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
@@ -753,6 +809,14 @@ const begin = (): void => {
     const px = e.clientX - r.left;
     const py = e.clientY - r.top;
     let pick = hover && hover.page >= 0 ? hover : undefined;
+    // A finger has no drop to say which light it is on. The city the three lines run to is the one
+    // the label offers to open, so a tap on or beside its ring opens that city, even where a
+    // neighbour's light lies a little nearer: on a phone Philadelphia and Boston sit under New
+    // York's ring, and a tap where the lines end used to open Philadelphia.
+    if (!pick && e.pointerType !== 'mouse' && tie && tie.page >= 0) {
+      const p = project(tie.lat, tie.lon, view, cam);
+      if (p.front && Math.hypot(p.x - px, p.y - py) < 24) pick = tie;
+    }
     if (!pick) {
       let best = e.pointerType === 'mouse' ? 26 : 44;
       for (const l of lights) {

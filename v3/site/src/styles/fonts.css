@@ -1,28 +1,10 @@
 /* Type. Two families, both variable in weight and width, self-hosted.
-   Where two files of a family hold the same letter the browser takes the one declared last, so
-   the order matters: the full Latin Extended files first (a net, rarely fetched), then Latin,
-   then, in fonts-names.css, the small cut of extended letters the city names use. With Latin
-   Extended declared after Latin, the dotless i of Diyarbakır fetched the whole 318 KB file. */
-@font-face {
-  font-family: 'Noto Serif Display Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62.5% 100%;
-  src: url('@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-ext-wdth-normal.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Archivo Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url('@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
-    U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+   Each letter is answered by one file. These are the full Latin files, a net behind the cut ones
+   in fonts-latin.css, which are declared later and so are chosen first. The Latin Extended
+   letters are in fonts-names.css: the small cut the city names use, and the full files as a net
+   for any other extended letter, with the cut's letters taken out of the net's range. (With the
+   same letter claimed by both, Firefox fetched the full file as well, and before the cut existed
+   the dotless i of Diyarbakır fetched the whole 318 KB file.) */
 @font-face {
   font-family: 'Noto Serif Display Variable';
   font-style: normal;

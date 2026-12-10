@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--seed", type=int, help="random seed for check (default: from the date)")
     o.add_argument("--name", default="probe", help="probe list in config/official/ (probe only)")
     al = sub.add_parser("alignment", help="score alignment and gaps on made-up series (Thread 7)")
-    al.add_argument("action", choices=["calibrate"])
+    al.add_argument("action", choices=["calibrate", "detect"])
     al.add_argument("--trials", type=int, default=400, help="made-up pairs per row")
     from .news import run as news_run
 
@@ -58,8 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         return cli.run(args)
 
     if args.cmd == "alignment":
-        from .alignment import calibrate
+        from .alignment import calibrate, detect
 
+        if args.action == "detect":
+            return detect.main(trials=args.trials)
         return calibrate.main(trials=args.trials)
 
     if args.cmd == "build":

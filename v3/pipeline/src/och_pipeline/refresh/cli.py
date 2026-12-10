@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 from pathlib import Path
 
 from . import runner as RN
@@ -48,4 +49,9 @@ def main(args) -> int:
 
     out = github.publish(args.repo, args.head, args.base, rec, args.run_url)
     print(json.dumps(out, indent=1))
+    # Tells the workflow whether to deploy: a merge made with GITHUB_TOKEN starts no push run.
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a", encoding="utf-8") as fh:
+            fh.write(f"merged={'true' if out.get('merged') else 'false'}\n")
     return 0

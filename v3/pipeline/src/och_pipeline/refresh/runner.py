@@ -64,11 +64,50 @@ def secret_names() -> list[str]:
     )
 
 
+# Fields of a service-account key that are not secret and appear in ordinary log lines (the
+# project id names every BigQuery table). Every other field is masked on its own.
+PUBLIC_FIELDS = {
+    "type",
+    "project_id",
+    "auth_uri",
+    "token_uri",
+    "auth_provider_x509_cert_url",
+    "universe_domain",
+}
+
+
+def _pieces(name: str, val: str) -> list[tuple[str, str]]:
+    """What to mask for one secret: the whole value, and for a JSON secret (the service-account
+    key) every string field on its own, plus each line and each escaped line of a multi-line
+    field such as ``private_key``. A log can show a field without the rest of the key."""
+    out = [(val, f"<{name}>")]
+    try:
+        doc = json.loads(val)
+    except (ValueError, TypeError):
+        doc = None
+    if isinstance(doc, dict):
+        for field, v in doc.items():
+            if not isinstance(v, str) or field in PUBLIC_FIELDS:
+                continue
+            label = f"<{name}.{field}>"
+            out.append((v, label))
+            out.append((json.dumps(v)[1:-1], label))  # as it appears inside JSON text
+            for line in v.splitlines():
+                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                    out.append((line.strip(), label))
+    return out
+
+
 def redact(text: str) -> str:
+    pieces = []
     for name in secret_names():
         val = os.environ.get(name, "")
         if len(val) >= 6:
-            text = text.replace(val, f"<{name}>")
+            pieces += _pieces(name, val)
+    # Longest first, so a whole value is masked before the fields inside it.
+    for piece, label in sorted(pieces, key=lambda x: -len(x[0])):
+        if len(piece) >= 6:
+            text = text.replace(piece, label)
     return text
 
 
@@ -165,9 +204,12 @@ def run_news(as_of: str) -> dict:
     from . import news_monthly  # noqa: PLC0415
 
     try:
+        # Every run proves the keys, so a revoked key or a missing role is found the month
+        # it breaks, not the month news next needs it.
+        keys = news_monthly.check_keys()
         r = news_monthly.run(as_of)
     except news_monthly.Skip as e:
-        return step("news", "unchanged", str(e))
+        return step("news", "unchanged", f"{e}; {keys}")
     except Exception as e:  # noqa: BLE001  (any failure becomes an issue, never a crash)
         import traceback  # noqa: PLC0415
 

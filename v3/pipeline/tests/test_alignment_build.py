@@ -374,3 +374,52 @@ def test_same_inputs_same_files_and_a_new_city_leaves_the_others_alone(world):
         for pairing in a[issue]:
             for key in ("r", "r_ci_low", "r_ci_high", "p", "band", "reliability", "n"):
                 assert a[issue][pairing][key] == b[issue][pairing][key]
+
+
+# ------------------------------------------------------------------ observations (2026-12-09)
+def test_observations_describe_where_the_drawn_lines_parted(world):
+    """Every pair that passed its gate gets its stretches listed, as a description.
+
+    The planted stretch is listed for the pair the test confirmed, and marked confirmed. A
+    listed stretch elsewhere is not marked confirmed, because only the gap test can say so.
+    """
+    out = world["out"]
+    obs = out["gaps/alpha.json"]["observations"]
+    planted = [o for o in obs if (o["issue"], o["voice"]) == ("safety", "news")]
+    assert planted, "the planted stretch is described"
+    top = max(planted, key=lambda o: o["months"])
+    assert top["official_direction"] == "worsening" and top["attention_direction"] == "falling"
+    assert top["months"] >= 24 and top["confirmed"] is True
+    gaps = out["gaps/alpha.json"]["gaps"]
+    for o in obs:
+        same = [g for g in gaps if (g["issue"], g["voice"]) == (o["issue"], o["voice"])]
+        overlaps = any(g["start"] <= o["end"] and o["start"] <= g["end"] for g in same)
+        assert o["confirmed"] is overlaps
+        assert o["months"] >= 6 and o["size"] >= 0.5
+        assert "score" not in o and "p" not in o
+    assert not any(o["confirmed"] for o in out["gaps/beta.json"]["observations"])
+    assert "chance" in out["gaps/alpha.json"]["method"]["observations"]
+
+
+def test_a_described_stretch_ends_where_the_official_line_turns():
+    """Opposite every month, but the official line turns halfway: two stretches, each with one
+    direction, never one stretch said to go both ways."""
+    first = month_index("2010-01")
+    n = 60
+    level = np.zeros(n)
+    # Attention: yearly change up for the first stretch, down for the second.
+    a = np.concatenate([np.zeros(24), np.linspace(0, 10, 12), np.linspace(10, 0, 12), np.zeros(12)])
+    level[:] = 50 + a
+    ends = np.arange(first + 12, first + n, dtype=np.int64)
+    change = np.zeros(len(ends))
+    # Official: yearly change down while attention is up, then up while attention is down.
+    t = ends - first
+    change[(t >= 24) & (t < 36)] = -3.0
+    change[(t >= 36) & (t < 48)] = 3.0
+    change += 0.01 * np.sin(np.arange(len(ends)))
+    off = core.Official(ends=ends, change=change, step=1, window=1)
+    res = core.parted_runs(off, level, first, smooth_months=1, rule=core.GapRule(6, 0.5))
+    assert res is not None
+    dirs = [np.sign(res["o"][r["first"] : r["last"] + 1]) for r in res["runs"]]
+    assert len(res["runs"]) >= 2
+    assert all(len(set(d.tolist())) == 1 for d in dirs)
