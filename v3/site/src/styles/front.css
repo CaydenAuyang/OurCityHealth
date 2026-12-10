@@ -462,3 +462,22 @@ html:not(.js) .earth__hint span {
     font-size: 1.125rem;
   }
 }
+
+/* A phone held sideways is wider than it is tall and well under 36rem high. With the floor at the
+   top of this sheet, the key and the search field began below the first screen and the page
+   opened on the Earth alone (the audit's second run, 2026-12-10). There the floor drops to
+   22.5rem. At that height the city's label has a place between the masthead and the words in
+   every window measured (at 21rem it has none in a narrow one and lands on the masthead), and the
+   search field is on the first screen of a window 305px high or more. A small phone on its side is also narrow enough for the phone's
+   headline, which grows with the width and would take a fifth of so short a window with its one
+   line, so it takes the smallest size of the wide layout's headline. */
+@media (orientation: landscape) and (max-height: 35.99rem) {
+  .earth {
+    min-height: 22.5rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) {
+  .earth {
+    --say: 2.5rem;
+  }
+}

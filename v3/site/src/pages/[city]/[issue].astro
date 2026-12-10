@@ -238,7 +238,8 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
       {drawable ? <IssueChart issue={issue} t0={win.t0} t1={win.t1} /> : <p class="block__lede">A line needs at least two figures since the score begins. There are none that recent here yet, so nothing is drawn.</p>}
       <details class="table" open={!drawable}>
         <summary><span class="ul">{drawable ? 'Show the numbers as a table' : 'The numbers'}</span></summary>
-        <div class="table__scroll">
+        {/* A long table scrolls inside this box, and a box that scrolls has to be reachable with the keyboard: Safari gives it no focus by itself, so the arrow keys could not move it there (the audit's second run, 2026-12-10). */}
+        <div class="table__scroll" tabindex="0" role="region" aria-label="The numbers as a table">
           <table class="tnum">
             <thead>
               <tr>
