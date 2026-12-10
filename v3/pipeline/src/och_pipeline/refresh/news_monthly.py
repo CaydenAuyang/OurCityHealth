@@ -118,6 +118,70 @@ def merge_into_inputs(
     return {"months": months, "items": len(labeled), "cities": len(cities)}
 
 
+KEYCHECK_TABLE = "keycheck_refresh"
+
+
+def check_keys(*, client=None, http_fn: batches.Http = batches.http, key: str | None = None) -> str:
+    """Prove both news secrets work, at no cost, on every run (also when no month is due).
+
+    BigQuery: a dry run on GDELT (needs BigQuery Job User), then a one-row table written to,
+    read from and dropped in the news dataset, as the monthly step does with its four tables
+    (needs BigQuery Data Editor on that dataset). Labeling: the labeler's model is looked up
+    with the labeling key. Raises Fail naming what is missing; returns a short summary.
+    """
+    import os  # noqa: PLC0415
+
+    from ..news.models import role  # noqa: PLC0415
+
+    c = R.cfg()
+    b = c["bigquery"]
+    try:
+        client = client or R.bq_client(c)
+        client.dry_run(
+            f"SELECT 1 FROM `{b['gdelt_table']}` "
+            "WHERE _PARTITIONTIME = TIMESTAMP('2026-01-01') LIMIT 1"
+        )
+    except Exception as e:  # noqa: BLE001
+        raise Fail(
+            f"keycheck: BigQuery refused the service account in OCH_GCP_SA_JSON for a dry run "
+            f"(it needs BigQuery Job User on project {b['billing_project']}): "
+            f"{type(e).__name__}: {e}"
+        ) from e
+    probe = R.table(c, KEYCHECK_TABLE)
+    try:
+        R.guarded(
+            client,
+            f"CREATE OR REPLACE TABLE `{probe}` AS SELECT 1 AS ok",
+            "keycheck",
+            c,
+            cap_usd=0.01,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            rows = client.download(probe, Path(d) / "k.csv.gz")
+        client.drop(probe)
+    except Exception as e:  # noqa: BLE001
+        raise Fail(
+            f"keycheck: the service account cannot write tables in dataset {b['dataset']}: give "
+            f"it BigQuery Data Editor (roles/bigquery.dataEditor) on that dataset. "
+            f"{type(e).__name__}: {e}"
+        ) from e
+    if rows != 1:
+        raise Fail(f"keycheck: wrote one row to {probe} and read back {rows}")
+
+    r = role(c["labeling"]["role"])
+    key = key if key is not None else os.environ.get(r.get("key_env") or "", "")
+    if not key:
+        raise Fail(f"no key: set {r.get('key_env')} in the environment")
+    url = r["endpoint"].rsplit("/messages", 1)[0] + "/models/" + r["model"]
+    status, body = http_fn("GET", url, batches._headers(r, key), None)
+    if status != 200:
+        raise Fail(
+            f"keycheck: the labeling key was refused looking up {r['model']}: HTTP {status} "
+            f"{body[:300].decode('utf-8', 'replace')}"
+        )
+    return "BigQuery and labeling keys work"
+
+
 def run(
     as_of: str,
     *,

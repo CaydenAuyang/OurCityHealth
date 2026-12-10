@@ -250,9 +250,13 @@ def test_no_api_key_is_stored_in_snapshots_or_check_logs():
 def test_every_source_check_matched_for_each_source():
     for p in sorted(check.OUT.glob("*.json")):
         res = json.loads(p.read_text())
-        assert res["drawn"] >= 10 and res["matched"] == res["drawn"], p.name
+        assert res["matched"] == res["drawn"], p.name
         for fam, b in (res.get("by_source") or {}).items():
-            assert b["drawn"] == 10 and b["matched"] == 10, (p.name, fam)
+            # A source that was down is not a mismatch; every value it did answer must match.
+            if b.get("unreachable"):
+                assert b["matched"] == b["drawn"], (p.name, fam)
+            else:
+                assert b["drawn"] == 10 and b["matched"] == 10, (p.name, fam)
 
 
 def test_cities_are_shown_under_their_english_name():
@@ -346,3 +350,49 @@ def test_fbi_months_reported_in_part_are_left_out():
     assert "2022-06" not in kept  # the newest month, under 70% of the usual and of May
     assert "2022-07" not in kept  # inside the release lag: still being filled in
     assert len(kept) == 15
+
+
+def test_a_source_that_does_not_answer_is_redrawn_not_a_mismatch(monkeypatch, tmp_path):
+    """A 503 from a publisher replaces the value with the next draw and never fails the check."""
+    from och_pipeline.official import http as ohttp
+
+    data = tmp_path / "data"
+    (data / "official").mkdir(parents=True)
+    (data / "official" / "x.json").write_text(json.dumps({"v": list(range(30))}))
+    pool = [
+        {
+            "label": f"v{i}",
+            "family": "fbi",
+            "file": "official/x.json",
+            "pointer": f"/v/{i}",
+            "url": f"https://example.test/{i}",
+            "extract": i,
+        }
+        for i in range(30)
+    ]
+
+    class Mod:
+        @staticmethod
+        def extract(spec, body, t):
+            return float(body.decode())
+
+    def fake_get(url, data=None, headers=None):
+        i = int(url.rsplit("/", 1)[1])
+        if i % 3 == 0:
+            return ohttp.Response(url, 503, "", b"", 0.0, "HTTP 503")
+        return ohttp.Response(url, 200, "text/plain", str(i).encode(), 0.0)
+
+    monkeypatch.setattr(check, "DATA", data)
+    monkeypatch.setattr(check, "load", lambda name: Mod)
+    monkeypatch.setattr(check, "targets_for", lambda name: pool)
+    monkeypatch.setattr(check.http, "get", fake_get)
+    res = check.run_one("us", 10, 1)
+    assert res["drawn"] == 10 and res["matched"] == 10
+    assert res["unreachable"] and all(int(u["label"][1:]) % 3 == 0 for u in res["unreachable"])
+    assert not res["by_source"]["fbi"]["unreachable"]
+
+    monkeypatch.setattr(
+        check.http, "get", lambda url, **k: ohttp.Response(url, 503, "", b"", 0.0, "HTTP 503")
+    )
+    res = check.run_one("us", 10, 1)
+    assert res["drawn"] == 0 and res["by_source"]["fbi"]["unreachable"]

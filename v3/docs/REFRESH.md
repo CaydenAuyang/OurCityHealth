@@ -8,12 +8,12 @@ On the 3rd at 06:17 UTC, `.github/workflows/v3-refresh.yml` runs `python -m och_
 
 1. **Date.** `as_of` in `v3/pipeline/config/release.yml` moves to the run date and `data_version` steps (`YYYY.MM.N`, N counting runs in the month).
 2. **Official.** Checks the data keys, then fetches every adapter (`official fetch`).
-3. **News.** Adds the months since the last pull for every labeled city: the same GDELT extract, city filter and seeded sample as the full pull, labeled by the same model through the batch endpoint. Needs the secrets `OCH_GCP_SA_JSON` and `ANTHROPIC_API_KEY`. Capped at $1 of BigQuery (the free tier normally covers it) and $8 of labeling per run (`config/refresh.yml`). Code: `och_pipeline/refresh/news_monthly.py`.
+3. **News.** Adds the months since the last pull for every labeled city: the same GDELT extract, city filter and seeded sample as the full pull, labeled by the same model through the batch endpoint. Needs the secrets `OCH_GCP_SA_JSON` and `ANTHROPIC_API_KEY`. Every run first proves both keys at no cost, even when no month is due: a dry run on GDELT, a one-row table written, read and dropped in `och_v3_news`, and a lookup of the labeling model. The service account needs BigQuery Job User on the project and BigQuery Data Editor on the dataset `och_v3_news`. Capped at $1 of BigQuery (the free tier normally covers it) and $8 of labeling per run (`config/refresh.yml`). Code: `och_pipeline/refresh/news_monthly.py`.
 4. **Search.** Not run in Actions. Google Trends refuses cloud addresses and the Trends API is not granted yet, so pulls run on Cayden's Mac and reach `v3` through the search branch.
 5. **Build.** Rebuilds `v3/data/`, validates it against the contract, and rewrites the coverage and stale tables.
-6. **Check.** Draws ten values per source and compares them with the publishers (`official check`).
+6. **Check.** Draws ten values per source and compares them with the publishers (`official check`). A request the publisher does not answer (network error, 429 or 5xx after retries) is not a mismatch: the next value in the draw takes its place, and a source that stays down is marked unreachable and left to the fetch step.
 
-Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>`, and opens a pull request into the branch it ran on.
+Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>-run<run id>-<attempt>` (so a second run that day, or Re-run all jobs, gets a branch of its own), and opens a pull request into the branch it ran on.
 
 ## Stale data hides itself
 

@@ -53,6 +53,9 @@ class BigQuery:
         ds.location = self.location
         self.client.create_dataset(ds, exists_ok=True)
 
+    def drop(self, table: str) -> None:
+        self.client.delete_table(table, not_found_ok=True)
+
     def download(self, table: str, out: Path) -> int:
         """Write a table to a gzipped CSV. Returns the number of rows."""
         t = self.client.get_table(table)

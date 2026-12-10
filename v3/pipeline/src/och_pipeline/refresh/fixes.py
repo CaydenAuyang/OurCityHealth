@@ -71,6 +71,31 @@ CATALOGUE: tuple[Fix, ...] = (
     ),
     Fix(
         "news",
+        r"cannot write tables in dataset",
+        "The BigQuery service account can run queries but cannot write tables in the news "
+        "dataset `och_v3_news`.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Open https://console.cloud.google.com/bigquery?project=ourcityhealth (personal "
+            "Gmail), click the dataset `och_v3_news`, then Sharing > Permissions > Add principal.",
+            "Add the service account (the `client_email` in `OCH_GCP_SA_JSON`) with the role "
+            "BigQuery Data Editor. That dataset only; no project-wide role is needed.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"labeling key was refused",
+        "The labeling key in `ANTHROPIC_API_KEY` was refused.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Create a key at https://console.anthropic.com/settings/keys.",
+            f"Store it at {SECRETS_PAGE} as `ANTHROPIC_API_KEY`.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
         r"invalid_grant|Unauthenticated|401|403 .*bigquery|Permission .* denied|"
         r"Could not deserialize key|Expecting value",
         "BigQuery refused the service-account key in `OCH_GCP_SA_JSON`.",
