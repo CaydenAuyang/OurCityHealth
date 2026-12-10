@@ -46,13 +46,13 @@
    "checked": "2026-12-07"
   },
   "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-10", "2026-12-10"],
   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
   "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
+  {"retrieved_between": ["2026-12-10", "2026-12-10"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
  ],
  "breaks": [
   {"start": "2023-01", "end": "2025-12", "kind": "event", "note": "Online fraud drives the rise in reported crime from 2023 onward."}
@@ -62,7 +62,7 @@
  "freshness": {
   "last_period_end": "2024-12-31",
   "expected_next_by": "2026-02-28",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-10",
   "stale": true
  },
  "components": [
@@ -168,13 +168,13 @@
     "checked": "2026-12-07"
    },
    "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
-   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "retrieved_between": ["2026-12-10", "2026-12-10"],
    "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
    "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
   },
   "revisions": [
    {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
+   {"retrieved_between": ["2026-12-10", "2026-12-10"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
   ],
   "breaks": [],
   "release_lag_months": 2.0,
@@ -182,7 +182,7 @@
   "freshness": {
    "last_period_end": "2024-12-31",
    "expected_next_by": "2026-02-28",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-10",
    "stale": true
   },
   "components": [

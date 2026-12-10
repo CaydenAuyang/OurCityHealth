@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "Eurostat data may be reused with Eurostat named as the source.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-10", "2026-12-10"],
   "fallback_used": null,
   "attribution": "Source: Eurostat"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-10", "2026-12-10"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2024", "end": null, "kind": "definition", "note": "Eurostat gives 10 for 2024, after 23 to 54 in every year since 2011, with no flag. 10 is the murder (6) and manslaughter (4) cases in the City of Munich's statistical yearbook for 2024 (Statistisches Amt München, jaz_2024_sicherheit). For 2023 Munich police reported 32 murder and manslaughter cases, 10 completed and 22 attempted (Sicherheitsreport 2023), while Eurostat gives 45. The two years do not count the same thing, so this is marked as a change of definition from 2024."}
@@ -61,7 +61,7 @@
  "freshness": {
   "last_period_end": "2024-12-31",
   "expected_next_by": "2027-12-31",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-10",
   "stale": false
  },
  "components": [

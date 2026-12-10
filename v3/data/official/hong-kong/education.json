@@ -46,13 +46,13 @@
    "checked": "2026-12-07"
   },
   "license_note": "Fetched again from the copy HKEAA publishes on DATA.GOV.HK; the study's copy came from HKEAA's PDFs, whose notice requires written permission. Years before 2017 are not on DATA.GOV.HK and are left out.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-10", "2026-12-10"],
   "fallback_used": "2012 read by OCR from a scanned PDF; 2026 statistics not found at the usual address.",
   "attribution": "Source: Hong Kong Examinations and Assessment Authority, the Government of the Hong Kong SAR, and DATA.GOV.HK"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 9 of 9 years equal the study's values; 5 years the open copy lacks are left out."}
+  {"retrieved_between": ["2026-12-10", "2026-12-10"], "note": "Refetched from an open copy. 9 of 9 years equal the study's values; 5 years the open copy lacks are left out."}
  ],
  "breaks": [
   {"start": "2024-01", "end": "2024-12", "kind": "method", "note": "Entrance requirement changed from 3322 to 332A in 2024; the 2024 against 2023 comparison straddles it."}
@@ -62,7 +62,7 @@
  "freshness": {
   "last_period_end": "2025-08-31",
   "expected_next_by": "2026-08-31",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-10",
   "stale": true
  },
  "components": [
@@ -175,7 +175,7 @@
   "freshness": {
    "last_period_end": "2026-08-31",
    "expected_next_by": "2028-02-29",
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-10",
    "stale": false
   },
   "components": [

@@ -9,3 +9,4 @@ when_utc,label,estimated_bytes,byte_cap,billed_bytes,estimated_usd,billed_usd
 2026-12-08T02:11:04Z,"news articles: city filter, cleaning, duplicates",399756660534,479707992640,399757017088,2.2724,2.2724
 2026-12-08T02:11:44Z,news sample: seeded draw per outlet per month,38258403220,45910083864,38259392512,0.2175,0.2175
 2026-12-08T02:12:15Z,news monthly counts,8587483761,10304980513,8587837440,0.0488,0.0488
+2026-12-10T02:24:47Z,keycheck,0,10485760,0,0.0,0.0
