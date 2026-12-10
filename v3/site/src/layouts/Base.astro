@@ -7,6 +7,7 @@ import '../styles/shell.css';
 // fonts fetched before the first paint, so the lighter the better for the speed check.
 import archivo from '../fonts/archivo-latin.woff2?url';
 import display from '../fonts/och-display-latin.woff2?url';
+import wordmark from '../fonts/och-wordmark.woff2?url';
 import { site } from '../config/site';
 import { listedCities } from '../lib/data';
 import Mark from '../components/Mark.astro';
@@ -66,7 +67,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
-    {/* The tab's icon: the mark's three lines on night. Without one, every first visit asked the host for a favicon it did not have. */}
+    {/* The tab's icon: the ring on night (v3/docs/logo/build-icons.mjs). Without one, every first visit asked the host for a favicon it did not have. */}
     <link rel="icon" href={`${base}/favicon-32.png`} sizes="32x32" type="image/png" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
@@ -75,6 +76,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
     {/* A browser paints whatever has arrived. On a slow line or a busy machine that was the masthead alone, with the page's name a frame behind it. This holds the first frame until the page has arrived as far as a marker at the end of its opening block. The marker sits in the first few kilobytes of every page, so nothing waits long, and a browser that does not know the instruction carries on as before. Browsers stop waiting when the marked element starts, not when it ends, which is why it is an empty marker after the content and not an id on the block. */}
     {opened && <link rel="expect" href={`#${opened}`} blocking="render" />}
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmark} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Before first paint: mark that script runs, and pick up how this page was reached,
@@ -126,7 +128,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
 
     <header class="mast" data-theme={mast}>
       <a class="mast__home" href={`${base}/`} aria-label={`${site.name}, home`}>
-        <Mark />
+        <Mark place="mast" />
         <span class="mast__name">{site.name}</span>
       </a>
       <!-- On a phone the links fold into one menu. Without script they stay as they are. -->
@@ -212,7 +214,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         </div>
         <div class="foot__end" aria-hidden="true"><i class="mark"></i><i class="mark mark--news"></i><i class="mark mark--search"></i></div>
         <p class="foot__sign label">
-          <span><Mark /> {site.name}</span>
+          <span><Mark place="foot" /> {site.name}</span>
           {credit && <span data-trace-exempt="name">{credit}</span>}
         </p>
       </div>

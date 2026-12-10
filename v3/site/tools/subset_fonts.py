@@ -25,6 +25,7 @@ when a page fetches a full Latin Extended file):
 
     pip install fonttools brotli
     python tools/subset_fonts.py        # from v3/site, after npm ci
+    python tools/subset_fonts.py --wordmark   # only the masthead's wordmark cut
 
 The fonts are Noto Serif Display and Archivo, both under the SIL Open Font License.
 """
@@ -226,8 +227,48 @@ UNICODE_OF["noto-serif-display-latin-ext-wdth-normal.woff2"] = (
     "U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF")
 
 
+# The wordmark: the site's name in the masthead, set in the headline serif a little wider and
+# heavier than the display voice so it holds at 25 px (Cayden's pick, 2026-12-10; the sheet is
+# v3/docs/logo). A static cut pinned at that point and holding only the name's letters, so every
+# page gets it for about 3 KB instead of the 62 KB variable file.
+WORDMARK_POINT = {"wdth": 72, "wght": 430}
+WORDMARK_TEXT = "OurCityHealth"
+WORDMARK_FILE = "och-wordmark.woff2"
+WORDMARK_CSS = SITE / "src" / "styles" / "fonts-wordmark.css"
+
+
+def wordmark() -> None:
+    """OCH Wordmark: the Latin cut pinned at the wordmark's point, holding only its letters."""
+    font = instancer.instantiateVariableFont(TTFont(OUT / "noto-serif-display-latin.woff2"), WORDMARK_POINT, updateFontNames=False)
+    codes = sorted(set(map(ord, WORDMARK_TEXT)))
+    options = subset.Options()
+    options.layout_features = ["kern", "liga", "calt"]
+    options.notdef_outline = True
+    options.name_IDs = ["*"]
+    options.flavor = "woff2"
+    sub = subset.Subsetter(options)
+    sub.populate(unicodes=codes)
+    sub.subset(font)
+    subset.save_font(font, str(OUT / WORDMARK_FILE), options)
+    size = (OUT / WORDMARK_FILE).stat().st_size
+    print(f"{WORDMARK_FILE}: {WORDMARK_TEXT!r} pinned at {WORDMARK_POINT}, {size} bytes")
+    WORDMARK_CSS.write_text(
+        "/* Written by tools/subset_fonts.py. Do not edit by hand.\n"
+        f"   OCH Wordmark: the headline serif pinned at {WORDMARK_POINT['wdth']}% and {WORDMARK_POINT['wght']}, holding only the letters of\n"
+        f"   \"{WORDMARK_TEXT}\". Base.astro preloads it. Anything else falls through to the display serif. */\n"
+        "@font-face {\n  font-family: 'OCH Wordmark';\n  font-style: normal;\n  font-display: swap;\n"
+        f"  font-weight: {WORDMARK_POINT['wght']};\n  font-stretch: {WORDMARK_POINT['wdth']}%;\n"
+        f"  src: url('../fonts/{WORDMARK_FILE}') format('woff2');\n"
+        f"  unicode-range: {', '.join(f'U+{c:04X}' for c in codes)};\n}}\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--wordmark" in sys.argv:
+        wordmark()
+        return 0
     LATIN_CSS.write_text(
         "/* Written by tools/subset_fonts.py. Do not edit by hand.\n"
         "   The Latin files cut to the characters the site and its data use, with every Latin-1 letter.\n"
@@ -291,6 +332,7 @@ def main() -> int:
         encoding="utf-8",
     )
     display_family()
+    wordmark()
     return 0
 
 

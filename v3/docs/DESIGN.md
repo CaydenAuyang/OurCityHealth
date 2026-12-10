@@ -463,7 +463,7 @@ Pages:
 
 | Page | First screen | Its one moment |
 | :-- | :-- | :-- |
-| Front door `/` | Wordmark, menu, the headline ending in the search field, one city label, one line of instruction | The fall into a city's light. On load the lights come on region by region over about a second and a half. |
+| Front door `/` | Wordmark, menu, the key of the three voices over the search field, one city label, one line of instruction | The fall into a city's light. On load the lights come on region by region over about a second and a half. |
 | City page `/{city}/` | Wordmark, menu, the city's name, one caption that is also the legend, "Read the score" | The arrival: the light breaks into points that settle onto the city's lines. On a direct load, one line draw. |
 | Issue page `/{city}/{issue}/` | Wordmark, menu, breadcrumb, the measure's name, the figure sentence ending in "How we know" | None of its own. Each reading turns over when asked. |
 
@@ -503,7 +503,7 @@ A gap is a plain rose wash with a cap in the colour of the voice that parted. On
 
 ## 18. The shell
 
-- Masthead: the wordmark (the three line styles as its mark) and two links, Cities and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
+- Masthead: the mark and the wordmark, then the links. The mark is the ring: three arcs of the same length round one city's light, solid, dashed and dotted for the three voices (`src/lib/ring.mjs`; the favicon has its own cut for 16 px). The wordmark is "OurCityHealth" in the headline serif, set at 72% width and weight 430 so it holds at 25 px, from its own 1.6 KB font cut (OCH Wordmark). Cayden picked both on 2026-12-10 from the sheet in `v3/docs/logo/`. The links: Cities, Rankings, Find and How to read it. On a phone the links fold into one Menu button. Without script they stay as links.
 - Cities opens the city index over the page: every city's name with the marks of the voices it has. It holds focus while open and gives it back when closed (to the menu on a phone).
 - A page turn is a cross-document view transition. With reduced motion there is none. Its opt-in is a line of style in the head of every page (`layouts/Base.astro`), because the browser reads it at its first frame and drops the turn if it is still on its way in a stylesheet.
 - The footer says "Free and non-commercial.", that every number is computed by code from a public data file, links to the data, the code and the issue tracker, and carries the sound switch (off until asked for) and the night lights credit.
@@ -533,7 +533,7 @@ A raw WebGL globe of the Earth at night (NASA Black Marble 2016), 300 KB script 
 
 - Framing: it opens on the night side, on a city chosen on purpose. The visitor's region comes from the browser's time zone, read locally and sent nowhere; without one it is Europe to Asia. The city is the page with the most voices nearest that region (today New York, London or Hong Kong), and it is seated where the most light is in the clear and the least is under the headline. The globe is larger than the window so the lit surface fills it, the city glow is lifted from the Black Marble image, and the limb has a thin line of atmosphere. A phone has its own framing with the lights above the headline.
 - Load moment: the lights come on region by region over about a second and a half. No loader.
-- Headline: three lines, each ruled with its voice's line style, and the three rules run on to one city's light. The fourth line is the search field ("in your city").
+- Headline (Cayden, 10 December 2026: the three display lines were too much text): a small key in the reading size, "What the figures say / what the news covers / what people search for", each label ending in a short sample of its voice's line (solid, dashed, dotted). The three samples stand in one column and the drawing carries each line on from its sample to one city's light. Under the key, one display line is the search field ("in your city"), which ends the sentence the key begins. No rule runs under the words. From the top of the key down, the words take 28 to 36% of a desktop window's height (about half before) and 21 to 27% of a phone's (28 to 34% before); the globe has the rest.
 - Search: answers for cities with a page, and for places without one it names the nearest page when one is near, or says there is none nearby.
 - Lights with a page are ringed. One city label is shown at a time. No text sits on lights: under the headline, the instruction and the label the lamps are put out in the picture itself, with a soft edge and no shade laid over them, and the label takes the darkest side of its city.
 - The lines stay attached. After a turn they take the nearest page in view, a city clear of the limb before one seen edge on. With no page in view the instruction says so and names the nearest as a button that turns to it.
