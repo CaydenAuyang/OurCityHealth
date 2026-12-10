@@ -995,3 +995,7 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
 ### 2026-12-10: Coders stop on an empty balance and wait out overloads
 
 Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read the 429 "insufficient_quota" reply as a rate limit and retried without a word. Coder B's Gemini calls returned 503 "high demand" for long stretches and its run ended with failures. Now a reply that says the balance is empty (`insufficient_quota`, `credit_balance`) stops the run with a clear message, and rate limits and overloads (429, 500, 502, 503, 529) are retried with a growing wait (up to six tries per batch; failed items are picked up on the next run). Per-minute and daily quota replies, which can say "exhausted", are not treated as an empty balance.
+
+### 2026-12-10: Coder C's price corrected
+
+`models.yml` gave coder C the provider's batch price ($0.50 in, $2.50 out per million tokens), but the coders make ordinary calls at the standard price ($1.00 and $5.00). The cost cap therefore counted half the real spend, and the balance ran out before the cap. The price is now the standard one. The billed spend was $8.88 for coder C in December (the logged $0.30 for the test cities was really about $0.59); the cost log keeps the figures as logged, and this entry records the difference.

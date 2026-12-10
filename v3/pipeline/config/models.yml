@@ -50,7 +50,8 @@ roles:
     endpoint: https://api.openai.com/v1/chat/completions
     model: gpt-6.1-terra
     key_env: OPENAI_API_KEY
-    price_per_mtok: {input: 0.50, output: 2.50, checked: "2026-12-07"}
+    # Standard (synchronous) price. 0.50/2.50 was the batch price, which these calls do not get.
+    price_per_mtok: {input: 1.00, output: 5.00, checked: "2026-12-10"}
     max_output_tokens: 8000
     # Set to null if the model refuses a temperature setting.
     temperature: 0
