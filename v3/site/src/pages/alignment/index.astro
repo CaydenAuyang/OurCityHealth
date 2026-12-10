@@ -1,0 +1,238 @@
+---
+// How closely the voices move together, every city and issue on one page (alignment.json, and the
+// gaps files for whether a stretch in which they parted was confirmed). A cell is the band the
+// likely range falls in, never the single figure; the figures are on each issue page. A pair that
+// did not pass its checks shows nothing. Ranks are shown only where the pipeline set one.
+import '../../styles/page.css';
+import Num from '../../components/Num.astro';
+import PageHead from '../../components/PageHead.astro';
+import Parts from '../../components/Parts.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { BAND_MEANS, BAND_NAME, BAND_ORDER, cityLevelParts, pairingName, pairingVoices, shownPairs, inWords } from '../../lib/alignment';
+import { listedCities, loadMethods, type Fact, type Pairing } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+const n = (f: Fact) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0 });
+const PAIRINGS: Pairing[] = ['news', 'search', 'news_search'];
+// A city is on the page when at least one of its pairs passed its checks.
+const cities = listedCities()
+  .filter((c) => c.issues.some((i) => shownPairs(i).length > 0))
+  .map((c) => {
+    const rows = c.issues.filter((i) => shownPairs(i).length > 0);
+    const cols = PAIRINGS.filter((p) => rows.some((i) => shownPairs(i).some((x) => x.pairing === p)));
+    return { c, rows, cols };
+  });
+const gaps = cities.flatMap(({ c }) => c.issues.flatMap((i) => i.gaps.map((g) => ({ c, i, g }))));
+// Where a gap was looked for, from the pairs' own gap tests (alignment.json gap_test, the same tests
+// as the gaps files): which cities and voices, and how many of the readings shown here were among them.
+const say = inWords;
+const tested = listedCities().flatMap((c) => {
+  const t = c.issues.flatMap((i) => i.pairs.filter((p) => p.gapTest?.tested && p.pairing !== 'news_search'));
+  const by = (['news', 'search'] as const).map((v) => ({ v, n: t.filter((p) => p.pairing === v).length })).filter((x) => x.n > 0);
+  return by.length ? [{ c, by }] : [];
+});
+// Only a reading that sets attention against an official figure can have a gap, so news against
+// searches is left out of both counts (rescore 5).
+const againstOfficial = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing !== 'news_search')));
+const testedShown = againstOfficial.filter((p) => p.gapTest?.tested).length;
+const shownCount = againstOfficial.length;
+const testedWords = tested.map(({ c, by }) => `${by.map((x) => `${x.v === 'news' ? 'news' : 'searches'} on ${say(x.n)} ${x.n === 1 ? 'issue' : 'issues'}`).join(' and ')} in ${c.name}`);
+const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const searchReadings = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search' && p.band !== 'unclear')));
+const singleSearch = searchReadings.filter((p) => p.singleForm).length;
+const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) => shownPairs(i).some((p) => p.band === b))));
+---
+
+<Base title="Do the voices move together?" description="For each city with news or searches, how closely attention moved with the official figures, issue by issue, read off the likely range and never off a single figure.">
+  <div class="pg">
+    <PageHead title="Do the voices move together?">
+      For each city with news or searches, how attention moved with the official figure, issue by issue. Each reading is taken from the likely range of a correlation, so it says how sure the measure is as well as which way. It says what moved with what. It never says why.
+    </PageHead>
+
+    {
+      cities.map(({ c, rows, cols }, k) => (
+        <section class:list={['pg-block', { 'pg-block--first': k === 0 }]} aria-labelledby={`${c.id}-h`} id={c.id}>
+          <h2 id={`${c.id}-h`}><a href={`${base}/${c.id}/`}><span class="ul">{c.name}</span></a></h2>
+          <div class="al-body">
+            {c.cityLevel.map((l) => (
+              <p class="al-city"><Parts parts={cityLevelParts(l, c)} /></p>
+            ))}
+            <figure class="al-fig">
+              <div class="pg-scroll" tabindex="0" role="region" aria-label={`${c.name}, issue by issue`}>
+                <table class="pg-table al-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Issue</th>
+                      {cols.map((p) => (
+                        <th scope="col">
+                          <span class="al-marks" aria-hidden="true">{pairingVoices(p).map((v) => <i class={`mark mark--${v}`} />)}</span>
+                          {pairingName(p)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((i) => (
+                      <tr>
+                        <th scope="row"><a href={`${base}/${c.id}/${i.id}/#score-h`}><span class="ul">{i.name}</span></a></th>
+                        {cols.map((p) => {
+                          const x = shownPairs(i).find((y) => y.pairing === p);
+                          return (
+                            <td>
+                              {x?.band ? (
+                                <span class={`al-band al-band--${x.band}`}>
+                                  {BAND_NAME[x.band]}
+                                  {x.rank && (<span class="al-rank">, <Num n={n(x.rank.position)} /> of <Num n={n(x.rank.of)} /></span>)}
+                                </span>
+                              ) : (
+                                <span class="al-none">Not shown</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </figure>
+          </div>
+        </section>
+      ))
+    }
+
+    <section class="pg-block" aria-labelledby="key-h">
+      <h2 id="key-h">What each reading means</h2>
+      <dl class="al-key">
+        {used.map((b) => (
+          <div>
+            <dt><span class={`al-band al-band--${b}`}>{BAND_NAME[b]}</span></dt>
+            <dd>{BAND_MEANS[b]}</dd>
+          </div>
+        ))}
+      </dl>
+      {singleSearch > 0 && (
+        <p class="pg-note">
+          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
+        </p>
+      )}
+      <p class="pg-note">
+        "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
+      </p>
+    </section>
+
+    <section class="pg-block" aria-labelledby="parted-h">
+      <h2 id="parted-h">Stretches where they parted</h2>
+      <div class="prose">
+        {
+          gaps.length ? (
+            <ul>
+              {gaps.map(({ c, i, g }) => (
+                <li><a href={`${base}/${c.id}/${i.id}/#gaps-h`}><span class="ul">{c.name}, {i.name}</span></a>: <Traced t={g.startText} /> to <Traced t={g.endText} /></li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              A stretch in which attention and the official figure moved in opposite directions was looked for where both forms of the attention measure were there: {listWords(testedWords)}. None could be confirmed. {say(testedShown).replace(/^./, (x) => x.toUpperCase())} of the {say(shownCount)} readings on this page that set attention against an official figure {testedShown === 1 ? 'was' : 'were'} among those tested; for the rest no gap was looked for, which each one's issue page says. An empty result does not mean the voices agree: the test holds false alarms down across every city and issue, so it can miss a real one.
+            </p>
+          )
+        }
+        <p><a href={`${base}/methods/technical/#gap-h`}><span class="ul">How the readings and the gap test work</span></a></p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .al-body {
+    display: grid;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .al-body > * {
+    min-width: 0;
+  }
+  .al-city {
+    max-width: 44rem;
+  }
+  .al-fig {
+    margin: 0;
+    min-width: 0;
+  }
+  .al-table th[scope='col'] {
+    vertical-align: bottom;
+  }
+  .al-marks {
+    display: flex;
+    gap: 0.25em;
+    margin-bottom: 0.3em;
+  }
+  .al-band {
+    white-space: nowrap;
+  }
+  .al-band::before {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.4em;
+    border-radius: 50%;
+    border: 1.5px solid var(--fg);
+    vertical-align: 0.05em;
+  }
+  .al-band--high::before {
+    background: var(--fg);
+  }
+  .al-band--middle::before {
+    background: linear-gradient(90deg, var(--fg) 50%, transparent 50%);
+  }
+  .al-band--opposite::before {
+    border-style: dashed;
+    background: var(--fg-2);
+  }
+  .al-band--unclear::before {
+    border-style: dotted;
+    border-color: var(--fg-2);
+  }
+  /* On a phone the table fits the screen: band names and headings wrap, so no pairing sits
+     off the edge with nothing to show it is there (rescore 4). */
+  @media (max-width: 40rem) {
+    .al-band {
+      white-space: normal;
+    }
+    .al-table :global(th),
+    .al-table :global(td) {
+      padding-inline: 0.35em;
+      /* No automatic hyphens: Chrome asks for the hyphen U+2010 to draw one, which neither Archivo
+         file holds, so it fetched the whole Latin file for nothing and broke "of-ficial". A word
+         too long for its cell breaks without a mark instead. */
+      overflow-wrap: break-word;
+    }
+    .al-table th[scope='col'] {
+      font-size: var(--t-small);
+    }
+  }
+  /* Under 390 px the table sets in 14 px, which fits it at 360 and 375 (rescore 5); at 320 it still pans. */
+  @media (max-width: 24.3rem) {
+    .al-table,
+    .al-table th[scope='col'] {
+      font-size: 0.875rem;
+    }
+  }
+  .al-none,
+  .al-rank {
+    color: var(--fg-2);
+  }
+  .al-key {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 44rem;
+    margin: 0;
+  }
+  .al-key dd {
+    margin: var(--s-1) 0 0;
+    color: var(--fg-2);
+  }
+</style>

@@ -1,0 +1,14 @@
+language: en-US
+name: English (United States)
+extends: en
+review: drafted, not checked by a speaker
+sets:
+  safety: [crime, shooting, robbery, burglary, carjacking]
+  economy: [unemployment, layoffs, job search, unemployment benefits, food bank]
+  housing: [rent increase, eviction, homeless shelter, affordable housing]
+  transport: [traffic, car crash, road closures, bus delays, train delays]
+  environment: [air quality, air pollution, smog, ozone]
+  health: [emergency room, flu, overdose, mental health]
+  education: [teacher shortage, school closures, school budget cuts, failing schools]
+  cost_of_living: [inflation, gas prices, grocery prices, electric bill]
+  governance: [mayor, city council, corruption, protest]

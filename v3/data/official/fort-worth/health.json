@@ -1,0 +1,147 @@
+{
+ "contract_version": "1.5",
+ "city": "fort-worth",
+ "issue": "health",
+ "issue_name": "Health",
+ "voice": "official",
+ "published": true,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 16.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "us_acs_uninsured_place_4827000",
+  "role": "main",
+  "name": "People without health insurance, Fort Worth city, TX",
+  "short_title": "Without health insurance",
+  "unit": "percent of the civilian non-institutionalized population",
+  "unit_short": "%",
+  "worse_when": "higher",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "ACS 1-year table B27001 for Fort Worth city, TX through the Census Bureau API. The people with no health insurance coverage, summed over every sex and age cell, divided by the table total.",
+  "caveats": "Survey estimate with a margin of error. There is no 2020 value: the Census Bureau did not release standard 1-year estimates for 2020."
+ },
+ "area": {
+  "name": "Fort Worth city, TX",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "US Census Bureau (American Community Survey, 1-year estimates)",
+  "links": ["https://data.census.gov/table?q=B27001", "https://api.census.gov/data/2025/acs/acs1"],
+  "license": {
+   "name": "Public domain (US Census Bureau, work of the US federal government)",
+   "url": "https://www.copyright.gov/title17/92chap1.html#105",
+   "reuse": "open",
+   "conditions": "Credit the Census Bureau. The API terms ask users not to imply endorsement.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Census Bureau data are a work of the US federal government.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: US Census Bureau"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 9.0,
+ "history_years": 16.0,
+ "freshness": {
+  "last_period_end": "2025-12-31",
+  "expected_next_by": "2027-09-30",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2009", "period_end": "2009-12-31", "value": 25.45, "provisional": false, "break": false},
+    {"period": "2010", "period_end": "2010-12-31", "value": 24.2, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 23.16, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-12-31", "value": 24.97, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 23.91, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-12-31", "value": 20.17, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 18.24, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 18.39, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 18.97, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 19.35, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 19.39, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-12-31", "value": 19.89, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-12-31", "value": 17.68, "provisional": false, "break": false},
+    {"period": "2023", "period_end": "2023-12-31", "value": 17.36, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-12-31", "value": 18.9, "provisional": false, "break": false},
+    {"period": "2025", "period_end": "2025-12-31", "value": 17.71, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2025",
+     "value": 17.71
+    },
+    "year_ago": {
+     "period": "2024",
+     "value": 18.9
+    },
+    "five_years_ago": null,
+    "change_1y": -1.19,
+    "change_1y_pct": -6.296296,
+    "change_5y": null,
+    "change_5y_pct": null,
+    "rate_12m": -6.296296,
+    "rate_12m_year_ago": 8.870968,
+    "highest": {
+     "period": "2009",
+     "value": 25.45
+    },
+    "lowest": {
+     "period": "2023",
+     "value": 17.36
+    },
+    "first": {
+     "period": "2009",
+     "value": 25.45
+    },
+    "n_values": 16
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2010-12", "value": -1.25, "break": false},
+  {"month": "2011-12", "value": -1.04, "break": false},
+  {"month": "2012-12", "value": 1.81, "break": false},
+  {"month": "2013-12", "value": -1.06, "break": false},
+  {"month": "2014-12", "value": -3.74, "break": false},
+  {"month": "2015-12", "value": -1.93, "break": false},
+  {"month": "2016-12", "value": 0.15, "break": false},
+  {"month": "2017-12", "value": 0.58, "break": false},
+  {"month": "2018-12", "value": 0.38, "break": false},
+  {"month": "2019-12", "value": 0.04, "break": false},
+  {"month": "2022-12", "value": -2.21, "break": false},
+  {"month": "2023-12", "value": -0.32, "break": false},
+  {"month": "2024-12", "value": 1.54, "break": false},
+  {"month": "2025-12", "value": -1.19, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2025-12",
+  "value": -1.19,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its United States: BLS, EPA, Census Bureau adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/us/.",
+  "inputs": ["inputs/official/us/SNAPSHOTS.json"]
+ }
+}

@@ -1,0 +1,72 @@
+# United States adapter. Area matching is automatic from the Census Bureau's gazetteer of places
+# (name and nearest point within max_match_km); the tables below are the few things that cannot
+# be matched automatically, each with its reason.
+bls_api: https://api.bls.gov/publicAPI/v2/timeseries/data/
+first_year: 2005
+census_places: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip
+epa_aqi: https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_{year}.zip
+epa_first_year: 2000
+# The name must match too. 75 km because a Census interior point can sit far from the center:
+# San Francisco's is offshore, since the city includes the Farallon Islands.
+max_match_km: 75
+
+# Gazetteer entries matched to a county instead of a Census place. Empty since 2026-12-08: the
+# four New York boroughs were here, and are now treated as parts of New York
+# (config/news_city_parts.yml), not cities.
+county_overrides: {}
+
+# BLS publishes consumer prices for 23 metro areas. Each is keyed by the metro's CBSA code so
+# a city takes the CPI of the metro it lies in, and no other. The BLS area names are written
+# out as BLS titles them. `schedule`: monthly, or bimonthly (odd or even months only).
+cpi_areas:
+  "14460": {code: S11A, name: "Boston-Cambridge-Newton, MA-NH", schedule: bimonthly}
+  "35620": {code: S12A, name: "New York-Newark-Jersey City, NY-NJ-PA", schedule: monthly}
+  "37980": {code: S12B, name: "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD", schedule: bimonthly}
+  "16980": {code: S23A, name: "Chicago-Naperville-Elgin, IL-IN-WI", schedule: monthly}
+  "19820": {code: S23B, name: "Detroit-Warren-Dearborn, MI", schedule: bimonthly}
+  "33460": {code: S24A, name: "Minneapolis-St.Paul-Bloomington, MN-WI", schedule: bimonthly}
+  "41180": {code: S24B, name: "St. Louis, MO-IL", schedule: bimonthly}
+  "47900": {code: S35A, name: "Washington-Arlington-Alexandria, DC-VA-MD-WV", schedule: bimonthly}
+  "33100": {code: S35B, name: "Miami-Fort Lauderdale-West Palm Beach, FL", schedule: bimonthly}
+  "12060": {code: S35C, name: "Atlanta-Sandy Springs-Roswell, GA", schedule: bimonthly}
+  "45300": {code: S35D, name: "Tampa-St. Petersburg-Clearwater, FL", schedule: bimonthly}
+  "12580": {code: S35E, name: "Baltimore-Columbia-Towson, MD", schedule: bimonthly}
+  "19100": {code: S37A, name: "Dallas-Fort Worth-Arlington, TX", schedule: bimonthly}
+  "26420": {code: S37B, name: "Houston-The Woodlands-Sugar Land, TX", schedule: bimonthly}
+  "38060": {code: S48A, name: "Phoenix-Mesa-Scottsdale, AZ", schedule: bimonthly}
+  "19740": {code: S48B, name: "Denver-Aurora-Lakewood, CO", schedule: bimonthly}
+  "31080": {code: S49A, name: "Los Angeles-Long Beach-Anaheim, CA", schedule: monthly}
+  "41860": {code: S49B, name: "San Francisco-Oakland-Hayward, CA", schedule: bimonthly}
+  "40140": {code: S49C, name: "Riverside-San Bernardino-Ontario, CA", schedule: bimonthly}
+  "42660": {code: S49D, name: "Seattle-Tacoma-Bellevue, WA", schedule: bimonthly}
+  "41740": {code: S49E, name: "San Diego-Carlsbad, CA", schedule: bimonthly}
+  "46520": {code: S49F, name: "Urban Hawaii", schedule: bimonthly}
+  "11260": {code: S49G, name: "Urban Alaska", schedule: bimonthly}
+
+# American Community Survey 1-year estimates through the Census Bureau API (needs CENSUS_API_KEY).
+# One request per year and state for the matched places (counties for the New York boroughs).
+# 2020 has no standard 1-year release (the pandemic cut response), so that year is missing.
+acs_api: https://api.census.gov/data/{year}/acs/acs1
+acs_first_year: 2005
+acs_release_lag_months: 9   # a year's 1-year estimates come out the following September
+acs:
+  rent: {first_year: 2005, vars: [B25064_001E]}
+  commute: {first_year: 2006, vars: [B08013_001E, B08303_001E]}
+  # B27001 (health insurance by sex and age) is complete in the API from 2009; the uninsured
+  # cells are read from the table's own labels each year.
+  uninsured: {first_year: 2009, group: B27001}
+
+# FBI Crime Data Explorer (needs DATA_GOV_API_KEY). The city's own police agency is found in the
+# FBI's agency list as the "City" agency named "<city> Police Department"; the exceptions below
+# are agencies whose name or area differs, each with its reason. The New York City boroughs have
+# no agency of their own (the NYPD covers the whole city) and get no crime series.
+fbi_api: https://api.usa.gov/crime/fbi/cde
+fbi_first_month: "01-2015"
+fbi_release_lag_months: 2
+# EPA: a year needs an index on at least this many days (three quarters of a year).
+epa_min_days: 274
+fbi_agency_overrides:
+  jacksonville: {ori: FL0160000, scope: city, why: "Jacksonville and Duval County are consolidated; the Sheriff's Office is the city's police."}
+  nashville: {ori: TN0190100, scope: city, why: "Metropolitan Nashville Police Department, the police of the consolidated city."}
+  charlotte: {ori: NC0600100, scope: wider, why: "Charlotte-Mecklenburg Police Department also covers unincorporated Mecklenburg County."}
+  las-vegas: {ori: NV0020100, scope: wider, why: "Las Vegas Metropolitan Police Department also covers unincorporated Clark County."}

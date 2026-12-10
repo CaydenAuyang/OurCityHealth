@@ -1,0 +1,301 @@
+{
+ "contract_version": "1.5",
+ "city": "new-york",
+ "issue": "education",
+ "issue_name": "Education",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 20.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "nyc_education_main",
+  "role": "main",
+  "name": "Four-year graduation rate as of June, NYC public schools",
+  "short_title": "Four-year graduation rate",
+  "unit": "percent of cohort",
+  "unit_short": "%",
+  "worse_when": "lower",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "The published % Grads figure for All Students, cohort type 4 year June, from the All sheet of the two NYC DOE citywide graduation files (cohorts 2001 to 2011, and 2012 to 2021). The period is the graduation year, which is the cohort year plus four.",
+  "caveats": "Better when higher. State cohort method. The June rate leaves out August graduates, so it runs a few points under the August rate the city usually quotes; the August series is in nyc_official_extra.csv. The two DOE files meet between the classes of 2015 and 2016 with no overlapping year to compare. The DOE notes say most Regents exams from June 2020 to August 2021 were cancelled and waived, and that the classes of 2020, 2021 and 2023 were revised and will not match state figures. Charter schools are not included."
+ },
+ "area": {
+  "name": "New York City, public schools",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "New York City Department of Education",
+  "links": ["https://infohub.nyced.org/docs/default-source/default-document-library/2001-2011-graduation_rates_public_citywide.xlsx", "https://infohub.nyced.org/docs/default-source/default-document-library/2025-graduation-rates-public-citywide.xlsx", "https://infohub.nyced.org/reports-and-policies/citywide-information-and-data/graduation-results"],
+  "license": {
+   "name": "NYC.gov terms of use (all rights reserved)",
+   "url": "https://www.nyc.gov/main/terms-of-use",
+   "reuse": "permission_required",
+   "conditions": "Material on NYC.gov outside NYC Open Data is the City's property; permission is requested from the agency.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Graduation results from the Department of Education's InfoHub on NYC.gov, not NYC Open Data. Not shown until permission is on file.",
+  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "fallback_used": "June rate used, not August: the August rate is not in the DOE file for the classes of 2005 to 2007.",
+  "attribution": null
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+ ],
+ "breaks": [
+  {"start": "2020-01", "end": "2022-12", "kind": "method", "note": "Regents exam waivers for the classes of 2020 to 2022 may have raised graduation rates; the class of 2023 is then compared with a waiver year"}
+ ],
+ "release_lag_months": 6.0,
+ "history_years": 20.0,
+ "freshness": {
+  "last_period_end": "2025-08-31",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2005", "period_end": "2005-08-31", "value": 46.535748, "provisional": false, "break": false},
+    {"period": "2006", "period_end": "2006-08-31", "value": 49.055843, "provisional": false, "break": false},
+    {"period": "2007", "period_end": "2007-08-31", "value": 52.769054, "provisional": false, "break": false},
+    {"period": "2008", "period_end": "2008-08-31", "value": 56.410564, "provisional": false, "break": false},
+    {"period": "2009", "period_end": "2009-08-31", "value": 58.950863, "provisional": false, "break": false},
+    {"period": "2010", "period_end": "2010-08-31", "value": 60.993542, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-08-31", "value": 60.873722, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-08-31", "value": 60.428505, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-08-31", "value": 61.274628, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-08-31", "value": 64.150467, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-08-31", "value": 67.236397, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-08-31", "value": 69.985977, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-08-31", "value": 71.107529, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-08-31", "value": 72.677055, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-08-31", "value": 73.866776, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-08-31", "value": 77.920204, "provisional": false, "break": true},
+    {"period": "2021", "period_end": "2021-08-31", "value": 79.905869, "provisional": false, "break": true},
+    {"period": "2022", "period_end": "2022-08-31", "value": 81.41217, "provisional": false, "break": true},
+    {"period": "2023", "period_end": "2023-08-31", "value": 81.078217, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-08-31", "value": 80.47821, "provisional": false, "break": false},
+    {"period": "2025", "period_end": "2025-08-31", "value": 78.376656, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2025",
+     "value": 78.376656
+    },
+    "year_ago": {
+     "period": "2024",
+     "value": 80.47821
+    },
+    "five_years_ago": {
+     "period": "2020",
+     "value": 77.920204
+    },
+    "change_1y": -2.101554,
+    "change_1y_pct": -2.611333,
+    "change_5y": 0.456452,
+    "change_5y_pct": 0.585794,
+    "rate_12m": -2.611333,
+    "rate_12m_year_ago": -0.740035,
+    "highest": {
+     "period": "2022",
+     "value": 81.41217
+    },
+    "lowest": {
+     "period": "2005",
+     "value": 46.535748
+    },
+    "first": {
+     "period": "2005",
+     "value": 46.535748
+    },
+    "n_values": 21
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2006-08", "value": -2.520095, "break": false},
+  {"month": "2007-08", "value": -3.713211, "break": false},
+  {"month": "2008-08", "value": -3.64151, "break": false},
+  {"month": "2009-08", "value": -2.540299, "break": false},
+  {"month": "2010-08", "value": -2.042679, "break": false},
+  {"month": "2011-08", "value": 0.11982, "break": false},
+  {"month": "2012-08", "value": 0.445217, "break": false},
+  {"month": "2013-08", "value": -0.846123, "break": false},
+  {"month": "2014-08", "value": -2.875839, "break": false},
+  {"month": "2015-08", "value": -3.08593, "break": false},
+  {"month": "2016-08", "value": -2.74958, "break": false},
+  {"month": "2017-08", "value": -1.121552, "break": false},
+  {"month": "2018-08", "value": -1.569526, "break": false},
+  {"month": "2019-08", "value": -1.189721, "break": false},
+  {"month": "2020-08", "value": -4.053428, "break": true},
+  {"month": "2021-08", "value": -1.985665, "break": true},
+  {"month": "2022-08", "value": -1.506301, "break": true},
+  {"month": "2023-08", "value": 0.333953, "break": false},
+  {"month": "2024-08", "value": 0.600007, "break": false},
+  {"month": "2025-08", "value": 2.101554, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2025-08",
+  "value": 2.101554,
+  "break": false,
+  "direction": "worse"
+ },
+ "backup": {
+  "indicator": {
+   "id": "nyc_education_backup",
+   "role": "backup",
+   "name": "Average daily attendance rate, NYC public schools, by school year",
+   "short_title": "School attendance rate",
+   "unit": "percent of student days",
+   "unit_short": "%",
+   "worse_when": "lower",
+   "change_rule": "points",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "From the five NYC DOE daily attendance by school files, the server summed students present and students absent over every school and school day in each school year. The value is 100 times present divided by present plus absent. The period is the year the school year ends.",
+   "caveats": "Better when higher. Built from school-day records, so it differs a little from the rate DOE prints in its end-of-year report (cross-check in notes). Series ends with school year 2020-21, as planned."
+  },
+  "area": {
+   "name": "New York City, public schools",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "New York City Department of Education",
+   "links": ["https://data.cityofnewyork.us/resource/xwxx-rnki.json", "https://data.cityofnewyork.us/resource/wpqj-3buw.json", "https://data.cityofnewyork.us/resource/pffu-gbfi.json", "https://data.cityofnewyork.us/resource/3y5p-x48f.json", "https://data.cityofnewyork.us/resource/xc44-2jrh.json"],
+   "license": {
+    "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
+    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
+    "reuse": "open",
+    "conditions": "None stated. Credit the agency.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Department of Education data on NYC Open Data.",
+   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "fallback_used": null,
+   "attribution": null
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  ],
+  "breaks": [
+   {"start": "2020-01", "end": "2021-12", "kind": "method", "note": "found in the data: the 2019-20 school year has attendance records for far fewer school days (buildings closed in March 2020), and 2020-21 was a remote and blended year"}
+  ],
+  "release_lag_months": 6.0,
+  "history_years": 14.0,
+  "freshness": {
+   "last_period_end": "2021-08-31",
+   "expected_next_by": "2023-02-28",
+   "as_of": "2026-12-07",
+   "stale": true
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "2007", "period_end": "2007-08-31", "value": 89.26145, "provisional": false, "break": false},
+     {"period": "2008", "period_end": "2008-08-31", "value": 89.924747, "provisional": false, "break": false},
+     {"period": "2009", "period_end": "2009-08-31", "value": 90.154351, "provisional": false, "break": false},
+     {"period": "2010", "period_end": "2010-08-31", "value": 90.898886, "provisional": false, "break": false},
+     {"period": "2011", "period_end": "2011-08-31", "value": 90.627018, "provisional": false, "break": false},
+     {"period": "2012", "period_end": "2012-08-31", "value": 91.381667, "provisional": false, "break": false},
+     {"period": "2013", "period_end": "2013-08-31", "value": 91.157081, "provisional": false, "break": false},
+     {"period": "2014", "period_end": "2014-08-31", "value": 90.983395, "provisional": false, "break": false},
+     {"period": "2015", "period_end": "2015-08-31", "value": 91.609767, "provisional": false, "break": false},
+     {"period": "2016", "period_end": "2016-08-31", "value": 91.755205, "provisional": false, "break": false},
+     {"period": "2017", "period_end": "2017-08-31", "value": 91.565335, "provisional": false, "break": false},
+     {"period": "2018", "period_end": "2018-08-31", "value": 91.289538, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-08-31", "value": 91.530856, "provisional": false, "break": false},
+     {"period": "2020", "period_end": "2020-08-31", "value": 91.752168, "provisional": false, "break": true},
+     {"period": "2021", "period_end": "2021-08-31", "value": 89.436898, "provisional": false, "break": true}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2021",
+      "value": 89.436898
+     },
+     "year_ago": {
+      "period": "2020",
+      "value": 91.752168
+     },
+     "five_years_ago": {
+      "period": "2016",
+      "value": 91.755205
+     },
+     "change_1y": -2.31527,
+     "change_1y_pct": -2.523395,
+     "change_5y": -2.318307,
+     "change_5y_pct": -2.526622,
+     "rate_12m": -2.523395,
+     "rate_12m_year_ago": 0.24179,
+     "highest": {
+      "period": "2016",
+      "value": 91.755205
+     },
+     "lowest": {
+      "period": "2007",
+      "value": 89.26145
+     },
+     "first": {
+      "period": "2007",
+      "value": 89.26145
+     },
+     "n_values": 15
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2008-08", "value": -0.663297, "break": false},
+   {"month": "2009-08", "value": -0.229604, "break": false},
+   {"month": "2010-08", "value": -0.744535, "break": false},
+   {"month": "2011-08", "value": 0.271868, "break": false},
+   {"month": "2012-08", "value": -0.754649, "break": false},
+   {"month": "2013-08", "value": 0.224586, "break": false},
+   {"month": "2014-08", "value": 0.173686, "break": false},
+   {"month": "2015-08", "value": -0.626372, "break": false},
+   {"month": "2016-08", "value": -0.145438, "break": false},
+   {"month": "2017-08", "value": 0.18987, "break": false},
+   {"month": "2018-08", "value": 0.275797, "break": false},
+   {"month": "2019-08", "value": -0.241318, "break": false},
+   {"month": "2020-08", "value": -0.221312, "break": true},
+   {"month": "2021-08", "value": 2.31527, "break": true}
+  ],
+  "latest_yearly_change": {
+   "month": "2021-08",
+   "value": 2.31527,
+   "break": true,
+   "direction": "worse"
+  },
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 14.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
+ }
+}

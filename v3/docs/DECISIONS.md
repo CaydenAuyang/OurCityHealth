@@ -1,0 +1,1048 @@
+# Decisions
+
+Cayden's standing rule (7 December 2026): a thread decides technical, design, data and wording questions itself, writes the decision and its reason here, and keeps going. He is told afterwards.
+
+How to add one: put it under your thread's heading, newest last, as one line with the date, the decision and the reason. If a later decision replaces an earlier one, say so in the new line and leave the old one in place. Decisions Cayden made himself are marked "(Cayden)".
+
+## Thread 2: design system and city pages
+
+The full reasoning, with test results, is in `DESIGN.md`. This is the list.
+
+- 2026-12-07 · The concept is the city score: nine staves, three voices on each, drawn against each voice's own average since 2015. Reason: official figures, news shares and search shares have no common unit, and a shared axis in real units would need two scales on one chart, which misleads. Cayden signed off the idea. Later the same day he withdrew the sign-off for how the pages look, and an art direction thread is redrawing the city page and the front door (`DESIGN.md` section 14).
+- 2026-12-07 · A card's headline uses the same measure as the line on its chart: a 12-month average beside a 12-month-average line, the latest year beside an annual line, the yearly change beside a price index (Cayden). Reason: one month against one month beside a smoothed line can point the other way and looks like a contradiction.
+- 2026-12-07 · The typeface is Overpass, self-hosted, with Newsreader for quoted headlines only. Reason: of the faces tried, its tabular figures were the cleanest at small sizes, and self-hosting keeps every request on our own origin.
+- 2026-12-07 · The news voice is `#C27D00` on light pages, not the brief's Sodium `#FFB23F`. By night search is `#5B9BF0` and the gap color is `#F0679A`. Reason: Sodium has 1.66:1 contrast as a line on the Daylight background, and the final trio passes the color-vision checks recorded in `DESIGN.md` section 3.
+- 2026-12-07 · Charts are SVG written at build time with HTML labels. City and issue pages use no canvas and no WebGL. Reason: the page stays sharp at every width, works without script, and ships under 3 KB of script against a 150 KB limit.
+- 2026-12-07 · The build publishes `v3/data/` unchanged under `/data/` and the playhead reads its values from those files. Reason: the trace test cannot check a number a script writes, and copying the series into each page made a city page four times heavier.
+- 2026-12-07 · In preview, a voice that fails a check still under calibration is drawn with a "check still open" note. At launch the gates are frozen and every voice that fails one is hidden, with no site change (Cayden). The step is on the launch checklist in the repo's `CLAUDE.md`.
+- 2026-12-07 · A voice that fails a check Cayden has already ruled on is not drawn even in preview: a search area wider than a named metro area, and a share of stories about the city under the rule. Reason: those results will not change with calibration, so showing them as "open" would mislead. The list is `decidedChecks` in `v3/site/src/config/site.ts`.
+- 2026-12-07 · Credit lines: an issue page shows the source's own credit wording under the headline figure and under Sources with its terms of use. The city page lists each distinct credit line once under the score. Where a source sets no wording, the line is "Source:" and the publisher's name. Reason: several licenses require an acknowledgement where the figure appears, and eight repeated lines on a city page would bury the figures they credit.
+- 2026-12-07 · The site reads data contract 1.1 and 1.2. Reason: pull request 7 changes the license field and adds cities with official figures only, and the pages should not break on the day it merges.
+- 2026-12-07 · A rate below one is written with two decimal places, and axis labels take as many places as their step needs. Reason: 0.16 against 0.15 read as "0.2, up from 0.2".
+- 2026-12-07 · Browser checks run against a plain static server (`v3/site/tests/serve.mjs`), not `astro preview`. Reason: the preview command detaches from the test runner in CI-like shells, so the runner believed the server had died.
+- 2026-12-07 · The site study covers fourteen sites, not twelve, and leaves out three Awwwards winners that could not be opened from the capture network. Reason: two extra sites were captured to make up for them, and the notes say which were skipped.
+
+## Art direction: front door, city page and issue page
+
+The full description is in `DESIGN.md` sections 15 to 25. This is the list. The thread was reviewed round by round by a separate reviewer; its scores are in the pull request.
+
+- 2026-12-07 · The front door is the Earth at night, at `/` (Cayden). The two other directions built beside it, one sentence per city and a score that plays, are removed. Reason: he chose it after seeing all three.
+- 2026-12-07 · One big moment per page, nothing else moves unless the visitor causes it, no two effects at once, and a first screen holds at most five things (Cayden). Where his list of effects and this budget pull apart, the budget wins.
+- 2026-12-07 · How each effect he asked for fits that budget. Liquid pointer reveal: front door, caused by the pointer, pointer devices only. 3D fly-through: the front door's one moment, the fall into a city's light. Drag momentum: front door, caused by the drag. Particle disintegration: the city page's one moment, joined to the fall so they read as one. 3D flip: issue page, caused by a press. Clip path reveals: tied to the scroll position on city and issue pages, never to a clock. A page that assembles itself: not built, because there is no Methods page yet and no other page has room for a second moment.
+- 2026-12-07 · The 3D flip is on the issue page, and it is the reading's own text that turns to "How we know", with no box, radius or shadow. Reason: the city page has no cards by Cayden's reset, so a flipping card there would bring back what he removed. He was told.
+- 2026-12-07 · City and issue pages are day pages in a cool daylight (`#f3f6fa`), and the film grain is gone (Cayden asked for the cool paper). The front door is night. Reason: falling from night into the page reads as dawn, and warm cream paper with a high-contrast serif is the most common look of generated pages.
+- 2026-12-07 · The arrival is one moment with the fall: the fall ends in the city's light, the city page opens on the same light, and the light breaks into points that settle onto the head's lines. The lines are shown once. Reason: the reviewer found the earlier arrival drew the lines twice and passed through a dark frame.
+- 2026-12-08 · WebGL starts only after first paint, on the front door and for the arrival. Reason: the repaired test showed both asked for a context a few milliseconds before first paint.
+- 2026-12-07 · A closed stave draws one line, the official figure, with gap months as small ticks; the stave being read is drawn large with every voice (Cayden asked for the first half; the large open stave is how it was met). Reason: three thin lines and rose bands on nine rows were a tangle.
+- 2026-12-07 · The display serif is kept for a city's name, statements and the key to the score. Figures, sentences, labels and in-page headings are in the sans with tabular figures (Cayden's note 6). The city index keeps its serif names because he asked for the index to stay as it was.
+- 2026-12-07 · The city page's first screen is the name, the lead issue's lines, one caption that doubles as the legend, and "Read the score". Country, coordinates and the voice labels came off it. Reason: the count of five.
+- 2026-12-07 · The lead issue on a city page, and any sentence about a finding, come from one rule in `src/lib/finding.ts` (the longest gap, ties to the most recent). Reason: nothing on the site is chosen by hand or by a model.
+- 2026-12-07 · The front door reads the browser's time zone to choose which region to open on. It is read locally and sent nowhere. Without one the view is Europe to Asia (Cayden asked for the visitor's continent where the time zone gives it).
+- 2026-12-07 · Search on the front door names the nearest city with a page only when one is near, and otherwise says there is none nearby. Reason: offering a page on another continent as "nearest" misleads.
+- 2026-12-08 · The issue page's head is the breadcrumb, the measure's name, its official line and the figure sentence ending in "How we know". The separate "How we know" section is gone; each voice's reading turns over instead. The back of the official reading runs across the page under the line so the head keeps its height. Reason: the count of five, and one place for each voice's method.
+- 2026-12-08 · On the issue page a section's rule and its chart's lines are drawn as far as the page has been scrolled. Headings are not clipped. Reason: a half-shown heading reads as a fault in a still.
+- 2026-12-08 · The story's last step shows the city's other staves as one line each, names in a left column, and closes the stave that was read to its official line. Reason: it now matches what a city page looks like.
+- 2026-12-08 · On a phone, closing the city index returns focus to the Menu button. Reason: the link that opened it is back inside the folded menu.
+- 2026-12-08 · A city page's first screen is exactly one window high at any height; the 70rem cap is gone. Reason: on a tablet held upright and on a tall desktop the score showed under the head, which put seven things on the first screen.
+- 2026-12-08 · At rest the front door asks the browser for no frames and draws nothing. The loop stops after the picture has held still for most of a second and starts again on any input or change of window. Reason: the reviewer's count tool showed the globe being redrawn every frame at rest, which costs battery for nothing.
+- 2026-12-08 · Springs are stepped in short sub-steps (4 ms). Reason: one step per frame made the drop's stiffest spring grow without end on any machine slower than about 33 frames a second, which also caused the redrawing above.
+- 2026-12-08 · The first-screen count is tested at the reviewer's sizes (1920 by 1080, 1280 by 720, 820 by 1180) and a tall desktop, as well as the desktop and phone profiles.
+- 2026-12-08 · On the front door the three lines and the city's label arrive with the lights, in the second half of the same second and a half. Reason: before, the label stood on a dark Earth pointing at nothing until the picture had loaded.
+- 2026-12-08 · The front door's rest is counted in time (three quarters of a second of an unchanged picture), not in frames. Reason: on GitHub's test machine the globe runs near 15 frames a second, so 45 still frames took three seconds and the rest test failed there.
+- 2026-12-08 · On the front door the place list goes in before anything heavy: no frame is drawn and the Earth's picture is not put up until the list has arrived or failed, and a name typed before then is looked up when it does. Reason: on a slow machine the globe's first frame held the page for seconds with the list waiting behind it, so a search typed straight away found nothing. The canvas is hidden until the lights come on, so nothing seen changes. A test holds the list back and fails if anything is drawn or put up first.
+- 2026-12-08 · Three search tests give the first answer on a page just opened 15 seconds, not 5. Reason: on a busy machine the page's script can start seconds late, and those tests are about what the answer says. How soon the answer comes is the business of the test above.
+- 2026-12-08 · Held for Cayden: he suggested door B's real finding in large type as the story's first section, and his design notes a few minutes later said to keep the scroll story exactly as it is and to take things away. It is not built. If he wants it, the smallest form is the story's opening line, with no new section.
+- 2026-12-08 · Round 4. The front door opens on a city chosen on purpose: of the pages with the most voices (today New York, London and Hong Kong, the three with all of figures, news and search), the one nearest the visitor's region. Where a region has no such page the view goes to the nearest region that has one. Reason: the nearest lit page of any kind gave Lagos a label on Athens and São Paulo one on Jacksonville, pages with official figures only.
+- 2026-12-08 · The opening view is composed, not centred: the chosen city is tried at a grid of places in the window and the one that leaves the most light in the clear and the least under the headline wins. A test opens the page from five time zones and fails if the label is at an edge, over the words, or names a page without all three voices.
+- 2026-12-08 · Under the words and the label the lamps are put out in the picture itself (image and drawn lights both), with a soft edge, and the grey shade over the picture is gone. Reason: the shade left grey ghosts of the lights it covered. The label takes whichever side of its city is darkest and never the side the lines come in from.
+- 2026-12-08 · After the visitor turns the Earth the lines take the nearest page in view, a city well clear of the limb before one seen edge on along it. When no page is in view the instruction says so and names the nearest, as a button that turns to it; Enter does the same. Reason: five key presses could end on open ocean with the instruction still saying Enter opens the city.
+- 2026-12-08 · The arrow keys step from city to city in the arrow's direction. Shift with an arrow turns the Earth freely, as the arrows alone used to. Reason: the reviewer asked for it, and a step always ends on something that can be opened.
+- 2026-12-08 · Close to the ground the night image is read as a smooth surface (a cubic B-spline over sixteen texels) once one texel covers more than about five pixels, and the rings on lights passed close by fade before they swell. Reason: the last third of a second of the fall showed the image's texels as blocks and the rings as hoops.
+- 2026-12-08 · A glide after a free turn counts as stopped for the instruction once it is slower than a degree and a half a second. Reason: the last degree takes seconds to run out, and the instruction named no city for that long.
+- 2026-12-08 · Round 4, cities with official figures only (107 of the 110 today). A yearly figure is drawn as a point, with a straight line to the next one. Reason: four yearly figures joined by a bare line read as a measured curve, and the points show how many figures there are.
+- 2026-12-08 · A yearly line standing alone is drawn over its own years (first figure to last, half a year of room at each end) behind the city's name and on its issue page, and the sentence under it names those years from the stored periods. In the score it stays on the shared axis with the other staves. Reason: four figures were stretched across a third of an empty band.
+- 2026-12-08 · Where a city has no gap to lead with, the line behind its name is the issue whose official line has the most figures to draw, the first in issue order on a tie. A city with no line has no lead.
+- 2026-12-08 · The score has a stave only for an issue with a line to draw. The other issues are named once in the key, each a link to its own page. Reason: six rows at full height each saying there were no figures.
+- 2026-12-08 · A city with nothing to draw since the score begins (18 today: their newest figures are from 2014 or earlier) has no chart. It has an empty staff behind its name, a sentence giving the year of its newest figure, and "The figures so far": each figure collected, with its year and a link. Reason: an honest short page beats an empty chart.
+- 2026-12-08 · On an issue page for these cities nothing speaks of voices that are not there: the title is the measure's name alone, the chart is "The figure over time" with each point's year under it, there is no section on whether voices move together, and Sources says once that there are no news or search figures for the city yet. An issue with no figures is one sentence and a link back. An issue whose figures are too old to draw lists every one in an open table.
+- 2026-12-08 · In the score a line that would travel more than 2.7 standard deviations from the middle is drawn at a smaller scale, the whole line by one factor, and nothing is cut. 2.7 is what the open stave's own box holds with a little room. Reason: New York's Economy peak was cut flat under the measure's name. The middle line is still that line's average and up is still worse; for that one line the staff lines are more than a standard deviation apart, and no page states those distances.
+- 2026-12-08 · The measure's name above an open stave is held by its own words, not by the full height of the opening, so it leaves with the last of them. Reason: with Economy open, "Felony complaints" hung under the closed Safety row over an empty band. What scrolls up under a held name passes under a soft edge.
+- 2026-12-08 · The names at the ends of an open stave's lines are placed by the browser at the size of the type: the middle name level with its dot, the others moved only as far as they must to clear it. Reason: spacing them by a share of the plot's height put "Search" 42 pixels from its dot on a tall plot.
+- 2026-12-08 · The back of the issue page's reading is short: what the measure is, who publishes it and for what area, any check still open, and a link to the long form. How the figure is built and what to keep in mind moved to Sources, where a source's own name for a column or a table is set as a reference. Reason: the back was three columns of small type that broke mid sentence, a wall of text on a phone, and it showed a raw field name as prose.
+- 2026-12-08 · Turning that reading moves nothing else. The line is held where it was drawn and the row it sits in gives up the empty band under it, so the head keeps its height and the page does not scroll; the head grows downward only if the back needs more than that band. A turn is never shorter than its front. Reason: the page jumped 27 pixels at 1440 and cut the masthead. A test checks the page, the head and the line before and after.
+- 2026-12-08 · The page turn's opt-in (`@view-transition`) is in the head of every page, not in the stylesheet. Reason: the browser reads it at its first frame, and when the stylesheet had not arrived yet the turn was dropped and the new page logged "Transition was aborted because of invalid state", an error no script can catch. A test follows six plain links on both profiles and fails on any page error or a dropped turn.
+- 2026-12-08 · Fonts. The few extended Latin letters the data uses (19 today, in names such as İzmir and Łódź) are cut into two small files, 12 KB and 11 KB, by `v3/site/tools/subset_fonts.py`, and the font files are declared so that Latin wins over Latin Extended for a letter both hold. Reason: every page fetched the full 318 KB Latin Extended serif, first for those letters and then, because of the order, for the dotless i alone. The full files stay as a net for a letter not in the cut, and a test fails if any page fetches one. The front door went from 976 KB to 658 KB.
+- 2026-12-08 · Without WebGL the still keeps the three lines and the label. `v3/site/tools/still.mjs` takes the two pictures from the live opening view (every lamp lit, at the live globe's size) and writes down the view they were drawn from; the page lays that view over the picture as shown and runs the lines to the city the picture was framed on (Hong Kong, the opening city for a visitor with no region). The label has night behind it, solid under the words and soft at the edge. An upright tablet takes the tall picture. Reason: the fallback showed a smaller globe and had lost the page's signature.
+- 2026-12-08 · On a phone the wordmark and the menu are targets at least 48 pixels high and wide. On an upright tablet the city's name is set larger (up to half the window's height for all its lines) and the caption under the lines is balanced over two lines. Reason: the reviewer measured 141 by 23 and 41 by 50, and found an empty band between the name and the stave and a caption that left its last words alone.
+- 2026-12-08 · The middle of the issue page is set large and its notes go to the margin. Each part's note (how to read the stave, what "provisional" means) sits under its heading in the margin column, so the column beside it holds only the thing itself. "Where the voices parted" is a ledger in the reading size: when, what the official figure did, and which voice went the other way, with that voice's own line mark. A screen reader is still given each row as the one plain sentence, and on a phone the row is that sentence. The searches followed are set at the same size, and the one stave gets the height of an open stave. Reason: the reviewer found the middle "plain next to its own head and the chart", a label column and then small paragraphs and lists, and the same clause was printed six times in small type. Nothing was added: the same words, fewer of them shown, at the size the rest of the page reads at.
+- 2026-12-08 · The load, the fall and the arrival were recorded at real speed on a real graphics card (an Apple M4 Max laptop, in its own browser, at 1440 by 900 and in a phone-sized window at three device pixels to one), with the page logging the time of every frame it drew. The fall and the arrival held the display's 120 frames a second with no frame over 20 ms; the one long frame, about 58 ms, comes a third of a second after load, when WebGL starts. Reason: the reviewer would not sign the big moments from recordings stepped frame by frame under software WebGL. Limits, stated so nobody reads more into it: this is one fast laptop, and a phone-sized window on it is not a phone. A mid-range phone has not been measured; that stays on the audit thread's list.
+- 2026-12-08 · After round 4 (front door 8.1, city page with issue page 8.0), four fixes from the review, none of which changes a first screen.
+- 2026-12-08 · An open stave fits a short window. The stave drawn large takes what the opening has left once the measure's name and the words have had their room, the rows thin to 18 pixels where there is a mouse, and under 46rem of height the words are set in two even columns with the notes under the figure. Reason: at 1440 by 700 and below, the chart or the notes were hidden by the rows pinned above and below, and a 1366 by 768 laptop and the preview's own frame are both that short. Every stave of every city fits at 1440 by 700, 1366 by 657 and 1100 by 600; a test checks New York's nine. A phone is unchanged: there the words under a stave run past the opening on a short screen and are read by scrolling, as before.
+- 2026-12-08 · The score runs as plain flow under 36rem of height, not 34rem; under 39.5rem on a touch screen wider than a phone; and under 40rem where the window is also narrower than 60rem. Reason: below those heights the opening cannot hold a chart of 120 pixels and its words. A phone keeps 34rem so the page does not change shape as the browser's bars come and go.
+- 2026-12-08 · A city asked for with the arrow keys or by name keeps the three lines until the pointer next moves by more than 3 pixels. Reason: a mouse left lying on the Earth took the lines for whichever city the turn brought under the drop, and Enter would have opened that city. A test steps six times with the pointer at rest.
+- 2026-12-08 · The drop's "No page yet" note stands to the right of the drop, or to its left where the right would lay it across the three lines, the label, the words or the window's edge. Where neither side is clear it is left out until the drop moves on. Reason: the note sat across the lines beside Hong Kong. A test walks the drop over the ground the lines cross.
+- 2026-12-08 · The still picture is fetched only where it is shown: with no script it is in a `noscript` element, and with script but no WebGL the script takes it out of a `template`. Reason: the 44 KB picture was fetched on every visit and then hidden.
+- 2026-12-08 · The first frame of the front door, a city page and an issue page waits until the whole first screen has arrived. Each page sets an empty marker (`#opened`) at the end of its opening block and the layout tells the browser to hold its first frame for it (`link rel="expect" blocking="render"`). Reason: a browser paints whatever has arrived, and when a page came in pieces it showed the masthead alone for a frame with the city's name in the next one, because the name sits about 10 KB into a city page behind the line drawing. On GitHub's machine that happened in two runs of three on London's page, and Lighthouse then counted every font and script against the name and reported a largest paint of 2.4 seconds for a page it reports at 1.06 seconds when the name is in the first frame. The marker is within the first 6 KB of every page as sent (compressed; the furthest in is 5.2 KB, on Hong Kong's environment page), inside the 14 KB or so of a connection's first round of data, so nothing waits on a real line. Chrome and Safari follow the instruction, and Firefox ignores it and paints as before. Chrome stops waiting when the marked element starts, not when it ends, so the marker is an empty element after the content, not an id on the block. Asking for the scripts' imports and the names font up front was tried first and dropped: it did not change the 2.4 seconds, and it made the page's script run before the first paint.
+- 2026-12-08 · CI keeps Lighthouse's reports for a week (`lighthouse-reports` on the workflow run). Reason: the failed budget above printed only a number. Which element was the largest paint, and when, had to be reconstructed by hand.
+- 2026-12-08 · On a phone an open stave fits the heights a phone's browser leaves the page. As the screen gets shorter the rows thin (30 pixels down to 13, the names down to 11), then the stave drawn large gives up height (136 pixels down to 80), and the sentence sets a little smaller with the screen (24 pixels down to 18). The gaps between the words go from 16 pixels to 12, and two notes in a row sit 6 pixels apart. All nine rows stay pinned. Every size follows the small viewport height and none is a height query, so nothing changes shape as the browser's bars come and go. Reason: the reviewer measured New York at the heights a phone really gives (390 by 745, 390 by 660, 360 by 648) and found one or two of nine staves whole, the worst 165 pixels past the opening, and most visitors will be on a phone. Pinning fewer rows was the other way offered. It was not taken: the whole city staying in sight is what the score is, and thinning the rows got there without it. Measured after, the way the test measures (each stave scrolled to as its row does, the last word above the next pinned row less its margin): every stave of every city fits at 390 by 660, 360 by 672, 412 by 700, 390 by 745 and 390 by 844; a test checks New York's nine at the first four, and that every row is on the screen with its name inside it. What still does not fit: at 360 by 648 one New York stave of nine (Transport) ends 16 pixels past, at 375 by 628 one ends 12 pixels past, at 320 wide three do, and under 34rem of height the score is plain flow as before. Those are read by scrolling a little.
+- 2026-12-08 · On the shortest phones (a browser that leaves under about 600 pixels of height; the reviewer's size for an iPhone SE with its bars showing is 375 by 553) the nine rows still hold and the longer staves are read with a short scroll. Measured on New York at 375 by 553: six of nine staves end past the opening, by 21 to 88 pixels (at 375 by 600, two of nine, by 20 and 41); every chart and every word is reached, only not all at once. Reason: the two ways to close it both cost more than they give. Starting plain flow higher needs a height query, which can change as the browser's bars come and go and reshape the page under the reader, and in plain flow the nine rows are never seen together, which is the one picture the page is built on. A further step of thinning does not get there: rows are at 13 pixels and names at 11, which the reviewer called the floor, and letting the sentence go from 18 to 16 pixels was tried: the worst overrun went from 88 pixels to 58, and the same six still did not fit. The reviewer left this as a small item with the call here, after scoring the city page 8.1. It goes on the audit's list with the real phone run, since this compact form is what most phone visitors get.
+
+## Thread 4: official data at scale
+
+The method and evidence are in `v3/docs/feasibility/`. This is the list.
+
+- 2026-12-07 · Downloads run in GitHub Actions, triggered by a tag in a commit message (Cayden). Reason: the cloud sandboxes cannot reach statistics sites.
+- 2026-12-07 · Adapters in the brief's order: World Bank baseline, United States (BLS, EPA), United Kingdom (ONS through Nomis, OHID), then Eurostat. Reason: the brief's order, and each answered without a key.
+- 2026-12-07 · US cities are matched to Census places by name and nearest point within 75 km. Reason: San Francisco's Census interior point is 54 km offshore; 75 km clears it without matching any other city wrongly (tests check the matches).
+- 2026-12-07 · Metro-area series (CPI, air quality) are labeled with scope "wider". Reason: they cover suburbs too, and a page must say so.
+- 2026-12-07 · Eurostat's release lag is 24 months. Reason: values for 2024 were in the November 2026 release.
+- 2026-12-07 · A source counts as licensed only if its terms let a free, non-commercial site show the figures (reuse "open" or "non_commercial"). Reason: the brief's license check, read against what this site is.
+- 2026-12-07 · Official gate: `stale_grace_months` 0 to 1, then frozen; kept at 1 (Cayden). Reason: data are refreshed monthly, so a release that lands just after a refresh cannot appear until the next one.
+- 2026-12-07 · New York unemployment comes from BLS (series LASCT365100000000003), not data.ny.gov (Cayden). All 608 months the study had are equal; BLS adds October 2026.
+- 2026-12-07 · A failing Hong Kong study series is replaced by its DATA.GOV.HK copy where one exists, used under DATA.GOV.HK's terms (Cayden). Where none exists, a permission request is drafted for Cayden to send himself.
+- 2026-12-07 · Strings with commas in adapter config are quoted, and a test checks the keys. Reason: an unquoted comma cut "per 10,000" to "per 10" on 56 city pages.
+- 2026-12-07 · `baseline.json` cities carry the GeoNames population from the v2 gazetteer, for sizing the globe's lights only. Reason: the front door asked for it; the figure is never printed.
+- 2026-12-07 · A refetched study series replaces the study's values only in the official files; the study reproduction keeps reading the study's own rows. Reason: the reproduction tests prove the published study, which must not change.
+- 2026-12-07 · Hong Kong crime uses the police's "Police in Figures" data on DATA.GOV.HK (2013 to 2024) and HKDSE uses HKEAA's Table 3d on DATA.GOV.HK (2017 to 2025); both lose their latest year and are hidden as stale until the open copies catch up. Reason: Cayden's rule to use the open copy where one exists; every overlapping year equals the study's.
+- 2026-12-07 · New York Education stays on InfoHub (hidden on license). Reason: the NYC Open Data copy stops at the class of 2023, so it would only swap "license" for "stale".
+- 2026-12-07 · Downloads now run from the cloud directly (Cayden turned on full network access); the Actions job stays as a backup. A BLS answer saying its daily limit is reached no longer overwrites a stored good answer.
+- 2026-12-07 · The Census survey's median rent is the main Housing series only where BLS prices no metro; elsewhere it is the backup to CPI rent. Reason: CPI is monthly and fresher; the survey covers every city, so it fills the gap without replacing a better series.
+- 2026-12-07 · Commuting time is marked as broken from 2021. Reason: the survey's commute figures exclude people who work from home, and that share jumped in 2021, so years either side are not comparable.
+- 2026-12-07 · US crime is the FBI's monthly violent offenses for the city's own police agency ("<city> Police Department" among City agencies), with four agencies set in config (Jacksonville, Nashville, Charlotte, Las Vegas) and Charlotte and Las Vegas marked as covering a wider area. Each agency's move to NIBRS is marked as a break. A month with no report or a zero is left out. Reason: the agency is the area the count describes, and a zero from a big-city force means no report, not no crime.
+- 2026-12-07 · Source checks draw ten values from each source an adapter reads (the US adapter reads four), not ten per adapter. Reason: with ten per adapter, BLS's 16,000 values crowd out the other sources and a broken Census or FBI reader could pass unseen.
+- 2026-12-08 · Boroughs and districts listed in `config/news_city_parts.yml` (Brooklyn, Manhattan, Queens, the Bronx, Kowloon and others) are not cities for official data: they get no official files and no place in `baseline.json`. Reason: the design review found Queens, the Bronx and Brooklyn topping a US commute ranking as "cities"; New York is one city, and one list of parts keeps every voice in agreement.
+- 2026-12-08 · A city is shown under its English name. If English Wikipedia has an article for it under the gazetteer name, that name stands (Munich, Brussels, Kraków); otherwise the English label of its Wikidata item, found through the Wikipedia of the country's language (Köln → Cologne, Sevilla → Seville, Göteborg → Gothenburg). The gazetteer form is kept as `name_local` outside English-speaking countries; ids never change. Reason: 338 page titles mixed local and English forms; Wikidata is CC0 and checkable, and the lookup is code (`official names`), not a hand list. It runs in GitHub Actions because Wikimedia rate-limits the cloud's address.
+- 2026-12-08 · Munich's murders and violent deaths are marked as a change of definition from 2024 and the value is kept. Reason: Eurostat gives 10 for 2024 with no flag; 10 equals the murder (6) plus manslaughter (4) cases in the City of Munich's 2024 yearbook, while for 2023 the police reported 32 cases (with attempts) and Eurostat gives 45. Eurostat publishes it, so we show it, but the change across 2024 is not a like-for-like change.
+- 2026-12-08 · Late series are classified by asking the source again (`official stale`, written to `docs/feasibility/stale.md`), and the gate is not moved. Reason: 231 series (178 main) fail freshness; 223 are source delays (Eurostat holds nothing newer for that city, or the police agency stopped reporting to the FBI) and 8 are study series that are not downloaded again, which is on our side.
+- 2026-12-08 · A jump screen (`official jumps`, `config/official/jumps.yml`, report in `docs/feasibility/jumps.md`) flags any move between neighbouring figures, or between whole-year averages of a monthly or quarterly series, that is 3 times or more (or 25 points or more on a rate), or at least 1.5 times (2 points) and 8 times the series' usual move; a small count is not flagged inside 3 standard deviations of chance. Each flag needs a verdict written after checking the source: real, a change of definition or method (marked as a break, so comparisons stop there), or a value to leave out. A flag from 2015 on with no verdict fails the breaks check, so the series is not shown until someone checks it. After a first run the rate threshold was raised from 10 to 25 points, because 10 flagged ordinary year-to-year swings in air indexes, and flags before 2015 were listed without holding a series back. Reason: the design review found San Francisco's air index going from 53 to 21 and Lisbon's rent from 80.2 to 11.57 with no break marked; across all official files 139 of 37,655 neighbouring pairs move 3 times or more, and San Francisco's step is 46 times its usual move.
+- 2026-12-08 · Eurostat rents that are about a twelfth of the years around them under the same yearly label (German cities 2022; Madrid, Zaragoza and Malaga 2018; Lisbon 2022 to 2024; Prague 2005) are left out, not multiplied by 12. Reason: they are monthly figures, but converting would put a number on the page that no publisher printed, and Lisbon times twelve would be a 73% rise in one year, so the source may have changed too.
+- 2026-12-08 · A year of EPA's annual air index with fewer than 274 days of readings (three quarters of a year) is left out. Reason: San Francisco's 2025 figure of 21 comes from 95 days; a part year is not comparable with full ones. San Francisco air is now late and hidden until EPA publishes a full year.
+- 2026-12-08 · An FBI month is left out when it is too recent for the agency to have reported in full (release lag 2 months), when it is under 40% of the median of the previous twelve kept months, or when it dips under 70% of both that median and the months either side. Reason: part-month reports (2021 for agencies moving to NIBRS, late 2026 for some) read as falls in crime. Houston and Las Vegas crime become late and hidden, because their police stopped reporting in full.
+- 2026-12-08 · Hong Kong road accidents are marked as a change of method from 2022, and Hong Kong notifiable diseases as a change of definition from February 2023. Reason: in 2022 serious accidents fall while slight ones rise under the same 12-hour definition in the Police's report, which points to how injuries were graded; from 30 January 2023 positive COVID-19 results no longer had to be reported (government press release, 19 January 2023).
+- 2026-12-08 · Amsterdam and Rotterdam murders and violent deaths are marked as a change of definition from 2019 (12 and 14 in 2011, 305 and 375 in 2019, with no years between). Reason: a 25-fold rise is not a change in killings; Statistics Netherlands could not be checked to say what the new figure counts, so the page says the two are not comparable rather than guessing.
+- 2026-12-08 · Late series that are late because we left out a part year or an off-scale value are reported as "left out on purpose" in `stale.md`, not as source delays or fetch problems. Reason: the source does have something newer, and the report must say why we do not show it.
+- 2026-12-08 · Four series stay hidden with a flag and no verdict, pending a source check: Essen, Lisbon and Zagreb crime (Eurostat) and Phoenix air (EPA). Sheffield crime and the London Underground backup also carry unchecked flags but were hidden already for other reasons. Reason: the source pages did not explain the move, and the rule is to check before showing, not to guess a verdict.
+
+## Search (Thread 6)
+
+- **2026-12-07 · Trends pulls stay on Cayden's Mac.** With full network access the cloud reaches
+  trends.google.com, but Google answered 429 to the data request on the first try and again
+  75 seconds later (Tokyo and Seoul, request A). A home connection gets through. The pulls
+  move off the Mac only if the Trends API application is accepted.
+- **2026-12-07 · Trends comparisons capped at 100 characters.** Google answered Error 400 to
+  Brussels request B, whose longest comparison was 122 characters; every request that worked
+  had 100 or fewer. Terms are dropped from the end of a set until it fits (`max_item_chars`).
+- **2026-12-07 · Lima left unmatched.** Google's list has "Lima Region" (PE-LIM) but no area for
+  Metropolitan Lima, and the Lima Region government excludes the city. 13 cities have no
+  city-level area in Google's list and publish without search (see SEARCH_AREAS.md).
+- **2026-12-07 · Two pulls minimum, three as the target, 20 hours apart.** Trends samples its
+  data, so a single pull is noisy. The study averaged two; three halves the spread further at
+  little cost. A file is written once every job has two.
+- **2026-12-07 · Up to six terms per set, languages taken in turn.** Mixed-language cities
+  (Brussels, Delhi, Nairobi) need terms in each language. Six keeps the strongest terms of two
+  languages; the study used four or five in one or two languages.
+- **2026-12-07 · Two requests per city with Economy as the reference.** Trends compares five
+  items at a time; Economy is in every request so each set can be put on one scale, as in the
+  study. Request A: Safety, Housing, Transport, Environment. Request B: Health, Education, Cost of
+  living, Governance.
+- **2026-12-07 · Excluded on purpose:** mainland China (Google blocked), North Korea (no public
+  internet), Bremen (the state holds Bremerhaven), Caracas (the Capital District is one of five
+  municipalities), Ho Chi Minh City, Haiphong, Da Nang and Can Tho (provinces merged in July
+  2025), Nay Pyi Taw (union territory far wider; Burmese search split across two encodings).
+- **2026-12-07 · Districts belong to their city.** Gazetteer entries that are parts of another
+  city (Brooklyn, Kowloon, Üsküdar, Çankaya) get no search file of their own.
+- **2026-12-07 · Search files are staged, not in v3/data.** The contract requires news,
+  validation and gaps files for every city in cities.json, so new cities' search files wait in
+  `v3/pipeline/staged/search/` until Thread 8 assembles the city.
+- **2026-12-07 · City ids shared across threads** (`och_pipeline/gazetteer.py`): the v2
+  gazetteer, ASCII slug, "-cc" on repeats, New York City kept as `new-york`.
+
+### 2026-12-08: Search files carry each set's own index and the spread between pulls
+
+The alignment method (Thread 7) needs a second form of each search series, and `ratio_to_reference` cannot be one for Economy because Economy is the reference, so its ratio is always 1. Each category now has an optional `index`: the set's own Trends value on its request's 0 to 100 scale ("<1" is 0.5), averaged across pulls and not divided by anything. It also has `index_pull_sd`: the sample standard deviation across pulls, null with one pull. The fields stay optional in the schema, so a file built without raw downloads would still be valid. Reason for not bumping the contract version here: the alignment thread's pull request takes 1.3 and asked for these fields, so they are listed in its 1.3 row. A separate number for two optional fields would collide with it.
+
+### 2026-12-08: The study's raw Trends downloads come into the repo for the index
+
+Hong Kong, New York and London are the only cities with all three voices, so they need the index as well. The study kept its 18 raw Trends CSVs (two pulls of requests A, B and C per city) on the study machine and left them out of its public data. They were copied unchanged, with their manifest and the study's long table, to `v3/pipeline/inputs/study_trends/`, with a hash of each file in `SOURCE.md`. They are Google Trends aggregate values and hold no article text. They sit beside `inputs/study/` and not inside it, because that folder holds only byte copies of the study's `data/public/`. Tests check the hashes, check that the long table is the CSVs, and check that the raw downloads reproduce all 9,864 of the study's defined ratios to Economy. Economy's index comes from request A, as in the pipeline build. Re-pulling these cities was the fallback. It was not needed, and it would have given a series on new term sets and a later end month, not the study's series.
+
+### 2026-12-08: A set's index is left out when it is too coarse to move
+
+The alignment thread found that in a shared request a small set's index barely moves. New York Housing reads 1, then 1.5, 2 and 3 across 22 years, because the largest set in the request fixes the scale. Its yearly change is zero in most months, so a gap test on it measures rounding. Trends reports whole numbers, so a value v carries a rounding error of up to 0.5/v. A set now carries `index` only when its median monthly value is at least 10, which is a 5% rounding error (`index_min_median` in `config/search/pulls.yml`). The threshold was set from that reason, not from the bands it keeps. The result: in the study cities only London Safety, Economy and Health keep an index. On the first pipeline pulls, about a quarter of sets (160 of 657) clear it. Sets below it stay single-form. The fix for the rest is a request per set; see the next entry.
+
+### 2026-12-08: One Trends request per set, for the index
+
+So that most sets get a usable index, the plan adds one request per set per area. That is 1,089 jobs (119 areas plus Hong Kong and New York, 9 sets each), next to the 238 shared jobs, or about 2,200 more pulls at two each. They run on the Mac after every shared request has its two pulls, so they never delay the shares. Study cities go first, then the biggest cities. At the Mac's pace so far (about 300 pulls a day when Google doesn't block), they take a week or more. A granted Trends API would shorten that. Hong Kong and New York use the study's term sets, so the index measures the same searches as the study's shares. The pulls run to November 2026, while the study's end at October. London is left out because its area fails the gate. Grouping sets of similar size into fewer requests would cost a third as many pulls. It was not chosen, because the groups would differ by city and would be chosen from data already seen. A request that Trends answers twice with "not enough data" is dropped instead of being retried every round, because one-set requests for small places will hit that.
+
+### 2026-12-09: One-set requests with an official figure to pair with are pulled first
+
+The alignment thread pointed out that a set's index can enter the gap test only when its city and issue have a published official figure. 221 of the 1,089 one-set jobs qualify (442 pulls at two each). The plan now ranks those first (`official_pairs()` in `search/plan.py` reads `published` in `v3/data/official/`), so the gap test gets its inputs in two to three days instead of after the whole queue. The order depends only on which official figures are published, not on any search value. The plan is regenerated when official data changes, and a test keeps it current.
+
+## News (Thread 5)
+
+- 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
+  Sun and Metro passed the rule because they are based in London, but they are national
+  papers; the Mail, Mirror and Guardian were already out on share, and the national
+  weeklies were excluded. Items already labeled for these outlets are dropped at build
+  (the panel file is the record). London keeps the Evening Standard, MyLondon, City A.M.,
+  Londonist, LBC and the borough titles.
+- 2026-12-08. **One Newsquest title for London, borough papers included.** The cap keeps
+  This Is Local London and drops Ham&High, the Hackney Gazette, the Newham, Ilford and
+  Romford Recorders and others. They are real borough papers, but they run one shared
+  London feed, and counting them separately would overstate the number of independent
+  outlets. Kept as decided.
+- 2026-12-08. **Test-city panels were reviewed by hand; other cities are not.** About 90
+  exclusions came from reading the three test cities' candidate lists (trade titles,
+  entertainment and lifestyle magazines, fan sites, listings, aggregators, places of the
+  same name abroad). For the other cities the safeguards are the rule itself, the
+  exclusion list as it stands, the 85% about-the-city gate and per-category validation.
+- 2026-12-08. **Test-city labeling ran without a Console balance check.** The batch was
+  estimated at $5.70 (158,222 items) against $144.67 of Ultra credit read earlier the same
+  day; the Mac's browser profile for the Console was not reachable. Nothing can be billed
+  beyond the credit with auto-reload off.
+- 2026-12-07. **Panel stability check before any news category publishes** (Cayden's
+  requirement). Shares were already per outlet, then averaged across the outlets present
+  that month. Every month where the set of outlets changed is now marked in the news file
+  (`method.breaks`). Each city and issue is compared with a series built only from outlets
+  present in 90% of months. "Disagree" is defined in `gates.yml` (news.stable_panel): the two
+  12-month rolling means correlate below 0.8, or the latest 12-month change, the figure the
+  page shows, points different ways (changes under 10% of the level count as no change).
+  Why these: the page shows a 12-month level and its change, so the check tests exactly
+  that; rolling means are used because a single outlet's month is noisy, and 0.8 is a
+  conventional bar for "the same series". With fewer than two steady outlets nothing can be
+  checked and the city's news stays hidden. The comparison is in VALIDATION.md.
+- 2026-12-07. **Presence rule lowered from 90% to 50% of months.** GDELT stopped reading
+  the Evening Standard for 24 months, amNY for 31, the Staten Island Advance for 30 and The
+  Standard (Hong Kong) for 24, so at 90% every strongest local in the three test cities was
+  out and syndicated feeds with steady volume got in. Continuity is still enforced where it
+  matters: the publishing gate needs three outlets present in every month since 2020.
+- 2026-12-07. **Publishers are read from the outlets' own home pages.** A hand list could
+  not keep up: the fourth London run picked 11 more Newsquest titles from outside London.
+  Publishers name themselves in their footers ("Newsquest", "Reach plc", "Schneps Media"),
+  so `news publishers` reads each eligible outlet's home page once and records the match.
+- 2026-12-07. **Not local news, excluded:** OK! magazine, Digital Spy, Artdaily, the
+  Architects' Journal, and Harringay Online (a community forum).
+- 2026-12-07. **One outlet per publisher.** The third London run picked 13 Newsquest titles
+  out of 15, carrying one shared London feed (two are not London papers: Ludlow and Greater
+  Manchester). Counting them as 13 outlets would overstate both the 3-outlet gate and their
+  weight, so a panel keeps the largest title of each publisher in `news_publishers.yml`.
+  The map is hand-kept and grows when a panel shows the pattern.
+- 2026-12-07. **Excluded:** aol.co.uk (aggregator), singtaousa.com (Sing Tao's US edition,
+  not the Hong Kong paper), alarmeringen.nl (Dutch alert feed).
+- 2026-12-07. **Hong Kong's panel balance is described, not corrected.** Three of its five
+  rule outlets are Beijing-aligned. The rule chooses by coverage, not by stance; choosing by
+  stance would be an editorial judgment the method avoids. The method note says so and the
+  page lists the outlets.
+- 2026-12-07. **Home share lowered from 35% to 25%.** After the borough fix, the New York
+  Daily News is New York's most covered city outlet with 89% of its places in the US, but
+  only 26% of its city items name New York because it also covers the nation. National
+  papers stay out at 25% (Mirror 25%, Guardian 23%, Daily Mail 23% for London). This is a
+  panel rule, not a publishing gate; the 85% about-city gate is unchanged.
+- 2026-12-07. **Country-code addresses must match the city's country.** The second run
+  still put a Polish, a Brazilian and two Dutch sites in London's panel with 50-69% of their
+  places in the UK; GDELT's place matching cannot catch that, the web address can. Endings
+  sold as generic names (.io, .tv, .fm, .cc) are ignored. Raising the home-country bar to
+  75% instead was rejected: it would drop Hong Kong's own papers, which name mainland places
+  often.
+- 2026-12-07. **Three more excluded hosts:** a Guadalajara (Spain) paper and a Manhattan,
+  Kansas radio station that GDELT places in London and New York, and a Saint Petersburg host
+  with four months of items placed in London and New York.
+- 2026-12-07. **Outlet panels match boroughs to their city.** The first discovery run found
+  no rule outlets for New York or Hong Kong, because the gazetteer lists Brooklyn, Manhattan,
+  Queens, the Bronx, Kowloon and Victoria as cities of their own and each place went to the
+  nearest one. `config/news_city_parts.yml` lists 35 entries that lie inside another city's
+  own boundary; for news they count as that city and get no news of their own. Neighbouring
+  cities (Giza, Guarulhos, Incheon) stay separate.
+- 2026-12-07. **A place counts only inside the city's own state or province.** GDELT's
+  first-level area code must match the city's most common one, so Newark does not count as
+  New York and Shenzhen does not count as Hong Kong. Same rule in discovery and in the
+  article filter.
+- 2026-12-07. **City-states match GDELT's country entry.** GDELT often places "Hong Kong",
+  "Singapore" and "Macau" as countries, not cities, so that entry counts for the city.
+- 2026-12-07. **Home-country check, 30%.** An outlet joins a panel only if at least 30% of
+  its items that name any place name a place in the city's country. A Polish and a Spanish
+  paper topped London's first list because GDELT put many of their places in London.
+  30% is a starting value, to be checked against the test cities' second run before
+  `gates.yml` is frozen; it is a panel rule, not a publishing gate.
+- 2026-12-07. **An outlet is a registrable domain** (`hk.on.cc` and `orientaldaily.on.cc`
+  are one outlet, on.cc).
+- 2026-12-07. **Excluded hosts added:** stock-exchange announcements (investegate.co.uk),
+  share-price chatter (lse.co.uk), market data (marketscreener.com), a financial newswire
+  republisher (finanznachrichten.de) and TV listings (tvguide.co.uk). None is local news.
+- 2026-12-07. **BigQuery can run in the cloud** when the secret `OCH_GCP_SA_JSON` holds a
+  service-account key; otherwise it runs on the Mac as before. Every query still dry-runs
+  first and runs under a byte cap.
+
+### 2026-12-08: Chinese pages count characters, not spaces
+
+The validation fetch kept a paragraph only if it had six or more space-separated words, and cut openings at 90 words. Chinese has no spaces, so almost every Hong Kong Chinese-language page came back with no opening and counted as unreadable (on.cc 0 of 78, takungpao 0 of 67). Reason for the change: the rule measured the script, not the page. Now two CJK characters count as one word, close to the usual ratio for Chinese text, so a Chinese opening is about 180 characters. `news fetch --retry-unreadable` drops the stored unreadable rows and fetches them again. hket.com and news.mingpao.com refuse the request (403) and stay short; if their cells stay below the sample size, the validation report says so.
+
+### 2026-12-08: A language group too small to sample does not decide a city
+
+Hong Kong's labeled items include a few in languages other than English and Chinese. They form an "other" group, and the validation draw found one readable item in it. A category passes in a city only when it passes in every language group, so that one item would have failed every Hong Kong category, and scoring crashed on it. Rule now: a group with fewer labeled items than `min_language_items` (3,000, the size a language needs to be its own group) is scored and reported, but does not decide whether a category passes. Reason: a group that small cannot be sampled to the 300 the method asks for, and it carries too little weight to move the series. London's "other" group (283 sampled items) decides only if its labeled pool reaches 3,000; the validation report states which way it went. The validation report states the group's size and that it did not decide.
+
+### 2026-12-08: Test-city results, and the gates are frozen
+
+Score and build on the three test cities (validation report: `v3/docs/news/VALIDATION.md`, gates table: `v3/docs/news/GATES.md`):
+
+- New York passes the news gate (94.0% of sampled items about the city, median 476 labeled items a month, at least 5 outlets every month). Economy, Housing, Transport and Governance publish. Safety, Environment, Health and Education pass validation but fail the stable-panel check, so they are hidden. Cost of Living fails validation (kappa 0.52).
+- Hong Kong fails on share about the city: 81.9% against 85%. Outlets (at least 7 every month) and volume (median 818) pass. On the Chinese side Economy, Transport, Environment, Education and Cost of Living fall below kappa 0.61.
+- London fails on share about the city: 83.3%. Every issue also fails the stable-panel check: only two outlets are present in 90% of months, and their series does not track the panel's.
+
+Decision: no gate moves. Cayden's rule is that a gate never moves to let a test city pass, and there is no reason other than the result to move any of these. `gates.yml` is set to `frozen: true` before any other city runs. Hong Kong and London keep their news data files with `published: false` and the reasons in each file's `gate` block.
+
+### 2026-12-08: Tests follow the pipeline's figures, not the study's
+
+Three tests compared the news and validation files with the fall study's published numbers. Once the pipeline's own aggregates are in `v3/pipeline/inputs/news/`, the news files come from those instead, so the tests now recompute every monthly share from the label counts (independently of the build code), check each category's kappa against the scored languages that decide the city, and pin the new gate results. `method.labeling.items_labeled` now gives the city's own count; it was showing the total for all three cities.
+
+### 2026-12-08: Leipzig's gazetteer row is named after a district
+
+The v2 gazetteer names Leipzig's row "Großzschocher" (a district in the south-west of the city) while carrying Leipzig's population, 597,493. `gazetteer.NAME_FIXES` gives it its name, so its id is `leipzig`. The id was never published, so no published id changes.
+
+### 2026-12-08: All-cities BigQuery pull went $0.78 over the approved amount
+
+Cayden approved up to $6 on his card beyond the Cloud credit. The pull ran four queries at list price ($6.25 per TiB, December free tier already used): main extract 1.43 TB $8.14; city filter, cleaning and duplicates 400 GB $2.27; sample draw 38 GB $0.22; monthly counts 8.6 GB $0.05. Total $10.68. With $3.90 of credit left, about $6.78 falls on his card, $0.78 over. Cause: `--cap-usd 9.8` capped each query, not the step, and the city-filter step scales with the number of cities (it was $0.03 for three). Fix: `--cap-usd` is now one budget for the whole step; each query is capped at what is left (`run.Budget`, tested). Cayden was told the same day. No further BigQuery query is needed for labeling.
+
+### 2026-12-08: All-cities labeling, first credit cycle
+
+Submitted 10 batches: 48 cities, 3,404,340 items, estimated $122.73 on this cycle's Ultra credit (approved amount $128, leaving a $10 margin under the logged balance of about $138.49, because the Console balance could not be read). Hong Kong and New York are fully labeled from the test run; 122 cities wait for the next cycle (about 5.2 million items, roughly $190 at the test run's rate).
+
+The planner put cities with the most items first, not the most people, so Tyumen and Omsk went ahead of Singapore. Cayden asked for the largest cities first, which reads as population. The submitted batches stay (cancelling would waste what has already been processed, and the next cycle should cover almost every remaining city anyway). From the next run, `plan_by_city` orders by gazetteer population. Shenzhen has fewer than three panel outlets, so it is not in the news pull at all.
+
+### 2026-12-08: Validation samples only for cities that pass the count checks
+
+The news gate has two checks that need only label counts (3 or more outlets every month since 2020-01, and a median of 300 or more labeled items a month) and one that needs the validation sample (85% about the city). A city that fails a count check cannot publish news whatever its sample says, so `news draw` for the all-cities run first runs the count checks (`precheck_all.json` on the Mac) and draws samples only for the cities that pass. Reason: each validation item costs three coder calls and a page fetch, and the coders' credits are limited. The three test cities keep their test-run validation.
+
+### 2026-12-08: The news freeze sits in the news section of gates.yml
+
+Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
+
+## Thread 7: alignment and gaps
+
+The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
+
+- 2026-12-08 · Started on the official and news data that exist, without waiting for search (Cayden). Search plugs in when its files carry a second form.
+- 2026-12-08 · Alignment and gaps are computed from the built voice files (`official/`, `news/`, `search/`), whatever their basis, in one step at the end of the build. Reason: a pair is then computed from exactly the figures a page shows, and a new city or voice needs no new code.
+- 2026-12-08 · The interval comes from surrogates (the attention series redrawn with its own rhythm and shuffled timing), not the study's 12-month block bootstrap. Reason: on unrelated made-up series the block bootstrap excluded zero 8% to 31% of the time, and the surrogates about 5%.
+- 2026-12-08 · Surrogates are made month by month and then averaged over the official value's window. Reason: quarterly and yearly pairings then get the right spread from the same rule as monthly ones.
+- 2026-12-08 · The series is mirrored before it is redrawn, and its mean is kept with a random sign. Reason: without these, redraws of a sluggish series had shorter runs than the data, and the gap test flagged unrelated made-up series up to 18% of the time.
+- 2026-12-08 · Tried and dropped: redraws that also keep the series' exact spread of values (amplitude adjustment). Reason: on made-up series they made the gap test flag unrelated pairs about twice as often.
+- 2026-12-08 · The interval is never narrower than for the same number of independent points. Reason: surrogates that happen to agree must not give a tight interval on a short series.
+- 2026-12-08 · Alignment gate restated and frozen: the matched periods cover 48 months or more, and there are 8 or more of them. This replaces "48 matched periods". Reason: the brief's 48 meant four years of monthly data; counted in periods a yearly series needs 48 years. Eight is the fewest points at which a true correlation of 0.8 clears zero three times in four (67% at 7, 76% at 8, 82% at 9). The choice was made before any pair was computed and does not change which pairs pass today: yearly indicators have at most 5 periods against news and about 21 against search. (This line said 6 until 2026-12-09. Five is the count, and the gate's result is the same.)
+- 2026-12-08 · When the gate fails, no figure is computed for the pair. Reason: a correlation over six points would be read by someone.
+- 2026-12-08 · Bands are read off the interval: high (all at or above 0.5), middle (all above zero), low (includes zero, inside -0.5 to 0.5, reliability 0.6 or more), opposite (all below zero), unclear (anything else). Reason: the brief asks for bands by default, and a band from a point estimate would hide the width. 0.5 is the usual mark for a large correlation.
+- 2026-12-08 · Reliability is the share of the attention series' yearly-change movement that carries from one month to the next. Classes: high at 0.8, moderate at 0.6. Reason: noise weakens a correlation, so "low" must not be given to a noisy series and ranks must compare like with like.
+- 2026-12-08 · Ranks are ranges from interval overlap, given only among published pairs for the same issue, the same indicator from the same publisher in the same unit and frequency, and the same reliability class, never in the low class. A position is given only where the intervals separate. Reason: the brief's rule, and two cities measured by different indicators are not comparable.
+- 2026-12-08 · A gap must show in the share and in a level form (news: items per outlet). Share with log-ratio does not count as two forms. Reason: the log-ratio is the share rescaled, so both fall when another issue's share rises. The level form does not.
+- 2026-12-08 · Search has no second form yet (`ratio_to_reference` moves with the Economy set), so search bands are marked single-form and no search gap is tested. The slot is a per-set `index` in `search/{city}.json`. Reason: flagging on one form would break the brief's rule.
+- 2026-12-08 · Gap size is the smallest of the three movements in each period, in units of each series' own yearly swing, and a run needs a mean of 0.5. Reason: one loud series cannot carry a gap, and 0.5 is the usual mark for a medium effect.
+- 2026-12-08 · The gap test's family for false-discovery control is every pair tested, published or not. Reason: the brief says all pairs, and testing only published pairs would let the gates choose the family.
+- 2026-12-08 · `gaps/{city}.json` lists flagged gaps under `gaps` and every run that met the months, size and two-form rules under `tests`, with its p-value. Reason: a reader can see what was looked at and did not pass. Only `gaps` are gaps.
+- 2026-12-08 · Yearly changes the official file marks as crossing a break are left out and end a run. Months where the news outlet set changed are not left out. Reason: an official break compares two different counts; outlet changes happen every year and the news gate's stable-panel check already guards them. No special rule for 2020 to 2022.
+- 2026-12-08 · Added a third pairing, news with search, and a city-level figure (mean across a city's published pairs, three or more). Reason: Governance has no official series, so news with search is its only pairing; and a page needs one line about the city as a whole.
+- 2026-12-08 · The same figures are computed on the backup indicator and stored under `backup`, without a gap test. Reason: a reader can see whether the reading depends on the choice of indicator.
+- 2026-12-08 · Each pair's random draws are seeded from the city, issue and pairing. Reason: adding a city does not change another city's figures.
+- 2026-12-08 · Contract 1.3: new fields in `alignment.json` and `gaps/{city}.json`; a city has a gaps file when it has news or search. The study's pair table and runs leave `v3/data/`. Reason: they used the method the study itself showed to be too confident. They stay in the study's repository and in `tests/test_study_reproduction.py`.
+- 2026-12-08 · The made-up-series results are stored as a data file (`v3/pipeline/inputs/alignment/calibration.json`) and carried in `methods.json`. The page `alignment/calibration.md` is written from it, and a test fails if they differ or if the thresholds have changed since the run. Reason: a page can quote the results like any other figure, and the sentence in `alignment.json` reads its figures from the file. No figure is typed in.
+- 2026-12-08 · Known limit, stated on purpose: with seven years of news no gap can be confirmed, because two unrelated sluggish series often move apart for a year or two. Reason: on made-up series even a large planted gap is not told from chance at 83 months. The thresholds were not loosened to produce flags.
+- 2026-12-08 · `gaps/{city}.json` carries `method.caution`: an empty list means no gap could be confirmed, not that the voices agree. Reason: a page can show it beside an empty gap list without anyone typing it again.
+- 2026-12-08 · The interval level in the method sentences is read from `thresholds.yml`, like every other figure in them. Reason: rule 1, no typed numbers.
+- 2026-12-08 · Two site sentences changed in this thread, on the Methods (in full) and Limits pages. They said the gap bands were the study's and provisional, which this data makes false. They now switch on the data: while any city's gaps file is `provisional` the old sentence shows, and otherwise the page gives the rule, how many pairs were tested and passed, and what an empty list means, all read from the gaps files. Reason: `v3` should not say something untrue between this merge and the pages thread's next one. The pages thread owns those pages and may rewrite them.
+- 2026-12-08 · One fix in the pages thread's `Assemble.astro` (the stave on the Methods page). Its closing step was numbered as if a gap step always came before it, so with an example that has no gap the last part never drew and two browser tests failed. The closing step now counts the gap step only when there is one. Reason: this data has no confirmed gap, which is the first time that path ran.
+- 2026-12-08 · The gap rule stays as committed although it confirmed no gap. After the results, a check showed why runs are short on monthly series: attention jitters from month to month, one sign flips, and the run ends. Reading the 12-month averages instead would find more runs. It was not done. Reason: changing the rule after seeing that nothing was flagged is what committing first was meant to prevent. If Cayden wants it, it is a second version of the rule, scored on made-up series and committed before it is run, and the audit thread should judge it.
+- 2026-12-08 · No guard was added for a coarse second form (a search index that reads 1, 2 or 3 for years). Reason: a guard chosen after seeing which bands it would keep is a threshold tuned to a result. The fix belongs in the data: the search thread was told what the index needs.
+- 2026-12-08 · A second version of the gap rule, which reads every yearly change averaged over 12 months, at half the false-discovery rate (2.5%). Reason: the charts draw 12-month averages, so that is the gap a visitor sees, and version 1's single months end a run on one month of jitter. This was offered to Cayden as the recommended option. He was away, and his standing rule is to take the recommended option, record it and tell him afterwards, so it was taken. He can reverse it. Safeguards: version 2's thresholds, code and made-up-series results were committed before it was run on any city, it is run once, and version 1 and its empty result stay on record (`thresholds.yml`, `ALIGNMENT.md`). The audit thread should look at both.
+- 2026-12-08 · The latest `v3` was merged in before version 2 was run (the search index from Thread 6, the official series changes from Thread 4, Thread 8's fixes), so its one run was on the data the site will show. Reason: running it first and rebuilding after the merge would have been two runs on two sets of data.
+- 2026-12-08 · Version 2 was run: 18 pairs tested (16 news, 2 London search), no gap confirmed. Version 1 on the same data also confirms none. Version 2 is the rule in force. Every `gaps` list stays empty and the files stay `final`.
+- 2026-12-08 · A fault found on that run was fixed, and the result above is from the corrected code. As first run, version 2 flagged New York, Cost of Living, news: one six-month run with p at 1 in 100,001. The redraws for that pair had missing values at the first four periods it was read at (the share is zero in 12 months, so the log-ratio, and with it the months the redraws cover, starts later), every redraw scored zero, and nothing could beat the pair. Fix: the pair is averaged over the months its redraws cover and no others, and a gap test stops with an error if any redraw has a missing value. Reason this is a correction and not tuning: it has no setting in it, the rule already says the pair and the redraws are read alike, the made-up-series results are unchanged by it (40 made-up pairs gave identical runs and p-values), and with valid redraws of the two gap forms alone the same run has p about 0.58. The full account is in `ALIGNMENT.md`. The audit thread should read it.
+- 2026-12-08 · The made-up cities' planted gap is now six times the usual yearly swing (was four), and a second test keeps the four-times case. Reason: the build tests need a confirmed gap to check what the build writes, and version 2 at 2.5% does not confirm the four-times gap among 16 pairs (it places it, with the smallest p). No threshold was changed. That strictness is written down as a limit.
+- 2026-12-08 · No third version of the gap rule. Reason: the rule as the brief states it confirms nothing on these three cities in either version, and the made-up cities show it can miss even a large clean gap. Loosening it now would be a third look at the same cities. If Cayden wants gaps to show, the change has to be designed on made-up series alone and judged on cities that have not been run. That is his call, and the audit's to review.
+- 2026-12-09 · Cayden asked whether more history would let the gap test confirm gaps, with no threshold loosened and no new data pulled. It was answered on made-up series alone: `python -m och_pipeline alignment detect` runs version 2 exactly as committed at 83, 142 and 274 months of history. Result: no. A three-year gap at twice the usual yearly swing was confirmed in 0% of pairs at 83 months, 1% at 142 and 15% to 17% at 274 when alone among 18 pairs, and in 0%, 0% and 2% among 200. The table is `alignment/detection.md` and the account is in `ALIGNMENT.md`. Reason for a stored table and a command: the answer decides whether money is spent on older news, so it should be repeatable and checked by a test like the first table.
+- 2026-12-09 · The made-up attention series in that run carry month-to-month jitter matched to the real series: the level at which their reliability equals that of the three cities' monthly news shares (0.27), and the level for their search shares (0.57). Reason: a gap planted in a smooth series is easier to find than one in a real series, and the answer should not flatter the test.
+- 2026-12-09 · Detection is reported after false-discovery control, in made-up families of 18, 200 and 1,000 pairs, for a lone gap and for a gap in one pair in ten. Reason: the rule confirms nothing on one pair's p-value, so the share of small p-values alone would overstate what a longer history buys. With more history p falls below 0.05 far more often, and the confirmed share barely moves.
+- 2026-12-09 · Planted sizes run from 2 to 6, and the page sets them beside the real official series by the steepest two-year stretch of each. Reason: "a large gap" needs a size that can be checked against real data. Size 2 is about as steep as the real monthly official series get, so sizes 3 and up say what the test could do with gaps the data does not hold.
+- 2026-12-09 · Recommended to Cayden and not acted on: no extension of news to 2015 for the gap test. It would give yearly official figures an alignment reading against news, which is a separate decision and his. The search thread was told that 221 of its 1,089 one-set Trends requests serve a term set with a published official figure to pair with, and that those are worth pulling first. The order is its call. Costs for the news extension came from BigQuery dry runs, which bill nothing, and from the labeling log. They are in the pull request.
+- 2026-12-09 · The run's first table carried a false-discovery rate for the made-up families. It was dropped for a direct count. Reason: each family draws its unrelated pairs from the 2,000 of one kind, so one unrelated pair with p at the floor turned up in four of every ten families of 1,000 and the figure read 43%. That describes the resampling, not the rule. The page now counts unrelated pairs at or below each family's bar against what an exact test would give: 25 against 27.8 at the bar for 18 pairs, and 5 against 2.5 and 1 against 0.5 at the two smaller bars, which are too few to judge. The detection rates did not change, and the page says the large-family columns are slightly high for the same reason.
+
+## Thread 8: pages at scale (the parts that do not wait on alignment)
+
+- **2026-12-08 · Which cities are listed.** A city is listed while the gates are not frozen, and
+  after freezing only if at least one voice is drawn. A page with nothing on it would be a dead
+  end, and at launch the hiding is automatic (`listed` in `src/lib/data.ts`).
+- **2026-12-08 · Question pages are the official figure alone.** "Is crime going up in
+  Chicago?" is answered by the published figure with the same comparison and the same rounding
+  the reading uses, so the page and the issue page never disagree. Questions are phrased so "Yes"
+  means the figure rose. A question gets no page if any part of it cannot be answered (most are
+  US labour series with the Oct 2025 gap) or the series is stale: 338 pages today. Attention is
+  not in the answer because a rise in coverage is not a rise in crime.
+- **2026-12-08 · Rankings are strict.** Same publisher, same title, same unit, same frequency,
+  same kind of area, one component, at least three rows, and the period the most recent one at
+  least three quarters of the areas share. Counts are not ranked (they measure size, not
+  condition) and index levels are not (each area has its own base). Boroughs that share one
+  figure share one row. No place is numbered. 14 rankings today.
+- **2026-12-08 · The first screen rule holds on the new pages.** On a question page the answer,
+  its reading and any note are one paragraph and the head fills the window; a ranking drops its
+  breadcrumb and fills the window with the head and the list. Both pass the five-block count at
+  every size the tests use.
+- **2026-12-08 · Effect 7 is on Methods.** The page that assembles itself fits there, as its one
+  moment, tied to the scroll. The example stave is chosen by rule (the lead issue with the most
+  voices and a gap), today New York's shelters, so it changes with the data and is never picked
+  by hand.
+- **2026-12-08 · Share pictures carry no numbers.** A number in a picture cannot be traced, so
+  the pictures show the name, the issue and the lines only. They are made by Playwright from the
+  built site (`npm run share`), so the deploy must run it after the build (Thread 9).
+- **2026-12-08 · The site address** defaults to where the live demo is served
+  (`OCH_SITE_URL` overrides it) until launch picks a home. Canonical, sitemap and share links
+  follow it.
+- **2026-12-08 · The link check runs in CI** after the share pictures: every internal link,
+  image and `#fragment` on every page, and every `og:image`.
+- **2026-12-08 · Status is built now from `status.json`** so Thread 9 only has to keep that
+  file fresh. About names no person: "made and kept up by one person", which is checkable and
+  needs no name on a public page.
+- **2026-12-08 · Short answers are linked, not promoted.** The city page lists its questions
+  and rankings in the colophon, the issue page in a small "In short" block before Sources. The
+  city page's first screen and its one moment are unchanged.
+- **Waits on alignment (Thread 7):** the alignment page, the final gap bands and ledger (the
+  pages draw the study's provisional gaps today), the "Gaps and alignment" part of technical
+  methods, the lead issue rule where it reads gaps, and assembling the staged search files for
+  new cities.
+
+
+### Thread 8, part 2: the design review's fixes (2026-12-08)
+
+The reviewer scored the new page types against the bar of 8 and listed twelve fixes
+(`/mnt/project-files/art-direction/pages-at-scale/REVIEW.md`). They were worked in its order.
+
+- **Every page head fills the first screen and ends in lines.** Question pages, rankings index,
+  Methods, Methods in full, About, Limits, Data, Status, Changelog, Report, Add your city and
+  Find open on a full-height head whose foot draws one issue's voices with no words and no
+  motion (`HeadLines.astro`). On question pages the line is that question's own figure; elsewhere
+  it is the Methods example, chosen by rule. A graphic with no labels adds no block, so the
+  count stays at five, and the first screen no longer has an empty half. The first screen test
+  now covers every page type at eight sizes, and counts a chart with its own labels as one block,
+  as the reviewer's tool does.
+- **No firm answer the figure cannot carry.** A count (crimes, deaths, people in shelters)
+  answers "Not clearly" when the change is inside the range plain chance gives a count of that
+  size: twice the square root of the two years' totals, scaled to the stored rate. A rare rate
+  (road deaths per 10,000, killed per 100,000) answers "Not clearly" when the change is smaller
+  than the series' own usual year-to-year swing (the median absolute 12-month change, breaks
+  left out), because chance on a rate needs the population behind it, which the data does not
+  carry. Applying the usual-swing test to every series was tried first and turned 136 answers to
+  "Not clearly", most of them on large, steady series where a small change is real, so it was
+  narrowed to the two cases where small numbers mislead. Both figures still show, and the page
+  says which rule applied. Today 52 questions answer "Not clearly".
+- **Hand-written phrases per measure** (`src/config/questions.ts` `phrases`) carry the words
+  after the figure ("12.4% of the workforce on average over the year to …"), so no unit string
+  is shown raw in an answer. "Keep in mind" notes are rewritten in plain words by the start of
+  the stored caveat (`src/config/notes.ts`); the stored caveat stays on the issue page. The
+  "cannot be compared" sentence moved from the answer to the notes below the first screen.
+- **Rankings say who is not in them,** by name, never by count (a count would be a number no
+  file stores): cities on the site in the same countries with a figure on the issue that is
+  measured another way, each linked to the ranking it is in. A wider area is named "greater
+  city" with one clause saying what that is. The whole row is the link (at least 44 px), and a
+  city page's link lands on the city's own row, which is marked. **Boroughs are left out of
+  rankings** (`src/config/places.ts`) until the place list stops listing them as cities: a
+  ranking must not publish a place that is not a city.
+- **Getting around.** Rankings and Find are in the header on every page; the site's own links
+  sit at the top of the footer, above the city index.
+- **Search reads everyday words.** Each issue has a short hand-written list (crime, police for
+  Safety; jobs, work for Economy; rent, homes for Housing; `src/config/search.ts`), matched
+  alongside the page titles, so "new york crime" and "chicago jobs" find those cities' pages.
+  The number of results is spoken, arrow keys move between the field and the results, and the
+  directory below sits in columns with no holes.
+- **Each open stave ends with its short answer,** as the last words of its reading, so it adds
+  no block and gives the question pages a way in from the city page.
+- **Share pictures.** The home picture is the Earth at night under the words, as the front door
+  opens, with the wordmark once. A city's or question's band of lines takes the room between the
+  last word and the foot (at least 150 px, checked by `npm run share`) at the score's own scale,
+  cropped to the staff and the lines. A question shows its answer word above the question. A
+  ranking shows the page's own title (its metaTitle where the title holds a digit, the same
+  words without it) and its rows as bars, a shape with no figure.
+- **Status** shows its grid first and its long table second, in two-line rows on a phone.
+- **Wording.** The news check is described as what ran: three independent models and the
+  publishers' own sections (`validation/*.json` lists Claude Sonnet, Gemini Flash-Lite and GPT as
+  coders A to C). The Methods description no longer says "one score per city".
+
+### Thread 8, part 3: the rescore's seven items (2026-12-08)
+
+The rescore (`/mnt/project-files/art-direction/pages-at-scale/RESCORE.md`) left seven items.
+
+- **The answer word keeps to one line** from 768 px up. Only the sentence under it keeps the
+  reading measure. A phone may wrap the word.
+- **"Not clearly" pages give both figures with no direction word** ("8 in 2024, against 6 a year
+  earlier"). The note says it is the count that is small, not the change.
+- **The three voices open only the pages about them.** About, Limits and Methods in full keep the
+  example's lines at the foot, as do Data, Changelog, Report and Add your city, which have no
+  picture of their own. Those lines are now named for screen readers and in a tooltip. Status
+  opens on its own grid, the rankings index on its own largest ranking (names and points, no
+  figures), and Find on its field.
+- **Status on a phone.** The city column stays in place while the grid pans, the right edge
+  fades while more columns wait, and the long list of late series is folded behind one control.
+- **A ranking's first sentence** gives the measure, the year and which way is worse. Who is
+  measured another way is its own short sentence. Eurostat rankings are named by the continent
+  ("European cities", "greater cities in Europe") instead of "reported to Eurostat". Their slugs
+  are unchanged.
+- **Search** reads a city's local name from the data ("Köln") and hand-written short names
+  (`cityWords` in `src/config/search.ts`: nyc, la, sf, dc, hk, …). It drops words that do not
+  pick a page ("city", "the"). When nothing matches, it allows one slipped letter in a word of
+  four letters or more. When there is still nothing, it says so, links to Rankings and to the
+  directory, and shows the directory again. The field's label is kept for screen readers only.
+- **Small.** Median rent reads "US dollars a month for a typical rented home". Commute time reads
+  "minutes on the average trip to work". The work-from-home break stays in its Keep in mind
+  note. Question share pictures set the answer in the sans and the question in the serif, as
+  the page does. Ranking pictures draw a point on an upright line for each row, as the page
+  draws points on lines.
+- Boroughs are now folded into New York in the data (PR 14). The guard in
+  `src/config/places.ts` stays, so a borough can never be ranked as a city again.
+
+### Thread 8, part 4: breaks in a series, and the second rescore (2026-12-08)
+
+- **One rule compares two official figures** (`src/lib/compare.ts`). The question page's answer,
+  the sentence under it, the open stave on the city page and the issue page all read it, so they
+  cannot disagree. The rule reads the months the comparison uses: a year and the one before, or
+  for a 12-month average the 24 months behind its latest point, or for a change on a year earlier
+  its month and the same month a year before. It looks for a break the data file marks in those
+  months.
+  - **A change of definition or method** means the figures either side do not count the same
+    thing. Munich's murders are 45 then 10 because the two years count different things. Phoenix's
+    police changed their reporting system in September 2025. These are not compared and get no
+    direction word. The sentence gives the latest figure and says why there is no comparison. No
+    question page is built, as Methods in full already promised. The "five years earlier" line
+    is dropped across such a break too.
+  - **A break the publisher flags** (Eurostat's flags on the German and Italian cities) is
+    compared, and the sentence says so beside the answer: "The publisher marks a break in this
+    series in 2024, so part of this change may come from how it is measured." Reason: the flags
+    are often small revisions, and the source still publishes both years as one series. The site
+    says the flag is there and does not hide the comparison. It is no less careful than its
+    source.
+  - **A change in behaviour** (working from home since 2021) is a real change, not a change in
+    the measure. It is left to the "Keep in mind" note.
+  - **Charts mark the breaks** as a thin dashed rule where the break falls: darker for a change
+    of definition or method, lighter for a publisher's flag. This applies to the city page's
+    staves, the issue page and question page charts, and the heads' lines.
+- **"Not clearly" holds everywhere.** The stave and the issue page now give both figures with no
+  direction word where the question page says "Not clearly". The chance note is neutral about
+  size: "A change of this size is within what chance alone gives a count like this from year to
+  year".
+- **Status.** The fold is a control: a disclosure mark that turns, the site's underline, and the
+  number of rows inside. That number is a count of rows listed on the same page, so it is marked
+  `ui` for the trace test. Anyone can check it by opening the list. The grid can be panned from
+  the keyboard, and cities follow the city index's order and names.
+- **Search slips only against whole words.** "best" no longer finds Boston, and "house" no longer
+  finds Houston. "house" and "property" are housing words now.
+- **Ranking first sentences** name the measure in written words (`rankingWords` in
+  `src/config/questions.ts`) instead of the stored unit. A twelve-month span stored as
+  "Jul 2025-Jun 2026" reads "June 2026".
+- **The search directory is grouped by country.** On a phone each country is folded until tapped.
+  As built every group is open, so without script the page is still the whole directory.
+
+### Thread 8, part 5: the alignment pages (2026-12-08)
+
+- **A pair is shown only where `alignment.json` publishes it**, with its band as the headline and
+  its figures under it (correlation, likely range, months of yearly change, steadiness). The band
+  is read off the likely range, so the words never rest on the single figure. Reason: the band is
+  what the pipeline committed to before any result; the point estimate alone overstates certainty.
+- **Where a gap was looked for and none confirmed, the issue page says so and adds that this does
+  not mean the voices agree.** Reason: Hong Kong, New York and London have no confirmed gap under
+  version 2 of the gap rule, and silence would read as agreement.
+- **The city page states the city-level figure once**, in "How to read it", with a link to the
+  whole table. The shaded-band note appears only where a city has a confirmed gap, and the
+  dashed-rule note only where a series on the page has a recorded break.
+- **One page, `/alignment/`, lists every reading, city by city and issue by issue.** A cell is a
+  band name or "Not shown"; places in order appear only where the pipeline set a rank (none do
+  today, since no intervals separate). It also says how many pairs were tested for gaps and that
+  none was confirmed. Reason: a reader who wants to compare across issues should not have to open
+  every issue page, and the page shows the unpublished pairs as gaps in coverage rather than
+  hiding them.
+- **With no gap to lead with, the city head now leads with the issue where a shown voice most
+  clearly moved with the official figure** (how far the likely range sits from zero, from
+  `clearness` in `lib/alignment.ts`; news-against-search pairs do not count). Failing that, the
+  old rule: the issue with the most official figures to draw. New York now leads with the economy
+  (searches "Closely together"), Hong Kong with the economy; London has no published pair and is
+  unchanged. Reason: with no gap, the head should show the clearest thing the data says about the
+  voices, chosen by rule and never by hand.
+- **Technical methods prints the pipeline's own texts** for the interval, bands, steadiness, ranks
+  and the city-level figure, and maps the band ids to the words the pages use. Limits adds that a
+  correlation over many years says the voices tended to move together, not that one moved the
+  other, and can hide a short stretch in which they parted.
+- **The search results list names the words it answers** (`data-find-for` on `[data-find-results]`),
+  and the search tests wait for it before reading. Reason: the tests read the links straight after
+  typing, before the lazily loaded index had answered, and failed on a slow runner (reproduced by
+  holding the index back 2.5 s: 0 links at once, 2 once answered).
+- **A change of area is a cut; a survey reweighting is said, not cut** (integrator's question after
+  PR 17). `geography` joins `definition` and `method` in `CUTS` in `src/lib/compare.ts`: when a
+  publisher redraws the area a series covers (BLS redrew its CPI areas in January 2018), the
+  figures before and after describe different places, so they are not compared and the sentence
+  says "the area it covers changed". `survey` joins `MEASURED` only: a reweighting (the Labour
+  Force Survey, March 2020) keeps the thing counted and changes how it is estimated, so the
+  comparison stands with the note that part of the change may come from how it is measured. Today
+  none of the 30 geography or 5 survey breaks falls inside a year-on-year window, so no page
+  changes; the rule is there for when one does.
+
+### Thread 8, part 6: the third rescore's items (2026-12-08)
+
+Review: `/mnt/project-files/art-direction/pages-at-scale/RESCORE-3.md`. Taken as the reviewer
+recommended, under Cayden's autonomy rule.
+
+- **A series already published as twelve-month figures is used as published** (`windowed` in
+  `src/lib/data.ts`: `window_months` 12 or more on a monthly or quarterly series). It is never
+  averaged again, it is compared with the figure twelve months earlier, it reads "over the twelve
+  months to June 2026", and it is ranked on that figure. Reason: averaging four overlapping rolling
+  years described about 21 months and called it a year. It reversed Liverpool's answer, put the UK
+  ranking out of order in two places and gave Hong Kong's specialist waits 36.5 weeks against the
+  publisher's 34.6. A test walks every such file. Three-month rolling figures (London, Hong Kong
+  unemployment) are still averaged over twelve: that is close to a year's average.
+- **Across a break the publisher flags, no rise or fall is called.** Both figures are given with
+  "against", the flag is stated, and the answer is "Not clearly" (40 question pages, 32 of which
+  said a direction). This supersedes part 4's exception. Reason: a flag is by definition a change
+  in how the variable is observed. The site should be exactly as careful as its source, and the
+  share picture carried the bare word with no caveat. Methods in full now describes the whole rule
+  and names `compare.ts`; Limits has a line on breaks.
+- **Every kind of break counts unless it is listed as an event** (`behavior`, `event`). Reason: a
+  kind nobody has seen before is safer read as a break than ignored.
+- **A break marked over a range of months is read as a range.** A comparison that reads any month
+  inside it is affected. It is a cut only where the range begins inside the months compared. Where
+  the comparison reads only the tail of the range, it is said and no direction is given, like a
+  flag. Reason: London's unemployment (Labour Force Survey problems, January 2023 to December 2024)
+  and recorded crime (the police's new recording system, February 2024 to January 2025) both read
+  months inside those ranges. Removing a study city's two headline question pages for the tail
+  of a range would hide more than the source does. Both now read "Not clearly" with the range
+  stated.
+- **A test walks every official file** and fails if a question page exists across a cut or gives
+  a direction across any other break.
+- **Charts:** the dashed rule stands midway between the last figure before a break and the first
+  after it. The line is not drawn across a cut (the first point after it starts a new stroke, so
+  Munich's 45 and 10 are no longer joined, on the page or its share picture). Issue page heads
+  carry the marks. The chart caption says what a dashed rule is. Each issue page lists its breaks
+  with the data file's own note, under Sources.
+- **The cut sentence is shorter:** "It is not set against the year before, because its definition
+  changed in 2024."
+- **Small items:**
+  - Without script on a phone, the name in the header gives way to the four links (the mark
+    still goes home and is labelled). At 320 px wide the bar is still about 24 px too wide; 360
+    and up fit.
+  - The Status fold says "Hide the … late series" when open. The grid is a tab stop only when
+    there is something to pan.
+  - Search: a name typed as one word ("hongkong") matches. A forgiven slip is announced ("for a
+    close spelling"). A city whose own names hold the words comes first ("roma" gives Rome before
+    Bucharest). "best", "worst" and "safest" are quiet words, and nothing is guessed when only
+    quiet words are typed.
+  - "square meter" matches the title.
+  - The changelog has entries for the breaks rule, the twelve-month figures and the alignment
+    pages.
+- **Not done here, for the official data thread:** the unmarked jumps (San Francisco's air,
+  Lisbon's rents and others in the reviewer's `jumps.json`), and a pipeline screen for them.
+
+### Thread 8, part 7: the fourth rescore's items (2026-12-08)
+
+- **The readings sit under the chart on a desktop.** The noted-block grid placed every child on
+  row 2, so the chart was drawn over the first reading. The pairs now take row 3; on a phone the
+  block flows as before. A test checks New York and Hong Kong at 1100, 1440 and 1920 wide.
+- **Single-form search readings say so.** All twelve search readings rest on the share of tracked
+  searches alone, with no second form to check them against yet. The issue page says it beside
+  each one, the city sentence says it once when every search reading is single-form, and
+  `/alignment/`, the technical methods page and Limits each say it. Reason: the gap test needs
+  both forms, so a reader should know why no search gap can be called.
+- **"Too uncertain" gives its reason**, from `band_reason` in the alignment data.
+- **The gap sentence on `/alignment/` says what was tested.** It names the cities and voices where
+  both forms of the attention measure existed (news on six issues in Hong Kong and in New York;
+  news on four and searches on two in London), says none could be confirmed, and says how many
+  of the readings on the page were among those tested. "Looked for in 18 pairs" overstated it.
+- **The city sentence starts "On average across N issues".**
+- **Wide tables show an edge shade where they continue** (every `.pg-scroll`, CSS only: covers
+  that scroll with the table hide the shade once its edge is reached). On a phone the alignment
+  table also wraps its band names and headings, so it fits at 390; at 320 and 360 New York's third
+  column still runs past the edge, now with the shade to say so.
+- **A twelve-month average with a month the publisher skipped is still made**, when the window
+  holds at least ten of its twelve months, and the sentence says "(one of its months was not
+  published)". Reason: the Bureau of Labor Statistics published no October 2025 (the federal
+  shutdown), which left 32 US cities' unemployment with no average after it, no comparison and no
+  question page. Ten of twelve is the same floor as `series.ts` used for gaps before.
+- **Breaks on the chart:**
+  - The dashed rule is drawn on the official panel only, not across the news and search panels,
+    which the source's change does not touch.
+  - A change marked over a range of months gets a rule at its first month and another after its
+    last, so the reader sees the whole stretch (New York's air, January to December 2025).
+  - A change of definition, method or area marked over a range now cuts the line at the range's
+    first month, like a change at a point (it was only point changes before). New York's air was
+    joined across one.
+  - A twelve-month average is made within the stretch between cuts only. After a cut the bold line
+    starts again with the first average whose twelve months all sit after it, so no average mixes
+    both sides. Before a cut nothing changes. The figures drawn are the same twelve-month means the
+    trace test recomputes, because each one's window lies wholly on one side.
+  - This does not change what is compared. A range read only in its tail still gives "Not clearly"
+    (part 6): London's recorded crime and unemployment keep their question pages. Their charts now
+    show the bold line stopping at the range's start and restarting a year later.
+- **The break sentence is shorter:** "The source records a change in how this is measured from
+  January 2023 to December 2024, inside the months compared, so no rise or fall is called across
+  it."
+
+### Thread 8, part 8: the fifth rescore's items (2026-12-08)
+
+- **Every reading set against an official figure says whether a gap was looked for.** The
+  single-form search note now ends "and no stretch in which attention and the official figure
+  parted was looked for". A too-uncertain search reading says "No gap was looked for: a gap must
+  show in two forms of the attention measure…" in place of the data file's reason, which names the
+  index by its field name ("(index)"). `/alignment/` counts only the readings that set attention
+  against an official figure ("two of the fourteen"), since news against searches can have no gap.
+  A test walks every published reading in `alignment.json` and checks its issue page.
+- **A month with no figure is said as "has no figure"**, not "was not published". Reason: the site
+  also leaves months out itself (Milwaukee's partly reported months, London's NO2 months with too
+  few monitoring hours), so "not published" stated a cause the data does not record.
+- **Methods in full counts the search readings that have had the second-form check** from the
+  alignment data, so the sentence changes by itself when a city's search index arrives. A test ties
+  it to the data.
+- **The alignment table sets in 14 px under 390 px wide.** It now fits at 360 and 375; at 320 it
+  still pans, with the edge shade.
+- **Small:** the edge shade is a straight gradient, so tall tables (Status) show it the whole way
+  down. A change over a range is tinted between its two rules on the issue chart, so London's four
+  rules read as two stretches.
+- **Left for the data owner:** New York's twelve unemployment rates to October 2026 sum to 64.2,
+  an average of exactly 5.35, which prints 5.3 because the sum is made in binary. The trace adds
+  the same way, so every page agrees; rounding the sum in decimal first would print 5.4.
+
+### Thread 8, part 9: the largest-paint check and rounding (2026-12-08)
+
+- **Why the speed check failed now and then.** Lighthouse estimates the largest paint from a
+  simulation. When the first paint and the largest paint carry the same time in the trace, it
+  reuses the first paint's estimate (about 0.9 to 1.05 s). Chrome sometimes stamps the largest paint
+  one microsecond later in the same frame. Lighthouse then counts every request made before it as
+  blocking, fonts included, and the estimate jumped to about 2.1 s (2.25 s on city pages), over the
+  2 s budget. It hit random text pages on PR 18, PR 20 and locally. Forcing the one-microsecond
+  stamp on a saved trace reproduces it every time, which is how each change below was measured.
+- **The fix is less font before the first paint, with the same look.** Forced worst case went from
+  2.1 to 2.25 s down to 1.65 to 1.96 s on the ten pages the check runs. Every page and figure keeps
+  its widths: the same outlines are drawn.
+  - The display voice is set at one width and one weight everywhere (62.5%, 340). It now has its
+    own family, OCH Display: static files pinned at that point from the same Noto Serif Display
+    files, 11 KB in place of 76 KB. The italic words inside it use the variable italics. Anything
+    set in the serif at another width or weight (the share pictures, the design page) keeps the
+    variable family, `--font-display`.
+  - Archivo's Latin file is cut to the characters the site and its data use, plus every Latin-1
+    letter and common punctuation (90 KB to 70 KB). Its widths and weights stay variable, since
+    the site sets it at twelve combinations. The fraction glyphs go, as the site never asks for
+    them. The full files stay declared as a net for any character outside the cut, and a test
+    fails if one is fetched.
+  - The city index at the foot of every page is left unrendered until it nears the screen
+    (`content-visibility: auto`), so its extended letters are fetched after the first paint.
+  - Fonts are never inlined into the stylesheet as base64.
+  - `tools/subset_fonts.py` writes all three cuts. Run it again when the data gains a character.
+  - Not done: modulepreload for nested scripts, which an earlier attempt found made the page
+    script run before the first paint.
+- **Rounding.** Figures round half away from zero, from their decimal form (`roundHalfAway` in
+  `lib/series.ts`, used by `formatNumber`, the comparisons and both playheads). Reason: a twelve-
+  month mean made in binary can land a hair under a half. New York's twelve unemployment rates to
+  October 2026 sum to 64.2, which gives 5.349999…, and that printed as 5.3 for 5.35. It now reads 5.4.
+  The trace check allows half a unit either way, so it agrees. A test covers the function and New
+  York's page.
+- **The playheads use the same cut-aware averages as the chart** (`meanBetweenCuts` in
+  `lib/series.ts`), so a readout never shows an average the line does not draw.
+## Thread 9: refresh and operations (2026-12-09)
+
+Cayden's decision (2026-12-09): he is the only maintainer. The second-maintainer placeholder is
+dropped. The refresh is built for one person: a fully automated monthly run, stale data that hides
+itself, and a GitHub issue for any failure that says what broke and what to do. How it works:
+`v3/docs/REFRESH.md`.
+
+- **News and search follow the stale rule too.** The brief says a series past its expected update
+  is hidden. Only official series did that; news and search computed `stale` in `status.json` but
+  stayed published. Now a news or search file gets a `fresh` check, and a stale voice is unpublished
+  with every category (contract 1.4). This adds no threshold and moves none: it reuses the official
+  block's frozen `stale_grace_months` (1) and each voice's existing `release_lag_months`. The grace's
+  reason (we refresh monthly) holds for every voice. No published voice changed on today's data.
+- **The date moves even when a source fails.** A failed step never stops the run, so every voice
+  past its deadline hides on the first refresh after it. This is what makes a missing secret safe.
+- **Missing secrets skip, they do not fail.** No issue, no false alarm. The PR and the Status page
+  say which voice was not refreshed. Reason: Cayden asked for no alarms he cannot act on, and a
+  stale voice already removes itself.
+- **News is extended month by month in Actions**, not re-pulled. Same panels, city areas, extract,
+  sample and labeler as the full pull, into `*_refresh` tables so the full pull's tables are never
+  replaced. Validation is not redone monthly: it measures the labeler and the panel, which did not
+  change. A different labeler model stops the step (rule 5 needs a bridge sample). `city_areas.json`
+  (each city's GDELT first-level area, 20 KB, public) was copied from the Mac's work folder into
+  `inputs/news/` because Actions has no work folder.
+- **Money caps per run**: $1 of BigQuery (one month scans about 20 GB, inside the free tier) and $8
+  of labeling (about $3 for 172 cities at the measured rate). Over a cap the step fails with an
+  issue saying so. Both spend credit, never a card, unless the free tier is used up.
+- **Search is not run in Actions.** Trends returns 429 to cloud addresses (Thread 6). Pulls stay on
+  the Mac; search hides itself if they stop. When the Trends API is granted, its key goes in
+  `config/refresh.yml` and a search step follows.
+- **The data PR merges itself into the branch it ran on** when all checks pass and every changed
+  file is data. Reason: without it a stale voice stays on the site until someone presses merge,
+  which defeats "hides itself". A failed fetch does not block (old figures are still valid); a
+  failed build, value check, test or site check does. Into `main` only with `auto_merge_main: true`,
+  which is Cayden's launch decision, so it is off.
+- **Schedule: the 3rd at 06:17 UTC.** Most monthly publishers have released the previous month by
+  then. GitHub runs schedules only from the default branch, so the cron fires once v3 reaches
+  `main`. Until launch, a `[refresh]` commit on a `claude/**` or `v3-*` branch runs it.
+- **The refresh workflow is its own file**, `.github/workflows/v3-refresh.yml`, so its triggers
+  (schedule, contents and issue write access) stay out of CI. The protected-paths check now allows
+  `.github/workflows/v3*.yml`.
+- **Data versions**: `YYYY.MM.N`, a run record in `v3/pipeline/runs/refresh/`, and a git tag
+  `data-<version>` on each merged refresh. Rollback is a revert of that merge.
+- **Status page** gains a "Monthly update" section: when the last refresh ran and when each voice
+  was last brought up to date, read from `status.json` `refresh` (seeded from the last hand pulls:
+  official 2026-12-08, news 2026-12-07, search 2026-11-18).
+
+### Thread 8, part 10: no automatic hyphens on the alignment table (2026-12-09)
+
+- **The alignment table no longer sets `hyphens: auto` on phones.** To draw a hyphen, Chrome asks
+  for U+2010. Neither Archivo file has that glyph, the cut or fontsource's full Latin file. The full
+  file's face claims U+2000-206F, so each hyphenated word made a phone fetch about 90 KB for nothing.
+  The font test on `/alignment/` failed whenever that happened, and the heading broke as "of-ficial".
+  The cells use `overflow-wrap: break-word` instead. The table still fits from 360 px wide, and no
+  heading breaks inside a word.
+- **Not taken: removing fontsource's full Latin faces.** They are the net for a character outside
+  the cut (a new city's punctuation, say). Without them, that character would fall to a system
+  font. The test that fails when a full file is fetched is what reports a gap in the cut, and it
+  did its job here.
+
+### Thread 9, part 2: the integrator's two caveats (2026-12-09)
+
+- **Data pull requests run the whole CI list inside the refresh.** A pull request opened with
+  `GITHUB_TOKEN` starts no workflow, so ruff format, the browser tests and Lighthouse never ran on
+  it. Two fixes were possible: run the checks in the refresh, or open the pull request with a
+  personal token that does start CI. Chosen: run them in the refresh. Reason: a personal token is a
+  long-lived secret Cayden would have to create, store and renew, which is a manual step and a
+  standing credential; the in-run checks need nothing from him. Cost: the list in
+  `v3-refresh.yml` must be kept in step with `v3.yml` (noted in both docs).
+- **The service-account key is masked field by field.** Redaction replaced only a secret's whole
+  value, so a log that printed one field of `OCH_GCP_SA_JSON` (the private key id, the client
+  email, a line of the private key) would have shown it. Now every string field is masked on its
+  own, in raw and JSON-escaped form, and each private-key line too. Fields that are not secret and
+  name every table (`project_id`, `type`, the Google endpoints) are left readable. Tested.
+
+## Thread 10: independent audit, browser part (2026-12-09)
+
+The findings and what was run are in `AUDIT.md`. These are the choices made while fixing them.
+
+- **On a phone a finger that moves up or down on the Earth scrolls the page.** The canvas filled the
+  first screen with `touch-action: none`, so a swipe scrolled the page by 0 px and nothing below
+  the Earth could be reached. Now `pan-y pinch-zoom`: up or down is the page's, sideways is the
+  Earth's, two fingers zoom. Cost: a straight up or down drag no longer tilts the Earth on a
+  phone; it tilts once a drag has started sideways. Not taken: keeping the drag and adding a
+  "scroll" button, which leaves the page's most natural gesture broken.
+- **A finger's press changes nothing until it has moved eight pixels.** With the browser deciding
+  scroll or drag, each scroll would otherwise nudge the Earth, drop its label and mark it as turned
+  before the browser took the finger. A cancelled press chooses nothing.
+- **A tap on or beside the labelled city's ring opens that city.** The page opens on New York for
+  an American visitor, and Philadelphia's and Boston's lights lie under New York's ring on a phone.
+  The nearest light won, so a tap where the three lines end opened Philadelphia while the label
+  said "New York · Open". A finger within 24 px of the city the lines run to now opens it. A mouse
+  is unchanged, because its drop moves the label to the light it is over before the click. Cost: a
+  neighbour that close cannot be opened by a tap while the lines are on the larger city; it is
+  reached by turning, by Find or by the index.
+- **Each extended Latin letter is claimed by one font file.** The full Latin Extended files stay as
+  the net (Thread 8, part 10 keeps the nets), but the net's `unicode-range` now leaves out the
+  letters the data uses. Reason: with the letter claimed twice, Firefox fetched the 86 KB net
+  whenever two weights asked for the letter while the cut was still loading. The net's faces moved
+  from `fonts.css` to the generated `fonts-names.css`, because their range now follows the data.
+  The net is also kept away from the three letters the Latin files hold (ı, Œ, œ), or the move
+  would have brought back the Diyarbakır fault.
+- **The cut fonts claim tab, line feed and carriage return.** Safari's engine looks up a font for
+  the line break that opens a paragraph in the source. Claiming the characters in the cut was
+  chosen over trimming every template, which the next new page would forget.
+- **Under forced colours the official voice is the theme's text colour**, except over the picture
+  of the Earth. News and search keep their own colours, which read on a black or a white ground.
+- **A not-found page and a tab icon were added by the audit.** Both were missing and both are
+  mechanical: the page reuses the page head, and the icon is the mark's three lines on night. The
+  art direction can redraw either.
+- **The first-frame test runs in Chromium only.** `link rel="expect"` is Chromium's. In Firefox and
+  Safari's engine the test passed or failed by the timing of the pieces, which tests nothing.
+- **Firefox and Safari's engine are not added to CI here.** `playwright.engines.config.ts` runs
+  them by hand. Adding them to `v3.yml` changes how long every pull request waits, which is the
+  operations thread's to weigh.
+- **A lost graphics context is rebuilt, not replaced by the still picture.** When the browser
+  takes the Earth's WebGL context away and returns it, the globe makes its programs again and the
+  page puts back the lights and the image. Not taken: switching to the still picture, which is one
+  fixed view and would drop the visitor's turn of the Earth, and reloading the page, which would
+  drop a search half typed. The image is fetched again from the browser's cache instead of being
+  kept decoded in memory (about 33 MB for the large picture), and its decoded copy is now released
+  once the graphics card has it. If the programs cannot be made again the Earth stays dark and the
+  rest of the page works, as before.
+- **The lost-context test counts lit points of the picture.** Counting draw calls would pass on the
+  fault, because the calls are still made and the browser refuses them.
+- **Not done here: a deploy for v3.** The audit found that nothing publishes `v3/site` and that the
+  default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
+  workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
+
+### Thread 10, second run (2026-12-10)
+
+The audit was run again on `v3` at `9b5c1c66`, after the deploy workflow, the voice notes, search
+for 121 cities and the new headline and logo had merged. What it ran and found is in `AUDIT.md`
+under "The second run".
+
+- **The lost-context test compares the lit share of the picture, not a count of lit points.** A
+  machine that cannot hold the frame rate is given a smaller picture (`quality` in `front.ts`), and
+  a count falls with it. Chromium in the cloud draws in software: there the picture had shrunk
+  twice before the context was taken, and the count that came back was 37% of the first with every
+  light in place, so the test failed on a page that had recovered. The share of the picture that
+  is lit does not change with its size. Checked both ways: with the rebuild switched off the test
+  fails in both shapes (a share of 0), and with it on it passed ten times of ten. This replaces
+  the count in the entry above. Its reason for reading the picture and not the draw calls stands.
+- **The box a long table scrolls in is a named region the keyboard can reach** (`tabindex="0"`,
+  `role="region"`, "The numbers as a table"). 57 issue pages open on a table taller than its 24rem
+  box, and the rule the checker applies is that such a box must take focus or hold something that
+  does. Cost: one more Tab stop on an issue page whose table is open, short tables included. Not
+  taken: adding the stop by script only where the table overflows, which is more code to save a
+  stop that does no harm, and lifting the height limit, which would put the whole table between
+  the chart and the rest of the page.
+- **On a phone held sideways the Earth's floor is 22.5rem, not 36rem.** With 36rem, in any window
+  wider than it is tall and under 576px high, the key and the search field began below the first
+  screen. The new floor was measured, on 18 window sizes from three time zones: at 19rem and 21rem
+  the city's label had no free place in narrow windows and was drawn over the masthead; at 22.5rem
+  it has one in all 54 cases; at 24rem and 26rem the search field leaves the first screen of a
+  window 331px high. Cost: in a window under 360px high the hint under the field is below the
+  first screen, and under 305px so is the foot of the field. In such a window under 46rem wide the
+  headline also takes the wide layout's smallest size (2.5rem): the phone's headline grows with the width, and
+  at 667px its one line would take a fifth of the height. A phone held upright and every desktop window are
+  untouched, because the rule asks for landscape and less than 36rem of height.
+- **The accessibility check over every page is a tool, `npm run axe`, and not a CI job.** The first
+  run of this audit read 26 page types and missed the table fault, which none of the 26 has. The
+  tool reads every built page at a desktop and a phone width. It is not in `v3.yml`: like the other
+  engines, it adds minutes to every pull request, which is the operations thread's to weigh.
+  `axe-core` is added as a development dependency for it and ships nothing to the site.
+
+### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
+
+- **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
+  The v2 workflow lives on `main` and outside `v3/`, which v3 work may not touch until launch.
+  Replacing it is a one-click disable at launch, and enabling it again is the rollback.
+- **Inert by a repository variable, `OCH_V3_LIVE`.** Living on `v3` already keeps it off before
+  launch; the variable also keeps it off after v3 reaches `main` until Cayden flips it, so the
+  merge and the switch can happen in either order without v2 and v3 racing for the Pages site.
+- **Base from the environment.** `OCH_BASE` (default `/OurCityHealth/` in the deploy, unset
+  elsewhere) drives Astro's `base`, the share-picture server and the link check, so local
+  builds, the browser tests and Lighthouse keep serving from `/` as before.
+- **CI checks the base on every pull request** by rebuilding under `/OurCityHealth/` and running
+  the share pictures and link check there, after Lighthouse. A runtime check under the base (front
+  door, find, a city, an issue page, Status) loaded with no failed request on 2026-12-09.
+- **The refresh calls the deploy after merging into `main`.** A merge made with `GITHUB_TOKEN`
+  starts no push workflow, and a reusable-workflow call is the documented way around it with no
+  personal token.
+
+### Thread 8, part 11: what each voice can tell you, and where the lines parted (2026-12-09)
+
+Cayden's framing (2026-12-09): the site informs and educates; it makes no claim and has no
+headline finding. Two changes follow on every issue page.
+
+- **Where the lines parted is computed in the pipeline, not on the page.** The dates in a sentence
+  must trace to a data file (rule 1), so the stretches are written to each gaps file as
+  `observations`, beside `tests` and `gaps`. The site reads them; it computes nothing.
+- **The description uses the gap rule's own settings and nothing new.** A stretch is six months or
+  more in which the yearly change in each 12-month average (the lines a page draws) moved in
+  opposite directions, each by at least half its own usual yearly swing: `min_months`, `min_size`
+  and `smooth_months` of `gaps_v2` in thresholds.yml, read as committed. No value was added or
+  changed. What differs is that it reads the one form a page draws (the share), runs no redraws,
+  has no p-value and no false-discovery step. That makes it a description of the lines, not a
+  third version of the gap rule: it confirms nothing and is never called a gap.
+- **A stretch ends where the official line turns.** A gap run only asks that the two move apart,
+  so one run can hold the official figure falling and then rising. A sentence says which way each
+  line went, so a stretch is cut where the official direction changes.
+- **Only pairs that passed the alignment gate are described** (48 months and 8 periods). Standing a
+  change against its own usual swing needs enough history to know the usual swing, and the gate
+  is the committed definition of enough.
+- **A stretch is listed only where both lines are drawn on the page**, and only if it ends inside
+  the score's months. Hidden voices hide their stretches, so the launch freeze needs no change here.
+- **The words.** "From April to November 2023, news coverage of the economy ran higher than a
+  year earlier, while the unemployment rate ran lower." Dates are the stored months; the measure's
+  name in the sentence is written by hand per measure (config/voice-notes.ts, `phrase`) with no
+  digits. Where lower is worse ("on-time performance ran higher") the sentence adds "which is
+  better" or "which is worse", or two highs would read as agreement. Price measures read "price
+  rises ran faster" or "slower".
+- **Against a year earlier, not "rose" or "fell" (pre-merge review, 2026-12-09).** The first
+  wording said "rose" and "fell", which reads as movement within the stated months. The data says
+  something else: in every month of a stretch, each drawn 12-month average stood above or below
+  its own value twelve months before. A line can do that while moving the other way inside the
+  stretch. Of the published stretches with a drawn 12-month level line on both sides, five of nine
+  did, two of them on stretches a page shows: New York's economy news line fell from April to
+  November 2023 while the sentence said coverage rose, and Hong Kong's economy search line edged
+  down from May 2022 to February 2023 while the sentence said searches rose. "Ran higher (lower)
+  than a year earlier" is what the data holds. "Ran" needs no agreement, so one verb fits singular
+  and plural measures.
+- **Issue page slugs keep the underscore** (`/new-york/cost_of_living/`). Three tests turned issue
+  ids into hyphen slugs, got no page for the cost of living and skipped it without failing. They
+  now use the id, and the stretch test fails if a page is missing.
+- **Notes by indicator id where a short title is shared.** "Private rent index" names Hong Kong's
+  RVD index and London's ONS index. Keyed by short title alone, London's page said subdivided flats
+  are left out, which is about Hong Kong. `officialNotesById` holds a note per indicator id for
+  those two; every other measure still goes by short title.
+- **The chance note is always there, under the list:** "Over this much history, a split like this
+  can happen by chance, so it does not show that either voice got it wrong." Then what the formal
+  test said: it has not confirmed this one, or it confirmed the ones marked. "Confirmed" appears
+  only where a gap the test listed overlaps the stretch (`confirmed: true` in the data). Today no
+  stretch is confirmed, because `gaps` is empty in every file.
+- **No shaded band on the chart for a described stretch.** The bands stay for confirmed gaps. A
+  band would look like a finding, and the sentence already gives the dates.
+- **A confirmed gap that matches no described stretch keeps the old list** ("Where the voices
+  parted"), so nothing the test finds can go unsaid.
+- **What each voice can and can't tell you** is a section after the chart, one column per drawn
+  voice. Official notes are written for each measure (34 short titles), news and search notes for
+  each issue, by hand, with no digits. The data adds the parts that are facts about this city:
+  the area the figure covers (city, metro, wider or part of the city, with its traced name, so a
+  city-wide figure says it hides neighbourhoods), how late it comes out (the file's
+  `release_lag_months`, traced), and for news how many of the panel's outlets published in the
+  first month against the latest, where that number fell. A measure with no written note gets
+  the data-made parts only. Hidden voices get no note, as they get no line.
+- **Contract 1.5.** Gaps files gain `observations` and `method.observations`. Adding a field is a
+  minor version under DATA_CONTRACT.md, so every data file is restamped 1.5 by the rebuild;
+  nothing else in them changed.
+- **The lead-lag readings from the angles work are not in the notes yet.** They were offered as
+  input (PR 35): searches move with unemployment and prices in the same month, price searches
+  trail the inflation figure by about three months, and search does not lead official figures.
+  They are a write-up under `v3/docs/explore/` and nothing under `v3/data/` holds them, so a
+  figure from them could not be traced, and a sentence built on them would be a finding before
+  its own review. Once they are merged as data, the search notes for the economy and the cost of
+  living are the place for them, in the same inform-not-claim wording.
+
+### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
+
+- **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
+- **Role for the service account.** BigQuery Job User on the project plus BigQuery Data Editor on the dataset `och_v3_news` only. The step never creates a dataset, so no project-wide data role is needed.
+- **A publisher that does not answer is not a mismatch.** In the same test run the FBI crime site returned 503s while the source check ran. Two drawn values came back empty and were scored as mismatches, which held the data pull request and opened two issues (official-check, tests) for something that was not wrong with the data. Now an unanswered request (network error, 429 or 5xx after retries) is recorded under `unreachable` and the next value in that source's seeded draw takes its place, up to three times the sample size. A source that cannot reach ten answered values is marked unreachable and fails nothing; the fetch step already reports a source that is down. A value the source answers differently, or answers without, is still a mismatch. The draw is now a seeded shuffle of each source's pool, so the values checked differ from earlier runs for the same seed; the check is still repeatable.
+
+- **A re-run gets its own data branch.** Cayden added the role and pressed Re-run all jobs on the failed run. News passed, but the push was refused: the second attempt reused the first attempt's branch `refresh/data-2026.12.1-run48408145455` (issue 45). The branch name now ends in the run attempt number as well as the run id, which is what the failure issue tells the maintainer to press.
+
+## Exploring angles in the three voices (2026-12-09)
+
+Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
+convincing; the site informs, it does not make a claim). Nothing here touches `v3/data`, the
+site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
+
+- **Lead score instead of a "does the past predict" test.** A test of whether past search
+  predicts the official figure beyond the figure's own past mistakes "less noisy" for "earlier":
+  when both see the same month and search is noisier, it calls an official lead that is not
+  there. The lead score compares the correlation k periods before with k periods after, which a
+  same-month relation keeps equal whatever the noise.
+- **No-lead redraws for the lead score.** Measured against unrelated redraws, the score never
+  called a false lead but found a planted three-month lead in only 35% of pairs. Redraws that
+  keep the same-month relation and shuffle the rest find it in 92%, and call false leads at about
+  the chance rate on made-up series of 275 months (up to 7% at 5%). On 83 months, the length of
+  the news series, they call them about twice as often (10%), so news results are weaker than
+  their p-values say.
+- **Shared phases for every pooled test.** Redrawn one at a time, unrelated families with a
+  shared national movement gave p below 0.05 in 22% of families; with shared phases, 6%.
+- **Plan committed before the real run.** The families, the false-discovery control and the
+  rule for "convincing" (passes the family, survives leaving out spring 2020 to mid 2021, holds
+  in both halves of the cities) are in `explore/lead-lag.md`, committed with the made-up results
+  before the test was run on any city.
+- **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
+  on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
+  thread owns them and will move them into `v3/data`. Their hashes are in the results file.
+
+## Front door headline and logo (2026-12-10)
+
+Cayden's design notes on the front door, 10 December 2026. Branch `claude/project-thread-ierckl`.
+
+- **The headline is a key over one display line.** "What the figures say, / what the news covers, / what people search for / in [your city]" was four display lines: on a 1190 by 744 window the last fell below the fold, and on a phone the words filled the bottom third. The three voices are now a key in the reading size (17 px, the sans), each label ending in a short sample of its line, and the only display line is the search field, "in your city". Reason: he asked for a display line of at most about five words with the field as that line or right under it, and for the three voices as a small key. Making the field the display line keeps his sentence whole (the key reads as its start) and adds no new words. The big underlines are gone. Measured from the top of the key down, the words now take 31% of a 1190 by 744 window (51% before) and 21% of a 390 by 844 phone (28% before); on a phone the key's rows sit closer (line height 1.4).
+- **The three lines start at the samples, not at the ends of the words.** The samples stand in one column, so the three lines leave the key together and run on to the city as one bundle. Each sample is drawn with the same stroke as its line, so the join does not show. Reason: "each label carrying its line style where its thread starts".
+- **The search field's rule is shorter** (6.6 em, was 8.2 em at display size). San Francisco, the longest name with a page, still fits. Reason: with one display line a rule reaching past the middle of the window read as another big underline.
+- **The no-WebGL still is not retaken.** The opening view moved a little because the words take less room, but the still carries its own view (`src/config/still.json`), so its lines and label still land on Hong Kong (the still test passes). Retaking it would change two pictures for no visible gain.
+- **Three logo directions, none merged.** The masthead's three stacked lines read as a menu icon, and on a phone they sit across from "Menu". Drawn in `v3/docs/logo/`: A, a ring of three arcs (solid, dashed, dotted) round one light, as the globe rings a city with a page; B, three threads meeting at one point of light; C, the three voices crossing at one light and parting again. Each has a favicon cut with heavier strokes and fewer dashes, and is paired with a wordmark in the headline serif or in the site's sans set wide and spaced, as one word and as three. The site's mark, favicon and wordmark are unchanged until Cayden picks (his rule for this one). Recommended: A with the serif as three words, because it is the only one still legible at 16 px.
+- **Cayden picked A, the ring (same day); B and C are dropped.** His next steps: equal arcs, evenly spaced, holding up at 16 px, and the four wordmarks shown in the night nav, a phone header across from "Menu" and a light page. The ring is now built from its geometry (`v3/docs/logo/marks.mjs`): each arc covers the same angle from its first ink to its last (100.4° in the masthead cut, 94.0° in the favicon), with three equal gaps at twelve, four and eight o'clock. The round ends are counted inside the angle and the dashes and dots are separate shapes, so no renderer can end an arc on half a dash. Reason: before, the solid arc ran longer than the others because of its round caps, and the dash pattern stopped wherever it fell.
+- **The favicon has its own cut: two dashes and three dots.** At 16 px a unit is a third of a pixel. With a 2 px stroke, 2.5 px gaps between arcs and a 3 px light, three dashes or five dots would touch; two dashes and three dots stay apart (1.5 and 1.4 px between pieces). From 32 px up the dashed arc has three dashes and the dotted arc five dots. Reason: a mark that keeps the same counts at 16 px turns its dotted arc into a smudge.
+- **The wordmark is still open.** The sheet shows all four; recommended: the headline serif as three words, "Our City Health". Nothing goes into the site until he picks.
+- **Tests: the speed check's first-frame test now accepts the search field's words as the largest thing on the first screen.** With the headline at body size, the largest text on the front door is "your city" in the field. A browser keeps a field's words in its own closed shadow tree, so the entry for them names no element, and the test read that as "outside the opening". The test now counts such an entry as the opening's only when every field showing on the first screen is inside the opening; it still requires that entry to be painted in the first frame.
+- **Cayden picked wordmark 1 (same day): "OurCityHealth", one word, in the headline serif, with the refined ring. Both are in the site.** The masthead and the footer draw the ring from `src/lib/ring.mjs` (the logo sheet now draws from the same file, so they cannot drift). The solid arc takes the text colour and the others their voices' colours, so one component is right on night and day; by night the light has a sodium glow, by day it is an amber point. The favicon (`favicon.svg`, `favicon-32.png`) and the 180 px `apple-touch-icon.png` are written by `v3/docs/logo/build-icons.mjs`; the home-screen icon is full bleed because the phone rounds its corners.
+- **The wordmark has its own font cut, OCH Wordmark (1.6 KB), preloaded.** The serif at 72% and 430 is not a point the site's static display cut holds, and the variable serif is 62 KB that no page fetched before. `tools/subset_fonts.py --wordmark` pins the Latin cut at that point and keeps only the name's twelve letters. Its fallback list skips the variable serif: with it in the list, Chrome fetched the 62 KB file to draw the name while the cut was on its way. Reason: one more small request on every page instead of a large one.
+- **The share pictures carry the same mark and wordmark,** because they use the same component. On the Earth picture the mark takes its night colours, as the front door's masthead does.
+

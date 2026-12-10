@@ -1,0 +1,60 @@
+---
+import '../../styles/page.css';
+import PageHead from '../../components/PageHead.astro';
+import Base from '../../layouts/Base.astro';
+
+const repo = 'https://github.com/CaydenAuyang/OurCityHealth';
+const body = ['Page: (the address of the page)', '', 'What looks wrong:', '', 'What you expected, and where it comes from (a link if you have one):', ''].join('\n');
+const href = `${repo}/issues/new?${new URLSearchParams({ title: 'Problem: ', labels: 'v3-report', body }).toString()}`;
+---
+
+<Base title="Report a problem" description="How to report a wrong figure, a broken page or anything else on OurCityHealth.">
+  <div class="pg">
+    <PageHead title="Report a problem">
+      A wrong figure, a broken link, a city in the wrong place, a sentence that reads badly: every report is read, and every fix is public.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="how-h">
+      <h2 id="how-h">How</h2>
+      <div class="prose">
+        <p>Reports are kept in the open, as issues on the site's code repository. You need a free GitHub account to open one.</p>
+        <p><a href={href} rel="noopener" data-report><span class="ul">Open a report</span></a></p>
+        <h3>What helps</h3>
+        <ul>
+          <li>The address of the page, and which figure or sentence.</li>
+          <li>What you expected instead, and where that comes from. A link to the publisher's own figure is the most useful thing you can send.</li>
+          <li>For a page that looks broken: the browser and device.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="check-h">
+      <h2 id="check-h">Checking a figure yourself</h2>
+      <div class="prose">
+        <p>Every number on the site comes from a public data file, and each issue page names its source and links to it. The files are listed on <a href={`${import.meta.env.BASE_URL}data/`}>Data and downloads</a>, and each file records where its figures were retrieved from and when.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="not-h">
+      <h2 id="not-h">Please do not send</h2>
+      <div class="prose">
+        <p>Personal details, passwords or anything private. Reports are public.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // Where the reader came from on this site goes into the report, so they do not have to copy it.
+  const a = document.querySelector<HTMLAnchorElement>('[data-report]');
+  try {
+    const from = document.referrer && new URL(document.referrer);
+    if (a && from && from.origin === location.origin && from.pathname !== location.pathname) {
+      const u = new URL(a.href);
+      u.searchParams.set('body', (u.searchParams.get('body') ?? '').replace('(the address of the page)', from.href));
+      a.href = u.toString();
+    }
+  } catch {
+    /* Keep the plain link. */
+  }
+</script>

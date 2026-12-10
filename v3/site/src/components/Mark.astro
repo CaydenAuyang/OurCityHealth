@@ -1,0 +1,33 @@
+---
+// The mark: three arcs round one light, the way the globe rings every city that has a page.
+// Solid for the official figures, dashed for the news, dotted for search (the geometry and its
+// reasons: src/lib/ring.mjs). The solid arc takes the text colour, the others their voices'
+// colours, so it is right on night and day. By night the light has a sodium glow; by day it is a
+// plain amber point.
+import { shapes } from '../lib/ring.mjs';
+
+interface Props {
+  /** Names this mark's glow, which needs an id of its own on the page: "mast", "foot", "card". */
+  place: string;
+}
+const { place } = Astro.props;
+const s = shapes('mark');
+const id = `ring-glow-${place}`;
+---
+
+<svg class="ring" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={id}>
+      <stop offset="0" stop-color="var(--sodium)" stop-opacity="0.7"></stop>
+      <stop offset="0.45" stop-color="var(--sodium)" stop-opacity="0.2"></stop>
+      <stop offset="1" stop-color="var(--sodium)" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <g class="ring__arcs" stroke-width={s.w}>
+    {s.solid.map((d) => <path class="ring__o" d={d} />)}
+    {s.dashes.map((d) => <path class="ring__n" d={d} />)}
+  </g>
+  <g class="ring__s">{s.dots.map((d) => <circle cx={d.cx} cy={d.cy} r={d.r} />)}</g>
+  <circle class="ring__glow" cx="24" cy="24" r={s.glow} fill={`url(#${id})`}></circle>
+  <circle class="ring__core" cx="24" cy="24" r={s.core}></circle>
+</svg>

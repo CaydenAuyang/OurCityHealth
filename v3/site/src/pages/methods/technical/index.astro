@@ -1,0 +1,173 @@
+---
+// The methods in full: the arithmetic behind every line, every publishing check with its
+// threshold (read from methods.json), the models behind the news labels (read from each
+// validation file), and the study's results.
+import { BAND_NAME, BAND_ORDER, inWords, shownPairs } from '../../../lib/alignment';
+import '../../../styles/page.css';
+import Num from '../../../components/Num.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Traced from '../../../components/Traced.astro';
+import Base from '../../../layouts/Base.astro';
+import { listedCities, loadMethods, type Fact } from '../../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+// How many search readings have had the second-form check, counted from the alignment data so the
+// sentence cannot go stale when a city's search index arrives (rescore 5).
+const searchShown = listedCities().flatMap((c) => c.issues.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search')));
+const searchChecked = searchShown.filter((p) => !p.singleForm).length;
+const checkedWords =
+  searchChecked === 0
+    ? 'Today no search reading has had that check.'
+    : searchChecked === searchShown.length
+      ? `Today every search reading has had that check.`
+      : `Today ${inWords(searchChecked)} of the ${inWords(searchShown.length)} search readings ${searchChecked === 1 ? 'has' : 'have'} had that check.`;
+const repo = 'https://github.com/CaydenAuyang/OurCityHealth/blob/v3';
+const n = (f: Fact, decimals = 0, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals, ...extra });
+const pct = (f: Fact) => n(f, 0, { scale: 100, suffix: '%' });
+const res = (r: NonNullable<typeof m.study.news>) => r;
+---
+
+<Base title="Methods, in full" description="How every line on OurCityHealth is computed, every publishing check and its threshold, the models behind the news labels, and the study the site grew out of." how={`${base}/methods/`}>
+  <div class="pg">
+    <PageHead title="Methods, in full" crumbs={[{ href: `${base}/methods/`, label: 'How it works' }, { label: 'In full' }]}>
+      The arithmetic behind every line, every check a voice must pass before it is shown, and where each part is in the code. The plain account is <a href={`${base}/methods/`}>How it works</a>.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="stave-h">
+      <h2 id="stave-h">The stave</h2>
+      <div class="prose" data-trace-exempt="prose">
+        <p>Each voice on a stave is standardised against its own history: from each point the mean over the score window (January 2015 to the latest month) is subtracted and the result divided by the standard deviation over the same window. The middle staff line is zero and the lines above and below are one and two standard deviations. A line whose largest deviation would pass 2.7 is scaled down as a whole, so its shape is kept and no peak is cut off.</p>
+        <p>Official figures are signed so that up means worse. Where a lower figure is worse (a graduation rate, trains on time), the series is multiplied by minus one before it is standardised, and the page says so.</p>
+        <p>Monthly and quarterly series are drawn as the trailing mean of the twelve months ending at each point, which needs at least five in six of those periods to be present. A series whose every value the publisher already gives for the twelve months up to it (a rolling year published each quarter) is drawn as published and never averaged again. Yearly series are drawn as published, one point a year. Price indices are drawn as the percentage change on the same period a year earlier, because their levels start from a different base in each area. News and search shares get the same twelve-month mean.</p>
+        <p>Code: <a href={`${repo}/v3/site/src/lib/series.ts`} rel="noopener"><code>series.ts</code></a> and <a href={`${repo}/v3/site/src/lib/score.ts`} rel="noopener"><code>score.ts</code></a>.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="read-h">
+      <h2 id="read-h">Readings and answers</h2>
+      <div class="prose" data-trace-exempt="prose">
+        <p>The sentence beside a line always uses the measure the line draws. For a twelve-month mean it compares the latest mean with the mean twelve months earlier, so it reads the 24 months behind the latest point; for a figure already published as twelve months, the latest with the one twelve months earlier; for a yearly figure, the latest year with the year before; for a price index, the change on a year earlier now and a year before. A change smaller than one twentieth of the earlier value is called slight.</p>
+        <p>Breaks in a series are read from the data file, over every month the comparison reads. Where the definition, the method or the area covered changed between the two figures, they are not compared: the page gives the latest figure and says what changed and when, no question page is built, and no five-year comparison is made across it. Where the publisher flags a break without saying what changed, both figures are given side by side, the flag is stated, and no rise or fall is called: the answer is "Not clearly". A change in people's behaviour, such as working from home, is not a break in the measure and is left to the notes. Charts mark both kinds of break with a dashed upright rule between the two figures.</p>
+        <p>A question page answers "is it going up?" from that same comparison, rounded as shown. It is built only where the series is within its expected update and has a figure a year earlier with no change of definition, method or area between the two. A count of events, or a rate of rare events, is called only when its change is larger than chance or its usual swing. Code: <a href={`${repo}/v3/site/src/lib/compare.ts`} rel="noopener"><code>compare.ts</code></a> (the comparison, breaks and chance), <a href={`${repo}/v3/site/src/lib/sentence.ts`} rel="noopener"><code>sentence.ts</code></a>, <a href={`${repo}/v3/site/src/lib/questions.ts`} rel="noopener"><code>questions.ts</code></a>.</p>
+        <p>A ranking puts together only series with the same publisher, indicator, unit, frequency and kind of area, for the latest period that at least three in four of them share, and only where three or more areas have a figure for it. Counts are not ranked. Code: <a href={`${repo}/v3/site/src/lib/rankings.ts`} rel="noopener"><code>rankings.ts</code></a>.</p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="gates-h">
+      <h2 id="gates-h">Publishing checks</h2>
+      <div>
+        <div class="pg-scroll">
+          <table class="pg-table">
+            <thead><tr><th scope="col">Voice</th><th scope="col">Check</th><th scope="col" class="num">Threshold</th></tr></thead>
+            <tbody>
+              {m.official.years && <tr><th scope="row">Official</th><td>Years of history</td><td class="num">at least <Num n={n(m.official.years)} /></td></tr>}
+              {m.official.grace && <tr><th scope="row">Official</th><td>Months past the expected update before a series is hidden</td><td class="num"><Num n={n(m.official.grace)} /></td></tr>}
+              <tr><th scope="row">Official</th><td>Source link, terms of use and marked breaks recorded</td><td class="num">required</td></tr>
+              {m.news.outlets && <tr><th scope="row">News</th><td>Outlets present every month{m.news.since && <> since <Traced t={m.news.since} /></>}</td><td class="num">at least <Num n={n(m.news.outlets)} /></td></tr>}
+              {m.news.items && <tr><th scope="row">News</th><td>Median labelled stories a month</td><td class="num">at least <Num n={n(m.news.items)} /></td></tr>}
+              {m.news.aboutCity && <tr><th scope="row">News</th><td>Share of a checked sample about the city</td><td class="num">at least <Num n={pct(m.news.aboutCity)} /></td></tr>}
+              {m.news.kappa && <tr><th scope="row">News</th><td>Agreement with three independent models on an issue (Cohen's kappa)</td><td class="num">at least <Num n={n(m.news.kappa, 2)} /></td></tr>}
+              <tr><th scope="row">Search</th><td>Search area</td><td class="num">{m.search.scopes.map((s, i) => <>{i > 0 && ' or '}<Traced t={s} /></>)}</td></tr>
+              {m.search.zeroShare && <tr><th scope="row">Search</th><td>Months with no recorded interest</td><td class="num">at most <Num n={pct(m.search.zeroShare)} /></td></tr>}
+              {m.alignment.periods && <tr><th scope="row">Alignment</th><td>Matched periods</td><td class="num">at least <Num n={n(m.alignment.periods)} /></td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p class="pg-note">{m.gatesFrozen ? 'These thresholds are frozen. A voice that fails one is not shown.' : 'Preview: these thresholds are still being calibrated on the first cities, and are not frozen. Until they are, a voice that fails one of them is drawn with a note that a check is still open. Two checks are already decided and hide a voice now: a search area wider than the city or its metro area, and too small a share of stories about the city.'}</p>
+      </div>
+    </section>
+
+    {
+      m.validation.length > 0 && (
+        <section class="pg-block" aria-labelledby="labels-h">
+          <h2 id="labels-h">Who labels the news</h2>
+          <div>
+            {m.validation.map((v) => (
+              <div class="coders">
+                <h3 class="coders__h">{v.city}</h3>
+                <dl class="pg-facts">
+                  {v.coders.map((k) => (
+                    <>
+                      <dt><Traced t={k.role} /></dt>
+                      <dd>
+                        <Traced t={k.name} />{k.version && <>, version <Traced t={k.version} /></>}
+                        {k.reads && <span class="pg-list__meta"><Traced t={k.reads} /></span>}
+                      </dd>
+                    </>
+                  ))}
+                  {v.kappa && (<><dt>Agreement overall</dt><dd><Num n={n(v.kappa, 2)} /></dd></>)}
+                </dl>
+                {(v.what || v.note) && <p class="pg-note">{v.what && <Traced t={v.what} />} {v.note && <Traced t={v.note} />}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="pg-block" aria-labelledby="gap-h">
+      <h2 id="gap-h">Gaps and alignment</h2>
+      <div class="prose">
+        {
+          m.gaps.provisional ? (
+            <p>The gap bands shown today are provisional: they use the measure from the study the site grew out of. A stricter rule replaces them, with its thresholds committed before it is run on new data, tested first on made-up series whose answers are known, and with false discoveries controlled across every city and issue.</p>
+          ) : (
+            <>
+              {m.gaps.rule && <p><Traced t={m.gaps.rule} /></p>}
+              <p>
+                The thresholds were committed before the rule was run on any city, and the rule was tested first on made-up series whose answers are known.
+                {m.gaps.tested && m.gaps.flagged && <> Of the <Num n={n(m.gaps.tested)} /> pairs of an official figure and an attention voice tested so far, <Num n={n(m.gaps.flagged)} /> passed.</>}
+                {m.gaps.caution && <> <Traced t={m.gaps.caution} /></>}
+              </p>
+              {m.gaps.history && <p><Traced t={m.gaps.history} /></p>}
+            </>
+          )
+        }
+        {m.alignment.summary && <p>How closely the voices move together, as measured now: <Traced t={m.alignment.summary} /></p>}
+        {m.alignment.interval && <p><Traced t={m.alignment.interval} /></p>}
+        {m.alignment.caution && <p><Traced t={m.alignment.caution} /></p>}
+        {m.alignment.bands && <p>How a reading is chosen: <Traced t={m.alignment.bands} /></p>}
+        <p>For search, the second form is the term set's own search index. Where it is not available, a reading rests on the share of tracked searches alone and is marked so on its page: a share can move because searches on other issues moved, and a second form could take the reading away. <span data-search-checked>{checkedWords}</span></p>
+        {m.alignment.bands && <p>On the city and issue pages these read: {BAND_ORDER.map((b, i) => <>{i > 0 && '; '}{b} as <q>{BAND_NAME[b]}</q></>)}.</p>}
+        {m.alignment.reliability && <p>Steadiness: <Traced t={m.alignment.reliability} /></p>}
+        {m.alignment.ranks && <p>Places in order: <Traced t={m.alignment.ranks} /></p>}
+        {m.alignment.cityLevel && <p>A city as a whole: <Traced t={m.alignment.cityLevel} /></p>}
+        <p><a href={`${base}/alignment/`}><span class="ul">Every city's readings, issue by issue</span></a></p>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="study-h">
+      <h2 id="study-h">The study</h2>
+      <div class="prose">
+        <p>
+          {m.study.title && (m.study.repository ? <a href={m.study.repository} rel="noopener"><Traced t={m.study.title} /></a> : <Traced t={m.study.title} />)} was pre-registered and tested whether attention follows official figures in Hong Kong, New York and London. Its main estimate is how far attention moves, in standard deviations, when an official figure worsens by one standard deviation over a year.
+        </p>
+        <ul>
+          {m.study.news && (<li>News: <Num n={n(res(m.study.news).est, 2)} />, with a <span data-trace-exempt="prose">95%</span> interval from <Num n={n(res(m.study.news).lo, 2)} /> to <Num n={n(res(m.study.news).hi, 2)} />{m.study.news.pairs && <> across <Num n={n(m.study.news.pairs)} /> city and issue pairs</>}.</li>)}
+          {m.study.search && (<li>Search: <Num n={n(res(m.study.search).est, 2)} />, with a <span data-trace-exempt="prose">95%</span> interval from <Num n={n(res(m.study.search).lo, 2)} /> to <Num n={n(res(m.study.search).hi, 2)} />{m.study.search.pairs && <> across <Num n={n(m.study.search.pairs)} /> city and issue pairs</>}.</li>)}
+          {m.study.fp && (<li>On made-up series with no link between them, <Num n={n(m.study.fp.wrong)} /> of <Num n={n(m.study.fp.trials)} /> of its intervals wrongly excluded zero{m.study.fp.nominal && <>, against the <Num n={pct(m.study.fp.nominal)} /> that would be expected</>}. Its intervals are likely too narrow, and the site's own measure {m.gaps.provisional ? 'is being built' : 'was built'} to fix that.</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="trace-h">
+      <h2 id="trace-h">The trace test</h2>
+      <div class="prose">
+        <p>Every number a page shows carries a pointer to the stored value it came from, and the operation applied to it, if any. After every build a test reads every page as a visitor gets it and fails if any number cannot be followed back to a data file and recomputed. Numbers that are not measurements, such as an axis label or a year in a sentence about the method, are exempt only with a stated reason, and every exemption is listed in the test's report.</p>
+        <p>Code: <a href={`${repo}/v3/pipeline/src/och_pipeline/trace.py`} rel="noopener"><code>trace.py</code></a>. The data contract: <a href={`${repo}/v3/docs/DATA_CONTRACT.md`} rel="noopener"><code>DATA_CONTRACT.md</code></a>. The files: <a href={`${base}/data/`}>Data and downloads</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .coders + .coders {
+    margin-top: var(--s-6);
+  }
+  .coders__h {
+    font-size: var(--t-body);
+    font-weight: 600;
+    margin-bottom: var(--s-2);
+  }
+</style>

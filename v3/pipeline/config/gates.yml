@@ -1,0 +1,78 @@
+# Quality gates (BRIEF.md section 5). A voice is published for a city only when it passes.
+#
+# These are the brief's STARTING values. They are not calibrated and not frozen.
+# The three test cities were measured against them by the data spine; the measurements are in
+# each data file's `gate` block and summed up in v3/docs/DATA_CONTRACT.md.
+# Calibrate on the three test cities, set `frozen: true`, and only then run other cities.
+#
+# Calibration rule (Cayden, 2026-12-07): a gate is never moved just to let a test city pass.
+# Hong Kong news at 84.8% about the city fails the 85% rule, and stays failed. Change a value
+# only for a reason that holds without looking at which cities pass, and write that reason
+# in a comment beside the value.
+frozen: false
+
+official:
+  # Calibrated and frozen by Thread 4 on 2026-12-07, before any city beyond the three test
+  # cities was built. Only stale_grace_months moved; the reason is beside it.
+  frozen: true
+  min_history_years: 5
+  # A series is stale when the build date is past the day its next value was expected:
+  # the end of the latest period, plus one period, plus the usual release lag, plus this grace.
+  # 1, not 0: the data are refreshed once a month (BRIEF.md section 7, Thread 9), so a value
+  # released just after a refresh cannot appear until the next one. With 0, a series that is
+  # on schedule would be hidden for up to a month by our own timing, not the publisher's.
+  stale_grace_months: 1
+  require_source: true
+  require_license: true
+  require_breaks_reviewed: true
+
+news:
+  # Calibrated on the three test cities and frozen on 2026-12-08, before any other city ran.
+  # No news threshold moved: Hong Kong (81.9% about the city) and London (83.3%) fail the
+  # 85% rule and stay failed. A change after the freeze needs a written reason and a rerun of
+  # every city. Results and reasons in v3/docs/DECISIONS.md.
+  frozen: true
+  outlets_since: "2020-01"
+  min_outlets_every_month: 3
+  min_median_items_per_month: 300
+  min_share_about_city: 0.85
+  min_kappa: 0.61
+  # Panel stability (Cayden, 2026-12-07). An outlet may be missing from GDELT for months,
+  # so the outlets behind a month's share change over time. A category publishes only when
+  # the published share and a share built only from outlets present in min_months_share of
+  # months agree: their 12-month rolling means correlate at min_rolling_corr or more, and
+  # the latest 12-month change points the same way (changes under small_change_share of the
+  # latest 12-month level count as no change). With fewer than min_outlets such outlets
+  # nothing can be checked and no category publishes. Reasons in v3/docs/DECISIONS.md.
+  stable_panel:
+    min_months_share: 0.9
+    min_outlets: 2
+    min_rolling_corr: 0.8
+    small_change_share: 0.1
+  # A month of news is expected within this many months of the month's end.
+  release_lag_months: 1
+
+search:
+  # The area Google Trends reports for must match the city (Cayden, 2026-12-07). The city
+  # itself matches. A metro area matches if the page names it. A region or a country does
+  # not: England is not London. A city whose area does not match publishes without search.
+  area_scopes_that_match: [city, metro]
+  # A term set is sparse when it reads zero in more than this share of months.
+  max_zero_month_share: 0.10
+  release_lag_months: 1
+
+alignment:
+  # Calibrated and frozen by Thread 7 on 2026-12-08, before any alignment figure was computed
+  # on v3 data. The brief's starting value was "48 matched periods", written with monthly
+  # series in mind: four years. Counted in periods it asks a yearly series for 48 years, which
+  # no pairing can reach, so the rule is restated in the unit it meant.
+  frozen: true
+  # The matched periods must cover this many months: four years of yearly changes, whatever
+  # the indicator's frequency (48 monthly, 16 quarterly or 4 yearly periods).
+  min_matched_months: 48
+  # And there must be this many periods. A correlation over very few points cannot tell a
+  # strong link from none: with a true correlation of 0.8 and independent points, the 95%
+  # interval clears zero in 67% of draws at 7 points, 76% at 8 and 82% at 9. Eight is where it
+  # passes three in four. Monthly and quarterly series pass this whenever they pass the months
+  # rule, so in practice it is the rule for yearly series: eight years.
+  min_matched_periods: 8

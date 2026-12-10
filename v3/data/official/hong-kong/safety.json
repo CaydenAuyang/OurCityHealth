@@ -1,0 +1,277 @@
+{
+ "contract_version": "1.5",
+ "city": "hong-kong",
+ "issue": "safety",
+ "issue_name": "Safety",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 11.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "hk_safety_main",
+  "role": "main",
+  "name": "Overall reported crime, annual total",
+  "short_title": "Reported crime",
+  "unit": "crimes",
+  "unit_short": "crimes",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Hong Kong Police 'Overall Crime' count per calendar year. 2001-2013 from the police comparison page, 2014-2015 from the 2017 copy of the police chart workbook, 2016 onward from the current workbook. For a year in more than one file the newest file is used.",
+  "caveats": "Reported crime only. Three official files are joined: the 2001-2013 comparison page, the police chart workbook as published in 2017 (Internet Archive raw capture, used for 2014 and 2015), and the current chart workbook (2016 onward). Where years overlap the files agree unless the notes file says otherwise. The rise from 2023 is driven by online fraud."
+ },
+ "area": {
+  "name": "Hong Kong",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)",
+  "links": ["https://data.gov.hk/en-data/dataset/hk-hkpf-figs-police-in-figures-crimes", "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json"],
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+  "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
+ ],
+ "breaks": [
+  {"start": "2023-01", "end": "2025-12", "kind": "event", "note": "Online fraud drives the rise in reported crime from 2023 onward."}
+ ],
+ "release_lag_months": 2.0,
+ "history_years": 11.0,
+ "freshness": {
+  "last_period_end": "2024-12-31",
+  "expected_next_by": "2026-02-28",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2013", "period_end": "2013-12-31", "value": 72911.0, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-12-31", "value": 67740.0, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 66439.0, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 60646.0, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 56017.0, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 54225.0, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 59225.0, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-12-31", "value": 63232.0, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-12-31", "value": 64428.0, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-12-31", "value": 70048.0, "provisional": false, "break": false},
+    {"period": "2023", "period_end": "2023-12-31", "value": 90276.0, "provisional": false, "break": true},
+    {"period": "2024", "period_end": "2024-12-31", "value": 94747.0, "provisional": false, "break": true}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2024",
+     "value": 94747.0
+    },
+    "year_ago": {
+     "period": "2023",
+     "value": 90276.0
+    },
+    "five_years_ago": {
+     "period": "2019",
+     "value": 59225.0
+    },
+    "change_1y": 4471.0,
+    "change_1y_pct": 4.95259,
+    "change_5y": 35522.0,
+    "change_5y_pct": 59.97805,
+    "rate_12m": 4.95259,
+    "rate_12m_year_ago": 28.877341,
+    "highest": {
+     "period": "2024",
+     "value": 94747.0
+    },
+    "lowest": {
+     "period": "2018",
+     "value": 54225.0
+    },
+    "first": {
+     "period": "2013",
+     "value": 72911.0
+    },
+    "n_values": 12
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2014-12", "value": -7.356267, "break": false},
+  {"month": "2015-12", "value": -1.939261, "break": false},
+  {"month": "2016-12", "value": -9.123055, "break": false},
+  {"month": "2017-12", "value": -7.939846, "break": false},
+  {"month": "2018-12", "value": -3.251316, "break": false},
+  {"month": "2019-12", "value": 8.820169, "break": false},
+  {"month": "2020-12", "value": 6.546675, "break": false},
+  {"month": "2021-12", "value": 1.873782, "break": false},
+  {"month": "2022-12", "value": 8.36324, "break": false},
+  {"month": "2023-12", "value": 25.369092, "break": true},
+  {"month": "2024-12", "value": 4.833854, "break": true}
+ ],
+ "latest_yearly_change": {
+  "month": "2024-12",
+  "value": 4.833854,
+  "break": true,
+  "direction": "worse"
+ },
+ "backup": {
+  "indicator": {
+   "id": "hk_safety_backup",
+   "role": "backup",
+   "name": "Violent crime, annual total",
+   "short_title": "Violent crime",
+   "unit": "crimes",
+   "unit_short": "crimes",
+   "worse_when": "higher",
+   "change_rule": "pct_log",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "Hong Kong Police 'Violent Crime' count per calendar year, same three files and same rule as the main series.",
+   "caveats": "Reported crime only. Three official files are joined: the 2001-2013 comparison page, the police chart workbook as published in 2017 (Internet Archive raw capture, used for 2014 and 2015), and the current chart workbook (2016 onward). Where years overlap the files agree unless the notes file says otherwise."
+  },
+  "area": {
+   "name": "Hong Kong",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)",
+   "links": ["https://data.gov.hk/en-data/dataset/hk-hkpf-figs-police-in-figures-crimes", "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json"],
+   "license": {
+    "name": "DATA.GOV.HK Terms and Conditions of Use",
+    "url": "https://data.gov.hk/en/terms-and-conditions",
+    "reuse": "open",
+    "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "Fetched again from the copy the Hong Kong Police Force publishes on DATA.GOV.HK; the study's copy came from the police website, whose notice reserves republication.",
+   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "fallback_used": "2014 and 2015 come from an Internet Archive copy of the police workbook; the live site no longer shows those years.",
+   "attribution": "Source: Hong Kong Police Force, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 12 of 12 years equal the study's values; 13 years the open copy lacks are left out."}
+  ],
+  "breaks": [],
+  "release_lag_months": 2.0,
+  "history_years": 11.0,
+  "freshness": {
+   "last_period_end": "2024-12-31",
+   "expected_next_by": "2026-02-28",
+   "as_of": "2026-12-07",
+   "stale": true
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "2013", "period_end": "2013-12-31", "value": 12153.0, "provisional": false, "break": false},
+     {"period": "2014", "period_end": "2014-12-31", "value": 11073.0, "provisional": false, "break": false},
+     {"period": "2015", "period_end": "2015-12-31", "value": 10889.0, "provisional": false, "break": false},
+     {"period": "2016", "period_end": "2016-12-31", "value": 10103.0, "provisional": false, "break": false},
+     {"period": "2017", "period_end": "2017-12-31", "value": 9086.0, "provisional": false, "break": false},
+     {"period": "2018", "period_end": "2018-12-31", "value": 8884.0, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-12-31", "value": 9690.0, "provisional": false, "break": false},
+     {"period": "2020", "period_end": "2020-12-31", "value": 9391.0, "provisional": false, "break": false},
+     {"period": "2021", "period_end": "2021-12-31", "value": 9587.0, "provisional": false, "break": false},
+     {"period": "2022", "period_end": "2022-12-31", "value": 8830.0, "provisional": false, "break": false},
+     {"period": "2023", "period_end": "2023-12-31", "value": 10122.0, "provisional": false, "break": false},
+     {"period": "2024", "period_end": "2024-12-31", "value": 10485.0, "provisional": false, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2024",
+      "value": 10485.0
+     },
+     "year_ago": {
+      "period": "2023",
+      "value": 10122.0
+     },
+     "five_years_ago": {
+      "period": "2019",
+      "value": 9690.0
+     },
+     "change_1y": 363.0,
+     "change_1y_pct": 3.586248,
+     "change_5y": 795.0,
+     "change_5y_pct": 8.204334,
+     "rate_12m": 3.586248,
+     "rate_12m_year_ago": 14.631937,
+     "highest": {
+      "period": "2013",
+      "value": 12153.0
+     },
+     "lowest": {
+      "period": "2022",
+      "value": 8830.0
+     },
+     "first": {
+      "period": "2013",
+      "value": 12153.0
+     },
+     "n_values": 12
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2014-12", "value": -9.306634, "break": false},
+   {"month": "2015-12", "value": -1.675661, "break": false},
+   {"month": "2016-12", "value": -7.49207, "break": false},
+   {"month": "2017-12", "value": -10.609764, "break": false},
+   {"month": "2018-12", "value": -2.248286, "break": false},
+   {"month": "2019-12", "value": 8.684252, "break": false},
+   {"month": "2020-12", "value": -3.134264, "break": false},
+   {"month": "2021-12", "value": 2.065623, "break": false},
+   {"month": "2022-12", "value": -8.2253, "break": false},
+   {"month": "2023-12", "value": 13.655626, "break": false},
+   {"month": "2024-12", "value": 3.523439, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2024-12",
+   "value": 3.523439,
+   "break": false,
+   "direction": "worse"
+  },
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 11.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
+ }
+}

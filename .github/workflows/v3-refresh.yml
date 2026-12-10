@@ -1,0 +1,156 @@
+name: v3 refresh
+
+# The monthly data refresh (Thread 9). One maintainer: nobody starts it, a voice past its
+# expected update hides itself, and any failure opens an issue labeled `refresh` with what broke
+# and the fix. How it works: v3/docs/REFRESH.md. Settings: v3/pipeline/config/refresh.yml.
+#
+# GitHub runs a schedule only from the default branch, so the cron below starts firing when v3
+# reaches main at launch. Until then, push a commit whose message carries "[refresh]" to any
+# branch but v3 or main; the pull request it opens goes into that branch.
+
+on:
+  schedule:
+    - cron: "17 6 3 * *" # 06:17 UTC on the 3rd (config/refresh.yml schedule_cron)
+  workflow_dispatch:
+  push:
+    branches: ["claude/**", "v3-*"]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: v3-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      github.event_name != 'push'
+      || (github.ref_name != 'v3' && github.ref_name != 'main'
+          && contains(github.event.head_commit.message, '[refresh]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      merged: ${{ steps.publish.outputs.merged }}
+    env:
+      BASE: ${{ github.ref_name }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: v3/pipeline/pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v3/site/package-lock.json
+      - name: Install the pipeline
+        working-directory: v3/pipeline
+        run: pip install -e '.[dev,pull]'
+
+      # Moves the date, fetches official data, adds this month's news when its secrets are
+      # stored, rebuilds v3/data and checks ten values per source. Never fails the job: each
+      # step's outcome goes into v3/pipeline/runs/refresh/<data version>.json.
+      - name: Refresh
+        working-directory: v3/pipeline
+        env:
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          OCH_GCP_SA_JSON: ${{ secrets.OCH_GCP_SA_JSON }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m och_pipeline refresh run
+
+      # Every check CI (v3.yml) runs, on the refreshed data. A pull request opened with
+      # GITHUB_TOKEN starts no workflow, so CI never runs on it: these are its only gate, and a
+      # failure keeps it open. Keep this list in step with v3.yml.
+      - name: Pipeline lint and tests
+        id: tests
+        continue-on-error: true
+        working-directory: v3/pipeline
+        run: |
+          set -o pipefail
+          (ruff check . && ruff format --check . && pytest -q) 2>&1 | tee /tmp/tests.log
+      - name: Site build, trace, share pictures, links, browser checks, Lighthouse
+        id: site
+        continue-on-error: true
+        working-directory: v3/site
+        run: |
+          set -o pipefail
+          (npm ci && npm run check && npm run build \
+            && (cd ../pipeline && python -m och_pipeline validate \
+                && python -m och_pipeline trace --site ../site/dist) \
+            && npx playwright install --with-deps chromium \
+            && npm run share \
+            && npm run links -- --share \
+            && npm test \
+            && npx --yes @lhci/cli@0.16.1 autorun \
+            && OCH_SITE_URL=https://caydenauyang.github.io OCH_BASE=/OurCityHealth/ npm run build \
+            && OCH_BASE=/OurCityHealth/ npm run share \
+            && OCH_BASE=/OurCityHealth/ npm run links -- --share) 2>&1 | tee /tmp/site.log
+      - name: Record the checks
+        working-directory: v3/pipeline
+        run: |
+          python -m och_pipeline refresh check --name tests --outcome "${{ steps.tests.outcome }}" --log /tmp/tests.log
+          python -m och_pipeline refresh check --name site --outcome "${{ steps.site.outcome }}" --log /tmp/site.log
+
+      - name: Push the refreshed data to its own branch
+        id: push
+        run: |
+          version=$(python -c "import yaml;print(yaml.safe_load(open('v3/pipeline/config/release.yml'))['data_version'])")
+          # The run id keeps two runs of one day (same data version) from sharing a branch, and
+          # the attempt number keeps "Re-run all jobs" from pushing onto the first attempt's.
+          branch="refresh/data-$version-run${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          git checkout -b "$branch"
+          git add -A v3/
+          # A plain message: no tag that would start a tagged job.
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Data refresh $version" -m "Run: $RUN_URL"
+          git push origin "HEAD:$branch"
+
+      # Opens the data pull request into the branch the run started from, merges it when every
+      # check passed and only data changed, tags the data version, and opens or closes issues.
+      - name: Open the data pull request and the issues
+        id: publish
+        working-directory: v3/pipeline
+        run: |
+          python -m och_pipeline refresh publish --repo "${{ github.repository }}" \
+            --head "${{ steps.push.outputs.branch }}" --base "$BASE" --run-url "$RUN_URL"
+
+      # If anything above crashed before the issues were written, still say so.
+      - name: Open an issue if the run itself broke
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create refresh --color b60205 --description "Opened by the monthly data refresh" 2>/dev/null || true
+          gh issue create --label refresh --assignee CaydenAuyang \
+            --title "Monthly refresh: the run itself failed" \
+            --body "The monthly refresh stopped before it could report its steps, so nothing was published and the site is unchanged. Voices past their expected update are still shown until a run completes.
+
+          **What to do.** Open $RUN_URL and press **Re-run all jobs**. If it fails at the same step again, paste this into the OurCityHealth project:
+
+          > The monthly refresh workflow crashed (run $RUN_URL). Read its log, fix the cause on a branch from v3 with a draft pull request, and re-run it."
+
+  # A data pull request merged into main by the run above starts no push workflow (GITHUB_TOKEN),
+  # so the site is published from here. v3-deploy.yml does nothing until the launch switch
+  # (repository variable OCH_V3_LIVE) is on, and only on main.
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.merged == 'true' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/v3-deploy.yml

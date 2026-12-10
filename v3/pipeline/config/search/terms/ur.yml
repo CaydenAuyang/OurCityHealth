@@ -1,0 +1,13 @@
+language: ur
+name: Urdu
+review: drafted, not checked by a speaker
+sets:
+  safety: [ڈکیتی, چوری, جرم, فراڈ]
+  economy: [نوکری, بے روزگاری, ملازمت]
+  housing: [مکان کرایہ, کرایہ, پلاٹ]
+  transport: [ٹریفک جام, حادثہ]
+  environment: [سموگ, فضائی آلودگی]
+  health: [ڈینگی, ہسپتال, بخار]
+  education: [اسکول فیس, داخلہ, اساتذہ]
+  cost_of_living: [مہنگائی, پیٹرول کی قیمت, بجلی کا بل]
+  governance: [کرپشن, احتجاج, دھرنا]

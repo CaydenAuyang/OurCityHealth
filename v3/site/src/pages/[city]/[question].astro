@@ -1,0 +1,244 @@
+---
+// A question page: one question about one city, answered by its official figure ("Is
+// unemployment going up in Chicago?"). The answer, the sentence and the chart all use the
+// same measure (DESIGN.md section 6, rule 3). The issue page has everything else.
+import '../../styles/page.css';
+import HeadLines from '../../components/HeadLines.astro';
+import { plainNote } from '../../config/notes';
+import IssueChart from '../../components/IssueChart.astro';
+import Num from '../../components/Num.astro';
+import Parts from '../../components/Parts.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { periodEndLabel, periodLabel } from '../../lib/format';
+import { answerWords, chanceRange, loadQuestions, questionsOf, withinWords, type QuestionVM } from '../../lib/questions';
+import { rankingFor } from '../../lib/rankings';
+import { ownWindow } from '../../lib/score';
+import { decimalsOf, type NumPart } from '../../lib/sentence';
+import { periodPtr } from '../../lib/series';
+import { questionCard } from '../../lib/share';
+
+export function getStaticPaths() {
+  return loadQuestions().map((q) => ({ params: { city: q.city.id, question: q.slug }, props: { q } }));
+}
+interface Props {
+  q: QuestionVM;
+}
+const { q } = Astro.props;
+const { city, issue, official: o } = q;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The chart is the official line alone, over the score's years, or over its own years where it is
+// yearly and stands alone, as on the issue page.
+const only = { ...issue, news: undefined, search: undefined, gaps: [] };
+const win = o.frequency === 'A' ? ownWindow(only, city.t0, city.t1) : { t0: city.t0, t1: city.t1 };
+const word = answerWords(q.answer, q.parts.length);
+const plain = plainNote(o.caveats);
+const rule = chanceRange(o, o.components[0], 1, 1)?.rule;
+const countRule = rule === 'chance';
+const rareRule = rule === 'swing';
+const suffix = o.displayKind === 'yoy' || o.unitShort === '%' ? '%' : '';
+const ranking = rankingFor(city.id, issue.id);
+const others = questionsOf(city.id).filter((x) => x !== q);
+const fiveWhen = (p: string): string => (o.smoothed || o.windowed || o.displayKind === 'yoy' ? `the year to ${periodEndLabel(p)}` : periodLabel(p));
+const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (typeof q.parts)[number]['k']): NumPart => ({
+  v: d.v,
+  from: d.from,
+  derive: d.derive,
+  decimals: decimalsOf(o, k),
+  suffix,
+});
+---
+
+<Base title={q.text} description={`${q.text} The official figure, which way it is going, and the chart, from ${o.publisher}.`} opened="opened" share={questionCard(city.id, q.slug)}>
+  <div class="pg">
+    <header class="pg-head pg-head--fill qhead">
+      <nav class="pg-crumbs" aria-label="Where you are">
+        <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
+        <span class="pg-crumbs__sep" aria-hidden="true">/</span>
+        <a href={`${base}/${city.id}/${issue.id}/`}><span class="ul">{issue.name}</span></a>
+      </nav>
+      <h1 class="display pg-title">{q.text}</h1>
+      {/* The answer, its reading and any note are one block of text: the first screen holds five
+          (Cayden, 2026-12-07), and the masthead, crumbs and question are three of them. */}
+      <p class="qa">
+        <span class="qa__word">{word}.</span>{' '}
+        {
+          q.parts.map((p) => (
+            <>
+              <span class:list={['qa__say', { 'qa__say--two': q.parts.length > 1 }]}>
+                <span class="qa__fig"><Parts parts={p.reading.figure} /></span>
+                <Parts parts={p.reading.rest} />
+              </span>{' '}
+            </>
+          ))
+        }
+        {q.parts.map((p) => p.answer && withinWords(p.answer)).filter(Boolean).slice(0, 1).map((w) => <span class="qa__open">{w}</span>)}
+        {!o.published && <span class="qa__open">Check still open: this figure has not passed every publishing check yet.</span>}
+      </p>
+      {/* The figure's own line across the foot of the first screen: what the chart below draws. */}
+      <HeadLines city={city} issue={issue} official />
+      {/* The first frame waits for this (Base.astro): the whole head is in it. */}
+      <span id="opened" hidden></span>
+    </header>
+
+    <section class="pg-block pg-block--first" aria-labelledby="chart-h" data-reveal>
+      <h2 id="chart-h">The figure over time</h2>
+      <IssueChart issue={only} t0={win.t0} t1={win.t1} />
+      {
+        q.parts.some((p) => p.fiveYears) && (
+          <div class="qfive">
+            {q.parts.map(
+              (p) =>
+                p.fiveYears && (
+                  <p class="pg-say">
+                    Five years earlier, in{' '}
+                    <span data-trace={periodPtr(p.fiveYears.then)}>{fiveWhen(p.fiveYears.then.period)}</span>, {p.k.nameT && (<><Traced t={p.k.nameT} />{' '}</>)}it was{' '}
+                    <strong><Num n={num(p.fiveYears.then, p.k)} /></strong>
+                    {!suffix && (<>{' '}<Traced t={o.unitShortT} /></>)}, against <strong><Num n={num(p.fiveYears.now, p.k)} /></strong> now.
+                  </p>
+                ),
+            )}
+          </div>
+        )
+      }
+    </section>
+
+    <section class="pg-block" aria-labelledby="what-h" data-reveal>
+      <h2 id="what-h">What this measures</h2>
+      <dl class="pg-facts">
+        <dt>Measure</dt>
+        <dd><Traced t={o.fullNameT} /></dd>
+        <dt>Area</dt>
+        <dd><Traced t={o.areaT} /></dd>
+        <dt>Source</dt>
+        <dd>
+          <Traced t={o.publisherT} />
+          {o.creditSet && (<><br /><span class="pg-note"><Traced t={o.creditT} /></span></>)}
+        </dd>
+        {
+          o.licenseT && (
+            <>
+              <dt>Terms of use</dt>
+              <dd>{o.licenseUrl ? <a href={o.licenseUrl} rel="noopener"><Traced t={o.licenseT} /></a> : <Traced t={o.licenseT} />}</dd>
+            </>
+          )
+        }
+        <dt>Keep in mind</dt>
+        <dd>{plain ?? <Traced t={o.caveatsT} />}</dd>
+      </dl>
+      <p class="pg-note">
+        "Yes" means the figure went up, whichever way is worse. It compares the same measure the sentence and the chart use{o.smoothed ? ': the average of the twelve months ending at the latest month against the twelve months before.' : o.windowed ? ': the latest twelve-month figure as published against the one for the twelve months before.' : o.displayKind === 'yoy' ? ': the change on the same month a year earlier.' : ': the latest year against the year before.'} A change of less than one part in twenty is called slight. Across a break the publisher flags, the answer is “Not clearly”. {
+          countRule ? 'For a count of events, a change is called only when it is larger than twice the square root of the two years’ counts added together, the usual range of chance in a count; otherwise the answer is “Not clearly”.' : rareRule ? 'For a rate of rare events, a change is called only when it is larger than the figure’s usual change from one year to the next (the middle of every year-on-year change in the table); otherwise the answer is “Not clearly”.' : ''
+        }
+      </p>
+    </section>
+
+    <section class="pg-block" aria-labelledby="more-h" data-reveal>
+      <h2 id="more-h">Read more</h2>
+      <ul class="pg-list">
+        <li>
+          <a href={`${base}/${city.id}/${issue.id}/`}><span class="ul">{issue.name} in {city.name}</span></a>
+          <span class="pg-list__meta">{issue.news?.drawn || issue.search?.drawn ? 'The official figure beside local news and what people search for, with every source.' : 'Every figure as a table, how it is built and where it comes from.'}</span>
+        </li>
+        {
+          ranking && (
+            <li>
+              <a href={`${base}/rankings/${ranking.slug}/#c-${city.id}`}><span class="ul"><Traced t={ranking.titleT} /> across {ranking.place}</span></a>
+              <span class="pg-list__meta">Every city measured the same way, by the same source, in order.</span>
+            </li>
+          )
+        }
+        <li>
+          <a href={`${base}/${city.id}/`}><span class="ul">{city.name}, every issue</span></a>
+        </li>
+      </ul>
+      {
+        others.length > 0 && (
+          <>
+            <h3 class="qmore__h">Other questions about {city.name}</h3>
+            <ul class="pg-list">
+              {others.map((x) => (
+                <li>
+                  <a href={`${base}/${city.id}/${x.slug}/`}><span class="ul">{x.text}</span></a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/issue-stave.ts';
+</script>
+
+<style>
+  /* The answer is the whole first screen at every window height, so the chart below never joins
+     it there (five things at most, Cayden 2026-12-07). */
+  /* The question is asked in the serif, smaller than its answer: the answer is what the visitor came for. */
+  .pg .qhead .pg-title {
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+    max-width: 18em;
+  }
+  .qa {
+    margin-top: var(--s-4);
+  }
+  /* The sentence keeps a reading measure; the answer word takes the width it needs, on one line
+     wherever the window is wide enough to hold it (a phone may wrap it). */
+  .qa__say,
+  .qa__open {
+    max-width: 40rem;
+  }
+  @media (min-width: 48rem) {
+    .qa__word {
+      white-space: nowrap;
+    }
+  }
+  .qa__word,
+  .qa__say,
+  .qa__open {
+    display: block;
+  }
+  .qa__word {
+    font-size: clamp(4rem, 2.2rem + 6.4vw, 8.75rem);
+    font-stretch: 88%;
+    font-weight: 560;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--fg);
+  }
+  .qa__say {
+    margin-top: var(--s-4);
+    font-size: var(--read);
+    line-height: 1.26;
+    color: var(--fg-2);
+    text-wrap: pretty;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .qa__say--two {
+    font-size: calc(var(--read) * 0.85);
+    margin-top: var(--s-3);
+  }
+  .qa__fig {
+    color: var(--fg);
+    font-weight: 600;
+    margin-right: 0.08em;
+    white-space: nowrap;
+  }
+  .qa__open {
+    margin-top: var(--s-3);
+    font-size: var(--t-small);
+    color: var(--fg-3);
+  }
+  .qfive {
+    margin-top: var(--s-6);
+  }
+  .qmore__h {
+    font-size: var(--t-body);
+    font-weight: 600;
+    margin-top: var(--s-7);
+    margin-bottom: var(--s-2);
+  }
+</style>

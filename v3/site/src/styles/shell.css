@@ -1,0 +1,496 @@
+/* The shell: masthead, city index, footer and page turn. */
+
+.ring {
+  flex: none;
+  overflow: visible;
+}
+.ring__arcs {
+  fill: none;
+  stroke-linecap: round;
+}
+.ring__o {
+  stroke: currentColor;
+}
+.ring__n {
+  stroke: var(--c-news);
+}
+.ring__s {
+  fill: var(--c-search);
+}
+/* The city's light: an amber point by day, a warm white one with a sodium glow by night. */
+.ring__core {
+  fill: #d98a00;
+}
+.ring__glow {
+  display: none;
+}
+[data-theme='night'] .ring__core {
+  fill: var(--light-core);
+}
+[data-theme='night'] .ring__glow {
+  display: inline;
+}
+
+/* A link's underline is a staff line: it draws in from the left. */
+.ul {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.5s var(--ease-swift);
+}
+a:hover > .ul,
+a:focus-visible > .ul,
+button:hover > .ul,
+button:focus-visible > .ul,
+[aria-expanded='true'] > .ul,
+[aria-pressed='true'] > .ul {
+  background-size: 100% 1px;
+}
+/* Focus on a text link: no ring. Its line is drawn in the focus colour and twice as heavy. */
+a:has(> .ul):focus-visible,
+button:has(> .ul):focus-visible {
+  outline: none;
+}
+a:focus-visible > .ul,
+button:focus-visible > .ul {
+  background-image: linear-gradient(var(--c-focus), var(--c-focus));
+  background-size: 100% 2px;
+}
+
+/* ---------- Masthead ---------- */
+.mast {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--mast-h);
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  font-size: var(--t-small);
+  font-stretch: 108%;
+  font-weight: 500;
+  color: var(--fg);
+  pointer-events: none;
+}
+.mast a,
+.mast button {
+  pointer-events: auto;
+  text-decoration: none;
+}
+.mast__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  /* A target a thumb can hit, without moving the mark. */
+  padding-block: 0.8rem;
+  margin-block: -0.8rem;
+}
+.mast__home .ring {
+  width: 2.125rem;
+  height: 2.125rem;
+}
+/* The wordmark: the headline serif, a little wider and heavier than the headline so it holds at
+   25 px (Cayden's pick, 2026-12-10, v3/docs/logo). Its own small cut, OCH Wordmark. */
+.mast__name {
+  /* No web font behind it: while the cut loads, a browser draws the next family in the list and
+     would fetch the 62 KB variable serif for that. */
+  font-family: 'OCH Wordmark', 'OCH display fallback', 'Times New Roman', Times, serif;
+  font-size: 1.5625rem;
+  font-weight: 430;
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
+}
+.mast__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--s-4), 2.6vw, var(--s-6));
+}
+.mast__nav a,
+.mast__nav button {
+  padding-block: var(--s-3);
+}
+.mast__menu {
+  display: none;
+  justify-content: flex-end;
+  min-width: 3rem;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  margin-right: calc(-1 * var(--s-3));
+}
+.sound[hidden] {
+  display: none;
+}
+/* A phone's masthead: the mark, the name, and one menu that holds the links. */
+@media (max-width: 40rem) {
+  .mast__home .ring {
+    width: 2rem;
+    height: 2rem;
+  }
+  .mast__name {
+    font-size: 1.4375rem;
+  }
+  .js .mast__menu {
+    display: inline-flex;
+  }
+  .js .mast__nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 var(--gutter) var(--s-3);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    pointer-events: auto;
+  }
+  .js .mast.is-open {
+    background: var(--bg);
+  }
+  .js .mast.is-open .mast__nav {
+    display: flex;
+  }
+  .js .mast__nav a {
+    padding-block: 0.95rem;
+    font-size: 1.25rem;
+    font-stretch: 100%;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- Footer: every page ends at night ---------- */
+.foot {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  padding: var(--s-9) var(--gutter) var(--s-6);
+}
+.foot__cities-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--fg-3);
+  padding-bottom: var(--s-3);
+}
+.foot__cities-head h2 {
+  font-weight: 500;
+}
+.cities {
+  border-top: 1px solid var(--line);
+  /* The city index sits at the foot of every page. Left unrendered until it nears the screen, its
+     few extended letters (the names font) are fetched after the first paint, not before it, which
+     keeps the speed check's estimate down. The sizes are the list's own at a desktop and a phone. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2060px;
+}
+@media (max-width: 44rem) {
+  .cities {
+    contain-intrinsic-size: auto 5260px;
+  }
+}
+.cities li {
+  border-bottom: 1px solid var(--line);
+}
+.cities a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-5);
+  padding: 0.6rem 0 0.35rem;
+  text-decoration: none;
+}
+.cities__name {
+  font-size: clamp(2.75rem, 7.2vw, 7.5rem);
+  line-height: 0.95;
+  transition: color 0.3s;
+}
+/* Pointing at a city draws its three lines out towards its name, and the other names step back. */
+@media (hover: hover) {
+  .cities:hover a:not(:hover) .cities__name {
+    color: var(--fg-3);
+  }
+}
+.cities a:hover .cities__voices .mark,
+.cities a:focus-visible .cities__voices .mark {
+  width: clamp(3.5rem, 9vw, 8rem);
+}
+/* Focus on a row: no ring. A bar of the focus colour stands at its left, like a bar line. */
+.cities a:focus-visible {
+  outline: none;
+  box-shadow: inset 3px 0 0 var(--c-focus);
+  padding-left: 0.8rem;
+}
+.cities__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--fg-2);
+  text-align: right;
+}
+.cities__voices {
+  display: inline-grid;
+  gap: 4px;
+  justify-items: end;
+}
+.cities__voices .mark {
+  display: block;
+  margin: 0;
+  width: 1.6rem;
+  border-top-width: 2px;
+  transition: width 0.7s var(--ease-swift);
+}
+.cities__voices .mark--news {
+  transition-delay: 0.04s;
+}
+.cities__voices .mark--search {
+  transition-delay: 0.08s;
+}
+.cities__voices .mark.is-off {
+  opacity: 0.22;
+}
+/* Past a dozen cities the index sets smaller, in columns. */
+.cities:has(li:nth-child(13)) {
+  columns: 3 16rem;
+  column-gap: var(--s-6);
+}
+.cities:has(li:nth-child(13)) li {
+  break-inside: avoid;
+}
+.cities:has(li:nth-child(13)) .cities__name {
+  font-size: clamp(1.6rem, 2.4vw, 2.5rem);
+}
+.cities:has(li:nth-child(13)) .cities__meta > span:first-child {
+  display: none;
+}
+.foot__close-line {
+  margin-top: var(--s-10);
+}
+.foot__line {
+  font-size: var(--d-say);
+}
+.foot__line span {
+  white-space: nowrap;
+}
+.foot__cols {
+  margin-top: var(--s-6);
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) auto;
+  justify-content: space-between;
+  gap: var(--s-5) var(--s-7);
+  color: var(--fg-2);
+}
+.foot__cols > p {
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+/* The score ends: the three lines run to the edge and stop at a final double bar. */
+.foot__end {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  margin: var(--s-8) calc(-1 * var(--gutter)) 0;
+  padding-right: calc(var(--gutter) + 0.9rem);
+}
+.foot__end .mark {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-top-width: 1.5px;
+}
+.foot__end .mark--search {
+  border-top-width: 2.5px;
+}
+.foot__end::after {
+  content: '';
+  position: absolute;
+  right: var(--gutter);
+  top: -0.5rem;
+  bottom: -0.5rem;
+  width: 0.55rem;
+  border-left: 1px solid var(--fg);
+  border-right: 4px solid var(--fg);
+}
+.foot__cols ul {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  color: var(--fg);
+}
+.foot__cols a {
+  text-decoration: none;
+}
+/* The pages about the site, at the top of the footer: a few short rows, before the city index. */
+.foot__site {
+  padding-bottom: var(--s-6);
+  margin-bottom: var(--s-7);
+  border-bottom: 1px solid var(--line);
+}
+.foot__site ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+}
+.foot__site a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+/* The links to the pages about the site: two columns where there is room. */
+.foot__links {
+  grid-template-columns: repeat(2, max-content);
+  column-gap: var(--s-6);
+}
+.foot__sign {
+  margin-top: var(--s-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem var(--s-6);
+  color: var(--fg-3);
+}
+.foot__sign > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.foot__sign .ring {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+@media (max-width: 40rem) {
+  .foot__cols {
+    grid-template-columns: 1fr;
+  }
+  .cities__meta > span:first-child {
+    display: none;
+  }
+}
+
+/* The city index, opened from the masthead: the same list, over the page. */
+.js .foot__cities.is-open {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--night);
+  padding: var(--s-5) var(--gutter) var(--s-8);
+  animation: index-in 0.55s var(--ease-io) both;
+}
+.js .foot__cities.is-open .foot__cities-head {
+  position: sticky;
+  top: 0;
+  padding-block: var(--s-3);
+  background: var(--night);
+  z-index: 1;
+}
+.js .foot__cities.is-open .cities li {
+  animation: index-row 0.8s var(--ease-swift) both;
+  animation-delay: calc(0.18s + var(--n, 0) * 0.045s);
+}
+.foot__close[hidden] {
+  display: none;
+}
+@keyframes index-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes index-row {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em);
+  }
+}
+html.is-locked {
+  overflow: hidden;
+}
+
+/* ---------- Page turn: the playhead crosses the window, and the next page is behind it.
+   The browser's own page transition, where it has one; a plain change of page elsewhere,
+   and with motion turned off. ---------- */
+/* The opt-in (@view-transition) is in the head of every page, in layouts/Base.astro: the browser
+   reads it at its first frame, before this sheet is sure to have arrived. */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: 0.74s var(--ease-io) both turn-new;
+  mix-blend-mode: normal;
+}
+@keyframes turn-new {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* The line itself: only there while a page turns, and carried by the transition from edge to edge. */
+.turnline {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  width: 3rem;
+  height: 100lvh;
+  margin-left: -1.5rem;
+  pointer-events: none;
+  view-transition-name: turnline;
+  background: linear-gradient(90deg, transparent, rgb(255 178 63 / 0.22) 44%, var(--sodium) 48.5%, #fff3dc 50%, var(--sodium) 51.5%, rgb(255 178 63 / 0.22) 56%, transparent);
+}
+[data-theme='day'] > body > .turnline {
+  background: linear-gradient(90deg, transparent 48.5%, var(--ink) 48.5%, var(--ink) 51.5%, transparent 51.5%);
+}
+.is-turning .turnline {
+  display: block;
+}
+::view-transition-group(turnline) {
+  animation: 0.74s var(--ease-io) both turn-line;
+}
+::view-transition-old(turnline) {
+  display: none;
+}
+::view-transition-new(turnline) {
+  animation: none;
+  opacity: 1;
+}
+@keyframes turn-line {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+/* A phone without script: no menu, so the four links stay in the bar. The name gives way to them
+   (the mark still goes home, and its label says the name), and each link keeps to one line. */
+@media (max-width: 40rem) {
+  html:not(.js) .mast__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html:not(.js) .mast__nav {
+    gap: var(--s-3);
+  }
+  html:not(.js) .mast__nav a {
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,92 @@
+{
+ "contract_version": "1.5",
+ "city": "london",
+ "basis": "pipeline",
+ "status": "final",
+ "method": {
+  "name": "v3_gap_rule",
+  "version": 2,
+  "summary": "A gap is a run of 6 or more months in a row in which the 12-month average of the official figure moved one way over a year and the 12-month average of attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 2.5% across every pair tested. A gap describes what moved. It says nothing about why.",
+  "caution": "An empty list means no gap could be confirmed. It does not mean the voices agree. Two unrelated slow-moving series often move apart for a year or two, so a short history cannot tell a gap from chance.",
+  "history": "This is the second version of the rule. The first read each period as published, without the average, and was run first. It confirmed no gap. The second was committed before it was run, at half the first's false-discovery rate. On its first run a fault in the code flagged one pair wrongly. The fault was fixed with no change to the rule, and v3/docs/ALIGNMENT.md says what happened.",
+  "thresholds_committed": true,
+  "thresholds_file": "v3/pipeline/config/thresholds.yml",
+  "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
+  "min_months": 6,
+  "min_size": 0.5,
+  "smooth_months": 12,
+  "fdr": 0.025,
+  "pairs_tested": 18,
+  "pairs_flagged": 0,
+  "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
+ },
+ "tests": [
+  {"issue": "safety", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "safety", "voice": "search", "published": false, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "economy", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "economy",
+   "voice": "search",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.713643,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 3,
+   "runs": [
+    {"start": "2011-12", "end": "2012-09", "months": 8, "periods": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.559184, "mean_attention_change_sd": -0.993758, "size": 0.548154, "score": 4.385231, "p": 0.929035},
+    {"start": "2012-09", "end": "2013-09", "months": 11, "periods": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.942649, "mean_attention_change_sd": 0.928269, "size": 0.81534, "score": 8.968743, "p": 0.713643},
+    {"start": "2021-04", "end": "2022-01", "months": 8, "periods": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.486847, "mean_attention_change_sd": -0.628484, "size": 0.527499, "score": 4.219991, "p": 0.933033}
+   ]
+  },
+  {
+   "issue": "housing",
+   "voice": "news",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "rate_per_outlet"],
+   "p": 0.595202,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2025-07", "end": "2026-01", "months": 7, "periods": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.55023, "mean_attention_change_sd": 1.396294, "size": 0.509869, "score": 3.56908, "p": 0.595202}
+   ]
+  },
+  {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "transport", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "transport", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "environment", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "health", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: no official series.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "health", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: no official series.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "education", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "education", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "cost_of_living", "voice": "news", "published": false, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "cost_of_living", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+ ],
+ "gaps": [],
+ "observations": [
+  {"issue": "economy", "voice": "search", "published": false, "start": "2009-07", "end": "2010-06", "months": 12, "periods": 12, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.583816, "mean_attention_change_sd": -0.811518, "size": 0.811518, "confirmed": false},
+  {"issue": "economy", "voice": "search", "published": false, "start": "2012-11", "end": "2013-09", "months": 11, "periods": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.942649, "mean_attention_change_sd": 0.928269, "size": 0.86588, "confirmed": false},
+  {"issue": "economy", "voice": "search", "published": false, "start": "2021-06", "end": "2022-01", "months": 8, "periods": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.486847, "mean_attention_change_sd": -0.628484, "size": 0.527499, "confirmed": false},
+  {"issue": "environment", "voice": "search", "published": false, "start": "2010-11", "end": "2011-04", "months": 6, "periods": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.173008, "mean_attention_change_sd": 0.600642, "size": 0.524271, "confirmed": false},
+  {"issue": "environment", "voice": "search", "published": false, "start": "2016-04", "end": "2018-01", "months": 22, "periods": 22, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.04591, "mean_attention_change_sd": 0.627396, "size": 0.583969, "confirmed": false},
+  {"issue": "housing", "voice": "news", "published": false, "start": "2021-09", "end": "2022-02", "months": 6, "periods": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.725948, "mean_attention_change_sd": 1.083487, "size": 0.661159, "confirmed": false},
+  {"issue": "housing", "voice": "news", "published": false, "start": "2022-07", "end": "2023-02", "months": 8, "periods": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.732344, "mean_attention_change_sd": -0.82707, "size": 0.575741, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": false, "start": "2010-08", "end": "2011-03", "months": 8, "periods": 8, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.977726, "mean_attention_change_sd": 0.682082, "size": 0.566801, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": false, "start": "2013-11", "end": "2014-12", "months": 14, "periods": 14, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.532484, "mean_attention_change_sd": 0.908288, "size": 0.506837, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": false, "start": "2019-09", "end": "2020-11", "months": 15, "periods": 15, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.705618, "mean_attention_change_sd": -1.277733, "size": 0.60377, "confirmed": false},
+  {"issue": "transport", "voice": "search", "published": false, "start": "2010-09", "end": "2011-10", "months": 14, "periods": 14, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.665958, "mean_attention_change_sd": 0.984039, "size": 0.59222, "confirmed": false}
+ ],
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Computed by the v3 pipeline from the official, news and search files in this folder. No model was called.",
+  "inputs": ["news/london.json", "official/london/cost_of_living.json", "official/london/economy.json", "official/london/education.json", "official/london/environment.json", "official/london/health.json", "official/london/housing.json", "official/london/safety.json", "official/london/transport.json", "search/london.json"]
+ }
+}

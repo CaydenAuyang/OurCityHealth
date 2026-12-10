@@ -1,0 +1,448 @@
+@import './tokens.css';
+/* Type: the families, then the small cut of extended Latin letters, which must come after them. */
+@import './fonts.css';
+@import './fonts-latin.css';
+@import './fonts-names.css';
+@import './fonts-display.css';
+@import './fonts-wordmark.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--s-7);
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-stretch: 100%;
+  line-height: var(--leading-body);
+  font-variant-numeric: proportional-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--line-strong);
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 1.5px solid var(--c-focus);
+  outline-offset: 4px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+svg {
+  display: block;
+}
+data {
+  font-variant-numeric: inherit;
+}
+::selection {
+  background: var(--sodium);
+  color: var(--ink);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -4rem;
+  z-index: 100;
+  background: var(--fg);
+  color: var(--bg);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--radius);
+}
+.skip:focus {
+  top: var(--s-3);
+}
+.caption {
+  font-size: var(--t-micro);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+
+/* The display voice: condensed, light, tight. Figures line up with capitals. */
+.display {
+  font-family: var(--font-display-voice);
+  font-stretch: 62.5%;
+  font-weight: 340;
+  line-height: 0.86;
+  letter-spacing: -0.022em;
+  font-variant-numeric: lining-nums proportional-nums;
+  font-kerning: normal;
+  text-wrap: balance;
+}
+.display em,
+.display i {
+  font-style: italic;
+  font-weight: 300;
+}
+/* An empty box inside the voice draws a line sample or marks a baseline. It holds no words, so it
+   stays upright: Safari's engine fetched the italic file (91 KB) for it on the front door and on
+   every city page. */
+.display i:empty {
+  font-style: normal;
+  font-weight: inherit;
+}
+/* The small voice: the grotesque set a little wide. Labels, never capitals. */
+.label {
+  font-family: var(--font-sans);
+  font-stretch: 112%;
+  font-weight: 500;
+  font-size: var(--t-micro);
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+}
+
+/* Voices. One mark each, the same everywhere: solid, dashed, dotted. */
+.voice {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.voice--official {
+  stroke: var(--c-official);
+  stroke-width: 2.25;
+}
+.voice--news {
+  stroke: var(--c-news);
+  stroke-width: 2.25;
+  stroke-dasharray: 7 4;
+  stroke-linecap: butt;
+}
+.voice--search {
+  stroke: var(--c-search);
+  stroke-width: 2.75;
+  stroke-dasharray: 0.1 5.2;
+}
+/* A sample of a voice's line set inside a sentence. */
+.mark {
+  display: inline-block;
+  width: 1.9em;
+  height: 0;
+  vertical-align: 0.26em;
+  margin-inline: 0.08em 0.3em;
+  border-top: 0.11em solid var(--c-official);
+}
+.mark--news {
+  border-top-style: dashed;
+  border-top-color: var(--c-news);
+}
+.mark--search {
+  border-top-style: dotted;
+  border-top-width: 0.14em;
+  border-top-color: var(--c-search);
+}
+.mark--gap {
+  width: 0.62em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+  border: 0;
+  border-inline: 0.09em solid var(--c-gap);
+  background: var(--c-gap-wash);
+}
+
+/* "This goes somewhere": a short line that ends in the dot a voice's line ends in.
+   It takes the place an arrow would have, and it lengthens when its link is pointed at. */
+.go {
+  display: inline-block;
+  position: relative;
+  width: 1.7em;
+  height: 0.5em;
+  margin-left: 0.55em;
+  vertical-align: 0.06em;
+  flex: none;
+  transition: width 0.55s var(--ease-swift);
+}
+.go::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0.2em auto 0;
+  border-top: 1.5px solid currentColor;
+  transform: translateY(-50%);
+}
+.go::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 0.44em;
+  height: 0.44em;
+  margin-top: -0.22em;
+  border-radius: 50%;
+  background: currentColor;
+}
+a:hover .go,
+a:focus-visible .go,
+button:hover .go,
+button:focus-visible .go {
+  width: 2.9em;
+}
+.go--down {
+  transform: rotate(90deg);
+  transform-origin: 0.25em 50%;
+  margin-left: 0.8em;
+  margin-right: -1em;
+}
+
+/* Play and pause, drawn: two bars that close into a wedge. */
+.pp {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.8rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0);
+  transition: clip-path 0.35s var(--ease-swift);
+}
+.pp.is-play {
+  clip-path: polygon(0 0, 50% 25%, 50% 75%, 0 100%, 0 0, 50% 25%, 100% 50%, 100% 50%, 50% 75%, 50% 25%);
+}
+
+/* A soft glow under a line by night, and the band that marks a gap. Shared by the score and the strips. */
+.halo {
+  display: none;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='night'] .halo {
+  display: block;
+  stroke-width: 9;
+  opacity: 0.16;
+}
+.halo--official {
+  stroke: var(--c-official);
+}
+.halo--news {
+  stroke: var(--c-news);
+}
+.halo--search {
+  stroke: var(--c-search);
+}
+
+.gapband {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  background: var(--c-gap-wash);
+  border-inline: 1.5px solid var(--c-gap);
+}
+/* A strip along the top says which voice parted from the official line. */
+.gapband::before {
+  content: '';
+  position: absolute;
+  inset: -3px -1.5px auto;
+  height: 3px;
+  background: var(--c-news);
+}
+.gapband--search::before {
+  background: var(--c-search);
+}
+
+
+/* Gap bands, the playhead and its readout on the issue page's stave. */
+.stave__gap {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  background: var(--c-gap-wash);
+}
+.stave__gap::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0 auto;
+  height: 3px;
+  background: var(--c-news);
+}
+.stave__gap--search::before {
+  background: var(--c-search);
+}
+.stave__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--fg);
+  pointer-events: none;
+}
+.stave__readout {
+  position: absolute;
+  z-index: 3;
+  top: 0.25rem;
+  display: grid;
+  gap: 0.1rem;
+  transform: translate(-50%, -100%);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--t-micro);
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.stave__readout strong {
+  font-weight: 600;
+  color: var(--night-text-2);
+}
+.stave__readout .r {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  color: var(--night-text-2);
+}
+.stave__readout .r b {
+  color: var(--paper);
+  font-weight: 600;
+  min-width: 4.5em;
+}
+.stave__readout .r::before {
+  content: '';
+  width: 12px;
+  height: 0;
+  align-self: center;
+  border-top: 2px solid var(--night-official);
+}
+.stave__readout .r--news::before {
+  border-top: 2px dashed var(--night-news);
+}
+.stave__readout .r--search::before {
+  border-top: 2.5px dotted var(--night-search);
+}
+.stave__readout[hidden],
+.stave__cursor[hidden] {
+  display: none;
+}
+.stave__readout small {
+  color: var(--night-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A yearly figure is one point, so it is drawn as one: a note on the staff, with the line
+   passing through it. Its size is set by --note wherever it is used. */
+.note {
+  position: absolute;
+  width: var(--note, 0.6rem);
+  height: var(--note, 0.6rem);
+  margin: calc(var(--note, 0.6rem) / -2) 0 0 calc(var(--note, 0.6rem) / -2);
+  border-radius: 50%;
+  background: var(--c-official);
+  box-shadow: 0 0 0 calc(var(--note, 0.6rem) * 0.3) var(--bg);
+  pointer-events: none;
+}
+/* The same point inside a sentence, where the key explains it. */
+.note--key {
+  position: static;
+  display: inline-block;
+  margin: 0 0.1em;
+  vertical-align: 0.05em;
+  --note: 0.5em;
+  box-shadow: none;
+}
+
+/* A break the data file marks in a series: a thin dashed rule where it falls. A change of
+   definition or method (the figures either side do not compare) is drawn darker. */
+.brk {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed var(--rule-strong);
+  pointer-events: none;
+}
+.brk-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--rule);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.brk--cut {
+  border-left-color: var(--fg-2);
+}
+.brk-key {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  margin: 0 0.45em -0.15em 0.2em;
+  border-left: 1.5px dashed var(--fg-2);
+}

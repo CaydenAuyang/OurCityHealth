@@ -1,0 +1,13 @@
+language: ko
+name: Korean
+review: drafted, not checked by a speaker. 시장 alone means both mayor and market, so city files name the mayor in full.
+sets:
+  safety: [보이스피싱, 범죄, 강도, 절도, 살인]
+  economy: [실업급여, 실업, 구인구직, 해고, 취업]
+  housing: [전세, 월세, 집값, 노숙인, 공공임대]
+  transport: [교통체증, 지하철 지연, 교통사고, 버스 파업]
+  environment: [미세먼지, 초미세먼지, 대기오염, 황사]
+  health: [응급실, 독감, 정신건강, 병원 대기]
+  education: [학원비, 교권, 폐교, 교사 부족]
+  cost_of_living: [물가, 기름값, 전기요금, 장바구니 물가, 인플레이션]
+  governance: [시의회, 부패, 집회, 시위]

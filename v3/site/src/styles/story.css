@@ -1,0 +1,293 @@
+/* "How to read a city": a stave that builds as the page scrolls. */
+.story {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  border-top: 1px solid var(--line);
+  /* The column the staves' names stand in at the last step, as on a city page. */
+  --name-room: 8.5rem;
+}
+@media (max-width: 60rem) {
+  .story {
+    --name-room: 7.25rem;
+  }
+}
+@media (max-width: 44rem) {
+  .story {
+    --name-room: 6.75rem;
+  }
+}
+.story__pin {
+  padding: var(--s-8) 0 var(--s-8);
+  display: grid;
+  gap: var(--s-6);
+}
+.story__head {
+  padding-inline: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-5);
+  color: var(--fg-3);
+}
+.story__what {
+  text-align: right;
+  color: var(--fg-2);
+}
+.story__steps {
+  padding-inline: var(--gutter);
+  display: grid;
+  gap: var(--s-6);
+}
+.story__say {
+  font-size: var(--d-say);
+  line-height: 0.92;
+  margin-left: -0.03em;
+}
+.story__say .rise {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.1em 0.08em 0.18em 0;
+  margin: -0.1em -0.08em -0.18em 0;
+  vertical-align: bottom;
+}
+.story__say .rise > span {
+  display: inline-block;
+}
+.story__more {
+  margin-top: var(--s-4);
+  max-width: 30em;
+  font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+  line-height: 1.36;
+  color: var(--fg-2);
+}
+.story__go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 600;
+}
+.story__go .ul {
+  background-size: 100% 1px;
+}
+.story__stave {
+  position: relative;
+}
+.story__axis {
+  position: relative;
+  height: 2rem;
+  border-block: 1px solid var(--line);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.story__axis span {
+  position: absolute;
+  top: 50%;
+  transform: translate(0.45rem, -50%);
+}
+/* The stave's ground. At the last step the one stave shrinks to its own row and the city's
+   other staves come in above and below it: the whole score. */
+.story__area {
+  position: relative;
+  height: clamp(13rem, 38svh, 24rem);
+}
+.story__field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--all, 0) * var(--k) / var(--n) * 100%);
+  height: calc(100% * (1 - var(--all, 0) * (1 - 1 / var(--n))));
+}
+.story__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--r) / var(--n) * 100%);
+  height: calc(100% / var(--n));
+  opacity: var(--all, 0);
+}
+.story__closed {
+  position: absolute;
+  left: 0;
+  top: -25%;
+  width: 100%;
+  height: 150%;
+  overflow: visible;
+}
+.story__closed .mid {
+  stroke: var(--c-staff);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.story__closed .voice {
+  stroke-width: 2;
+}
+.story__name {
+  position: absolute;
+  left: calc(var(--gutter) - var(--name-room));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  padding: 0.16rem 0.5rem 0.12rem;
+  margin-left: -0.5rem;
+  color: var(--fg-2);
+  white-space: nowrap;
+  opacity: var(--all, 0);
+}
+.story__name--mine {
+  color: var(--bg);
+  background: var(--fg);
+}
+.story__field svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.story__staff .line {
+  stroke: var(--c-staff);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.story__staff .line.mid {
+  stroke: var(--c-staff-mid);
+}
+.story__voice {
+  position: absolute;
+  inset: 0;
+}
+.story__voice .voice {
+  stroke-width: 2.75;
+}
+.story__voice--news .voice {
+  stroke-dasharray: 9 5;
+}
+.story__voice--search .voice {
+  stroke-width: 3.25;
+  stroke-dasharray: 0.1 6.5;
+}
+.story__pen {
+  display: none;
+}
+@media (max-width: 60rem) {
+  .story__axis span.alt {
+    display: none;
+  }
+  .story__what {
+    display: none;
+  }
+}
+
+/* With script and motion allowed: the panel holds still while the stave is built. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .story.is-live {
+    height: calc(100svh + var(--steps) * 85svh);
+  }
+  .js .story.is-live .story__pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    padding: calc(var(--mast-h) + var(--s-3)) 0 0;
+    grid-template-rows: auto clamp(11.5rem, 33svh, 20rem) minmax(0, 1fr);
+    gap: var(--s-4);
+    overflow: hidden;
+  }
+  .js .story.is-live .story__steps {
+    position: relative;
+    display: block;
+    min-height: 0;
+  }
+  .js .story.is-live .story__steps li {
+    position: absolute;
+    inset: 0 var(--gutter) auto var(--gutter);
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s 0.6s;
+  }
+  .js .story.is-live .story__steps li.is-on {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .js .story.is-live .story__say .rise > span {
+    transform: translateY(112%);
+    transition: transform 0.55s var(--ease-io);
+  }
+  .js .story.is-live li.is-on .story__say .rise > span {
+    transform: none;
+    transition: transform 0.95s var(--ease-swift) 0.2s;
+  }
+  .js .story.is-live li.is-on .story__say .rise + .rise > span {
+    transition-delay: 0.3s;
+  }
+  .js .story.is-live li.was-on .story__say .rise > span {
+    transform: translateY(-112%);
+  }
+  .js .story.is-live .story__more {
+    opacity: 0;
+    transition: opacity 0.3s linear;
+  }
+  .js .story.is-live li.is-on .story__more {
+    opacity: 1;
+    transition: opacity 0.7s var(--ease-out) 0.55s;
+  }
+  /* The stave takes all the room the words leave, down to the foot of the window. */
+  .js .story.is-live .story__stave {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  .js .story.is-live .story__area {
+    height: auto;
+    margin-block: var(--s-5) var(--s-6);
+  }
+  /* Each voice is drawn up to where the scroll has reached, with a pen at its tip. */
+  .js .story.is-live .story__voice svg {
+    clip-path: inset(-40px calc((1 - var(--d, 0)) * 100%) -40px 0);
+  }
+  .js .story.is-live .story__pen {
+    display: block;
+    position: absolute;
+    top: -8%;
+    bottom: -8%;
+    left: calc(var(--d, 0) * 100%);
+    width: 1px;
+    background: var(--fg);
+    opacity: var(--pen, 0);
+    transition: opacity 0.3s;
+  }
+  .js .story.is-live .gapband {
+    clip-path: inset(0 calc((1 - var(--gap, 0)) * 50%));
+    opacity: calc((0.3 + var(--gap, 0) * 0.7) * (1 - var(--all, 0)));
+  }
+}
+.story__closed .voice--news {
+  stroke-dasharray: 5 3.5;
+}
+.story__closed .voice--search {
+  stroke-dasharray: 0.1 4;
+}
+/* The last step closes the stave that was read: news, search, the gap bands and the outer
+   staff lines go, and it stands as one line among the city's others, names in a column
+   on the left as on a city page. */
+.story__voice--news,
+.story__voice--search,
+.story__field .gapband,
+.story__staff .line:not(.mid),
+.story__what {
+  opacity: calc(1 - var(--all, 0));
+}
+.story__field .story__voice .halo {
+  stroke-opacity: calc(1 - var(--all, 0));
+}
+/* Closed, its line is the weight of the lines around it. */
+.story__voice--official .voice {
+  stroke-width: calc(2.75px - var(--all, 0) * 0.75px);
+}
+.story__axis,
+.story__area {
+  margin-left: calc(var(--all, 0) * var(--name-room));
+}

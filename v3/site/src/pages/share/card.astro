@@ -1,0 +1,270 @@
+---
+// The share picture's page: 1200 by 630, drawn by tools/share.mjs one card at a time. Not a page
+// for visitors: it is left out of the sitemap and the search, and asks not to be indexed.
+import '../../styles/global.css';
+import '../../styles/shell.css';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import display from '@fontsource-variable/noto-serif-display/files/noto-serif-display-latin-wdth-normal.woff2?url';
+import Mark from '../../components/Mark.astro';
+import { BOX, STAFF_LINES } from '../../lib/score';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Share card</title>
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div class="card" data-card>
+      <img class="card__earth" src={`${base}/globe/still-wide.webp`} alt="" width="1600" height="1000" />
+      <div class="card__lines" data-card-band>
+        <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none" aria-hidden="true">
+          {STAFF_LINES.map((y, i) => <line class:list={['staff', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+          <g data-card-lines></g>
+        </svg>
+      </div>
+      <p class="card__mast"><Mark place="card" /> <span class="card__name">OurCityHealth</span></p>
+      <p class="card__kicker" data-card-kicker></p>
+      <p class="card__title display" data-card-title></p>
+      <p class="card__sub" data-card-sub></p>
+      <p class="card__foot"><span>Free and non-commercial.</span></p>
+    </div>
+    <script is:inline>
+      // Draws one card. The title takes the largest size at which it keeps to its lines (one for a
+      // name or an answer word, two or three for a sentence); the band of lines then fills the room
+      // between the last word and the foot, at the score's own scale, so a taller band is a larger
+      // drawing of the same lines, never a stretched one.
+      window.drawCard = function (c) {
+        var card = document.querySelector('[data-card]');
+        card.classList.toggle('card--earth', !!c.earth);
+        var bars = c.bars || [];
+        card.classList.toggle('card--silent', !c.lines.length && !bars.length);
+        card.classList.toggle('card--bars', !!bars.length);
+        // A question's picture sets its answer and question as the page does: the answer in the
+        // sans at weight, the question in the serif.
+        card.classList.toggle('card--q', !!c.sub);
+        document.querySelector('[data-card-kicker]').textContent = c.kicker;
+        var sub = document.querySelector('[data-card-sub]');
+        sub.textContent = c.sub || '';
+        sub.hidden = !c.sub;
+        var t = document.querySelector('[data-card-title]');
+        t.textContent = c.title;
+        var g = document.querySelector('[data-card-lines]');
+        g.innerHTML = '';
+        c.lines.forEach(function (l) {
+          var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', l.d);
+          p.setAttribute('class', 'voice voice--' + l.id);
+          g.appendChild(p);
+        });
+        // A ranking's rows as its page draws them: a point on a line for each, here standing upright.
+        var step = 1000 / Math.max(bars.length, 1);
+        bars.forEach(function (b, i) {
+          var x = (i + 0.5) * step;
+          var y = 200 - b * 200;
+          var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          l.setAttribute('x1', x.toFixed(2));
+          l.setAttribute('x2', x.toFixed(2));
+          l.setAttribute('y1', '0');
+          l.setAttribute('y2', '200');
+          l.setAttribute('class', 'row');
+          // A dot that stays round in a stretched drawing: a round cap on a line of no length.
+          var d = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          d.setAttribute('d', 'M' + x.toFixed(2) + ' ' + y.toFixed(2) + 'h0.01');
+          d.setAttribute('class', 'dot');
+          g.appendChild(l);
+          g.appendChild(d);
+        });
+        // The drawing keeps the score's scale and drops only the empty room above and below the
+        // staff and the lines, so the band shows the lines' shape at the size it has.
+        var svg = g.ownerSVGElement;
+        svg.setAttribute('viewBox', bars.length ? '0 -12 1000 224' : '0 0 1000 200');
+        if (c.lines.length) {
+          var bb = g.getBBox();
+          var lo = Math.min(bb.y, 48) - 8;
+          var hi = Math.max(bb.y + bb.height, 152) + 8;
+          svg.setAttribute('viewBox', '0 ' + lo.toFixed(1) + ' 1000 ' + (hi - lo).toFixed(1));
+        }
+        return document.fonts.ready.then(function () {
+          var lines = c.earth ? 3 : c.title.length > 60 ? 3 : c.title.length > 26 ? 2 : 1;
+          var size = c.earth ? 64 : lines === 1 ? (c.sub ? 108 : 150) : lines === 2 ? 104 : 72;
+          for (; size > 40; size -= 2) {
+            t.style.fontSize = size + 'px';
+            if (t.getBoundingClientRect().height <= size * 0.92 * lines + 4) break;
+          }
+          // The question keeps to one line where it can, so the band of lines keeps its room.
+          sub.style.fontSize = '';
+          if (c.sub) {
+            for (var ss = 38; ss > 26; ss -= 2) {
+              sub.style.fontSize = ss + 'px';
+              if (sub.getBoundingClientRect().height <= ss * 1.1 + 4) break;
+            }
+          }
+          var band = document.querySelector('[data-card-band]');
+          var foot = card.getBoundingClientRect().bottom - document.querySelector('.card__foot').getBoundingClientRect().top;
+          var top = (c.sub ? sub : t).getBoundingClientRect().bottom - card.getBoundingClientRect().top + 28;
+          band.style.top = top + 'px';
+          band.style.bottom = foot + 16 + 'px';
+          return { size: size, band: Math.round(630 - top - foot - 16) };
+        });
+      };
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: var(--daylight);
+  }
+  .card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--daylight);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    padding: 48px 64px;
+    box-sizing: border-box;
+  }
+  /* The lines run in a band of their own under the words, so no word sits on a line. */
+  .card__lines {
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+  .card__lines svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .staff {
+    stroke: var(--staff);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .staff.mid {
+    stroke: var(--staff-mid);
+  }
+  .card--bars .staff {
+    display: none;
+  }
+  .card--bars .card__lines {
+    left: 64px;
+    right: 64px;
+  }
+  .card :global(.row) {
+    stroke: var(--staff);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .card :global(.dot) {
+    stroke: var(--ink);
+    stroke-width: 15;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .card--bars svg {
+    overflow: visible;
+  }
+  .card--q .card__title {
+    font-family: var(--font-sans, 'Archivo Variable', sans-serif);
+    font-stretch: 88%;
+    font-weight: 560;
+    letter-spacing: -0.025em;
+  }
+  .card--q .card__sub {
+    font-family: var(--font-display, 'Noto Serif Display Variable', serif);
+    font-size: 38px;
+    line-height: 1.1;
+  }
+  .card :global(.voice) {
+    stroke-width: 5;
+  }
+  .card--silent .card__lines,
+  .card__earth {
+    display: none;
+  }
+  /* The home picture: the Earth at night under the words, as the front door opens. */
+  .card--earth {
+    background: rgb(6 9 17);
+    color: var(--daylight);
+  }
+  .card--earth .card__earth {
+    display: block;
+    position: absolute;
+    left: -120px;
+    top: 250px;
+    width: 1440px;
+    height: 900px;
+  }
+  .card--earth .card__kicker,
+  .card--earth .card__foot {
+    color: rgb(232 238 246 / 0.78);
+  }
+  .card--earth .card__foot {
+    display: none;
+  }
+  .card__mast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .card__mast :global(.ring) {
+    width: 44px;
+    height: 44px;
+  }
+  /* On the Earth the mark takes its night colours, as the front door's masthead does. */
+  .card--earth .card__mast {
+    --c-news: var(--night-news);
+    --c-search: var(--night-search);
+  }
+  .card--earth .card__mast :global(.ring__core) {
+    fill: var(--light-core);
+  }
+  /* The masthead's wordmark (shell.css), at the card's scale. */
+  .card__name {
+    font-family: 'OCH Wordmark', 'OCH display fallback', serif;
+    font-size: 36px;
+    font-weight: 430;
+    font-stretch: 72%;
+    line-height: 1;
+    letter-spacing: -0.003em;
+  }
+  .card__kicker {
+    position: relative;
+    margin-top: 32px;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .card__title {
+    position: relative;
+    margin-top: 8px;
+    font-size: 150px;
+    line-height: 0.9;
+    max-width: 1060px;
+  }
+  .card__sub {
+    position: relative;
+    margin-top: 12px;
+    font-size: 34px;
+    line-height: 1.2;
+    max-width: 1000px;
+  }
+  .card__foot {
+    position: relative;
+    margin-top: auto;
+    font-size: 24px;
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,134 @@
+{
+ "contract_version": "1.5",
+ "city": "leipzig",
+ "issue": "education",
+ "issue_name": "Education",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_te1039v_de008c",
+  "role": "main",
+  "name": "Share of early leavers from education and training, total -%, Leipzig",
+  "short_title": "Early school leavers",
+  "unit": "percent of 18 to 24 year olds",
+  "unit_short": "%",
+  "worse_when": "higher",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_ceduc, indicator TE1039V, city DE008C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Leipzig (city, Eurostat DE008C)",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ceduc?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_ceduc/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 8.0,
+ "freshness": {
+  "last_period_end": "2019-12-31",
+  "expected_next_by": "2022-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2011", "period_end": "2011-12-31", "value": 4.8, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 4.2, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-12-31", "value": 5.2, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 5.9, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 4.8, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 6.5, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 6.2, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 5.6, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2019",
+     "value": 5.6
+    },
+    "year_ago": {
+     "period": "2018",
+     "value": 6.2
+    },
+    "five_years_ago": {
+     "period": "2014",
+     "value": 5.2
+    },
+    "change_1y": -0.6,
+    "change_1y_pct": -9.677419,
+    "change_5y": 0.4,
+    "change_5y_pct": 7.692308,
+    "rate_12m": -9.677419,
+    "rate_12m_year_ago": -4.615385,
+    "highest": {
+     "period": "2017",
+     "value": 6.5
+    },
+    "lowest": {
+     "period": "2013",
+     "value": 4.2
+    },
+    "first": {
+     "period": "2011",
+     "value": 4.8
+    },
+    "n_values": 8
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2014-12", "value": 1.0, "break": false},
+  {"month": "2015-12", "value": 0.7, "break": false},
+  {"month": "2016-12", "value": -1.1, "break": false},
+  {"month": "2017-12", "value": 1.7, "break": false},
+  {"month": "2018-12", "value": -0.3, "break": false},
+  {"month": "2019-12", "value": -0.6, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2019-12",
+  "value": -0.6,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

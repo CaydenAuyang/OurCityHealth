@@ -1,0 +1,13 @@
+language: de
+name: German
+review: drafted, not checked by a speaker
+sets:
+  safety: [Kriminalität, Einbruch, Raub, Messerangriff, Betrug]
+  economy: [Arbeitslosigkeit, Arbeitslosengeld, Entlassungen, Jobsuche, Tafel]
+  housing: [Mieterhöhung, Wohnungssuche, Obdachlos, Sozialwohnung, Zwangsräumung]
+  transport: [Stau, Störung S-Bahn, Störung U-Bahn, Verspätung, Unfall]
+  environment: [Luftverschmutzung, Luftqualität, Feinstaub, Smog]
+  health: [Notaufnahme, Grippe, Arzttermin, Psychotherapie]
+  education: [Lehrermangel, Unterrichtsausfall, Kitaplatz, Schulschließung]
+  cost_of_living: [Inflation, Lebensmittelpreise, Spritpreise, Strompreise, Heizkosten]
+  governance: [Bürgermeister, Senat, Korruption, Demonstration, Demo]

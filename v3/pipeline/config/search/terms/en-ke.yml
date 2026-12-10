@@ -1,0 +1,14 @@
+language: en-KE
+name: English (Kenya)
+extends: en
+review: drafted, not checked by a speaker
+sets:
+  safety: [crime, robbery, insecurity, mugging, scam]
+  economy: [unemployment, jobs, layoffs, NSSF]
+  housing: [house for rent, rent, eviction, affordable housing, demolition]
+  transport: [traffic, accident, matatu strike, road closed]
+  environment: [air pollution, air quality, garbage, floods]
+  health: [hospital, SHA, NHIF, cholera, mental health]
+  education: [school fees, CBC, teachers strike, KCSE]
+  cost_of_living: [cost of living, fuel prices, unga price, electricity tokens, inflation]
+  governance: [governor, MCA, corruption, protests, maandamano]

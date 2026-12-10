@@ -1,0 +1,80 @@
+name: v3 deploy
+
+# Publishes v3/site to GitHub Pages (launch blocker B3, v3/docs/DEPLOY.md).
+#
+# INERT UNTIL LAUNCH. GitHub runs a push or schedule only from the branch it happens on, and this
+# file lives on v3, so nothing starts it before v3 reaches main. Even then the job runs only when
+# the repository variable OCH_V3_LIVE is "true": setting it is the launch switch, and Cayden's
+# call. At launch the v2 workflow deploy-frontend.yml must be turned off in the same step, or a
+# push to main would publish v2 over v3 (both deploy to the same Pages site).
+#
+# Where the site is served comes from two repository variables, with the GitHub Pages defaults:
+#   OCH_SITE_URL  the origin, default https://caydenauyang.github.io
+#   OCH_BASE      the path under it, default /OurCityHealth/ (set it to / for a custom domain)
+
+on:
+  push:
+    branches: [main]
+    paths: ["v3/site/**", "v3/data/**", ".github/workflows/v3-deploy.yml"]
+  workflow_dispatch:
+  # The monthly refresh calls this after its data pull request merges into main: a merge made
+  # with GITHUB_TOKEN starts no push workflow, so it would never deploy otherwise.
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.OCH_V3_LIVE == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      OCH_SITE_URL: ${{ vars.OCH_SITE_URL || 'https://caydenauyang.github.io' }}
+      OCH_BASE: ${{ vars.OCH_BASE || '/OurCityHealth/' }}
+    defaults:
+      run:
+        working-directory: v3/site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v3/site/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          npm ci
+          pip install -e ../pipeline
+      # The same gates as CI, on what is about to be published.
+      - name: Build under the base
+        run: npm run build
+      - name: Data and trace checks
+        run: |
+          python -m och_pipeline validate
+          python -m och_pipeline trace --site dist
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      # Share pictures are taken from the built site, so they come after the build.
+      - name: Share pictures
+        run: npm run share
+      - name: Every link resolves under the base
+        run: npm run links -- --share
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: v3/site/dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

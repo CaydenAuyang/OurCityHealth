@@ -1,0 +1,236 @@
+"""What a failure means and how to fix it, for the issue the refresh opens (Thread 9).
+
+Each entry matches a step and a pattern in that step's log. The first match wins; every step
+ends with a catch-all. Fixes are written for one maintainer with no context: exact pages, exact
+secret names, and a prompt to paste into the OurCityHealth project when code has to change.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+SECRETS_PAGE = "https://github.com/CaydenAuyang/OurCityHealth/settings/secrets/actions"
+ACTIONS_SETTINGS = "https://github.com/CaydenAuyang/OurCityHealth/settings/actions"
+RERUN = "Open the run linked above and press **Re-run all jobs**."
+
+
+@dataclass(frozen=True)
+class Fix:
+    step: str
+    pattern: str
+    broke: str
+    effect: str
+    todo: tuple[str, ...]
+    claude: bool = False  # add a prompt for a Claude thread: code has to change
+
+
+def _key(name: str, signup: str) -> Fix:
+    return Fix(
+        "official",
+        rf"{name}: REFUSED",
+        f"The data key `{name}` was refused or is missing.",
+        "The sources that need it keep last month's figures. Each one hides itself once it is "
+        "past its expected update.",
+        (
+            f"Get a new free key at {signup} (use your personal Gmail).",
+            f"Store it at {SECRETS_PAGE} under the name `{name}` (Update if it exists).",
+            RERUN,
+        ),
+    )
+
+
+CATALOGUE: tuple[Fix, ...] = (
+    _key("BLS_API_KEY", "https://data.bls.gov/registrationEngine/"),
+    _key("CENSUS_API_KEY", "https://api.census.gov/data/key_signup.html"),
+    _key("DATA_GOV_API_KEY", "https://api.data.gov/signup/"),
+    Fix(
+        "official",
+        r"[1-9]\d* failed download",
+        "One or more statistics sites refused or timed out.",
+        "The sources that failed keep last month's figures. Each one hides itself once it is "
+        "past its expected update. Everything else was refreshed.",
+        (
+            "Usually nothing: sites go down and the next monthly run retries. If you want it "
+            "now: " + RERUN,
+            "If the same source fails two months running, its address or format has changed.",
+        ),
+        claude=True,
+    ),
+    Fix(
+        "official-check",
+        r"\d+ of \d+ match",
+        "Ten randomly drawn values no longer match what the publisher's site shows.",
+        "The data pull request does not merge itself. The site keeps last month's figures.",
+        (
+            "If the publisher revised its figures (check the source link in the log), the new "
+            "data are right: merge the data pull request.",
+            "If not, a column or address moved and the adapter needs a fix.",
+        ),
+        claude=True,
+    ),
+    Fix(
+        "news",
+        r"cannot write tables in dataset",
+        "The BigQuery service account can run queries but cannot write tables in the news "
+        "dataset `och_v3_news`.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Open https://console.cloud.google.com/bigquery?project=ourcityhealth (personal "
+            "Gmail), click the dataset `och_v3_news`, then Sharing > Permissions > Add principal.",
+            "Add the service account (the `client_email` in `OCH_GCP_SA_JSON`) with the role "
+            "BigQuery Data Editor. That dataset only; no project-wide role is needed.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"labeling key was refused",
+        "The labeling key in `ANTHROPIC_API_KEY` was refused.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Create a key at https://console.anthropic.com/settings/keys.",
+            f"Store it at {SECRETS_PAGE} as `ANTHROPIC_API_KEY`.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"invalid_grant|Unauthenticated|401|403 .*bigquery|Permission .* denied|"
+        r"Could not deserialize key|Expecting value",
+        "BigQuery refused the service-account key in `OCH_GCP_SA_JSON`.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Open https://console.cloud.google.com/iam-admin/serviceaccounts?project=ourcityhealth"
+            " (personal Gmail), pick the OurCityHealth service account, then Keys > Add key > "
+            "JSON.",
+            f"Paste the whole file into the secret `OCH_GCP_SA_JSON` at {SECRETS_PAGE}.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"QueryRefused|above the limit|already billed",
+        "This month's BigQuery estimate was above the cap.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Read the estimate in the log. One month normally scans about 20 GB, inside the "
+            "free tier.",
+            "If the estimate is right and you accept paying beyond the free tier, raise "
+            "`news.max_bigquery_usd` in v3/pipeline/config/refresh.yml. If it looks wrong, "
+            "ask Claude.",
+        ),
+        claude=True,
+    ),
+    Fix(
+        "news",
+        r"credit balance|insufficient|billing",
+        "The labeling account is out of credit.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Add credit at https://console.anthropic.com/settings/billing (a payment, so your "
+            "call). One month costs about $3.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"HTTP 401|authentication_error|invalid x-api-key|no key: set ANTHROPIC_API_KEY",
+        "The labeling key in `ANTHROPIC_API_KEY` was refused.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "Create a key at https://console.anthropic.com/settings/keys.",
+            f"Store it at {SECRETS_PAGE} as `ANTHROPIC_API_KEY`.",
+            RERUN,
+        ),
+    ),
+    Fix(
+        "news",
+        r"above the \$[\d.]+ cap",
+        "This month's labeling estimate was above the cap in config/refresh.yml.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (
+            "If more cities were added, the estimate grows with them. Raise "
+            "`news.max_label_usd` in v3/pipeline/config/refresh.yml to cover it (it is spent "
+            "from API credit), then " + RERUN.lower(),
+        ),
+    ),
+    Fix(
+        "news",
+        r"not finished after",
+        "The labeling batches did not finish while the run waited.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+        (RERUN + " (labels this month again, about $3).",),
+    ),
+    Fix(
+        "news",
+        r"bridge sample",
+        "The labeling model in models.yml is not the one that labeled the history.",
+        "News is not extended until a bridge sample shows the new model agrees.",
+        ("Either put the old model back in models.yml, or have Claude run a bridge sample.",),
+        claude=True,
+    ),
+    Fix(
+        "publish",
+        r"not permitted to create or approve pull requests",
+        "GitHub would not let the run open its data pull request.",
+        "The refreshed data sit on the run's branch; the site is unchanged.",
+        (
+            f"Open {ACTIONS_SETTINGS}, under Workflow permissions tick **Allow GitHub Actions "
+            "to create and approve pull requests**, and Save.",
+            RERUN,
+        ),
+    ),
+)
+
+CATCH_ALL = {
+    "official": (
+        "Fetching official statistics failed.",
+        "Official figures keep last month's values; each hides itself once past its update.",
+    ),
+    "official-check": (
+        "The check of ten random values against the publishers failed to run.",
+        "The data pull request does not merge itself.",
+    ),
+    "news": (
+        "Adding this month's news failed.",
+        "News keeps last month's figures and hides itself once it is past its expected update.",
+    ),
+    "search": (
+        "Building search figures failed.",
+        "Search keeps its last figures and hides itself once it is past its expected update.",
+    ),
+    "build": (
+        "Building the data files failed.",
+        "The data pull request does not merge itself. The site keeps last month's data, and "
+        "nothing stale can be hidden until this is fixed.",
+    ),
+    "tests": (
+        "The pipeline tests failed on the refreshed data.",
+        "The data pull request does not merge itself. The site keeps last month's data.",
+    ),
+    "site": (
+        "The site did not build, or a number or link on it failed its check.",
+        "The data pull request does not merge itself. The site keeps last month's data.",
+    ),
+    "publish": (
+        "The run could not push its branch, open its pull request or merge it.",
+        "The site is unchanged.",
+    ),
+}
+
+
+def lookup(step: str, log: str) -> Fix:
+    for f in CATALOGUE:
+        if f.step == step and re.search(f.pattern, log):
+            return f
+    broke, effect = CATCH_ALL.get(step, (f"The {step} step failed.", "See the log."))
+    return Fix(step, "", broke, effect, (RERUN + " If it fails again, ask Claude.",), claude=True)
+
+
+def claude_prompt(step: str, issue_hint: str) -> str:
+    return (
+        "In the OurCityHealth project: the monthly refresh failed at the "
+        f"`{step}` step ({issue_hint}). Read the issue and its log, fix the cause on a branch "
+        "from v3 with a draft pull request, and re-run the refresh."
+    )

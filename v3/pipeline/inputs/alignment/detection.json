@@ -1,0 +1,1435 @@
+{
+ "note": "Written by `python -m och_pipeline alignment detect` from made-up series. Do not edit by hand.",
+ "thresholds_values_sha256": "2e8e054730f56a578fda6498dd5873abf51942ecf140761bacb3a942bb31b4ff",
+ "rule": {
+  "version": 2,
+  "smooth_months": 12,
+  "min_months": 6,
+  "min_size": 0.5,
+  "fdr": 0.025,
+  "max_draws": 100000
+ },
+ "trials": 400,
+ "null_trials": 2000,
+ "unrelated": [
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.04,
+    "0.01": 0.009,
+    "0.001": 0.0005,
+    "0.0001": 0.0
+   }
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0335,
+    "0.01": 0.0035,
+    "0.001": 0.001,
+    "0.0001": 0.0
+   }
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.048,
+    "0.01": 0.0065,
+    "0.001": 0.0,
+    "0.0001": 0.0
+   }
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0555,
+    "0.01": 0.01,
+    "0.001": 0.0015,
+    "0.0001": 0.0005
+   }
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.047,
+    "0.01": 0.0135,
+    "0.001": 0.003,
+    "0.0001": 0.0005
+   }
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0465,
+    "0.01": 0.0105,
+    "0.001": 0.0005,
+    "0.0001": 0.0005
+   }
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0595,
+    "0.01": 0.01,
+    "0.001": 0.0,
+    "0.0001": 0.0
+   }
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0605,
+    "0.01": 0.013,
+    "0.001": 0.001,
+    "0.0001": 0.0005
+   }
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0515,
+    "0.01": 0.01,
+    "0.001": 0.0015,
+    "0.0001": 0.0
+   }
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "pairs": 2000,
+   "below": {
+    "0.05": 0.0465,
+    "0.01": 0.011,
+    "0.001": 0.001,
+    "0.0001": 0.0005
+   }
+  }
+ ],
+ "bars": [
+  {"pairs": 18, "bar": 0.001388888888888889, "unrelated": 20000, "at_or_below": 25, "expected": 27.78},
+  {"pairs": 200, "bar": 0.000125, "unrelated": 20000, "at_or_below": 5, "expected": 2.5},
+  {"pairs": 1000, "bar": 2.5e-05, "unrelated": 20000, "at_or_below": 1, "expected": 0.5}
+ ],
+ "planted": [
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.086207,
+   "below": {
+    "0.05": 0.265,
+    "0.01": 0.0125,
+    "0.001": 0.0,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.065717,
+   "below": {
+    "0.05": 0.3475,
+    "0.01": 0.0225,
+    "0.001": 0.005,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.005},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0045},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.096452,
+   "below": {
+    "0.05": 0.235,
+    "0.01": 0.0225,
+    "0.001": 0.0025,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0016},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.003},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.076962,
+   "below": {
+    "0.05": 0.27,
+    "0.01": 0.0175,
+    "0.001": 0.005,
+    "0.0001": 0.005
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0051},
+    {"pairs": 200, "planted": 1, "confirmed": 0.009},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0047},
+    {"pairs": 200, "planted": 20, "confirmed": 0.005},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0002}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.064968,
+   "below": {
+    "0.05": 0.355,
+    "0.01": 0.0175,
+    "0.001": 0.0025,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0029},
+    {"pairs": 200, "planted": 1, "confirmed": 0.001},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0024},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0019},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0024}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.057471,
+   "below": {
+    "0.05": 0.4325,
+    "0.01": 0.0275,
+    "0.001": 0.0025,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0024},
+    {"pairs": 200, "planted": 1, "confirmed": 0.004},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0025},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0029},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0006}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.092704,
+   "below": {
+    "0.05": 0.24,
+    "0.01": 0.025,
+    "0.001": 0.0025,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0065},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0053},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.071714,
+   "below": {
+    "0.05": 0.325,
+    "0.01": 0.03,
+    "0.001": 0.005,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0047},
+    {"pairs": 200, "planted": 1, "confirmed": 0.002},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0045},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0024},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0004}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.095702,
+   "below": {
+    "0.05": 0.255,
+    "0.01": 0.03,
+    "0.001": 0.0,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0003},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0001},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.076462,
+   "below": {
+    "0.05": 0.2925,
+    "0.01": 0.0275,
+    "0.001": 0.0,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0003},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0003},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.066967,
+   "below": {
+    "0.05": 0.3275,
+    "0.01": 0.03,
+    "0.001": 0.005,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0063},
+    {"pairs": 200, "planted": 1, "confirmed": 0.004},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0049},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0029},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0024}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 83,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.05947,
+   "below": {
+    "0.05": 0.395,
+    "0.01": 0.0375,
+    "0.001": 0.0025,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0032},
+    {"pairs": 200, "planted": 1, "confirmed": 0.005},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.005},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0024},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0023},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0027}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.032234,
+   "below": {
+    "0.05": 0.6325,
+    "0.01": 0.2,
+    "0.001": 0.015,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0202},
+    {"pairs": 200, "planted": 1, "confirmed": 0.003},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0248},
+    {"pairs": 200, "planted": 20, "confirmed": 0.003},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0006}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.018991,
+   "below": {
+    "0.05": 0.85,
+    "0.01": 0.2825,
+    "0.001": 0.015,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.024},
+    {"pairs": 200, "planted": 1, "confirmed": 0.004},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0295},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0026},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0003}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.035982,
+   "below": {
+    "0.05": 0.62,
+    "0.01": 0.1625,
+    "0.001": 0.0075,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0123},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0121},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.027986,
+   "below": {
+    "0.05": 0.7425,
+    "0.01": 0.175,
+    "0.001": 0.0075,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0153},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0175},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.025487,
+   "below": {
+    "0.05": 0.8425,
+    "0.01": 0.2,
+    "0.001": 0.01,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.009},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0115},
+    {"pairs": 200, "planted": 20, "confirmed": 0.003},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.018991,
+   "below": {
+    "0.05": 0.935,
+    "0.01": 0.2825,
+    "0.001": 0.01,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0184},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0233},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.995,
+   "median_p": 0.032984,
+   "below": {
+    "0.05": 0.65,
+    "0.01": 0.185,
+    "0.001": 0.005,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0082},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0093},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.01949,
+   "below": {
+    "0.05": 0.86,
+    "0.01": 0.2775,
+    "0.001": 0.0225,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0402},
+    {"pairs": 200, "planted": 1, "confirmed": 0.001},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0436},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0029},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0002}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.034983,
+   "below": {
+    "0.05": 0.6475,
+    "0.01": 0.165,
+    "0.001": 0.005,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0092},
+    {"pairs": 200, "planted": 1, "confirmed": 0.001},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0117},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0001},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.029235,
+   "below": {
+    "0.05": 0.7825,
+    "0.01": 0.16,
+    "0.001": 0.01,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0116},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0127},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0003},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.024988,
+   "below": {
+    "0.05": 0.8475,
+    "0.01": 0.175,
+    "0.001": 0.0025,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0082},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0095},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.02099,
+   "below": {
+    "0.05": 0.9525,
+    "0.01": 0.2325,
+    "0.001": 0.0075,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0203},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0191},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0001},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.9975,
+   "median_p": 0.009495,
+   "below": {
+    "0.05": 0.845,
+    "0.01": 0.51,
+    "0.001": 0.0875,
+    "0.0001": 0.01
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.1207},
+    {"pairs": 200, "planted": 1, "confirmed": 0.007},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.1436},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0185},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0086}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.001833,
+   "below": {
+    "0.05": 0.99,
+    "0.01": 0.8325,
+    "0.001": 0.34,
+    "0.0001": 0.1025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.4582},
+    {"pairs": 200, "planted": 1, "confirmed": 0.138},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.055},
+    {"pairs": 18, "planted": 2, "confirmed": 0.5491},
+    {"pairs": 200, "planted": 20, "confirmed": 0.3689},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.3045}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.006497,
+   "below": {
+    "0.05": 0.945,
+    "0.01": 0.615,
+    "0.001": 0.145,
+    "0.0001": 0.015
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.1724},
+    {"pairs": 200, "planted": 1, "confirmed": 0.025},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.005},
+    {"pairs": 18, "planted": 2, "confirmed": 0.2097},
+    {"pairs": 200, "planted": 20, "confirmed": 0.055},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0109}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.0025,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.855,
+    "0.001": 0.31,
+    "0.0001": 0.06
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.4072},
+    {"pairs": 200, "planted": 1, "confirmed": 0.078},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.04},
+    {"pairs": 18, "planted": 2, "confirmed": 0.48},
+    {"pairs": 200, "planted": 20, "confirmed": 0.3017},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.2314}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.0012,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.96,
+    "0.001": 0.4625,
+    "0.0001": 0.075
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.5603},
+    {"pairs": 200, "planted": 1, "confirmed": 0.118},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.055},
+    {"pairs": 18, "planted": 2, "confirmed": 0.6876},
+    {"pairs": 200, "planted": 20, "confirmed": 0.5647},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.5494}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.000687,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.995,
+    "0.001": 0.625,
+    "0.0001": 0.145
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.7452},
+    {"pairs": 200, "planted": 1, "confirmed": 0.187},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.06},
+    {"pairs": 18, "planted": 2, "confirmed": 0.896},
+    {"pairs": 200, "planted": 20, "confirmed": 0.8601},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.8603}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.995,
+   "median_p": 0.011244,
+   "below": {
+    "0.05": 0.8175,
+    "0.01": 0.4625,
+    "0.001": 0.1125,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.1507},
+    {"pairs": 200, "planted": 1, "confirmed": 0.004},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.1696},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0159},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0006}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 24,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.001833,
+   "below": {
+    "0.05": 0.995,
+    "0.01": 0.8625,
+    "0.001": 0.3625,
+    "0.0001": 0.0725
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.4519},
+    {"pairs": 200, "planted": 1, "confirmed": 0.095},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.035},
+    {"pairs": 18, "planted": 2, "confirmed": 0.5336},
+    {"pairs": 200, "planted": 20, "confirmed": 0.3778},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.3103}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.006498,
+   "below": {
+    "0.05": 0.9325,
+    "0.01": 0.62,
+    "0.001": 0.13,
+    "0.0001": 0.0125
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.149},
+    {"pairs": 200, "planted": 1, "confirmed": 0.019},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.01},
+    {"pairs": 18, "planted": 2, "confirmed": 0.2056},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0336},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0116}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.002749,
+   "below": {
+    "0.05": 0.9975,
+    "0.01": 0.845,
+    "0.001": 0.2775,
+    "0.0001": 0.045
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.3506},
+    {"pairs": 200, "planted": 1, "confirmed": 0.049},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.005},
+    {"pairs": 18, "planted": 2, "confirmed": 0.4401},
+    {"pairs": 200, "planted": 20, "confirmed": 0.2217},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.1457}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 4.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.001337,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.94,
+    "0.001": 0.44,
+    "0.0001": 0.0925
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.5299},
+    {"pairs": 200, "planted": 1, "confirmed": 0.092},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.04},
+    {"pairs": 18, "planted": 2, "confirmed": 0.6338},
+    {"pairs": 200, "planted": 20, "confirmed": 0.5182},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.5027}
+   ]
+  },
+  {
+   "official": "M",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.000611,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.99,
+    "0.001": 0.6175,
+    "0.0001": 0.14
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.691},
+    {"pairs": 200, "planted": 1, "confirmed": 0.146},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.11},
+    {"pairs": 18, "planted": 2, "confirmed": 0.8341},
+    {"pairs": 200, "planted": 20, "confirmed": 0.7822},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.78}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.98,
+   "median_p": 0.051474,
+   "below": {
+    "0.05": 0.4825,
+    "0.01": 0.12,
+    "0.001": 0.02,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0306},
+    {"pairs": 200, "planted": 1, "confirmed": 0.003},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0354},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0023},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 0.9975,
+   "median_p": 0.036482,
+   "below": {
+    "0.05": 0.6375,
+    "0.01": 0.1425,
+    "0.001": 0.02,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0236},
+    {"pairs": 200, "planted": 1, "confirmed": 0.001},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0236},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0034},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0026}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.022489,
+   "below": {
+    "0.05": 0.86,
+    "0.01": 0.205,
+    "0.001": 0.025,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0347},
+    {"pairs": 200, "planted": 1, "confirmed": 0.005},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0381},
+    {"pairs": 200, "planted": 20, "confirmed": 0.005},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0029}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.985,
+   "median_p": 0.045727,
+   "below": {
+    "0.05": 0.5275,
+    "0.01": 0.145,
+    "0.001": 0.0125,
+    "0.0001": 0.0
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0157},
+    {"pairs": 200, "planted": 1, "confirmed": 0.0},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0159},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0011},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.036232,
+   "below": {
+    "0.05": 0.655,
+    "0.01": 0.1575,
+    "0.001": 0.0225,
+    "0.0001": 0.005
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0355},
+    {"pairs": 200, "planted": 1, "confirmed": 0.005},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0359},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0065},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0036}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 142,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.022739,
+   "below": {
+    "0.05": 0.88,
+    "0.01": 0.1725,
+    "0.001": 0.015,
+    "0.0001": 0.0025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0175},
+    {"pairs": 200, "planted": 1, "confirmed": 0.002},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0186},
+    {"pairs": 200, "planted": 20, "confirmed": 0.004},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0003}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.995,
+   "median_p": 0.015742,
+   "below": {
+    "0.05": 0.8725,
+    "0.01": 0.3825,
+    "0.001": 0.06,
+    "0.0001": 0.01
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.086},
+    {"pairs": 200, "planted": 1, "confirmed": 0.012},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.0973},
+    {"pairs": 200, "planted": 20, "confirmed": 0.0222},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0006}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.003999,
+   "below": {
+    "0.05": 0.99,
+    "0.01": 0.735,
+    "0.001": 0.1475,
+    "0.0001": 0.0275
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.221},
+    {"pairs": 200, "planted": 1, "confirmed": 0.05},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.01},
+    {"pairs": 18, "planted": 2, "confirmed": 0.2804},
+    {"pairs": 200, "planted": 20, "confirmed": 0.063},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0295}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "search",
+   "jitter": 0.5,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.0012,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.9725,
+    "0.001": 0.445,
+    "0.0001": 0.085
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.5483},
+    {"pairs": 200, "planted": 1, "confirmed": 0.108},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.005},
+    {"pairs": 18, "planted": 2, "confirmed": 0.6899},
+    {"pairs": 200, "planted": 20, "confirmed": 0.5464},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.53}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 2.0,
+   "pairs": 400,
+   "placed": 0.99,
+   "median_p": 0.017741,
+   "below": {
+    "0.05": 0.825,
+    "0.01": 0.325,
+    "0.001": 0.0425,
+    "0.0001": 0.01
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.0585},
+    {"pairs": 200, "planted": 1, "confirmed": 0.01},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.0},
+    {"pairs": 18, "planted": 2, "confirmed": 0.065},
+    {"pairs": 200, "planted": 20, "confirmed": 0.012},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0053}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 3.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.005249,
+   "below": {
+    "0.05": 0.9875,
+    "0.01": 0.6975,
+    "0.001": 0.21,
+    "0.0001": 0.025
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.2479},
+    {"pairs": 200, "planted": 1, "confirmed": 0.038},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.01},
+    {"pairs": 18, "planted": 2, "confirmed": 0.279},
+    {"pairs": 200, "planted": 20, "confirmed": 0.1091},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.0485}
+   ]
+  },
+  {
+   "official": "A",
+   "months": 274,
+   "voice_like": "news",
+   "jitter": 1.0,
+   "length": 36,
+   "size": 6.0,
+   "pairs": 400,
+   "placed": 1.0,
+   "median_p": 0.001083,
+   "below": {
+    "0.05": 1.0,
+    "0.01": 0.98,
+    "0.001": 0.495,
+    "0.0001": 0.1125
+   },
+   "families": [
+    {"pairs": 18, "planted": 1, "confirmed": 0.5624},
+    {"pairs": 200, "planted": 1, "confirmed": 0.134},
+    {"pairs": 1000, "planted": 1, "confirmed": 0.035},
+    {"pairs": 18, "planted": 2, "confirmed": 0.7003},
+    {"pairs": 200, "planted": 20, "confirmed": 0.6109},
+    {"pairs": 1000, "planted": 100, "confirmed": 0.6015}
+   ]
+  }
+ ],
+ "steepness": {
+  "months": 24,
+  "made_up": [
+   {
+    "length": 0,
+    "size": 0.0,
+    "median": {
+     "142": 0.9,
+     "274": 1.05
+    }
+   },
+   {
+    "length": 24,
+    "size": 2.0,
+    "median": {
+     "142": 1.55,
+     "274": 1.65
+    }
+   },
+   {
+    "length": 24,
+    "size": 3.0,
+    "median": {
+     "142": 1.91,
+     "274": 2.15
+    }
+   },
+   {
+    "length": 36,
+    "size": 2.0,
+    "median": {
+     "142": 1.72,
+     "274": 1.87
+    }
+   },
+   {
+    "length": 36,
+    "size": 3.0,
+    "median": {
+     "142": 1.99,
+     "274": 2.27
+    }
+   },
+   {
+    "length": 36,
+    "size": 4.0,
+    "median": {
+     "142": 2.16,
+     "274": 2.52
+    }
+   },
+   {
+    "length": 36,
+    "size": 6.0,
+    "median": {
+     "142": 2.29,
+     "274": 2.8
+    }
+   }
+  ],
+  "real": {
+   "data_version": "2026.12.0",
+   "from": "2005-01",
+   "min_run": 120,
+   "series": 73,
+   "cities": 35,
+   "min": 0.58,
+   "median": 1.32,
+   "q75": 1.51,
+   "max": 1.99,
+   "at_or_above": {
+    "1.5": 19,
+    "1.75": 7,
+    "2": 0
+   },
+   "steepest": [
+    {"city": "london", "issue": "cost_of_living", "value": 1.99},
+    {"city": "new-york", "issue": "safety", "value": 1.93},
+    {"city": "chicago", "issue": "housing", "value": 1.84}
+   ]
+  }
+ }
+}

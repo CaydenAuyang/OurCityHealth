@@ -1,0 +1,134 @@
+{
+ "contract_version": "1.5",
+ "city": "athens",
+ "issue": "safety",
+ "issue_name": "Safety",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_sa3005v_el001c",
+  "role": "main",
+  "name": "Number of murders and violent deaths, Athina (greater city)",
+  "short_title": "Murders and violent deaths",
+  "unit": "number a year",
+  "unit_short": "deaths",
+  "worse_when": "higher",
+  "change_rule": "pct_log",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_clivcon, indicator SA3005V, city EL001C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Eurostat's 'greater city' is wider than the city itself. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Athina (greater city, Eurostat EL001C)",
+  "scope": "wider"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_clivcon/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 8.0,
+ "freshness": {
+  "last_period_end": "2013-12-31",
+  "expected_next_by": "2016-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2005", "period_end": "2005-12-31", "value": 35.0, "provisional": false, "break": false},
+    {"period": "2006", "period_end": "2006-12-31", "value": 30.0, "provisional": false, "break": false},
+    {"period": "2007", "period_end": "2007-12-31", "value": 43.0, "provisional": false, "break": false},
+    {"period": "2008", "period_end": "2008-12-31", "value": 68.0, "provisional": false, "break": false},
+    {"period": "2009", "period_end": "2009-12-31", "value": 100.0, "provisional": false, "break": false},
+    {"period": "2011", "period_end": "2011-12-31", "value": 79.0, "provisional": false, "break": false},
+    {"period": "2012", "period_end": "2012-12-31", "value": 55.0, "provisional": false, "break": false},
+    {"period": "2013", "period_end": "2013-12-31", "value": 42.0, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2013",
+     "value": 42.0
+    },
+    "year_ago": {
+     "period": "2012",
+     "value": 55.0
+    },
+    "five_years_ago": {
+     "period": "2008",
+     "value": 68.0
+    },
+    "change_1y": -13.0,
+    "change_1y_pct": -23.636364,
+    "change_5y": -26.0,
+    "change_5y_pct": -38.235294,
+    "rate_12m": -23.636364,
+    "rate_12m_year_ago": -30.379747,
+    "highest": {
+     "period": "2009",
+     "value": 100.0
+    },
+    "lowest": {
+     "period": "2006",
+     "value": 30.0
+    },
+    "first": {
+     "period": "2005",
+     "value": 35.0
+    },
+    "n_values": 8
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2006-12", "value": -15.415068, "break": false},
+  {"month": "2007-12", "value": 36.000273, "break": false},
+  {"month": "2008-12", "value": 45.830759, "break": false},
+  {"month": "2009-12", "value": 38.566248, "break": false},
+  {"month": "2012-12", "value": -36.211467, "break": false},
+  {"month": "2013-12", "value": -26.966357, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2013-12",
+  "value": -26.966357,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

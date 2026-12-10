@@ -1,0 +1,139 @@
+{
+ "contract_version": "1.5",
+ "city": "marseille",
+ "issue": "transport",
+ "issue_name": "Transport",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 9.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "eu_tt1060i_fr004c",
+  "role": "main",
+  "name": "People killed in road accidents per 10000 pop., Marseille (greater city)",
+  "short_title": "Road deaths per 10,000 people",
+  "unit": "people killed in road accidents per 10,000 population",
+  "unit_short": "per 10,000",
+  "worse_when": "higher",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "Eurostat dataset urb_ctran, indicator TT1060I, city FR004C, used as published.",
+  "caveats": "Cities report in different years and some years are missing. Eurostat's 'greater city' is wider than the city itself. Definitions are harmonized across countries but collection differs."
+ },
+ "area": {
+  "name": "Marseille (greater city, Eurostat FR004C)",
+  "scope": "wider"
+ },
+ "source": {
+  "publisher": "Eurostat (city statistics, reported by national statistical offices)",
+  "links": ["https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_ctran?format=JSON&lang=EN", "https://ec.europa.eu/eurostat/databrowser/view/urb_ctran/default/table"],
+  "license": {
+   "name": "Eurostat copyright notice and free re-use of data",
+   "url": "https://ec.europa.eu/eurostat/about-us/policies/copyright",
+   "reuse": "open",
+   "conditions": "Indicate Eurostat as the source, and say so where the data were modified.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Eurostat data may be reused with Eurostat named as the source.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": null,
+  "attribution": "Source: Eurostat"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+ ],
+ "breaks": [],
+ "release_lag_months": 24.0,
+ "history_years": 9.0,
+ "freshness": {
+  "last_period_end": "2022-12-31",
+  "expected_next_by": "2025-12-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2013", "period_end": "2013-12-31", "value": 0.35, "provisional": false, "break": false},
+    {"period": "2014", "period_end": "2014-12-31", "value": 0.37, "provisional": false, "break": false},
+    {"period": "2015", "period_end": "2015-12-31", "value": 0.38, "provisional": false, "break": false},
+    {"period": "2016", "period_end": "2016-12-31", "value": 0.32, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-12-31", "value": 0.42, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-12-31", "value": 0.32, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-12-31", "value": 0.29, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-12-31", "value": 0.3, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-12-31", "value": 0.31, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-12-31", "value": 0.34, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2022",
+     "value": 0.34
+    },
+    "year_ago": {
+     "period": "2021",
+     "value": 0.31
+    },
+    "five_years_ago": {
+     "period": "2017",
+     "value": 0.42
+    },
+    "change_1y": 0.03,
+    "change_1y_pct": 9.677419,
+    "change_5y": -0.08,
+    "change_5y_pct": -19.047619,
+    "rate_12m": 9.677419,
+    "rate_12m_year_ago": 3.333333,
+    "highest": {
+     "period": "2017",
+     "value": 0.42
+    },
+    "lowest": {
+     "period": "2019",
+     "value": 0.29
+    },
+    "first": {
+     "period": "2013",
+     "value": 0.35
+    },
+    "n_values": 10
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2014-12", "value": 0.02, "break": false},
+  {"month": "2015-12", "value": 0.01, "break": false},
+  {"month": "2016-12", "value": -0.06, "break": false},
+  {"month": "2017-12", "value": 0.1, "break": false},
+  {"month": "2018-12", "value": -0.1, "break": false},
+  {"month": "2019-12", "value": -0.03, "break": false},
+  {"month": "2020-12", "value": 0.01, "break": false},
+  {"month": "2021-12", "value": 0.01, "break": false},
+  {"month": "2022-12", "value": 0.03, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2022-12",
+  "value": 0.03,
+  "break": false,
+  "direction": "worse"
+ },
+ "backup": null,
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built by the v3 pipeline from official sources downloaded by its Eurostat city statistics adapter. The raw downloads are stored unchanged under v3/pipeline/inputs/official/eurostat/.",
+  "inputs": ["inputs/official/eurostat/SNAPSHOTS.json"]
+ }
+}

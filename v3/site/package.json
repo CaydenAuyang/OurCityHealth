@@ -1,0 +1,31 @@
+{
+  "name": "ourcityhealth-v3-site",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test --trace off",
+    "share": "node tools/share.mjs",
+    "links": "node tools/links.mjs",
+    "axe": "node tools/axe.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/noto-serif-display": "^5.3.1",
+    "astro": "^7.4.14",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.11",
+    "axe-core": "^4.14.1"
+  }
+}

@@ -1,0 +1,13 @@
+language: az
+name: Azerbaijani
+review: drafted, not checked by a speaker
+sets:
+  safety: [cinayət, oğurluq, soyğunçuluq, fırıldaqçılıq]
+  economy: [işsizlik, iş elanları, vakansiya, ixtisar]
+  housing: [kirayə ev, ev qiymətləri, mənzil]
+  transport: [tıxac, qəza, metro, nəqliyyat]
+  environment: [hava çirklənməsi, havanın keyfiyyəti]
+  health: [təcili yardım, qrip, xəstəxana]
+  education: [buraxılış imtahanı, müəllim, məktəb]
+  cost_of_living: [inflyasiya, qiymətlər, benzin qiyməti, işıq pulu]
+  governance: [icra başçısı, korrupsiya, aksiya, etiraz]

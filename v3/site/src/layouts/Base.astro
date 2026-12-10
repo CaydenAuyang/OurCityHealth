@@ -1,0 +1,229 @@
+---
+// The shell every page shares: the masthead, the city index, the page turn and the
+// footer. A page is night or day (DESIGN.md section 15).
+import '../styles/global.css';
+import '../styles/shell.css';
+// The Latin files cut to what the site uses (tools/subset_fonts.py, fonts-latin.css): the two
+// fonts fetched before the first paint, so the lighter the better for the speed check.
+import archivo from '../fonts/archivo-latin.woff2?url';
+import display from '../fonts/och-display-latin.woff2?url';
+import wordmark from '../fonts/och-wordmark.woff2?url';
+import { site } from '../config/site';
+import { listedCities } from '../lib/data';
+import Mark from '../components/Mark.astro';
+import { SITE_CARD } from '../lib/share';
+
+interface Props {
+  title: string;
+  description: string;
+  theme?: 'day' | 'night';
+  /** Pages with something to hear show the sound switch. */
+  sound?: boolean;
+  /** Where "How to read it" points. */
+  how?: string;
+  /** The masthead's colours, when the top of a day page is night. */
+  mast?: 'day' | 'night';
+  /** A credit this page owes, set in the footer. */
+  credit?: string;
+  /** The id of an empty marker the page sets at the end of the block that fills its first screen. The first frame waits until the page has arrived as far as the marker. */
+  opened?: string;
+  /** The share picture's name under /share/ (lib/share.ts). */
+  share?: string;
+  /** The page shown for an address that is not on the site: it has no address of its own to give, and is kept out of search engines. */
+  missing?: boolean;
+}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { title, description, theme = 'day', sound = false, how = `${base}/methods/`, mast = theme, credit, opened, share = SITE_CARD, missing = false } = Astro.props;
+// Where this page and its share picture will be served, for links shared elsewhere (astro.config.mjs `site`).
+const root = new URL(import.meta.env.BASE_URL.replace(/^\//, ''), Astro.site ?? 'http://localhost/');
+const canonical = new URL(Astro.url.pathname.replace(/^\//, '').slice(import.meta.env.BASE_URL.length - 1), root).href;
+const image = new URL(`share/${share}.png`, root).href;
+const fullTitle = `${title} · ${site.name}`;
+const cities = listedCities();
+const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
+const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
+const voicesOf = (c: (typeof cities)[number]) => ({
+  official: c.issues.some((i) => i.official),
+  news: c.issues.some((i) => i.news?.drawn),
+  search: c.issues.some((i) => i.search?.drawn),
+});
+---
+
+<!doctype html>
+<html lang="en" data-theme={theme} data-base={`${base}/`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!missing && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={theme === 'night' ? '#05070d' : '#f3f6fa'} />
+    {/* The tab's icon: the ring on night (v3/docs/logo/build-icons.mjs). Without one, every first visit asked the host for a favicon it did not have. */}
+    <link rel="icon" href={`${base}/favicon-32.png`} sizes="32x32" type="image/png" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    {/* The page turn's opt-in sits in the document itself. The browser reads it at its first frame, and when it was still on its way in a stylesheet the turn was dropped and the page logged an error. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
+    {/* A browser paints whatever has arrived. On a slow line or a busy machine that was the masthead alone, with the page's name a frame behind it. This holds the first frame until the page has arrived as far as a marker at the end of its opening block. The marker sits in the first few kilobytes of every page, so nothing waits long, and a browser that does not know the instruction carries on as before. Browsers stop waiting when the marked element starts, not when it ends, which is why it is an empty marker after the content and not an id on the block. */}
+    {opened && <link rel="expect" href={`#${opened}`} blocking="render" />}
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmark} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Before first paint: mark that script runs, and pick up how this page was reached,
+      // so an arrival from a front door can finish here without a flash of the plain page.
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var a = sessionStorage.getItem('och:arrive');
+          if (a) {
+            d.dataset.arrive = a;
+            sessionStorage.removeItem('och:arrive');
+          }
+        } catch (e) {}
+        // The page turn (styles/shell.css) is the browser's own, where it has one. A door that
+        // brings the visitor in its own way skips it; otherwise the playhead is shown while it runs.
+        addEventListener('pagereveal', function (e) {
+          var t = e.viewTransition;
+          if (!t) return;
+          var done = function () {
+            d.classList.remove('is-turning');
+          };
+          // A turn that is skipped or cut short rejects its promises. That is expected, not an error.
+          t.ready.catch(done);
+          t.finished.catch(done);
+          if (t.updateCallbackDone) t.updateCallbackDone.catch(done);
+          if (d.dataset.arrive === 'dive') return t.skipTransition();
+          d.classList.add('is-turning');
+          t.finished.then(done, done);
+        });
+        // The page being left hears about a skipped or refused turn the same way. Expected as well.
+        addEventListener('pageswap', function (e) {
+          var t = e.viewTransition;
+          if (!t) return;
+          var quiet = function () {};
+          t.ready.catch(quiet);
+          t.finished.catch(quiet);
+          if (t.updateCallbackDone) t.updateCallbackDone.catch(quiet);
+        });
+        // If the page's script never arrives, fall back to the page as it is without script.
+        setTimeout(function () {
+          if (!window.ochUp) d.classList.remove('js');
+        }, 5000);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+
+    <header class="mast" data-theme={mast}>
+      <a class="mast__home" href={`${base}/`} aria-label={`${site.name}, home`}>
+        <Mark place="mast" />
+        <span class="mast__name">{site.name}</span>
+      </a>
+      <!-- On a phone the links fold into one menu. Without script they stay as they are. -->
+      <button type="button" class="mast__menu" data-menu aria-expanded="false" aria-controls="mast-nav"><span class="ul" data-menu-word>Menu</span></button>
+      <nav class="mast__nav" id="mast-nav" aria-label="Site">
+        <a href="#cities" data-cities-open aria-controls="cities" aria-expanded="false"><span class="ul">Cities</span></a>
+        <a href={`${base}/rankings/`}><span class="ul">Rankings</span></a>
+        <a href={`${base}/find/`}><span class="ul">Find</span></a>
+        <a href={how}><span class="ul">How to read it</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot" data-theme="night">
+      {/* The pages about the site come first, so they are one screen from the end of any page's content. */}
+      <nav class="foot__site" aria-label="The site">
+        <ul class="label">
+          <li><a href={`${base}/methods/`}><span class="ul">How it works</span></a></li>
+          <li><a href={`${base}/rankings/`}><span class="ul">Rankings</span></a></li>
+          <li><a href={`${base}/alignment/`}><span class="ul">Do the voices move together?</span></a></li>
+          <li><a href={`${base}/find/`}><span class="ul">Find a city or a question</span></a></li>
+          <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
+          <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>
+          <li><a href={`${base}/status/`}><span class="ul">Status</span></a></li>
+          <li><a href={`${base}/about/`}><span class="ul">About</span></a></li>
+          <li><a href={`${base}/changelog/`}><span class="ul">Changelog</span></a></li>
+          <li><a href={`${base}/report/`}><span class="ul">Report a problem</span></a></li>
+          <li><a href={`${base}/add-your-city/`}><span class="ul">Add your city</span></a></li>
+          <li><a href="https://github.com/CaydenAuyang/OurCityHealth" rel="noopener"><span class="ul">The code</span></a></li>
+        </ul>
+      </nav>
+      <section class="foot__cities" id="cities" aria-labelledby="cities-h" data-cities>
+        <div class="foot__cities-head">
+          <h2 id="cities-h" class="label">Cities</h2>
+          <button type="button" class="foot__close label" data-cities-close hidden><span class="ul">Close</span></button>
+        </div>
+        <ul class="cities">
+          {
+            sorted.map((c) => {
+              const v = voicesOf(c);
+              return (
+                <li>
+                  <a href={`${base}/${c.id}/`} data-city={c.id}>
+                    <span class="cities__name display">{c.name}</span>
+                    <span class="cities__meta label">
+                      <span>{c.country}</span>
+                      <span class="cities__voices" aria-hidden="true">
+                        <i class:list={['mark', { 'is-off': !v.official }]} />
+                        <i class:list={['mark', 'mark--news', { 'is-off': !v.news }]} />
+                        <i class:list={['mark', 'mark--search', { 'is-off': !v.search }]} />
+                      </span>
+                      <span class="visually-hidden">
+                        {[v.official && 'official figures', v.news && 'news', v.search && 'search'].filter(Boolean).join(', ') || 'no figures yet'}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+      <div class="foot__close-line">
+        <p class="foot__line display">Free and <span>non-commercial.</span></p>
+        <div class="foot__cols">
+          <p>Every number on this site is computed from a public data file by code you can read. No number is written by a language model.</p>
+          <ul class="label foot__links">
+            {
+              sound && (
+                <li>
+                  <button type="button" class="sound" data-sound aria-pressed="false" hidden>
+                    <span class="ul">
+                      Sound <span data-sound-state>off</span>
+                    </span>
+                  </button>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+        <div class="foot__end" aria-hidden="true"><i class="mark"></i><i class="mark mark--news"></i><i class="mark mark--search"></i></div>
+        <p class="foot__sign label">
+          <span><Mark place="foot" /> {site.name}</span>
+          {credit && <span data-trace-exempt="name">{credit}</span>}
+        </p>
+      </div>
+    </footer>
+
+    <i class="turnline" aria-hidden="true"></i>
+  </body>
+</html>
+
+<script>
+  import '../scripts/shell.ts';
+</script>

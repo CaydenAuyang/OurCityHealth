@@ -1,0 +1,283 @@
+{
+ "contract_version": "1.5",
+ "city": "london",
+ "issue": "education",
+ "issue_name": "Education",
+ "voice": "official",
+ "published": true,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 10.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "london_education_main",
+  "role": "main",
+  "name": "Attainment 8 average score, London region, state-funded schools (DfE)",
+  "short_title": "Attainment 8 average score",
+  "unit": "score points",
+  "unit_short": "points",
+  "worse_when": "lower",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "2018/19 to 2024/25: the London regional row for all pupils (breakdown Total, sex Total, all state-funded schools), column attainment8_average, in the DfE key stage 4 data set named in the methodology. 2025/26: the same row in the 2025/26 release of that data set. 2015/16 to 2017/18: the London row of the 'Average Attainment 8 score' column for all pupils in the London Datastore workbook, whose figures equal the DfE file in every year both cover. The period is the year the school year ends.",
+  "caveats": "Three sources stand behind ten or eleven points. 2025/26 is provisional. 2024/25 is the revised figure. The 2015/16 score was computed on the old A* to G point scale, so 2016 and 2017 are not on the same footing. In the Datastore workbook the title cell of the older sheets wrongly reads 2023/24; the sheet names carry the year."
+ },
+ "area": {
+  "name": "London region, state-funded schools",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Department for Education",
+  "links": ["https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/9e761bdf-fe02-4e1e-9d3d-b32dac9fa6ef", "https://explore-education-statistics.service.gov.uk/data-catalogue/data-set/9e761bdf-fe02-4e1e-9d3d-b32dac9fa6ef/csv", "https://api.education.gov.uk/statistics/v1/data-sets/b3e19901-5d2b-b676-bb4c-e60937d74725/csv", "https://data.london.gov.uk/dataset/gcse-results-by-borough-20pd9"],
+  "license": {
+   "name": "Open Government Licence v3.0",
+   "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "reuse": "open",
+   "conditions": "Acknowledge the source.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise.",
+  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "fallback_used": "School years 2015/16 to 2017/18 come from the Greater London Authority's London Datastore workbook of DfE figures, because the DfE data set starts at 2018/19. 2025/26 comes from the newer release of the same DfE data set.",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+ ],
+ "breaks": [
+  {"start": "2016-09", "end": "2017-08", "kind": "method", "note": "GCSE grading changed (2017)"},
+  {"start": "2019-09", "end": "2021-08", "kind": "method", "note": "teacher-assessed grades (2020 and 2021)"},
+  {"start": "2021-09", "end": "2022-08", "kind": "method", "note": "exams returned: the 2022 comparison is against a teacher-assessed year"}
+ ],
+ "release_lag_months": 6.0,
+ "history_years": 10.0,
+ "freshness": {
+  "last_period_end": "2026-08-31",
+  "expected_next_by": "2028-02-29",
+  "as_of": "2026-12-07",
+  "stale": false
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2016", "period_end": "2016-08-31", "value": 51.9, "provisional": false, "break": false},
+    {"period": "2017", "period_end": "2017-08-31", "value": 48.9, "provisional": false, "break": true},
+    {"period": "2018", "period_end": "2018-08-31", "value": 49.4, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-08-31", "value": 49.7, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-08-31", "value": 53.2, "provisional": false, "break": true},
+    {"period": "2021", "period_end": "2021-08-31", "value": 54.1, "provisional": false, "break": true},
+    {"period": "2022", "period_end": "2022-08-31", "value": 52.7, "provisional": false, "break": true},
+    {"period": "2023", "period_end": "2023-08-31", "value": 50.6, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-08-31", "value": 50.8, "provisional": false, "break": false},
+    {"period": "2025", "period_end": "2025-08-31", "value": 50.5, "provisional": false, "break": false},
+    {"period": "2026", "period_end": "2026-08-31", "value": 50.7, "provisional": true, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2026",
+     "value": 50.7
+    },
+    "year_ago": {
+     "period": "2025",
+     "value": 50.5
+    },
+    "five_years_ago": {
+     "period": "2021",
+     "value": 54.1
+    },
+    "change_1y": 0.2,
+    "change_1y_pct": 0.39604,
+    "change_5y": -3.4,
+    "change_5y_pct": -6.284658,
+    "rate_12m": 0.39604,
+    "rate_12m_year_ago": -0.590551,
+    "highest": {
+     "period": "2021",
+     "value": 54.1
+    },
+    "lowest": {
+     "period": "2017",
+     "value": 48.9
+    },
+    "first": {
+     "period": "2016",
+     "value": 51.9
+    },
+    "n_values": 11
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2017-08", "value": 3.0, "break": true},
+  {"month": "2018-08", "value": -0.5, "break": false},
+  {"month": "2019-08", "value": -0.3, "break": false},
+  {"month": "2020-08", "value": -3.5, "break": true},
+  {"month": "2021-08", "value": -0.9, "break": true},
+  {"month": "2022-08", "value": 1.4, "break": true},
+  {"month": "2023-08", "value": 2.1, "break": false},
+  {"month": "2024-08", "value": -0.2, "break": false},
+  {"month": "2025-08", "value": 0.3, "break": false},
+  {"month": "2026-08", "value": -0.2, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2026-08",
+  "value": -0.2,
+  "break": false,
+  "direction": "better"
+ },
+ "backup": {
+  "indicator": {
+   "id": "london_education_backup",
+   "role": "backup",
+   "name": "Overall absence rate, London, state-funded primary, secondary and special schools (DfE)",
+   "short_title": "School absence rate",
+   "unit": "percent of possible sessions",
+   "unit_short": "%",
+   "worse_when": "higher",
+   "change_rule": "points",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "partial",
+   "construction": "The London regional row of the DfE data set 'Absence sessions by reason' with school type Total, attendance status Absence, attendance type Overall absence and reason Overall absence, column session_percent. The period is the year the school year ends.",
+   "caveats": "The data set has no 2019/20 school year, so that year is missing. How absence linked to COVID was recorded in 2020/21 and 2021/22 was not checked against DfE documentation tonight."
+  },
+  "area": {
+   "name": "London region, state-funded schools",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "Department for Education",
+   "links": ["https://explore-education-statistics.service.gov.uk/find-statistics/pupil-absence-in-schools-in-england", "https://api.education.gov.uk/statistics/v1/data-sets/019d209b-b031-7497-8205-af255b581d91/csv"],
+   "license": {
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "reuse": "open",
+    "conditions": "Acknowledge the source.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "DfE Explore Education Statistics, published under OGL v3 unless stated otherwise.",
+   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "fallback_used": null,
+   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  ],
+  "breaks": [],
+  "release_lag_months": 7.0,
+  "history_years": 18.0,
+  "freshness": {
+   "last_period_end": "2025-08-31",
+   "expected_next_by": "2027-03-31",
+   "as_of": "2026-12-07",
+   "stale": false
+  },
+  "components": [
+   {
+    "id": "value",
+    "name": null,
+    "values": [
+     {"period": "2007", "period_end": "2007-08-31", "value": 6.43932, "provisional": false, "break": false},
+     {"period": "2008", "period_end": "2008-08-31", "value": 6.34546, "provisional": false, "break": false},
+     {"period": "2009", "period_end": "2009-08-31", "value": 6.19232, "provisional": false, "break": false},
+     {"period": "2010", "period_end": "2010-08-31", "value": 5.8701, "provisional": false, "break": false},
+     {"period": "2011", "period_end": "2011-08-31", "value": 5.58118, "provisional": false, "break": false},
+     {"period": "2012", "period_end": "2012-08-31", "value": 4.81783, "provisional": false, "break": false},
+     {"period": "2013", "period_end": "2013-08-31", "value": 4.82334, "provisional": false, "break": false},
+     {"period": "2014", "period_end": "2014-08-31", "value": 4.33121, "provisional": false, "break": false},
+     {"period": "2015", "period_end": "2015-08-31", "value": 4.48179, "provisional": false, "break": false},
+     {"period": "2016", "period_end": "2016-08-31", "value": 4.45145, "provisional": false, "break": false},
+     {"period": "2017", "period_end": "2017-08-31", "value": 4.43659, "provisional": false, "break": false},
+     {"period": "2018", "period_end": "2018-08-31", "value": 4.53672, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-08-31", "value": 4.46896, "provisional": false, "break": false},
+     {"period": "2021", "period_end": "2021-08-31", "value": 4.48024, "provisional": false, "break": false},
+     {"period": "2022", "period_end": "2022-08-31", "value": 6.66922, "provisional": false, "break": false},
+     {"period": "2023", "period_end": "2023-08-31", "value": 6.96017, "provisional": false, "break": false},
+     {"period": "2024", "period_end": "2024-08-31", "value": 6.3532, "provisional": false, "break": false},
+     {"period": "2025", "period_end": "2025-08-31", "value": 6.29363, "provisional": false, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2025",
+      "value": 6.29363
+     },
+     "year_ago": {
+      "period": "2024",
+      "value": 6.3532
+     },
+     "five_years_ago": null,
+     "change_1y": -0.05957,
+     "change_1y_pct": -0.937638,
+     "change_5y": null,
+     "change_5y_pct": null,
+     "rate_12m": -0.937638,
+     "rate_12m_year_ago": -8.72062,
+     "highest": {
+      "period": "2023",
+      "value": 6.96017
+     },
+     "lowest": {
+      "period": "2014",
+      "value": 4.33121
+     },
+     "first": {
+      "period": "2007",
+      "value": 6.43932
+     },
+     "n_values": 18
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2008-08", "value": -0.09386, "break": false},
+   {"month": "2009-08", "value": -0.15314, "break": false},
+   {"month": "2010-08", "value": -0.32222, "break": false},
+   {"month": "2011-08", "value": -0.28892, "break": false},
+   {"month": "2012-08", "value": -0.76335, "break": false},
+   {"month": "2013-08", "value": 0.00551, "break": false},
+   {"month": "2014-08", "value": -0.49213, "break": false},
+   {"month": "2015-08", "value": 0.15058, "break": false},
+   {"month": "2016-08", "value": -0.03034, "break": false},
+   {"month": "2017-08", "value": -0.01486, "break": false},
+   {"month": "2018-08", "value": 0.10013, "break": false},
+   {"month": "2019-08", "value": -0.06776, "break": false},
+   {"month": "2022-08", "value": 2.18898, "break": false},
+   {"month": "2023-08", "value": 0.29095, "break": false},
+   {"month": "2024-08", "value": -0.60697, "break": false},
+   {"month": "2025-08", "value": -0.05957, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2025-08",
+   "value": -0.05957,
+   "break": false,
+   "direction": "better"
+  },
+  "gate": {
+   "passes": true,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 18.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
+ }
+}

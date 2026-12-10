@@ -1,0 +1,265 @@
+"""Thread 6: search areas, term sets, the pull plan, and averaging pulls into search files."""
+
+import csv
+import json
+import math
+import statistics
+from pathlib import Path
+
+import pytest
+
+from och_pipeline import config as base_config
+from och_pipeline import contract, gazetteer
+from och_pipeline.search import areas as A
+from och_pipeline.search import build as B
+from och_pipeline.search import cli
+from och_pipeline.search import config as C
+from och_pipeline.search import plan as P
+from och_pipeline.search import terms as T
+from och_pipeline.search.trends_csv import parse
+
+
+# ---------------------------------------------------------------- config
+def test_every_pack_is_complete_and_clean():
+    problems = [p for code in C.pack_codes() for p in T.pack_problems(code)]
+    assert problems == []
+
+
+def test_requests_cover_every_search_issue_once():
+    p = C.pulls()
+    ref = p["reference_set"]
+    seen = []
+    for cats in p["requests"].values():
+        assert cats[0] == ref
+        assert len(cats) <= 5  # Trends compares at most five items
+        seen += cats[1:]
+    assert sorted(seen) == sorted(i for i in T.search_issues() if i != ref)
+
+
+def test_areas_name_real_cities_and_packs():
+    by = gazetteer.by_id()
+    allowed = set(base_config.load("gates")["search"]["area_scopes_that_match"])
+    for e in C.areas()["areas"]:
+        assert e["city"] in by, e["city"]
+        assert e["scope"] in {"city", "metro", "region", "country", "narrower", "part"}
+        if e["scope"] in allowed and not e.get("study"):
+            assert e.get("languages"), e["city"]
+            for code in e["languages"]:
+                C.pack(code)
+        if e["kind"] == "metro":
+            assert e["geo"].startswith("US-"), e["city"]
+        if e["scope"] == "metro":
+            assert "metro" in e["area"], "the page must name the metro"
+
+
+def test_study_cities_follow_caydens_rule():
+    by = {a.city: a for a in A.match_all()}
+    assert by["hong-kong"].matches and by["hong-kong"].scope == "city"
+    assert by["new-york"].matches and by["new-york"].scope == "metro"
+    assert not by["london"].matches  # England is a region
+    assert not by["brooklyn"].matches  # a borough belongs to New York City
+    assert all(not a.matches for a in by.values() if a.country_code in ("CN", "KP"))
+
+
+def test_city_sets():
+    by = {a.city: a for a in A.matched()}
+    cap = C.pulls()["max_terms_per_set"]
+    for area in by.values():
+        sets = T.city_sets(area)
+        assert list(sets) == T.search_issues()
+        for issue, terms in sets.items():
+            assert 1 <= len(terms) <= cap, (area.city, issue)
+            assert len(set(terms)) == len(terms)
+            assert len(T.item(terms)) <= C.pulls()["max_item_chars"], (area.city, issue)
+    # two languages are taken in turn
+    brussels = T.city_sets(by["brussels"])["economy"]
+    fr, nl = T.resolved_pack("fr-be")["economy"], T.resolved_pack("nl")["economy"]
+    assert brussels[:4] == [fr[0], nl[0], fr[1], nl[1]]
+    # a city override wins
+    assert T.city_sets(by["tokyo"])["governance"][0] == "都知事"
+
+
+def test_shared_metros_share_jobs():
+    jobs = P.build_plan()["jobs"]
+    dfw = [j for j in jobs if j["geo"] == "US-TX-623"]
+    assert len(dfw) == 2 + 9 and all(j["cities"] == ["dallas", "fort-worth"] for j in dfw)
+    assert len({j["id"] for j in jobs}) == len(jobs)
+
+
+def test_generated_files_are_current():
+    assert cli.REPORT.read_text(encoding="utf-8") == A.report_markdown()
+    assert cli.PLAN.read_text(encoding="utf-8") == P.plan_text()
+
+
+def test_staged_files_are_what_the_pipeline_builds():
+    built = B.build_all()
+    on_disk = {p.stem: p.read_text(encoding="utf-8") for p in C.STAGED_DIR.glob("*.json")}
+    assert on_disk == built
+
+
+# ---------------------------------------------------------------- CSV and averaging
+def _csv(items, label, rows):
+    head = "Category: All categories\n\nMonth," + ",".join(f"{i}: ({label})" for i in items)
+    return head + "\n" + "\n".join(f"{m}," + ",".join(v) for m, v in rows) + "\n"
+
+
+def test_parse_reads_lt1_and_refuses_wrong_columns():
+    items = ["a + b", "c"]
+    text = _csv(items, "Tokyo", [("2004-01", ["10", "<1"]), ("2004-02", ["0", "3"])])
+    d = parse(text, items, ["economy", "safety"])
+    assert d.label == "Tokyo"
+    assert d.values["2004-01"] == {"economy": 10.0, "safety": 0.5}
+    with pytest.raises(ValueError):
+        parse(text, ["a + b", "d"], ["economy", "safety"])
+
+
+MONTHS = [f"{y}-{m:02d}" for y in range(2004, 2007) for m in range(1, 13)]
+
+
+def _value(job_i, cat_i, month_i, pull):
+    if cat_i == 2 and month_i % 5 == 0:
+        return "0"  # this set reads zero in one month in five: sparse
+    return str(10 + (job_i * 7 + cat_i * 13 + month_i * 3 + pull) % 80)
+
+
+@pytest.fixture
+def tokyo_raw(tmp_path, monkeypatch):
+    """Two pulls a day apart for both of Tokyo's jobs."""
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2006-12-31")
+    area = {a.city: a for a in A.matched()}["tokyo"]
+    plan = P.build_plan()["jobs"]
+    jobs = [j for j in plan if "tokyo" in j["cities"] and j["phase"] == "share"]
+    raw = tmp_path / "raw"
+    rows = []
+    for ji, job in enumerate(jobs):
+        for pull, when in enumerate(["2026-12-08T10:00:00Z", "2026-12-09T11:00:00Z"]):
+            rel = f"{job['id']}/{when[:10]}.csv"
+            data = [
+                (m, [_value(ji, ci, mi, pull) for ci in range(len(job["items"]))])
+                for mi, m in enumerate(MONTHS)
+            ]
+            (raw / rel).parent.mkdir(parents=True, exist_ok=True)
+            (raw / rel).write_text(_csv(job["items"], "Tokyo", data), encoding="utf-8")
+            rows.append([job["id"], rel, when, "x", "Tokyo", "ok", ""])
+    with (raw / "manifest.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(B.MANIFEST_FIELDS)
+        w.writerows(rows)
+    return area, jobs, raw
+
+
+def test_build_averages_pulls_and_matches_the_contract(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    texts = B.build_all(raw)
+    assert list(texts) == ["tokyo"]
+    doc = json.loads(texts["tokyo"])
+    rel = "search/tokyo.json"
+    assert contract._schema_problems(rel, doc, "search") == []
+    assert contract.validate_doc(rel, doc) == []
+    assert doc["method"]["pulls_averaged"] == 2
+    assert doc["area"]["trends_label"] == "Tokyo" and doc["area"]["must_be_named"] is False
+    # hand-check one ratio: safety in request A, first month, mean of value/economy over pulls
+    a = next(j for j in jobs if j["request"] == "A")
+    ji, ci = jobs.index(a), a["categories"].index("safety")
+    want = sum(float(_value(ji, ci, 0, p)) / float(_value(ji, 0, 0, p)) for p in range(2)) / 2
+    assert math.isclose(doc["categories"]["safety"]["ratio_to_reference"][0], want, rel_tol=1e-8)
+    # the set's own index: raw value averaged across pulls, with the sample sd between pulls
+    vals = [float(_value(ji, ci, 0, p)) for p in range(2)]
+    assert math.isclose(doc["categories"]["safety"]["index"][0], sum(vals) / 2, rel_tol=1e-6)
+    assert math.isclose(
+        doc["categories"]["safety"]["index_pull_sd"][0], statistics.stdev(vals), rel_tol=1e-5
+    )
+    # economy is the reference, so its ratio is flat but its index is not
+    assert set(doc["categories"]["economy"]["ratio_to_reference"]) == {1.0}
+    assert len(set(doc["categories"]["economy"]["index"])) > 1
+    # shares sum to one every month
+    for i in range(len(doc["months"])):
+        total = sum(c["share"][i] for c in doc["categories"].values())
+        assert math.isclose(total, 1, abs_tol=1e-7)
+    # the third column of each request reads zero one month in five: sparse, so unpublished
+    for job in jobs:
+        cat = job["categories"][2]
+        assert doc["categories"][cat]["sparse"] is True
+        assert doc["categories"][cat]["published"] is False
+    assert doc["categories"]["safety"]["published"] is True
+
+
+def test_build_needs_enough_pulls_on_separate_days(tokyo_raw, monkeypatch):
+    area, jobs, raw = tokyo_raw
+    monkeypatch.setitem(C.pulls(), "pulls_min", 3)
+    assert B.build_all(raw) == {}
+    monkeypatch.setitem(C.pulls(), "pulls_min", 2)
+    monkeypatch.setitem(C.pulls(), "min_hours_between_pulls", 48)
+    assert B.build_all(raw) == {}
+
+
+def test_index_across_pulls_has_no_spread_with_one_pull():
+    from och_pipeline.search_shares import index_across_pulls
+
+    one = [{"2004-01": {"safety": 4.0}}]
+    mean, sd = index_across_pulls(one, "safety")
+    assert mean == {"2004-01": 4.0} and sd == {"2004-01": None}
+    two = one + [{"2004-01": {"safety": 0.5}}]
+    mean, sd = index_across_pulls(two, "safety")
+    assert mean["2004-01"] == 2.25
+    assert math.isclose(sd["2004-01"], statistics.stdev([4.0, 0.5]))
+
+
+def test_index_is_left_out_when_too_coarse():
+    from och_pipeline.search_shares import index_fine_enough
+
+    assert index_fine_enough({"a": 10.0, "b": 12.0, "c": 9.0}, 10)
+    assert not index_fine_enough({"a": 1.0, "b": 1.5, "c": 3.0}, 10)
+    assert not index_fine_enough({"a": None}, 10)
+
+
+def test_index_comes_from_the_sets_own_request_once_it_has_enough_pulls(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    solo = next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == "S-safety"
+    )
+    assert solo["phase"] == "index" and solo["categories"] == ["safety"]
+    rows = []
+    for pull, when in enumerate(["2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z"]):
+        rel = f"{solo['id']}/{when[:10]}.csv"
+        data = [(m, [str(40 + (mi + pull) % 50)]) for mi, m in enumerate(MONTHS)]
+        (raw / rel).parent.mkdir(parents=True, exist_ok=True)
+        (raw / rel).write_text(_csv(solo["items"], "Tokyo", data), encoding="utf-8")
+        rows.append([solo["id"], rel, when, "x", "Tokyo", "ok", ""])
+    with (raw / "manifest.csv").open("a", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows(rows)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    safety = doc["categories"]["safety"]
+    assert safety["index_request"] == "S-safety"
+    assert safety["index"][0] == (40 + 41) / 2
+    # the share still comes from the shared request
+    assert safety["request"] == "A"
+    assert doc["categories"]["housing"]["index_request"] == "A"
+    assert any(solo["id"] in x for x in doc["provenance"]["inputs"])
+
+
+def test_share_jobs_kept_their_ids_and_come_first(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+
+    plan = P.build_plan()
+    ids = {j["id"] for j in plan["jobs"]}
+    for row in B.read_manifest(C.RAW_DIR):
+        assert row["job_id"] in ids, row["job_id"]
+    # due_jobs.py: shared requests to pulls_min first, then index requests by priority
+    root = tmp_path / "pipeline"
+    (root / "inputs/search/raw").mkdir(parents=True)
+    (root / "inputs/search/plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    tool = Path(__file__).resolve().parents[1] / "tools/trends/due_jobs.py"
+    shutil.copy(tool, tmp_path / "due_jobs.py")
+    out = subprocess.run(
+        [sys.executable, "-I", str(tmp_path / "due_jobs.py"), str(root), "0"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    phase = {j["id"]: j["phase"] for j in plan["jobs"]}
+    n_share = sum(1 for p in phase.values() if p == "share")
+    assert {phase[j] for j in out[:n_share]} == {"share"}
+    assert out[n_share].startswith(("HK_S-", "US-NY-501_S-"))

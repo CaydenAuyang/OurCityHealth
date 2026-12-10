@@ -1,0 +1,15 @@
+# Issue list for v3 (BRIEF.md section 3). Keep the list here, not in code.
+# Final: confirmed by Cayden on 2026-12-07. Culture, Community and Technology
+# are dropped. Education was in the fall study (corrected 2026-12-07). It goes
+# through the same gates and validation as every other issue, with no exceptions.
+final: true
+issues:
+  - {id: safety, name: Safety, voices: [official, news, search]}
+  - {id: economy, name: Economy, voices: [official, news, search]}
+  - {id: housing, name: Housing, voices: [official, news, search]}
+  - {id: transport, name: Transport, voices: [official, news, search]}
+  - {id: environment, name: Environment, voices: [official, news, search]}
+  - {id: health, name: Health, voices: [official, news, search]}
+  - {id: education, name: Education, voices: [official, news, search]}
+  - {id: cost_of_living, name: Cost of living, voices: [official, news, search]}
+  - {id: governance, name: Governance, voices: [news, search]}  # attention only

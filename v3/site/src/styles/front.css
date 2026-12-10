@@ -1,0 +1,483 @@
+/* The front door: the Earth at night fills the window. A small key of the three voices sits
+   over one display line, which is the search field, and three lines run from the key to a city
+   on the globe. Five things are on the first screen and none of them moves by itself once the
+   lights are on. */
+.earth {
+  position: relative;
+  height: 100svh;
+  min-height: 36rem;
+  overflow: hidden;
+  background: var(--night);
+  --say: var(--d-say);
+}
+.earth__globe {
+  outline: none;
+}
+/* Focus on the globe itself: a hairline frame just inside the window, in the news voice's colour. */
+.earth__globe:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  border: 1px solid var(--sodium);
+  pointer-events: none;
+  z-index: 6;
+}
+.earth__still,
+.earth__globe,
+.earth__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.earth__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* The picture is the still where there is no script or no WebGL, and it is in the page only
+   then. Otherwise the page opens on plain night and the lights come on in the canvas. */
+/* A finger that moves up or down on the Earth scrolls the page, and two fingers zoom it: the
+   picture fills a phone's first screen, so with no touch action here a swipe had nowhere to start
+   and the story, the index and the footer could not be reached. A finger that sets off sideways
+   turns the Earth, and can then tilt it too. */
+.earth__canvas {
+  visibility: hidden;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.earth.is-live .earth__canvas {
+  visibility: visible;
+}
+.earth.is-dragging .earth__canvas {
+  cursor: grabbing;
+}
+/* On a pointer device the drop is the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .earth.is-live:not(.is-dragging) .earth__canvas {
+    cursor: none;
+  }
+}
+
+/* ---------- The words: the key, and under it the display line, which is the search ---------- */
+.earth__words {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--s-5);
+  z-index: 3;
+  pointer-events: none;
+  font-size: var(--say);
+}
+/* No words sit on lights unprotected. On the live globe the lamps under the words are put out in
+   the picture itself (scripts/globe.ts), so the ground stays and nothing is greyed. The still is a
+   flat image, so there the night is brought up under the headline from the corner it sits in. */
+.earth.is-still .earth__words::before,
+html:not(.js) .earth__words::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  bottom: calc(-1 * var(--s-5));
+  width: calc(100% + 2.6em + var(--gutter));
+  height: calc(100% + 2.2em + var(--s-5));
+  z-index: -1;
+  background: radial-gradient(farthest-side at 0% 100%, rgb(5 7 13 / 0.97) 0, rgb(5 7 13 / 0.95) 52%, rgb(5 7 13 / 0.7) 74%, rgb(5 7 13 / 0) 100%);
+  pointer-events: none;
+}
+/* The same for the city's label on the still: night under it, solid behind the words and soft at
+   the edge, so no lamp shows through the type and none is left as a grey ghost. */
+.earth.is-still .earth__tag::before {
+  content: '';
+  position: absolute;
+  inset: 0.1rem -0.35rem 0.1rem -0.5rem;
+  z-index: -1;
+  border-radius: 0.9rem;
+  background: rgb(5 8 17);
+  box-shadow: 0 0 0.9rem 0.7rem rgb(5 8 17);
+  pointer-events: none;
+}
+/* Two classes, so these win over the display voice's own size and leading wherever the sheets land. */
+.earth .earth__in {
+  font-size: 1em;
+  line-height: 1.06;
+  margin-left: -0.03em;
+  text-wrap: nowrap;
+}
+/* The key: the three voices in the reading size, each ending in a sample of its line. The samples
+   stand in one column, so the three lines leave the words together and the drawing carries each
+   on to the city. No rule runs under the words. */
+.earth .earth__key {
+  display: grid;
+  grid-template-columns: max-content var(--swatch);
+  column-gap: 0.7rem;
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-stretch: 100%;
+  font-weight: 450;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--fg);
+  --swatch: 2.75rem;
+}
+.earth__line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  white-space: nowrap;
+}
+.earth__swatch {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  overflow: visible;
+}
+.earth__in {
+  pointer-events: auto;
+  color: var(--fg);
+}
+/* The field needs script. Without it the same words open the list of cities. */
+.js .earth__in--plain,
+html:not(.js) .earth__in--find {
+  display: none;
+}
+.earth__in label {
+  margin-right: 0.24em;
+}
+.earth__in input {
+  appearance: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  width: min(6.6em, calc(100vw - 2 * var(--gutter) - 1.2em));
+  height: 1.06em;
+  /* The fourth rule is plain and waits to be written on. */
+  background-image: linear-gradient(var(--fg-3), var(--fg-3));
+  background-size: 100% 0.03em;
+  background-position: 0 calc(100% - 0.085em);
+  background-repeat: no-repeat;
+  caret-color: var(--sodium);
+}
+.earth__in input::placeholder {
+  color: var(--fg-3);
+  opacity: 1;
+  transition: color 0.3s;
+}
+.earth__in input:hover::placeholder {
+  color: var(--fg-2);
+}
+/* Focus in the field: the rule under it turns to the caret's colour and thickens. No ring. */
+.earth__in input:focus {
+  outline: none;
+  background-image: linear-gradient(var(--sodium), var(--sodium));
+  background-size: 100% 0.045em;
+}
+.earth__in a {
+  color: var(--fg);
+  text-decoration: none;
+}
+/* The one line of instruction, under the headline it belongs to. */
+.earth .earth__hint {
+  margin-top: 1.05rem;
+  color: var(--fg-2);
+  font-size: var(--t-small);
+  text-wrap: balance;
+}
+.earth__hint span {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .earth__hint-fine {
+    display: inline !important;
+  }
+}
+@media (pointer: coarse) {
+  .earth__hint-coarse {
+    display: inline !important;
+  }
+}
+.earth:has(.earth__globe:focus-visible) .earth__hint span,
+.earth.is-still .earth__hint span,
+html:not(.js) .earth__hint span {
+  display: none !important;
+}
+.earth:has(.earth__globe:focus-visible):not(.is-still) .earth__hint .earth__hint-keys,
+.earth.is-still .earth__hint .earth__hint-still {
+  display: inline !important;
+}
+/* No city with a page in view: the instruction says so, and names the nearest one, which turns the Earth to it. */
+.earth.is-empty:not(.is-still) .earth__hint span,
+.earth.is-empty:has(.earth__globe:focus-visible):not(.is-still) .earth__hint .earth__hint-keys {
+  display: none !important;
+}
+.earth.is-empty:not(.is-still) .earth__hint span.earth__hint-none {
+  display: inline !important;
+}
+.earth__hint button {
+  font: inherit;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  padding: 0.7rem 0;
+  margin: -0.7rem 0;
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.earth__hint button:focus-visible {
+  outline: 2px solid var(--sodium);
+  outline-offset: 3px;
+}
+
+/* The matches rise from the field, over the headline, which steps back for them. */
+.earth__hits {
+  position: absolute;
+  left: 1.18em;
+  right: 0;
+  bottom: calc(1.3em + 2.4rem);
+  display: flex;
+  flex-direction: column-reverse;
+  pointer-events: auto;
+  min-width: 7em;
+}
+.earth__hits:empty {
+  display: none;
+}
+.earth__hits li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.earth__hits b {
+  font-family: var(--font-sans);
+  font-stretch: 96%;
+  font-weight: 500;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  transition: color 0.25s;
+}
+.earth__hits .label {
+  color: var(--fg-3);
+}
+.earth__hits .go {
+  font-size: 0.8125rem;
+  opacity: 0;
+  width: 0.4em;
+  transition:
+    width 0.5s var(--ease-swift),
+    opacity 0.2s;
+}
+/* The match that Enter opens: full white, its place named in the lighter voice, and the mark drawn out. */
+.earth__hits [aria-selected='true'] b {
+  color: var(--fg);
+}
+.earth__hits [aria-selected='true'] .label {
+  color: var(--fg-2);
+}
+.earth__hits [aria-selected='true'] .go {
+  opacity: 1;
+  width: 2.9em;
+  color: var(--sodium);
+}
+.earth__hits .none {
+  cursor: default;
+  color: var(--fg-2);
+  align-items: center;
+}
+/* While a name is being typed the headline steps out, so the matches are read on plain night
+   and nothing hangs from words that are not there. The city found is named on the globe. */
+.earth.is-finding .earth__key,
+.earth.is-finding .earth__ties {
+  visibility: hidden;
+}
+
+/* ---------- The three lines, and the city they run to ---------- */
+/* Neither is there before the lights: a label has nothing to point at on a dark Earth. */
+.earth__ties,
+.earth__tag {
+  opacity: var(--lit, 0);
+}
+.earth__ties {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+/* The key's samples are drawn exactly as the lines they start (no weight of their own, so each
+   voice's rule below sets the colour and the dashes). */
+.tie,
+:where(.earth__swatch line) {
+  fill: none;
+  stroke-width: 1.5;
+  stroke: var(--c-official);
+}
+.tie--news {
+  stroke: var(--c-news);
+  stroke-dasharray: 8 6;
+}
+.tie--search {
+  stroke: var(--c-search);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 6.4;
+}
+.earth__tag[hidden] {
+  display: none;
+}
+/* The one city label. It is a label, so it is set in the sans. The lamps under it are put out in the picture. */
+.earth__tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.35rem 0.2rem;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+  visibility: hidden;
+  will-change: transform;
+  /* The fall is the answer to a tap. A phone's own grey flash over the label would be a second one. */
+  -webkit-tap-highlight-color: transparent;
+}
+.earth__tag.is-on {
+  visibility: visible;
+}
+.earth__tag b {
+  font-family: var(--font-sans);
+  font-stretch: 96%;
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.earth__tag .label {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg-2);
+}
+.earth__tag .ul {
+  color: var(--sodium);
+}
+/* Focus on the name: the mark draws out and a rule is set under the name, as under the headline. */
+.earth__tag:focus-visible {
+  outline: none;
+}
+.earth__tag:hover b,
+.earth__tag:focus-visible b {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--sodium);
+}
+.earth__tag .go {
+  color: var(--sodium);
+}
+.earth__note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  color: var(--fg);
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+  border-radius: 0.5rem;
+  background: rgb(5 7 13 / 0.88);
+  box-shadow: 0 0 0.9rem 0.7rem rgb(5 7 13 / 0.88);
+}
+.earth__note.is-on {
+  visibility: visible;
+}
+
+/* ---------- The fall: the words leave, and the picture is all there is ---------- */
+.earth.is-diving .earth__words,
+.earth.is-diving .earth__note {
+  opacity: 0;
+  transition: opacity 0.4s linear;
+}
+.earth.is-falling .earth__ties,
+.earth.is-falling .earth__tag {
+  display: none;
+}
+
+@media (max-width: 46rem) {
+  .earth {
+    --say: clamp(2.1rem, 10.6vw, 4rem);
+  }
+  /* A phone keeps the key's rows close, so the words stay under a quarter of the screen. */
+  .earth .earth__key {
+    line-height: 1.4;
+    margin-bottom: var(--s-2);
+  }
+  .earth .earth__hint {
+    margin-top: 0.8rem;
+  }
+  .earth__words {
+    right: var(--gutter);
+    bottom: var(--s-5);
+  }
+  /* A phone's words run the width of the window, so the night comes up from the whole bottom edge. */
+  .earth__words::before {
+    width: 100vw;
+    height: calc(100% + 5rem + var(--s-5));
+    background: linear-gradient(to top, rgb(5 7 13 / 0.95) 0, rgb(5 7 13 / 0.9) 62%, rgb(5 7 13 / 0) 100%);
+  }
+  .earth__in input {
+    width: calc(100% - 1.2em);
+  }
+  /* Two lines to a match: its name with the mark, then where it is or what it opens. */
+  .earth__hits li {
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
+  .earth__hits .go {
+    order: 1;
+    margin-left: 0;
+  }
+  .earth__hits .label {
+    order: 2;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .earth__tag b {
+    font-size: 1.125rem;
+  }
+}
+
+/* A phone held sideways is wider than it is tall and well under 36rem high. With the floor at the
+   top of this sheet, the key and the search field began below the first screen and the page
+   opened on the Earth alone (the audit's second run, 2026-12-10). There the floor drops to
+   22.5rem. At that height the city's label has a place between the masthead and the words in
+   every window measured (at 21rem it has none in a narrow one and lands on the masthead), and the
+   search field is on the first screen of a window 305px high or more. A small phone on its side is also narrow enough for the phone's
+   headline, which grows with the width and would take a fifth of so short a window with its one
+   line, so it takes the smallest size of the wide layout's headline. */
+@media (orientation: landscape) and (max-height: 35.99rem) {
+  .earth {
+    min-height: 22.5rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) {
+  .earth {
+    --say: 2.5rem;
+  }
+}

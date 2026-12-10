@@ -1,0 +1,87 @@
+---
+// How it works, in plain words. Its one moment is a stave that assembles itself through the
+// pipeline's real steps as the reader scrolls (components/Assemble.astro). The technical
+// account is /methods/technical/.
+import '../../styles/page.css';
+import Assemble from '../../components/Assemble.astro';
+import HeadLines from '../../components/HeadLines.astro';
+import Num from '../../components/Num.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadMethods, type Fact } from '../../lib/data';
+import { example } from '../../lib/example';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+// The example: the first city, in the order the city index lists them, whose lead issue (picked by
+// lib/finding.ts) draws the most voices. Picked by rule, never by hand.
+const ex = example();
+const pick = ex && { c: ex.city, f: ex.finding };
+const n = (f: Fact, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0, ...extra });
+const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
+---
+
+<Base title="How it works" description="How OurCityHealth sets official statistics, local news and searches side by side for each issue, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
+  <div class="pg">
+    <header class="pg-head pg-head--fill">
+      <h1 class="display pg-title">How it works</h1>
+      <p class="pg-lede">
+        For each issue in a city, the site sets three voices side by side: what official statistics say, what local news covers and what people search for. Scroll to build one stave from {pick ? `${pick.c.name}'s` : 'a city’s'} own figures.
+      </p>
+      {/* Where the build starts: the published figure alone, with no words. */}
+      {pick ? <HeadLines city={pick.c} issue={pick.f!.issue} official /> : <div class="pg-lines" />}
+      <span id="opened" hidden></span>
+    </header>
+
+    {pick && <Assemble city={pick.c} issue={pick.f!.issue} />}
+
+    <section class="pg-block" aria-labelledby="gates-h" data-reveal>
+      <h2 id="gates-h">When a voice is shown</h2>
+      <div class="prose">
+        <p>A voice is shown for a city only when it passes checks written down before any city was scored. A voice that fails is left out, and the page says why.</p>
+        <h3>Official statistics</h3>
+        <p>
+          {m.official.years && (<>At least <Num n={n(m.official.years)} /> years of figures, </>)}updated when the publisher said it would be{m.official.grace && (<> (with <Num n={n(m.official.grace)} /> month of grace)</>)}, with the source and its terms of use recorded and any breaks in the series marked. A series past its expected update is hidden and listed on the <a href={`${base}/status/`}>status page</a>.
+        </p>
+        <h3>Local news</h3>
+        <p>
+          {m.news.outlets && (<>At least <Num n={n(m.news.outlets)} /> local outlets present every month{m.news.since && (<> since <Traced t={m.news.since} /></>)}</>)}
+          {m.news.items && (<>, a median of at least <Num n={n(m.news.items)} /> stories a month</>)}
+          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}
+        </p>
+        <h3>Search</h3>
+        <p>
+          The search area has to be the city or its named metro area. A country or region does not count, so where the only figures cover a wider area, search is left out.{m.search.zeroShare && (<> A set of searches with no recorded interest in more than <Num n={pctN(m.search.zeroShare)} /> of months is too sparse to draw.</>)}
+        </p>
+        {!m.gatesFrozen && <p><strong>Preview.</strong> These checks are still being calibrated on the first cities. Until they are fixed, a voice that has not passed every check is drawn with a note that a check is still open.</p>}
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="never-h" data-reveal>
+      <h2 id="never-h">What it never does</h2>
+      <div class="prose">
+        <ul>
+          <li>No number is written by a language model. Code computes every figure from a stored data file, and a test fails the build if any number on a page cannot be traced back to one.</li>
+          <li>No overall score. A city is never summed up in one number, and cities are only put in order on one measure at a time, where every city is measured the same way.</li>
+          <li>No causes. Where the voices part, the site says what moved and when, never why.</li>
+          <li>No blame. A gap between what is measured and what is talked about can have many reasons, and none of them is assumed.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="further-h" data-reveal>
+      <h2 id="further-h">Read further</h2>
+      <ul class="pg-list">
+        <li><a href={`${base}/methods/technical/`}><span class="ul">Methods, in full</span></a><span class="pg-list__meta">The arithmetic, every check and its threshold, the models used and the study the site grew out of.</span></li>
+        <li><a href={`${base}/limits/`}><span class="ul">What it cannot tell you</span></a></li>
+        <li><a href={`${base}/data/`}><span class="ul">Data and downloads</span></a></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/assemble.ts';
+  import { scrollReveal } from '../../scripts/reveal';
+  scrollReveal([...document.querySelectorAll<HTMLElement>('[data-reveal]')]);
+</script>

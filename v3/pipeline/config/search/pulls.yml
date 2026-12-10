@@ -1,0 +1,44 @@
+# How search data are pulled from Google Trends for cities outside the fall study.
+# The three study cities keep the study's data and its 12-set requests until Thread 9.
+
+source: Google Trends, downloaded from the website as CSV files
+# Every pull of a request uses exactly this range, so pulls can be averaged.
+# Trends returns monthly values for ranges longer than five years.
+date_range: "2004-01-01 2026-11-30"
+hl: en-US
+# Each request compares five term sets (Trends' limit). Every request carries the reference
+# set, and each set's value is divided by the reference in the same request (the study's
+# Appendix B). Every search issue appears in exactly one request besides the reference.
+reference_set: economy
+requests:
+  A: [economy, safety, housing, transport, environment]
+  B: [economy, health, education, cost_of_living, governance]
+# Trends samples its data, so the same request gives slightly different numbers on different
+# days. Each request is pulled on separate days and the ratios averaged (the study used 2).
+pulls_target: 3
+pulls_min: 2
+min_hours_between_pulls: 20
+max_terms_per_set: 6
+# Google answered "Error 400 (Bad Request)" to Brussels request B (2026-12-07), whose longest
+# comparison is 122 characters; every request that worked kept to 100 or fewer. Terms are
+# dropped from the end of a set until it fits.
+max_item_chars: 100
+# A set's own index (the second form of the series for alignment) is left out when its median
+# monthly value is below this. Trends reports whole numbers, so a value v carries a rounding
+# error of up to 0.5 / v; at 10 that is 5%. Below it, a small set's yearly change is mostly
+# rounding (New York Housing reads 1, 1.5, 2, 3 over 22 years). Fixed from that reason, before
+# any band was looked at with it.
+index_min_median: 10
+# In a shared request the largest set fixes the scale, so most sets' own index is too coarse
+# to clear index_min_median (about three in four on the first pulls). A request with one set
+# gives that set its own 0 to 100 scale. These index requests run after every shared request has
+# pulls_min pulls, biggest cities first, and the two study cities with a matching area (Hong
+# Kong, New York) go first with the study's term sets. A set's index comes from its own
+# request once that has pulls_min pulls, and from the shared request until then.
+index_requests: true
+index_study_cities: {hk: hong-kong, nyc: new-york}
+# Pause between requests in one round on the Mac, in seconds (random in this range).
+wait_seconds: [20, 40]
+# Marked breaks for every Trends series (the study's breaks table).
+breaks_all:
+  - {years: [2011, 2016, 2022], note: "Google changed how Trends collects data on 1 January of these years."}

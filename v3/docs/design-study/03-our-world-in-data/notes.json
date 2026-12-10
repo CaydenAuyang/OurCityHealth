@@ -1,0 +1,149 @@
+{
+  "site": "03-our-world-in-data",
+  "urls_visited": [
+    "https://ourworldindata.org/",
+    "https://ourworldindata.org/grapher/life-expectancy"
+  ],
+  "page_title": "Our World in Data",
+  "capture_date": "2026-12-07",
+  "screenshots": [
+    "01-top.jpg",
+    "02-mid.jpg",
+    "03-detail.jpg",
+    "04-mobile.jpg"
+  ],
+  "capture_setup": "Ego Lite (Chromium). Desktop 1280x800 and mobile 390x844, device scale factor 1, viewport only, JPEG quality 50, browser cache disabled. Mobile used touch emulation and an iPhone Safari user agent.",
+  "measured": {
+    "measured_on": "https://ourworldindata.org/ (home page); the chart page is measured separately under chart_page_measured",
+    "fonts": {
+      "heading": {
+        "selector": "h2.h1-semibold.span-cols-6",
+        "text": "Research and data to make progress against the world’s largest problems.",
+        "fontFamily": "\"Playfair Display\", Georgia, \"Times New Roman\", \"Liberation Serif\", serif",
+        "fontSize": "32px",
+        "fontWeight": "600",
+        "lineHeight": "40px",
+        "color": "rgb(247, 192, 32)"
+      },
+      "body": {
+        "selector": "p.homepage-intro__featured-work-description.body-3-medium",
+        "text": "Understanding what drives AI progress requires data on the computing power going",
+        "fontFamily": "Lato, \"Helvetica Neue\", Helvetica, Arial, \"Liberation Sans\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "500",
+        "lineHeight": "21px",
+        "color": "rgb(29, 61, 99)"
+      },
+      "numberOrChartLabel": null
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(29, 61, 99)"
+      },
+      "main": {
+        "selector": "body.exp-latest-data-insights-v1--grid",
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(29, 61, 99)"
+      }
+    },
+    "canvas": {
+      "present_on_load": false,
+      "count_on_load": 0,
+      "contexts_created": [],
+      "webgl": false
+    },
+    "scrolling": {
+      "verdict": "native: the wheel scrolls the document directly",
+      "wheel_test": {
+        "scroll_y_before": 0,
+        "scroll_y_after": 400,
+        "wheel_delta": 400
+      },
+      "smooth_scroll_libraries_detected": [],
+      "non_passive_wheel_listeners": 0,
+      "html_overflow_y": "auto",
+      "body_overflow_y": "visible"
+    },
+    "transfer_bytes": {
+      "scripts": 1077820,
+      "script_files": 4,
+      "all_resources_including_document": 2087145,
+      "document": 37428,
+      "resource_entries": 44,
+      "entries_reporting_zero_size": 10,
+      "when": "after the top of the page settled and one scroll to the mid section"
+    },
+    "largest_contentful_paint_ms": 284,
+    "caveats": "Transfer sizes come from performance.getEntriesByType('resource') plus the navigation entry. Cross-origin files without a Timing-Allow-Origin header report 0 bytes, so totals are a lower bound. LCP is null where the browser reported no entry."
+  },
+  "observations": [
+    "Every chart is titled as a plain statement in a serif face with a one-line definition under it (\"Period life expectancy is the number of years...\"), axis values carry their unit (\"80 years\"), and series are labelled directly at the line ends instead of in a separate legend.",
+    "Hovering the line chart draws a vertical rule at the year and opens a white tooltip with the year on top and every selected series listed with its colour swatch and value (\"Oceania 73.6 years\"), sorted high to low.",
+    "Sources are printed under every chart as a linked \"Data source:\" line plus the chart's URL and CC BY licence, the Data Insight cards on the home page repeat this in small type, and the chart page has a Long-run data panel and Related research section below the chart.",
+    "Navigation is a dark top bar (Browse by topic, Data, Latest, Resources, About, Donate) with a row of popular-topic pills under it, a large search box on the home page with counts of charts, topic pages, data explorers and articles, and on the chart page Table, Map, Line and Bar tabs plus a country picker with current values on the right.",
+    "Motion is limited to controls: the chart page has a play button and a 1770 to 2023 year slider under the chart, and I saw no scroll-driven animation on either page.",
+    "On mobile the top bar collapses to a menu icon, the topic pills scroll sideways, the search box and counts shrink to one line (\"14,396 charts across 126 topics\"), and the home page cards become a sideways-scrolling row."
+  ],
+  "chart_page_measured": {
+    "url": "https://ourworldindata.org/grapher/life-expectancy",
+    "page_title": "Life expectancy",
+    "fonts": {
+      "heading": {
+        "selector": "h1",
+        "text": "Life expectancy",
+        "fontFamily": "\"Playfair Display\", Georgia, \"Times New Roman\", \"Liberation Serif\", serif",
+        "fontSize": "25px",
+        "fontWeight": "600",
+        "lineHeight": "30px",
+        "color": "rgb(45, 46, 45)"
+      },
+      "body": {
+        "selector": "p",
+        "text": "Period life expectancy is the number of years the average person born in a certa",
+        "fontFamily": "Lato, \"Helvetica Neue\", Helvetica, Arial, \"Liberation Sans\", sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "19.2857px",
+        "color": "rgb(91, 91, 91)"
+      },
+      "numberOrChartLabel": {
+        "selector": "text",
+        "text": "1770",
+        "fontFamily": "Lato, \"Helvetica Neue\", Helvetica, Arial, \"Liberation Sans\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "16px",
+        "color": "rgb(91, 91, 91)"
+      }
+    },
+    "colors": {
+      "html": {
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "body": {
+        "background": "rgb(255, 255, 255)",
+        "text": "rgb(29, 61, 99)"
+      },
+      "main": {
+        "selector": "main",
+        "background": "rgba(0, 0, 0, 0)",
+        "text": "rgb(29, 61, 99)"
+      }
+    },
+    "canvas": {
+      "count_on_load": 0,
+      "webgl": false
+    },
+    "transfer_bytes": {
+      "scripts": 1076910,
+      "all_resources_including_document": 1619608,
+      "document": 23888,
+      "entries_reporting_zero_size": 8
+    },
+    "largest_contentful_paint_ms": 1040
+  }
+}

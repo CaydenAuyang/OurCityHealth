@@ -1,0 +1,81 @@
+# Candidate sources for official data, one request each, run from GitHub Actions to see which
+# answer without a key and in what format. Results go to runs/official/probe.json and feed the
+# feasibility reports in v3/docs/feasibility/. A probe stores only the status, size and the first
+# few hundred characters of each answer.
+probes:
+  # ---------------------------------------------------------------- global
+  - {family: global, id: worldbank_wdi, url: "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=50&date=2024"}
+  - {family: global, id: worldbank_wdi_source, url: "https://api.worldbank.org/v2/sources/2?format=json"}
+  - {family: global, id: who_gho, url: "https://ghoapi.azureedge.net/api/SDGPM25?$top=3"}
+  - {family: global, id: who_gho_road, url: "https://ghoapi.azureedge.net/api/RS_198?$top=3"}
+  - {family: global, id: ilostat, url: "https://rplumber.ilo.org/data/indicator/?id=UNE_DEAP_SEX_AGE_RT_A&ref_area=GBR&format=.csv"}
+  - {family: global, id: oecd_sdmx_dataflows, url: "https://sdmx.oecd.org/public/rest/dataflow/OECD.CFE.EDS?detail=allstubs"}
+  - {family: global, id: unodc, url: "https://dataunodc.un.org/dp-intentional-homicide-victims"}
+  - {family: global, id: ghsl_ucdb, url: "https://ghsl.jrc.ec.europa.eu/ghs_stat_ucdb2015mt_r2019a.php"}
+  # ---------------------------------------------------------------- United States
+  - {family: us, id: fred_laus_city, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=LAUCT064400000000003"}
+  - {family: us, id: fred_laus_county, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=LAUCN060370000000003"}
+  - {family: us, id: fred_cpi_metro, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURS49ASA0"}
+  - {family: us, id: fred_rent_metro, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURS49ASEHA"}
+  - {family: us, id: bls_api_v1, url: "https://api.bls.gov/publicAPI/v1/timeseries/data/LAUCT064400000000003"}
+  - {family: us, id: bls_api_v2_nokey, url: "https://api.bls.gov/publicAPI/v2/timeseries/data/LAUCT064400000000003"}
+  - {family: us, id: bls_download_la_area, url: "https://download.bls.gov/pub/time.series/la/la.area"}
+  - {family: us, id: bls_download_cu_area, url: "https://download.bls.gov/pub/time.series/cu/cu.area"}
+  - {family: us, id: census_gazetteer_places, url: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_place_national.zip"}
+  - {family: us, id: census_acs1_api, url: "https://api.census.gov/data/2023/acs/acs1?get=NAME,B25064_001E&for=place:44000&in=state:06"}
+  - {family: us, id: census_acs1_api_2010, url: "https://api.census.gov/data/2010/acs/acs1?get=NAME,B25064_001E&for=place:44000&in=state:06"}
+  - {family: us, id: epa_airdata_cbsa, url: "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_2024.zip"}
+  - {family: us, id: epa_airdata_index, url: "https://aqs.epa.gov/aqsweb/airdata/download_files.html"}
+  - {family: us, id: fbi_cde_demo_key, url: "https://api.usa.gov/crime/fbi/cde/agency/byStateAbbr/NY?API_KEY=DEMO_KEY"}
+  - {family: us, id: nhtsa_fars, url: "https://crashviewer.nhtsa.dot.gov/CrashAPI/analytics/GetInjurySeverityCounts?fromCaseYear=2020&toCaseYear=2021&state=36&format=json"}
+  - {family: us, id: cdc_places, url: "https://data.cdc.gov/resource/dxpw-cm5u.json?$limit=2"}
+  - {family: us, id: nyc_open_data, url: "https://data.cityofnewyork.us/resource/qgea-i56i.json?$limit=1"}
+  - {family: us, id: ny_open_data, url: "https://data.ny.gov/resource/dh9m-5v4d.json?$limit=1"}
+  # ---------------------------------------------------------------- United Kingdom
+  - {family: uk, id: nomis_claimant_def, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.def.sdmx.json"}
+  - {family: uk, id: nomis_claimant_data, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1.data.csv?geography=TYPE424&date=latest&gender=0&age=0&measure=2&measures=20100&select=date_name,geography_name,geography_code,obs_value&recordlimit=5"}
+  - {family: uk, id: nomis_aps_def, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.def.sdmx.json"}
+  - {family: uk, id: ons_api_datasets, url: "https://api.beta.ons.gov.uk/v1/datasets?limit=5"}
+  - {family: uk, id: ons_website, url: "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms"}
+  - {family: uk, id: police_uk, url: "https://data.police.uk/api/crime-last-updated"}
+  - {family: uk, id: fingertips, url: "https://fingertips.phe.org.uk/api/indicator_metadata/csv/by_indicator_id?indicator_ids=90366"}
+  - {family: uk, id: dft_road_safety, url: "https://data.dft.gov.uk/road-accidents-safety-data/dft-road-casualty-statistics-collision-last-5-years.csv"}
+  - {family: uk, id: dfe_ees_api, url: "https://api.education.gov.uk/statistics/v1/publications?page=1&pageSize=3"}
+  - {family: uk, id: london_datastore, url: "https://data.london.gov.uk/api/action/package_show?id=mps-recorded-crime-geographic-breakdown-exy3m"}
+  - {family: uk, id: defra_uk_air, url: "https://uk-air.defra.gov.uk/data/data_selector"}
+  - {family: uk, id: laqn_api, url: "https://api.erg.ic.ac.uk/AirQuality/Information/Groups/Json"}
+  # ---------------------------------------------------------------- Hong Kong (refresh of the study's sources)
+  - {family: hk, id: censtatd_api, url: "https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1"}
+  - {family: hk, id: data_gov_hk, url: "https://data.gov.hk/en-data/api/3/action/package_show?id=hospital-hadata-sop-waiting-time"}
+  - {family: hk, id: td_csv, url: "https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv"}
+  # ---------------------------------------------------------------- others
+  - {family: eu, id: eurostat_urb_clma, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN&cities=DE001C"}
+  - {family: eu, id: eurostat_urb_cenv, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_cenv?format=JSON&lang=EN&cities=DE001C"}
+  - {family: eu, id: eurostat_metro_unemp, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/met_lfu3rt?format=JSON&lang=EN&geo=DE300M"}
+  - {family: eu, id: eurostat_hicp, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?format=JSON&lang=EN&geo=DE&coicop=CP00&sinceTimePeriod=2025-01"}
+  - {family: ca, id: statcan_wds, url: "https://www150.statcan.gc.ca/t1/wds/rest/getSeriesInfoFromVector?vectors=2062815"}
+  - {family: ca, id: statcan_csv, url: "https://www150.statcan.gc.ca/t1/tbl1/en/dtl!downloadDbLoadingData-nonTraduct.action?pid=1410038001&latestN=5&startDate=&endDate=&csvLocale=en&selectedMembers=%5B%5B1%5D%2C%5B1%5D%2C%5B1%5D%2C%5B1%5D%5D"}
+  - {family: au, id: abs_sdmx, url: "https://data.api.abs.gov.au/rest/dataflow/ABS/CPI"}
+  - {family: jp, id: estat, url: "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?searchWord=unemployment"}
+  - {family: sg, id: singstat, url: "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M182332?limit=3"}
+  - {family: br, id: ibge_sidra, url: "https://apisidra.ibge.gov.br/values/t/4099/n1/all/v/4099/p/last%201"}
+  - {family: mx, id: inegi, url: "https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR/444612/es/0700/false/BIE/2.0/?type=json"}
+  - {family: cn, id: nbs, url: "https://data.stats.gov.cn/english/easyquery.htm?m=QueryData&dbcode=csnd&rowcode=reg&colcode=sj&wds=%5B%5D&dfwds=%5B%5D"}
+  - {family: in, id: data_gov_in, url: "https://api.data.gov.in/lists?format=json"}
+  - {family: kr, id: kosis, url: "https://kosis.kr/openapi/statisticsList.do?method=getList&format=json"}
+  - {family: de, id: destatis_genesis, url: "https://www-genesis.destatis.de/genesisWS/rest/2020/helloworld/logincheck?username=GAST&password=GAST"}
+  - {family: fr, id: insee_melodi, url: "https://api.insee.fr/melodi/catalog/all"}
+  # ---------------------------------------------------------------- second round
+  - {family: us, id: fred_unrate, url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE"}
+  - {family: us, id: bls_api_v1_cpi, url: "https://api.bls.gov/publicAPI/v1/timeseries/data/CUURS49ASA0"}
+  - {family: us, id: fbi_cde_summarized, url: "https://api.usa.gov/crime/fbi/cde/summarized/agency/NY0303000/V?from=01-2015&to=12-2024&API_KEY=DEMO_KEY"}
+  - {family: us, id: census_acs1_2005, url: "https://api.census.gov/data/2005/acs/acs1?get=NAME,B25064_001E&for=place:44000&in=state:06"}
+  - {family: us, id: census_gazetteer_counties, url: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_counties_national.zip"}
+  - {family: us, id: epa_airdata_cbsa_1990, url: "https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_cbsa_1990.zip"}
+  - {family: uk, id: nomis_aps_variables, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5/variable.def.sdmx.json?search=*unemployment*"}
+  - {family: uk, id: nomis_la_birmingham, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_162_1/geography/TYPE424.def.sdmx.json?search=birmingham"}
+  - {family: uk, id: nomis_aps_sample, url: "https://www.nomisweb.co.uk/api/v01/dataset/NM_17_5.data.csv?geography=TYPE424&date=latest&variable=84&measures=20599,21001&select=date_name,geography_name,geography_code,variable_name,measures_name,obs_value&recordlimit=6"}
+  - {family: uk, id: fingertips_le_data, url: "https://fingertips.phe.org.uk/api/all_data/csv/by_indicator_id?indicator_ids=90366&child_area_type_id=502"}
+  - {family: eu, id: eurostat_urb_clma_all, url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clma?format=JSON&lang=EN&indic_ur=EC1020I"}
+  - {family: global, id: worldbank_metadata, url: "https://api.worldbank.org/v2/sources/2/series/SL.UEM.TOTL.ZS/metadata?format=json"}
+  - {family: us, id: nyc_open_data_retry, url: "https://data.cityofnewyork.us/resource/qgea-i56i.json?$limit=1"}

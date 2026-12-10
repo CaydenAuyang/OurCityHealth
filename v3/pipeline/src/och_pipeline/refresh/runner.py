@@ -1,0 +1,328 @@
+"""The monthly run: move the date, fetch, extend, rebuild, record (Thread 9).
+
+Steps run in order and each records an outcome: ``updated``, ``unchanged``, ``skipped`` (its
+secrets are not stored, or nothing is due), or ``failed``. A failed step never stops the run:
+the date still moves and the data are still rebuilt, so every voice that is now past its
+expected update hides itself even in a month when a source is down. What failed is written to
+the run record, and the workflow turns each failure into a GitHub issue.
+
+Only ``build``, ``official-check`` and the checks the workflow runs afterwards (tests, site)
+keep the data pull request from merging itself: those are the ones that mean the new files
+could be wrong. A failed fetch only means some figures are as old as last month's.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from .. import config
+from ..jsonio import dumps
+
+PIPELINE = Path(__file__).resolve().parents[3]
+V3 = PIPELINE.parent
+DATA = V3 / "data"
+STATE = PIPELINE / "state" / "refresh.json"
+RUNS = PIPELINE / "runs" / "refresh"
+RELEASE = config.CONFIG_DIR / "release.yml"
+VOICES = ("official", "news", "search")
+# A failure here means the new files may be wrong, so the pull request waits for a person.
+BLOCKING = ("build", "official-check", "tests", "site")
+LOG_LINES = 60
+
+
+# ------------------------------------------------------------------ release
+def next_version(current: str, today: dt.date) -> str:
+    """``YYYY.MM.N``: N counts runs within the month, from 0."""
+    y, m, n = current.split(".")
+    if (int(y), int(m)) == (today.year, today.month):
+        return f"{today.year}.{today.month:02d}.{int(n) + 1}"
+    return f"{today.year}.{today.month:02d}.0"
+
+
+def bump_release(today: dt.date, path: Path = RELEASE) -> tuple[str, str]:
+    """Move ``as_of`` to today and step ``data_version``, keeping the file's comments."""
+    text = path.read_text(encoding="utf-8")
+    current = re.search(r'^data_version:\s*"([^"]+)"', text, re.M).group(1)
+    version = next_version(current, today)
+    text = re.sub(r"^data_version:.*$", f'data_version: "{version}"', text, count=1, flags=re.M)
+    text = re.sub(r"^as_of:.*$", f'as_of: "{today.isoformat()}"', text, count=1, flags=re.M)
+    path.write_text(text, encoding="utf-8")
+    return version, today.isoformat()
+
+
+# ------------------------------------------------------------------ helpers
+def secret_names() -> list[str]:
+    v = config.load("refresh")["voices"]
+    return sorted(
+        {s for x in v.values() for s in x.get("secrets", []) + x.get("optional_secrets", [])}
+    )
+
+
+# Fields of a service-account key that are not secret and appear in ordinary log lines (the
+# project id names every BigQuery table). Every other field is masked on its own.
+PUBLIC_FIELDS = {
+    "type",
+    "project_id",
+    "auth_uri",
+    "token_uri",
+    "auth_provider_x509_cert_url",
+    "universe_domain",
+}
+
+
+def _pieces(name: str, val: str) -> list[tuple[str, str]]:
+    """What to mask for one secret: the whole value, and for a JSON secret (the service-account
+    key) every string field on its own, plus each line and each escaped line of a multi-line
+    field such as ``private_key``. A log can show a field without the rest of the key."""
+    out = [(val, f"<{name}>")]
+    try:
+        doc = json.loads(val)
+    except (ValueError, TypeError):
+        doc = None
+    if isinstance(doc, dict):
+        for field, v in doc.items():
+            if not isinstance(v, str) or field in PUBLIC_FIELDS:
+                continue
+            label = f"<{name}.{field}>"
+            out.append((v, label))
+            out.append((json.dumps(v)[1:-1], label))  # as it appears inside JSON text
+            for line in v.splitlines():
+                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                    out.append((line.strip(), label))
+    return out
+
+
+def redact(text: str) -> str:
+    pieces = []
+    for name in secret_names():
+        val = os.environ.get(name, "")
+        if len(val) >= 6:
+            pieces += _pieces(name, val)
+    # Longest first, so a whole value is masked before the fields inside it.
+    for piece, label in sorted(pieces, key=lambda x: -len(x[0])):
+        if len(piece) >= 6:
+            text = text.replace(piece, label)
+    return text
+
+
+def tail(text: str, n: int = LOG_LINES) -> str:
+    return "\n".join(redact(text).rstrip().splitlines()[-n:])
+
+
+def sh(*args: str) -> tuple[int, str]:
+    """Run ``python -m och_pipeline <args>`` in the pipeline folder; return code and output."""
+    p = subprocess.run(
+        [sys.executable, "-m", "och_pipeline", *args],
+        cwd=PIPELINE,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return p.returncode, (p.stdout or "") + (p.stderr or "")
+
+
+def snapshot_hashes() -> dict:
+    from ..official import build as official_build  # noqa: PLC0415
+
+    return official_build.snapshot_hashes()
+
+
+def status_published(path: Path = DATA / "status.json") -> dict[str, bool]:
+    """``city/voice[/issue]`` -> published, from a status.json."""
+    if not path.exists():
+        return {}
+    s = json.loads(path.read_text(encoding="utf-8"))
+    out = {}
+    for cid, c in s["cities"].items():
+        for issue, x in (c.get("official") or {}).items():
+            out[f"{cid}/official/{issue}"] = bool(x["published"])
+        for voice in ("news", "search"):
+            if voice in c:
+                out[f"{cid}/{voice}"] = bool(c[voice]["published"])
+    return out
+
+
+def load_state() -> dict:
+    if STATE.exists():
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    return {"last_run": None, "data_version": None, "voices": {}}
+
+
+# ------------------------------------------------------------------ steps
+def step(name: str, outcome: str, summary: str, log: str = "") -> dict:
+    return {"step": name, "outcome": outcome, "summary": summary, "log": tail(log)}
+
+
+def missing_secrets(voice: str) -> list[str]:
+    need = config.load("refresh")["voices"][voice].get("secrets", [])
+    return [s for s in need if not os.environ.get(s)]
+
+
+def run_official() -> dict:
+    before = snapshot_hashes()
+    code_k, log_k = sh("official", "keys")
+    code, log = sh("official", "fetch")
+    log = log_k + "\n" + log
+    fails = [int(x) for x in re.findall(r"(\d+) failed download", log)]
+    changed = snapshot_hashes() != before
+    refused = re.findall(r"^(\w+_KEY): REFUSED", log_k, re.M)
+    if code != 0 or sum(fails) or refused:
+        why = []
+        if refused:
+            why.append("refused keys: " + ", ".join(refused))
+        if sum(fails):
+            why.append(f"{sum(fails)} failed download(s)")
+        if code != 0:
+            why.append(f"fetch exited {code}")
+        return step(
+            "official",
+            "failed",
+            "; ".join(why) + (" (some sources updated)" if changed else ""),
+            log,
+        )
+    unset = re.findall(r"^(\w+_KEY): not set", log_k, re.M)
+    note = f" (not set, sources left as they were: {', '.join(unset)})" if unset else ""
+    return step(
+        "official", "updated" if changed else "unchanged", "fetched every source" + note, log
+    )
+
+
+def run_news(as_of: str) -> dict:
+    missing = missing_secrets("news")
+    if missing:
+        return step(
+            "news",
+            "skipped",
+            "not run in GitHub Actions: secrets not stored: " + ", ".join(missing),
+        )
+    from . import news_monthly  # noqa: PLC0415
+
+    try:
+        # Every run proves the keys, so a revoked key or a missing role is found the month
+        # it breaks, not the month news next needs it.
+        keys = news_monthly.check_keys()
+        r = news_monthly.run(as_of)
+    except news_monthly.Skip as e:
+        return step("news", "unchanged", f"{e}; {keys}")
+    except Exception as e:  # noqa: BLE001  (any failure becomes an issue, never a crash)
+        import traceback  # noqa: PLC0415
+
+        return step("news", "failed", f"{type(e).__name__}: {e}", traceback.format_exc())
+    return step(
+        "news",
+        "updated",
+        f"added {', '.join(r['months'])} for {r['cities']} cities, {r['items']} items labeled "
+        f"(BigQuery ${r['bigquery_usd']:.2f}, labeling ${r['label_usd']:.2f})",
+    )
+
+
+def run_search() -> dict:
+    # Google Trends refuses cloud addresses, so pulls run on Cayden's Mac (Thread 6). The
+    # search voice keeps its last figures and hides itself once past its expected update.
+    code, log = sh("search", "status")
+    first = log.strip().splitlines()[0] if log.strip() else ""
+    return step(
+        "search",
+        "skipped",
+        "not run in GitHub Actions: Google Trends refuses cloud addresses; pulls run on the "
+        f"Mac and reach v3 through the search branch. Pull plan: {first}",
+    )
+
+
+def run_build() -> dict:
+    code, log = sh("build")
+    if code == 0:
+        code2, log2 = sh("validate")
+        code, log = code2, log + "\n" + log2
+    if code != 0:
+        return step("build", "failed", "build or contract validation failed", log)
+    for extra in (("official", "coverage"), ("official", "stale")):
+        c, lg = sh(*extra)
+        log += "\n" + lg
+        if c != 0:
+            return step("build", "failed", f"`{' '.join(extra)}` failed", log)
+    return step("build", "updated", "data rebuilt and valid", log)
+
+
+def run_check() -> dict:
+    code, log = sh("official", "check")
+    if code != 0:
+        return step("official-check", "failed", "values no longer match the publishers", log)
+    return step("official-check", "unchanged", "ten random values per source match", log)
+
+
+# ------------------------------------------------------------------ the run
+def run(today: dt.date) -> dict:
+    before = status_published()
+    version, as_of = bump_release(today)
+    steps = [step("release", "updated", f"as_of {as_of}, data version {version}")]
+    steps.append(run_official())
+    steps.append(run_news(as_of))
+    steps.append(run_search())
+
+    state = load_state()
+    state["last_run"] = as_of
+    state["data_version"] = version
+    for s in steps:
+        if s["step"] in VOICES:
+            v = state["voices"].setdefault(s["step"], {"last_updated": None})
+            v["this_run"] = s["outcome"]
+            if s["outcome"] == "updated" or "(some sources updated)" in s["summary"]:
+                v["last_updated"] = as_of
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(dumps(state), encoding="utf-8")
+
+    steps.append(run_build())
+    if steps[-1]["outcome"] != "failed":
+        steps.append(run_check())
+    after = status_published()
+    record = {
+        "data_version": version,
+        "as_of": as_of,
+        "steps": steps,
+        "checks": {},
+        "changes": {
+            "now_hidden": sorted(k for k, v in after.items() if not v and before.get(k)),
+            "now_shown": sorted(k for k, v in after.items() if v and not before.get(k, False)),
+        },
+    }
+    write_record(record)
+    return record
+
+
+def record_path(version: str) -> Path:
+    return RUNS / f"{version}.json"
+
+
+def write_record(record: dict) -> Path:
+    RUNS.mkdir(parents=True, exist_ok=True)
+    p = record_path(record["data_version"])
+    p.write_text(dumps(record), encoding="utf-8")
+    return p
+
+
+def latest_record() -> dict:
+    files = sorted(RUNS.glob("*.json"), key=lambda p: [int(x) for x in p.stem.split(".")])
+    if not files:
+        raise SystemExit("no refresh record in runs/refresh/")
+    return json.loads(files[-1].read_text(encoding="utf-8"))
+
+
+def failed(record: dict) -> list[dict]:
+    out = [s for s in record["steps"] if s["outcome"] == "failed"]
+    for name, c in record.get("checks", {}).items():
+        if c["outcome"] == "failed":
+            out.append(
+                {"step": name, "outcome": "failed", "summary": c["summary"], "log": c["log"]}
+            )
+    return out
+
+
+def blocked(record: dict) -> list[str]:
+    return [s["step"] for s in failed(record) if s["step"] in BLOCKING]

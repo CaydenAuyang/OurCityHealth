@@ -1,0 +1,13 @@
+language: zh-Hant-TW
+name: Chinese, traditional script (Taiwan)
+review: drafted, not checked by a speaker
+sets:
+  safety: [詐騙, 犯罪, 竊盜, 搶劫, 治安]
+  economy: [失業, 裁員, 找工作, 無薪假, 失業補助]
+  housing: [房價, 租屋, 房租, 社會住宅, 遊民]
+  transport: [塞車, 車禍, 捷運 故障, 交通事故, 停駛]
+  environment: [空汙, 空氣品質, PM2.5, 空氣汙染]
+  health: [急診, 流感, 掛號, 心理諮商]
+  education: [少子化, 教師荒, 廢校, 學費]
+  cost_of_living: [物價, 通膨, 油價, 電價, 漲價]
+  governance: [市長, 市議會, 貪污, 抗議, 罷免]

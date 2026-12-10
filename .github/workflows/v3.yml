@@ -1,0 +1,201 @@
+name: v3
+
+# Lints, tests and builds only v3/. The v2 workflows (tests.yml,
+# deploy-frontend.yml) are unchanged and still own main.
+
+on:
+  push:
+    branches: [v3, "v3-*", "claude/**"]
+    paths: ["v3/**", ".github/workflows/v3*.yml", "CLAUDE.md"]
+  pull_request:
+    branches: [v3, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  protected-paths:
+    # Work for v3 may only touch v3/, the v3 workflows and CLAUDE.md
+    # (BRIEF.md section 2, rule 2). Checked on pull requests into v3.
+    if: github.event_name == 'pull_request' && github.base_ref == 'v3'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fail if files outside v3/ changed
+        run: |
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed.txt
+          cat changed.txt
+          if grep -vE '^(v3/|\.github/workflows/v3(-[a-z]+)?\.yml$|CLAUDE\.md$)' changed.txt; then
+            echo "::error::These files are outside v3/. v1, v2 and main stay untouched until launch."
+            exit 1
+          fi
+
+  pipeline:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: v3/pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: v3/pipeline/pyproject.toml
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -v
+
+  official-data:
+    # Thread 4 (official data at scale). A backup route for downloads (the cloud can now fetch
+    # directly) and the monthly refresh's route. Runs only on a push whose commit message carries a tag such as
+    # "[official:probe]", "[official:fetch]" or "[official:fetch,check]". "fetch-us" or "check-us"
+    # limits a step to one adapter; "probe-hk_search" runs config/official/hk_search.yml;
+    # "build" and "coverage" rebuild v3/data and the coverage table.
+    # It downloads, rebuilds
+    # and commits the snapshots, logs and data files back to the same branch. Pushes made with
+    # GITHUB_TOKEN do not start new workflow runs, so this cannot loop. Never on v3 or main: a
+    # squash or merge commit there can carry a thread's tag, and this job would commit to them.
+    if: >-
+      github.event_name == 'push'
+      && github.ref_name != 'v3' && github.ref_name != 'main'
+      && contains(github.event.head_commit.message, '[official:')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: v3/pipeline
+    env:
+      MSG: ${{ github.event.head_commit.message }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: v3/pipeline/pyproject.toml
+      - name: Install
+        run: pip install -e '.[dev]'
+      - name: Run the tagged steps
+        env:
+          # free data keys (GitHub Actions secrets); a missing one leaves that source unfetched
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+          BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+        run: |
+          tag=$(printf '%s' "$MSG" | grep -o '\[official:[a-z,_-]*\]' | head -1 | sed 's/\[official://; s/\]//')
+          echo "steps: $tag"
+          for step in $(echo "$tag" | tr ',' ' '); do
+            case "$step" in
+              probe|fetch|check|coverage|keys|names|stale|jumps) python -m och_pipeline official "$step" ;;
+              fetch-*|check-*) python -m och_pipeline official "${step%%-*}" --adapter "${step#*-}" ;;
+              probe-*) python -m och_pipeline official probe --name "${step#*-}" ;;
+              build) python -m och_pipeline build && python -m och_pipeline validate ;;
+              *) echo "::error::unknown step $step"; exit 1 ;;
+            esac
+          done
+      - name: Commit what changed
+        # also after a failed step, so the logs of a failed check are kept
+        if: always()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git add -A v3/
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Official data: results of the tagged run" \
+              -m "Run ${{ github.run_id }} on GitHub Actions."
+          git push origin "HEAD:${{ github.ref_name }}"
+
+  # The refresh (v3-refresh.yml) runs these same checks on its data pull requests, which
+  # start no CI. tests/test_refresh.py fails if a check here is missing there.
+  site:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: v3/site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v3/site/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Type check
+        run: npm run check
+      - name: Build
+        run: npm run build
+      # BRIEF.md section 2, rule 1: every number the built site shows must trace
+      # back to a value in v3/data/. See v3/docs/DATA_CONTRACT.md, "Trace test".
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: v3/pipeline/pyproject.toml
+      - name: Trace test
+        run: |
+          pip install -e ../pipeline
+          python -m och_pipeline validate
+          python -m och_pipeline trace --site dist
+      # BRIEF.md section 6: city and issue pages ship no WebGL, stay under the
+      # script budget, work from the keyboard and respect reduced motion.
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      # Share pictures are taken from the built site with the test browser (tools/share.mjs).
+      - name: Share pictures
+        run: npm run share
+      # Every link, file and #fragment on the site must exist, share pictures included (tools/links.mjs).
+      - name: Link check
+        run: npm run links -- --share
+      - name: Keyboard, reduced-motion and no-WebGL checks
+        run: npm test
+      # Largest paint under 2 s on a mid-range phone on 4G (Lighthouse's default
+      # mobile profile), layout shift under 0.05, script under 150 KB.
+      # Limits are in v3/site/lighthouserc.json.
+      - name: Lighthouse budgets
+        run: npx --yes @lhci/cli@0.16.1 autorun
+      # Launch blocker B3: on GitHub Pages the site is served under /OurCityHealth/. Build it
+      # there, as v3-deploy.yml does, and check that every link and share picture resolves
+      # under that base. Last, because it rebuilds dist/.
+      - name: Build under the Pages base
+        env:
+          OCH_SITE_URL: https://caydenauyang.github.io
+          OCH_BASE: /OurCityHealth/
+        run: npm run build
+      - name: Share pictures under the Pages base
+        env:
+          OCH_BASE: /OurCityHealth/
+        run: npm run share
+      - name: Link check under the Pages base
+        env:
+          OCH_BASE: /OurCityHealth/
+        run: npm run links -- --share
+      # Every run's report: which element was the largest paint, when it was painted
+      # and when each file arrived. Without them a failed budget can only be guessed at.
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: v3/site/.lighthouseci/reports
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

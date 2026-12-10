@@ -1,0 +1,92 @@
+---
+import '../../styles/page.css';
+import Num from '../../components/Num.astro';
+import PageHead from '../../components/PageHead.astro';
+import Traced from '../../components/Traced.astro';
+import Base from '../../layouts/Base.astro';
+import { loadMethods } from '../../lib/data';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const m = loadMethods();
+const what = m.validation.find((v) => v.what)?.what;
+const fp = m.study.fp;
+---
+
+<Base title="What it cannot tell you" description="The limits of OurCityHealth: what official figures, local news and search can and cannot show about a city.">
+  <div class="pg">
+    <PageHead title="What it cannot tell you" crumbs={[{ href: `${base}/methods/`, label: 'How it works' }, { label: 'Limits' }]}>
+      Every voice on this site has blind spots. These are the ones to keep in mind before reading anything into a line.
+    </PageHead>
+
+    <section class="pg-block pg-block--first" aria-labelledby="off-h">
+      <h2 id="off-h">Official figures</h2>
+      <div class="prose">
+        <ul>
+          <li>They cover different areas. One figure is for the city, another for its metro area, another for a wider region. Every figure says which area it covers.</li>
+          <li>Cities are measured in different ways. Two cities' unemployment rates from two different offices are not the same measure, so cities are only put in order where one source measures them all the same way.</li>
+          <li>They arrive late and are revised. The newest figure can be months old, and publishers correct earlier figures. A series past its expected update is hidden and listed on the <a href={`${base}/status/`}>status page</a>.</li>
+          <li>A count, such as crimes reported, depends on what is reported as well as on what happens.</li>
+          <li>Publishers change how they measure. Where the definition, the method or the area changed, figures before and after are not compared. Where a publisher only flags a break, the two figures are shown side by side and no rise or fall is called. A jump nobody marked can still slip through, so a sudden step in a line is a reason to check the source.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="news-h">
+      <h2 id="news-h">Local news</h2>
+      <div class="prose">
+        <ul>
+          <li>It is a fixed panel of local outlets, not all the news about a city. Outlets that are not in the record the site uses cannot be counted.</li>
+          <li>Stories are sorted into issues by language models. {what ? <Traced t={what} /> : 'The agreement figure compares models with each other, not with a person reading the stories.'}</li>
+          <li>A share of stories says what was covered, not whether the coverage was right or what it said.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="search-h">
+      <h2 id="search-h">Search</h2>
+      <div class="prose">
+        <ul>
+          <li>It follows a fixed set of searches for each issue, in the local language. People who search in other words, or not at all, are not counted.</li>
+          <li>The figures are shares, not numbers of people, and are drawn from a sample, so they wobble from one download to the next. The site averages several downloads.</li>
+          <li>Where the only figures cover a whole country or region, search is left out for that city.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="gap-h">
+      <h2 id="gap-h">Gaps between the voices</h2>
+      <div class="prose">
+        <ul>
+          <li>A gap says that the official figure and attention moved in opposite directions for a while. It does not say why, and there are many innocent reasons.</li>
+          <li>Search readings rest on the share of tracked searches alone until a second form of the measure is available. A share can move when searches on other issues move, so such a reading has had one check fewer than the others.</li>
+          <li>A reading of whether the voices move together is a correlation over many years. It says they tended to move together, not that one moved the other, and it can hide a short stretch in which they parted.</li>
+          {
+            m.gaps.provisional ? (
+              <li>The gap bands shown today use the measure from the study this site grew out of, and are marked provisional. A stricter rule is being built to replace them.</li>
+            ) : (
+              <>
+                <li>A gap is listed only after a test against chance, with false alarms held down across every city and issue tested.{m.gaps.caution && <> <Traced t={m.gaps.caution} /></>}</li>
+                <li>Even a listed gap is a reason to look, not a finding.</li>
+              </>
+            )
+          }
+          {
+            m.gaps.provisional && fp && (
+              <li>
+                When the study tested its method on made-up series with no link between them, <Num n={{ v: fp.wrong.v, from: [fp.wrong.ptr], derive: 'identity', decimals: 0 }} /> of <Num n={{ v: fp.trials.v, from: [fp.trials.ptr], derive: 'identity', decimals: 0 }} /> intervals still suggested one. So a single gap should be read as a reason to look, not as a finding.
+              </li>
+            )
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="pg-block" aria-labelledby="never-h">
+      <h2 id="never-h">What the site does not try to do</h2>
+      <div class="prose">
+        <p>It gives no overall score for a city, does not explain causes, does not forecast, and does not say what a city should do. It shows what was measured, what was covered and what was searched for, side by side.</p>
+        {!m.gatesFrozen && <p><strong>Preview.</strong> The publishing checks are still being calibrated. A voice shown now may be hidden when they are fixed.</p>}
+      </div>
+    </section>
+  </div>
+</Base>

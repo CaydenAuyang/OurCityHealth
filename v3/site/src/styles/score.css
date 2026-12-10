@@ -1,0 +1,707 @@
+/* The score: every stave of a city on one shared time axis (DESIGN.md sections 16 and 22).
+
+   Every stave is a thin row of one system, and all of them stay in view. Closed, a row is one
+   line, the official figure, with a small mark under it for each gap. The system opens at the
+   stave being read: the staves already read hold under the axis, the staves to come hold at the
+   foot of the window, and in the opening between them the stave is drawn large, with all its
+   voices, over its plain sentence. Plain sticky positioning, so it works the same without
+   script and with motion turned off. */
+.score--open {
+  /* One left edge for the names and one right edge for the line ends, shared by the axis,
+     every row and every open stave, so a month sits at the same place in all of them. */
+  --name-room: 8.5rem;
+  --label-room: 5.5rem;
+  /* Where running text starts. */
+  --text-left: var(--name-room);
+  /* The rows share a little over a quarter of the window, however many a city has. */
+  --row-min: 1.5rem;
+  --row: clamp(var(--row-min), calc(27svh / var(--n)), 2.125rem);
+  --head: 1.875rem;
+  /* Room above and below the rows for a line that leaves its row. */
+  --lip: 0.5rem;
+  --open: calc(100svh - var(--head) - 2 * var(--lip) - var(--n) * var(--row));
+  /* The stave drawn large in the opening. It takes what the opening has left once the measure's
+     name and the words under the stave have had their room, so in a short window the chart, the
+     figure and the notes are still in view together. */
+  --title-room: 2.75rem;
+  --words-room: 12.5rem;
+  --open-h: clamp(7.5rem, min(29svh, var(--open) - var(--title-room) - var(--words-room)), 17rem);
+  --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
+  position: relative;
+}
+/* On this page every jump lands by the score's own measures, not the site's. */
+html:has(.score--open) {
+  scroll-padding-top: 0;
+}
+/* Whole pixels where the browser can round, so no row sits between two. */
+@supports (width: round(down, 1.5px, 1px)) {
+  .score--open {
+    --row: round(down, clamp(var(--row-min), calc(27svh / var(--n)), 2.125rem), 1px);
+  }
+}
+/* With a mouse a row can be thinner than a finger needs, which gives a short window's opening its room. */
+@media (hover: hover) and (pointer: fine) {
+  .score--open {
+    --row-min: 1.125rem;
+  }
+}
+.score__system {
+  position: relative;
+  overflow: clip;
+}
+
+/* ---------- The year axis holds at the top of the window while the score scrolls ---------- */
+.score__axis {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--head);
+  padding: 0 var(--label-room) 0 var(--name-room);
+  background: var(--bg);
+  border-top: 1px solid var(--line-strong);
+}
+.score__axis-in {
+  position: relative;
+  height: 100%;
+  font-size: var(--t-micro);
+  font-stretch: 104%;
+  font-weight: 500;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.score__axis-in span {
+  position: absolute;
+  top: 50%;
+  transform: translate(0.4rem, -46%);
+  transition: opacity 0.12s linear;
+}
+/* A year the playhead's month is standing on steps aside. */
+.score__axis-in span.is-under {
+  opacity: 0;
+}
+.score__chip {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 0.14rem 0.55rem 0.1rem;
+  white-space: nowrap;
+}
+.score__chip[hidden] {
+  display: none;
+}
+
+/* The opening above the first stave: how to read the score. */
+.score__intro {
+  position: relative;
+  z-index: 0;
+  /* The first row waits a lip below the opening's foot. */
+  min-height: calc(var(--open) + var(--lip));
+  scroll-margin-top: var(--head);
+  display: grid;
+}
+
+/* ---------- A closed stave: one row, one line ---------- */
+/* A stave's row and its words are boxes of the system itself, so each can hold on its own. */
+.stave {
+  display: contents;
+}
+.stave__back,
+.stave__plot {
+  position: sticky;
+  top: calc(var(--head) + var(--lip) + (var(--k) - 1) * var(--row));
+  bottom: calc(var(--lip) + (var(--n) - var(--k)) * var(--row));
+  height: var(--row);
+}
+/* The paper behind a row. It is its own box, under every row's line, so a line that leaves
+   its row can cross the rows beside it while the words still pass underneath. */
+.stave__back {
+  z-index: 1;
+  margin-bottom: calc(-1 * var(--row));
+  background: var(--bg);
+  /* A pixel more than the lip, so no seam opens against the axis or the window's edge. */
+  box-shadow:
+    0 calc(var(--lip) + 1px) 0 var(--bg),
+    0 calc(-1 * var(--lip) - 1px) 0 var(--bg);
+}
+.stave__plot {
+  z-index: 2;
+  cursor: crosshair;
+  outline-offset: -3px;
+  touch-action: pan-y;
+}
+/* The stave's name, in its own column at the left, clear of the data. */
+.stave__name {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(var(--name-room) - var(--gutter) - 0.25rem);
+  padding: 0.14rem 0.5rem 0.12rem;
+  margin-left: -0.5rem;
+  font-size: var(--t-micro);
+  font-stretch: 104%;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--fg-2);
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+.stave.is-active .stave__name {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (hover: hover) {
+  .stave:not(.is-active) .stave__plot:hover .stave__name {
+    color: var(--fg);
+    box-shadow: inset 0 -1px 0 var(--fg);
+  }
+}
+/* Where the lines live. */
+.stave__field {
+  position: absolute;
+  inset: 0 var(--label-room) 0 var(--name-room);
+}
+.stave__field svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.stave__staff .bar,
+.stave__staff .line {
+  stroke: var(--c-staff);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.stave__staff .bar {
+  opacity: 0.55;
+}
+.stave__staff .line.mid {
+  stroke: var(--c-staff-mid);
+}
+.stave__voices,
+.stave__live {
+  position: absolute;
+  inset: 0;
+}
+/* A row is thinner than the range of its line, so the drawing is taller than the row. */
+.stave__plot .stave__staff,
+.stave__plot .stave__voices {
+  top: -40%;
+  bottom: -40%;
+  height: auto;
+}
+.stave__plot .stave__staff {
+  height: 180%;
+}
+.stave__plot .stave__staff .line.mid {
+  stroke: var(--c-staff);
+}
+.stave__plot .voice {
+  stroke-width: 2.25;
+}
+.stave__plot .voice--news {
+  stroke-dasharray: 6 3.5;
+}
+.stave__plot .voice--search {
+  stroke-width: 2.5;
+  stroke-dasharray: 0.1 4.6;
+}
+.stave__plot .stave__field {
+  transition: opacity 0.4s var(--ease-out);
+}
+/* The stave being read is inked; the others step back, and come forward again under the pointer. */
+.score--open.has-active:not(.is-scrubbing) .stave:not(.is-active) .stave__plot:not(:hover) .stave__field {
+  opacity: 0.5;
+}
+.score .dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.dot--official {
+  background: var(--c-official);
+}
+.dot--news {
+  background: var(--c-news);
+}
+.dot--search {
+  background: var(--c-search);
+}
+/* A gap, on a closed row: a small mark under the line for the months it lasted. */
+.gaptick {
+  position: absolute;
+  bottom: 1px;
+  height: 3px;
+  min-width: 3px;
+  background: var(--c-gap);
+}
+/* The marks the playhead leaves where it crosses each voice. */
+.score .tick {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  pointer-events: none;
+}
+.stave__plot .tick {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+}
+.tick--official {
+  background: var(--c-official);
+}
+.tick--news {
+  background: var(--c-news);
+}
+.tick--search {
+  background: var(--c-search);
+}
+/* One playhead, drawn field by field so it never crosses the words. */
+.stave__field::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(var(--play, 1) * 100%);
+  width: 1px;
+  background: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+}
+.score--open.is-scrubbing .stave__field::after {
+  opacity: 1;
+}
+/* The open stave's field reaches past its box so the staff fills it. The playhead keeps to the box. */
+.stave__open .stave__field::after {
+  top: calc(14 / 128 * 100%);
+  bottom: calc(14 / 128 * 100%);
+}
+/* A yearly figure on a row and on the open stave: a small point on the line. */
+.stave__plot .note {
+  --note: 5px;
+}
+.stave__open .note {
+  --note: 7px;
+}
+
+/* ---------- The opening: the stave being read ---------- */
+.stave__reading {
+  position: relative;
+  z-index: 0;
+  min-height: var(--open);
+  scroll-margin-top: calc(var(--head) + var(--lip) + var(--k) * var(--row));
+  padding: 0 var(--gutter) calc(var(--lip) + var(--s-6)) var(--text-left);
+}
+.stave__issue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The measure's name holds under the staves for as long as its stave is being read, so the
+   figure below it always has its subject. It is held by the reading's own words (.stave__body),
+   not by the opening's full height, so it leaves with the last of them and never hangs over
+   an empty band. */
+.stave__title {
+  position: sticky;
+  top: calc(var(--head) + var(--lip) + var(--k) * var(--row));
+  z-index: 3;
+  margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--text-left));
+  padding: calc(var(--lip) + 0.5rem) var(--gutter) 0.55rem var(--text-left);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+/* What scrolls up under the held name goes under a soft edge, so a line passing beneath it is
+   not cut off flat. */
+.stave__title::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: calc(var(--open-h) * 0.04);
+  background: linear-gradient(var(--bg), transparent);
+  pointer-events: none;
+}
+.stave__title a {
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.24em;
+}
+.stave__title a:hover,
+.stave__title a:focus-visible {
+  text-decoration-color: currentColor;
+}
+/* The stave, open: five lines, every voice, on the same axis as the rows. */
+.stave__open {
+  position: relative;
+  height: var(--open-h);
+  margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--text-left));
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+/* The five lines take most of the box; a line that leaves them has the room above and below. */
+.stave__open .stave__field {
+  top: -14%;
+  bottom: -14%;
+}
+.stave__bands {
+  position: absolute;
+  inset: 0;
+}
+.stave__scale {
+  position: absolute;
+  inset: 16.7% auto 16.7% var(--gutter);
+  width: calc(var(--name-room) - var(--gutter) - 0.75rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: var(--t-micro);
+  line-height: 1;
+  color: var(--fg-3);
+}
+.stave__scale span:first-child {
+  transform: translateY(-50%);
+}
+.stave__scale span:last-child {
+  transform: translateY(50%);
+}
+.stave__open .end {
+  position: absolute;
+  transform: translate(0.8rem, -50%);
+  font-size: var(--t-micro);
+  font-stretch: 104%;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+/* A gap, on the open stave: a plain wash over the months it lasted. */
+.stave__open .gapband {
+  top: 24%;
+  bottom: 24%;
+  border: 0;
+}
+.stave__open .gapband::before {
+  display: none;
+}
+
+/* The words: the figure opens its own sentence, and what the other voices say sits beside it. */
+.stave__now,
+.stave__then {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  column-gap: clamp(var(--s-5), 4vw, var(--s-8));
+  align-items: start;
+  padding-top: var(--s-4);
+}
+.stave.is-then .stave__now,
+.stave__then[hidden] {
+  display: none;
+}
+.reading {
+  font-size: var(--read);
+  line-height: 1.24;
+  color: var(--fg-2);
+  max-width: 31em;
+  text-wrap: pretty;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.reading + .reading {
+  margin-top: var(--s-3);
+}
+.reading__fig {
+  font-size: 2.5em;
+  line-height: 0.92;
+  font-stretch: 88%;
+  font-weight: 560;
+  letter-spacing: -0.022em;
+  color: var(--fg);
+  margin-right: 0.08em;
+  white-space: nowrap;
+}
+.reading--none {
+  max-width: 24em;
+}
+/* An issue with two measures sets both a size smaller. */
+.stave__says:has(.reading ~ .reading) .reading,
+.stave__then:has(.reading ~ .reading) .reading {
+  font-size: calc(var(--read) * 0.8);
+}
+.atts {
+  display: grid;
+  gap: 0.5rem;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--fg-2);
+  max-width: 30rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.att {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  align-items: baseline;
+}
+.att .mark {
+  width: 1.5rem;
+  margin: 0;
+  justify-self: start;
+  align-self: start;
+  margin-top: 0.62em;
+  border-top-width: 2px;
+}
+.att .mark--search {
+  border-top-width: 2.5px;
+}
+.att .mark--gap {
+  width: 0.6rem;
+  height: 0.85rem;
+  margin-top: 0.22em;
+  border: 0;
+}
+.att__who {
+  font-weight: 600;
+  color: var(--fg);
+}
+.att.is-off {
+  color: var(--fg-3);
+}
+.att.is-off .mark {
+  opacity: 0.45;
+}
+.stave__note {
+  margin-top: var(--s-3);
+  font-size: var(--t-micro);
+  line-height: 1.4;
+  color: var(--fg-3);
+  max-width: 30rem;
+}
+/* While the playhead is out, the words say what each voice read that month. */
+.stave__then .stave__side {
+  grid-column: 2;
+}
+
+/* The foot of the score: the staves close behind it. */
+.score__end {
+  position: relative;
+  z-index: 6;
+  height: calc(var(--row) * 1.5);
+  background: var(--bg);
+  border-top: 1px solid var(--line-strong);
+}
+.score__end::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0 auto;
+  border-top: 3px solid var(--line-strong);
+}
+
+/* ---------- Drawing in is tied to the scroll, never to a clock ----------
+   The script sets --draw from 0 to 1 as the axis rises through the window, so the rows are
+   always as far along as the reader is, each a little after the one below. An open stave
+   draws the same way as its own words come into the opening (--od). Once whole, each stays whole. */
+.js .score--open .stave[data-reveal] {
+  --d: clamp(0, calc(var(--draw, 0) * 1.45 - (var(--n) - var(--k)) * 0.05), 1);
+}
+.js .score--open .stave[data-reveal] .stave__plot .stave__live {
+  clip-path: inset(-40px calc((1 - var(--d)) * 100%) -40px -2px);
+  transition: clip-path 0.18s linear;
+}
+.js .score--open .stave[data-reveal] .stave__plot .dot,
+.js .score--open .stave[data-reveal] .gaptick {
+  opacity: 0;
+}
+.js .score--open .stave[data-reveal] .stave__name {
+  opacity: min(1, calc(var(--d) * 5));
+}
+.js .score--open .stave[data-reveal].is-in .stave__plot .stave__live {
+  clip-path: none;
+  transition: none;
+}
+.js .score--open .stave[data-reveal].is-in .stave__plot .dot,
+.js .score--open .stave[data-reveal].is-in .gaptick,
+.js .score--open .stave[data-reveal].is-in .stave__name {
+  opacity: 1;
+}
+.js .score--open .stave[data-reveal] .stave__open .stave__live {
+  clip-path: inset(-40px calc((1 - var(--od, 0)) * 100%) -40px -2px);
+  transition: clip-path 0.18s linear;
+}
+.js .score--open .stave[data-reveal] .stave__open .stave__bands {
+  clip-path: inset(0 calc((1 - var(--od, 0)) * 100%) 0 0);
+  transition: clip-path 0.18s linear;
+}
+.js .score--open .stave[data-reveal] .stave__open .dot,
+.js .score--open .stave[data-reveal] .stave__open .end {
+  opacity: 0;
+}
+.js .score--open .stave[data-reveal].is-read .stave__open .stave__live,
+.js .score--open .stave[data-reveal].is-read .stave__open .stave__bands {
+  clip-path: none;
+  transition: none;
+}
+.js .score--open .stave[data-reveal].is-read .stave__open .dot,
+.js .score--open .stave[data-reveal].is-read .stave__open .end {
+  opacity: 1;
+}
+
+@media (max-width: 60rem) {
+  .score--open {
+    --name-room: 7.25rem;
+    --label-room: 4.75rem;
+    --read: clamp(1.25rem, 2.9vw, 1.6rem);
+  }
+  .stave__now,
+  .stave__then {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .score__axis-in span.alt {
+    display: none;
+  }
+}
+/* A phone: the names keep their column, the words go back to the page's edge, and the
+   line ends are named by the list under the stave. */
+@media (max-width: 44rem) {
+  .score--open {
+    --name-room: 5.75rem;
+    --label-room: var(--gutter);
+    --text-left: var(--gutter);
+    /* A phone's browser leaves the page 630 to 750 px of height, which is short for nine rows
+       and an opening that holds a chart and its words. So the stave being read gets the room.
+       From about 800 px down the rows thin, keeping the chart at 8.5rem; at about 735 px they
+       are at their thinnest (13 px, the names 11 px) and the chart gives up height instead,
+       down to 5rem; and under about 740 px the sentence sets a little smaller with the
+       screen. All of it follows the small viewport height, which does not change as the
+       browser's bars come and go, so nothing shifts while the page is scrolled. */
+    --row-min: 0.8125rem;
+    /* What the words under a stave need: their sentence grows with its type size, and on a
+       narrow screen the notes beside it wrap onto more lines. */
+    --words-room: calc(16.1rem + 5.9 * var(--read) + max(0px, (24.375rem - 100vw) * 0.65));
+    --row-fit: calc((100svh - var(--head) - 2 * var(--lip) - var(--title-room) - var(--words-room) - 8.5rem) / var(--n));
+    --row: clamp(var(--row-min), min(26svh / var(--n), var(--row-fit)), 1.875rem);
+    --open-h: clamp(5rem, min(24svh, var(--open) - var(--title-room) - var(--words-room)), 11rem);
+    --read: clamp(1.125rem, min(5.4vw, 2.85svh), 1.5rem);
+  }
+  @supports (width: round(down, 1.5px, 1px)) {
+    .score--open {
+      --row: round(down, clamp(var(--row-min), min(26svh / var(--n), var(--row-fit)), 1.875rem), 1px);
+    }
+  }
+  .stave__name {
+    /* In a thin row the name sets a size smaller and its plate keeps inside the row. */
+    font-size: min(0.75rem, calc(var(--row) - 0.125rem));
+    font-stretch: 100%;
+    line-height: min(1.2em, var(--row));
+    padding-block: clamp(0rem, calc((var(--row) - 1.2em - 0.2rem) / 2), 0.14rem) clamp(0rem, calc((var(--row) - 1.2em - 0.2rem) / 2), 0.12rem);
+    padding-inline: 0.35rem;
+    margin-left: -0.35rem;
+  }
+  .stave__plot .voice {
+    stroke-width: 1.9;
+  }
+  .stave__scale,
+  .stave__open .end {
+    display: none;
+  }
+  .stave__now,
+  .stave__then {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+  .stave__then .stave__side {
+    grid-column: 1;
+  }
+  /* Two notes in a row read as one group. */
+  .stave__note + .stave__note {
+    margin-top: 0.375rem;
+  }
+  .reading__fig {
+    font-size: 2.4em;
+  }
+}
+/* A short, wide window (a small laptop, a browser with its panels open): the words under the
+   stave are set in two even columns, the notes under the figure, so they take less height and
+   the chart keeps more of the opening. */
+@media (max-height: 46rem) and (min-width: 44.0625rem) {
+  .stave__now {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .stave__then {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+  .stave__now .stave__side {
+    display: contents;
+  }
+  .stave__now .stave__says {
+    grid-area: 1 / 1;
+  }
+  .stave__now .atts {
+    grid-area: 1 / 2 / span 3;
+  }
+  .stave__now .stave__note {
+    grid-column: 1;
+  }
+  /* A thin row's name keeps inside its row when it is the one being read. */
+  .stave__name {
+    padding-block: 0.06rem 0.04rem;
+  }
+}
+/* The same window, narrower: the words wrap more, so they are set at their smallest size and
+   given more of the opening the narrower the window is. */
+@media (max-height: 46rem) and (min-width: 44.0625rem) and (max-width: 60rem) {
+  .score--open {
+    --read: 1.25rem;
+    --words-room: calc(12.75rem + (60rem - 100vw) * 0.3);
+  }
+}
+/* A window too short to hold the system and an opening: the staves run down the page with their
+   words. Past a phone's width the line is higher: where the rows cannot thin (a finger needs
+   them), and where the window is narrow as well as short. A phone keeps the one line, so the
+   page does not change shape as its browser's bars come and go. */
+@media (max-height: 34rem),
+  (min-width: 44.0625rem) and (max-height: 36rem),
+  (min-width: 44.0625rem) and (pointer: coarse) and (max-height: 39.5rem),
+  (min-width: 44.0625rem) and (max-width: 60rem) and (max-height: 40rem) {
+  .stave__back,
+  .stave__plot,
+  .stave__title {
+    position: relative;
+    top: auto;
+    bottom: auto;
+  }
+  .stave__reading,
+  .score__intro {
+    min-height: 0;
+    scroll-margin-top: var(--head);
+  }
+  .score--open.has-active:not(.is-scrubbing) .stave:not(.is-active) .stave__plot .stave__field {
+    opacity: 1;
+  }
+}
+
+/* The short answer, as the last words of a stave's reading (Thread 8). */
+.reading__q {
+  white-space: nowrap;
+  color: var(--fg);
+  font-weight: 500;
+}

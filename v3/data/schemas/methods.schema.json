@@ -1,0 +1,116 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schemas/methods.schema.json",
+ "title": "methods.json: thresholds and reference results that pages quote",
+ "type": "object",
+ "properties": {
+  "contract_version": {
+   "const": "1.5"
+  },
+  "gates": {
+   "type": "object"
+  },
+  "gates_frozen": {
+   "type": "boolean"
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "voices": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "official",
+        "news",
+        "search"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "voices"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "study": {
+   "type": "object"
+  },
+  "labeling": {
+   "type": "object"
+  },
+  "alignment": {
+   "type": "object",
+   "properties": {
+    "thresholds_file": {
+     "type": "string"
+    },
+    "thresholds_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "thresholds": {
+     "type": "object"
+    },
+    "calibration": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "thresholds_file",
+    "thresholds_sha256",
+    "thresholds",
+    "calibration"
+   ],
+   "additionalProperties": false
+  },
+  "provenance": {
+   "type": "object",
+   "properties": {
+    "basis": {
+     "enum": [
+      "study",
+      "pipeline"
+     ]
+    },
+    "note": {
+     "type": "string"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "basis",
+    "note",
+    "inputs"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "contract_version",
+  "gates",
+  "gates_frozen",
+  "issues",
+  "study",
+  "labeling",
+  "alignment",
+  "provenance"
+ ],
+ "additionalProperties": false
+}

@@ -1,0 +1,312 @@
+{
+ "contract_version": "1.5",
+ "city": "hong-kong",
+ "issue": "education",
+ "issue_name": "Education",
+ "voice": "official",
+ "published": false,
+ "gate": {
+  "passes": false,
+  "checks": [
+   {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+   {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+   {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+   {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+  ]
+ },
+ "indicator": {
+  "id": "hk_education_main",
+  "role": "main",
+  "name": "Share of day-school HKDSE candidates with core subjects at 3322 or better (332A from 2024)",
+  "short_title": "HKDSE core subjects at 3322 or better",
+  "unit": "percent",
+  "unit_short": "%",
+  "worse_when": "lower",
+  "change_rule": "points",
+  "frequency": "A",
+  "window_months": 12,
+  "status": "ok",
+  "construction": "HKEAA examination statistics, one PDF per year, Table 3d 'Statistics related to university admission', row (a) 'Core subjects at 3322 or better' (from 2024 'Core subjects at 332A or better'), day school candidates, Total, the printed percentage. The period is the exam year, treated as the school year ending 31 August. The 2012 PDF is a scanned image, so its page text comes from OCR (saved as a derived text file) and the 2012 row was checked by hand against the printed counts (26,515 of 70,109 is 37.8 percent).",
+  "caveats": "HKEAA calls this the general minimum requirement for first-degree courses. The requirement changed in 2024 when Liberal Studies (level 2) was replaced by Citizenship and Social Development (Attained), so 2024 is not like 2023."
+ },
+ "area": {
+  "name": "Hong Kong, day-school candidates",
+  "scope": "city"
+ },
+ "source": {
+  "publisher": "Hong Kong Examinations and Assessment Authority, through DATA.GOV.HK (HKDSE results statistics)",
+  "links": ["https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2017", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2018", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2019", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2020", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2021", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2022", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2023", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2024", "https://data.gov.hk/en-data/dataset/hkeaa-hkdesstat-result-table3-2025"],
+  "license": {
+   "name": "DATA.GOV.HK Terms and Conditions of Use",
+   "url": "https://data.gov.hk/en/terms-and-conditions",
+   "reuse": "open",
+   "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
+   "checked": "2026-12-07"
+  },
+  "license_note": "Fetched again from the copy HKEAA publishes on DATA.GOV.HK; the study's copy came from HKEAA's PDFs, whose notice requires written permission. Years before 2017 are not on DATA.GOV.HK and are left out.",
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "fallback_used": "2012 read by OCR from a scanned PDF; 2026 statistics not found at the usual address.",
+  "attribution": "Source: Hong Kong Examinations and Assessment Authority, the Government of the Hong Kong SAR, and DATA.GOV.HK"
+ },
+ "revisions": [
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 9 of 9 years equal the study's values; 5 years the open copy lacks are left out."}
+ ],
+ "breaks": [
+  {"start": "2024-01", "end": "2024-12", "kind": "method", "note": "Entrance requirement changed from 3322 to 332A in 2024; the 2024 against 2023 comparison straddles it."}
+ ],
+ "release_lag_months": 0.0,
+ "history_years": 8.0,
+ "freshness": {
+  "last_period_end": "2025-08-31",
+  "expected_next_by": "2026-08-31",
+  "as_of": "2026-12-07",
+  "stale": true
+ },
+ "components": [
+  {
+   "id": "value",
+   "name": null,
+   "values": [
+    {"period": "2017", "period_end": "2017-08-31", "value": 41.1, "provisional": false, "break": false},
+    {"period": "2018", "period_end": "2018-08-31", "value": 42.3, "provisional": false, "break": false},
+    {"period": "2019", "period_end": "2019-08-31", "value": 42.4, "provisional": false, "break": false},
+    {"period": "2020", "period_end": "2020-08-31", "value": 42.3, "provisional": false, "break": false},
+    {"period": "2021", "period_end": "2021-08-31", "value": 42.5, "provisional": false, "break": false},
+    {"period": "2022", "period_end": "2022-08-31", "value": 42.2, "provisional": false, "break": false},
+    {"period": "2023", "period_end": "2023-08-31", "value": 42.5, "provisional": false, "break": false},
+    {"period": "2024", "period_end": "2024-08-31", "value": 45.2, "provisional": false, "break": true},
+    {"period": "2025", "period_end": "2025-08-31", "value": 44.9, "provisional": false, "break": false}
+   ],
+   "facts": {
+    "latest": {
+     "period": "2025",
+     "value": 44.9
+    },
+    "year_ago": {
+     "period": "2024",
+     "value": 45.2
+    },
+    "five_years_ago": {
+     "period": "2020",
+     "value": 42.3
+    },
+    "change_1y": -0.3,
+    "change_1y_pct": -0.663717,
+    "change_5y": 2.6,
+    "change_5y_pct": 6.146572,
+    "rate_12m": -0.663717,
+    "rate_12m_year_ago": 6.352941,
+    "highest": {
+     "period": "2024",
+     "value": 45.2
+    },
+    "lowest": {
+     "period": "2017",
+     "value": 41.1
+    },
+    "first": {
+     "period": "2017",
+     "value": 41.1
+    },
+    "n_values": 9
+   }
+  }
+ ],
+ "yearly_change": [
+  {"month": "2018-08", "value": -1.2, "break": false},
+  {"month": "2019-08", "value": -0.1, "break": false},
+  {"month": "2020-08", "value": 0.1, "break": false},
+  {"month": "2021-08", "value": -0.2, "break": false},
+  {"month": "2022-08", "value": 0.3, "break": false},
+  {"month": "2023-08", "value": -0.3, "break": false},
+  {"month": "2024-08", "value": -2.7, "break": true},
+  {"month": "2025-08", "value": 0.3, "break": false}
+ ],
+ "latest_yearly_change": {
+  "month": "2025-08",
+  "value": 0.3,
+  "break": false,
+  "direction": "worse"
+ },
+ "backup": {
+  "indicator": {
+   "id": "hk_education_backup",
+   "role": "backup",
+   "name": "Teacher wastage rate, local primary and secondary schools",
+   "short_title": "Teacher wastage rate",
+   "unit": "percent",
+   "unit_short": "%",
+   "worse_when": "higher",
+   "change_rule": "points",
+   "frequency": "A",
+   "window_months": 12,
+   "status": "ok",
+   "construction": "Education Bureau 'figures and statistics' workbooks for primary and secondary education, row 'Wastage rate of teachers (%)' (2020/21 onward), and the government reply to LegCo question 11 of 27 October 2021 (2017/18 to 2020/21). Two components, primary and secondary; where both sources give a year the workbook is used. The period is the year in which the labelled school year ends.",
+   "caveats": "The rate labelled with a school year counts teachers who left between the previous autumn and that autumn, as a share of the previous year's teachers, so it mostly describes the year before. 2020/21 is as at mid-October, other years mid-September. Covers government, aided, Direct Subsidy Scheme and private local schools; special and international schools are left out. The latest year is marked * in the workbook (teacher figures revised) and carries provisional = 1."
+  },
+  "area": {
+   "name": "Hong Kong, local primary and secondary schools",
+   "scope": "city"
+  },
+  "source": {
+   "publisher": "Education Bureau",
+   "links": ["https://www.edb.gov.hk/attachment/en/about-edb/publication-stat/figures/pri.xlsx", "https://www.edb.gov.hk/attachment/en/about-edb/publication-stat/figures/sec.xlsx", "https://www.info.gov.hk/gia/general/202110/27/P2021102700368.htm"],
+   "license": {
+    "name": "Education Bureau website copyright notice",
+    "url": "https://www.edb.gov.hk/en/important-notices/index.html",
+    "reuse": "permission_required",
+    "conditions": "Download for personal or non-commercial internal use only; making it available to the public needs prior written authorization.",
+    "checked": "2026-12-07"
+   },
+   "license_note": "From an Education Bureau spreadsheet. Its notice reserves making material available to the public to written authorization. DATA.GOV.HK has no copy (searched 2026-12-07). Not shown until permission is on file.",
+   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "fallback_used": null,
+   "attribution": null
+  },
+  "revisions": [
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  ],
+  "breaks": [],
+  "release_lag_months": 6.0,
+  "history_years": 8.0,
+  "freshness": {
+   "last_period_end": "2026-08-31",
+   "expected_next_by": "2028-02-29",
+   "as_of": "2026-12-07",
+   "stale": false
+  },
+  "components": [
+   {
+    "id": "primary",
+    "name": "primary",
+    "values": [
+     {"period": "2018", "period_end": "2018-08-31", "value": 4.0, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-08-31", "value": 4.6, "provisional": false, "break": false},
+     {"period": "2020", "period_end": "2020-08-31", "value": 4.5, "provisional": false, "break": false},
+     {"period": "2021", "period_end": "2021-08-31", "value": 4.5, "provisional": false, "break": false},
+     {"period": "2022", "period_end": "2022-08-31", "value": 7.3, "provisional": false, "break": false},
+     {"period": "2023", "period_end": "2023-08-31", "value": 8.9, "provisional": false, "break": false},
+     {"period": "2024", "period_end": "2024-08-31", "value": 8.3, "provisional": false, "break": false},
+     {"period": "2025", "period_end": "2025-08-31", "value": 7.4, "provisional": false, "break": false},
+     {"period": "2026", "period_end": "2026-08-31", "value": 6.5, "provisional": true, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2026",
+      "value": 6.5
+     },
+     "year_ago": {
+      "period": "2025",
+      "value": 7.4
+     },
+     "five_years_ago": {
+      "period": "2021",
+      "value": 4.5
+     },
+     "change_1y": -0.9,
+     "change_1y_pct": -12.162162,
+     "change_5y": 2.0,
+     "change_5y_pct": 44.444444,
+     "rate_12m": -12.162162,
+     "rate_12m_year_ago": -10.843373,
+     "highest": {
+      "period": "2023",
+      "value": 8.9
+     },
+     "lowest": {
+      "period": "2018",
+      "value": 4.0
+     },
+     "first": {
+      "period": "2018",
+      "value": 4.0
+     },
+     "n_values": 9
+    }
+   },
+   {
+    "id": "secondary",
+    "name": "secondary",
+    "values": [
+     {"period": "2018", "period_end": "2018-08-31", "value": 4.9, "provisional": false, "break": false},
+     {"period": "2019", "period_end": "2019-08-31", "value": 4.9, "provisional": false, "break": false},
+     {"period": "2020", "period_end": "2020-08-31", "value": 4.8, "provisional": false, "break": false},
+     {"period": "2021", "period_end": "2021-08-31", "value": 4.8, "provisional": false, "break": false},
+     {"period": "2022", "period_end": "2022-08-31", "value": 8.0, "provisional": false, "break": false},
+     {"period": "2023", "period_end": "2023-08-31", "value": 9.9, "provisional": false, "break": false},
+     {"period": "2024", "period_end": "2024-08-31", "value": 8.3, "provisional": false, "break": false},
+     {"period": "2025", "period_end": "2025-08-31", "value": 7.1, "provisional": false, "break": false},
+     {"period": "2026", "period_end": "2026-08-31", "value": 6.7, "provisional": true, "break": false}
+    ],
+    "facts": {
+     "latest": {
+      "period": "2026",
+      "value": 6.7
+     },
+     "year_ago": {
+      "period": "2025",
+      "value": 7.1
+     },
+     "five_years_ago": {
+      "period": "2021",
+      "value": 4.8
+     },
+     "change_1y": -0.4,
+     "change_1y_pct": -5.633803,
+     "change_5y": 1.9,
+     "change_5y_pct": 39.583333,
+     "rate_12m": -5.633803,
+     "rate_12m_year_ago": -14.457831,
+     "highest": {
+      "period": "2023",
+      "value": 9.9
+     },
+     "lowest": {
+      "period": "2021",
+      "value": 4.8
+     },
+     "first": {
+      "period": "2018",
+      "value": 4.9
+     },
+     "n_values": 9
+    }
+   }
+  ],
+  "yearly_change": [
+   {"month": "2019-08", "value": 0.3, "break": false},
+   {"month": "2020-08", "value": -0.1, "break": false},
+   {"month": "2021-08", "value": 0.0, "break": false},
+   {"month": "2022-08", "value": 3.0, "break": false},
+   {"month": "2023-08", "value": 1.75, "break": false},
+   {"month": "2024-08", "value": -1.1, "break": false},
+   {"month": "2025-08", "value": -1.05, "break": false},
+   {"month": "2026-08", "value": -0.65, "break": false}
+  ],
+  "latest_yearly_change": {
+   "month": "2026-08",
+   "value": -0.65,
+   "break": false,
+   "direction": "better"
+  },
+  "gate": {
+   "passes": false,
+   "checks": [
+    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
+    {"id": "history", "passes": true, "measured": 8.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
+    {"id": "license", "passes": false, "measured": false, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
+    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
+   ]
+  }
+ },
+ "provenance": {
+  "basis": "study",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
+ }
+}

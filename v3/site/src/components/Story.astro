@@ -1,0 +1,106 @@
+---
+// "How to read a city": one stave from the data, built up a voice at a time as the
+// page scrolls. Without script, or with reduced motion, it is the finished stave and
+// the same steps as a list.
+import '../styles/story.css';
+import { listedCities } from '../lib/data';
+import { BOX, STAFF_LINES, scoreVoices, yearTicks } from '../lib/score';
+import { capital, countWord } from '../lib/words';
+import Traced from './Traced.astro';
+
+// The stave shown: the first issue, in data order, that has an official line, the most
+// attention voices drawn, and a gap to point at.
+const options = listedCities().flatMap((c) =>
+  c.issues
+    .filter((i) => i.official && (i.news?.drawn || i.search?.drawn))
+    .map((i) => ({ c, i, n: Number(Boolean(i.news?.drawn)) + Number(Boolean(i.search?.drawn)), g: i.gaps.filter((g) => i[g.voice]?.drawn).length })),
+);
+const pick = [...options].sort((a, b) => b.n - a.n || Number(b.g > 0) - Number(a.g > 0))[0];
+const voices = pick ? scoreVoices(pick.i, pick.c.t0, pick.c.t1) : [];
+const has = (id: string) => voices.some((v) => v.id === id);
+const gaps = pick ? pick.i.gaps.filter((g) => pick.i[g.voice]?.drawn) : [];
+const pct = (t: number) => (pick ? ((t - pick.c.t0) / (pick.c.t1 - pick.c.t0)) * 100 : 0);
+// The last step sets this stave back among the city's others: the whole score, one row each.
+// A closed stave draws one line: the official figure, or the first voice where there is none.
+const rows = pick
+  ? pick.c.issues.map((i, row) => {
+      const vs = scoreVoices(i, pick.c.t0, pick.c.t1);
+      return { i, row, line: vs.find((v) => v.id === 'official') ?? vs[0] };
+    })
+  : [];
+const mine = rows.find((r) => r.i === pick?.i)?.row ?? 0;
+const steps = [
+  { id: 'official', say: ['Start with what is', 'measured.'], more: 'The solid line is an official statistic for the city, drawn against its own average. Higher means worse than usual.' },
+  has('news') && { id: 'news', say: ['Add what is', 'reported.'], more: 'The dashed line is the share of local news stories about the same issue.' },
+  has('search') && { id: 'search', say: ['Add what people', 'look for.'], more: 'The dotted line is the share of tracked searches about it.' },
+  gaps.length > 0 && { id: 'gap', say: ['Where they part, there is', 'a gap.'], more: 'A shaded band marks months in which the official figure and attention moved in opposite directions. It says what moved, never why.' },
+  { id: 'all', say: ['Every city is read', 'the same way.'], more: pick ? `${capital(countWord(pick.c.issues.length))} staves like this one, on one line of time, make a city's score.` : '' },
+].filter(Boolean) as { id: string; say: [string, string]; more: string }[];
+---
+
+{
+  pick && (
+    <section class="story" id="how" data-story data-steps={steps.map((s) => s.id).join(' ')} aria-labelledby="story-h" style={`--steps:${steps.length}`}>
+      <div class="story__pin">
+        <header class="story__head">
+          <h2 id="story-h" class="label">How to read a city</h2>
+          <p class="label story__what">
+            {pick.c.name}, {pick.i.name.toLowerCase()}: <Traced t={pick.i.official!.titleT} />
+          </p>
+        </header>
+        <ol class="story__steps">
+          {steps.map((s, n) => (
+            <li class:list={{ 'is-on': n === 0 }} data-step={s.id}>
+              <p class="display story__say">
+                <span class="rise"><span>{s.say[0]}</span></span>{' '}
+                <span class="rise"><span class={`story__key story__key--${s.id}`}>{s.say[1]}</span></span>
+              </p>
+              {s.more && <p class="story__more">{s.more}</p>}
+              {s.id === 'all' && (
+                <p class="story__more">
+                  <a class="story__go" href="#cities" data-cities-open><span class="ul">Choose a city</span></a>
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div class="story__stave" aria-hidden="true">
+          <div class="story__axis label" data-trace-exempt="axis-tick">
+            {yearTicks(pick.c.t0, pick.c.t1).map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+          </div>
+          <div class="story__area" style={`--n:${rows.length};--k:${mine}`}>
+          {rows.filter((r) => r.row !== mine).map((r) => (
+            <div class="story__row" style={`--r:${r.row}`}>
+              <svg class="story__closed" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+                <line class="mid" x1="0" x2={BOX.w} y1={BOX.mid} y2={BOX.mid} />
+                {r.line && <path class={`voice voice--${r.line.id}`} d={r.line.d} />}
+              </svg>
+              <span class="label story__name">{r.i.name}</span>
+            </div>
+          ))}
+          <div class="story__field">
+            <span class="label story__name story__name--mine">{pick.i.name}</span>
+            <svg class="story__staff" viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+              {STAFF_LINES.map((y, i) => <line class:list={['line', { mid: i === 2 }]} x1="0" x2={BOX.w} y1={y} y2={y} />)}
+            </svg>
+            {gaps.map((g) => <div class={`gapband gapband--${g.voice}`} style={`left:${pct(g.start).toFixed(3)}%;width:${(pct(g.end) - pct(g.start)).toFixed(3)}%`} />)}
+            {['official', 'news', 'search'].filter(has).map((id) => (
+              <div class={`story__voice story__voice--${id}`}>
+                <svg viewBox={`0 0 ${BOX.w} ${BOX.h}`} preserveAspectRatio="none">
+                  {voices.filter((v) => v.id === id).map((v) => <path class={`halo halo--${v.id}`} d={v.d} />)}
+                  {voices.filter((v) => v.id === id).map((v) => <path class={`voice voice--${v.id}`} d={v.d} />)}
+                </svg>
+                <i class="story__pen" />
+              </div>
+            ))}
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import '../scripts/story.ts';
+</script>

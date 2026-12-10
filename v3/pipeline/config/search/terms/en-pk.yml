@@ -1,0 +1,14 @@
+language: en-PK
+name: English (Pakistan)
+extends: en
+review: drafted, not checked by a speaker
+sets:
+  safety: [street crime, robbery, crime, fraud]
+  economy: [unemployment, jobs, layoffs]
+  housing: [house rent, plot price, CDA, flat for rent]
+  transport: [traffic jam, accident, metro bus, road closed]
+  environment: [smog, air quality, pollution, AQI]
+  health: [dengue, PIMS, flu, hospital]
+  education: [school fees, FBISE, teachers, school closed]
+  cost_of_living: [inflation, petrol price, electricity bill, mehngai]
+  governance: [CDA, corruption, protest, dharna]
