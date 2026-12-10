@@ -865,6 +865,43 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
 
+### Thread 10, second run (2026-12-10)
+
+The audit was run again on `v3` at `9b5c1c66`, after the deploy workflow, the voice notes, search
+for 121 cities and the new headline and logo had merged. What it ran and found is in `AUDIT.md`
+under "The second run".
+
+- **The lost-context test compares the lit share of the picture, not a count of lit points.** A
+  machine that cannot hold the frame rate is given a smaller picture (`quality` in `front.ts`), and
+  a count falls with it. Chromium in the cloud draws in software: there the picture had shrunk
+  twice before the context was taken, and the count that came back was 37% of the first with every
+  light in place, so the test failed on a page that had recovered. The share of the picture that
+  is lit does not change with its size. Checked both ways: with the rebuild switched off the test
+  fails in both shapes (a share of 0), and with it on it passed ten times of ten. This replaces
+  the count in the entry above. Its reason for reading the picture and not the draw calls stands.
+- **The box a long table scrolls in is a named region the keyboard can reach** (`tabindex="0"`,
+  `role="region"`, "The numbers as a table"). 57 issue pages open on a table taller than its 24rem
+  box, and the rule the checker applies is that such a box must take focus or hold something that
+  does. Cost: one more Tab stop on an issue page whose table is open, short tables included. Not
+  taken: adding the stop by script only where the table overflows, which is more code to save a
+  stop that does no harm, and lifting the height limit, which would put the whole table between
+  the chart and the rest of the page.
+- **On a phone held sideways the Earth's floor is 22.5rem, not 36rem.** With 36rem, in any window
+  wider than it is tall and under 576px high, the key and the search field began below the first
+  screen. The new floor was measured, on 18 window sizes from three time zones: at 19rem and 21rem
+  the city's label had no free place in narrow windows and was drawn over the masthead; at 22.5rem
+  it has one in all 54 cases; at 24rem and 26rem the search field leaves the first screen of a
+  window 331px high. Cost: in a window under 360px high the hint under the field is below the
+  first screen, and under 305px so is the foot of the field. In such a window under 46rem wide the
+  headline also takes the wide layout's smallest size (2.5rem): the phone's headline grows with the width, and
+  at 667px its one line would take a fifth of the height. A phone held upright and every desktop window are
+  untouched, because the rule asks for landscape and less than 36rem of height.
+- **The accessibility check over every page is a tool, `npm run axe`, and not a CI job.** The first
+  run of this audit read 26 page types and missed the table fault, which none of the 26 has. The
+  tool reads every built page at a desktop and a phone width. It is not in `v3.yml`: like the other
+  engines, it adds minutes to every pull request, which is the operations thread's to weigh.
+  `axe-core` is added as a development dependency for it and ships nothing to the site.
+
 ### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
 
 - **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
