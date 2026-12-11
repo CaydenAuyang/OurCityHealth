@@ -366,12 +366,39 @@ def step_build(args) -> None:
     meta_s = json.loads((R.WORK / f"sample_{tag}.json").read_text(encoding="utf-8"))
     labeled = R._labeled(tag)
     scores = json.loads((R.WORK / f"scores_{tag}.json").read_text(encoding="utf-8"))
+    # The test cities were validated in the test run, and the all-cities draw skips them.
+    # Their scores, audit rows and validation rows carry over from that run unchanged
+    # (DECISIONS.md, News, 2026-12-11).
+    carried = tag != "test" and (R.WORK / "scores_test.json").exists()
+    if carried:
+        test_scores = json.loads((R.WORK / "scores_test.json").read_text(encoding="utf-8"))
+        for cid in R.TEST_CITIES:
+            if cid in test_scores and cid not in scores:
+                scores[cid] = test_scores[cid]
     INPUTS.mkdir(parents=True, exist_ok=True)
 
     # label counts and outlet volumes
     counts: dict[str, dict] = defaultdict(lambda: defaultdict(Counter))
     for it in labeled:
         counts[it["city"]][(it["outlet"], it["month"])][it["category"]] += 1
+    # Carried test cities keep the test run's counts, volume and panel too, so their published
+    # figures stay matched to the items they were validated on. The test run's kept inputs are
+    # copied to work/news/inputs_test/ (DECISIONS.md, News, 2026-12-11).
+    kept_test = R.WORK / "inputs_test"
+    carried_inputs = carried and (kept_test / "counts.csv.gz").exists()
+    carried_panels: dict = {}
+    if carried_inputs:
+        for cid in R.TEST_CITIES:
+            counts.pop(cid, None)
+        for r in _read_gz(kept_test / "counts.csv.gz"):
+            if r["city"] in R.TEST_CITIES:
+                counts[r["city"]][(r["outlet"], r["month"])][r["category"]] += int(r["n"])
+        carried_panels = {
+            k: v
+            for k, v in json.loads((kept_test / "panels.json").read_text("utf-8")).items()
+            if k in R.TEST_CITIES
+        }
+        panels = {**panels, **carried_panels}
     with gzip.open(INPUTS / "counts.csv.gz", "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["city", "outlet", "month", "category", "n"])
@@ -381,6 +408,10 @@ def step_build(args) -> None:
                     if cc.get(k):
                         w.writerow([cid, o, m, k, cc[k]])
     vol = R.read_csv_gz(R.WORK / f"monthly_{tag}.csv.gz")
+    if carried_inputs:
+        vol = [r for r in vol if r["city"] not in R.TEST_CITIES] + [
+            r for r in _read_gz(kept_test / "volume.csv.gz") if r["city"] in R.TEST_CITIES
+        ]
     with gzip.open(INPUTS / "volume.csv.gz", "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["city", "outlet", "month", "n_pulled", "n_after_filter"])
@@ -393,6 +424,9 @@ def step_build(args) -> None:
         no_words[(it["city"], it["outlet"])].append(not it["headline"])
     kept_panels = {}
     for cid in meta_s["cities"]:
+        if cid in carried_panels:
+            kept_panels[cid] = carried_panels[cid]
+            continue
         kept_panels[cid] = [
             {
                 **o,
@@ -413,14 +447,32 @@ def step_build(args) -> None:
         role: {r["item_id"]: r for r in R.read_jsonl(R.WORK / f"coder_{role}_{tag}.jsonl")}
         for role in c["validation"]["roles"]
     }
-    rng = random.Random(c["validation"]["seed"])
+    coder_files = {role: [R.WORK / f"coder_{role}_{tag}.jsonl"] for role in coder}
+    if carried:
+        have = {x["city"] for x in sample}
+        sample = [
+            x
+            for x in R._validation_sample("test")
+            if x["city"] in R.TEST_CITIES and x["city"] not in have
+        ] + sample
+        for role in coder:
+            path = R.WORK / f"coder_{role}_test.jsonl"
+            coder[role] = {**{r["item_id"]: r for r in R.read_jsonl(path)}, **coder[role]}
+            coder_files[role].insert(0, path)
+    # One seeded sequence per run, in city order. Carried test cities get their own sequence,
+    # so their audit rows are exactly the test run's.
+    test_set = set(R.TEST_CITIES) if carried else set()
+    rngs = {
+        True: random.Random(c["validation"]["seed"]),
+        False: random.Random(c["validation"]["seed"]),
+    }
     with (INPUTS / "audit_sample.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         roles = c["validation"]["roles"]
         w.writerow(["city", "language", "outlet", "month", "url", "labeler", *roles])
         for cid in sorted({x["city"] for x in sample}):
             sub = [x for x in sample if x["city"] == cid]
-            rng.shuffle(sub)
+            rngs[cid in test_set].shuffle(sub)
             for x in sorted(
                 sub[: c["validation"]["audit_sample_per_city"]], key=lambda x: x["url"]
             ):
@@ -465,7 +517,10 @@ def step_build(args) -> None:
                 "model": model_role(r)["model"],
                 "model_details": {
                     "listed_name": None,
-                    "version": ", ".join(versions(R.WORK / f"coder_{r}_{tag}.jsonl")) or None,
+                    "version": ", ".join(
+                        sorted({v for path in coder_files[r] for v in versions(path)})
+                    )
+                    or None,
                     "listed_on": meta_s["retrieved"],
                 },
                 "reads": "The article's real headline and opening lines, from the live page "

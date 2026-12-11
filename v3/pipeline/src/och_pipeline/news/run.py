@@ -824,6 +824,10 @@ def step_code(args) -> None:
     if args.role not in v["roles"]:
         raise SystemExit(f"--role must be one of {v['roles']}")
     sample = _validation_sample(args.tag)
+    if getattr(args, "cities", None):
+        # Code whole cities when the budget cannot cover the sample: a city is scored only
+        # once all three coders have its items.
+        sample = [x for x in sample if x["city"] in set(args.cities)]
     r = role(args.role)
     cl = Client(r)
     system = (PIPELINE / v["prompt"]).read_text(encoding="utf-8")
@@ -849,12 +853,17 @@ def step_code(args) -> None:
     )
     _log_model_cost("validate", args.tag, cl.cfg, stats)
     print(json.dumps(stats, indent=1))
+    if stats.get("stopped"):
+        raise SystemExit(f"{args.role} stopped: {stats['stopped']}. Add balance, then run again.")
 
 
 def step_score(args) -> None:
     v = cfg()["validation"]
     min_kappa = config.load("gates")["news"]["min_kappa"]
     sample = _validation_sample(args.tag)
+    if getattr(args, "cities", None):
+        # Score only cities whose sample all coders have finished.
+        sample = [x for x in sample if x["city"] in set(args.cities)]
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
         for role in v["roles"]

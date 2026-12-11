@@ -23,7 +23,7 @@ import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-from .models import Client, ModelError, RateLimited
+from .models import Client, DailyLimit, ModelError, OutOfCredit, RateLimited
 
 LABELS = [
     "safety",
@@ -75,15 +75,37 @@ def parse_array(text: str) -> list:
     entries one per line without the array (the labeler does this on some requests) is
     read line by line."""
     a, b = text.find("["), text.rfind("]")
-    if a < 0 or b <= a:
-        lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
-        if lines:
-            return lines
-        raise ValueError("no JSON array in reply")
-    arr = json.loads(text[a : b + 1])
-    if not isinstance(arr, list):
-        raise ValueError("reply is not a list")
-    return arr
+    if a >= 0 and b > a:
+        try:
+            arr = json.loads(text[a : b + 1])
+            if isinstance(arr, list):
+                return arr
+        except ValueError:
+            pass
+        # A stray "[" before the real array (some replies carry one): take the first
+        # bracket that opens a JSON list of strings.
+        dec = json.JSONDecoder()
+        for m in re.finditer(r"\[", text):
+            try:
+                arr, _ = dec.raw_decode(text, m.start())
+            except ValueError:
+                continue
+            if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
+                return arr
+        # Junk between "[" and the first quoted item (e.g. '[ج\n  "1:...'): drop it and read
+        # the rest. The caller still checks the item numbers against the batch.
+        q = text.find('"', a)
+        if q > a:
+            try:
+                arr = json.loads("[" + text[q : b + 1])
+            except ValueError:
+                arr = None
+            if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
+                return arr
+    lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
+    if lines:
+        return lines
+    raise ValueError(f"no JSON array in reply: {text[:80]!r}")
 
 
 def parse_label(s: str) -> tuple[int, dict]:
@@ -120,7 +142,7 @@ def run(
     max_usd: float,
     tag: Mapping[str, str],
     workers: int = 8,
-    max_attempts: int = 4,
+    max_attempts: int = 6,
     log: Callable[[str], None] = print,
 ) -> dict:
     """Label every item not already in ``out``. Returns a summary.
@@ -159,8 +181,23 @@ def run(
                     continue
                 if 1 <= n <= len(rows) and n not in got:
                     got[n] = fields
+        except OutOfCredit as e:
+            # No balance left: stop the whole run and say so, instead of retrying quietly.
+            log(f"stopped: out of credit ({str(e)[:120]})")
+            stats["stopped"] = "out of credit"
+            stop.set()
+            return
+        except DailyLimit as e:
+            # A per-day quota: nothing more can be coded until it resets. End the run.
+            if not stop.is_set():
+                log(f"stopped: daily limit ({str(e)[:120]})")
+            stats["stopped"] = "daily limit"
+            stats["retry_after_s"] = round(e.retry_after)
+            stop.set()
+            return
         except RateLimited as e:
-            client.sleep(e.retry_after + 1)
+            # Back off longer on each retry (overloads can last minutes).
+            client.sleep(e.retry_after * (2 ** min(attempt, 4)) + 1)
             if attempt + 1 < max_attempts:
                 one(rows, attempt + 1)
             else:

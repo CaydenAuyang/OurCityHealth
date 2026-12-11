@@ -352,11 +352,13 @@ def test_news_month_end_to_end(tmp_path, monkeypatch):
         sleep=slept.append,
         work=tmp_path / "work",
     )
-    assert out["months"] == ["2026-12"] and out["items"] == 18 and out["cities"] == 3
+    # The fake writes three items for each of a city's first two outlets.
+    n = sum(3 * min(2, len(outs)) for outs in panels.values())
+    assert out["months"] == ["2026-12"] and out["items"] == n and out["cities"] == len(panels)
     assert len(slept) == 1  # waited once for the batch
     with gzip.open(inputs / "counts.csv.gz", "rt") as fh:
         dec = [r for r in csv.DictReader(fh) if r["month"] == "2026-12"]
-    assert sum(int(r["n"]) for r in dec) == 18 and {r["category"] for r in dec} == {"housing"}
+    assert sum(int(r["n"]) for r in dec) == n and {r["category"] for r in dec} == {"housing"}
     assert json.loads((inputs / "meta.json").read_text())["months"][-1] == "2026-12"
     # nothing article-level is left in the repo's inputs
     assert not list(inputs.glob("sample*")) and not list(inputs.glob("labels*"))

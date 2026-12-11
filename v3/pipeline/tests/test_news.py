@@ -388,7 +388,21 @@ def test_rate_limit_and_errors():
     with pytest.raises(RateLimited) as e:
         c.complete("s", "u")
     assert e.value.retry_after == 7
-    c, _ = _client("messages", {"error": "x"}, status=500)
+    # An overload ("high demand") is waited out like a rate limit.
+    c, _ = _client("messages", {"error": "overloaded"}, status=503)
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+    # An empty balance stops the run: retrying cannot help.
+    from och_pipeline.news.models import OutOfCredit
+
+    c, _ = _client("chat_completions", {"error": {"code": "insufficient_quota"}}, status=429)
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+    c, _ = _client("generate_content", {"error": {"status": "RESOURCE_EXHAUSTED"}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+    c, _ = _client("messages", {"error": "x"}, status=400)
     with pytest.raises(ModelError):
         c.complete("s", "u")
     with pytest.raises(ModelError):
@@ -1134,3 +1148,138 @@ def test_precheck_runs_the_count_checks_before_validation():
     pre = run.precheck(items, pan, months, gcfg)
     assert pre["a"]["passes"] and pre["a"]["median_items"] == 4.0
     assert not pre["b"]["passes"] and pre["b"]["min_outlets"] == 1
+
+
+# -- daily limits and stray brackets (coder B, Dec 11) ---------------------------------------------
+def test_daily_limit_429_is_not_a_short_rate_limit():
+    from och_pipeline.news.models import DailyLimit, retry_delay
+
+    body = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Quota exceeded ... requests per day ... Please retry in 18h1m45.56s.",
+            "details": [{"@type": "x.RetryInfo", "retryDelay": "64905s"}],
+        }
+    }
+    assert retry_delay(body) == 64905
+    assert round(retry_delay({"error": {"message": "Please retry in 18h1m45.5s."}})) == 64906
+    assert retry_delay({"error": {"message": "Please retry in 41.2s."}}) == 41.2
+    assert retry_delay({"error": "x"}) is None
+    c, _ = _client("generate_content", body, status=429)
+    with pytest.raises(DailyLimit) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 64905
+    # A per-minute limit with a short delay is still waited out inside the run.
+    c, _ = _client("generate_content", {"error": {"message": "Please retry in 41.2s."}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+
+
+def test_run_ends_at_daily_limit(tmp_path):
+    from och_pipeline.news.models import DailyLimit
+
+    class Limited(FakeModel):
+        def complete(self, system, text):
+            if self.calls >= 2:
+                self.calls += 1
+                raise DailyLimit(60000)
+            return super().complete(system, text)
+
+    m = Limited()
+    s = coding.run(
+        m,
+        _items(100),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=tmp_path / "l.jsonl",
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    # Two batches coded, then one refused call ends the run: no retries, no failures counted.
+    assert s["labeled"] == 20 and s["failed"] == 0 and m.calls == 3
+    assert s["stopped"] == "daily limit" and s["retry_after_s"] == 60000
+
+
+def test_parse_array_skips_a_stray_bracket():
+    assert coding.parse_array('[note] here: ["1:economy:neutral", "2:housing:negative"]') == [
+        "1:economy:neutral",
+        "2:housing:negative",
+    ]
+    assert coding.parse_array('{"labels": ["1:economy:neutral"]}') == ["1:economy:neutral"]
+    with pytest.raises(ValueError, match="no JSON array in reply"):
+        coding.parse_array("[ 'not json' ]")
+
+
+def test_billing_errors_stop_the_run():
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "error": {
+                    "status": "FAILED_PRECONDITION",
+                    "message": "User location is not supported",
+                }
+            },
+        ),
+        (403, {"error": {"message": "Billing account is not active for this project."}}),
+        (429, {"error": {"message": "Your prepayment credits are depleted."}}),
+    ):
+        c, _ = _client("generate_content", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # The free tier's daily limit says "billing details" but is a quota, not a billing error.
+    c, _ = _client(
+        "generate_content",
+        {"error": {"message": "check your plan and billing details. Please retry in 18h1m4s."}},
+        status=429,
+    )
+    from och_pipeline.news.models import DailyLimit
+
+    with pytest.raises(DailyLimit):
+        c.complete("s", "u")
+
+
+def test_parse_array_skips_junk_after_the_bracket():
+    reply = '[ج\n  "1:not_civic:neutral:yes",\n  "2:education:negative:yes"\n]'
+    assert coding.parse_array(reply) == ["1:not_civic:neutral:yes", "2:education:negative:yes"]
+    assert coding.parse_array('[ñones\n"1:economy:positive:no"]') == ["1:economy:positive:no"]
+
+
+def test_damaged_reply_with_wrong_item_numbers_is_not_written(tmp_path):
+    """A reply that parses but names items outside the batch, or too few of them, is retried
+    instead of written."""
+
+    class Damaged(FakeModel):
+        def complete(self, system, text):
+            from och_pipeline.news.models import Reply
+
+            if self.calls == 0:  # junk bracket, numbers past the batch of 10
+                self.calls += 1
+                return Reply('[ج "11:economy:neutral", "12:housing:neutral"]', 1, 1, "v", "e")
+            return super().complete(system, text)
+
+    out = tmp_path / "l.jsonl"
+    m = Damaged()
+    s = coding.run(
+        m,
+        _items(10),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert m.calls == 2 and s["labeled"] == 10 and len(rows) == 10
+    assert {r["item_id"] for r in rows} == {f"i{k}" for k in range(10)}

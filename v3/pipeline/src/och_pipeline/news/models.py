@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -41,6 +42,41 @@ def messages_body(c: Mapping, system: str, user: str) -> dict:
 
 class ModelError(RuntimeError):
     pass
+
+
+class OutOfCredit(ModelError):
+    """The account has no balance left (a 429 that says so). Retrying cannot help."""
+
+
+class DailyLimit(ModelError):
+    """A quota that resets only after a long wait (a per-day request limit). Retrying within
+    the run cannot help: stop it and start again after the reset."""
+
+    def __init__(self, retry_after: float):
+        super().__init__(f"daily limit reached, resets in {retry_after:.0f}s")
+        self.retry_after = retry_after
+
+
+# A 429 whose own retry delay is longer than this is a daily limit, not a per-minute one.
+DAILY_LIMIT_AFTER_S = 900.0
+
+
+def retry_delay(payload: object) -> float | None:
+    """The wait a rate-limit reply asks for in its body, in seconds: a ``retryDelay`` field
+    ("58089s") or a "retry in 18h1m45.5s" sentence. None when it gives none."""
+    text = json.dumps(payload)
+    m = re.search(r'"retryDelay":\s*"([\d.]+)s"', text)
+    if m:
+        return float(m.group(1))
+    m = re.search(r"retry in ((?:\d+h)?(?:\d+m)?(?:[\d.]+s)?)", text)
+    if m and m.group(1):
+        parts = {unit: num for num, unit in re.findall(r"([\d.]+)([hms])", m.group(1))}
+        return (
+            float(parts.get("h", 0)) * 3600
+            + float(parts.get("m", 0)) * 60
+            + float(parts.get("s", 0))
+        )
+    return None
 
 
 class RateLimited(ModelError):
@@ -203,12 +239,32 @@ class Client:
         url, headers, body = self._request(system, user)
         self._wait()
         status, payload, resp_headers = self.transport(url, headers, body, timeout)
+        text = json.dumps(payload).lower() if status != 200 else ""
+        # Only an empty balance stops a run. Per-minute and daily quota messages (which can
+        # also say "exhausted" or mention billing) are waited out like any rate limit.
+        if status in (402, 429) and any(
+            w in text for w in ("insufficient_quota", "credit_balance")
+        ):
+            raise OutOfCredit(f"HTTP {status}: {text[:200]}")
+        if status in (400, 402, 403, 429) and any(
+            w in text for w in ("prepay", "failed_precondition", "billing_disabled", "billing not")
+        ):
+            # Billing is not set up or a prepaid balance is empty: retrying cannot help.
+            raise OutOfCredit(f"HTTP {status}: {text[:300]}")
+        if status in (402, 403) and "billing" in text:
+            raise OutOfCredit(f"HTTP {status}: {text[:300]}")
         if status == 429:
-            ra = resp_headers.get("retry-after") or resp_headers.get("Retry-After") or "20"
+            asked = retry_delay(payload)
+            if asked is not None and asked > DAILY_LIMIT_AFTER_S:
+                raise DailyLimit(asked)
+        if status in (429, 500, 502, 503, 529):
+            # Rate limits and "high demand" overloads pass; wait and try again.
+            ra = resp_headers.get("retry-after") or resp_headers.get("Retry-After")
+            ra = ra or ("20" if status == 429 else "30")
             try:
                 wait = float(ra)
             except ValueError:
-                wait = 20.0
+                wait = 20.0 if status == 429 else 30.0
             raise RateLimited(wait)
         if status == 400 and "temperature" in json.dumps(payload) and "temperature" in body:
             # The model refuses a temperature setting: send without it from now on.
