@@ -31,3 +31,4 @@ when_utc,job,tag,role,model,items,requests,input_tokens,output_tokens,usd
 2026-12-11T19:12:25Z,validate,all,coder_b,gemini-3.5-flash-lite,4509,205,1382583,61820,0.5693
 2026-12-11T19:22:33Z,validate,all,coder_b,gemini-3.5-flash-lite,27799,1205,8207252,365023,3.3747
 2026-12-11T19:22:53Z,validate,all,coder_b,gemini-3.5-flash-lite,2,1,1473,25,0.0005
+2026-12-11T19:37:41Z,validate,all,coder_c,gpt-6.1-terra,19080,764,5195062,606958,8.2299
