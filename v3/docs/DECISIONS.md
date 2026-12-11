@@ -999,3 +999,23 @@ Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read
 ### 2026-12-10: Coder C's price corrected
 
 `models.yml` gave coder C the provider's batch price ($0.50 in, $2.50 out per million tokens), but the coders make ordinary calls at the standard price ($1.00 and $5.00). The cost cap therefore counted half the real spend, and the balance ran out before the cap. The price is now the standard one. The billed spend was $8.88 for coder C in December (the logged $0.30 for the test cities was really about $0.59); the cost log keeps the figures as logged, and this entry records the difference.
+
+### 2026-12-11: The test cities carry over unchanged into the all-cities news build
+
+Hong Kong, London and New York were labeled and validated in the test run, and the all-cities draw skips them. The all-cities `news build` therefore carries the test run's scores, audit rows and validation rows for them, and also their label counts, outlet volumes and panels (from a copy of the test run's kept inputs in `work/news/inputs_test/`). With this the three cities' data files are byte-identical to what `v3` published from the test run. Reason: London's panel was pruned after the test run (express.co.uk, telegraph.co.uk, metro.co.uk and thesun.co.uk left it), so the all-cities extract drew a different set of London items (45,006 labeled against 38,300). Its news series and alignment figures would have moved away from the items they were validated on. London's news is not published in any case: it fails the about-city and stable-panel checks. Rescoring London on the pruned panel waits for the next refresh. Hong Kong's and New York's items were the same in both pulls.
+
+### 2026-12-11: Coder runs end at a daily limit and stop on a billing error
+
+Coder B on Gemini's free tier hit the 500-requests-a-day limit about 50 minutes into its run, and the client read the 429 ("retry in 18h") as a short rate limit and retried quietly for almost four hours. A 429 that asks for a wait of more than 15 minutes now ends the run; the next run resumes. A reply that names a billing, prepay or precondition problem stops the run at once. The reply parser also reads a list that has a stray character after its opening bracket (Gemini sends this on about 6% of replies); the item numbers are still checked against the batch. The Mac's overnight connection failures (3 to 5 AM) were the dorm network, not the provider.
+
+### 2026-12-11: Coder B moved to Gemini's paid tier
+
+Cayden linked the Gemini key's project to his billing account so coder B could finish in a day instead of four. The price checked on Google's page the same day matches `models.yml` ($0.30 in, $2.50 out per million tokens, thinking billed as output). The run was capped at $6 and cost $3.94 by the log for all 55,725 items.
+
+### 2026-12-11: Only cities all three coders finished are scored
+
+`news code` and `news score` take `--cities`. Coder budgets did not cover every new city at once, and a city with one coder missing cannot be scored, so coders work through whole cities in population order and scoring covers only finished cities. Genoa, Islamabad, Vancouver and Vilnius wait for coder C (about $1 more).
+
+### 2026-12-11: About-city results and diagnosis
+
+Of 106 scored cities, 7 pass the about-city check (85% or more of sampled items about the city): Changsha, Ciudad Juárez, Lviv, Saint Petersburg, San Antonio, Tunis and Tyumen. No gate or method changed. The diagnosis from existing data is in `v3/docs/news/ABOUT_CITY_DIAGNOSIS.md`: the main cause is the location match (a passing mention of a place inside the city's radius brings an item in, so even local outlets' items are only about two thirds about the city), made worse by panels that are mostly national outlets. A change to the match rule is a method change for a later decision.
