@@ -13,7 +13,8 @@
     "check": "astro check",
     "test": "playwright test --trace off",
     "share": "node tools/share.mjs",
-    "links": "node tools/links.mjs"
+    "links": "node tools/links.mjs",
+    "axe": "node tools/axe.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "axe-core": "^4.14.1"
   }
 }

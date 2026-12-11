@@ -376,6 +376,24 @@ test.describe('official figures only', () => {
     expect(await table.locator('tbody tr').count()).toBeGreaterThanOrEqual(1);
     expect(await table.locator('tbody [data-trace]').count()).toBeGreaterThanOrEqual(1);
   });
+
+  // Found by running the accessibility checker over every page (the audit's second run, 2026-12-10):
+  // a table taller than its box scrolls inside it, and Safari gives a box that scrolls no focus by
+  // itself. On the 57 issue pages that open on such a table, the rows below the box's edge could
+  // not be reached without a pointer.
+  test('a table taller than its box is reached and moved with the keyboard', async ({ page }) => {
+    await page.goto('/berlin/environment/', { waitUntil: 'networkidle' });
+    const box = page.getByRole('region', { name: 'The numbers as a table' });
+    await expect(box).toBeVisible();
+    expect(await box.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40);
+    await expect(box).toHaveAttribute('tabindex', '0');
+    await box.focus();
+    expect(await box.evaluate((el) => document.activeElement === el)).toBe(true);
+    // The key is held as long as a finger holds one. Safari's engine on a Mac moves a box for as long
+    // as an arrow key is down, so a press of no length at all moves nothing there, not even the page.
+    await page.keyboard.press('ArrowDown', { delay: 150 });
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
 });
 
 for (const path of CITY_PAGES) {
@@ -803,7 +821,7 @@ test.describe('/ the globe', () => {
     const still = await page.evaluate(() => {
       const ends = [...document.querySelectorAll('[data-tie]')].map((p) => (p.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
       const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
-      const words = document.querySelector('.earth__say')!.getBoundingClientRect();
+      const words = document.querySelector('.earth__key')!.getBoundingClientRect();
       return { ends, tag: [t.left, t.top, t.right, t.bottom], words: [words.left, words.top, words.right, words.bottom], w: innerWidth, h: innerHeight };
     });
     expect(still.ends.length).toBe(3);
@@ -953,7 +971,11 @@ test.describe('/ the globe', () => {
   // this check it stayed black until the page was loaded again (the audit of 2026-12-09).
   test('the Earth is drawn again after the browser takes its graphics memory away and gives it back', async ({ page }) => {
     await page.addInitScript(() => {
-      // After each draw to the screen: how many points of the picture are lit. The most seen is kept.
+      // After each draw to the screen: the share of the picture that is lit. The most seen is kept.
+      // A share and not a count: a machine that cannot hold the frame rate is given a smaller picture
+      // (quality in front.ts), and a count falls with it. On a machine that draws in software the
+      // picture had shrunk twice before the context was taken, and the count that came back was
+      // 37% of the first one with every light in place (the audit's second run, 2026-12-10).
       const lit = { most: 0, px: new Uint8Array(0) };
       (window as unknown as { ochLit: typeof lit }).ochLit = lit;
       for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
@@ -967,7 +989,7 @@ test.describe('/ the globe', () => {
           this.readPixels(0, 0, this.drawingBufferWidth, this.drawingBufferHeight, this.RGBA, this.UNSIGNED_BYTE, lit.px);
           let n = 0;
           for (let i = 0; i < size; i += 16) if (lit.px[i] > 90 || lit.px[i + 1] > 90 || lit.px[i + 2] > 90) n++;
-          lit.most = Math.max(lit.most, n);
+          lit.most = Math.max(lit.most, n / (size / 16));
         };
       }
     });
@@ -976,7 +998,7 @@ test.describe('/ the globe', () => {
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     await page.waitForTimeout(3000);
     const before = await most();
-    expect(before, 'lit points of the Earth as the page opens').toBeGreaterThan(50);
+    expect(before, 'lit share of the picture as the page opens').toBeGreaterThan(0.005);
     const lost = await page.evaluate(async () => {
       const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
       const ext = gl.getExtension('WEBGL_lose_context');
@@ -990,7 +1012,7 @@ test.describe('/ the globe', () => {
     });
     test.skip(lost === null, 'this browser cannot be asked to give up a context');
     expect(lost, 'the context was taken away').toBe(true);
-    await expect.poll(most, { message: 'lit points of the Earth once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
+    await expect.poll(most, { message: 'lit share of the picture once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
   });
 });
 
@@ -1153,6 +1175,57 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
   });
 }
 
+// A phone held sideways: wider than it is tall, and far shorter than the height the Earth is given
+// elsewhere. At that height the key and the search field began below the first screen, and the page
+// opened on the Earth alone (the audit's second run, 2026-12-10). Both layouts are held to it, the
+// wide one (844 by 390) and the phone's own in a window as short as a small phone gives with the
+// browser's bar showing (667 by 331), from each of the three cities the page opens on.
+for (const [w, h] of [[844, 390], [667, 331]] as const) {
+  for (const zone of ['America/New_York', 'Europe/London', 'Asia/Hong_Kong']) {
+    test.describe(`/ on a phone held sideways, ${w} by ${h}, from ${zone}`, () => {
+      test.use({ timezoneId: zone });
+      test('the key and the search field are on the first screen, and the label is clear of the masthead and the words', async ({ page }, info) => {
+        test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/', { waitUntil: 'networkidle' });
+        await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+        const tag = page.locator('[data-earth-tag]');
+        await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+        expect(['/new-york/', '/london/', '/hong-kong/']).toContain(await tag.getAttribute('href'));
+        await page.waitForTimeout(2500);
+        const seen = await page.evaluate(() => {
+          type Box = { l: number; t: number; r: number; b: number };
+          const box = (el: Element): Box => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+          };
+          const all = (q: string): Box[] => [...document.querySelectorAll<HTMLElement>(q)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map(box);
+          const t = box(document.querySelector('[data-earth-tag]')!);
+          const over = (rs: Box[]): boolean => rs.some((r) => t.l < r.r && t.r > r.l && t.t < r.b && t.b > r.t);
+          return {
+            tag: t,
+            key: box(document.querySelector('.earth__key')!),
+            field: box(document.querySelector('.earth__in--find')!),
+            mastBottom: document.querySelector('.mast')!.getBoundingClientRect().bottom,
+            overMast: over(all('.mast__name, .mast__nav a, .mast__menu')),
+            overWords: over(all('.earth__line, .earth__in--find')),
+          };
+        });
+        // The key begins under the masthead and the search field ends inside the window.
+        expect(seen.key.t).toBeGreaterThanOrEqual(seen.mastBottom);
+        expect(seen.field.b).toBeLessThanOrEqual(h);
+        // The label is inside the window, and on nothing in the masthead or the words.
+        expect(seen.tag.l).toBeGreaterThanOrEqual(8);
+        expect(seen.tag.r).toBeLessThanOrEqual(w - 8);
+        expect(seen.tag.t).toBeGreaterThanOrEqual(56);
+        expect(seen.tag.b).toBeLessThanOrEqual(h - 8);
+        expect(seen.overMast).toBe(false);
+        expect(seen.overWords).toBe(false);
+      });
+    });
+  }
+}
+
 // ---------------------------------------------------------------------------------------------
 // A page that arrives in pieces
 
@@ -1189,9 +1262,21 @@ test.describe('a page that arrives in pieces', () => {
         const w = window as unknown as Paints;
         const markers = document.querySelectorAll('#opened');
         const opening = markers[0]?.parentElement;
+        // The words in a form field (the front door's "your city") sit in the browser's own closed
+        // shadow tree, so when they are the largest thing the entry names no element. Such an entry
+        // is the opening's only if every field showing on the first screen is in the opening.
+        const fields = [...document.querySelectorAll<HTMLElement>('input, textarea, select')].filter((f) => {
+          const r = f.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(f).visibility !== 'hidden';
+        });
+        const fieldIsOpening = fields.length > 0 && fields.every((f) => !!opening?.contains(f));
         return {
           first: w.__first,
-          largest: w.__largest.map((l) => ({ at: l.at, inside: !!l.el && !!opening?.contains(l.el), text: (l.el?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) })),
+          largest: w.__largest.map((l) => ({
+            at: l.at,
+            inside: l.el ? !!opening?.contains(l.el) : fieldIsOpening,
+            text: l.el ? (l.el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) : '(the words in a form field)',
+          })),
           waitsFor: document.querySelector('head > link[rel="expect"][blocking="render"]')?.getAttribute('href'),
           markers: markers.length,
           // The marker closes the opening block: nothing the visitor sees comes after it in there.

@@ -1,0 +1,359 @@
+{
+ "contract_version": "1.5",
+ "city": "busan",
+ "voice": "search",
+ "published": false,
+ "gate": {
+  "passes": true,
+  "checks": [
+   {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."}
+  ]
+ },
+ "area": {
+  "name": "Busan",
+  "scope": "city",
+  "trends_geo": "KR-26",
+  "trends_label": "Busan",
+  "must_be_named": false
+ },
+ "method": {
+  "source": "Google Trends, downloaded from the website as CSV files",
+  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "date_range": "2004-01-01 2026-11-30",
+  "pulls_averaged": 2,
+  "reference_set": "economy",
+  "share": "Each term set's Trends value is divided by the Economy set's value in the same request and averaged across pulls. A share is that ratio over the sum of the ratios of all 9 term sets.",
+  "term_sets_in_denominator": 9,
+  "breaks": [
+   {"years": [2011, 2016, 2022], "note": "Google changed how Trends collects data on 1 January of these years."}
+  ]
+ },
+ "months": ["2004-01", "2004-02", "2004-03", "2004-04", "2004-05", "2004-06", "2004-07", "2004-08", "2004-09", "2004-10", "2004-11", "2004-12", "2005-01", "2005-02", "2005-03", "2005-04", "2005-05", "2005-06", "2005-07", "2005-08", "2005-09", "2005-10", "2005-11", "2005-12", "2006-01", "2006-02", "2006-03", "2006-04", "2006-05", "2006-06", "2006-07", "2006-08", "2006-09", "2006-10", "2006-11", "2006-12", "2007-01", "2007-02", "2007-03", "2007-04", "2007-05", "2007-06", "2007-07", "2007-08", "2007-09", "2007-10", "2007-11", "2007-12", "2008-01", "2008-02", "2008-03", "2008-04", "2008-05", "2008-06", "2008-07", "2008-08", "2008-09", "2008-10", "2008-11", "2008-12", "2009-01", "2009-02", "2009-03", "2009-04", "2009-05", "2009-06", "2009-07", "2009-08", "2009-09", "2009-10", "2009-11", "2009-12", "2010-01", "2010-02", "2010-03", "2010-04", "2010-05", "2010-06", "2010-07", "2010-08", "2010-09", "2010-10", "2010-11", "2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
+ "categories": {
+  "safety": {
+   "name": "Safety",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["보이스피싱", "범죄", "강도", "절도", "살인"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "A",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.132358541, 0.132432829, 0.158168779, 0.154816514, 0.125915081, 0.138527725, 0.128220859, 0.127039374, 0.136856671, 0.14292055, 0.144321504, 0.14906191, 0.164189039, 0.150770188, 0.143493138, 0.2061602, 0.328589909, 0.234008843, 0.180772508, 0.168689011, 0.137901127, 0.133299967, 0.138223679, 0.149981252, 0.155950096, 0.153321976, 0.161697899, 0.188029362, 0.18864599, 0.162226451, 0.133111949, 0.142647419, 0.125589659, 0.138507719, 0.136275862, 0.155800018, 0.146704283, 0.138098898, 0.186678715, 0.141643988, 0.141572274, 0.135806326, 0.138970158, 0.12716382, 0.141736438, 0.139119014, 0.14609375, 0.140584246, 0.144057623, 0.136930528, 0.138121547, 0.128311496, 0.150509137, 0.135819148, 0.130440752, 0.131437599, 0.127280441, 0.143102896, 0.138663785, 0.144389001, 0.144429218, 0.142650122, 0.146951797, 0.14662929, 0.149802891, 0.139978571, 0.137884191, 0.135268281, 0.151305144, 0.160062976, 0.210078233, 0.238059515, 0.218912646, 0.168131265, 0.162879755, 0.152862914, 0.153203343, 0.142168675, 0.136974401, 0.140576939, 0.134505315, 0.144588501, 0.167567568, 0.230215827, 0.210630683, 0.161791463, 0.150715901, 0.147179068, 0.133626428, 0.142712624, 0.133680024, 0.16911032, 0.149844835, 0.177296064, 0.223740134, 0.186173036, 0.174376767, 0.148937038, 0.149677282, 0.149064575, 0.149761905, 0.138631222, 0.137760387, 0.139233371, 0.136561142, 0.149913058, 0.151436577, 0.155923605, 0.148267197, 0.142250597, 0.15583328, 0.154305348, 0.142530684, 0.137346711, 0.132692308, 0.169490456, 0.150179812, 0.149202445, 0.166703597, 0.155601956, 0.180970661, 0.163809349, 0.164080247, 0.180051059, 0.152211396],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.785714286, 0.82, 0.884615385, 0.865384615, 0.796296296, 0.807692308, 0.791666667, 0.769230769, 0.777777778, 0.92, 0.862068966, 0.913793103, 0.925925926, 0.910714286, 0.862068966, 1.38, 2.351851852, 1.611111111, 1.196428571, 1.076923077, 0.883333333, 0.94, 0.903846154, 0.925925926, 0.892857143, 0.961538462, 1.02, 1.233333333, 1.274193548, 0.96875, 0.859375, 0.828125, 0.833333333, 0.910714286, 0.928571429, 1.04, 0.928571429, 0.875, 1.240740741, 0.931034483, 0.913793103, 0.87037037, 0.892857143, 0.796875, 0.879310345, 0.85, 0.910714286, 0.875, 0.879310345, 0.865384615, 0.862068966, 0.846153846, 0.866666667, 0.8125, 0.77027027, 0.787878788, 0.806451613, 0.907407407, 0.862068966, 0.879310345, 0.87037037, 0.865384615, 0.916666667, 0.94, 0.944444444, 0.862068966, 0.828571429, 0.828125, 0.951612903, 1.051724138, 1.419354839, 1.64516129, 1.482142857, 1.068965517, 1.035714286, 0.982758621, 0.982142857, 0.893939394, 0.859375, 0.863636364, 0.823529412, 0.95, 1.107142857, 1.583333333, 1.395833333, 1.02, 0.925925926, 0.9375, 0.8125, 0.892857143, 0.821428571, 1.08, 0.928571429, 1.166666667, 1.54, 1.22, 1.134615385, 0.925925926, 0.897058824, 0.928571429, 0.944444444, 0.890625, 0.919354839, 0.863636364, 0.833333333, 0.944444444, 0.980769231, 0.982142857, 0.921875, 0.870967742, 0.983333333, 0.982758621, 0.924242424, 0.875, 0.838235294, 1.172413793, 0.985294118, 0.982142857, 1.12962963, 1.032258065, 1.25, 1.08, 1.042857143, 1.25, 1.0],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.15221139580576606
+    },
+    "mean_latest_12m": 0.158528333,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.146053872,
+    "change": 0.012474461,
+    "mean_all": 0.154326012,
+    "peak": {
+     "month": "2017-11",
+     "value": 0.3285899094437258
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 1
+   }
+  },
+  "economy": {
+   "name": "Economy",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["실업급여", "실업", "구인구직", "해고", "취업"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "A",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.168456325, 0.16150345, 0.178799489, 0.178899083, 0.158125915, 0.171510516, 0.16196319, 0.165151186, 0.175958577, 0.155348424, 0.167412945, 0.163124355, 0.177324162, 0.165551579, 0.16645204, 0.14939145, 0.139715395, 0.145246868, 0.151093439, 0.156639796, 0.156114484, 0.141808475, 0.152928325, 0.161979753, 0.174664107, 0.159454855, 0.158527352, 0.152456239, 0.148051284, 0.167459562, 0.154893904, 0.172253487, 0.150707591, 0.152086907, 0.146758621, 0.14980771, 0.157989228, 0.157827312, 0.150457472, 0.152136136, 0.154928149, 0.1560328, 0.155646577, 0.159578127, 0.161190459, 0.163669428, 0.160416667, 0.16066771, 0.163830238, 0.158230832, 0.160220994, 0.151640859, 0.173664388, 0.167162028, 0.169344135, 0.166824645, 0.157827747, 0.157705233, 0.160849991, 0.164207099, 0.165939953, 0.164840141, 0.160311051, 0.155988606, 0.158614826, 0.162375143, 0.166411954, 0.16334283, 0.158998626, 0.152191026, 0.148009664, 0.144702842, 0.147700098, 0.157284086, 0.157263212, 0.15554472, 0.155988858, 0.159036145, 0.159388393, 0.162773298, 0.163327882, 0.152198422, 0.151351351, 0.14539947, 0.150899594, 0.158619081, 0.162773173, 0.156991006, 0.164463296, 0.159838139, 0.162740899, 0.15658363, 0.161371361, 0.151968055, 0.145285801, 0.152600849, 0.153687998, 0.160852001, 0.166853363, 0.16053108, 0.158571429, 0.155656109, 0.149844631, 0.161217587, 0.163873371, 0.158731473, 0.154405922, 0.15875858, 0.160832213, 0.163324759, 0.158474522, 0.15701246, 0.154213526, 0.15696767, 0.158299595, 0.144565389, 0.152421302, 0.151915217, 0.147573676, 0.150739395, 0.144776529, 0.151675323, 0.157337223, 0.144040847, 0.152211396],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.15221139580576606
+    },
+    "mean_latest_12m": 0.15104363,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.158028763,
+    "change": -0.006985133,
+    "mean_all": 0.158097209,
+    "peak": {
+     "month": "2016-10",
+     "value": 0.17889908256880735
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 2
+   }
+  },
+  "housing": {
+   "name": "Housing",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["전세", "월세", "집값", "노숙인", "공공임대"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "A",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.1113015, 0.109822346, 0.123784262, 0.116972477, 0.102489019, 0.108843212, 0.11809816, 0.114335436, 0.117305718, 0.105636929, 0.106797913, 0.106874577, 0.114932327, 0.109382293, 0.103315059, 0.101586186, 0.090556274, 0.096831245, 0.105225788, 0.108442936, 0.104076323, 0.093593594, 0.099991597, 0.104986877, 0.118522073, 0.110391823, 0.110969146, 0.101637493, 0.095516957, 0.115128449, 0.111329994, 0.123807194, 0.10298352, 0.10320183, 0.102206897, 0.110857705, 0.112849449, 0.10991545, 0.111449979, 0.10754451, 0.112189349, 0.118469348, 0.119514336, 0.114696779, 0.116724126, 0.1145686, 0.117447917, 0.117631716, 0.11863569, 0.124758925, 0.110497238, 0.113730644, 0.133142698, 0.117535801, 0.125863884, 0.121327014, 0.112006788, 0.113898224, 0.113704304, 0.116077432, 0.119845521, 0.123630106, 0.120233288, 0.118551341, 0.117492463, 0.120381571, 0.128374936, 0.125059354, 0.115402229, 0.112831278, 0.112200874, 0.105026257, 0.110775074, 0.124742551, 0.12075568, 0.117999443, 0.116991643, 0.118072289, 0.124522182, 0.125779367, 0.11769215, 0.116685457, 0.113513514, 0.109049602, 0.113174695, 0.120550502, 0.117558402, 0.1210139, 0.115638255, 0.117024351, 0.133680024, 0.125266904, 0.121028521, 0.112568929, 0.113322925, 0.119028662, 0.118221537, 0.128085853, 0.115325119, 0.123264937, 0.120396825, 0.116742081, 0.13050984, 0.139233371, 0.122905028, 0.123457812, 0.121743131, 0.127573859, 0.12816317, 0.129079245, 0.124138375, 0.121820012, 0.126174703, 0.134894091, 0.146659919, 0.149550402, 0.141213853, 0.138351358, 0.139375138, 0.123995309, 0.12969564, 0.130440778, 0.123622104, 0.12303489, 0.125867116],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.660714286, 0.68, 0.692307692, 0.653846154, 0.648148148, 0.634615385, 0.729166667, 0.692307692, 0.666666667, 0.68, 0.637931034, 0.655172414, 0.648148148, 0.660714286, 0.620689655, 0.68, 0.648148148, 0.666666667, 0.696428571, 0.692307692, 0.666666667, 0.66, 0.653846154, 0.648148148, 0.678571429, 0.692307692, 0.7, 0.666666667, 0.64516129, 0.6875, 0.71875, 0.71875, 0.683333333, 0.678571429, 0.696428571, 0.74, 0.714285714, 0.696428571, 0.740740741, 0.706896552, 0.724137931, 0.759259259, 0.767857143, 0.71875, 0.724137931, 0.7, 0.732142857, 0.732142857, 0.724137931, 0.788461538, 0.689655172, 0.75, 0.766666667, 0.703125, 0.743243243, 0.727272727, 0.709677419, 0.722222222, 0.706896552, 0.706896552, 0.722222222, 0.75, 0.75, 0.76, 0.740740741, 0.74137931, 0.771428571, 0.765625, 0.725806452, 0.74137931, 0.758064516, 0.725806452, 0.75, 0.793103448, 0.767857143, 0.75862069, 0.75, 0.742424242, 0.78125, 0.772727273, 0.720588235, 0.766666667, 0.75, 0.75, 0.75, 0.76, 0.722222222, 0.770833333, 0.703125, 0.732142857, 0.821428571, 0.8, 0.75, 0.740740741, 0.78, 0.78, 0.769230769, 0.796296296, 0.691176471, 0.767857143, 0.759259259, 0.75, 0.870967742, 0.863636364, 0.75, 0.777777778, 0.788461538, 0.803571429, 0.796875, 0.790322581, 0.783333333, 0.775862069, 0.818181818, 0.859375, 0.926470588, 1.034482759, 0.926470588, 0.910714286, 0.944444444, 0.822580645, 0.895833333, 0.86, 0.785714286, 0.854166667, 0.826923077],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.1258671157624604
+    },
+    "mean_latest_12m": 0.133891717,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.125961719,
+    "change": 0.007929998,
+    "mean_all": 0.117319321,
+    "peak": {
+     "month": "2026-02",
+     "value": 0.14955040227165164
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 3
+   }
+  },
+  "transport": {
+   "name": "Transport",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["교통체증", "지하철 지연", "교통사고", "버스 파업"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "A",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.105285203, 0.116282484, 0.106592003, 0.106651376, 0.090775988, 0.098948375, 0.094478528, 0.09527953, 0.101013257, 0.093209055, 0.095252193, 0.092812133, 0.105080985, 0.094600902, 0.094705471, 0.092622699, 0.08538163, 0.083382461, 0.086339108, 0.08735681, 0.088464874, 0.090757424, 0.091168809, 0.095988001, 0.099808061, 0.091993186, 0.095116411, 0.088932806, 0.083577337, 0.094196004, 0.084707604, 0.096892586, 0.087912761, 0.086906804, 0.112689655, 0.086888472, 0.093100795, 0.09300538, 0.086373734, 0.086560215, 0.090819949, 0.092463881, 0.088940901, 0.089762696, 0.091711813, 0.092746009, 0.091666667, 0.094679186, 0.093213756, 0.088244118, 0.093922652, 0.090401281, 0.104198633, 0.091416734, 0.09153737, 0.090995261, 0.089096309, 0.087614018, 0.091518098, 0.09059702, 0.092188863, 0.091930079, 0.09351478, 0.087353619, 0.088119348, 0.092385857, 0.090337918, 0.091880342, 0.087192795, 0.107583311, 0.08116659, 0.081687088, 0.084400056, 0.089489221, 0.087056421, 0.088499582, 0.086350975, 0.091566265, 0.087165528, 0.088785435, 0.091271464, 0.083709132, 0.089189189, 0.081787202, 0.084881021, 0.091999067, 0.087415222, 0.088307441, 0.092510604, 0.088481827, 0.090088712, 0.087686833, 0.092212206, 0.08724092, 0.081360049, 0.085456476, 0.103443845, 0.092340964, 0.090787859, 0.091732046, 0.091031746, 0.087556561, 0.084589711, 0.087936866, 0.091040761, 0.088184152, 0.115804441, 0.090719188, 0.092981123, 0.092199461, 0.089802229, 0.092041787, 0.086453038, 0.088294314, 0.090789474, 0.084745228, 0.08517661, 0.086808695, 0.084718221, 0.08509482, 0.084452975, 0.087971687, 0.08765931, 0.087024679, 0.093668551],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.625, 0.72, 0.596153846, 0.596153846, 0.574074074, 0.576923077, 0.583333333, 0.576923077, 0.574074074, 0.6, 0.568965517, 0.568965517, 0.592592593, 0.571428571, 0.568965517, 0.62, 0.611111111, 0.574074074, 0.571428571, 0.557692308, 0.566666667, 0.64, 0.596153846, 0.592592593, 0.571428571, 0.576923077, 0.6, 0.583333333, 0.564516129, 0.5625, 0.546875, 0.5625, 0.583333333, 0.571428571, 0.767857143, 0.58, 0.589285714, 0.589285714, 0.574074074, 0.568965517, 0.586206897, 0.592592593, 0.571428571, 0.5625, 0.568965517, 0.566666667, 0.571428571, 0.589285714, 0.568965517, 0.557692308, 0.586206897, 0.596153846, 0.6, 0.546875, 0.540540541, 0.545454545, 0.564516129, 0.555555556, 0.568965517, 0.551724138, 0.555555556, 0.557692308, 0.583333333, 0.56, 0.555555556, 0.568965517, 0.542857143, 0.5625, 0.548387097, 0.706896552, 0.548387097, 0.564516129, 0.571428571, 0.568965517, 0.553571429, 0.568965517, 0.553571429, 0.575757576, 0.546875, 0.545454545, 0.558823529, 0.55, 0.589285714, 0.5625, 0.5625, 0.58, 0.537037037, 0.5625, 0.5625, 0.553571429, 0.553571429, 0.56, 0.571428571, 0.574074074, 0.56, 0.56, 0.673076923, 0.574074074, 0.544117647, 0.571428571, 0.574074074, 0.5625, 0.564516129, 0.545454545, 0.555555556, 0.555555556, 0.75, 0.571428571, 0.578125, 0.564516129, 0.566666667, 0.586206897, 0.560606061, 0.5625, 0.573529412, 0.586206897, 0.558823529, 0.571428571, 0.574074074, 0.564516129, 0.583333333, 0.58, 0.557142857, 0.604166667, 0.615384615],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.09366855126508682
+    },
+    "mean_latest_12m": 0.08720038,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.09160911,
+    "change": -0.004408729,
+    "mean_all": 0.091231514,
+    "peak": {
+     "month": "2016-08",
+     "value": 0.11628248421670827
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 7
+   }
+  },
+  "environment": {
+   "name": "Environment",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["미세먼지", "초미세먼지", "대기오염", "황사"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "A",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.09024446, 0.087211863, 0.103153551, 0.099770642, 0.087847731, 0.095650096, 0.091104294, 0.092103546, 0.12056421, 0.136706613, 0.176072235, 0.104062088, 0.101797204, 0.088688346, 0.100445197, 0.086647041, 0.087968952, 0.083382461, 0.099829594, 0.099406025, 0.140503036, 0.198531865, 0.144105537, 0.134983127, 0.118522073, 0.095059625, 0.095116411, 0.099096556, 0.136111664, 0.130827783, 0.147633253, 0.156104722, 0.256202904, 0.152086907, 0.146758621, 0.12883463, 0.112849449, 0.101460415, 0.091946233, 0.102298436, 0.112189349, 0.115579852, 0.11395553, 0.117190187, 0.111165834, 0.100929481, 0.103125, 0.100417319, 0.093213756, 0.09737282, 0.096685083, 0.096233622, 0.109987446, 0.101864361, 0.098402673, 0.103633491, 0.132371659, 0.110977756, 0.119250855, 0.101921648, 0.095261825, 0.091930079, 0.090174966, 0.093593164, 0.099868594, 0.097985, 0.097469859, 0.096984805, 0.100015265, 0.094463395, 0.088328348, 0.081687088, 0.081762555, 0.084065632, 0.087056421, 0.091181388, 0.097493036, 0.091566265, 0.104598633, 0.096184221, 0.11529027, 0.14205186, 0.1, 0.084816357, 0.08173728, 0.085654304, 0.09042954, 0.091578087, 0.092510604, 0.091336079, 0.090088712, 0.087686833, 0.097975469, 0.112568929, 0.087171481, 0.088508493, 0.082755076, 0.086383482, 0.088334133, 0.088865419, 0.088095238, 0.085124434, 0.08700656, 0.087936866, 0.102420857, 0.094063095, 0.08908034, 0.087884214, 0.085442113, 0.08693092, 0.087160987, 0.089334675, 0.086453038, 0.088294314, 0.086133603, 0.084745228, 0.094142569, 0.094947011, 0.084718221, 0.080232259, 0.07842062, 0.078871168, 0.083163961, 0.081022977, 0.081959982],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.535714286, 0.54, 0.576923077, 0.557692308, 0.555555556, 0.557692308, 0.5625, 0.557692308, 0.685185185, 0.88, 1.051724138, 0.637931034, 0.574074074, 0.535714286, 0.603448276, 0.58, 0.62962963, 0.574074074, 0.660714286, 0.634615385, 0.9, 1.4, 0.942307692, 0.833333333, 0.678571429, 0.596153846, 0.6, 0.65, 0.919354839, 0.78125, 0.953125, 0.90625, 1.7, 1.0, 1.0, 0.86, 0.714285714, 0.642857143, 0.611111111, 0.672413793, 0.724137931, 0.740740741, 0.732142857, 0.734375, 0.689655172, 0.616666667, 0.642857143, 0.625, 0.568965517, 0.615384615, 0.603448276, 0.634615385, 0.633333333, 0.609375, 0.581081081, 0.621212121, 0.838709677, 0.703703704, 0.74137931, 0.620689655, 0.574074074, 0.557692308, 0.5625, 0.6, 0.62962963, 0.603448276, 0.585714286, 0.59375, 0.629032258, 0.620689655, 0.596774194, 0.564516129, 0.553571429, 0.534482759, 0.553571429, 0.586206897, 0.625, 0.575757576, 0.65625, 0.590909091, 0.705882353, 0.933333333, 0.660714286, 0.583333333, 0.541666667, 0.54, 0.555555556, 0.583333333, 0.5625, 0.571428571, 0.553571429, 0.56, 0.607142857, 0.740740741, 0.6, 0.58, 0.538461538, 0.537037037, 0.529411765, 0.553571429, 0.555555556, 0.546875, 0.580645161, 0.545454545, 0.625, 0.592592593, 0.576923077, 0.553571429, 0.53125, 0.532258065, 0.55, 0.568965517, 0.560606061, 0.5625, 0.544117647, 0.586206897, 0.617647059, 0.625, 0.574074074, 0.532258065, 0.541666667, 0.52, 0.528571429, 0.5625, 0.538461538],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.08195998235695096
+    },
+    "mean_latest_12m": 0.084720993,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.089069842,
+    "change": -0.004348849,
+    "mean_all": 0.102233243,
+    "peak": {
+     "month": "2019-03",
+     "value": 0.25620290387796363
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 8
+   }
+  },
+  "health": {
+   "name": "Health",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["응급실", "독감", "정신건강", "병원 대기"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "B",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.090625238, 0.088092791, 0.102171137, 0.108084862, 0.09114202, 0.126768642, 0.101840491, 0.091624973, 0.097620854, 0.088770528, 0.093364911, 0.090854071, 0.097049035, 0.091489031, 0.096030023, 0.091172723, 0.081500647, 0.092520265, 0.103379722, 0.092660161, 0.085766599, 0.080288622, 0.086295269, 0.089988751, 0.096289187, 0.088586031, 0.091094075, 0.096932053, 0.086363249, 0.115128449, 0.094557325, 0.09493516, 0.08638118, 0.093053173, 0.084965517, 0.087201503, 0.089253655, 0.089162183, 0.088444595, 0.101741041, 0.097075232, 0.100156189, 0.105471036, 0.108219649, 0.0989587, 0.095978986, 0.094791667, 0.097026604, 0.095226326, 0.093601337, 0.12316989, 0.144165606, 0.109847956, 0.099912936, 0.094832715, 0.095734597, 0.091126735, 0.090734518, 0.091914281, 0.095445376, 0.097545783, 0.097726655, 0.105278899, 0.116426278, 0.101221303, 0.099229254, 0.092545424, 0.098765432, 0.09653488, 0.091314616, 0.086487575, 0.083548665, 0.087635392, 0.093574077, 0.102118969, 0.111103371, 0.105032498, 0.114759036, 0.102861114, 0.096017957, 0.095564186, 0.090191657, 0.107963964, 0.088602802, 0.090539756, 0.095637975, 0.100602864, 0.11529027, 0.112944673, 0.122407688, 0.109207709, 0.09489917, 0.095167726, 0.091386195, 0.086737792, 0.092887473, 0.090208173, 0.095850165, 0.099749293, 0.103500302, 0.098571429, 0.11040724, 0.132005985, 0.099210823, 0.097661908, 0.100604455, 0.09242608, 0.094001791, 0.095377243, 0.095112654, 0.095664498, 0.106687953, 0.12709906, 0.115050167, 0.105819838, 0.107966556, 0.097147643, 0.098238507, 0.093729227, 0.092217042, 0.095420894, 0.094222549, 0.111307716, 0.118242487, 0.113637275],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.537974684, 0.545454545, 0.571428571, 0.604166667, 0.576388889, 0.739130435, 0.628787879, 0.554794521, 0.554794521, 0.571428571, 0.557692308, 0.556962025, 0.547297297, 0.552631579, 0.576923077, 0.610294118, 0.583333333, 0.636986301, 0.684210526, 0.591549296, 0.549382716, 0.566176471, 0.564285714, 0.555555556, 0.551282051, 0.555555556, 0.574626866, 0.635802469, 0.583333333, 0.6875, 0.610465116, 0.551136364, 0.573170732, 0.611842105, 0.578947368, 0.582089552, 0.564935065, 0.564935065, 0.587837838, 0.66875, 0.626582278, 0.641891892, 0.677631579, 0.67816092, 0.613924051, 0.586419753, 0.590909091, 0.603896104, 0.58125, 0.591549296, 0.76875, 0.950704225, 0.63253012, 0.597701149, 0.56, 0.573863636, 0.577380952, 0.575342466, 0.571428571, 0.58125, 0.587837838, 0.592857143, 0.656716418, 0.746376812, 0.638157895, 0.611111111, 0.556122449, 0.604651163, 0.607142857, 0.6, 0.584337349, 0.577380952, 0.593333333, 0.594936709, 0.649350649, 0.714285714, 0.673333333, 0.721590909, 0.645348837, 0.58988764, 0.585106383, 0.592592593, 0.713333333, 0.609375, 0.6, 0.602941176, 0.618055556, 0.734375, 0.686746988, 0.765822785, 0.671052632, 0.606060606, 0.58974359, 0.601351351, 0.597014925, 0.608695652, 0.586956522, 0.595890411, 0.597826087, 0.644736842, 0.621621622, 0.709302326, 0.880952381, 0.615384615, 0.595959596, 0.633802817, 0.598591549, 0.592105263, 0.593023256, 0.582352941, 0.603658537, 0.679487179, 0.824175824, 0.732954545, 0.668478261, 0.746835443, 0.637362637, 0.646666667, 0.635135135, 0.611764706, 0.659090909, 0.621212121, 0.707446809, 0.820895522, 0.746575342],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.11363727495088015
+    },
+    "mean_latest_12m": 0.103583325,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.103854974,
+    "change": -0.000271649,
+    "mean_all": 0.098507825,
+    "peak": {
+     "month": "2020-10",
+     "value": 0.14416560561876207
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 5
+   }
+  },
+  "education": {
+   "name": "Education",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.618182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["학원비", "교권", "폐교", "교사 부족"],
+   "sparse": true,
+   "zero_month_share": 0.618182,
+   "request": "B",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.084228162, 0.084422258, 0.0, 0.003727064, 0.081259151, 0.00248566, 0.083435583, 0.082575593, 0.002410391, 0.081003107, 0.0, 0.084659475, 0.0, 0.086043255, 0.08322602, 0.074695725, 0.001940492, 0.075607959, 0.078528827, 0.08162919, 0.079984581, 0.072989656, 0.079741198, 0.002249719, 0.0, 0.083049404, 0.081629756, 0.078110296, 0.075788157, 0.0, 0.08014859, 0.0, 0.001837897, 0.078044597, 0.075310345, 0.078257759, 0.081046422, 0.080963362, 0.07827855, 0.07892062, 0.080405748, 0.081179227, 0.08089526, 0.081623295, 0.082635615, 0.082845019, 0.083333333, 0.082420449, 0.084986936, 0.081344019, 0.08211326, 0.077956216, 0.002092342, 0.085502417, 0.087212229, 0.085308057, 0.081732226, 0.081012962, 0.083558437, 0.084156138, 0.082969976, 0.08477493, 0.082548228, 0.08138536, 0.079307413, 0.084194518, 0.085753099, 0.085470085, 0.082338574, 0.078949095, 0.076679705, 0.074074074, 0.076804051, 0.080632981, 0.081695175, 0.079792421, 0.081114206, 0.082228916, 0.083400904, 0.084130019, 0.084270237, 0.0789177, 0.078702703, 0.074971602, 0.080092861, 0.082808491, 0.085908063, 0.08217498, 0.085203876, 0.079919069, 0.085653105, 0.080664294, 0.083788976, 0.079064461, 0.075895568, 0.080723638, 0.080185042, 0.083731179, 0.085240305, 0.083433917, 0.083571429, 0.081447964, 0.078490045, 0.082380416, 0.085247258, 0.083837046, 0.079377692, 0.081468218, 0.084156391, 0.084544581, 0.082136185, 0.08051921, 0.081343399, 0.082943144, 0.082591093, 0.075027607, 0.079560569, 0.080008681, 0.077775316, 0.083350019, 0.078969016, 0.080433883, 0.082016212, 0.075245219, 0.080275873],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.5, 0.522727273, 0.0, 0.020833333, 0.513888889, 0.014492754, 0.515151515, 0.5, 0.01369863, 0.521428571, 0.0, 0.518987342, 0.0, 0.519736842, 0.5, 0.5, 0.013888889, 0.520547945, 0.519736842, 0.521126761, 0.512345679, 0.514705882, 0.521428571, 0.013888889, 0.0, 0.520833333, 0.514925373, 0.512345679, 0.511904762, 0.0, 0.51744186, 0.0, 0.012195122, 0.513157895, 0.513157895, 0.52238806, 0.512987013, 0.512987013, 0.52027027, 0.51875, 0.518987342, 0.52027027, 0.519736842, 0.511494253, 0.512658228, 0.50617284, 0.519480519, 0.512987013, 0.51875, 0.514084507, 0.5125, 0.514084507, 0.012048193, 0.511494253, 0.515, 0.511363636, 0.517857143, 0.51369863, 0.519480519, 0.5125, 0.5, 0.514285714, 0.514925373, 0.52173913, 0.5, 0.518518519, 0.515306122, 0.523255814, 0.517857143, 0.51875, 0.518072289, 0.511904762, 0.52, 0.512658228, 0.519480519, 0.512987013, 0.52, 0.517045455, 0.523255814, 0.516853933, 0.515957447, 0.518518519, 0.52, 0.515625, 0.530769231, 0.522058824, 0.527777778, 0.5234375, 0.518072289, 0.5, 0.526315789, 0.515151515, 0.519230769, 0.52027027, 0.52238806, 0.528985507, 0.52173913, 0.520547945, 0.510869565, 0.519736842, 0.527027027, 0.523255814, 0.523809524, 0.510989011, 0.52020202, 0.528169014, 0.514084507, 0.513157895, 0.523255814, 0.517647059, 0.518292683, 0.512820513, 0.527472527, 0.528409091, 0.52173913, 0.518987342, 0.521978022, 0.526666667, 0.527027027, 0.552941176, 0.545454545, 0.53030303, 0.521276596, 0.52238806, 0.52739726],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.08027587313043827
+    },
+    "mean_latest_12m": 0.079849719,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.082079034,
+    "change": -0.002229314,
+    "mean_all": 0.072934818,
+    "peak": {
+     "month": "2021-01",
+     "value": 0.08721222939264954
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 9
+   }
+  },
+  "cost_of_living": {
+   "name": "Cost of living",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["물가", "기름값", "전기요금", "장바구니 물가", "인플레이션"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "B",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.092757597, 0.101551412, 0.098339719, 0.09690367, 0.088945827, 0.095697897, 0.088343558, 0.091624973, 0.097620854, 0.08322237, 0.092291751, 0.088789206, 0.100643444, 0.092578186, 0.090695022, 0.083483457, 0.077619664, 0.078592483, 0.083499006, 0.084938481, 0.085766599, 0.079245913, 0.086295269, 0.089988751, 0.101887396, 0.096337308, 0.088727995, 0.083756823, 0.081075703, 0.092293054, 0.087352958, 0.092977734, 0.082705385, 0.084048027, 0.083034483, 0.084965567, 0.088227751, 0.090187036, 0.084378177, 0.085576576, 0.087269653, 0.087504881, 0.086015214, 0.087125989, 0.087736579, 0.09092746, 0.091666667, 0.08868023, 0.09113057, 0.090258432, 0.089122928, 0.08863515, 0.096247733, 0.092227326, 0.092292553, 0.09478673, 0.090187284, 0.090734518, 0.095047722, 0.094419082, 0.094182135, 0.094194366, 0.092119037, 0.092688882, 0.093916673, 0.096222307, 0.096790627, 0.096866097, 0.098427721, 0.096070585, 0.093620571, 0.092161929, 0.09551273, 0.095565014, 0.09701302, 0.095952912, 0.095673166, 0.097590361, 0.097301054, 0.099675784, 0.094695421, 0.090191657, 0.09181982, 0.088602802, 0.08937899, 0.096804292, 0.098342125, 0.094439902, 0.097092789, 0.093070309, 0.094218415, 0.097271649, 0.097236589, 0.088305762, 0.091074681, 0.09509908, 0.098003941, 0.100257069, 0.099749293, 0.097163549, 0.094285714, 0.094117647, 0.090085165, 0.093895957, 0.093523691, 0.096133146, 0.093513446, 0.096090719, 0.100052598, 0.098955589, 0.095664498, 0.092597092, 0.09235865, 0.095429208, 0.09291498, 0.087837198, 0.098822602, 0.097225739, 0.094726346, 0.098423958, 0.107485605, 0.112607437, 0.094569714, 0.087069467, 0.092786399],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.550632911, 0.628787879, 0.55, 0.541666667, 0.5625, 0.557971014, 0.545454545, 0.554794521, 0.554794521, 0.535714286, 0.551282051, 0.544303797, 0.567567568, 0.559210526, 0.544871795, 0.558823529, 0.555555556, 0.54109589, 0.552631579, 0.542253521, 0.549382716, 0.558823529, 0.564285714, 0.555555556, 0.583333333, 0.604166667, 0.559701493, 0.549382716, 0.547619048, 0.551136364, 0.563953488, 0.539772727, 0.548780488, 0.552631579, 0.565789474, 0.567164179, 0.558441558, 0.571428571, 0.560810811, 0.5625, 0.563291139, 0.560810811, 0.552631579, 0.545977011, 0.544303797, 0.555555556, 0.571428571, 0.551948052, 0.55625, 0.570422535, 0.55625, 0.584507042, 0.554216867, 0.551724138, 0.545, 0.568181818, 0.571428571, 0.575342466, 0.590909091, 0.575, 0.567567568, 0.571428571, 0.574626866, 0.594202899, 0.592105263, 0.592592593, 0.581632653, 0.593023256, 0.619047619, 0.63125, 0.63253012, 0.636904762, 0.646666667, 0.607594937, 0.616883117, 0.616883117, 0.613333333, 0.613636364, 0.610465116, 0.612359551, 0.579787234, 0.592592593, 0.606666667, 0.609375, 0.592307692, 0.610294118, 0.604166667, 0.6015625, 0.590361446, 0.582278481, 0.578947368, 0.621212121, 0.602564103, 0.581081081, 0.626865672, 0.623188406, 0.637681159, 0.623287671, 0.597826087, 0.605263158, 0.594594595, 0.604651163, 0.601190476, 0.582417582, 0.570707071, 0.605633803, 0.605633803, 0.605263158, 0.622093023, 0.605882353, 0.603658537, 0.58974359, 0.598901099, 0.607954545, 0.586956522, 0.607594937, 0.648351648, 0.64, 0.641891892, 0.652941176, 0.742424242, 0.742424242, 0.60106383, 0.604477612, 0.609589041],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.09278639881310397
+    },
+    "mean_latest_12m": 0.096658221,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.094749017,
+    "change": 0.001909205,
+    "mean_all": 0.092516156,
+    "peak": {
+     "month": "2026-08",
+     "value": 0.11260743668704326
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 6
+   }
+  },
+  "governance": {
+   "name": "Governance",
+   "published": false,
+   "gate": {
+    "passes": false,
+    "checks": [
+     {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+     {"id": "not_sparse", "passes": false, "measured": 0.545455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+    ]
+   },
+   "terms": ["부산시장", "부산시의회", "부패", "집회", "시위"],
+   "sparse": true,
+   "zero_month_share": 0.545455,
+   "request": "B",
+   "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.124742975, 0.118680566, 0.12899106, 0.134174312, 0.173499268, 0.161567878, 0.132515337, 0.14026539, 0.150649467, 0.113182423, 0.124486548, 0.119762184, 0.138983803, 0.120896219, 0.121638029, 0.11424052, 0.106727038, 0.110427413, 0.111332008, 0.12023759, 0.121422376, 0.109484484, 0.121250315, 0.169853768, 0.134357006, 0.121805792, 0.117120954, 0.111048372, 0.104869659, 0.122740247, 0.106264423, 0.120381698, 0.105679103, 0.112064037, 0.112, 0.117386638, 0.117978969, 0.139379964, 0.121992545, 0.143578478, 0.123550296, 0.112807497, 0.110590989, 0.114639459, 0.108140435, 0.119216003, 0.111458333, 0.11789254, 0.115705106, 0.129258989, 0.106146409, 0.108925124, 0.120309667, 0.108559248, 0.110073688, 0.109952607, 0.11837081, 0.124219875, 0.105492527, 0.108787203, 0.107636726, 0.108323521, 0.108867953, 0.107383461, 0.111656489, 0.107247779, 0.104431992, 0.106362773, 0.109784766, 0.106533718, 0.10342844, 0.099052541, 0.096497398, 0.106515172, 0.104161348, 0.107063249, 0.108152275, 0.103012048, 0.103787791, 0.106076981, 0.103383074, 0.101465614, 0.099891892, 0.096554335, 0.098665119, 0.106134826, 0.10625471, 0.103025348, 0.106009474, 0.105209914, 0.100642398, 0.100830368, 0.101374317, 0.099600685, 0.095411571, 0.099522293, 0.099117622, 0.103562248, 0.104283352, 0.102444176, 0.115714286, 0.130316742, 0.109707676, 0.108954743, 0.106765984, 0.105075764, 0.102212371, 0.107579827, 0.104727953, 0.107602194, 0.111125427, 0.105681463, 0.103373902, 0.100780379, 0.10409919, 0.096071936, 0.101335041, 0.103302347, 0.110680257, 0.130345242, 0.099808061, 0.099967826, 0.096243514, 0.104268375, 0.107382012],
+   "ratio_to_reference": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.740506329, 0.734848485, 0.721428571, 0.75, 1.097222222, 0.942028986, 0.818181818, 0.849315068, 0.856164384, 0.728571429, 0.743589744, 0.734177215, 0.783783784, 0.730263158, 0.730769231, 0.764705882, 0.763888889, 0.760273973, 0.736842105, 0.767605634, 0.777777778, 0.772058824, 0.792857143, 1.048611111, 0.769230769, 0.763888889, 0.73880597, 0.728395062, 0.708333333, 0.732954545, 0.686046512, 0.698863636, 0.701219512, 0.736842105, 0.763157895, 0.78358209, 0.746753247, 0.883116883, 0.810810811, 0.94375, 0.797468354, 0.722972973, 0.710526316, 0.718390805, 0.670886076, 0.728395062, 0.694805195, 0.733766234, 0.70625, 0.816901408, 0.6625, 0.718309859, 0.692771084, 0.649425287, 0.65, 0.659090909, 0.75, 0.787671233, 0.655844156, 0.6625, 0.648648649, 0.657142857, 0.679104478, 0.688405797, 0.703947368, 0.660493827, 0.62755102, 0.651162791, 0.69047619, 0.7, 0.698795181, 0.68452381, 0.653333333, 0.67721519, 0.662337662, 0.688311688, 0.693333333, 0.647727273, 0.651162791, 0.651685393, 0.632978723, 0.666666667, 0.66, 0.6640625, 0.653846154, 0.669117647, 0.652777778, 0.65625, 0.644578313, 0.658227848, 0.618421053, 0.643939394, 0.628205128, 0.655405405, 0.656716418, 0.652173913, 0.644927536, 0.643835616, 0.625, 0.638157895, 0.72972973, 0.837209302, 0.732142857, 0.675824176, 0.651515152, 0.661971831, 0.661971831, 0.677631579, 0.651162791, 0.658823529, 0.701219512, 0.673076923, 0.67032967, 0.642045455, 0.657608696, 0.664556962, 0.664835165, 0.68, 0.75, 0.864705882, 0.689393939, 0.659090909, 0.611702128, 0.723880597, 0.705479452],
+   "facts": {
+    "latest": {
+     "month": "2026-11",
+     "value": 0.10738201210954729
+    },
+    "mean_latest_12m": 0.104523682,
+    "months_in_latest_12m": 12,
+    "mean_prior_12m": 0.108593671,
+    "change": -0.004069989,
+    "mean_all": 0.112833903,
+    "peak": {
+     "month": "2016-11",
+     "value": 0.17349926793557835
+    },
+    "first_month": "2016-07",
+    "n_months": 125,
+    "rank_latest_12m": 4
+   }
+  }
+ },
+ "not_shown": {
+  "labels": [],
+  "note": "Every term set pulled is shown, so the shares sum to one.",
+  "share": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+ },
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
+  "inputs": ["pipeline/inputs/search/raw/KR-26_A_07e6bfbb/20261207T235742Z.csv", "pipeline/inputs/search/raw/KR-26_A_07e6bfbb/20261208T225224Z.csv", "pipeline/inputs/search/raw/KR-26_B_28e7abdf/20261208T013613Z.csv", "pipeline/inputs/search/raw/KR-26_B_28e7abdf/20261208T225313Z.csv"]
+ }
+}

@@ -23,7 +23,7 @@ jobs:
     # Work for v3 may only touch v3/, the v3 workflows and CLAUDE.md
     # (BRIEF.md section 2, rule 2). Checked on pull requests into v3.
     if: github.event_name == 'pull_request' && github.base_ref == 'v3'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
           fi
 
   pipeline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: v3/pipeline
@@ -72,7 +72,7 @@ jobs:
       github.event_name == 'push'
       && github.ref_name != 'v3' && github.ref_name != 'main'
       && contains(github.event.head_commit.message, '[official:')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: write
@@ -126,7 +126,7 @@ jobs:
   # The refresh (v3-refresh.yml) runs these same checks on its data pull requests, which
   # start no CI. tests/test_refresh.py fails if a check here is missing there.
   site:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: v3/site

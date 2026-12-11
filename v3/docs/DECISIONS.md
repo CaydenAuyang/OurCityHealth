@@ -865,6 +865,43 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
 
+### Thread 10, second run (2026-12-10)
+
+The audit was run again on `v3` at `9b5c1c66`, after the deploy workflow, the voice notes, search
+for 121 cities and the new headline and logo had merged. What it ran and found is in `AUDIT.md`
+under "The second run".
+
+- **The lost-context test compares the lit share of the picture, not a count of lit points.** A
+  machine that cannot hold the frame rate is given a smaller picture (`quality` in `front.ts`), and
+  a count falls with it. Chromium in the cloud draws in software: there the picture had shrunk
+  twice before the context was taken, and the count that came back was 37% of the first with every
+  light in place, so the test failed on a page that had recovered. The share of the picture that
+  is lit does not change with its size. Checked both ways: with the rebuild switched off the test
+  fails in both shapes (a share of 0), and with it on it passed ten times of ten. This replaces
+  the count in the entry above. Its reason for reading the picture and not the draw calls stands.
+- **The box a long table scrolls in is a named region the keyboard can reach** (`tabindex="0"`,
+  `role="region"`, "The numbers as a table"). 57 issue pages open on a table taller than its 24rem
+  box, and the rule the checker applies is that such a box must take focus or hold something that
+  does. Cost: one more Tab stop on an issue page whose table is open, short tables included. Not
+  taken: adding the stop by script only where the table overflows, which is more code to save a
+  stop that does no harm, and lifting the height limit, which would put the whole table between
+  the chart and the rest of the page.
+- **On a phone held sideways the Earth's floor is 22.5rem, not 36rem.** With 36rem, in any window
+  wider than it is tall and under 576px high, the key and the search field began below the first
+  screen. The new floor was measured, on 18 window sizes from three time zones: at 19rem and 21rem
+  the city's label had no free place in narrow windows and was drawn over the masthead; at 22.5rem
+  it has one in all 54 cases; at 24rem and 26rem the search field leaves the first screen of a
+  window 331px high. Cost: in a window under 360px high the hint under the field is below the
+  first screen, and under 305px so is the foot of the field. In such a window under 46rem wide the
+  headline also takes the wide layout's smallest size (2.5rem): the phone's headline grows with the width, and
+  at 667px its one line would take a fifth of the height. A phone held upright and every desktop window are
+  untouched, because the rule asks for landscape and less than 36rem of height.
+- **The accessibility check over every page is a tool, `npm run axe`, and not a CI job.** The first
+  run of this audit read 26 page types and missed the table fault, which none of the 26 has. The
+  tool reads every built page at a desktop and a phone width. It is not in `v3.yml`: like the other
+  engines, it adds minutes to every pull request, which is the operations thread's to weigh.
+  `axe-core` is added as a development dependency for it and ships nothing to the site.
+
 ### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
 
 - **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
@@ -1019,3 +1056,21 @@ Cayden linked the Gemini key's project to his billing account so coder B could f
 ### 2026-12-11: About-city results and diagnosis
 
 Of 106 scored cities, 7 pass the about-city check (85% or more of sampled items about the city): Changsha, Ciudad Juárez, Lviv, Saint Petersburg, San Antonio, Tunis and Tyumen. No gate or method changed. The diagnosis from existing data is in `v3/docs/news/ABOUT_CITY_DIAGNOSIS.md`: the main cause is the location match (a passing mention of a place inside the city's radius brings an item in, so even local outlets' items are only about two thirds about the city), made worse by panels that are mostly national outlets. A change to the match rule is a method change for a later decision.
+
+## Front door headline and logo (2026-12-10)
+
+Cayden's design notes on the front door, 10 December 2026. Branch `claude/project-thread-ierckl`.
+
+- **The headline is a key over one display line.** "What the figures say, / what the news covers, / what people search for / in [your city]" was four display lines: on a 1190 by 744 window the last fell below the fold, and on a phone the words filled the bottom third. The three voices are now a key in the reading size (17 px, the sans), each label ending in a short sample of its line, and the only display line is the search field, "in your city". Reason: he asked for a display line of at most about five words with the field as that line or right under it, and for the three voices as a small key. Making the field the display line keeps his sentence whole (the key reads as its start) and adds no new words. The big underlines are gone. Measured from the top of the key down, the words now take 31% of a 1190 by 744 window (51% before) and 21% of a 390 by 844 phone (28% before); on a phone the key's rows sit closer (line height 1.4).
+- **The three lines start at the samples, not at the ends of the words.** The samples stand in one column, so the three lines leave the key together and run on to the city as one bundle. Each sample is drawn with the same stroke as its line, so the join does not show. Reason: "each label carrying its line style where its thread starts".
+- **The search field's rule is shorter** (6.6 em, was 8.2 em at display size). San Francisco, the longest name with a page, still fits. Reason: with one display line a rule reaching past the middle of the window read as another big underline.
+- **The no-WebGL still is not retaken.** The opening view moved a little because the words take less room, but the still carries its own view (`src/config/still.json`), so its lines and label still land on Hong Kong (the still test passes). Retaking it would change two pictures for no visible gain.
+- **Three logo directions, none merged.** The masthead's three stacked lines read as a menu icon, and on a phone they sit across from "Menu". Drawn in `v3/docs/logo/`: A, a ring of three arcs (solid, dashed, dotted) round one light, as the globe rings a city with a page; B, three threads meeting at one point of light; C, the three voices crossing at one light and parting again. Each has a favicon cut with heavier strokes and fewer dashes, and is paired with a wordmark in the headline serif or in the site's sans set wide and spaced, as one word and as three. The site's mark, favicon and wordmark are unchanged until Cayden picks (his rule for this one). Recommended: A with the serif as three words, because it is the only one still legible at 16 px.
+- **Cayden picked A, the ring (same day); B and C are dropped.** His next steps: equal arcs, evenly spaced, holding up at 16 px, and the four wordmarks shown in the night nav, a phone header across from "Menu" and a light page. The ring is now built from its geometry (`v3/docs/logo/marks.mjs`): each arc covers the same angle from its first ink to its last (100.4° in the masthead cut, 94.0° in the favicon), with three equal gaps at twelve, four and eight o'clock. The round ends are counted inside the angle and the dashes and dots are separate shapes, so no renderer can end an arc on half a dash. Reason: before, the solid arc ran longer than the others because of its round caps, and the dash pattern stopped wherever it fell.
+- **The favicon has its own cut: two dashes and three dots.** At 16 px a unit is a third of a pixel. With a 2 px stroke, 2.5 px gaps between arcs and a 3 px light, three dashes or five dots would touch; two dashes and three dots stay apart (1.5 and 1.4 px between pieces). From 32 px up the dashed arc has three dashes and the dotted arc five dots. Reason: a mark that keeps the same counts at 16 px turns its dotted arc into a smudge.
+- **The wordmark is still open.** The sheet shows all four; recommended: the headline serif as three words, "Our City Health". Nothing goes into the site until he picks.
+- **Tests: the speed check's first-frame test now accepts the search field's words as the largest thing on the first screen.** With the headline at body size, the largest text on the front door is "your city" in the field. A browser keeps a field's words in its own closed shadow tree, so the entry for them names no element, and the test read that as "outside the opening". The test now counts such an entry as the opening's only when every field showing on the first screen is inside the opening; it still requires that entry to be painted in the first frame.
+- **Cayden picked wordmark 1 (same day): "OurCityHealth", one word, in the headline serif, with the refined ring. Both are in the site.** The masthead and the footer draw the ring from `src/lib/ring.mjs` (the logo sheet now draws from the same file, so they cannot drift). The solid arc takes the text colour and the others their voices' colours, so one component is right on night and day; by night the light has a sodium glow, by day it is an amber point. The favicon (`favicon.svg`, `favicon-32.png`) and the 180 px `apple-touch-icon.png` are written by `v3/docs/logo/build-icons.mjs`; the home-screen icon is full bleed because the phone rounds its corners.
+- **The wordmark has its own font cut, OCH Wordmark (1.6 KB), preloaded.** The serif at 72% and 430 is not a point the site's static display cut holds, and the variable serif is 62 KB that no page fetched before. `tools/subset_fonts.py --wordmark` pins the Latin cut at that point and keeps only the name's twelve letters. Its fallback list skips the variable serif: with it in the list, Chrome fetched the 62 KB file to draw the name while the cut was on its way. Reason: one more small request on every page instead of a large one.
+- **The share pictures carry the same mark and wordmark,** because they use the same component. On the Earth picture the mark takes its night colours, as the front door's masthead does.
+
