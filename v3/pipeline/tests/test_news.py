@@ -1213,3 +1213,73 @@ def test_parse_array_skips_a_stray_bracket():
     assert coding.parse_array('{"labels": ["1:economy:neutral"]}') == ["1:economy:neutral"]
     with pytest.raises(ValueError, match="no JSON array in reply"):
         coding.parse_array("[ 'not json' ]")
+
+
+def test_billing_errors_stop_the_run():
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "error": {
+                    "status": "FAILED_PRECONDITION",
+                    "message": "User location is not supported",
+                }
+            },
+        ),
+        (403, {"error": {"message": "Billing account is not active for this project."}}),
+        (429, {"error": {"message": "Your prepayment credits are depleted."}}),
+    ):
+        c, _ = _client("generate_content", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # The free tier's daily limit says "billing details" but is a quota, not a billing error.
+    c, _ = _client(
+        "generate_content",
+        {"error": {"message": "check your plan and billing details. Please retry in 18h1m4s."}},
+        status=429,
+    )
+    from och_pipeline.news.models import DailyLimit
+
+    with pytest.raises(DailyLimit):
+        c.complete("s", "u")
+
+
+def test_parse_array_skips_junk_after_the_bracket():
+    reply = '[ج\n  "1:not_civic:neutral:yes",\n  "2:education:negative:yes"\n]'
+    assert coding.parse_array(reply) == ["1:not_civic:neutral:yes", "2:education:negative:yes"]
+    assert coding.parse_array('[ñones\n"1:economy:positive:no"]') == ["1:economy:positive:no"]
+
+
+def test_damaged_reply_with_wrong_item_numbers_is_not_written(tmp_path):
+    """A reply that parses but names items outside the batch, or too few of them, is retried
+    instead of written."""
+
+    class Damaged(FakeModel):
+        def complete(self, system, text):
+            from och_pipeline.news.models import Reply
+
+            if self.calls == 0:  # junk bracket, numbers past the batch of 10
+                self.calls += 1
+                return Reply('[ج "11:economy:neutral", "12:housing:neutral"]', 1, 1, "v", "e")
+            return super().complete(system, text)
+
+    out = tmp_path / "l.jsonl"
+    m = Damaged()
+    s = coding.run(
+        m,
+        _items(10),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert m.calls == 2 and s["labeled"] == 10 and len(rows) == 10
+    assert {r["item_id"] for r in rows} == {f"i{k}" for k in range(10)}

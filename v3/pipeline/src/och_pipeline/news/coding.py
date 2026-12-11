@@ -92,6 +92,16 @@ def parse_array(text: str) -> list:
                 continue
             if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
                 return arr
+        # Junk between "[" and the first quoted item (e.g. '[ج\n  "1:...'): drop it and read
+        # the rest. The caller still checks the item numbers against the batch.
+        q = text.find('"', a)
+        if q > a:
+            try:
+                arr = json.loads("[" + text[q : b + 1])
+            except ValueError:
+                arr = None
+            if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
+                return arr
     lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
     if lines:
         return lines

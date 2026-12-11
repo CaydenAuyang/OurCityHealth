@@ -246,6 +246,13 @@ class Client:
             w in text for w in ("insufficient_quota", "credit_balance")
         ):
             raise OutOfCredit(f"HTTP {status}: {text[:200]}")
+        if status in (400, 402, 403, 429) and any(
+            w in text for w in ("prepay", "failed_precondition", "billing_disabled", "billing not")
+        ):
+            # Billing is not set up or a prepaid balance is empty: retrying cannot help.
+            raise OutOfCredit(f"HTTP {status}: {text[:300]}")
+        if status in (402, 403) and "billing" in text:
+            raise OutOfCredit(f"HTTP {status}: {text[:300]}")
         if status == 429:
             asked = retry_delay(payload)
             if asked is not None and asked > DAILY_LIMIT_AFTER_S:
