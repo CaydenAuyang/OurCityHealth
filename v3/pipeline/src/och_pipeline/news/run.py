@@ -861,6 +861,9 @@ def step_score(args) -> None:
     v = cfg()["validation"]
     min_kappa = config.load("gates")["news"]["min_kappa"]
     sample = _validation_sample(args.tag)
+    if getattr(args, "cities", None):
+        # Score only cities whose sample all coders have finished.
+        sample = [x for x in sample if x["city"] in set(args.cities)]
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
         for role in v["roles"]
