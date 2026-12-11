@@ -6,6 +6,265 @@ Checked by three independent models and against publishers' own sections.
 
 The labeler (claude-haiku-5-5) read only the headline words in each web address and GDELT's topic tags. Three coders from different model families read the real headline and opening lines, blind to every other label: coder_a claude-sonnet-5-5, coder_b gemini-3.5-flash-lite, coder_c gpt-6.1-terra. The reference label is the one at least two of the three gave. Kappa compares the labeler with that reference, weighted back to the full labeled sample. A category is shown in a city only at kappa 0.61 or higher in every language.
 
+## abuja
+
+About the city: 53.9%.
+
+### abuja, language eng
+
+Items: 299 (15 with no majority, left out). Overall kappa 0.731586. Coders with each other: coder_a and coder_b 0.775697, coder_a and coder_c 0.73179, coder_b and coder_c 0.663348.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 21 | 0.75146 | 0.541426 to 0.898354 | 0.716685 | 0.848633 | yes |
+| Economy | 22 | 0.875396 | 0.762877 to 0.94837 | 0.846475 | 0.931734 | yes |
+| Housing | 14 | 0.774937 | 0.579 to 0.953296 | 0.634569 | 1.0 | yes |
+| Transport | 17 | 0.856949 | 0.683442 to 0.980771 | 0.863756 | 0.860365 | yes |
+| Environment | 15 | 0.708289 | 0.439554 to 0.928021 | 0.717367 | 0.709549 | yes |
+| Health | 16 | 0.743241 | 0.410665 to 0.938068 | 0.748413 | 0.766697 | yes |
+| Education | 17 | 0.878676 | 0.726522 to 0.982033 | 0.79111 | 0.998368 | yes |
+| Cost of living | 12 | 0.802209 | 0.617622 to 0.952501 | 0.675666 | 1.0 | yes |
+| Governance | 52 | 0.763634 | 0.634136 to 0.884646 | 0.820389 | 0.928062 | yes |
+| culture | 13 | 0.83909 | 0.648085 to 0.954474 | 0.723044 | 1.0 | yes |
+| technology | 11 | 0.731348 | 0.498522 to 0.89793 | 0.578433 | 1.0 | yes |
+| community | 10 | 0.568234 | 0.276522 to 0.830477 | 0.49453 | 0.678965 | no |
+| not_civic | 64 | 0.497611 | 0.287421 to 0.661101 | 0.870444 | 0.420765 | no |
+
+Publishers' sections: 403 of 59201 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 277 | 0.487365 |
+| Health | 122 | 0.901639 |
+| Education | 4 | 0.5 |
+
+## accra
+
+About the city: 70.7%.
+
+### accra, language eng
+
+Items: 301 (19 with no majority, left out). Overall kappa 0.672495. Coders with each other: coder_a and coder_b 0.71343, coder_a and coder_c 0.715263, coder_b and coder_c 0.603454.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 20 | 0.918131 | 0.791495 to 0.996224 | 0.863637 | 0.994266 | yes |
+| Economy | 32 | 0.722867 | 0.556141 to 0.867639 | 0.869016 | 0.684688 | yes |
+| Housing | 17 | 0.883893 | 0.742384 to 0.968002 | 0.830226 | 0.94751 | yes |
+| Transport | 17 | 0.876034 | 0.739248 to 0.980962 | 0.785956 | 1.0 | yes |
+| Environment | 21 | 0.919871 | 0.697439 to 0.989626 | 0.950596 | 0.899448 | yes |
+| Health | 19 | 0.34759 | 0.11899 to 0.889061 | 0.270948 | 0.649213 | no |
+| Education | 16 | 0.714144 | 0.4886 to 0.914014 | 0.667596 | 0.796443 | yes |
+| Cost of living | 14 | 0.800404 | 0.601531 to 0.927706 | 0.688415 | 0.963578 | yes |
+| Governance | 30 | 0.745426 | 0.58302 to 0.873509 | 0.759928 | 0.85864 | yes |
+| culture | 16 | 0.895055 | 0.735779 to 1.0 | 0.81059 | 1.0 | yes |
+| technology | 17 | 0.768372 | 0.563054 to 0.933466 | 0.835311 | 0.716378 | yes |
+| community | 16 | 0.493165 | 0.250131 to 0.78382 | 0.600268 | 0.432542 | no |
+| not_civic | 47 | 0.465124 | 0.244385 to 0.675209 | 0.692439 | 0.541815 | no |
+
+Publishers' sections: 5871 of 59035 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 370 | 0.77027 |
+| Economy | 4637 | 0.423765 |
+| Health | 494 | 0.894737 |
+| Education | 370 | 0.794595 |
+
+## algiers
+
+About the city: 54.9%.
+
+### algiers, language ara
+
+Items: 268 (12 with no majority, left out). Overall kappa 0.605652. Coders with each other: coder_a and coder_b 0.696459, coder_a and coder_c 0.633847, coder_b and coder_c 0.503577.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 6 | 0.208511 | 0.039174 to 0.439614 | 0.130368 | 0.739057 | no |
+| Economy | 29 | 0.492944 | 0.155011 to 0.760902 | 0.639406 | 0.506068 | no |
+| Housing | 6 | 0.715838 | 0.333816 to 1.0 | 1.0 | 0.558829 | yes |
+| Transport | 14 | 0.733799 | 0.429644 to 0.925253 | 0.586233 | 1.0 | yes |
+| Environment | 13 | 0.647329 | 0.332076 to 0.836557 | 0.534551 | 0.854784 | yes |
+| Health | 18 | 0.696653 | 0.396328 to 0.852528 | 0.673976 | 0.81717 | yes |
+| Education | 7 | 0.613626 | 0.229622 to 0.812755 | 0.463965 | 0.976596 | yes |
+| Cost of living | 7 | 0.388862 | 0.104895 to 0.634394 | 0.315789 | 0.520591 | no |
+| Governance | 48 | 0.702051 | 0.460209 to 0.843913 | 0.730805 | 0.858381 | yes |
+| culture | 5 | 0.005823 | -0.002549 to 0.051041 | 0.044737 | 0.004071 | no |
+| technology | 7 | 0.223293 | 0.021358 to 0.512361 | 0.212319 | 0.248352 | no |
+| community | 4 | 0.25719 | -0.008362 to 0.569262 | 0.187162 | 0.44297 | no |
+| not_civic | 92 | 0.614107 | 0.423348 to 0.752861 | 0.98547 | 0.548483 | yes |
+
+### algiers, language eng
+
+Items: 155 (10 with no majority, left out). Overall kappa 0.688748. Coders with each other: coder_a and coder_b 0.688214, coder_a and coder_c 0.459472, coder_b and coder_c 0.481966.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 16 | 0.938535 | 0.842296 to 1.0 | 0.888889 | 1.0 | yes |
+| Economy | 9 | 0.668364 | 0.342594 to 0.916512 | 0.555556 | 0.952885 | yes |
+| Housing | 7 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Transport | 14 | 0.964641 | 0.863849 to 1.0 | 0.933333 | 1.0 | yes |
+| Environment | 5 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 18 | 0.914223 | 0.801765 to 1.0 | 0.857143 | 1.0 | yes |
+| Education | 9 | 0.688959 | 0.446045 to 0.888236 | 0.529412 | 1.0 | yes |
+| Cost of living | 7 | 0.775971 | 0.496574 to 0.965791 | 0.636364 | 1.0 | yes |
+| Governance | 16 | 0.706097 | 0.414017 to 0.925403 | 0.9 | 0.751054 | yes |
+| culture | 7 | 0.776101 | 0.498502 to 0.946892 | 0.636364 | 1.0 | yes |
+| technology | 7 | 0.932729 | 0.72562 to 1.0 | 0.875 | 1.0 | yes |
+| community | 1 | 0.398694 | 0.0 to 1.0 | 0.25 | 1.0 | no |
+| not_civic | 29 | 0.369882 | 0.066283 to 0.625813 | 0.555556 | 0.490109 | no |
+
+### algiers, language fra
+
+Items: 301 (14 with no majority, left out). Overall kappa 0.589662. Coders with each other: coder_a and coder_b 0.718063, coder_a and coder_c 0.677674, coder_b and coder_c 0.566189.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.948249 | 0.699491 to 0.987573 | 0.922417 | 0.98006 | yes |
+| Economy | 24 | 0.098279 | -0.027196 to 0.495346 | 0.121562 | 0.233768 | no |
+| Housing | 19 | 0.982179 | 0.941206 to 1.0 | 0.965317 | 1.0 | yes |
+| Transport | 24 | 0.981495 | 0.841082 to 1.0 | 1.0 | 0.965698 | yes |
+| Environment | 21 | 0.982334 | 0.853353 to 1.0 | 0.969553 | 0.99712 | yes |
+| Health | 18 | 0.959767 | 0.718195 to 0.990611 | 0.948924 | 0.974954 | yes |
+| Education | 12 | 0.974051 | 0.693456 to 0.99476 | 0.950511 | 1.0 | yes |
+| Cost of living | 17 | 0.966862 | 0.614727 to 1.0 | 0.982169 | 0.952977 | yes |
+| Governance | 29 | 0.451481 | 0.034761 to 0.900441 | 0.384073 | 0.870048 | no |
+| culture | 19 | 0.720931 | 0.173054 to 0.983293 | 0.609856 | 0.89098 | yes |
+| technology | 15 | 0.834255 | 0.200979 to 1.0 | 0.716677 | 1.0 | yes |
+| community | 13 | 0.851385 | 0.408895 to 0.995136 | 0.742574 | 1.0 | yes |
+| not_civic | 57 | 0.449902 | 0.172524 to 0.767783 | 0.884186 | 0.589064 | no |
+
+Publishers' sections: 811 of 30909 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 811 | 0.528977 |
+
+## almaty
+
+About the city: 61.2%.
+
+### almaty, language eng
+
+Items: 281 (10 with no majority, left out). Overall kappa 0.835206. Coders with each other: coder_a and coder_b 0.688399, coder_a and coder_c 0.617817, coder_b and coder_c 0.506989.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 15 | 0.91272 | 0.764421 to 1.0 | 0.841348 | 1.0 | yes |
+| Economy | 35 | 0.848415 | 0.69972 to 0.940089 | 0.846281 | 0.90173 | yes |
+| Housing | 4 | 0.373564 | -0.000322 to 0.739636 | 0.242175 | 0.826411 | no |
+| Transport | 21 | 0.956569 | 0.864169 to 1.0 | 0.922116 | 1.0 | yes |
+| Environment | 18 | 0.865025 | 0.692659 to 0.987556 | 0.77812 | 1.0 | yes |
+| Health | 21 | 0.929306 | 0.818425 to 1.0 | 0.876272 | 1.0 | yes |
+| Education | 14 | 0.844223 | 0.652049 to 0.953123 | 0.734634 | 1.0 | yes |
+| Cost of living | 9 | 0.823486 | 0.580688 to 0.976619 | 0.70113 | 1.0 | yes |
+| Governance | 17 | 0.779024 | 0.572813 to 0.922158 | 0.671938 | 0.98776 | yes |
+| culture | 10 | 0.602422 | 0.331778 to 0.823079 | 0.5 | 0.762392 | no |
+| technology | 14 | 0.806954 | 0.620707 to 0.94602 | 0.679136 | 1.0 | yes |
+| community | 9 | 0.3784 | 0.148343 to 0.741785 | 0.437106 | 0.341121 | no |
+| not_civic | 84 | 0.804386 | 0.709585 to 0.878617 | 0.998177 | 0.810818 | yes |
+
+### almaty, language kaz
+
+Items: 299 (16 with no majority, left out). Overall kappa 0.497858. Coders with each other: coder_a and coder_b 0.71467, coder_a and coder_c 0.715722, coder_b and coder_c 0.64973.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 45 | 0.438359 | 0.244218 to 0.614273 | 0.768918 | 0.410918 | no |
+| Economy | 22 | 0.276757 | 0.022643 to 0.482136 | 0.321748 | 0.358991 | no |
+| Housing | 24 | 0.178139 | 0.071917 to 0.432649 | 0.658537 | 0.110308 | no |
+| Transport | 26 | 0.610983 | 0.368924 to 0.78579 | 0.724236 | 0.586538 | yes |
+| Environment | 21 | 0.762118 | 0.563325 to 0.926733 | 0.706662 | 0.875814 | yes |
+| Health | 19 | 0.700646 | 0.491493 to 0.85416 | 0.642201 | 0.841771 | yes |
+| Education | 6 | 0.358404 | 0.114643 to 0.59602 | 0.231481 | 0.973589 | no |
+| Cost of living | 13 | 0.486586 | 0.226297 to 0.880885 | 0.67267 | 0.393515 | no |
+| Governance | 25 | 0.496039 | 0.281896 to 0.67699 | 0.476758 | 0.78284 | no |
+| culture | 14 | 0.380551 | 0.137187 to 0.896212 | 0.653931 | 0.272081 | no |
+| technology | 7 | 0.310627 | 0.075073 to 0.603427 | 0.287823 | 0.347096 | no |
+| community | 5 | 0.089482 | -0.006928 to 0.313628 | 0.130063 | 0.07674 | no |
+| not_civic | 56 | 0.485211 | 0.255112 to 0.678507 | 0.567308 | 0.541113 | no |
+
+### almaty, language rus
+
+Items: 300 (10 with no majority, left out). Overall kappa 0.709585. Coders with each other: coder_a and coder_b 0.721377, coder_a and coder_c 0.73143, coder_b and coder_c 0.611944.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 27 | 0.831893 | 0.69352 to 0.946904 | 0.877393 | 0.829711 | yes |
+| Economy | 32 | 0.722303 | 0.491102 to 0.884133 | 0.822538 | 0.687475 | yes |
+| Housing | 20 | 0.673311 | 0.385855 to 0.913685 | 0.805073 | 0.593489 | yes |
+| Transport | 28 | 0.878254 | 0.750233 to 0.968 | 0.936407 | 0.848035 | yes |
+| Environment | 30 | 0.790729 | 0.614567 to 0.924872 | 0.804809 | 0.817005 | yes |
+| Health | 29 | 0.747011 | 0.51127 to 0.89987 | 0.752147 | 0.790594 | yes |
+| Education | 11 | 0.610409 | 0.349568 to 0.831763 | 0.45497 | 0.963943 | yes |
+| Cost of living | 13 | 0.661835 | 0.448072 to 0.885867 | 0.592739 | 0.767015 | yes |
+| Governance | 27 | 0.703889 | 0.460908 to 0.885474 | 0.77259 | 0.746273 | yes |
+| culture | 10 | 0.287351 | 0.082992 to 0.851539 | 0.512108 | 0.205218 | no |
+| technology | 12 | 0.786316 | 0.567226 to 0.928205 | 0.649409 | 1.0 | yes |
+| community | 3 | 0.151733 | -0.002914 to 0.355597 | 0.091135 | 0.501914 | no |
+| not_civic | 48 | 0.542556 | 0.316087 to 0.744855 | 0.608226 | 0.66969 | no |
+
+Publishers' sections: 255 of 52039 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 51 | 0.823529 |
+| Economy | 171 | 0.327485 |
+| Housing | 3 | 1.0 |
+| Health | 8 | 0.625 |
+| Education | 22 | 0.818182 |
+
+## amsterdam
+
+About the city: 48.0%.
+
+### amsterdam, language eng
+
+Items: 300 (11 with no majority, left out). Overall kappa 0.806476. Coders with each other: coder_a and coder_b 0.760409, coder_a and coder_c 0.761701, coder_b and coder_c 0.672239.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 28 | 0.902229 | 0.788555 to 0.97116 | 0.914729 | 0.923706 | yes |
+| Economy | 21 | 0.713907 | 0.507488 to 0.90309 | 0.724715 | 0.740231 | yes |
+| Housing | 29 | 0.938648 | 0.842897 to 0.997609 | 1.0 | 0.892662 | yes |
+| Transport | 26 | 0.837879 | 0.689308 to 0.955152 | 0.868701 | 0.843757 | yes |
+| Environment | 23 | 0.721379 | 0.535986 to 0.865649 | 0.772472 | 0.70886 | yes |
+| Health | 21 | 0.85241 | 0.710189 to 0.955185 | 0.828422 | 0.901176 | yes |
+| Education | 13 | 0.720995 | 0.528943 to 0.883344 | 0.572273 | 0.989061 | yes |
+| Cost of living | 19 | 0.590654 | 0.339442 to 0.976499 | 0.889242 | 0.446857 | no |
+| Governance | 21 | 0.769218 | 0.601936 to 0.912366 | 0.673474 | 0.973493 | yes |
+| culture | 11 | 0.688755 | 0.493023 to 0.872398 | 0.534214 | 0.986194 | yes |
+| technology | 21 | 0.867511 | 0.674753 to 1.0 | 0.949849 | 0.801542 | yes |
+| community | 12 | 0.649028 | 0.41379 to 0.853746 | 0.627912 | 0.694603 | yes |
+| not_civic | 44 | 0.776283 | 0.607714 to 0.88792 | 0.919797 | 0.750961 | yes |
+
+### amsterdam, language nld
+
+Items: 299 (5 with no majority, left out). Overall kappa 0.533189. Coders with each other: coder_a and coder_b 0.668248, coder_a and coder_c 0.718418, coder_b and coder_c 0.641985.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 22 | 0.467144 | 0.098988 to 0.847783 | 0.444142 | 0.630836 | no |
+| Economy | 14 | 0.5284 | 0.166389 to 0.884014 | 0.42589 | 0.807 | no |
+| Housing | 17 | 0.437601 | 0.204788 to 0.859469 | 0.32746 | 0.697868 | no |
+| Transport | 19 | 0.77378 | 0.292385 to 0.985871 | 0.928856 | 0.695424 | yes |
+| Environment | 22 | 0.492947 | 0.079034 to 0.882286 | 0.392488 | 0.728549 | no |
+| Health | 18 | 0.363635 | 0.113653 to 0.807595 | 0.365576 | 0.440585 | no |
+| Education | 12 | 0.734897 | 0.130926 to 0.961462 | 0.801789 | 0.686468 | yes |
+| Cost of living | 13 | 0.812086 | 0.594751 to 0.940568 | 0.685275 | 1.0 | yes |
+| Governance | 26 | 0.294855 | 0.095525 to 0.799363 | 0.222283 | 0.686375 | no |
+| culture | 12 | 0.447282 | 0.083838 to 0.928507 | 0.749577 | 0.325091 | no |
+| technology | 13 | 0.067476 | 0.003577 to 0.65065 | 0.355434 | 0.045693 | no |
+| community | 15 | 0.189987 | 0.036855 to 0.497827 | 0.336751 | 0.156379 | no |
+| not_civic | 91 | 0.689007 | 0.451467 to 0.837135 | 0.911814 | 0.748731 | yes |
+
+Publishers' sections: 33 of 55122 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 33 | 0.272727 |
+
 ## athens
 
 About the city: 65.9%.
@@ -112,6 +371,219 @@ Publishers' sections: 154 of 40025 labeled items sit in a section named in `conf
 | Health | 6 | 0.666667 |
 | Education | 19 | 0.894737 |
 | Environment | 22 | 0.818182 |
+
+## baku
+
+About the city: 69.4%.
+
+### baku, language axe
+
+Items: 298 (16 with no majority, left out). Overall kappa 0.605868. Coders with each other: coder_a and coder_b 0.651475, coder_a and coder_c 0.660573, coder_b and coder_c 0.509286.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 20 | 0.638506 | 0.399541 to 0.807611 | 0.600603 | 0.760058 | yes |
+| Economy | 13 | 0.664309 | 0.380046 to 0.873034 | 0.512673 | 0.986646 | yes |
+| Housing | 23 | 0.549801 | 0.316752 to 0.874505 | 0.813721 | 0.420724 | no |
+| Transport | 26 | 0.769784 | 0.568199 to 0.932461 | 0.819105 | 0.767102 | yes |
+| Environment | 25 | 0.778394 | 0.603636 to 0.891015 | 0.734094 | 0.925375 | yes |
+| Health | 20 | 0.537141 | 0.250804 to 0.754697 | 0.601581 | 0.524418 | no |
+| Education | 10 | 0.616868 | 0.343179 to 0.819486 | 0.456534 | 0.987638 | yes |
+| Cost of living | 4 | 0.187327 | -0.006379 to 0.626158 | 0.238585 | 0.163778 | no |
+| Governance | 21 | 0.492496 | 0.301541 to 0.685131 | 0.444549 | 0.763567 | no |
+| culture | 13 | 0.655166 | 0.424154 to 0.825046 | 0.53873 | 0.838833 | yes |
+| technology | 6 | 0.44185 | 0.178562 to 0.672111 | 0.311273 | 0.769107 | no |
+| community | 4 | 0.462151 | 0.148271 to 0.738676 | 0.30218 | 1.0 | no |
+| not_civic | 97 | 0.509417 | 0.344865 to 0.633087 | 0.88 | 0.536439 | no |
+
+### baku, language eng
+
+Items: 297 (17 with no majority, left out). Overall kappa 0.647004. Coders with each other: coder_a and coder_b 0.489398, coder_a and coder_c 0.621049, coder_b and coder_c 0.383556.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 7 | 0.292392 | 0.044835 to 0.57711 | 0.280919 | 0.335657 | no |
+| Economy | 19 | 0.490335 | 0.213063 to 0.714391 | 0.361254 | 0.890206 | no |
+| Housing | 17 | -0.009761 | -0.027589 to 0.0 | 0.0 | 0.0 | no |
+| Transport | 19 | 0.993381 | -0.000791 to 0.998544 | 0.99977 | 0.992109 | yes |
+| Environment | 11 | 0.40405 | 0.122115 to 0.670452 | 0.312958 | 0.646516 | no |
+| Health | 4 | 0.272544 | 0.041124 to 0.520021 | 0.16168 | 1.0 | no |
+| Education | 5 | 0.224879 | -0.008592 to 0.512239 | 0.146953 | 0.558711 | no |
+| Cost of living | 4 | 0.31338 | 0.026615 to 0.638845 | 0.18606 | 1.0 | no |
+| Governance | 22 | 0.522956 | 0.252228 to 0.725212 | 0.414584 | 0.892166 | no |
+| culture | 3 | 0.055943 | -0.004355 to 0.315508 | 0.066667 | 0.051299 | no |
+| technology | 4 | 0.073786 | -0.002265 to 0.195661 | 0.04415 | 0.265554 | no |
+| community | 9 | 0.988201 | 0.0 to 1.0 | 1.0 | 0.979622 | yes |
+| not_civic | 156 | 0.348387 | 0.117254 to 0.489117 | 0.963533 | 0.2911 | no |
+
+### baku, language other
+
+Items: 120 (4 with no majority, left out). Overall kappa 0.484834. Only 1490 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.698414, coder_a and coder_c 0.668017, coder_b and coder_c 0.500797.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Economy | 10 | 0.460342 | 0.261091 to 0.655373 | 0.380952 | 0.725068 | no |
+| Housing | 2 | 0.235773 | 0.0 to 1.0 | 1.0 | 0.135624 | no |
+| Transport | 3 | 0.489424 | -0.030608 to 0.938369 | 0.5 | 0.514377 | no |
+| Environment | 13 | 0.594532 | 0.334457 to 0.782167 | 0.625 | 0.654786 | no |
+| Health | 22 | 0.776185 | 0.595911 to 0.929841 | 0.769231 | 0.864588 | yes |
+| Education | 3 | 0.829928 | -0.005684 to 1.0 | 0.862534 | 0.807698 | yes |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 16 | 0.414802 | 0.198625 to 0.618082 | 0.44 | 0.79599 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 47 | 0.292764 | 0.149689 to 0.448845 | 0.761905 | 0.333457 | no |
+
+### baku, language rus
+
+Items: 300 (19 with no majority, left out). Overall kappa 0.461081. Coders with each other: coder_a and coder_b 0.553519, coder_a and coder_c 0.645112, coder_b and coder_c 0.460067.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 9 | 0.447854 | 0.098331 to 0.739209 | 0.415173 | 0.539031 | no |
+| Economy | 26 | 0.459241 | 0.235489 to 0.642819 | 0.431801 | 0.656643 | no |
+| Housing | 11 | 0.705707 | 0.47914 to 0.873587 | 0.581363 | 0.908119 | yes |
+| Transport | 23 | 0.51591 | 0.314559 to 0.69741 | 0.565457 | 0.553414 | no |
+| Environment | 20 | 0.540698 | 0.25523 to 0.764064 | 0.606433 | 0.548629 | no |
+| Health | 20 | 0.595724 | 0.33394 to 0.80124 | 0.643185 | 0.593729 | no |
+| Education | 9 | 0.552499 | 0.270007 to 0.754311 | 0.391067 | 1.0 | no |
+| Cost of living | 2 | 0.226296 | 0.0 to 0.483577 | 0.128561 | 1.0 | no |
+| Governance | 35 | 0.510116 | 0.290487 to 0.696016 | 0.487153 | 0.803145 | no |
+| culture | 2 | 0.177011 | 0.0 to 0.416 | 0.097377 | 1.0 | no |
+| technology | 5 | 0.133506 | -0.004537 to 0.482974 | 0.199849 | 0.111796 | no |
+| community | 3 | 0.149733 | -0.01227 to 0.472087 | 0.148746 | 0.171769 | no |
+| not_civic | 116 | 0.373049 | 0.196238 to 0.517338 | 0.779335 | 0.452792 | no |
+
+Publishers' sections: 3961 of 53785 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 253 | 0.711462 |
+| Economy | 3630 | 0.426446 |
+| Health | 78 | 0.948718 |
+
+## bamako
+
+About the city: 69.3%.
+
+### bamako, language fra
+
+Items: 300 (19 with no majority, left out). Overall kappa 0.692605. Coders with each other: coder_a and coder_b 0.69198, coder_a and coder_c 0.675251, coder_b and coder_c 0.593021.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.891098 | 0.771101 to 0.972105 | 0.86048 | 0.948597 | yes |
+| Economy | 22 | 0.555583 | 0.322966 to 0.782823 | 0.577692 | 0.590823 | no |
+| Housing | 16 | 0.926347 | 0.827622 to 0.992345 | 0.880897 | 0.978308 | yes |
+| Transport | 13 | 0.752662 | 0.535161 to 0.919657 | 0.608847 | 1.0 | yes |
+| Environment | 21 | 0.886498 | 0.756824 to 0.991225 | 0.819233 | 0.975346 | yes |
+| Health | 19 | 0.909359 | 0.764625 to 0.9883 | 0.863189 | 0.969486 | yes |
+| Education | 15 | 0.780867 | 0.574549 to 0.930252 | 0.673323 | 0.94686 | yes |
+| Cost of living | 12 | 0.67713 | 0.419678 to 0.867903 | 0.624771 | 0.756852 | yes |
+| Governance | 46 | 0.712141 | 0.539637 to 0.841966 | 0.793634 | 0.895801 | yes |
+| culture | 13 | 0.810408 | 0.607079 to 0.94952 | 0.682521 | 1.0 | yes |
+| technology | 11 | 0.539854 | 0.257724 to 0.855422 | 0.55731 | 0.527586 | no |
+| community | 8 | 0.095081 | -0.02042 to 0.41533 | 0.111548 | 0.118701 | no |
+| not_civic | 61 | 0.545524 | 0.333392 to 0.721025 | 0.861511 | 0.491029 | no |
+
+### bamako, language other
+
+Items: 1 (0 with no majority, left out). Overall kappa None. Only 4 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b None, coder_a and coder_c None, coder_b and coder_c None.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 1 | None |  | 1.0 | 1.0 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 0 | None |  | None | None | no |
+
+Publishers' sections: 353 of 50812 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 60 | 0.233333 |
+| Education | 293 | 0.692833 |
+
+## barcelona-es
+
+About the city: 78.2%.
+
+### barcelona-es, language cat
+
+Items: 301 (9 with no majority, left out). Overall kappa 0.720146. Coders with each other: coder_a and coder_b 0.695233, coder_a and coder_c 0.778472, coder_b and coder_c 0.691625.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 52 | 0.481394 | 0.32474 to 0.644438 | 0.776198 | 0.413317 | no |
+| Economy | 16 | 0.707022 | 0.499242 to 0.851899 | 0.588944 | 0.930169 | yes |
+| Housing | 19 | 0.715322 | 0.505827 to 0.909002 | 0.757959 | 0.691898 | yes |
+| Transport | 21 | 0.876137 | 0.745905 to 0.967065 | 0.849768 | 0.922013 | yes |
+| Environment | 19 | 0.751277 | 0.57436 to 0.902729 | 0.734975 | 0.801441 | yes |
+| Health | 21 | 0.846913 | 0.72582 to 0.945047 | 0.814157 | 0.907932 | yes |
+| Education | 10 | 0.594967 | 0.356428 to 0.785467 | 0.429766 | 1.0 | no |
+| Cost of living | 12 | 0.822669 | 0.656595 to 0.944246 | 0.699695 | 1.0 | yes |
+| Governance | 24 | 0.759095 | 0.600829 to 0.889499 | 0.686724 | 0.963643 | yes |
+| culture | 14 | 0.579784 | 0.313951 to 0.855821 | 0.599543 | 0.576503 | no |
+| technology | 11 | 0.67731 | 0.460557 to 0.853417 | 0.512946 | 1.0 | yes |
+| community | 12 | 0.585644 | 0.301232 to 0.785655 | 0.561305 | 0.628813 | no |
+| not_civic | 61 | 0.753624 | 0.635743 to 0.854438 | 0.896264 | 0.788153 | yes |
+
+### barcelona-es, language eng
+
+Items: 113 (0 with no majority, left out). Overall kappa 0.728939. Coders with each other: coder_a and coder_b 0.759773, coder_a and coder_c 0.758483, coder_b and coder_c 0.616438.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 4 | 0.700483 | 0.0 to 1.0 | 0.674035 | 0.729447 | yes |
+| Economy | 6 | 0.864126 | 0.478318 to 1.0 | 0.760941 | 1.0 | yes |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Environment | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 11 | 0.721071 | 0.342577 to 1.0 | 0.564266 | 1.0 | yes |
+| Education | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 16 | 0.642205 | 0.313193 to 0.898449 | 0.577642 | 0.72762 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 2 | 0.9099 | 0.0 to 1.0 | 1.0 | 0.834717 | yes |
+| community | 6 | 0.884562 | 0.604975 to 1.0 | 1.0 | 0.793165 | yes |
+| not_civic | 66 | 0.747448 | 0.572736 to 0.898209 | 0.998752 | 0.996539 | yes |
+
+### barcelona-es, language spa
+
+Items: 149 (5 with no majority, left out). Overall kappa 0.183775. Coders with each other: coder_a and coder_b 0.526232, coder_a and coder_c 0.682554, coder_b and coder_c 0.518659.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 15 | 0.120676 | 0.0 to 0.373675 | 1.0 | 0.064383 | no |
+| Economy | 42 | 0.275418 | -0.030117 to 0.543654 | 0.627946 | 0.769807 | no |
+| Housing | 17 | 0.953527 | 0.856507 to 1.0 | 0.933754 | 0.974882 | yes |
+| Transport | 4 | 0.0316 | 0.0 to 1.0 | 0.75 | 0.01776 | no |
+| Environment | 2 | 0.05476 | 0.0 to 1.0 | 0.028201 | 1.0 | no |
+| Health | 6 | 0.534165 | 0.184052 to 0.832372 | 0.365382 | 1.0 | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Governance | 7 | 0.381512 | 0.040583 to 0.76592 | 0.248247 | 0.850411 | no |
+| culture | 1 | 0.976741 | 0.0 to 1.0 | 0.954555 | 1.0 | yes |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 50 | 0.07546 | -0.215063 to 0.38567 | 0.446933 | 0.37762 | no |
+
+Publishers' sections: 8 of 61958 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Transport | 8 | 1.0 |
 
 ## beijing
 
@@ -303,6 +775,140 @@ Publishers' sections: 480 of 48089 labeled items sit in a section named in `conf
 | Education | 37 | 0.837838 |
 | Environment | 25 | 0.92 |
 
+## berlin
+
+About the city: 75.9%.
+
+### berlin, language deu
+
+Items: 299 (15 with no majority, left out). Overall kappa 0.591492. Coders with each other: coder_a and coder_b 0.665694, coder_a and coder_c 0.701245, coder_b and coder_c 0.553882.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 27 | 0.709175 | 0.494386 to 0.872148 | 0.713634 | 0.785904 | yes |
+| Economy | 20 | 0.494039 | 0.253329 to 0.752452 | 0.746702 | 0.400592 | no |
+| Housing | 20 | 0.869795 | 0.641353 to 1.0 | 0.968089 | 0.79735 | yes |
+| Transport | 18 | 0.636146 | 0.325413 to 0.889299 | 0.665257 | 0.681841 | yes |
+| Environment | 11 | 0.397806 | 0.160278 to 0.677327 | 0.31663 | 0.616005 | no |
+| Health | 19 | 0.768654 | 0.558499 to 0.912737 | 0.679608 | 0.925478 | yes |
+| Education | 14 | 0.846359 | 0.640892 to 0.961591 | 0.756803 | 0.969452 | yes |
+| Cost of living | 13 | 0.76866 | 0.56084 to 0.910724 | 0.713564 | 0.83842 | yes |
+| Governance | 34 | 0.530462 | 0.272457 to 0.747782 | 0.505779 | 0.730838 | no |
+| culture | 9 | 0.732265 | 0.480023 to 0.882099 | 0.582737 | 1.0 | yes |
+| technology | 15 | 0.494834 | 0.236914 to 0.94869 | 0.838461 | 0.356621 | no |
+| community | 15 | 0.325975 | 0.11824 to 0.656599 | 0.421055 | 0.299128 | no |
+| not_civic | 69 | 0.509849 | 0.299962 to 0.67811 | 0.73819 | 0.600747 | no |
+
+### berlin, language eng
+
+Items: 300 (7 with no majority, left out). Overall kappa 0.80536. Coders with each other: coder_a and coder_b 0.786007, coder_a and coder_c 0.801641, coder_b and coder_c 0.716673.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 16 | 0.732932 | 0.499089 to 0.90783 | 0.606179 | 0.959278 | yes |
+| Economy | 19 | 0.641764 | 0.390601 to 0.834094 | 0.654126 | 0.67992 | yes |
+| Housing | 23 | 0.903998 | 0.769211 to 0.993283 | 0.93795 | 0.880813 | yes |
+| Transport | 25 | 0.86829 | 0.658986 to 0.983902 | 0.993612 | 0.79243 | yes |
+| Environment | 20 | 0.971104 | 0.884835 to 1.0 | 0.94645 | 1.0 | yes |
+| Health | 26 | 0.869204 | 0.734695 to 0.960614 | 0.89129 | 0.866624 | yes |
+| Education | 16 | 0.814242 | 0.639701 to 0.940297 | 0.734876 | 0.919523 | yes |
+| Cost of living | 19 | 0.686762 | 0.464633 to 0.867205 | 0.75 | 0.647591 | yes |
+| Governance | 34 | 0.885427 | 0.766353 to 0.966402 | 0.941627 | 0.896458 | yes |
+| culture | 17 | 0.937774 | 0.833844 to 1.0 | 0.883443 | 1.0 | yes |
+| technology | 17 | 0.965786 | 0.889891 to 1.0 | 0.934377 | 1.0 | yes |
+| community | 18 | 0.510399 | 0.238076 to 0.856322 | 0.688718 | 0.42329 | no |
+| not_civic | 43 | 0.720881 | 0.510056 to 0.867678 | 0.739392 | 0.84619 | yes |
+
+### berlin, language other
+
+Items: 4 (0 with no majority, left out). Overall kappa None. Only 4 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.0, coder_a and coder_c None, coder_b and coder_c 0.0.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 4 | None |  | 1.0 | 1.0 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 0 | None |  | None | None | no |
+
+Publishers' sections: 4 of 55172 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 4 | 0.75 |
+
+## bishkek
+
+About the city: 73.2%.
+
+### bishkek, language eng
+
+Items: 280 (10 with no majority, left out). Overall kappa 0.706099. Coders with each other: coder_a and coder_b 0.548243, coder_a and coder_c 0.639938, coder_b and coder_c 0.425185.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 7 | 0.813146 | 0.092192 to 0.975961 | 0.706821 | 0.994176 | yes |
+| Economy | 27 | 0.769598 | 0.37236 to 0.948985 | 0.962825 | 0.667251 | yes |
+| Housing | 7 | 0.612028 | 0.023429 to 0.985868 | 0.934583 | 0.467952 | yes |
+| Transport | 13 | 0.944239 | 0.412513 to 0.981475 | 0.905155 | 0.998596 | yes |
+| Environment | 13 | 0.366504 | 0.018386 to 0.815435 | 0.259716 | 0.834974 | no |
+| Health | 21 | 0.886524 | 0.436528 to 0.969181 | 0.923002 | 0.905365 | yes |
+| Education | 8 | 0.825773 | 0.237105 to 0.982539 | 0.713137 | 1.0 | yes |
+| Cost of living | 12 | 0.800578 | 0.139603 to 0.993225 | 0.670511 | 1.0 | yes |
+| Governance | 13 | 0.585187 | 0.03971 to 0.939121 | 0.471407 | 0.980275 | no |
+| culture | 11 | 0.826626 | 0.530912 to 0.99344 | 0.708676 | 0.993805 | yes |
+| technology | 9 | 0.982565 | 0.713857 to 1.0 | 0.965897 | 1.0 | yes |
+| community | 13 | 0.235467 | 0.013092 to 0.883074 | 0.503004 | 0.161219 | no |
+| not_civic | 116 | 0.534131 | 0.179816 to 0.808516 | 0.996975 | 0.438229 | no |
+
+### bishkek, language other
+
+Items: 18 (1 with no majority, left out). Overall kappa 0.842105. Only 18 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.710843, coder_a and coder_c 0.737864, coder_b and coder_c 0.55.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Economy | 1 | 0.64 | 0.0 to 1.0 | 0.5 | 1.0 | yes |
+| Housing | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Transport | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Environment | 2 | 0.64 | 0.0 to 1.0 | 1.0 | 0.5 | yes |
+| Health | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 9 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+
+### bishkek, language rus
+
+Items: 300 (28 with no majority, left out). Overall kappa 0.63486. Coders with each other: coder_a and coder_b 0.653428, coder_a and coder_c 0.625192, coder_b and coder_c 0.487627.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.756832 | 0.57242 to 0.925505 | 0.72811 | 0.835428 | yes |
+| Economy | 19 | 0.443271 | 0.20795 to 0.694993 | 0.393232 | 0.645772 | no |
+| Housing | 15 | 0.482871 | 0.230484 to 0.82516 | 0.498918 | 0.482021 | no |
+| Transport | 26 | 0.670716 | 0.449501 to 0.875898 | 0.89488 | 0.572178 | yes |
+| Environment | 27 | 0.598349 | 0.377237 to 0.811098 | 0.707385 | 0.573174 | no |
+| Health | 24 | 0.839757 | 0.655797 to 0.949938 | 0.787057 | 0.942642 | yes |
+| Education | 12 | 0.489889 | 0.229336 to 0.775362 | 0.48319 | 0.537654 | no |
+| Cost of living | 14 | 0.541773 | 0.276329 to 0.828049 | 0.559919 | 0.546804 | no |
+| Governance | 41 | 0.649276 | 0.470751 to 0.791498 | 0.692098 | 0.810153 | yes |
+| culture | 11 | 0.341376 | 0.125035 to 0.782337 | 0.476654 | 0.268838 | no |
+| technology | 8 | 0.276341 | 0.067867 to 0.552199 | 0.277253 | 0.284536 | no |
+| community | 9 | 0.529398 | 0.219022 to 0.789091 | 0.505833 | 0.56391 | no |
+| not_civic | 47 | 0.604883 | 0.382641 to 0.781884 | 0.829321 | 0.556975 | no |
+
 ## bogota
 
 About the city: 63.0%.
@@ -403,6 +1009,143 @@ Publishers' sections: 2065 of 68811 labeled items sit in a section named in `con
 | Education | 230 | 0.665217 |
 | Environment | 13 | 0.923077 |
 
+## brasilia
+
+About the city: 42.4%.
+
+### brasilia, language other
+
+Items: 2 (0 with no majority, left out). Overall kappa None. Only 4 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b None, coder_a and coder_c None, coder_b and coder_c None.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 2 | None |  | 1.0 | 1.0 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 0 | None |  | None | None | no |
+
+### brasilia, language por
+
+Items: 300 (17 with no majority, left out). Overall kappa 0.729124. Coders with each other: coder_a and coder_b 0.686351, coder_a and coder_c 0.668717, coder_b and coder_c 0.60608.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 20 | 0.772785 | 0.564761 to 0.96183 | 0.799154 | 0.770423 | yes |
+| Economy | 31 | 0.763298 | 0.554011 to 0.884873 | 0.82735 | 0.749838 | yes |
+| Housing | 16 | 0.790108 | 0.525231 to 0.964441 | 0.81134 | 0.772763 | yes |
+| Transport | 18 | 0.788207 | 0.543268 to 0.944385 | 0.71876 | 0.884609 | yes |
+| Environment | 21 | 0.659928 | 0.37877 to 0.965737 | 0.711976 | 0.639583 | yes |
+| Health | 20 | 0.735677 | 0.481978 to 0.96146 | 0.718966 | 0.78717 | yes |
+| Education | 11 | 0.614779 | 0.34982 to 0.852848 | 0.536941 | 0.738324 | yes |
+| Cost of living | 11 | 0.630771 | 0.400386 to 0.840019 | 0.501678 | 0.859822 | yes |
+| Governance | 30 | 0.736329 | 0.508151 to 0.890339 | 0.672906 | 0.938619 | yes |
+| culture | 13 | 0.785823 | 0.562446 to 0.912303 | 0.64849 | 1.0 | yes |
+| technology | 14 | 0.820203 | 0.613401 to 0.966788 | 0.771196 | 0.878381 | yes |
+| community | 9 | 0.616548 | 0.296961 to 0.885982 | 0.447818 | 1.0 | yes |
+| not_civic | 69 | 0.71747 | 0.573152 to 0.839704 | 0.923572 | 0.795412 | yes |
+
+## brussels
+
+About the city: 58.0%.
+
+### brussels, language deu
+
+Items: 289 (8 with no majority, left out). Overall kappa 0.422771. Coders with each other: coder_a and coder_b 0.764479, coder_a and coder_c 0.794475, coder_b and coder_c 0.670512.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 23 | 0.469447 | 0.241094 to 0.679337 | 0.540407 | 0.573561 | no |
+| Economy | 27 | 0.374195 | 0.132342 to 0.580382 | 0.387846 | 0.475714 | no |
+| Housing | 26 | 0.403046 | 0.209393 to 0.856152 | 1.0 | 0.259154 | no |
+| Transport | 21 | 0.611678 | 0.427703 to 0.780481 | 0.583333 | 0.71555 | yes |
+| Environment | 22 | 0.471396 | 0.244322 to 0.675636 | 0.636364 | 0.414181 | no |
+| Health | 31 | 0.399792 | 0.199734 to 0.578606 | 0.58941 | 0.381147 | no |
+| Education | 6 | 0.38216 | 0.112203 to 0.599804 | 0.25 | 0.903128 | no |
+| Cost of living | 6 | 0.178144 | 0.02505 to 0.54933 | 0.25 | 0.150436 | no |
+| Governance | 42 | 0.387495 | 0.192927 to 0.577348 | 0.481063 | 0.645183 | no |
+| culture | 5 | 0.134602 | -0.000704 to 0.666403 | 0.333333 | 0.086248 | no |
+| technology | 7 | 0.325792 | 0.083468 to 0.626349 | 0.279151 | 0.40676 | no |
+| community | 8 | 0.441796 | 0.2015 to 0.681086 | 0.35 | 0.62746 | no |
+| not_civic | 57 | 0.390426 | 0.184277 to 0.557733 | 0.575949 | 0.402763 | no |
+
+### brussels, language eng
+
+Items: 301 (24 with no majority, left out). Overall kappa 0.535488. Coders with each other: coder_a and coder_b 0.613078, coder_a and coder_c 0.683495, coder_b and coder_c 0.545666.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 17 | 0.628123 | 0.302215 to 0.952639 | 0.743619 | 0.56874 | yes |
+| Economy | 21 | 0.521723 | 0.261851 to 0.829659 | 0.637458 | 0.529959 | no |
+| Housing | 18 | 0.883167 | 0.72792 to 0.978059 | 0.837456 | 0.93937 | yes |
+| Transport | 18 | 0.748627 | 0.459166 to 0.9142 | 0.755313 | 0.775104 | yes |
+| Environment | 25 | 0.799266 | 0.613104 to 0.933554 | 0.889634 | 0.755945 | yes |
+| Health | 15 | 0.878412 | 0.719046 to 0.965063 | 0.811922 | 0.969468 | yes |
+| Education | 10 | 0.634354 | 0.389162 to 0.856129 | 0.468288 | 1.0 | yes |
+| Cost of living | 12 | 0.850312 | 0.595895 to 1.0 | 0.741864 | 1.0 | yes |
+| Governance | 30 | 0.345162 | 0.074604 to 0.642277 | 0.397159 | 0.687867 | no |
+| culture | 18 | 0.624617 | 0.334532 to 0.967347 | 0.830599 | 0.511273 | yes |
+| technology | 14 | 0.531805 | 0.304176 to 0.772989 | 0.425665 | 0.737249 | no |
+| community | 6 | 0.613754 | 0.167015 to 0.81142 | 0.446495 | 1.0 | yes |
+| not_civic | 73 | 0.398727 | 0.121558 to 0.648879 | 0.712657 | 0.460336 | no |
+
+### brussels, language fra
+
+Items: 300 (15 with no majority, left out). Overall kappa 0.774917. Coders with each other: coder_a and coder_b 0.705433, coder_a and coder_c 0.726159, coder_b and coder_c 0.642779.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 28 | 0.626872 | 0.051845 to 0.908417 | 0.698691 | 0.638227 | yes |
+| Economy | 21 | 0.883407 | 0.595669 to 0.998468 | 1.0 | 0.810669 | yes |
+| Housing | 19 | 0.836855 | 0.342815 to 0.996603 | 0.958026 | 0.752103 | yes |
+| Transport | 26 | 0.830451 | 0.0 to 1.0 | 1.0 | 0.738888 | yes |
+| Environment | 16 | 0.668262 | -0.004221 to 1.0 | 0.527797 | 0.959254 | yes |
+| Health | 27 | 0.810857 | 0.0 to 0.997937 | 1.0 | 0.717579 | yes |
+| Education | 15 | 1.0 | 0.324467 to 1.0 | 1.0 | 1.0 | yes |
+| Cost of living | 19 | 0.886576 | 0.740355 to 0.981752 | 0.797748 | 1.0 | yes |
+| Governance | 23 | 0.652455 | 0.408476 to 0.819177 | 0.575817 | 0.884619 | yes |
+| culture | 15 | 0.486404 | 0.200679 to 0.88659 | 0.644433 | 0.40104 | no |
+| technology | 15 | 0.792763 | 0.579729 to 0.940052 | 0.729505 | 0.871079 | yes |
+| community | 14 | 0.779606 | 0.571771 to 0.921033 | 0.662491 | 0.953927 | yes |
+| not_civic | 47 | 0.812386 | 0.677117 to 0.935119 | 0.796013 | 0.931433 | yes |
+
+### brussels, language nld
+
+Items: 299 (11 with no majority, left out). Overall kappa 0.802517. Coders with each other: coder_a and coder_b 0.704797, coder_a and coder_c 0.789404, coder_b and coder_c 0.629262.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 18 | 0.665288 | 0.439849 to 0.870902 | 0.551225 | 0.887087 | yes |
+| Economy | 15 | 0.531095 | 0.272783 to 0.78163 | 0.430314 | 0.744615 | no |
+| Housing | 15 | 0.786346 | 0.582609 to 0.930616 | 0.669128 | 0.95798 | yes |
+| Transport | 28 | 0.879506 | 0.758002 to 0.962057 | 0.934952 | 0.840102 | yes |
+| Environment | 21 | 0.938114 | 0.852972 to 1.0 | 0.937553 | 0.941787 | yes |
+| Health | 29 | 0.762563 | 0.591795 to 0.877545 | 0.771964 | 0.777676 | yes |
+| Education | 11 | 0.682049 | 0.412347 to 0.852843 | 0.520956 | 1.0 | yes |
+| Cost of living | 14 | 0.989769 | 0.0 to 1.0 | 1.0 | 0.982221 | yes |
+| Governance | 18 | 0.519536 | 0.268877 to 0.753774 | 0.399512 | 0.884006 | no |
+| culture | 12 | 0.38067 | 0.160115 to 0.756922 | 0.51464 | 0.306689 | no |
+| technology | 14 | 0.980651 | 0.0 to 1.0 | 1.0 | 0.968243 | yes |
+| community | 19 | 0.511199 | 0.248741 to 0.785076 | 0.767394 | 0.389915 | no |
+| not_civic | 74 | 0.772581 | 0.614307 to 0.869516 | 0.959769 | 0.781977 | yes |
+
+Publishers' sections: 546 of 61940 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 10 | 0.2 |
+| Economy | 511 | 0.191781 |
+| Health | 8 | 0.5 |
+| Environment | 17 | 0.647059 |
+
 ## bucharest
 
 About the city: 61.9%.
@@ -466,6 +1209,50 @@ Items: 299 (20 with no majority, left out). Overall kappa 0.741719. Coders with 
 | technology | 10 | 0.687007 | 0.428872 to 0.850329 | 0.524312 | 1.0 | yes |
 | community | 14 | 0.43862 | 0.206937 to 0.858301 | 0.665939 | 0.331977 | no |
 | not_civic | 56 | 0.710931 | 0.566969 to 0.809881 | 0.81095 | 0.758988 | yes |
+
+## budapest
+
+About the city: 68.4%.
+
+### budapest, language eng
+
+Items: 287 (15 with no majority, left out). Overall kappa 0.615252. Coders with each other: coder_a and coder_b 0.641308, coder_a and coder_c 0.68486, coder_b and coder_c 0.550582.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.998909 | 0.996293 to 1.0 | 0.997875 | 1.0 | yes |
+| Economy | 22 | 0.675287 | 0.441709 to 0.884806 | 0.737026 | 0.673402 | yes |
+| Housing | 19 | 0.946518 | 0.846569 to 1.0 | 0.900335 | 1.0 | yes |
+| Transport | 18 | 0.863034 | 0.72781 to 0.967765 | 0.77342 | 1.0 | yes |
+| Environment | 15 | 0.787386 | 0.586556 to 0.920759 | 0.669594 | 0.974022 | yes |
+| Health | 15 | 0.654257 | 0.382389 to 0.849913 | 0.508236 | 1.0 | yes |
+| Education | 15 | 0.594022 | 0.305557 to 0.904134 | 0.728638 | 0.516775 | no |
+| Cost of living | 18 | 0.821073 | 0.532212 to 1.0 | 0.934126 | 0.735751 | yes |
+| Governance | 36 | 0.487264 | 0.207161 to 0.744821 | 0.443516 | 0.8668 | no |
+| culture | 11 | 0.642948 | 0.432404 to 0.820194 | 0.526316 | 0.842063 | yes |
+| technology | 4 | 0.666301 | 0.220807 to 0.923499 | 0.5 | 1.0 | yes |
+| community | 8 | 0.633282 | 0.375974 to 0.855477 | 0.498773 | 0.891508 | yes |
+| not_civic | 72 | 0.521228 | 0.345919 to 0.685306 | 0.947368 | 0.564438 | no |
+
+### budapest, language hun
+
+Items: 300 (16 with no majority, left out). Overall kappa 0.710519. Coders with each other: coder_a and coder_b 0.669672, coder_a and coder_c 0.716898, coder_b and coder_c 0.601456.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 25 | 0.863469 | 0.709228 to 0.967135 | 0.885595 | 0.867695 | yes |
+| Economy | 21 | 0.660815 | 0.299909 to 0.847184 | 0.738817 | 0.644115 | yes |
+| Housing | 24 | 0.806908 | 0.582521 to 0.950158 | 0.847026 | 0.786225 | yes |
+| Transport | 21 | 0.841472 | 0.699711 to 0.953036 | 0.817097 | 0.904813 | yes |
+| Environment | 18 | 0.772154 | 0.558596 to 0.911755 | 0.73976 | 0.82796 | yes |
+| Health | 21 | 0.832408 | 0.575178 to 0.959269 | 0.875303 | 0.813092 | yes |
+| Education | 11 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Cost of living | 8 | 0.577353 | 0.315306 to 0.770568 | 0.408414 | 1.0 | no |
+| Governance | 30 | 0.582861 | 0.400043 to 0.748529 | 0.568929 | 0.807701 | no |
+| culture | 12 | 0.807753 | 0.0 to 1.0 | 1.0 | 0.683931 | yes |
+| technology | 11 | 0.744775 | 0.519562 to 0.920074 | 0.594254 | 1.0 | yes |
+| community | 13 | 0.426707 | 0.194665 to 0.744928 | 0.573706 | 0.347474 | no |
+| not_civic | 69 | 0.58975 | 0.433171 to 0.724323 | 0.787065 | 0.628895 | no |
 
 ## cairo
 
@@ -563,6 +1350,50 @@ Items: 299 (19 with no majority, left out). Overall kappa 0.751791. Coders with 
 | technology | 13 | 0.768721 | 0.533847 to 0.900799 | 0.701269 | 0.854436 | yes |
 | community | 12 | 0.690383 | 0.425872 to 0.878121 | 0.616662 | 0.791126 | yes |
 | not_civic | 59 | 0.706891 | 0.537657 to 0.851637 | 0.963704 | 0.667548 | yes |
+
+## changsha
+
+About the city: 90.6%.
+
+### changsha, language other
+
+Items: 17 (0 with no majority, left out). Overall kappa 0.089286. Only 17 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.455128, coder_a and coder_c 0.46875, coder_b and coder_c 0.173611.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 2 | 0.209302 | -0.214286 to 0.717015 | 0.25 | 0.5 | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| community | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| not_civic | 14 | -0.051546 | -0.360317 to 0.172973 | 0.75 | 0.214286 | no |
+
+### changsha, language zho
+
+Items: 298 (12 with no majority, left out). Overall kappa 0.282685. Coders with each other: coder_a and coder_b 0.617413, coder_a and coder_c 0.567251, coder_b and coder_c 0.423637.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 7 | 0.220639 | 0.009878 to 0.4695 | 0.193222 | 0.344493 | no |
+| Economy | 42 | 0.39922 | 0.177476 to 0.605935 | 0.533769 | 0.541507 | no |
+| Housing | 16 | 0.37405 | 0.131419 to 0.939009 | 0.699433 | 0.262974 | no |
+| Transport | 16 | 0.421452 | 0.124267 to 0.702496 | 0.495812 | 0.439637 | no |
+| Environment | 21 | 0.555413 | 0.287811 to 0.749959 | 0.475243 | 0.770637 | no |
+| Health | 7 | 0.162053 | 0.025312 to 0.352226 | 0.102886 | 0.904072 | no |
+| Education | 10 | 0.500379 | 0.181079 to 0.727548 | 0.389049 | 0.855181 | no |
+| Cost of living | 3 | 0.325879 | 0.0 to 0.606245 | 0.195842 | 1.0 | no |
+| Governance | 22 | 0.245841 | 0.07793 to 0.441469 | 0.208699 | 0.5943 | no |
+| culture | 4 | 0.049785 | -0.000975 to 0.429703 | 0.144459 | 0.030825 | no |
+| technology | 7 | 0.227636 | 0.022714 to 0.523135 | 0.18611 | 0.311502 | no |
+| community | 13 | 0.102769 | 0.017166 to 0.258895 | 0.28064 | 0.069195 | no |
+| not_civic | 118 | 0.05599 | -0.062047 to 0.184151 | 0.531298 | 0.144695 | no |
 
 ## chennai
 
@@ -675,6 +1506,416 @@ Publishers' sections: 4696 of 68715 labeled items sit in a section named in `con
 | Education | 398 | 0.68593 |
 | Environment | 66 | 0.893939 |
 
+## chisinau
+
+About the city: 77.9%.
+
+### chisinau, language other
+
+Items: 192 (11 with no majority, left out). Overall kappa 0.49393. Only 2480 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.551387, coder_a and coder_c 0.410993, coder_b and coder_c 0.301383.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 4 | 0.106232 | -0.005681 to 0.325767 | 0.077012 | 0.214153 | no |
+| Economy | 11 | 0.597538 | 0.051751 to 0.844987 | 0.77112 | 0.513973 | no |
+| Housing | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Transport | 14 | 0.679516 | 0.283492 to 0.955919 | 0.797696 | 0.599038 | yes |
+| Environment | 17 | 0.502967 | 0.183829 to 0.816604 | 0.59562 | 0.456072 | no |
+| Health | 12 | 0.809752 | 0.579786 to 0.954172 | 0.68438 | 1.0 | yes |
+| Education | 9 | 0.55652 | 0.303781 to 0.764044 | 0.421053 | 0.849505 | no |
+| Cost of living | 1 | -0.003403 | -0.007296 to 0.0 | 0.0 | 0.0 | no |
+| Governance | 15 | 0.450089 | 0.019829 to 0.817998 | 0.622349 | 0.506387 | no |
+| culture | 1 | -0.000783 | -0.002549 to 0.0 | 0.0 | 0.0 | no |
+| technology | 3 | 0.565231 | 0.0 to 0.96031 | 0.395014 | 1.0 | no |
+| community | 1 | 0.129178 | 0.0 to 0.499782 | 0.069335 | 1.0 | no |
+| not_civic | 93 | 0.508504 | 0.218397 to 0.768815 | 0.797563 | 0.858792 | no |
+
+### chisinau, language ron
+
+Items: 298 (9 with no majority, left out). Overall kappa 0.603395. Coders with each other: coder_a and coder_b 0.699684, coder_a and coder_c 0.73595, coder_b and coder_c 0.553349.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 14 | 0.752227 | 0.560255 to 0.888846 | 0.63539 | 0.959049 | yes |
+| Economy | 21 | 0.63224 | 5.7e-05 to 0.974775 | 0.999963 | 0.481698 | yes |
+| Housing | 13 | 0.991877 | 0.0 to 1.0 | 1.0 | 0.984095 | yes |
+| Transport | 22 | 0.984906 | 0.0 to 1.0 | 1.0 | 0.973195 | yes |
+| Environment | 19 | -1e-06 | -1e-06 to 0.0 | 0.0 | 0.0 | no |
+| Health | 21 | 0.324962 | 1.1e-05 to 0.99998 | 0.999969 | 0.240634 | no |
+| Education | 10 | 0.668055 | 0.462034 to 0.845547 | 0.508221 | 1.0 | yes |
+| Cost of living | 14 | 0.999983 | 0.693921 to 0.999997 | 0.999966 | 1.0 | yes |
+| Governance | 35 | 0.722937 | 0.53389 to 0.857459 | 0.691103 | 0.97924 | yes |
+| culture | 13 | 0.78553 | 0.573036 to 0.94663 | 0.739883 | 0.838711 | yes |
+| technology | 12 | 0.85137 | 0.702689 to 0.956086 | 0.741893 | 1.0 | yes |
+| community | 7 | 0.432931 | 0.166902 to 0.658152 | 0.277697 | 1.0 | no |
+| not_civic | 88 | 0.655799 | 0.262179 to 0.858071 | 0.999898 | 0.551429 | yes |
+
+### chisinau, language rus
+
+Items: 299 (19 with no majority, left out). Overall kappa 0.726413. Coders with each other: coder_a and coder_b 0.703531, coder_a and coder_c 0.642864, coder_b and coder_c 0.542639.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 18 | 0.719563 | 0.532417 to 0.854827 | 0.640296 | 0.864323 | yes |
+| Economy | 17 | 0.495271 | 0.202576 to 0.71493 | 0.495826 | 0.553881 | no |
+| Housing | 12 | 0.220435 | 0.057086 to 0.625286 | 0.417288 | 0.16215 | no |
+| Transport | 20 | 0.808824 | 0.646236 to 0.913878 | 0.760844 | 0.893235 | yes |
+| Environment | 17 | 0.885561 | 0.772406 to 0.968663 | 0.8274 | 0.964763 | yes |
+| Health | 19 | 0.812106 | 0.664374 to 0.918436 | 0.751335 | 0.934409 | yes |
+| Education | 10 | 0.808225 | 0.584315 to 0.934973 | 0.696898 | 0.975756 | yes |
+| Cost of living | 16 | 0.654732 | 0.398112 to 0.850474 | 0.593909 | 0.754932 | yes |
+| Governance | 52 | 0.837837 | 0.72116 to 0.906594 | 0.923755 | 0.884101 | yes |
+| culture | 18 | 0.518512 | 0.248169 to 0.89199 | 0.757994 | 0.400139 | no |
+| technology | 16 | 0.42412 | 0.205435 to 0.837647 | 0.708614 | 0.306387 | no |
+| community | 9 | 0.430925 | 0.201235 to 0.708264 | 0.356465 | 0.565293 | no |
+| not_civic | 56 | 0.594084 | 0.354621 to 0.751506 | 0.747896 | 0.578818 | no |
+
+Publishers' sections: 52 of 56876 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Health | 52 | 0.884615 |
+
+## ciudad-juarez
+
+About the city: 87.1%.
+
+### ciudad-juarez, language other
+
+Items: 7 (0 with no majority, left out). Overall kappa 0.363636. Only 7 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.588235, coder_a and coder_c 0.125, coder_b and coder_c 0.054054.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Environment | 5 | 0.3 | -0.279209 to 1.0 | 0.8 | 0.8 | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | None |  | None | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 2 | 0.588235 | 0.0 to 1.0 | 1.0 | 0.5 | no |
+
+### ciudad-juarez, language spa
+
+Items: 300 (23 with no majority, left out). Overall kappa 0.828365. Coders with each other: coder_a and coder_b 0.714516, coder_a and coder_c 0.68187, coder_b and coder_c 0.619823.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 37 | 0.825366 | 0.687771 to 0.922855 | 0.928084 | 0.817076 | yes |
+| Economy | 17 | 0.755199 | 0.553339 to 0.896399 | 0.700323 | 0.842377 | yes |
+| Housing | 14 | 0.720659 | 0.528294 to 0.871701 | 0.625585 | 0.855955 | yes |
+| Transport | 26 | 0.791102 | 0.575875 to 0.920627 | 0.879527 | 0.745049 | yes |
+| Environment | 22 | 0.852832 | 0.702561 to 0.947971 | 0.804637 | 0.937384 | yes |
+| Health | 25 | 0.918541 | 0.815755 to 0.992103 | 0.951678 | 0.903902 | yes |
+| Education | 8 | 0.751946 | 0.344257 to 0.910372 | 0.610223 | 1.0 | yes |
+| Cost of living | 15 | 0.92723 | 0.81524 to 1.0 | 0.871022 | 0.993289 | yes |
+| Governance | 34 | 0.852869 | 0.728783 to 0.941281 | 0.857521 | 0.910969 | yes |
+| culture | 8 | 0.618389 | 0.332472 to 0.818299 | 0.448797 | 1.0 | yes |
+| technology | 14 | 0.941841 | 0.810844 to 1.0 | 0.890266 | 1.0 | yes |
+| community | 12 | 0.532058 | 0.268394 to 0.803637 | 0.52631 | 0.549285 | no |
+| not_civic | 45 | 0.805833 | 0.682355 to 0.907162 | 0.847469 | 0.829147 | yes |
+
+## colombo
+
+About the city: 74.2%.
+
+### colombo, language eng
+
+Items: 299 (24 with no majority, left out). Overall kappa 0.67801. Coders with each other: coder_a and coder_b 0.652287, coder_a and coder_c 0.671358, coder_b and coder_c 0.567386.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.557621 | 0.287602 to 0.784775 | 0.606684 | 0.582577 | no |
+| Economy | 32 | 0.750893 | 0.585428 to 0.890123 | 0.854063 | 0.74073 | yes |
+| Housing | 8 | 0.593681 | 0.299792 to 0.778137 | 0.423461 | 1.0 | no |
+| Transport | 19 | 0.925439 | 0.81857 to 0.990379 | 0.891338 | 0.969443 | yes |
+| Environment | 25 | 0.903465 | 0.781976 to 0.966883 | 0.9226 | 0.895357 | yes |
+| Health | 22 | 0.769641 | 0.624673 to 0.912554 | 0.772297 | 0.810838 | yes |
+| Education | 14 | 0.712294 | 0.488358 to 0.926867 | 0.661342 | 0.788611 | yes |
+| Cost of living | 15 | 0.903258 | 0.745428 to 0.98428 | 0.826985 | 1.0 | yes |
+| Governance | 26 | 0.5513 | 0.320439 to 0.743938 | 0.537681 | 0.821197 | no |
+| culture | 14 | 0.407365 | 0.153013 to 0.940505 | 0.714369 | 0.287811 | no |
+| technology | 9 | 0.706992 | 0.413985 to 0.88549 | 0.548312 | 1.0 | yes |
+| community | 8 | 0.566395 | 0.280282 to 0.782163 | 0.398182 | 1.0 | no |
+| not_civic | 59 | 0.619554 | 0.442849 to 0.750208 | 0.870018 | 0.603664 | yes |
+
+### colombo, language sin
+
+Items: 269 (5 with no majority, left out). Overall kappa 0.262481. Coders with each other: coder_a and coder_b 0.719161, coder_a and coder_c 0.772746, coder_b and coder_c 0.661613.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 18 | 0.643307 | 0.420398 to 0.819409 | 0.578579 | 0.892594 | yes |
+| Economy | 21 | 0.386535 | 0.135897 to 0.62713 | 0.297018 | 0.715253 | no |
+| Housing | 5 | 0.11161 | -0.002086 to 0.383542 | 0.122478 | 0.106013 | no |
+| Transport | 14 | 0.692545 | 0.410779 to 0.864929 | 0.5564 | 0.994696 | yes |
+| Environment | 17 | 0.685086 | 0.450418 to 0.875853 | 0.607837 | 0.837098 | yes |
+| Health | 25 | 0.062826 | -0.128051 to 0.681752 | 0.499997 | 0.124508 | no |
+| Education | 7 | -0.016876 | -0.038843 to -0.001095 | 1e-06 | 6e-06 | no |
+| Cost of living | 14 | 0.760662 | 0.319294 to 0.99998 | 0.999942 | 0.618974 | yes |
+| Governance | 62 | -0.183908 | -0.255278 to 0.000649 | 0.000154 | 0.000428 | no |
+| culture | 1 | -0.000711 | -0.001804 to 0.0 | 0.0 | 0.0 | no |
+| technology | 1 | -0.001939 | -0.004666 to 0.0 | 0.0 | 0.0 | no |
+| community | 4 | 0.082594 | 0.007517 to 0.237915 | 0.054557 | 0.210836 | no |
+| not_civic | 75 | 0.271596 | 0.125877 to 0.443623 | 0.8663 | 0.203755 | no |
+
+### colombo, language tam
+
+Items: 254 (7 with no majority, left out). Overall kappa 0.434209. Coders with each other: coder_a and coder_b 0.793712, coder_a and coder_c 0.744257, coder_b and coder_c 0.711549.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 18 | 0.486815 | 0.25324 to 0.665054 | 0.461538 | 0.694051 | no |
+| Economy | 18 | 0.202265 | 0.002605 to 0.399899 | 0.238095 | 0.264652 | no |
+| Housing | 3 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Transport | 19 | 0.594289 | 0.373647 to 0.782998 | 0.608696 | 0.631331 | no |
+| Environment | 16 | 0.702005 | 0.484783 to 0.849566 | 0.608696 | 0.877401 | yes |
+| Health | 30 | 0.694892 | 0.513247 to 0.835889 | 0.76 | 0.707141 | yes |
+| Education | 1 | 0.077357 | 0.0 to 0.247293 | 0.043478 | 1.0 | no |
+| Cost of living | 12 | 0.582735 | 0.348646 to 0.798592 | 0.52381 | 0.67036 | no |
+| Governance | 49 | 0.414861 | 0.239764 to 0.592805 | 0.5625 | 0.622831 | no |
+| culture | 2 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| technology | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| community | 10 | 0.191746 | 0.047614 to 0.459635 | 0.285714 | 0.171586 | no |
+| not_civic | 69 | 0.306943 | 0.17154 to 0.459395 | 0.772727 | 0.263224 | no |
+
+Publishers' sections: 1462 of 46811 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 2 | 0.5 |
+| Economy | 1415 | 0.296113 |
+| Health | 8 | 0.75 |
+| Education | 35 | 0.428571 |
+| Environment | 2 | 0.5 |
+
+## conakry
+
+About the city: 76.1%.
+
+### conakry, language fra
+
+Items: 300 (20 with no majority, left out). Overall kappa 0.707725. Coders with each other: coder_a and coder_b 0.707317, coder_a and coder_c 0.6475, coder_b and coder_c 0.592366.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 23 | 0.48963 | 0.187148 to 0.788704 | 0.455439 | 0.667043 | no |
+| Economy | 23 | 0.635668 | 0.338054 to 0.879468 | 0.664184 | 0.653931 | yes |
+| Housing | 16 | 0.792108 | 0.41543 to 0.985302 | 0.667835 | 0.979519 | yes |
+| Transport | 18 | 0.873357 | 0.733839 to 0.960057 | 0.831501 | 0.930537 | yes |
+| Environment | 21 | 0.886754 | 0.708729 to 0.985395 | 0.920802 | 0.862604 | yes |
+| Health | 22 | 0.877334 | 0.725598 to 0.971397 | 0.893338 | 0.876238 | yes |
+| Education | 17 | 0.857658 | 0.686605 to 0.97103 | 0.835478 | 0.894839 | yes |
+| Cost of living | 11 | 0.71139 | 0.428806 to 0.9387 | 0.578742 | 0.934186 | yes |
+| Governance | 43 | 0.741246 | 0.564209 to 0.866347 | 0.821809 | 0.87898 | yes |
+| culture | 11 | 0.647116 | 0.345572 to 0.864919 | 0.543344 | 0.803486 | yes |
+| technology | 16 | 0.888991 | 0.674254 to 1.0 | 0.800985 | 1.0 | yes |
+| community | 15 | 0.389146 | 0.141376 to 0.836081 | 0.703329 | 0.28232 | no |
+| not_civic | 44 | 0.676077 | 0.480956 to 0.839079 | 0.880277 | 0.624961 | yes |
+
+### conakry, language other
+
+Items: 4 (1 with no majority, left out). Overall kappa 1.0. Only 9 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.555556, coder_a and coder_c 0.5, coder_b and coder_c 0.6.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+
+## copenhagen
+
+About the city: 66.0%.
+
+### copenhagen, language dan
+
+Items: 299 (14 with no majority, left out). Overall kappa 0.668919. Coders with each other: coder_a and coder_b 0.688538, coder_a and coder_c 0.757527, coder_b and coder_c 0.641165.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 33 | 0.754219 | 0.604687 to 0.884279 | 0.781797 | 0.823522 | yes |
+| Economy | 16 | 0.529472 | 0.238941 to 0.859587 | 0.648967 | 0.47311 | no |
+| Housing | 14 | 0.765271 | 0.558436 to 0.897256 | 0.685374 | 0.87839 | yes |
+| Transport | 17 | 0.806059 | 0.641055 to 0.928874 | 0.745234 | 0.909998 | yes |
+| Environment | 17 | 0.528924 | 0.273069 to 0.895912 | 0.741397 | 0.438537 | no |
+| Health | 18 | 0.749418 | 0.549409 to 0.90845 | 0.667704 | 0.877718 | yes |
+| Education | 7 | 0.59397 | 0.274541 to 0.813686 | 0.426387 | 1.0 | no |
+| Cost of living | 14 | 0.888365 | 0.749451 to 0.9696 | 0.799726 | 1.0 | yes |
+| Governance | 16 | 0.522079 | 0.271866 to 0.727615 | 0.472953 | 0.728732 | no |
+| culture | 10 | 0.38388 | 0.155538 to 0.677353 | 0.354198 | 0.431741 | no |
+| technology | 19 | 0.859297 | 0.674248 to 1.0 | 0.907814 | 0.817014 | yes |
+| community | 18 | 0.367644 | 0.143396 to 0.755628 | 0.604861 | 0.277403 | no |
+| not_civic | 86 | 0.702292 | 0.553588 to 0.825254 | 0.872316 | 0.78862 | yes |
+
+### copenhagen, language eng
+
+Items: 298 (16 with no majority, left out). Overall kappa 0.703213. Coders with each other: coder_a and coder_b 0.689545, coder_a and coder_c 0.703309, coder_b and coder_c 0.629745.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 26 | 0.692654 | 0.469788 to 0.901697 | 0.871644 | 0.611786 | yes |
+| Economy | 18 | 0.628417 | 0.369158 to 0.858818 | 0.669904 | 0.646347 | yes |
+| Housing | 23 | 0.823318 | 0.576201 to 1.0 | 1.0 | 0.708951 | yes |
+| Transport | 27 | 0.812894 | 0.645551 to 0.94712 | 0.906283 | 0.766219 | yes |
+| Environment | 17 | 0.820556 | 0.664529 to 0.925561 | 0.75596 | 0.919548 | yes |
+| Health | 21 | 0.743111 | 0.544039 to 0.945397 | 0.849118 | 0.685391 | yes |
+| Education | 17 | 0.588147 | 0.314578 to 0.908858 | 0.70024 | 0.52344 | no |
+| Cost of living | 17 | 0.590113 | 0.319218 to 0.958844 | 0.837966 | 0.463133 | no |
+| Governance | 26 | 0.700843 | 0.517221 to 0.849063 | 0.654567 | 0.907859 | yes |
+| culture | 13 | 0.836762 | 0.653304 to 0.959555 | 0.720678 | 1.0 | yes |
+| technology | 17 | 0.891952 | 0.770969 to 0.967586 | 0.843697 | 0.948812 | yes |
+| community | 16 | 0.445119 | 0.20743 to 0.775555 | 0.600781 | 0.372667 | no |
+| not_civic | 44 | 0.67526 | 0.494492 to 0.818302 | 0.737401 | 0.806419 | yes |
+
+### copenhagen, language other
+
+Items: 2 (0 with no majority, left out). Overall kappa 0.0. Only 2 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.0, coder_a and coder_c 0.0, coder_b and coder_c None.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | None |  | None | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 2 | 0.0 | 0.0 to 0.0 | 1.0 | 0.5 | no |
+
+Publishers' sections: 51 of 43760 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 25 | 0.52 |
+| Education | 18 | 0.722222 |
+| Environment | 8 | 0.625 |
+
+## dakar
+
+About the city: 78.0%.
+
+### dakar, language fra
+
+Items: 299 (19 with no majority, left out). Overall kappa 0.696622. Coders with each other: coder_a and coder_b 0.652946, coder_a and coder_c 0.649525, coder_b and coder_c 0.53902.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 40 | 0.62727 | 0.357993 to 0.822669 | 0.725272 | 0.647045 | yes |
+| Economy | 18 | 0.915563 | 0.743158 to 0.979421 | 0.872018 | 0.974692 | yes |
+| Housing | 15 | 0.553185 | 0.263473 to 0.915241 | 0.725184 | 0.455788 | no |
+| Transport | 16 | 0.814774 | 0.64645 to 0.919192 | 0.743749 | 0.918865 | yes |
+| Environment | 19 | 0.955806 | 0.852263 to 0.994171 | 0.926961 | 0.990864 | yes |
+| Health | 20 | 0.855894 | 0.698026 to 0.979652 | 0.765439 | 0.992264 | yes |
+| Education | 11 | 0.780628 | 0.482862 to 0.90141 | 0.67014 | 0.951415 | yes |
+| Cost of living | 10 | 0.879761 | 0.638103 to 0.963547 | 0.787254 | 1.0 | yes |
+| Governance | 50 | 0.688795 | 0.514 to 0.850798 | 0.735325 | 0.86709 | yes |
+| culture | 9 | 0.246222 | 0.059745 to 0.835083 | 0.522408 | 0.166503 | no |
+| technology | 16 | 0.877704 | 0.664404 to 0.964444 | 0.856621 | 0.900906 | yes |
+| community | 12 | 0.173283 | 0.044597 to 0.788183 | 0.51905 | 0.116971 | no |
+| not_civic | 44 | 0.6619 | 0.40879 to 0.82052 | 0.768783 | 0.690084 | yes |
+
+### dakar, language other
+
+Items: 34 (1 with no majority, left out). Overall kappa 0.358239. Only 194 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.553806, coder_a and coder_c 0.697329, coder_b and coder_c 0.61461.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Environment | 0 | None |  | None | None | no |
+| Health | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 18 | 0.335737 | 0.109808 to 0.779876 | 0.789474 | 0.995016 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| not_civic | 10 | 0.223987 | 0.042546 to 0.674736 | 1.0 | 0.158145 | no |
+
+Publishers' sections: 257 of 55363 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Education | 257 | 0.642023 |
+
+## dallas
+
+About the city: 74.3%.
+
+### dallas, language eng
+
+Items: 299 (21 with no majority, left out). Overall kappa 0.764631. Coders with each other: coder_a and coder_b 0.670474, coder_a and coder_c 0.685582, coder_b and coder_c 0.612497.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 25 | 0.788041 | 0.635629 to 0.897684 | 0.799896 | 0.815788 | yes |
+| Economy | 16 | 0.638685 | 0.39473 to 0.856681 | 0.702418 | 0.604669 | yes |
+| Housing | 14 | 0.803652 | 0.593322 to 0.95286 | 0.709388 | 0.935878 | yes |
+| Transport | 18 | 0.752489 | 0.534036 to 0.912332 | 0.72736 | 0.796614 | yes |
+| Environment | 23 | 0.866814 | 0.713769 to 0.976602 | 0.897773 | 0.847136 | yes |
+| Health | 18 | 0.671751 | 0.456022 to 0.840861 | 0.593644 | 0.818807 | yes |
+| Education | 10 | 0.697485 | 0.455168 to 0.850882 | 0.541745 | 1.0 | yes |
+| Cost of living | 15 | 0.497185 | 0.226682 to 0.957241 | 0.763416 | 0.371272 | no |
+| Governance | 25 | 0.708956 | 0.494573 to 0.865859 | 0.675616 | 0.806608 | yes |
+| culture | 12 | 0.748578 | 0.53173 to 0.912932 | 0.600207 | 1.0 | yes |
+| technology | 14 | 0.834711 | 0.69892 to 0.945655 | 0.71709 | 1.0 | yes |
+| community | 12 | 0.367419 | 0.126613 to 0.693899 | 0.473543 | 0.317762 | no |
+| not_civic | 76 | 0.838627 | 0.743507 to 0.906454 | 0.96581 | 0.903851 | yes |
+
+### dallas, language other
+
+Items: 128 (3 with no majority, left out). Overall kappa 0.908617. Only 430 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.851324, coder_a and coder_c 0.85892, coder_b and coder_c 0.819039.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.858288 | 0.678742 to 1.0 | 0.956522 | 0.804422 | yes |
+| Economy | 2 | 0.798861 | 0.0 to 1.0 | 0.666667 | 1.0 | yes |
+| Housing | 8 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Transport | 6 | 0.921886 | 0.746983 to 1.0 | 0.857143 | 1.0 | yes |
+| Environment | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 27 | 0.904342 | 0.809225 to 0.971078 | 0.92 | 0.912281 | yes |
+| Education | 6 | 0.744578 | 0.439085 to 0.945933 | 0.6 | 1.0 | yes |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 5 | 0.686681 | -0.021492 to 0.942831 | 0.666667 | 0.749077 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 46 | 0.993887 | 0.979977 to 1.0 | 1.0 | 0.995559 | yes |
+
+Publishers' sections: 3393 of 62233 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 974 | 0.835729 |
+| Economy | 1318 | 0.355083 |
+| Housing | 2 | 0.0 |
+| Transport | 105 | 0.92381 |
+| Health | 488 | 0.856557 |
+| Education | 487 | 0.675565 |
+| Environment | 19 | 0.789474 |
+
 ## delhi
 
 About the city: 31.9%.
@@ -769,6 +2010,78 @@ Publishers' sections: 6271 of 70230 labeled items sit in a section named in `con
 | Health | 193 | 0.73057 |
 | Education | 590 | 0.659322 |
 | Environment | 3 | 1.0 |
+
+## denver
+
+About the city: 62.5%.
+
+### denver, language eng
+
+Items: 299 (14 with no majority, left out). Overall kappa 0.699609. Coders with each other: coder_a and coder_b 0.672304, coder_a and coder_c 0.70206, coder_b and coder_c 0.619497.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 23 | 0.777829 | 0.562611 to 0.944498 | 0.86382 | 0.72669 | yes |
+| Economy | 22 | 0.631714 | 0.385666 to 0.828057 | 0.644899 | 0.664353 | yes |
+| Housing | 26 | 0.753704 | 0.528351 to 0.899334 | 0.876736 | 0.676709 | yes |
+| Transport | 19 | 0.947119 | 0.859371 to 1.0 | 0.902279 | 1.0 | yes |
+| Environment | 19 | 0.853129 | 0.713836 to 0.962417 | 0.803466 | 0.923755 | yes |
+| Health | 20 | 0.704341 | 0.508075 to 0.881742 | 0.66081 | 0.781502 | yes |
+| Education | 11 | 0.668607 | 0.448486 to 0.864973 | 0.50697 | 1.0 | yes |
+| Cost of living | 11 | 0.806387 | 0.608735 to 0.930296 | 0.67642 | 1.0 | yes |
+| Governance | 15 | 0.490791 | 0.303532 to 0.69935 | 0.366542 | 0.873441 | no |
+| culture | 13 | 0.333343 | 0.136197 to 0.823771 | 0.620648 | 0.236407 | no |
+| technology | 15 | 0.915249 | 0.776449 to 1.0 | 0.844012 | 1.0 | yes |
+| community | 16 | 0.50141 | 0.257569 to 0.838383 | 0.668022 | 0.40932 | no |
+| not_civic | 75 | 0.720339 | 0.612796 to 0.810689 | 0.921158 | 0.868882 | yes |
+
+Publishers' sections: 1816 of 53701 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1009 | 0.629336 |
+| Economy | 116 | 0.439655 |
+| Housing | 33 | 0.606061 |
+| Transport | 73 | 0.863014 |
+| Health | 402 | 0.825871 |
+| Education | 168 | 0.75 |
+| Environment | 15 | 0.933333 |
+
+## detroit
+
+About the city: 77.7%.
+
+### detroit, language eng
+
+Items: 301 (11 with no majority, left out). Overall kappa 0.799221. Coders with each other: coder_a and coder_b 0.753594, coder_a and coder_c 0.749311, coder_b and coder_c 0.661315.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 22 | 0.784221 | 0.593975 to 0.938053 | 0.825653 | 0.775885 | yes |
+| Economy | 32 | 0.787572 | 0.581643 to 0.924284 | 1.0 | 0.678111 | yes |
+| Housing | 19 | 0.641156 | 0.373245 to 0.962502 | 0.864136 | 0.520548 | yes |
+| Transport | 18 | 0.753244 | 0.514092 to 0.950318 | 0.792984 | 0.736209 | yes |
+| Environment | 24 | 0.833274 | 0.637285 to 0.977657 | 0.880791 | 0.807155 | yes |
+| Health | 24 | 0.839281 | 0.691276 to 0.938626 | 0.837749 | 0.877058 | yes |
+| Education | 19 | 0.816357 | 0.598827 to 0.980517 | 0.846935 | 0.803849 | yes |
+| Cost of living | 20 | 0.867735 | 0.660475 to 0.996009 | 0.938773 | 0.810629 | yes |
+| Governance | 19 | 0.686065 | 0.497704 to 0.836979 | 0.597425 | 0.958036 | yes |
+| culture | 11 | 0.629706 | 0.369988 to 0.81078 | 0.514965 | 0.818374 | yes |
+| technology | 17 | 0.965918 | 0.904284 to 1.0 | 0.934349 | 1.0 | yes |
+| community | 15 | 0.523513 | 0.281353 to 0.824979 | 0.560928 | 0.508313 | no |
+| not_civic | 50 | 0.899745 | 0.836039 to 0.951709 | 0.955542 | 0.911355 | yes |
+
+Publishers' sections: 1408 of 34540 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 15 | 0.266667 |
+| Economy | 632 | 0.447785 |
+| Housing | 293 | 0.372014 |
+| Transport | 7 | 0.714286 |
+| Health | 111 | 0.891892 |
+| Education | 306 | 0.591503 |
+| Environment | 44 | 0.795455 |
 
 ## dhaka
 
@@ -930,6 +2243,30 @@ Publishers' sections: 157 of 81770 labeled items sit in a section named in `conf
 | :-- | --: | --: |
 | Health | 157 | 0.853503 |
 
+## guayaquil
+
+About the city: 72.5%.
+
+### guayaquil, language spa
+
+Items: 292 (12 with no majority, left out). Overall kappa 0.836547. Coders with each other: coder_a and coder_b 0.707791, coder_a and coder_c 0.735497, coder_b and coder_c 0.602664.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 41 | 0.887532 | 0.783253 to 0.959123 | 0.922901 | 0.915018 | yes |
+| Economy | 14 | 0.77764 | 0.556814 to 0.898059 | 0.684665 | 0.91693 | yes |
+| Housing | 12 | 0.655434 | 0.397095 to 0.853965 | 0.521284 | 0.888114 | yes |
+| Transport | 25 | 0.87776 | 0.718475 to 0.976785 | 0.948897 | 0.830443 | yes |
+| Environment | 24 | 0.833339 | 0.694046 to 0.937081 | 0.805294 | 0.882957 | yes |
+| Health | 23 | 0.776266 | 0.611716 to 0.916213 | 0.743549 | 0.854178 | yes |
+| Education | 16 | 0.824317 | 0.630165 to 0.9394 | 0.747346 | 0.924771 | yes |
+| Cost of living | 10 | 0.605427 | 0.281672 to 0.820965 | 0.552281 | 0.689382 | no |
+| Governance | 27 | 0.820744 | 0.660193 to 0.946457 | 0.81346 | 0.892182 | yes |
+| culture | 8 | 0.537155 | 0.268364 to 0.739544 | 0.368007 | 1.0 | no |
+| technology | 17 | 0.497549 | 0.274706 to 0.766743 | 0.668955 | 0.400225 | no |
+| community | 7 | 0.175316 | 0.037192 to 0.481597 | 0.221557 | 0.151714 | no |
+| not_civic | 56 | 0.880066 | 0.786566 to 0.945727 | 0.977703 | 0.854063 | yes |
+
 ## hanoi
 
 About the city: 58.3%.
@@ -1003,6 +2340,91 @@ Publishers' sections: 293 of 78872 labeled items sit in a section named in `conf
 | Health | 1 | 1.0 |
 | Education | 7 | 0.857143 |
 | Environment | 8 | 0.875 |
+
+## harare
+
+About the city: 56.0%.
+
+### harare, language eng
+
+Items: 190 (9 with no majority, left out). Overall kappa 0.633829. Coders with each other: coder_a and coder_b 0.669743, coder_a and coder_c 0.757139, coder_b and coder_c 0.535632.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 13 | 0.741468 | 0.507243 to 0.946685 | 0.786489 | 0.750983 | yes |
+| Economy | 16 | 0.387468 | 0.116312 to 0.885544 | 0.27915 | 0.880204 | no |
+| Housing | 11 | 0.934475 | 0.831402 to 1.0 | 0.878741 | 1.0 | yes |
+| Transport | 9 | 0.808872 | 0.561008 to 0.956186 | 0.717809 | 0.94595 | yes |
+| Environment | 7 | 0.591241 | 0.225958 to 0.872483 | 0.576016 | 0.638617 | no |
+| Health | 13 | 0.911595 | 0.778349 to 0.990067 | 0.915731 | 0.92149 | yes |
+| Education | 11 | 0.474415 | 0.175712 to 0.980352 | 0.315916 | 1.0 | no |
+| Cost of living | 4 | 0.394557 | -0.003054 to 0.719286 | 0.291262 | 0.635098 | no |
+| Governance | 16 | 0.686858 | 0.474969 to 0.854658 | 0.644195 | 0.939607 | yes |
+| culture | 5 | 0.410548 | 0.117559 to 0.891605 | 0.548272 | 0.332758 | no |
+| technology | 7 | 0.940392 | 0.786486 to 1.0 | 0.888049 | 1.0 | yes |
+| community | 6 | 0.697638 | 0.376568 to 0.924027 | 0.539077 | 1.0 | yes |
+| not_civic | 63 | 0.517533 | 0.172727 to 0.777143 | 0.976882 | 0.505502 | no |
+
+Publishers' sections: 2316 of 54903 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 586 | 0.312287 |
+| Economy | 1308 | 0.578746 |
+| Housing | 5 | 0.4 |
+| Health | 295 | 0.894915 |
+| Education | 118 | 0.669492 |
+| Environment | 4 | 0.25 |
+
+## havana
+
+About the city: 73.2%.
+
+### havana, language eng
+
+Items: 296 (24 with no majority, left out). Overall kappa 0.620846. Coders with each other: coder_a and coder_b 0.610267, coder_a and coder_c 0.652414, coder_b and coder_c 0.56157.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 17 | 0.341584 | 0.126968 to 0.742335 | 0.531164 | 0.307074 | no |
+| Economy | 35 | 0.761785 | 0.527456 to 0.902554 | 0.865428 | 0.720455 | yes |
+| Housing | 22 | 0.59516 | 0.36998 to 0.865189 | 0.85 | 0.465579 | no |
+| Transport | 14 | 0.726858 | 0.503681 to 0.900549 | 0.6875 | 0.785168 | yes |
+| Environment | 19 | 0.852187 | 0.710773 to 0.956502 | 0.771534 | 0.974151 | yes |
+| Health | 14 | 0.844884 | 0.570196 to 0.989157 | 0.741907 | 0.993807 | yes |
+| Education | 13 | 0.753019 | 0.532967 to 0.913422 | 0.666667 | 0.871572 | yes |
+| Cost of living | 12 | 0.383459 | 0.042645 to 0.665718 | 0.262832 | 0.803191 | no |
+| Governance | 33 | 0.557538 | 0.255557 to 0.845471 | 0.520004 | 0.965158 | no |
+| culture | 11 | 0.652827 | 0.429716 to 0.83402 | 0.526316 | 0.867287 | yes |
+| technology | 18 | 0.211172 | 0.058397 to 0.750933 | 0.808568 | 0.128802 | no |
+| community | 12 | 0.263531 | 0.071524 to 0.909192 | 0.634065 | 0.176742 | no |
+| not_civic | 52 | 0.73818 | 0.536613 to 0.864368 | 0.967856 | 0.700541 | yes |
+
+### havana, language spa
+
+Items: 298 (33 with no majority, left out). Overall kappa 0.618329. Coders with each other: coder_a and coder_b 0.589402, coder_a and coder_c 0.578328, coder_b and coder_c 0.491116.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 12 | 0.892696 | 0.733633 to 0.983563 | 0.81314 | 1.0 | yes |
+| Economy | 16 | 0.494875 | 0.246481 to 0.752086 | 0.515035 | 0.55384 | no |
+| Housing | 13 | 0.788392 | 0.535242 to 0.941092 | 0.750208 | 0.836243 | yes |
+| Transport | 17 | 0.797225 | 0.602226 to 0.945036 | 0.734723 | 0.887305 | yes |
+| Environment | 25 | 0.467443 | 0.249706 to 0.767838 | 0.742845 | 0.371888 | no |
+| Health | 23 | 0.632178 | 0.391602 to 0.869819 | 0.544152 | 0.894643 | yes |
+| Education | 9 | 0.786528 | 0.469415 to 0.910917 | 0.651543 | 1.0 | yes |
+| Cost of living | 8 | 0.5504 | 0.153773 to 0.832882 | 0.436611 | 0.808851 | no |
+| Governance | 28 | 0.555162 | 0.279049 to 0.783424 | 0.58055 | 0.74459 | no |
+| culture | 10 | 0.349359 | 0.038483 to 0.648551 | 0.485768 | 0.284968 | no |
+| technology | 13 | 0.606052 | 0.262632 to 0.899809 | 0.765307 | 0.509336 | no |
+| community | 9 | 0.270908 | 0.069485 to 0.738375 | 0.399914 | 0.211963 | no |
+| not_civic | 82 | 0.692779 | 0.545061 to 0.816478 | 0.946712 | 0.682056 | yes |
+
+Publishers' sections: 16 of 32661 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 16 | 0.4375 |
 
 ## helsinki
 
@@ -1121,6 +2543,118 @@ Publishers' sections: 675 of 64220 labeled items sit in a section named in `conf
 | Health | 348 | 0.836207 |
 | Education | 299 | 0.759197 |
 
+## houston
+
+About the city: 71.1%.
+
+### houston, language eng
+
+Items: 301 (14 with no majority, left out). Overall kappa 0.767876. Coders with each other: coder_a and coder_b 0.695645, coder_a and coder_c 0.746686, coder_b and coder_c 0.670427.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 23 | 0.652225 | 0.447043 to 0.810154 | 0.651272 | 0.760603 | yes |
+| Economy | 19 | 0.781985 | 0.609196 to 0.90869 | 0.722733 | 0.865617 | yes |
+| Housing | 18 | 0.953841 | 0.830715 to 1.0 | 0.913387 | 1.0 | yes |
+| Transport | 21 | 0.887187 | 0.766574 to 0.969574 | 0.879353 | 0.906687 | yes |
+| Environment | 26 | 0.839736 | 0.685065 to 0.969375 | 0.859531 | 0.840869 | yes |
+| Health | 22 | 0.908582 | 0.0 to 0.991582 | 1.0 | 0.847436 | yes |
+| Education | 16 | 0.657762 | 0.44272 to 0.828434 | 0.572507 | 0.80251 | yes |
+| Cost of living | 12 | 0.553543 | 0.304845 to 0.778733 | 0.516383 | 0.603047 | no |
+| Governance | 31 | 0.792197 | 0.543457 to 0.915327 | 0.821824 | 0.82002 | yes |
+| culture | 13 | 0.57668 | 0.270454 to 0.909258 | 0.664999 | 0.51447 | no |
+| technology | 12 | 0.454599 | 0.183574 to 0.896754 | 0.651195 | 0.352158 | no |
+| community | 11 | 0.369458 | 0.140521 to 0.722365 | 0.418259 | 0.345356 | no |
+| not_civic | 63 | 0.761529 | 0.618802 to 0.873276 | 0.873608 | 0.838619 | yes |
+
+### houston, language other
+
+Items: 2 (0 with no majority, left out). Overall kappa None. Only 3 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b None, coder_a and coder_c None, coder_b and coder_c None.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | None |  | None | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 2 | None |  | 1.0 | 1.0 | no |
+
+Publishers' sections: 4157 of 58399 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1558 | 0.851733 |
+| Economy | 803 | 0.356164 |
+| Housing | 403 | 0.640199 |
+| Transport | 236 | 0.90678 |
+| Health | 679 | 0.804124 |
+| Education | 443 | 0.68623 |
+| Environment | 35 | 0.914286 |
+
+## indianapolis
+
+About the city: 84.0%.
+
+### indianapolis, language eng
+
+Items: 299 (9 with no majority, left out). Overall kappa 0.874326. Coders with each other: coder_a and coder_b 0.770163, coder_a and coder_c 0.726893, coder_b and coder_c 0.634108.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 26 | 0.966053 | 0.91669 to 0.997087 | 0.957075 | 0.9841 | yes |
+| Economy | 22 | 0.733118 | 0.506013 to 0.875743 | 0.76891 | 0.7334 | yes |
+| Housing | 19 | 0.978664 | 0.934346 to 1.0 | 0.959024 | 1.0 | yes |
+| Transport | 21 | 0.986432 | 0.949147 to 1.0 | 0.974303 | 1.0 | yes |
+| Environment | 24 | 0.854766 | 0.64021 to 0.96609 | 0.807566 | 0.942628 | yes |
+| Health | 29 | 0.926456 | 0.822045 to 0.983642 | 0.961715 | 0.91253 | yes |
+| Education | 20 | 0.896121 | 0.703261 to 1.0 | 0.866637 | 0.940263 | yes |
+| Cost of living | 23 | 0.854144 | 0.643143 to 1.0 | 1.0 | 0.748001 | yes |
+| Governance | 28 | 0.911027 | 0.761047 to 0.971588 | 0.8992 | 0.952146 | yes |
+| culture | 11 | 0.371489 | 0.093611 to 0.727754 | 0.299792 | 0.503839 | no |
+| technology | 12 | 0.685897 | 0.278704 to 0.960951 | 0.523012 | 1.0 | yes |
+| community | 12 | 0.75037 | 0.361816 to 0.977175 | 0.605648 | 1.0 | yes |
+| not_civic | 43 | 0.813273 | 0.610437 to 0.902129 | 0.925664 | 0.803259 | yes |
+
+### indianapolis, language other
+
+Items: 21 (2 with no majority, left out). Overall kappa 0.892746. Only 74 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.677749, coder_a and coder_c 0.780679, coder_b and coder_c 0.670157.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Economy | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 3 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Education | 3 | 0.766873 | 0.0 to 1.0 | 1.0 | 0.645161 | yes |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 4 | 0.869215 | 0.375141 to 1.0 | 0.8 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| community | 1 | 0.48 | 0.0 to 1.0 | 0.333333 | 1.0 | no |
+| not_civic | 3 | 0.798512 | 0.0 to 1.0 | 1.0 | 0.705882 | yes |
+
+Publishers' sections: 2958 of 29770 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1031 | 0.817653 |
+| Economy | 343 | 0.495627 |
+| Housing | 40 | 0.9 |
+| Transport | 77 | 0.792208 |
+| Health | 587 | 0.93356 |
+| Education | 624 | 0.745192 |
+| Environment | 256 | 0.625 |
+
 ## istanbul
 
 About the city: 71.8%.
@@ -1215,6 +2749,101 @@ Publishers' sections: 276 of 74922 labeled items sit in a section named in `conf
 | :-- | --: | --: |
 | Health | 276 | 0.655797 |
 
+## jerusalem
+
+About the city: 52.8%.
+
+### jerusalem, language ara
+
+Items: 282 (16 with no majority, left out). Overall kappa 0.28657. Coders with each other: coder_a and coder_b 0.592172, coder_a and coder_c 0.663843, coder_b and coder_c 0.524115.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 41 | 0.419804 | 0.163532 to 0.606358 | 0.415701 | 0.767951 | no |
+| Economy | 6 | 0.074118 | 0.015489 to 0.425127 | 0.03987 | 0.939213 | no |
+| Housing | 29 | -0.038941 | -0.067478 to 0.0 | 0.0 | 0.0 | no |
+| Transport | 8 | 0.285014 | 0.063001 to 0.56523 | 0.279385 | 0.302105 | no |
+| Environment | 6 | 0.330819 | 0.071646 to 0.64306 | 0.247278 | 0.525869 | no |
+| Health | 13 | 0.588827 | 0.338995 to 0.803427 | 0.5445 | 0.712718 | no |
+| Education | 10 | 0.62853 | 0.358105 to 0.832178 | 0.467148 | 0.987899 | yes |
+| Cost of living | 12 | 0.582481 | 0.289888 to 0.888041 | 0.653472 | 0.527367 | no |
+| Governance | 98 | 0.27714 | 0.001604 to 0.623838 | 0.905202 | 0.414801 | no |
+| culture | 3 | -0.000395 | -0.001147 to 0.0 | 0.0 | 0.0 | no |
+| technology | 1 | 0.078345 | 0.0 to 0.226012 | 0.040903 | 1.0 | no |
+| community | 11 | 0.133259 | -0.030147 to 0.351109 | 0.160289 | 0.162056 | no |
+| not_civic | 28 | 0.11519 | -0.018029 to 0.298199 | 0.204759 | 0.116786 | no |
+
+### jerusalem, language eng
+
+Items: 299 (18 with no majority, left out). Overall kappa 0.443919. Coders with each other: coder_a and coder_b 0.571013, coder_a and coder_c 0.68571, coder_b and coder_c 0.503024.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.382875 | 0.103338 to 0.75198 | 0.584894 | 0.408971 | no |
+| Economy | 13 | 0.6993 | 0.348731 to 0.948522 | 0.546243 | 0.988339 | yes |
+| Housing | 21 | 0.236917 | 0.055794 to 0.976654 | 0.952713 | 0.144267 | no |
+| Transport | 13 | 0.647581 | 0.444831 to 0.837387 | 0.564956 | 0.765831 | yes |
+| Environment | 14 | 0.779908 | 0.592699 to 0.911536 | 0.642319 | 1.0 | yes |
+| Health | 18 | 0.847404 | 0.689983 to 0.961853 | 0.760147 | 0.977281 | yes |
+| Education | 7 | 0.491864 | 0.229451 to 0.721699 | 0.329531 | 1.0 | no |
+| Cost of living | 11 | 0.413089 | 0.190381 to 0.752366 | 0.34409 | 0.520009 | no |
+| Governance | 54 | 0.460436 | 0.164316 to 0.711486 | 0.589455 | 0.810985 | no |
+| culture | 10 | 0.258611 | 0.0876 to 0.711394 | 0.426502 | 0.192809 | no |
+| technology | 13 | 0.766697 | 0.554 to 0.902819 | 0.622865 | 1.0 | yes |
+| community | 11 | 0.669494 | 0.263775 to 0.840736 | 0.544697 | 0.917674 | yes |
+| not_civic | 72 | 0.289982 | 0.057917 to 0.528085 | 0.529843 | 0.373221 | no |
+
+### jerusalem, language heb
+
+Items: 286 (8 with no majority, left out). Overall kappa 0.434663. Coders with each other: coder_a and coder_b 0.653985, coder_a and coder_c 0.791442, coder_b and coder_c 0.605506.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 39 | 0.596358 | 0.4102 to 0.736935 | 0.640273 | 0.769818 | no |
+| Economy | 4 | 0.209268 | -0.012491 to 0.456716 | 0.161399 | 0.375334 | no |
+| Housing | 12 | 0.223559 | 0.077197 to 0.431827 | 0.325575 | 0.175791 | no |
+| Transport | 19 | 0.754789 | 0.57054 to 0.915434 | 0.748648 | 0.77928 | yes |
+| Environment | 11 | 0.454862 | 0.237605 to 0.668835 | 0.347923 | 0.740644 | no |
+| Health | 14 | 0.309594 | 0.104608 to 0.526591 | 0.260895 | 0.517672 | no |
+| Education | 7 | 0.281675 | -0.000778 to 0.506713 | 0.180809 | 0.802453 | no |
+| Cost of living | 10 | 0.456833 | 0.166849 to 0.664201 | 0.347083 | 0.675204 | no |
+| Governance | 46 | 0.543885 | 0.37803 to 0.702726 | 0.645044 | 0.723692 | no |
+| culture | 1 | 0.263166 | 0.0 to 0.666619 | 0.151568 | 1.0 | no |
+| technology | 5 | 0.389772 | 0.100634 to 0.59483 | 0.24341 | 1.0 | no |
+| community | 7 | 0.120423 | -0.021704 to 0.349875 | 0.157014 | 0.132958 | no |
+| not_civic | 103 | 0.211697 | 0.079852 to 0.340812 | 0.679173 | 0.218911 | no |
+
+### jerusalem, language other
+
+Items: 54 (2 with no majority, left out). Overall kappa 0.74663. Only 370 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.757254, coder_a and coder_c 0.761379, coder_b and coder_c 0.671666.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 2 | 0.794571 | 0.0 to 1.0 | 1.0 | 0.697565 | yes |
+| Economy | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Housing | 2 | 0.796795 | 0.0 to 1.0 | 0.666667 | 1.0 | yes |
+| Transport | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Environment | 5 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 8 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Governance | 9 | 0.659645 | 0.345197 to 0.911496 | 0.670715 | 0.946979 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 4 | 0.71803 | 0.276408 to 1.0 | 0.571429 | 1.0 | yes |
+| not_civic | 19 | 0.685863 | 0.403503 to 0.94796 | 0.933333 | 0.666621 | yes |
+
+Publishers' sections: 260 of 61674 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 205 | 0.736585 |
+| Economy | 2 | 0.5 |
+| Housing | 47 | 0.255319 |
+| Health | 2 | 1.0 |
+| Education | 2 | 0.0 |
+| Environment | 2 | 1.0 |
+
 ## johannesburg
 
 About the city: 63.3%.
@@ -1269,6 +2898,111 @@ Publishers' sections: 2729 of 53291 labeled items sit in a section named in `con
 | Education | 279 | 0.706093 |
 | Environment | 116 | 0.706897 |
 
+## kharkiv
+
+About the city: 80.2%.
+
+### kharkiv, language rus
+
+Items: 299 (23 with no majority, left out). Overall kappa 0.723026. Coders with each other: coder_a and coder_b 0.683909, coder_a and coder_c 0.674455, coder_b and coder_c 0.559183.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 57 | 0.78505 | 0.64424 to 0.881123 | 0.900111 | 0.842549 | yes |
+| Economy | 11 | 0.709171 | 0.444378 to 0.922722 | 0.558506 | 1.0 | yes |
+| Housing | 15 | 0.429548 | 0.163803 to 0.787088 | 0.622256 | 0.34288 | no |
+| Transport | 21 | 0.812925 | 0.630858 to 0.920777 | 0.774907 | 0.887755 | yes |
+| Environment | 24 | 0.77967 | 0.59449 to 0.904235 | 0.808087 | 0.778818 | yes |
+| Health | 29 | 0.859562 | 0.681088 to 0.971468 | 0.826044 | 0.937617 | yes |
+| Education | 12 | 0.699046 | 0.453869 to 0.875827 | 0.558592 | 0.950606 | yes |
+| Cost of living | 13 | 0.825344 | 0.60945 to 0.979639 | 0.705673 | 1.0 | yes |
+| Governance | 25 | 0.65259 | 0.41367 to 0.841368 | 0.60041 | 0.83011 | yes |
+| culture | 11 | 0.824334 | 0.628205 to 0.958952 | 0.702068 | 1.0 | yes |
+| technology | 9 | 0.695452 | 0.400962 to 0.870144 | 0.535139 | 1.0 | yes |
+| community | 11 | 0.37641 | 0.124273 to 0.761352 | 0.479312 | 0.316917 | no |
+| not_civic | 38 | 0.463805 | 0.232731 to 0.695012 | 0.723144 | 0.396469 | no |
+
+### kharkiv, language ukr
+
+Items: 299 (28 with no majority, left out). Overall kappa 0.584865. Coders with each other: coder_a and coder_b 0.649079, coder_a and coder_c 0.6139, coder_b and coder_c 0.453881.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 50 | 0.609336 | 0.433602 to 0.762225 | 0.715332 | 0.766474 | no |
+| Economy | 17 | 0.6387 | 0.371857 to 0.824655 | 0.649568 | 0.66849 | yes |
+| Housing | 12 | 0.425323 | 0.15588 to 0.80142 | 0.512049 | 0.380965 | no |
+| Transport | 13 | 0.547762 | 0.31111 to 0.757709 | 0.439623 | 0.786724 | no |
+| Environment | 24 | 0.637749 | 0.403753 to 0.816476 | 0.620772 | 0.690034 | yes |
+| Health | 25 | 0.780623 | 0.559444 to 0.953044 | 0.812538 | 0.786133 | yes |
+| Education | 10 | 0.675684 | 0.392714 to 0.895671 | 0.598881 | 0.802955 | yes |
+| Cost of living | 11 | 0.548235 | 0.289907 to 0.762607 | 0.412777 | 0.838822 | no |
+| Governance | 26 | 0.665881 | 0.488734 to 0.826039 | 0.650088 | 0.821716 | yes |
+| culture | 12 | 0.712822 | 0.446389 to 0.904476 | 0.555585 | 1.0 | yes |
+| technology | 10 | 0.087491 | -0.011652 to 0.293071 | 0.126352 | 0.086509 | no |
+| community | 8 | 0.482069 | 0.173321 to 0.714189 | 0.358868 | 0.753776 | no |
+| not_civic | 53 | 0.390817 | 0.20736 to 0.579326 | 0.713881 | 0.360023 | no |
+
+Publishers' sections: 1376 of 62561 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1361 | 0.374724 |
+| Economy | 14 | 0.571429 |
+| Transport | 1 | 1.0 |
+
+## kuala-lumpur
+
+About the city: 68.8%.
+
+### kuala-lumpur, language eng
+
+Items: 301 (14 with no majority, left out). Overall kappa 0.765675. Coders with each other: coder_a and coder_b 0.753928, coder_a and coder_c 0.689306, coder_b and coder_c 0.633166.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 25 | 0.700317 | 0.484068 to 0.931039 | 0.866843 | 0.622679 | yes |
+| Economy | 37 | 0.80578 | 0.66742 to 0.906153 | 0.869857 | 0.82975 | yes |
+| Housing | 16 | 0.904672 | 0.760199 to 1.0 | 0.827135 | 1.0 | yes |
+| Transport | 23 | 0.968566 | 0.914362 to 1.0 | 1.0 | 0.941837 | yes |
+| Environment | 20 | 0.67381 | 0.390778 to 0.924272 | 0.872511 | 0.568526 | yes |
+| Health | 25 | 0.917604 | 0.80789 to 0.997853 | 0.877794 | 0.981797 | yes |
+| Education | 15 | 0.84942 | 0.650168 to 1.0 | 0.742423 | 1.0 | yes |
+| Cost of living | 15 | 0.596139 | 0.311549 to 0.882927 | 0.655616 | 0.563871 | no |
+| Governance | 30 | 0.710136 | 0.548685 to 0.851879 | 0.659824 | 0.940993 | yes |
+| culture | 14 | 0.727231 | 0.504377 to 0.905001 | 0.639626 | 0.84559 | yes |
+| technology | 17 | 0.719789 | 0.462544 to 0.9393 | 0.784292 | 0.672838 | yes |
+| community | 15 | 0.648217 | 0.433258 to 0.898177 | 0.653214 | 0.652469 | yes |
+| not_civic | 35 | 0.707039 | 0.550059 to 0.864292 | 0.846154 | 0.681861 | yes |
+
+### kuala-lumpur, language zho
+
+Items: 298 (13 with no majority, left out). Overall kappa 0.806328. Coders with each other: coder_a and coder_b 0.695433, coder_a and coder_c 0.749388, coder_b and coder_c 0.68158.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 22 | 0.928934 | 0.0 to 1.0 | 1.0 | 0.881425 | yes |
+| Economy | 47 | 0.666805 | -0.113961 to 0.895187 | 0.764168 | 0.720601 | yes |
+| Housing | 11 | 0.684698 | 0.450297 to 0.848683 | 0.522563 | 1.0 | yes |
+| Transport | 20 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Environment | 17 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 15 | 0.977751 | 0.0 to 1.0 | 1.0 | 0.962202 | yes |
+| Education | 15 | 0.920508 | 0.0 to 1.0 | 1.0 | 0.859485 | yes |
+| Cost of living | 13 | 0.732873 | 0.525883 to 0.884833 | 0.58302 | 1.0 | yes |
+| Governance | 30 | 0.729491 | 0.580205 to 0.854839 | 0.640304 | 0.973986 | yes |
+| culture | 13 | 0.91558 | 0.0 to 1.0 | 1.0 | 0.844861 | yes |
+| technology | 9 | 0.588844 | 0.343804 to 0.763937 | 0.419277 | 1.0 | no |
+| community | 15 | 0.483121 | 0.216521 to 0.837862 | 0.51764 | 0.463096 | no |
+| not_civic | 58 | 0.682043 | 0.37278 to 0.919872 | 0.847375 | 0.643196 | yes |
+
+Publishers' sections: 2333 of 57282 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 2308 | 0.561958 |
+| Housing | 13 | 0.461538 |
+| Health | 8 | 0.75 |
+| Education | 4 | 0.5 |
+
 ## kyiv
 
 About the city: 45.9%.
@@ -1322,6 +3056,30 @@ Publishers' sections: 949 of 73053 labeled items sit in a section named in `conf
 | Transport | 6 | 1.0 |
 | Health | 169 | 0.940828 |
 | Education | 25 | 0.68 |
+
+## la-paz
+
+About the city: 64.1%.
+
+### la-paz, language spa
+
+Items: 300 (11 with no majority, left out). Overall kappa 0.799494. Coders with each other: coder_a and coder_b 0.823061, coder_a and coder_c 0.762948, coder_b and coder_c 0.737407.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 27 | 0.896818 | 0.782103 to 0.986682 | 0.933555 | 0.887131 | yes |
+| Economy | 22 | 0.644049 | 0.415527 to 0.831096 | 0.63307 | 0.700884 | yes |
+| Housing | 17 | 0.183067 | 0.067566 to 0.595853 | 0.684479 | 0.108638 | no |
+| Transport | 23 | 0.765327 | 0.525278 to 0.945801 | 0.872111 | 0.706208 | yes |
+| Environment | 24 | 0.824994 | 0.686834 to 0.937238 | 0.806583 | 0.871809 | yes |
+| Health | 26 | 0.756838 | 0.590139 to 0.876023 | 0.794357 | 0.767678 | yes |
+| Education | 15 | 0.864 | 0.706481 to 0.958037 | 0.764267 | 1.0 | yes |
+| Cost of living | 16 | 0.614731 | 0.360292 to 0.803576 | 0.671357 | 0.581427 | yes |
+| Governance | 51 | 0.873712 | 0.782895 to 0.946888 | 0.899228 | 0.938286 | yes |
+| culture | 11 | 0.743251 | 0.531311 to 0.913666 | 0.592429 | 1.0 | yes |
+| technology | 9 | 0.446657 | 0.150957 to 0.839818 | 0.56529 | 0.371878 | no |
+| community | 9 | 0.665889 | 0.399192 to 0.845454 | 0.500703 | 1.0 | yes |
+| not_civic | 39 | 0.778987 | 0.632216 to 0.898088 | 0.793703 | 0.836261 | yes |
 
 ## lagos
 
@@ -1686,6 +3444,73 @@ Items: 298 (16 with no majority, left out). Overall kappa 0.756719. Coders with 
 | community | 10 | 0.695433 | 0.412503 to 0.883093 | 0.570104 | 0.899389 | yes |
 | not_civic | 86 | 0.765325 | 0.635571 to 0.855448 | 0.962956 | 0.832474 | yes |
 
+## manila
+
+About the city: 41.7%.
+
+### manila, language eng
+
+Items: 300 (11 with no majority, left out). Overall kappa 0.783181. Coders with each other: coder_a and coder_b 0.732663, coder_a and coder_c 0.758959, coder_b and coder_c 0.673147.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.883916 | 0.723865 to 0.965982 | 0.81862 | 0.978534 | yes |
+| Economy | 22 | 0.689404 | 0.452371 to 0.898026 | 0.667164 | 0.776322 | yes |
+| Housing | 14 | 0.872294 | 0.721941 to 0.967996 | 0.77456 | 1.0 | yes |
+| Transport | 20 | 0.909662 | 0.761802 to 1.0 | 0.9318 | 0.895354 | yes |
+| Environment | 20 | 0.907078 | 0.795766 to 1.0 | 0.841337 | 1.0 | yes |
+| Health | 23 | 0.967081 | 0.891434 to 1.0 | 0.944253 | 0.998329 | yes |
+| Education | 14 | 0.847302 | 0.66049 to 0.959935 | 0.739702 | 1.0 | yes |
+| Cost of living | 17 | 0.87738 | 0.736291 to 0.976336 | 0.785278 | 1.0 | yes |
+| Governance | 47 | 0.730245 | 0.531556 to 0.869414 | 0.776575 | 0.8386 | yes |
+| culture | 10 | 0.759942 | 0.555112 to 0.910918 | 0.613556 | 1.0 | yes |
+| technology | 23 | 0.567305 | 0.314274 to 1.0 | 1.0 | 0.403041 | no |
+| community | 12 | 0.460922 | 0.216022 to 0.824483 | 0.609247 | 0.376325 | no |
+| not_civic | 48 | 0.708764 | 0.561299 to 0.843974 | 0.877949 | 0.71046 | yes |
+
+Publishers' sections: 3919 of 46987 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 5 | 1.0 |
+| Economy | 3862 | 0.437597 |
+| Environment | 52 | 0.846154 |
+
+## melbourne
+
+About the city: 83.6%.
+
+### melbourne, language eng
+
+Items: 298 (14 with no majority, left out). Overall kappa 0.769964. Coders with each other: coder_a and coder_b 0.699768, coder_a and coder_c 0.795965, coder_b and coder_c 0.642893.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 16 | 0.80329 | 0.644953 to 0.921681 | 0.699867 | 0.965371 | yes |
+| Economy | 15 | 0.583353 | 0.338206 to 0.784737 | 0.482547 | 0.754268 | no |
+| Housing | 15 | 0.564803 | 0.250888 to 0.973131 | 0.845593 | 0.429212 | no |
+| Transport | 20 | 0.809909 | 0.624345 to 0.931641 | 0.778624 | 0.856363 | yes |
+| Environment | 15 | 0.65487 | 0.402638 to 0.841046 | 0.542466 | 0.844044 | yes |
+| Health | 13 | 0.635317 | 0.407383 to 0.828581 | 0.492006 | 0.93798 | yes |
+| Education | 12 | 0.461317 | 0.198157 to 0.860777 | 0.559033 | 0.402581 | no |
+| Cost of living | 8 | 0.628625 | 0.320105 to 0.83586 | 0.459128 | 1.0 | yes |
+| Governance | 6 | 0.391922 | 0.099727 to 0.62643 | 0.250401 | 0.989215 | no |
+| culture | 17 | 0.609795 | 0.387296 to 0.8499 | 0.630423 | 0.597283 | no |
+| technology | 12 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| community | 23 | 0.554075 | 0.306276 to 0.865566 | 0.743974 | 0.450056 | no |
+| not_civic | 112 | 0.768319 | 0.588439 to 0.860864 | 0.961641 | 0.887756 | yes |
+
+Publishers' sections: 548 of 52929 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 228 | 0.372807 |
+| Housing | 128 | 0.421875 |
+| Transport | 1 | 0.0 |
+| Health | 51 | 0.862745 |
+| Education | 96 | 0.15625 |
+| Environment | 44 | 0.818182 |
+
 ## milan
 
 About the city: 59.1%.
@@ -1735,6 +3560,60 @@ Publishers' sections: 1 of 64704 labeled items sit in a section named in `config
 | Section category | Items in section | Labeled as that category |
 | :-- | --: | --: |
 | Housing | 1 | 1.0 |
+
+## montreal
+
+About the city: 64.1%.
+
+### montreal, language eng
+
+Items: 300 (6 with no majority, left out). Overall kappa 0.763958. Coders with each other: coder_a and coder_b 0.704782, coder_a and coder_c 0.770498, coder_b and coder_c 0.644502.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 22 | 0.784932 | 0.631921 to 0.919139 | 0.756909 | 0.869479 | yes |
+| Economy | 16 | 0.736423 | 0.516221 to 0.913688 | 0.713191 | 0.782588 | yes |
+| Housing | 22 | 0.75783 | 0.519895 to 0.960285 | 0.929551 | 0.65368 | yes |
+| Transport | 23 | 0.815098 | 0.632767 to 0.95751 | 0.823212 | 0.832465 | yes |
+| Environment | 22 | 0.876853 | 0.732271 to 0.97723 | 0.829503 | 0.950943 | yes |
+| Health | 21 | 0.789575 | 0.589435 to 0.914519 | 0.735484 | 0.8961 | yes |
+| Education | 11 | 0.785226 | 0.521445 to 0.93737 | 0.652825 | 1.0 | yes |
+| Cost of living | 26 | 0.226339 | 0.096639 to 0.427896 | 0.688282 | 0.139561 | no |
+| Governance | 24 | 0.742855 | 0.555373 to 0.886511 | 0.694953 | 0.887844 | yes |
+| culture | 14 | 0.691568 | 0.455997 to 0.884455 | 0.613683 | 0.798388 | yes |
+| technology | 16 | 0.576517 | 0.310732 to 0.855679 | 0.678837 | 0.504906 | no |
+| community | 19 | 0.595119 | 0.330648 to 0.873427 | 0.746766 | 0.525842 | no |
+| not_civic | 58 | 0.790379 | 0.65246 to 0.899937 | 0.916623 | 0.806325 | yes |
+
+### montreal, language fra
+
+Items: 299 (9 with no majority, left out). Overall kappa 0.770913. Coders with each other: coder_a and coder_b 0.749368, coder_a and coder_c 0.762955, coder_b and coder_c 0.672618.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 26 | 0.965357 | 0.875869 to 0.998949 | 0.97383 | 0.964233 | yes |
+| Economy | 31 | 0.755717 | 0.599035 to 0.894269 | 0.826227 | 0.732858 | yes |
+| Housing | 17 | 0.904343 | 0.711559 to 0.977261 | 0.845805 | 0.976963 | yes |
+| Transport | 23 | 0.846557 | 0.624515 to 0.963106 | 0.925198 | 0.800065 | yes |
+| Environment | 15 | 0.760646 | 0.582153 to 0.904546 | 0.630419 | 1.0 | yes |
+| Health | 23 | 0.82425 | 0.602276 to 0.921517 | 0.778772 | 0.929028 | yes |
+| Education | 13 | 0.745649 | 0.272958 to 0.946566 | 0.793078 | 0.717031 | yes |
+| Cost of living | 12 | 0.790835 | 0.5801 to 0.924311 | 0.655849 | 1.0 | yes |
+| Governance | 24 | 0.637119 | 0.426901 to 0.803105 | 0.588876 | 0.816415 | yes |
+| culture | 11 | 0.289455 | 0.097869 to 0.721146 | 0.199095 | 0.555571 | no |
+| technology | 16 | 0.652883 | 0.199931 to 0.991224 | 0.942343 | 0.503348 | yes |
+| community | 14 | 0.142712 | 0.034727 to 0.418758 | 0.168267 | 0.148338 | no |
+| not_civic | 65 | 0.771731 | 0.655465 to 0.860957 | 0.948595 | 0.758557 | yes |
+
+Publishers' sections: 628 of 63053 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 83 | 0.903614 |
+| Economy | 193 | 0.310881 |
+| Housing | 4 | 0.75 |
+| Health | 76 | 0.421053 |
+| Education | 272 | 0.588235 |
 
 ## moscow
 
@@ -1863,6 +3742,105 @@ Publishers' sections: 1471 of 61292 labeled items sit in a section named in `con
 | Health | 14 | 0.857143 |
 | Education | 163 | 0.552147 |
 | Environment | 1 | 1.0 |
+
+## munich
+
+About the city: 45.4%.
+
+### munich, language deu
+
+Items: 300 (11 with no majority, left out). Overall kappa 0.704745. Coders with each other: coder_a and coder_b 0.634252, coder_a and coder_c 0.709361, coder_b and coder_c 0.611463.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 21 | 0.91881 | 0.791978 to 0.981752 | 0.938283 | 0.912738 | yes |
+| Economy | 21 | 0.4518 | 0.179858 to 0.675807 | 0.544718 | 0.454135 | no |
+| Housing | 13 | 0.743664 | 0.542366 to 0.937319 | 0.595777 | 1.0 | yes |
+| Transport | 17 | 0.893232 | 0.761032 to 0.966087 | 0.846279 | 0.964501 | yes |
+| Environment | 18 | 0.73878 | 0.50128 to 0.922054 | 0.648576 | 0.89459 | yes |
+| Health | 17 | 0.787687 | 0.551965 to 0.915749 | 0.714474 | 0.912663 | yes |
+| Education | 10 | 0.755806 | 0.448059 to 0.918312 | 0.626147 | 0.961995 | yes |
+| Cost of living | 18 | 0.845941 | 0.59919 to 0.986818 | 0.899287 | 0.801791 | yes |
+| Governance | 11 | 0.54965 | 0.225736 to 0.809196 | 0.49597 | 0.712603 | no |
+| culture | 13 | 0.838532 | 0.66639 to 0.940367 | 0.724176 | 1.0 | yes |
+| technology | 15 | 0.896545 | 0.735325 to 0.97508 | 0.813659 | 1.0 | yes |
+| community | 16 | 0.447272 | 0.180523 to 0.764995 | 0.549133 | 0.388959 | no |
+| not_civic | 99 | 0.674981 | 0.559851 to 0.777475 | 0.893314 | 0.784239 | yes |
+
+### munich, language other
+
+Items: 15 (0 with no majority, left out). Overall kappa 0.0. Only 158 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.0, coder_a and coder_c None, coder_b and coder_c 0.0.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | None |  | None | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 15 | 0.0 | 0.0 to 0.0 | 1.0 | 0.980519 | no |
+
+## nairobi
+
+About the city: 74.4%.
+
+### nairobi, language eng
+
+Items: 298 (18 with no majority, left out). Overall kappa 0.743584. Coders with each other: coder_a and coder_b 0.692497, coder_a and coder_c 0.664813, coder_b and coder_c 0.563545.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 28 | 0.785031 | 0.524676 to 0.9614 | 0.957783 | 0.705339 | yes |
+| Economy | 25 | 0.679958 | 0.4131 to 0.911806 | 0.611209 | 0.843784 | yes |
+| Housing | 20 | 0.719662 | 0.428599 to 0.979984 | 0.871897 | 0.622884 | yes |
+| Transport | 19 | 0.608103 | 0.356861 to 0.857696 | 0.530066 | 0.765735 | no |
+| Environment | 20 | 0.669602 | 0.371058 to 0.941989 | 0.800347 | 0.5975 | yes |
+| Health | 18 | 0.872297 | 0.718993 to 0.970906 | 0.790095 | 0.991152 | yes |
+| Education | 14 | 0.788135 | 0.59352 to 0.943761 | 0.657422 | 1.0 | yes |
+| Cost of living | 20 | 0.537168 | 0.274814 to 0.905014 | 0.823443 | 0.411145 | no |
+| Governance | 26 | 0.743329 | 0.565183 to 0.88014 | 0.715643 | 0.93709 | yes |
+| culture | 8 | 0.628045 | 0.326026 to 0.819935 | 0.458403 | 1.0 | yes |
+| technology | 16 | 0.922825 | 0.808478 to 1.0 | 0.857754 | 1.0 | yes |
+| community | 12 | 0.169588 | 0.031835 to 0.83444 | 0.5353 | 0.10771 | no |
+| not_civic | 54 | 0.846272 | 0.724848 to 0.937111 | 0.957362 | 0.821364 | yes |
+
+### nairobi, language other
+
+Items: 1 (0 with no majority, left out). Overall kappa None. Only 5 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b None, coder_a and coder_c None, coder_b and coder_c None.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 0 | None |  | None | None | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 0 | None |  | None | None | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 1 | None |  | 1.0 | 1.0 | no |
+
+Publishers' sections: 5263 of 46249 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 21 | 0.142857 |
+| Economy | 4338 | 0.337944 |
+| Housing | 57 | 0.649123 |
+| Health | 600 | 0.663333 |
+| Education | 243 | 0.757202 |
+| Environment | 4 | 1.0 |
 
 ## new-york
 
@@ -2054,6 +4032,118 @@ Publishers' sections: 3921 of 67821 labeled items sit in a section named in `con
 | Education | 211 | 0.687204 |
 | Environment | 9 | 1.0 |
 
+## phoenix
+
+About the city: 76.5%.
+
+### phoenix, language eng
+
+Items: 299 (14 with no majority, left out). Overall kappa 0.762143. Coders with each other: coder_a and coder_b 0.735346, coder_a and coder_c 0.72873, coder_b and coder_c 0.634821.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 26 | 0.785994 | 0.631131 to 0.914367 | 0.7645 | 0.876679 | yes |
+| Economy | 19 | 0.883893 | 0.657333 to 0.964815 | 0.833125 | 0.951821 | yes |
+| Housing | 24 | 0.819507 | 0.351089 to 0.98684 | 0.979895 | 0.71424 | yes |
+| Transport | 21 | 0.963173 | 0.827737 to 1.0 | 0.987758 | 0.944752 | yes |
+| Environment | 23 | 0.601856 | 0.105129 to 0.969321 | 0.570182 | 0.695853 | no |
+| Health | 16 | 0.784678 | 0.458075 to 0.914318 | 0.762962 | 0.837845 | yes |
+| Education | 14 | 0.858324 | 0.656742 to 0.974226 | 0.757925 | 1.0 | yes |
+| Cost of living | 17 | 0.524306 | 0.244214 to 0.939409 | 0.447325 | 0.642954 | no |
+| Governance | 18 | 0.634468 | 0.402587 to 0.801683 | 0.555422 | 0.845336 | yes |
+| culture | 14 | 0.729144 | 0.521118 to 0.914999 | 0.649197 | 0.835122 | yes |
+| technology | 15 | 0.513697 | 0.216639 to 0.970413 | 0.828333 | 0.37432 | no |
+| community | 18 | 0.379228 | 0.188312 to 0.82969 | 0.742717 | 0.264703 | no |
+| not_civic | 60 | 0.786813 | 0.630042 to 0.896453 | 0.939425 | 0.815656 | yes |
+
+### phoenix, language other
+
+Items: 21 (1 with no majority, left out). Overall kappa 0.79038. Only 83 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.801262, coder_a and coder_c 0.788591, coder_b and coder_c 0.66129.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 3 | 0.391575 | 0.0 to 1.0 | 1.0 | 0.261682 | no |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 9 | 0.893453 | 0.658647 to 1.0 | 0.888889 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 7 | 0.757354 | 0.378148 to 1.0 | 0.857143 | 0.885246 | yes |
+
+### phoenix, language zho
+
+Items: 268 (14 with no majority, left out). Overall kappa 0.194569. Coders with each other: coder_a and coder_b 0.542022, coder_a and coder_c 0.656024, coder_b and coder_c 0.572046.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 3 | 0.242405 | 0.0 to 0.448284 | 0.142857 | 1.0 | no |
+| Economy | 36 | 0.186417 | -0.009667 to 0.365098 | 0.275862 | 0.428021 | no |
+| Housing | 71 | 0.263123 | 0.108873 to 0.391317 | 0.708333 | 0.278413 | no |
+| Transport | 7 | 0.308767 | 0.085645 to 0.541156 | 0.25 | 0.482629 | no |
+| Environment | 7 | 0.246744 | -0.001649 to 0.490874 | 0.2 | 0.437254 | no |
+| Health | 5 | 0.239116 | 0.026951 to 0.427373 | 0.166667 | 0.713436 | no |
+| Education | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Cost of living | 1 | 0.110151 | 0.0 to 0.345472 | 0.058824 | 1.0 | no |
+| Governance | 12 | 0.256147 | 0.036733 to 0.440191 | 0.208333 | 0.667156 | no |
+| culture | 0 | None |  | None | None | no |
+| technology | 5 | 0.298281 | 0.077963 to 0.568281 | 0.210526 | 0.540917 | no |
+| community | 4 | 0.144252 | -0.003224 to 0.499204 | 0.2 | 0.116419 | no |
+| not_civic | 103 | 0.097007 | -0.002384 to 0.201708 | 0.565217 | 0.155012 | no |
+
+Publishers' sections: 6143 of 62837 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1105 | 0.867873 |
+| Economy | 2629 | 0.209585 |
+| Housing | 1436 | 0.369081 |
+| Transport | 416 | 0.951923 |
+| Health | 353 | 0.827195 |
+| Education | 196 | 0.642857 |
+| Environment | 8 | 0.5 |
+
+## portland
+
+About the city: 74.2%.
+
+### portland, language eng
+
+Items: 288 (14 with no majority, left out). Overall kappa 0.831692. Coders with each other: coder_a and coder_b 0.73303, coder_a and coder_c 0.750938, coder_b and coder_c 0.645639.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.974539 | 0.42632 to 0.995671 | 0.995493 | 0.959708 | yes |
+| Economy | 17 | 0.824555 | 0.60099 to 0.945426 | 0.787416 | 0.884507 | yes |
+| Housing | 21 | 0.975051 | 0.928117 to 1.0 | 0.979095 | 0.972771 | yes |
+| Transport | 16 | 0.92604 | 0.798016 to 0.980249 | 0.867495 | 1.0 | yes |
+| Environment | 23 | 0.751547 | 0.525106 to 0.904017 | 0.802734 | 0.751987 | yes |
+| Health | 24 | 0.747309 | 0.44747 to 0.957462 | 0.645539 | 0.978795 | yes |
+| Education | 18 | 0.945919 | 0.845262 to 1.0 | 0.901119 | 1.0 | yes |
+| Cost of living | 10 | 0.686092 | 0.295067 to 0.972101 | 0.812778 | 0.596436 | yes |
+| Governance | 25 | 0.970231 | 0.531602 to 0.994901 | 0.981822 | 0.970688 | yes |
+| culture | 18 | 0.831882 | 0.544494 to 1.0 | 0.725233 | 0.979322 | yes |
+| technology | 14 | 0.483299 | 0.197831 to 1.0 | 0.945171 | 0.326617 | no |
+| community | 16 | 0.39275 | 0.200762 to 0.735468 | 0.38641 | 0.418477 | no |
+| not_civic | 48 | 0.716784 | 0.486813 to 0.866464 | 0.875414 | 0.721716 | yes |
+
+Publishers' sections: 2806 of 28343 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 780 | 0.514103 |
+| Economy | 833 | 0.332533 |
+| Housing | 6 | 0.833333 |
+| Transport | 10 | 0.9 |
+| Health | 337 | 0.700297 |
+| Education | 600 | 0.718333 |
+| Environment | 240 | 0.741667 |
+
 ## prague
 
 About the city: 63.5%.
@@ -2103,6 +4193,154 @@ Publishers' sections: 2 of 65779 labeled items sit in a section named in `config
 | Section category | Items in section | Labeled as that category |
 | :-- | --: | --: |
 | Economy | 2 | 0.5 |
+
+## puebla
+
+About the city: 66.7%.
+
+### puebla, language spa
+
+Items: 297 (13 with no majority, left out). Overall kappa 0.860467. Coders with each other: coder_a and coder_b 0.711503, coder_a and coder_c 0.70202, coder_b and coder_c 0.602946.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 30 | 0.836513 | 0.705856 to 0.926319 | 0.874375 | 0.854351 | yes |
+| Economy | 21 | 0.647706 | 0.421892 to 0.825092 | 0.658995 | 0.669697 | yes |
+| Housing | 18 | 0.643647 | 0.381312 to 0.968794 | 0.862092 | 0.517111 | yes |
+| Transport | 25 | 0.871167 | 0.743031 to 0.981273 | 0.934146 | 0.828369 | yes |
+| Environment | 21 | 0.833161 | 0.704108 to 0.937836 | 0.765624 | 0.932775 | yes |
+| Health | 21 | 0.809675 | 0.66164 to 0.938808 | 0.805485 | 0.839987 | yes |
+| Education | 17 | 0.84215 | 0.691385 to 0.963306 | 0.800997 | 0.896871 | yes |
+| Cost of living | 14 | 0.880032 | 0.72927 to 0.982391 | 0.787082 | 1.0 | yes |
+| Governance | 31 | 0.864149 | 0.752386 to 0.954934 | 0.85115 | 0.93484 | yes |
+| culture | 12 | 0.986952 | 0.0 to 1.0 | 1.0 | 0.974672 | yes |
+| technology | 12 | 0.68915 | 0.0 to 1.0 | 0.526812 | 1.0 | yes |
+| community | 14 | 0.747047 | -0.005089 to 1.0 | 0.736594 | 0.768757 | yes |
+| not_civic | 48 | 0.946239 | 0.812242 to 0.981972 | 1.0 | 0.930873 | yes |
+
+## riga
+
+About the city: 82.8%.
+
+### riga, language lav
+
+Items: 301 (12 with no majority, left out). Overall kappa 0.711106. Coders with each other: coder_a and coder_b 0.745085, coder_a and coder_c 0.725413, coder_b and coder_c 0.629111.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 15 | 0.765811 | 0.574002 to 0.893234 | 0.670355 | 0.92846 | yes |
+| Economy | 20 | 0.621263 | 0.392861 to 0.800888 | 0.62183 | 0.661396 | yes |
+| Housing | 15 | 0.568248 | 0.261689 to 0.900361 | 0.624504 | 0.537137 | no |
+| Transport | 28 | 0.88892 | 0.744222 to 0.983474 | 0.977396 | 0.837992 | yes |
+| Environment | 20 | 0.660596 | 0.466096 to 0.84867 | 0.624201 | 0.766594 | yes |
+| Health | 22 | 0.85878 | 0.714721 to 0.960746 | 0.827796 | 0.914023 | yes |
+| Education | 16 | 0.86457 | 0.698524 to 0.970731 | 0.767453 | 1.0 | yes |
+| Cost of living | 14 | 0.681265 | 0.405587 to 0.878313 | 0.680917 | 0.692829 | yes |
+| Governance | 34 | 0.762031 | 0.616257 to 0.871183 | 0.757924 | 0.863032 | yes |
+| culture | 15 | 0.363112 | 0.170648 to 0.787845 | 0.590735 | 0.277308 | no |
+| technology | 17 | 0.387242 | 0.147627 to 0.948684 | 0.77558 | 0.262046 | no |
+| community | 11 | 0.609781 | 0.368313 to 0.787926 | 0.515339 | 0.759199 | no |
+| not_civic | 62 | 0.622844 | 0.459983 to 0.752242 | 0.779993 | 0.704772 | yes |
+
+### riga, language other
+
+Items: 287 (14 with no majority, left out). Overall kappa 0.764009. Only 2080 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.692402, coder_a and coder_c 0.697011, coder_b and coder_c 0.605873.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.623084 | 0.392212 to 0.913645 | 0.932519 | 0.498047 | yes |
+| Economy | 26 | 0.792987 | 0.583055 to 0.917121 | 0.786815 | 0.842191 | yes |
+| Housing | 21 | 0.842487 | 0.673355 to 0.949638 | 0.896896 | 0.799299 | yes |
+| Transport | 20 | 0.749133 | 0.555095 to 0.900837 | 0.736655 | 0.831481 | yes |
+| Environment | 20 | 0.771028 | 0.522407 to 0.991659 | 0.857143 | 0.716843 | yes |
+| Health | 23 | 0.785961 | 0.556589 to 0.973719 | 0.895865 | 0.727941 | yes |
+| Education | 17 | 0.99516 | 0.981608 to 1.0 | 0.990545 | 1.0 | yes |
+| Cost of living | 20 | 0.947897 | 0.825283 to 1.0 | 0.9277 | 0.97227 | yes |
+| Governance | 36 | 0.775393 | 0.618825 to 0.914854 | 0.79607 | 0.934899 | yes |
+| culture | 17 | 0.676774 | 0.405903 to 0.894919 | 0.847564 | 0.567668 | yes |
+| technology | 8 | 0.430361 | 0.14273 to 0.940909 | 0.7 | 0.314639 | no |
+| community | 10 | 0.53112 | 0.190584 to 0.758031 | 0.439325 | 0.690787 | no |
+| not_civic | 31 | 0.764565 | 0.575273 to 0.903067 | 0.819585 | 0.756563 | yes |
+
+### riga, language rus
+
+Items: 301 (15 with no majority, left out). Overall kappa 0.725813. Coders with each other: coder_a and coder_b 0.743123, coder_a and coder_c 0.743462, coder_b and coder_c 0.655179.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 13 | 0.673514 | 0.437039 to 0.859986 | 0.582333 | 0.871632 | yes |
+| Economy | 14 | 0.73585 | 0.52592 to 0.884538 | 0.68768 | 0.828554 | yes |
+| Housing | 12 | 0.849426 | 0.648993 to 0.962301 | 0.831965 | 0.87575 | yes |
+| Transport | 18 | 0.839294 | 0.677046 to 0.936062 | 0.842698 | 0.870952 | yes |
+| Environment | 16 | 0.721316 | 0.479188 to 0.88807 | 0.738533 | 0.741218 | yes |
+| Health | 18 | 0.868313 | 0.763543 to 0.93239 | 0.83434 | 0.937491 | yes |
+| Education | 10 | 0.7582 | 0.53901 to 0.920869 | 0.620683 | 1.0 | yes |
+| Cost of living | 14 | 0.76213 | 0.513253 to 0.963597 | 0.78469 | 0.750005 | yes |
+| Governance | 21 | 0.641377 | 0.406318 to 0.792092 | 0.651323 | 0.754326 | yes |
+| culture | 12 | 0.743676 | 0.521677 to 0.919368 | 0.730208 | 0.764026 | yes |
+| technology | 13 | 0.863605 | 0.713488 to 0.965682 | 0.760748 | 1.0 | yes |
+| community | 7 | 0.440556 | 0.131648 to 0.775943 | 0.399116 | 0.511197 | no |
+| not_civic | 118 | 0.6712 | 0.549229 to 0.771818 | 0.927089 | 0.656004 | yes |
+
+Publishers' sections: 54 of 50904 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 4 | 0.25 |
+| Economy | 32 | 0.46875 |
+| Health | 2 | 1.0 |
+| Education | 10 | 0.6 |
+| Environment | 6 | 0.5 |
+
+## riyadh
+
+About the city: 55.6%.
+
+### riyadh, language ara
+
+Items: 291 (11 with no majority, left out). Overall kappa 0.246298. Coders with each other: coder_a and coder_b 0.60322, coder_a and coder_c 0.549068, coder_b and coder_c 0.401298.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 13 | 0.62836 | 0.276087 to 0.890657 | 0.528742 | 0.939443 | yes |
+| Economy | 32 | 0.116509 | -0.114605 to 0.452526 | 0.161557 | 0.450203 | no |
+| Housing | 21 | 0.617086 | 0.33674 to 0.910836 | 0.740141 | 0.539891 | yes |
+| Transport | 10 | 0.452674 | 0.195893 to 0.643816 | 0.359091 | 0.663548 | no |
+| Environment | 25 | 0.335206 | 0.123244 to 0.569139 | 0.513207 | 0.305715 | no |
+| Health | 8 | 0.125205 | -0.044331 to 0.389956 | 0.193361 | 0.204482 | no |
+| Education | 2 | 0.476921 | 0.0 to 0.786071 | 0.324135 | 1.0 | no |
+| Cost of living | 4 | 0.304994 | 0.086661 to 0.553386 | 0.181612 | 1.0 | no |
+| Governance | 18 | 0.323252 | 0.054035 to 0.525233 | 0.283238 | 0.547214 | no |
+| culture | 3 | 0.333504 | 0.0 to 0.639407 | 0.200192 | 1.0 | no |
+| technology | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| community | 2 | -0.003756 | -0.009902 to 0.0 | 0.0 | 0.0 | no |
+| not_civic | 142 | 0.064491 | -0.127513 to 0.255346 | 0.608799 | 0.195469 | no |
+
+### riyadh, language eng
+
+Items: 198 (3 with no majority, left out). Overall kappa 0.364309. Coders with each other: coder_a and coder_b 0.523936, coder_a and coder_c 0.602655, coder_b and coder_c 0.40404.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 4 | -0.003799 | -0.011485 to 0.0 | 0.0 | 0.0 | no |
+| Economy | 44 | 0.05875 | 0.019812 to 0.127591 | 0.433333 | 0.03934 | no |
+| Housing | 4 | 0.289822 | -0.000472 to 0.666599 | 0.355825 | 0.245038 | no |
+| Transport | 4 | 0.533387 | 0.0 to 0.849505 | 0.375 | 1.0 | no |
+| Environment | 12 | 0.337513 | 0.097426 to 0.764999 | 0.5 | 0.341483 | no |
+| Health | 9 | 0.547942 | 0.324738 to 0.750907 | 0.428571 | 1.0 | no |
+| Education | 3 | 0.19439 | -0.018481 to 0.562073 | 0.125 | 0.682154 | no |
+| Cost of living | 3 | 0.165553 | -0.012821 to 0.395087 | 0.117647 | 0.358543 | no |
+| Governance | 10 | 0.571992 | 0.282521 to 0.803768 | 0.461213 | 0.970207 | no |
+| culture | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| technology | 6 | 0.332236 | 0.097085 to 0.575763 | 0.25 | 0.553606 | no |
+| community | 3 | 0.258788 | 0.0 to 0.477346 | 0.15 | 1.0 | no |
+| not_civic | 92 | 0.286272 | -0.218441 to 0.563489 | 0.75 | 0.472021 | no |
+
+Publishers' sections: 184 of 56075 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 184 | 0.521739 |
 
 ## rome
 
@@ -2208,6 +4446,204 @@ Publishers' sections: 436 of 60249 labeled items sit in a section named in `conf
 | Health | 145 | 0.910345 |
 | Education | 84 | 0.678571 |
 | Environment | 1 | 1.0 |
+
+## salvador
+
+About the city: 60.6%.
+
+### salvador, language por
+
+Items: 301 (15 with no majority, left out). Overall kappa 0.85169. Coders with each other: coder_a and coder_b 0.758406, coder_a and coder_c 0.675123, coder_b and coder_c 0.591235.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 31 | 0.888135 | 0.758484 to 0.982971 | 0.943871 | 0.862436 | yes |
+| Economy | 21 | 0.903977 | 0.770639 to 0.989431 | 0.843036 | 0.988126 | yes |
+| Housing | 14 | 0.544076 | 0.233266 to 0.923312 | 0.686652 | 0.45629 | no |
+| Transport | 21 | 0.974532 | 0.903754 to 1.0 | 0.952712 | 1.0 | yes |
+| Environment | 26 | 0.866403 | 0.691491 to 0.986848 | 0.931793 | 0.822947 | yes |
+| Health | 25 | 0.906302 | 0.785935 to 0.98776 | 0.901679 | 0.930414 | yes |
+| Education | 14 | 0.980654 | 0.0 to 1.0 | 1.0 | 0.965267 | yes |
+| Cost of living | 14 | 0.875776 | 0.728056 to 0.980818 | 0.781062 | 1.0 | yes |
+| Governance | 23 | 0.668107 | 0.456346 to 0.819851 | 0.645489 | 0.798175 | yes |
+| culture | 17 | 0.894344 | 0.767692 to 1.0 | 0.828909 | 0.974084 | yes |
+| technology | 9 | 0.656533 | 0.400631 to 0.868753 | 0.489711 | 1.0 | yes |
+| community | 15 | 0.762981 | 0.572319 to 0.910429 | 0.689611 | 0.860495 | yes |
+| not_civic | 56 | 0.839342 | 0.727493 to 0.923573 | 0.934099 | 0.856987 | yes |
+
+Publishers' sections: 14 of 38721 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 14 | 0.142857 |
+
+## san-antonio
+
+About the city: 88.6%.
+
+### san-antonio, language eng
+
+Items: 300 (16 with no majority, left out). Overall kappa 0.782196. Coders with each other: coder_a and coder_b 0.692737, coder_a and coder_c 0.78387, coder_b and coder_c 0.678725.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.818163 | 0.66345 to 0.927706 | 0.815243 | 0.872303 | yes |
+| Economy | 22 | 0.679486 | 0.423099 to 0.852604 | 0.717623 | 0.663441 | yes |
+| Housing | 15 | 0.831176 | 0.668954 to 0.947286 | 0.781303 | 0.894581 | yes |
+| Transport | 18 | 0.697959 | 0.487212 to 0.866462 | 0.689452 | 0.729968 | yes |
+| Environment | 18 | 0.806883 | 0.637972 to 0.926065 | 0.712478 | 0.955734 | yes |
+| Health | 22 | 0.774085 | 0.584051 to 0.888539 | 0.741928 | 0.842523 | yes |
+| Education | 13 | 0.772298 | 0.588046 to 0.900487 | 0.636386 | 1.0 | yes |
+| Cost of living | 13 | 0.789291 | 0.592467 to 0.922338 | 0.670424 | 0.962673 | yes |
+| Governance | 23 | 0.769562 | 0.586659 to 0.895888 | 0.71939 | 0.887931 | yes |
+| culture | 12 | 0.445119 | 0.20226 to 0.719124 | 0.454713 | 0.448211 | no |
+| technology | 13 | 0.770561 | 0.574623 to 0.922476 | 0.695193 | 0.865851 | yes |
+| community | 16 | 0.299425 | 0.118839 to 0.670267 | 0.493467 | 0.229485 | no |
+| not_civic | 75 | 0.847885 | 0.767946 to 0.906244 | 0.976246 | 0.871977 | yes |
+
+### san-antonio, language other
+
+Items: 65 (2 with no majority, left out). Overall kappa 0.808156. Only 67 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.853024, coder_a and coder_c 0.739404, coder_b and coder_c 0.705633.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 12 | 0.797719 | 0.578667 to 0.954988 | 0.833333 | 0.840304 | yes |
+| Economy | 1 | 0.659898 | 0.0 to 1.0 | 0.5 | 1.0 | yes |
+| Housing | 2 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 7 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Health | 16 | 0.770815 | 0.550023 to 0.947655 | 0.923077 | 0.738016 | yes |
+| Education | 3 | 0.84738 | 0.0 to 1.0 | 0.75 | 1.0 | yes |
+| Cost of living | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Governance | 13 | 0.732426 | 0.542 to 0.897237 | 0.705882 | 0.910432 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| community | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| not_civic | 6 | 0.893534 | 0.55942 to 1.0 | 1.0 | 0.821918 | yes |
+
+Publishers' sections: 4685 of 48178 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1548 | 0.843023 |
+| Economy | 1109 | 0.28945 |
+| Housing | 16 | 0.4375 |
+| Transport | 65 | 0.969231 |
+| Health | 788 | 0.845178 |
+| Education | 788 | 0.705584 |
+| Environment | 371 | 0.819407 |
+
+## san-diego
+
+About the city: 83.7%.
+
+### san-diego, language eng
+
+Items: 299 (18 with no majority, left out). Overall kappa 0.675264. Coders with each other: coder_a and coder_b 0.680896, coder_a and coder_c 0.713023, coder_b and coder_c 0.647627.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 21 | 0.792135 | 0.625185 to 0.916685 | 0.732095 | 0.906866 | yes |
+| Economy | 9 | 0.371972 | 0.029367 to 0.696842 | 0.473456 | 0.348729 | no |
+| Housing | 25 | 0.768547 | 0.579854 to 0.917857 | 0.910253 | 0.689758 | yes |
+| Transport | 15 | 0.721056 | 0.517638 to 0.867032 | 0.637932 | 0.861687 | yes |
+| Environment | 22 | 0.702267 | 0.500933 to 0.86514 | 0.672787 | 0.784218 | yes |
+| Health | 18 | 0.725243 | 0.523266 to 0.873232 | 0.66346 | 0.839576 | yes |
+| Education | 13 | 0.688432 | 0.478249 to 0.851811 | 0.578604 | 0.874313 | yes |
+| Cost of living | 19 | 0.553102 | 0.27028 to 0.949736 | 0.855444 | 0.416117 | no |
+| Governance | 22 | 0.690205 | 0.500675 to 0.846885 | 0.621568 | 0.877388 | yes |
+| culture | 13 | 0.659622 | 0.457154 to 0.883179 | 0.574516 | 0.782575 | yes |
+| technology | 18 | 0.965752 | 0.873493 to 1.0 | 0.934085 | 1.0 | yes |
+| community | 16 | 0.411953 | 0.144053 to 0.86573 | 0.693622 | 0.311047 | no |
+| not_civic | 70 | 0.673444 | 0.488481 to 0.819904 | 0.846172 | 0.764126 | yes |
+
+### san-diego, language other
+
+Items: 140 (9 with no majority, left out). Overall kappa 0.769087. Only 156 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.637562, coder_a and coder_c 0.756346, coder_b and coder_c 0.600547.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 20 | 0.718193 | 0.541471 to 0.866413 | 0.789474 | 0.721678 | yes |
+| Economy | 5 | 0.600585 | 0.233278 to 0.867547 | 0.5 | 0.809524 | no |
+| Housing | 10 | 0.875633 | 0.647908 to 1.0 | 1.0 | 0.790123 | yes |
+| Transport | 12 | 0.792021 | 0.577629 to 0.959475 | 0.833333 | 0.785097 | yes |
+| Environment | 4 | 0.88563 | 0.49522 to 1.0 | 0.8 | 1.0 | yes |
+| Health | 16 | 0.8327 | 0.665935 to 0.95548 | 0.823529 | 0.881119 | yes |
+| Education | 1 | 0.393782 | 0.0 to 1.0 | 0.25 | 1.0 | no |
+| Cost of living | 3 | 0.646965 | 0.0 to 1.0 | 1.0 | 0.484848 | yes |
+| Governance | 22 | 0.744355 | 0.55988 to 0.875633 | 0.781746 | 0.785447 | yes |
+| culture | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| technology | 0 | None |  | None | None | no |
+| community | 5 | 0.545793 | -0.000236 to 0.906615 | 0.6 | 0.527273 | no |
+| not_civic | 32 | 0.831483 | 0.707965 to 0.926266 | 0.896552 | 0.87392 | yes |
+
+Publishers' sections: 5437 of 59366 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 1742 | 0.626866 |
+| Economy | 1743 | 0.255307 |
+| Housing | 453 | 0.377483 |
+| Transport | 15 | 0.8 |
+| Health | 748 | 0.716578 |
+| Education | 534 | 0.520599 |
+| Environment | 202 | 0.792079 |
+
+## san-francisco
+
+About the city: 71.0%.
+
+### san-francisco, language eng
+
+Items: 300 (7 with no majority, left out). Overall kappa 0.721975. Coders with each other: coder_a and coder_b 0.745191, coder_a and coder_c 0.809027, coder_b and coder_c 0.687363.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 24 | 0.855431 | 0.714808 to 0.94677 | 0.863389 | 0.875801 | yes |
+| Economy | 23 | 0.856236 | 0.718989 to 0.956089 | 0.824798 | 0.901972 | yes |
+| Housing | 25 | 0.95444 | 0.889741 to 0.994754 | 0.978742 | 0.934937 | yes |
+| Transport | 21 | 0.888974 | 0.759197 to 0.983625 | 0.906451 | 0.88129 | yes |
+| Environment | 23 | 0.622241 | 0.350655 to 0.938665 | 0.86743 | 0.51638 | yes |
+| Health | 21 | 0.706318 | 0.468512 to 0.86909 | 0.600277 | 0.907382 | yes |
+| Education | 12 | 0.763398 | 0.539278 to 0.918184 | 0.623713 | 1.0 | yes |
+| Cost of living | 12 | 0.781603 | 0.552152 to 0.940714 | 0.642547 | 1.0 | yes |
+| Governance | 17 | 0.66779 | 0.457294 to 0.855359 | 0.549641 | 0.966775 | yes |
+| culture | 8 | 0.618305 | 0.330124 to 0.817825 | 0.450043 | 1.0 | yes |
+| technology | 11 | 0.698195 | 0.463636 to 0.866971 | 0.537657 | 1.0 | yes |
+| community | 17 | 0.470633 | 0.230643 to 0.802246 | 0.677903 | 0.376771 | no |
+| not_civic | 79 | 0.668652 | 0.52772 to 0.806507 | 0.874254 | 0.78427 | yes |
+
+### san-francisco, language other
+
+Items: 32 (1 with no majority, left out). Overall kappa 0.791579. Only 32 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.6804, coder_a and coder_c 0.836735, coder_b and coder_c 0.724477.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 3 | 0.716814 | 0.0 to 1.0 | 0.6 | 1.0 | yes |
+| Housing | 6 | 0.903614 | 0.619658 to 1.0 | 0.857143 | 1.0 | yes |
+| Transport | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Environment | 0 | None |  | None | None | no |
+| Health | 12 | 0.797015 | 0.540942 to 1.0 | 0.909091 | 0.84507 | yes |
+| Education | 2 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Cost of living | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Governance | 5 | 0.754011 | 0.255734 to 1.0 | 0.8 | 0.785714 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| not_civic | 0 | None |  | None | None | no |
+
+Publishers' sections: 1785 of 61962 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 256 | 0.789062 |
+| Economy | 365 | 0.421918 |
+| Housing | 178 | 0.910112 |
+| Transport | 176 | 0.823864 |
+| Health | 584 | 0.851027 |
+| Education | 135 | 0.785185 |
+| Environment | 91 | 0.824176 |
 
 ## sao-paulo
 
@@ -2676,6 +5112,56 @@ Publishers' sections: 1090 of 75566 labeled items sit in a section named in `con
 | Education | 75 | 0.706667 |
 | Environment | 13 | 0.538462 |
 
+## stockholm
+
+About the city: 61.2%.
+
+### stockholm, language eng
+
+Items: 299 (12 with no majority, left out). Overall kappa 0.641663. Coders with each other: coder_a and coder_b 0.684027, coder_a and coder_c 0.781852, coder_b and coder_c 0.656318.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 30 | 0.788548 | 0.586915 to 0.946363 | 0.893144 | 0.750001 | yes |
+| Economy | 16 | 0.576852 | 0.344546 to 0.775933 | 0.612734 | 0.59771 | no |
+| Housing | 18 | 0.726324 | 0.480351 to 0.943679 | 0.782703 | 0.687521 | yes |
+| Transport | 24 | 0.635071 | 0.390293 to 0.888231 | 0.830659 | 0.543888 | yes |
+| Environment | 23 | 0.921032 | 0.804331 to 0.989977 | 0.897815 | 0.952693 | yes |
+| Health | 24 | 0.863919 | 0.692754 to 0.971845 | 0.883365 | 0.862502 | yes |
+| Education | 12 | 0.705179 | 0.450458 to 0.890655 | 0.55031 | 1.0 | yes |
+| Cost of living | 15 | 0.792741 | 0.59975 to 0.947077 | 0.659878 | 1.0 | yes |
+| Governance | 19 | 0.541719 | 0.324272 to 0.743362 | 0.576126 | 0.709851 | no |
+| culture | 14 | 0.790793 | 0.576538 to 0.943763 | 0.710595 | 0.893792 | yes |
+| technology | 8 | 0.625546 | 0.344525 to 0.835806 | 0.456145 | 1.0 | yes |
+| community | 15 | 0.623569 | 0.319967 to 0.875777 | 0.595929 | 0.668405 | yes |
+| not_civic | 69 | 0.529681 | 0.30572 to 0.694924 | 0.705577 | 0.683033 | no |
+
+### stockholm, language swe
+
+Items: 298 (17 with no majority, left out). Overall kappa 0.678652. Coders with each other: coder_a and coder_b 0.678521, coder_a and coder_c 0.757687, coder_b and coder_c 0.628498.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 38 | 0.778951 | 0.614525 to 0.89864 | 0.837155 | 0.775227 | yes |
+| Economy | 27 | 0.582111 | 0.345177 to 0.753665 | 0.616075 | 0.630041 | no |
+| Housing | 19 | 0.987201 | 0.0 to 1.0 | 1.0 | 0.979073 | yes |
+| Transport | 23 | 0.825065 | 0.165548 to 0.954055 | 0.970268 | 0.730099 | yes |
+| Environment | 16 | -0.006296 | -0.017023 to 0.0 | 0.0 | 0.0 | no |
+| Health | 21 | 0.104159 | -0.001169 to 0.976099 | 0.097181 | 0.206133 | no |
+| Education | 8 | 0.448122 | 0.221361 to 0.687721 | 0.2917 | 1.0 | no |
+| Cost of living | 18 | 0.888307 | 0.740218 to 0.980478 | 0.861825 | 0.91825 | yes |
+| Governance | 16 | 0.724749 | 0.454267 to 0.872386 | 0.659632 | 0.868939 | yes |
+| culture | 13 | 0.726649 | 0.513615 to 0.903191 | 0.571924 | 1.0 | yes |
+| technology | 14 | 0.621421 | 0.391704 to 0.862747 | 0.598504 | 0.65151 | yes |
+| community | 9 | 0.43732 | 0.174928 to 0.708579 | 0.297899 | 0.841853 | no |
+| not_civic | 59 | 0.622698 | 0.365108 to 0.857217 | 0.88242 | 0.665899 | yes |
+
+Publishers' sections: 18 of 59105 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Economy | 18 | 0.222222 |
+
 ## sydney
 
 About the city: 38.1%.
@@ -2851,6 +5337,60 @@ Publishers' sections: 279 of 48261 labeled items sit in a section named in `conf
 | :-- | --: | --: |
 | Economy | 279 | 0.458781 |
 
+## thiruvananthapuram
+
+About the city: 75.9%.
+
+### thiruvananthapuram, language mal
+
+Items: 300 (13 with no majority, left out). Overall kappa 0.81942. Coders with each other: coder_a and coder_b 0.772337, coder_a and coder_c 0.725231, coder_b and coder_c 0.702624.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 28 | 0.900959 | 0.802095 to 0.973343 | 0.901719 | 0.925979 | yes |
+| Economy | 12 | 0.550095 | 0.279741 to 0.777624 | 0.491017 | 0.6597 | no |
+| Housing | 14 | 0.874639 | 0.724713 to 0.974322 | 0.777829 | 1.0 | yes |
+| Transport | 20 | 0.831762 | 0.686295 to 0.943888 | 0.804116 | 0.884948 | yes |
+| Environment | 24 | 0.847793 | 0.708102 to 0.953426 | 0.865502 | 0.852145 | yes |
+| Health | 27 | 0.875941 | 0.752566 to 0.957353 | 0.852169 | 0.936895 | yes |
+| Education | 19 | 0.838086 | 0.694759 to 0.946968 | 0.76209 | 0.948037 | yes |
+| Cost of living | 20 | 0.757853 | 0.525551 to 0.937397 | 0.829305 | 0.706817 | yes |
+| Governance | 59 | 0.871675 | 0.771329 to 0.942685 | 0.936733 | 0.905687 | yes |
+| culture | 6 | 0.52023 | 0.222583 to 0.731827 | 0.352314 | 1.0 | no |
+| technology | 9 | 0.777189 | 0.56055 to 0.91472 | 0.636624 | 1.0 | yes |
+| community | 12 | 0.483433 | 0.232236 to 0.757513 | 0.491316 | 0.488049 | no |
+| not_civic | 37 | 0.623855 | 0.421918 to 0.788431 | 0.763524 | 0.583087 | yes |
+
+### thiruvananthapuram, language other
+
+Items: 175 (4 with no majority, left out). Overall kappa 0.782006. Only 337 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.705034, coder_a and coder_c 0.755397, coder_b and coder_c 0.636326.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 27 | 0.772261 | 0.606058 to 0.916375 | 0.88 | 0.737396 | yes |
+| Economy | 6 | 0.445507 | 0.112888 to 0.854137 | 0.571429 | 0.383937 | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 15 | 0.813021 | 0.668311 to 0.92711 | 0.701341 | 1.0 | yes |
+| Environment | 11 | 0.913368 | 0.740108 to 1.0 | 0.846154 | 1.0 | yes |
+| Health | 28 | 0.88934 | 0.780897 to 0.972816 | 0.863888 | 0.973178 | yes |
+| Education | 9 | 0.88194 | 0.655644 to 1.0 | 0.888889 | 0.881356 | yes |
+| Cost of living | 6 | 0.740099 | 0.271417 to 1.0 | 1.0 | 0.592323 | yes |
+| Governance | 30 | 0.758258 | 0.610239 to 0.871424 | 0.764905 | 0.90249 | yes |
+| culture | 2 | 0.664008 | 0.0 to 1.0 | 0.5 | 1.0 | yes |
+| technology | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 37 | 0.699241 | 0.530683 to 0.841424 | 0.95826 | 0.609468 | yes |
+
+Publishers' sections: 1496 of 57695 labeled items sit in a section named in `config/news_sections.yml`.
+
+| Section category | Items in section | Labeled as that category |
+| :-- | --: | --: |
+| Safety | 870 | 0.862069 |
+| Economy | 77 | 0.337662 |
+| Health | 248 | 0.875 |
+| Education | 258 | 0.786822 |
+| Environment | 43 | 0.813953 |
+
 ## tokyo
 
 About the city: 45.2%.
@@ -2978,6 +5518,70 @@ Publishers' sections: 3426 of 63711 labeled items sit in a section named in `con
 | Health | 102 | 0.588235 |
 | Education | 21 | 0.285714 |
 
+## tunis
+
+About the city: 86.1%.
+
+### tunis, language eng
+
+Items: 170 (5 with no majority, left out). Overall kappa 0.580087. Coders with each other: coder_a and coder_b 0.753826, coder_a and coder_c 0.654906, coder_b and coder_c 0.509781.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 12 | 0.609959 | 0.350449 to 0.851046 | 0.625 | 0.639982 | no |
+| Economy | 13 | 0.534264 | -0.072668 to 0.951396 | 0.502542 | 0.769567 | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 10 | 0.724685 | 0.47858 to 0.920585 | 0.583651 | 0.974659 | yes |
+| Environment | 11 | 0.545464 | 0.221522 to 0.814292 | 0.625 | 0.535061 | no |
+| Health | 28 | 0.90193 | 0.786569 to 0.985768 | 0.92005 | 0.921876 | yes |
+| Education | 9 | 0.712294 | 0.445228 to 0.884903 | 0.5625 | 1.0 | yes |
+| Cost of living | 9 | 0.747235 | 0.497083 to 0.908557 | 0.6 | 1.0 | yes |
+| Governance | 30 | 0.629821 | 0.439679 to 0.788106 | 0.612848 | 0.88945 | yes |
+| culture | 1 | -0.002321 | -0.005109 to 0.0 | 0.0 | 0.0 | no |
+| technology | 9 | 0.499475 | 0.238339 to 0.761134 | 0.444444 | 0.578254 | no |
+| community | 2 | -0.004575 | -0.01168 to 0.0 | 0.0 | 0.0 | no |
+| not_civic | 31 | 0.219988 | -0.068671 to 0.60786 | 0.669853 | 0.20047 | no |
+
+### tunis, language fra
+
+Items: 300 (16 with no majority, left out). Overall kappa 0.798416. Coders with each other: coder_a and coder_b 0.709375, coder_a and coder_c 0.664956, coder_b and coder_c 0.508178.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 20 | 0.865231 | 0.462042 to 0.986358 | 0.930666 | 0.821752 | yes |
+| Economy | 22 | 0.75706 | 0.323482 to 0.92532 | 0.710342 | 0.876559 | yes |
+| Housing | 8 | 0.403623 | 0.092383 to 0.926108 | 0.254032 | 1.0 | no |
+| Transport | 16 | 0.880981 | 0.702179 to 0.970766 | 0.79576 | 1.0 | yes |
+| Environment | 20 | 0.803477 | 0.399003 to 0.953431 | 0.802228 | 0.824472 | yes |
+| Health | 21 | 0.894689 | 0.764346 to 0.984669 | 0.877129 | 0.928903 | yes |
+| Education | 11 | 0.866144 | 0.617198 to 0.944591 | 0.773829 | 0.991975 | yes |
+| Cost of living | 13 | 0.500296 | 0.170698 to 0.939197 | 0.340599 | 0.968653 | no |
+| Governance | 34 | 0.82164 | 0.708062 to 0.930702 | 0.834033 | 0.915343 | yes |
+| culture | 19 | 0.840721 | 0.388417 to 0.981627 | 0.952504 | 0.756365 | yes |
+| technology | 8 | 0.639971 | 0.217054 to 0.907431 | 0.471775 | 1.0 | yes |
+| community | 8 | 0.335714 | 0.101564 to 0.657251 | 0.247034 | 0.538717 | no |
+| not_civic | 84 | 0.755669 | 0.523157 to 0.872248 | 0.957251 | 0.733218 | yes |
+
+### tunis, language other
+
+Items: 48 (1 with no majority, left out). Overall kappa 0.492042. Only 156 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.807035, coder_a and coder_c 0.594937, coder_b and coder_c 0.531828.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 6 | 0.384549 | -0.108667 to 0.732855 | 0.5 | 0.507724 | no |
+| Housing | 3 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Transport | 8 | 0.846776 | 0.569373 to 1.0 | 0.875 | 0.850467 | yes |
+| Environment | 3 | 0.460798 | -0.05612 to 1.0 | 0.5 | 0.489796 | no |
+| Health | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Education | 2 | 0.266285 | -0.09135 to 0.721187 | 0.25 | 0.456522 | no |
+| Cost of living | 2 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| Governance | 8 | 0.736842 | 0.459997 to 0.946546 | 0.615385 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 1 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 13 | 0.467382 | 0.089191 to 0.748828 | 0.666667 | 0.673762 | no |
+
 ## tyumen
 
 About the city: 88.0%.
@@ -3009,6 +5613,90 @@ Publishers' sections: 549 of 80440 labeled items sit in a section named in `conf
 | Safety | 65 | 0.523077 |
 | Health | 365 | 0.80274 |
 | Education | 119 | 0.495798 |
+
+## valencia-ve
+
+About the city: 82.5%.
+
+### valencia-ve, language cat
+
+Items: 273 (12 with no majority, left out). Overall kappa 0.622231. Coders with each other: coder_a and coder_b 0.662287, coder_a and coder_c 0.739688, coder_b and coder_c 0.613571.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 14 | 0.758753 | 0.546134 to 0.904514 | 0.654819 | 0.914037 | yes |
+| Economy | 20 | 0.69759 | 0.458056 to 0.923093 | 0.791257 | 0.655818 | yes |
+| Housing | 18 | 0.82321 | 0.642348 to 0.945345 | 0.785933 | 0.871278 | yes |
+| Transport | 11 | 0.640223 | 0.41604 to 0.838277 | 0.47872 | 0.99106 | yes |
+| Environment | 23 | 0.626211 | 0.360162 to 0.808539 | 0.551533 | 0.786635 | yes |
+| Health | 18 | 0.462108 | 0.176103 to 0.757636 | 0.463541 | 0.511556 | no |
+| Education | 14 | 0.729597 | 0.473609 to 0.919215 | 0.593327 | 0.981662 | yes |
+| Cost of living | 5 | 0.728126 | 0.29723 to 1.0 | 0.573308 | 1.0 | yes |
+| Governance | 38 | 0.616146 | 0.348593 to 0.808991 | 0.614132 | 0.856527 | yes |
+| culture | 23 | 0.238537 | 0.074909 to 0.512326 | 0.523942 | 0.182069 | no |
+| technology | 1 | 0.512956 | 0.0 to 0.893916 | 0.345204 | 1.0 | no |
+| community | 13 | 0.388339 | 0.083957 to 0.64389 | 0.354606 | 0.456897 | no |
+| not_civic | 63 | 0.692204 | 0.49661 to 0.821281 | 0.922477 | 0.724531 | yes |
+
+### valencia-ve, language eng
+
+Items: 254 (10 with no majority, left out). Overall kappa 0.82161. Coders with each other: coder_a and coder_b 0.67227, coder_a and coder_c 0.605139, coder_b and coder_c 0.548143.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 21 | 0.930951 | 0.815022 to 1.0 | 0.952381 | 0.915223 | yes |
+| Economy | 13 | 0.480795 | 0.230549 to 0.740133 | 0.5 | 0.493863 | no |
+| Housing | 18 | 0.79717 | 0.574921 to 0.975342 | 0.85 | 0.754821 | yes |
+| Transport | 19 | 0.939353 | 0.820879 to 1.0 | 0.947368 | 0.934256 | yes |
+| Environment | 19 | 0.960624 | 0.882855 to 1.0 | 0.947368 | 0.97762 | yes |
+| Health | 28 | 0.930675 | 0.850713 to 0.990802 | 0.925926 | 0.960981 | yes |
+| Education | 12 | 0.610247 | 0.358283 to 0.795388 | 0.5 | 0.827475 | yes |
+| Cost of living | 3 | 0.747575 | 0.0 to 1.0 | 1.0 | 0.597826 | yes |
+| Governance | 12 | 0.64675 | 0.445189 to 0.818968 | 0.5 | 0.983803 | yes |
+| culture | 5 | 0.586715 | 0.249315 to 0.832847 | 0.416667 | 1.0 | no |
+| technology | 0 | None |  | None | None | no |
+| community | 16 | 0.79246 | 0.618137 to 0.917831 | 0.714286 | 0.898789 | yes |
+| not_civic | 78 | 0.822161 | 0.731288 to 0.893773 | 0.97561 | 0.874439 | yes |
+
+### valencia-ve, language other
+
+Items: 6 (0 with no majority, left out). Overall kappa 1.0. Only 24 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 1.0, coder_a and coder_c 0.28, coder_b and coder_c 0.28.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 0 | None |  | None | None | no |
+| Economy | 0 | None |  | None | None | no |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 0 | None |  | None | None | no |
+| Environment | 0 | None |  | None | None | no |
+| Health | 1 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| Education | 0 | None |  | None | None | no |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 5 | 1.0 | 1.0 to 1.0 | 1.0 | 1.0 | yes |
+| culture | 0 | None |  | None | None | no |
+| technology | 0 | None |  | None | None | no |
+| community | 0 | None |  | None | None | no |
+| not_civic | 0 | None |  | None | None | no |
+
+### valencia-ve, language spa
+
+Items: 299 (11 with no majority, left out). Overall kappa 0.744512. Coders with each other: coder_a and coder_b 0.743171, coder_a and coder_c 0.748925, coder_b and coder_c 0.644726.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.729144 | 0.513393 to 0.913501 | 0.648427 | 0.874566 | yes |
+| Economy | 22 | 0.651572 | 0.444186 to 0.817788 | 0.586272 | 0.796094 | yes |
+| Housing | 20 | 0.932573 | 0.819234 to 1.0 | 0.919046 | 0.950188 | yes |
+| Transport | 21 | 0.716131 | 0.497925 to 0.933227 | 0.680623 | 0.792158 | yes |
+| Environment | 26 | 0.74035 | 0.548714 to 0.906624 | 0.755241 | 0.817338 | yes |
+| Health | 34 | 0.8526 | 0.726906 to 0.950558 | 0.968777 | 0.793338 | yes |
+| Education | 11 | 0.492784 | 0.275617 to 0.737185 | 0.395714 | 0.695142 | no |
+| Cost of living | 11 | 0.595998 | 0.330884 to 0.804456 | 0.426184 | 1.0 | no |
+| Governance | 20 | 0.734055 | 0.546394 to 0.885302 | 0.651278 | 0.926375 | yes |
+| culture | 21 | 0.57427 | 0.345572 to 0.80396 | 0.81615 | 0.454425 | no |
+| technology | 17 | 0.944323 | 0.856922 to 1.0 | 0.894737 | 1.0 | yes |
+| community | 8 | 0.626568 | 0.338978 to 0.864228 | 0.458701 | 1.0 | yes |
+| not_civic | 58 | 0.76276 | 0.636212 to 0.865167 | 0.971648 | 0.72744 | yes |
 
 ## vienna
 
@@ -3197,6 +5885,90 @@ Publishers' sections: 4707 of 64021 labeled items sit in a section named in `con
 | :-- | --: | --: |
 | Safety | 277 | 0.566787 |
 | Economy | 4430 | 0.347856 |
+
+## yerevan
+
+About the city: 69.0%.
+
+### yerevan, language eng
+
+Items: 271 (9 with no majority, left out). Overall kappa 0.470697. Coders with each other: coder_a and coder_b 0.693627, coder_a and coder_c 0.670151, coder_b and coder_c 0.557544.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 14 | 0.477999 | 0.171824 to 0.746147 | 0.387478 | 0.72434 | no |
+| Economy | 17 | 0.54982 | 0.250438 to 0.768381 | 0.485146 | 0.719868 | no |
+| Housing | 12 | 0.540392 | 0.202847 to 0.946509 | 0.727917 | 0.432621 | no |
+| Transport | 18 | 0.277526 | 0.047094 to 0.634662 | 0.43524 | 0.246389 | no |
+| Environment | 19 | 0.818508 | 0.643232 to 0.935116 | 0.790147 | 0.859157 | yes |
+| Health | 15 | 0.58864 | 0.360258 to 0.814817 | 0.45529 | 0.940538 | no |
+| Education | 2 | 0.10955 | 0.0 to 0.318406 | 0.059109 | 1.0 | no |
+| Cost of living | 8 | 0.513755 | 0.249863 to 0.759241 | 0.3469 | 1.0 | no |
+| Governance | 84 | 0.55003 | 0.35005 to 0.735796 | 0.795824 | 0.820809 | no |
+| culture | 6 | 0.144416 | -0.00153 to 0.709613 | 0.464358 | 0.086315 | no |
+| technology | 2 | -0.006947 | -0.011682 to 0.0 | 0.0 | 0.0 | no |
+| community | 2 | 0.0469 | -0.000951 to 0.147307 | 0.025014 | 0.484955 | no |
+| not_civic | 63 | 0.266126 | 0.098828 to 0.441515 | 0.670573 | 0.218425 | no |
+
+### yerevan, language hye
+
+Items: 300 (10 with no majority, left out). Overall kappa 0.387276. Coders with each other: coder_a and coder_b 0.689205, coder_a and coder_c 0.693684, coder_b and coder_c 0.57747.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 25 | 0.375053 | 0.172132 to 0.600969 | 0.505327 | 0.411254 | no |
+| Economy | 6 | 0.03897 | -0.055673 to 0.226497 | 0.072314 | 0.09345 | no |
+| Housing | 16 | 0.552776 | 0.344995 to 0.746762 | 0.544426 | 0.565501 | no |
+| Transport | 24 | 0.5367 | 0.353128 to 0.72578 | 0.56071 | 0.592413 | no |
+| Environment | 25 | 0.545818 | 0.330383 to 0.759285 | 0.607617 | 0.553052 | no |
+| Health | 17 | 0.480528 | 0.261316 to 0.657393 | 0.405986 | 0.663536 | no |
+| Education | 7 | 0.37916 | 0.144666 to 0.626189 | 0.267184 | 0.757647 | no |
+| Cost of living | 1 | 0.091369 | 0.0 to 0.279974 | 0.048281 | 1.0 | no |
+| Governance | 87 | 0.396793 | 0.227001 to 0.554953 | 0.622897 | 0.70178 | no |
+| culture | 7 | 0.264764 | 0.058339 to 0.51221 | 0.237021 | 0.302188 | no |
+| technology | 7 | 0.024146 | -0.010987 to 0.117487 | 0.047203 | 0.024981 | no |
+| community | 4 | 0.176215 | -0.003168 to 0.40961 | 0.122806 | 0.33551 | no |
+| not_civic | 64 | 0.325334 | 0.153976 to 0.511289 | 0.651932 | 0.285519 | no |
+
+### yerevan, language other
+
+Items: 82 (5 with no majority, left out). Overall kappa 0.235864. Only 117 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.527143, coder_a and coder_c 0.612014, coder_b and coder_c 0.412357.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 3 | 0.082353 | -0.080922 to 0.37589 | 0.090909 | 0.290323 | no |
+| Economy | 8 | 0.710238 | 0.352002 to 0.946965 | 0.75 | 0.716814 | yes |
+| Housing | 0 | None |  | None | None | no |
+| Transport | 1 | 0.493506 | 0.0 to 1.0 | 0.333333 | 1.0 | no |
+| Environment | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Health | 2 | 0.79292 | 0.0 to 1.0 | 0.666667 | 1.0 | yes |
+| Education | 1 | 0.491304 | 0.0 to 1.0 | 0.333333 | 1.0 | no |
+| Cost of living | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| Governance | 32 | 0.177225 | -0.045553 to 0.37228 | 0.5 | 0.70599 | no |
+| culture | 2 | 0.0 | 0.0 to 0.0 | None | 0.0 | no |
+| technology | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| community | 0 | 0.0 | 0.0 to 0.0 | 0.0 | None | no |
+| not_civic | 28 | 0.089185 | -0.077735 to 0.261068 | 0.666667 | 0.106189 | no |
+
+### yerevan, language rus
+
+Items: 270 (16 with no majority, left out). Overall kappa 0.429173. Coders with each other: coder_a and coder_b 0.625359, coder_a and coder_c 0.599802, coder_b and coder_c 0.446307.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 17 | 0.285694 | 0.049252 to 0.749166 | 0.202692 | 0.628581 | no |
+| Economy | 11 | 0.123276 | -0.008894 to 0.448221 | 0.083415 | 0.433377 | no |
+| Housing | 8 | 0.443333 | 0.028686 to 0.796367 | 0.434456 | 0.459283 | no |
+| Transport | 20 | 0.684385 | 0.192618 to 0.965695 | 0.880989 | 0.582061 | yes |
+| Environment | 14 | 0.855908 | 0.220967 to 0.975349 | 0.775929 | 0.965601 | yes |
+| Health | 10 | 0.457452 | 0.048922 to 0.873665 | 0.466073 | 0.49498 | no |
+| Education | 2 | 0.239681 | 0.0 to 0.681927 | 0.140177 | 1.0 | no |
+| Cost of living | 1 | -0.005578 | -0.011853 to 0.0 | 0.0 | 0.0 | no |
+| Governance | 74 | 0.602638 | 0.235365 to 0.806155 | 0.837638 | 0.821913 | no |
+| culture | 4 | -0.005928 | -0.014205 to 0.0 | 0.0 | 0.0 | no |
+| technology | 8 | 0.270313 | -0.002504 to 0.68229 | 0.295268 | 0.255272 | no |
+| community | 4 | 0.002984 | -0.031106 to 0.224247 | 0.044323 | 0.012585 | no |
+| not_civic | 81 | 0.194161 | -0.084789 to 0.479504 | 0.357272 | 0.277928 | no |
 
 ## zagreb
 
