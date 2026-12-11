@@ -824,6 +824,10 @@ def step_code(args) -> None:
     if args.role not in v["roles"]:
         raise SystemExit(f"--role must be one of {v['roles']}")
     sample = _validation_sample(args.tag)
+    if getattr(args, "cities", None):
+        # Code whole cities when the budget cannot cover the sample: a city is scored only
+        # once all three coders have its items.
+        sample = [x for x in sample if x["city"] in set(args.cities)]
     r = role(args.role)
     cl = Client(r)
     system = (PIPELINE / v["prompt"]).read_text(encoding="utf-8")
