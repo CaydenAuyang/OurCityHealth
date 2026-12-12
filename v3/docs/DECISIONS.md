@@ -1043,7 +1043,7 @@ Hong Kong, London and New York were labeled and validated in the test run, and t
 
 ### 2026-12-11: Coder runs end at a daily limit and stop on a billing error
 
-Coder B on Gemini's free tier hit the 500-requests-a-day limit about 50 minutes into its run, and the client read the 429 ("retry in 18h") as a short rate limit and retried quietly for almost four hours. A 429 that asks for a wait of more than 15 minutes now ends the run; the next run resumes. A reply that names a billing, prepay or precondition problem stops the run at once. The reply parser also reads a list that has a stray character after its opening bracket (Gemini sends this on about 6% of replies); the item numbers are still checked against the batch. The Mac's overnight connection failures (3 to 5 AM) were the dorm network, not the provider.
+Coder B on Gemini's free tier hit the 500-requests-a-day limit about 50 minutes into its run, and the client read the 429 ("retry in 18h") as a short rate limit and retried quietly for almost four hours. A 429 that asks for a wait of more than 15 minutes now ends the run; the next run resumes. A reply that names a billing, prepay or precondition problem stops the run at once. The reply parser also reads a list that has a stray character after its opening bracket (Gemini sends this on about 6% of replies); the item numbers are still checked against the batch. The Mac's overnight connection failures (3 to 5 AM) were its own network connection, not the provider.
 
 ### 2026-12-11: Coder B moved to Gemini's paid tier
 
@@ -1116,3 +1116,28 @@ Cayden's direction, 12 December 12:32 PM ET. A city's news line should come from
 4. Pooled across cities, the report also gives the same two figures, so a filter that skews every city the same small way is visible.
 
 What this costs: nothing beyond the pilot's BigQuery join. The 110 coded cities' samples already carry the coders' about-city and category answers for the items each rule would keep or drop, so no new coding is needed. The three test cities use their test-run samples, joined to `extract_test`. Limits that will be stated with the results: the coded items are those whose pages could be read, and a city's sample is a few hundred items, so small categories move by chance. Those categories are flagged, and the thresholds are not loosened for them.
+
+## Break and security pass on the news results (2026-12-12)
+
+A thread that did none of the news build tried to break the all-cities work before it merged. Both reports are in the pull request.
+
+### 2026-12-12: What the break pass changed in the news coders, scoring and build
+
+Each change has a test that failed first (`pipeline/tests/test_news.py`, under "break pass").
+
+- **A coder run stops on any error that retrying cannot fix.** Only some billing replies stopped a run. A refused key, a missing permission or an unknown model (401, 403, 404), an empty balance reported as a 400, and a spend limit reported as a 429 were each retried six times and then split down to single items: 588 requests for 50 items in the test. The first such reply now ends the run and says why.
+- **No wait inside a run is longer than 15 minutes.** A 429 whose `Retry-After` header asks for more than 15 minutes ends the run as a daily limit; before, only a delay in the reply's body did. Every other wait is capped at 15 minutes, the doubling between tries included, and a header that is not a plain number of seconds gets the default wait. "Retry in 500ms" is read as half a second, not 500 minutes.
+- **`news score` scores a city only when all three coders have all of its items.** That is the 2026-12-11 decision, but the code left it to whoever typed the city list: rows a coder had not coded were dropped without a word, so a half-coded city could be scored, and could pass, on part of its sample. With `--cities` an unfinished city is now an error. Without it the city is left out and named.
+- **`news score --cities` keeps the other cities' scores.** It used to rewrite the scores file with only the named cities, and a mistyped id wrote an empty file. An id that is not in the validation sample is now an error in `score` and in `code`.
+- **The build carries a test city whole or not at all.** One decision per test city (scored in the test run, not in this run) picks its scores, counts, volume, panel and sample rows together. Before, three different conditions decided them, so test-run scores could be paired with all-run counts when `work/news/inputs_test/` was missing. The build stops before writing anything when a file the carry needs is missing.
+- **The build changes the kept files together.** It builds in a staging folder and moves the files in once all of them and both reports exist, so a build that stops halfway leaves `inputs/news/` as it was.
+- **`items_labeled` in `inputs/news/meta.json` counts the items behind the kept counts.** It was the pull's count, which includes London's all-run items; the kept counts for London are the test run's. The committed file holds the pull's figure (8,783,703; the kept counts sum to 8,776,997) until the next `news build`, which needs the working files on the Mac.
+- Smaller ones: a reply of 100,000 nested brackets, a 200 reply that is not an object, and a messages-shape model that refuses a temperature setting no longer crash or loop. A coder run that ends on an error still logs what it spent. A half-written last line in a coder's output is dropped by the next run. `stopped_at_budget` is true only when the budget stopped the run.
+
+On the same working folder, in the shape the 2026-12-11 build had (three test cities carried, none in the all-cities validation sample), the old and new build steps write the same files byte for byte, apart from `items_labeled`. That was checked on a small made-up folder, not on the real working files, which are only on the Mac.
+
+### 2026-12-12: Area codes are GDELT's own labels (Ciudad Juárez checked)
+
+`inputs/news/city_areas.json` gives Ciudad Juárez `MX15`, which is the State of México in the usual code list (Chihuahua is `MX06`). Checked against 34 of GDELT's public 15-minute files (76,606 records, 2020 to 2026, no BigQuery): GDELT files "Ciudad Juarez, México, Mexico" at 31.73, -106.48 under `MX15`, and all 66 Mexican places inside the city's radius carry that code. `MX15` is GDELT's label for the real Ciudad Juárez, the filter keeps the right items, and the city's result stands.
+
+For 162 of the 172 labeled cities the stored code equals both the most common code in the radius and the code on the city's own-name entries in that sample. All seven publishing cities are among them. Seven cities had fewer than ten places in the sample and were not checked (Conakry, Lilongwe, Mar del Plata, Mogadishu, Monrovia, São Luís, Yaoundé). Two real mismatches, neither of them publishing: Sharjah's area is Dubai's (`AE03`; 249 of 271 places in its radius are Dubai's and its own `AE06` entries are excluded), and Kyiv is split between two spellings with different codes (`UP00` "Kiev" is kept, `UP12` "Kyiv" is excluded). Fixing either changes which items are pulled, so it belongs with the rerun decision and is not changed here.

@@ -817,17 +817,34 @@ def _validation_sample(tag: str) -> list[dict]:
     return out
 
 
+def _only_cities(sample: list[dict], cities: list[str] | None, tag: str) -> list[dict]:
+    """The sample's rows for the named cities. A name that is not in the sample is an error:
+    a mistyped id (ids are lower case, like ``new-york``) must not turn into an empty run."""
+    if not cities:
+        return sample
+    unknown = sorted(set(cities) - {x["city"] for x in sample})
+    if unknown:
+        raise SystemExit(f"--cities: not in the {tag} validation sample: {', '.join(unknown)}")
+    return [x for x in sample if x["city"] in set(cities)]
+
+
+# What to do about each reason a coder run can stop for.
+STOP_ADVICE = {
+    "out of credit": "Add balance, then run again.",
+    "daily limit": "Run again after the limit resets.",
+    "request refused": "Check the key and the model name in config/models.yml, then run again.",
+}
+
+
 def step_code(args) -> None:
     from .models import Client, role  # noqa: PLC0415
 
     v = cfg()["validation"]
     if args.role not in v["roles"]:
         raise SystemExit(f"--role must be one of {v['roles']}")
-    sample = _validation_sample(args.tag)
-    if getattr(args, "cities", None):
-        # Code whole cities when the budget cannot cover the sample: a city is scored only
-        # once all three coders have its items.
-        sample = [x for x in sample if x["city"] in set(args.cities)]
+    # Code whole cities when the budget cannot cover the sample: a city is scored only once
+    # all three coders have its items.
+    sample = _only_cities(_validation_sample(args.tag), getattr(args, "cities", None), args.tag)
     r = role(args.role)
     cl = Client(r)
     system = (PIPELINE / v["prompt"]).read_text(encoding="utf-8")
@@ -840,39 +857,60 @@ def step_code(args) -> None:
         for x in sample
     ]
     random.Random(v["seed"]).shuffle(blind)
-    stats = coding.run(
-        cl,
-        blind,
-        system=system,
-        fmt=coding.fmt_validate_item,
-        parse=coding.parse_validate,
-        out=WORK / f"coder_{args.role}_{args.tag}.jsonl",
-        batch=25,
-        max_usd=args.max_usd,
-        tag={"role": args.role, "prompt_version": v["prompt_version"]},
-    )
-    _log_model_cost("validate", args.tag, cl.cfg, stats)
+    stats = None
+    try:
+        stats = coding.run(
+            cl,
+            blind,
+            system=system,
+            fmt=coding.fmt_validate_item,
+            parse=coding.parse_validate,
+            out=WORK / f"coder_{args.role}_{args.tag}.jsonl",
+            batch=25,
+            max_usd=args.max_usd,
+            tag={"role": args.role, "prompt_version": v["prompt_version"]},
+        )
+    finally:
+        # A run that ends on an error (a dropped connection, a full disk) has still spent
+        # money: log what the client counted, with no item count.
+        if stats is not None or cl.usage["requests"]:
+            _log_model_cost(
+                "validate", args.tag, cl.cfg, stats or {**cl.usage, "cost_usd": cl.cost_usd()}
+            )
     print(json.dumps(stats, indent=1))
     if stats.get("stopped"):
-        raise SystemExit(f"{args.role} stopped: {stats['stopped']}. Add balance, then run again.")
+        why = stats["stopped"]
+        raise SystemExit(f"{args.role} stopped: {why}. {STOP_ADVICE.get(why, 'Run again.')}")
 
 
 def step_score(args) -> None:
     v = cfg()["validation"]
     min_kappa = config.load("gates")["news"]["min_kappa"]
-    sample = _validation_sample(args.tag)
-    if getattr(args, "cities", None):
-        # Score only cities whose sample all coders have finished.
-        sample = [x for x in sample if x["city"] in set(args.cities)]
+    named = getattr(args, "cities", None)
+    sample = _only_cities(_validation_sample(args.tag), named, args.tag)
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
         for role in v["roles"]
     }
+    # Rows a coder has not coded are dropped by the scoring, so a half-coded city would be
+    # scored on part of its sample. Only cities all three coders finished are scored.
+    missing: dict[str, Counter] = defaultdict(Counter)
     for row in sample:
         for role, rows in coder_rows.items():
             got = rows.get(row["item_id"], {})
             row[f"{role}_category"] = got.get("category")
             row[f"{role}_about_city"] = got.get("about_city")
+            if not got.get("category"):
+                missing[row["city"]][role] += 1
+    if missing:
+        waiting = "; ".join(
+            f"{city} ({', '.join(f'{role} lacks {n}' for role, n in sorted(k.items()))})"
+            for city, k in sorted(missing.items())
+        )
+        if named:
+            raise SystemExit(f"not scored, coding is unfinished: {waiting}")
+        print(f"left out, coding is unfinished: {waiting}")
+        sample = [x for x in sample if x["city"] not in missing]
     labeled = _labeled(args.tag)
     out = {}
     for city in sorted({x["city"] for x in sample}):
@@ -901,8 +939,17 @@ def step_score(args) -> None:
             "share_about_city": validation.share_about_city(by_lang, lang_n),
             "sections": validation.section_reference(pool, sections),
         }
-    (WORK / f"scores_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
-    print(f"scored {len(out)} cities")
+    path = WORK / f"scores_{args.tag}.json"
+    if named and path.exists():
+        # Named cities are scored again; every other city's scores stay as they were.
+        kept = json.loads(path.read_text(encoding="utf-8"))
+        print(f"scored {len(out)} cities; the other cities in {path.name} are unchanged")
+        out = dict(sorted({**kept, **out}.items()))
+    else:
+        print(f"scored {len(out)} cities")
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(dumps(out), encoding="utf-8")
+    tmp.replace(path)
 
 
 STEP_NAMES = [
