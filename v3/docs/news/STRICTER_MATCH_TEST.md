@@ -166,3 +166,28 @@ About = share of sampled items about the city (sampled items behind it). Kept = 
 | Yekaterinburg | 72.1% | 100.0% (1) | 0% | fail / fail | 62.8% (209) | 70% | pass / pass |
 | Yerevan | 69.0% | 100.0% (6) | 0% | fail / fail | 72.3% (886) | 92% | pass / pass |
 | Zagreb | 64.9% | 100.0% (15) | 4% | fail / fail | 79.3% (18) | 4% | fail / fail |
+
+## Prices for rules D1, D2 and E (2026-12-12, dry runs only, nothing run)
+
+The rules are in `v3/docs/DECISIONS.md` (News, 2026-12-12), written before these prices. BigQuery figures are dry-run bytes at the list price in `config/news.yml` ($6.25 per TiB). December's free terabyte is already used. Model figures come from `logs/model_costs.csv`: the labeler cost $31.05 per million items (395 input and 45 output tokens per item); coders A, B and C together cost $1.64 per thousand items.
+
+**D1 and D2 (where and how often GDELT finds the city).** `och_v3_news.extract_all`, the 8 December extract, still exists and keeps each item's enhanced locations, with an offset per mention. No new GDELT scan is needed.
+
+| Step | Bytes | List USD |
+| :-- | --: | --: |
+| Test: first place and mention counts for all 8,783,703 sampled items (join `sample_all` to `extract_all`), then compared with the coders' answers on the validation sample | 115.9 GB | 0.66 |
+| Rerun: filter and dedupe over `extract_all` | 399.8 GB | 2.27 |
+| Rerun: draw from the new articles table (upper bound: today's 38.3 GB) | ≤ 38.3 GB | ≤ 0.22 |
+| Rerun: monthly counts | 6.8 GB | 0.04 |
+
+Relabeling for D depends on how many drawn items are new, which only the test shows. If it is like rules A and B (1.0M to 1.2M new items), that's about $31 to $38. Validation for a newly passing city costs about $0.67 (about 410 items).
+
+**E (the labeler asks whether an item is mainly about the city).** The labeler would see the headline words in the address, GDELT's themes in order, the city's name, and the place names GDELT found in the item, in order of first mention with counts. It would not see the article text. Place names are not stored locally, so they come from the same join as the D test.
+
+- Asking only the about-city question of the 8.78M items already labeled: about 400 input and 5 output tokens per item, about $21 per million, so about $185 in all. Per city that's a median of $1.13 (53,701 items), with a range of $0.18 to $1.72. Category labels are kept.
+- Each city keeps only its yes items, so volume falls to its yes share. Drawing more items to refill each outlet-month would cost about $1.20 more for the median city, about $200 in all.
+- Validation: the 110 cities already coded reuse their three coders' answers on the kept items, so the check costs nothing new there. The 62 uncoded cities cost about $0.67 each, about $42.
+
+**A pilot that prices both before a rerun.** Run the D test join ($0.66 BigQuery), then ask the labeler the about-city question for only the 55,725 validation items (about $1.20 of Ultra credit). That shows, for the 110 coded cities, how many reach 85% under D1, D2 and E, and how much volume each keeps. Total about $1.90.
+
+**Storage.** `extract_all` is 402.7 GB logical (82.5 GB compressed). Keeping it for a January rerun costs about $8 a month at the logical storage list price. Deleting it would mean re-pulling for $10.68.
