@@ -94,7 +94,7 @@ def test_pilot_step_reads_flags_and_coder_answers(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "WORK", work)
     monkeypatch.setattr(run, "DOCS", docs)
     akeys = [f"example.com/a{i}" for i in range(4)]
-    ids = [item_id(a) for a in akeys]
+    ids = [item_id(f"x|{a}") for a in akeys]  # as step_extract names items
     with gzip.open(work / "pilot_d_flags_t.csv.gz", "wt", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["city", "akey", "n_city_level", "n_in_city", "d1", "d2", "no_match"])

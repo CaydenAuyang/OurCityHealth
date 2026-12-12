@@ -920,7 +920,9 @@ def step_pilot(args) -> None:
         print(f"downloaded {n} flag rows")
     flags = {}
     for r in read_csv_gz(flags_path):
-        flags[(r["city"], item_id(r["akey"]))] = (r["d1"] == "True", r["d2"] == "True")
+        # Items are named by city and address, as step_extract names them.
+        key = (r["city"], item_id(f"{r['city']}|{r['akey']}"))
+        flags[key] = (r["d1"] == "True", r["d2"] == "True")
     sample = _validation_sample(args.tag)
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
