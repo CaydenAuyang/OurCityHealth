@@ -18,6 +18,8 @@ import pytest
 from och_pipeline import config, contract, jsonio
 from och_pipeline.news import assemble, publish
 from och_pipeline.news import cities as C
+from och_pipeline.periods import add_months
+from och_pipeline.study import build
 
 STUDY = {c["id"] for c in config.load("cities")["cities"]}
 
@@ -304,3 +306,90 @@ def test_a_city_with_no_publisher_sections_does_not_say_it_was_checked_against_t
         for rel in (name, f"news/{val['city']}.json"):
             assert "where an address names one" in doc(built, rel)["provenance"]["note"], rel
     assert seen[True] and seen[False], "the folder should hold both kinds of city"
+
+
+# ------------------------------------------------------------------ the folder on disk
+
+
+def _files(folder) -> dict[str, bytes]:
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()
+    }
+
+
+def test_a_rebuild_takes_away_the_files_of_news_that_stopped_passing(
+    data_dir, tmp_path, monkeypatch
+):
+    """The monthly refresh builds over last month's folder. When a city's news stops passing
+    (here every city's at once: a year after the last pull each one is past its update), its
+    files have to go with it. Left behind, they are a series kept past its gate, the folder
+    fails its contract, and the refresh cannot hide what went stale."""
+    folder = tmp_path / "data"
+    shutil.copytree(data_dir, folder)
+    was = _files(folder)
+    kept = {n.split("/")[1][:-5] for n in was if n.startswith("news/")} - STUDY
+    assert kept, "the committed folder keeps news for at least one city beyond the study's"
+    last = publish._json("meta.json")["window"][1]
+    release = {**config.load("release"), "as_of": add_months(f"{last}-01", 12)}
+    real = config.load
+    monkeypatch.setattr(config, "load", lambda name: release if name == "release" else real(name))
+
+    build.write_all(folder)
+
+    now = _files(folder)
+    for cid in kept:
+        for kind in ("news", "validation", "gaps"):
+            assert f"{kind}/{cid}.json" not in now, (kind, cid)
+    assert contract.validate_dir(folder) == []
+    # Nothing the pipeline does not write is touched.
+    assert now["README.md"] == was["README.md"]
+    # Building again over the result changes nothing.
+    build.write_all(folder)
+    assert _files(folder) == now
+
+
+def test_writing_removes_only_data_files_the_build_no_longer_makes(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        build, "build_all", lambda: {"cities.json": "{}\n", "news/kept.json": "{}\n"}
+    )
+    folder = tmp_path / "data"
+    stale = [
+        "news/gone.json",
+        "validation/gone.json",
+        "gaps/gone.json",
+        "official/gone/safety.json",
+    ]
+    mine = ["README.md", "news/notes.txt", "elsewhere/x.json", "news/deeper/x.json"]
+    for rel in ["news/kept.json", *stale, *mine]:
+        (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+        (folder / rel).write_text("old", encoding="utf-8")
+
+    written = build.write_all(folder)
+
+    assert {"cities.json", "news/kept.json"} <= set(written)
+    assert (folder / "news" / "kept.json").read_text(encoding="utf-8") == "{}\n"
+    for rel in stale:
+        assert not (folder / rel).exists(), rel
+    assert not (folder / "official" / "gone").exists(), "a city folder left empty goes too"
+    # A file the contract does not know is not the build's to delete: the validator names it.
+    for rel in mine:
+        assert (folder / rel).read_text(encoding="utf-8") == "old", rel
+
+
+def test_a_city_with_a_row_and_no_issue_kept_keeps_its_passing_gate_and_no_file(
+    made_up, monkeypatch
+):
+    """The gate is the city's; each issue then has its own checks. A city can pass the gate
+    and keep no issue. With a row it keeps the gate as measured, which passes, and no file."""
+    monkeypatch.setitem(PULL, "berlin", dict(passes=True, about=0.95, published=False))
+    out = made_up()
+    assert "news/berlin.json" not in out["docs"]
+    berlin = out["voices"]["berlin"]
+    assert berlin["gate"]["passes"] is True and berlin["published"] is False
+    assert berlin["issues_published"] == [] and berlin["issues_with_data"] == []
+    assert out["status"]["berlin"] == {
+        "published": False,
+        "failed_checks": [],
+        "freshness": out["status"]["berlin"]["freshness"],
+    }
+    assert "berlin" not in out["summary"]["published"]
