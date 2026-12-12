@@ -372,6 +372,28 @@ Still open:
 - The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
 - A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
 
+### 2026-12-12: Jev pilot, design and pass lines (written before any result)
+
+Cayden started this pilot on 2026-12-12 (6:24 PM ET). It is a pilot under his standing rule: about 10 cities first, nothing everywhere until it passes and he sees the cost. It is report only: no published figure comes from it, and no gate or threshold changes.
+
+**Question.** Can a typed decision model (TypeSafe's Jev, role `jev` in `config/models.yml`) label articles from their real text as well as the three coders agree with each other? Today's labeler reads only the headline words in the web address and GDELT's theme tags.
+
+**Cities (10).** New York, London, Hong Kong, Lviv, Tunis, Saint Petersburg, Ciudad Juárez, Beijing, São Paulo, Tokyo. Chosen for language (English, Chinese, Ukrainian, French and Arabic, Russian, Spanish, Portuguese, Japanese) and for known problems (namesake outlets, the lowest about-city shares).
+
+**Location rule first.** Only items that rule D1 keeps take part (first city-level place in GDELT's reading is in the city; flags from the `pilot_d_flags_*` tables). D2 is out.
+
+**Arms.** A: the coded validation items, read as the coders read them (headline, summary line, about 90 words). B: the same items in full text, up to 1,000 words. C: a fresh seeded draw of 2,000 labeled items a city, full text. Text comes from the live page, else the Internet Archive, at one request per second per site. Unreadable pages are left out and counted.
+
+**Questions per item (one request).** Category: a choice over the 13 codebook labels. Option names are descriptive phrases from config, and descriptions are the coders' own codebook lines. Tone: three options. Mainly about the city: yes, somewhere else, unclear. Answers come back with probabilities and are mapped to codebook labels by code.
+
+**Pass line for a city.** On full text (arm B), in every language group that decides the city (3,000 or more labeled items): every category with at least 10 reference items has kappa of 0.61 or more against the coders' majority, weighted as in the labeler's validation. About-city agreement with the coders' majority must be at least the coders' own pairwise agreement on the same items.
+
+**Pass line for the pilot.** At least 8 of the 10 cities pass. Some cities may lack coded validation items after the location rule. They count as not passing, and the report names them.
+
+**Also reported, not gates.** Arm A against arm B (does the text change the answer). Calibration of the model's confidence (Brier score, reliability table). Arm C's about-city share, and its topic-mix distance from today's labels with the largest single shift. If the mix shift is large, the published news line would move, and that goes to Cayden. Readable share per city: a third of pages could not be read in earlier fetches, so the report also compares readable and unreadable items on today's labels.
+
+**Money.** About 66 million input tokens at $0.042 per million (output free on the provider's page), about $2.80. `jev-label` refuses to send anything without `--approved-usd`, refuses when the estimate passes the approved amount, and never passes `jev_pilot.cap_usd` ($10). No coder spend: coders' answers exist. The D1 flag download is one small guarded query.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
