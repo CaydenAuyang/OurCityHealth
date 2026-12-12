@@ -148,9 +148,16 @@ def test_pilot_sql_arrays_follow_from_committed_inputs():
     assert f"cc STRING>>[\n    {test_rows}])" in st["flags_test"][0]
     smp = run.cfg()["sample"]
     low, per_city = smp["min_items_per_outlet_month"], smp["items_per_city_month"]
-    caps = ",".join(
-        f"('{k}',{max(low, math.ceil(per_city / len(v)))})" for k, v in sorted(panels.items())
-    )
+    # The statements ran before the panel review of 12 December (DECISIONS.md, News), on panels
+    # that still held every outlet the review excludes. A city's panel then is its panel now
+    # plus its excluded outlets, so the caps as run still follow from the committed files. A
+    # panel that changes for another reason (a new pull) is a new pilot, with new statements.
+    excluded = {
+        city: sum(1 for d in outs.values() if d["decision"] == "exclude")
+        for city, outs in run.panel_review(run.cfg()).items()
+    }
+    then = {k: len(v) + excluded.get(k, 0) for k, v in panels.items()}
+    caps = ",".join(f"('{k}',{max(low, math.ceil(per_city / then[k]))})" for k in sorted(panels))
     assert f"cap INT64>>[{caps}]))" in st["counts"][0]
 
 

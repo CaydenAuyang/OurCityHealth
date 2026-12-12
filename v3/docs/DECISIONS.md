@@ -1223,7 +1223,9 @@ What the statements do that the rules' wording leaves open, recorded here and no
 
 The budget: the connector cannot set `maximum_bytes_billed`, so the $1.00 for the step was kept by hand (a dry run before each query), not by code. Seven billed queries are logged, $0.7178 in all, under the cap and above the $0.67 first priced. `get_job` confirms the billed bytes of the two table-building jobs. The five small ones cannot be read that way and rest on the log. The break pass ran no billed query.
 
-Still to do on the Mac: `news pilot --tag all` and `--tag test`, to regenerate both result files, the counts file and the summary with the pooled figures. Until then `pilot_d_summary.md` and `pilot_d_counts.csv` are the first versions.
+The Mac ran `news pilot --tag all` and `--tag test` on the fixed step the same day, and both result files, the counts file and the summary were regenerated. The two summary tables are as first reported (8, 19 and 46 on the first check; 109, 98 and 43 on the second), both flag tallies that must be zero are zero, and no city changes pass or fail on a count check.
+
+**After the panel review merged (same day).** Those files describe the panels as they stood before the review took wrong-place outlets out ("Wrong-place outlets come out of the news panels", above), so some of the cities they count rest on panels that have since changed; that entry says how many stand. With the review in, the pilot reads only items of outlets still in a panel and stops until `news prune` has run, like score and build. The files are regenerated again on the Mac after the rescore of the held cities. The record of the statements as run (`pilot_d.sql`) is kept as it is: its per-city caps were computed on the panels of that moment, and the test that ties them to the committed files now takes a city's panel then as its panel today plus the outlets the review excludes.
 
 ### 2026-12-12: What the break pass changed in news for every passing city
 
