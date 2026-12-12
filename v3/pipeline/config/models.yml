@@ -56,3 +56,16 @@ roles:
     # Set to null if the model refuses a temperature setting.
     temperature: 0
     requests_per_minute: 30
+
+  # A typed decision model for the 10-city pilot of labeling from article text
+  # (DECISIONS.md, News, 2026-12-12: Jev pilot). Not used for any published figure.
+  # One request carries every question about one article. Price from the provider's own
+  # pricing page; output tokens are free there.
+  jev:
+    family: family-d
+    api: decisions
+    endpoint: https://api.typesafe.ai/v1/systemone
+    model: jev-1.14.0
+    key_env: TYPESAFE_API_KEY
+    price_per_mtok: {input: 0.042, output: 0.0, checked: "2026-12-12"}
+    requests_per_minute: 120

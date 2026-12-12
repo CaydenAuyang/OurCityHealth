@@ -1095,6 +1095,11 @@ STEP_NAMES = [
     "code",
     "score",
     "build",
+    "jev-select",
+    "jev-fetch",
+    "jev-estimate",
+    "jev-label",
+    "jev-report",
 ]
 
 
@@ -1145,6 +1150,9 @@ def main(args: argparse.Namespace) -> int:
         "score": step_score,
         "build": publish.step_build,
     }
+    from .run_jev import STEPS as JEV_STEPS  # noqa: PLC0415
+
+    steps.update(JEV_STEPS)
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
     return 0

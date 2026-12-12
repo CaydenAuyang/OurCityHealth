@@ -120,3 +120,42 @@ validation:
   min_language_items: 3000
   audit_sample_per_city: 100
   sections_file: config/news_sections.yml
+
+# Pilot of labeling from article text with a typed decision model (DECISIONS.md, News,
+# 2026-12-12: Jev pilot). Report only: nothing here reaches the site. The location rule is
+# applied first: only items rule D1 keeps take part (pilot_d tables in BigQuery).
+jev_pilot:
+  role: jev
+  cities: [new-york, london, hong-kong, lviv, tunis, saint-petersburg, ciudad-juarez,
+           beijing, sao-paulo, tokyo]
+  location_rule: d1
+  seed: 20261212
+  # Arm C: a fresh random draw of labeled items a city, read in full text.
+  fresh_items_per_city: 2000
+  # Full text is cut at this many words (two CJK characters count as one word).
+  full_text_words: 1000
+  # The whole pilot's model spend may not pass this, whatever --approved-usd says.
+  cap_usd: 10
+  # Token estimate before any call: characters / chars_per_token, plus the questions.
+  chars_per_token: 3.5
+  question_tokens: 1000
+  # Option names the model reads, one per codebook label. Descriptive phrases, not codes:
+  # typed decision models follow an option's name more than its description.
+  options:
+    safety: crime and personal safety
+    economy: jobs, wages and business conditions
+    housing: housing, rent and home prices
+    transport: transport, roads and transit
+    environment: pollution, green space and climate hazards
+    health: health and health care
+    education: schools and education
+    cost_of_living: everyday prices households pay
+    governance: government conduct, elections and corruption
+    culture: arts and heritage as a civic issue
+    technology: digital access, outages and data breaches
+    community: relations between groups of residents
+    not_civic: not a civic problem
+  tones:
+    negative: the problem is bad or getting worse
+    neutral: neutral
+    positive: the problem is getting better

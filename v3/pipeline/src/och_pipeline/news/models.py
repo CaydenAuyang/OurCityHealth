@@ -1,9 +1,11 @@
 """A small client for language models, configured by role in ``config/models.yml``.
 
-The code knows three HTTP API shapes (``messages``, ``generate_content``,
-``chat_completions``) and names no provider (BRIEF.md rule 5): which model, which endpoint
-and which key are all config. Every reply records the model version the API reported, so
-the methods data can say exactly what labeled what.
+The code knows three HTTP API shapes for text models (``messages``, ``generate_content``,
+``chat_completions``) and one for typed decision models (``decisions``: a ``state`` and a
+map of typed ``questions`` in, one typed answer per question out). It names no provider
+(BRIEF.md rule 5): which model, which endpoint and which key are all config. Every reply
+records the model version the API reported, so the methods data can say exactly what
+labeled what.
 
 The HTTP call is a function passed in (``transport``), so tests run with a fake and no
 network. The default uses the standard library.
@@ -124,6 +126,16 @@ class RateLimited(ModelError):
 
 
 @dataclass
+class Decision:
+    """A decision model's typed answers, keyed by question id, as the API returned them."""
+
+    answers: dict
+    input_tokens: int
+    output_tokens: int
+    model_version: str
+
+
+@dataclass
 class Reply:
     text: str
     input_tokens: int
@@ -170,7 +182,7 @@ class Client:
     ):
         if not cfg.get("model") or not cfg.get("endpoint"):
             raise ModelError(f"role {cfg.get('role')!r} has no model or endpoint in models.yml")
-        if cfg["api"] not in ("messages", "generate_content", "chat_completions"):
+        if cfg["api"] not in ("messages", "generate_content", "chat_completions", "decisions"):
             raise ModelError(f"unknown api shape {cfg['api']!r}")
         self.cfg = dict(cfg)
         self.transport = transport
@@ -276,10 +288,9 @@ class Client:
             choice.get("finish_reason", ""),
         )
 
-    def complete(self, system: str, user: str, *, timeout: float = 180) -> Reply:
-        url, headers, body = self._request(system, user)
-        self._wait()
-        status, payload, resp_headers = self.transport(url, headers, body, timeout)
+    def _raise_for_status(self, status: int, payload: dict, resp_headers: dict) -> str:
+        """Raise the error a non-200 reply means for a run. Returns the reply's text (lower
+        case) for the caller's own checks; empty for a 200."""
         text = json.dumps(payload).lower() if status != 200 else ""
         # An account that cannot pay stops a run: an empty balance, billing that is not set
         # up, a spend limit. Depending on the API that arrives as a 400, 402, 403 or 429.
@@ -306,6 +317,46 @@ class Client:
                     raise DailyLimit(max(asked))
             wait = in_header if in_header is not None else (20.0 if status == 429 else 30.0)
             raise RateLimited(min(wait, MAX_WAIT_S))
+        return text
+
+    def decide(self, state: object, questions: Mapping, *, timeout: float = 120) -> Decision:
+        """Ask a decision model typed questions about ``state`` in one request."""
+        c = self.cfg
+        if c["api"] != "decisions":
+            raise ModelError(f"role {c.get('role')!r} is not a decision model")
+        body = {"model": c["model"], "state": state, "questions": dict(questions)}
+        headers = {"content-type": "application/json", "authorization": f"Bearer {self.key}"}
+        self._wait()
+        status, payload, resp_headers = self.transport(c["endpoint"], headers, body, timeout)
+        self._raise_for_status(status, payload, resp_headers)
+        if status != 200:
+            raise ModelError(f"HTTP {status}: {json.dumps(payload)[:300]}")
+        try:
+            answers = payload["answers"]
+            if not isinstance(answers, dict) or set(answers) != set(questions):
+                raise ValueError(f"answers for {sorted(answers or {})}, asked {sorted(questions)}")
+            u = payload.get("usage") or {}
+            reply = Decision(
+                answers,
+                int(u.get("input_tokens", 0)),
+                int(u.get("output_tokens", 0)),
+                str(payload.get("model", "")),
+            )
+        except (AttributeError, TypeError, ValueError, KeyError) as e:
+            raise ModelError(f"HTTP 200 with a reply that cannot be read: {e!r}"[:300]) from e
+        with self._lock:
+            self.usage["requests"] += 1
+            self.usage["input_tokens"] += reply.input_tokens
+            self.usage["output_tokens"] += reply.output_tokens
+        return reply
+
+    def complete(self, system: str, user: str, *, timeout: float = 180) -> Reply:
+        if self.cfg["api"] == "decisions":
+            raise ModelError("a decision model answers typed questions: use decide()")
+        url, headers, body = self._request(system, user)
+        self._wait()
+        status, payload, resp_headers = self.transport(url, headers, body, timeout)
+        text = self._raise_for_status(status, payload, resp_headers)
         if (
             status == 400
             and "temperature" in text

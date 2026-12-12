@@ -81,8 +81,8 @@ class _Page(HTMLParser):
             self._buf.append(data)
 
 
-def extract(html: str) -> dict:
-    """title, summary and opening (about 90 words) from page HTML."""
+def extract(html: str, words: int = OPENING_WORDS) -> dict:
+    """title, summary and opening (about ``words`` words; 90 for the coders) from page HTML."""
     p = _Page()
     try:
         p.feed(html)
@@ -92,7 +92,7 @@ def extract(html: str) -> dict:
     parts: list[str] = []
     have = 0.0
     for para in p.paras:
-        if have + units(para) <= OPENING_WORDS:
+        if have + units(para) <= words:
             parts.append(para)
             have += units(para)
             continue
@@ -101,7 +101,7 @@ def extract(html: str) -> dict:
         for tok in re.findall(
             r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]|\S+|\s+", para
         ):
-            if have >= OPENING_WORDS:
+            if have >= words:
                 break
             cut.append(tok)
             have += 0.5 if _CJK.fullmatch(tok) else (0 if tok.isspace() else 1)
@@ -154,17 +154,19 @@ def archive_url(url: str, pdate: str, get: Callable[[str], tuple[int, str]]) -> 
     return snap.get("url") if snap.get("available") else None
 
 
-def fetch_one(item: Mapping, get: Callable[[str], tuple[int, str]] = http_get) -> dict:
+def fetch_one(
+    item: Mapping, get: Callable[[str], tuple[int, str]] = http_get, words: int = OPENING_WORDS
+) -> dict:
     status, html = get(item["url"])
     if status == 200 and html:
-        page = extract(html)
+        page = extract(html, words)
         if readable(page):
             return {"item_id": item["item_id"], "source": "live", **page}
     arch = archive_url(item["url"], item["pdate"], get)
     if arch:
         status, html = get(arch)
         if status == 200 and html:
-            page = extract(html)
+            page = extract(html, words)
             if readable(page):
                 return {"item_id": item["item_id"], "source": "archive", **page}
     return {"item_id": item["item_id"], "source": "none", "title": "", "summary": "", "opening": ""}
@@ -177,6 +179,7 @@ def fetch_all(
     workers: int = 6,
     per_host_gap: float = 1.0,
     get: Callable[[str], tuple[int, str]] = http_get,
+    words: int = OPENING_WORDS,
 ) -> int:
     """Fetch every item not already in ``out`` (jsonl). Polite: one request per host per
     ``per_host_gap`` seconds. Returns the number fetched in this run."""
@@ -194,7 +197,7 @@ def fetch_all(
             slot = max(now, next_slot.get(host, 0.0))
             next_slot[host] = slot + per_host_gap
         time.sleep(max(0.0, slot - time.monotonic()))
-        return fetch_one(it, get)
+        return fetch_one(it, get, words)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     n = 0
