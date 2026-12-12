@@ -34,13 +34,7 @@
   {"id": "thechronicle-com-gh", "host": "thechronicle.com.gh", "url_regex": null, "selected_by": "rule", "items_about_city": 4658, "home_share": 0.27442, "home_country_share": 0.603912, "months_present": 61, "name": "thechronicle.com.gh", "number_only_addresses": false},
   {"id": "theheraldghana-com", "host": "theheraldghana.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3153, "home_share": 0.42068, "home_country_share": 0.875305, "months_present": 52, "name": "theheraldghana.com", "number_only_addresses": false}
  ],
- "alexandria": [
-  {"id": "echopress-com", "host": "echopress.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9575, "home_share": 0.451289, "home_country_share": 0.358413, "months_present": 83, "name": "echopress.com", "number_only_addresses": false},
-  {"id": "ilpiccolo-net", "host": "ilpiccolo.net", "url_regex": null, "selected_by": "rule", "items_about_city": 5145, "home_share": 0.948737, "home_country_share": 0.877301, "months_present": 42, "name": "ilpiccolo.net", "number_only_addresses": false},
-  {"id": "kalb-com", "host": "kalb.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4175, "home_share": 0.420316, "home_country_share": 0.372386, "months_present": 51, "name": "kalb.com", "number_only_addresses": false},
-  {"id": "alextimes-com", "host": "alextimes.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2115, "home_share": 0.938748, "home_country_share": 0.893914, "months_present": 53, "name": "alextimes.com", "number_only_addresses": false},
-  {"id": "connectionnewspapers-com", "host": "connectionnewspapers.com", "url_regex": null, "selected_by": "rule", "items_about_city": 1940, "home_share": 0.390107, "home_country_share": 0.322404, "months_present": 47, "name": "connectionnewspapers.com", "number_only_addresses": false}
- ],
+ "alexandria": [],
  "algiers": [
   {"id": "aps-dz", "host": "aps.dz", "url_regex": null, "selected_by": "rule", "items_about_city": 18170, "home_share": 0.413095, "home_country_share": 0.769164, "months_present": 81, "name": "aps.dz", "number_only_addresses": false},
   {"id": "lecourrier-dalgerie-com", "host": "lecourrier-dalgerie.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7325, "home_share": 0.372432, "home_country_share": 0.713842, "months_present": 82, "name": "lecourrier-dalgerie.com", "number_only_addresses": false},
@@ -265,7 +259,6 @@
   {"id": "salemnews-com", "host": "salemnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6728, "home_share": 0.431448, "home_country_share": 0.917621, "months_present": 81, "name": "salemnews.com", "number_only_addresses": false},
   {"id": "dotnews-com", "host": "dotnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5879, "home_share": 0.931696, "home_country_share": 0.970862, "months_present": 83, "name": "dotnews.com", "number_only_addresses": false},
   {"id": "newburyportnews-com", "host": "newburyportnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5234, "home_share": 0.340733, "home_country_share": 0.813746, "months_present": 81, "name": "newburyportnews.com", "number_only_addresses": false},
-  {"id": "gazettenet-com", "host": "gazettenet.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5103, "home_share": 0.279448, "home_country_share": 0.920408, "months_present": 83, "name": "gazettenet.com", "number_only_addresses": false},
   {"id": "wror-com", "host": "wror.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4758, "home_share": 0.430043, "home_country_share": 0.909763, "months_present": 56, "name": "wror.com", "number_only_addresses": false}
  ],
  "brasilia": [
@@ -399,14 +392,9 @@
   {"id": "fox32chicago-com", "host": "fox32chicago.com", "url_regex": null, "selected_by": "rule", "items_about_city": 44005, "home_share": 0.622877, "home_country_share": 0.967147, "months_present": 83, "name": "fox32chicago.com", "number_only_addresses": false},
   {"id": "abc7chicago-com", "host": "abc7chicago.com", "url_regex": null, "selected_by": "rule", "items_about_city": 35342, "home_share": 0.491366, "home_country_share": 0.949675, "months_present": 60, "name": "abc7chicago.com", "number_only_addresses": false},
   {"id": "dailyherald-com", "host": "dailyherald.com", "url_regex": null, "selected_by": "rule", "items_about_city": 21494, "home_share": 0.321608, "home_country_share": 0.843025, "months_present": 70, "name": "dailyherald.com", "number_only_addresses": false},
-  {"id": "bleachernation-com", "host": "bleachernation.com", "url_regex": null, "selected_by": "rule", "items_about_city": 20046, "home_share": 0.70322, "home_country_share": 0.973753, "months_present": 63, "name": "bleachernation.com", "number_only_addresses": false},
-  {"id": "pantagraph-com", "host": "pantagraph.com", "url_regex": null, "selected_by": "rule", "items_about_city": 13859, "home_share": 0.273682, "home_country_share": 0.903608, "months_present": 70, "name": "pantagraph.com", "number_only_addresses": false},
   {"id": "chicagobusiness-com", "host": "chicagobusiness.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10015, "home_share": 0.851037, "home_country_share": 0.953209, "months_present": 61, "name": "chicagobusiness.com", "number_only_addresses": false},
   {"id": "capitolfax-com", "host": "capitolfax.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8959, "home_share": 0.750964, "home_country_share": 0.994077, "months_present": 83, "name": "capitolfax.com", "number_only_addresses": false},
-  {"id": "thesouthern-com", "host": "thesouthern.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8571, "home_share": 0.264195, "home_country_share": 0.8893, "months_present": 48, "name": "thesouthern.com", "number_only_addresses": false},
   {"id": "wttw-com", "host": "wttw.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8566, "home_share": 0.784792, "home_country_share": 0.976972, "months_present": 48, "name": "wttw.com", "number_only_addresses": false},
-  {"id": "bleedcubbieblue-com", "host": "bleedcubbieblue.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6519, "home_share": 0.670817, "home_country_share": 0.961756, "months_present": 83, "name": "bleedcubbieblue.com", "number_only_addresses": false},
-  {"id": "cubbiescrib-com", "host": "cubbiescrib.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6118, "home_share": 0.981078, "home_country_share": 0.995112, "months_present": 45, "name": "cubbiescrib.com", "number_only_addresses": false},
   {"id": "cities929-com", "host": "cities929.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5402, "home_share": 0.538048, "home_country_share": 0.996374, "months_present": 79, "name": "cities929.com", "number_only_addresses": false}
  ],
  "chisinau": [
@@ -427,13 +415,10 @@
  "ciudad-juarez": [
   {"id": "diario-mx", "host": "diario.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 66821, "home_share": 0.456128, "home_country_share": 0.747602, "months_present": 83, "name": "diario.mx", "number_only_addresses": false},
   {"id": "puentelibre-mx", "host": "puentelibre.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 39788, "home_share": 0.394354, "home_country_share": 0.754219, "months_present": 83, "name": "puentelibre.mx", "number_only_addresses": false},
-  {"id": "eldiariodechihuahua-mx", "host": "eldiariodechihuahua.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 32848, "home_share": 0.250454, "home_country_share": 0.76689, "months_present": 83, "name": "eldiariodechihuahua.mx", "number_only_addresses": false},
   {"id": "nortedigital-mx", "host": "nortedigital.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 21063, "home_share": 0.789823, "home_country_share": 0.908489, "months_present": 49, "name": "nortedigital.mx", "number_only_addresses": false},
   {"id": "tiempo-com-mx", "host": "tiempo.com.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 20981, "home_share": 0.251179, "home_country_share": 0.734178, "months_present": 83, "name": "tiempo.com.mx", "number_only_addresses": false},
   {"id": "calibre800-com", "host": "calibre800.com", "url_regex": null, "selected_by": "rule", "items_about_city": 19035, "home_share": 0.431222, "home_country_share": 0.745503, "months_present": 57, "name": "calibre800.com", "number_only_addresses": false},
   {"id": "juarezhoy-com-mx", "host": "juarezhoy.com.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 11849, "home_share": 0.520515, "home_country_share": 0.764054, "months_present": 82, "name": "juarezhoy.com.mx", "number_only_addresses": false},
-  {"id": "elheraldodechihuahua-com-mx", "host": "elheraldodechihuahua.com.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 9901, "home_share": 0.292808, "home_country_share": 0.855208, "months_present": 52, "name": "elheraldodechihuahua.com.mx", "number_only_addresses": false},
-  {"id": "entrelineas-com-mx", "host": "entrelineas.com.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 8121, "home_share": 0.252896, "home_country_share": 0.728863, "months_present": 45, "name": "entrelineas.com.mx", "number_only_addresses": false},
   {"id": "laparadadigital-com", "host": "laparadadigital.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3025, "home_share": 0.348382, "home_country_share": 0.801736, "months_present": 47, "name": "laparadadigital.com", "number_only_addresses": false},
   {"id": "masnoticias-net", "host": "masnoticias.net", "url_regex": null, "selected_by": "rule", "items_about_city": 1817, "home_share": 0.404948, "home_country_share": 0.825578, "months_present": 42, "name": "masnoticias.net", "number_only_addresses": false}
  ],
@@ -517,19 +502,14 @@
  "dallas": [
   {"id": "dallasnews-com", "host": "dallasnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 30210, "home_share": 0.684103, "home_country_share": 0.926953, "months_present": 59, "name": "dallasnews.com", "number_only_addresses": false},
   {"id": "nbcdfw-com", "host": "nbcdfw.com", "url_regex": null, "selected_by": "rule", "items_about_city": 29978, "home_share": 0.32706, "home_country_share": 0.882963, "months_present": 83, "name": "nbcdfw.com", "number_only_addresses": false},
-  {"id": "bloggingtheboys-com", "host": "bloggingtheboys.com", "url_regex": null, "selected_by": "rule", "items_about_city": 17507, "home_share": 0.967344, "home_country_share": 0.994551, "months_present": 83, "name": "bloggingtheboys.com", "number_only_addresses": false},
   {"id": "wfaa-com", "host": "wfaa.com", "url_regex": null, "selected_by": "rule", "items_about_city": 16924, "home_share": 0.367107, "home_country_share": 0.952404, "months_present": 78, "name": "wfaa.com", "number_only_addresses": false},
   {"id": "fox4news-com", "host": "fox4news.com", "url_regex": null, "selected_by": "rule", "items_about_city": 15983, "home_share": 0.324048, "home_country_share": 0.973991, "months_present": 83, "name": "fox4news.com", "number_only_addresses": false},
   {"id": "dmagazine-com", "host": "dmagazine.com", "url_regex": null, "selected_by": "rule", "items_about_city": 11374, "home_share": 0.908249, "home_country_share": 0.976671, "months_present": 63, "name": "dmagazine.com", "number_only_addresses": false},
   {"id": "keranews-org", "host": "keranews.org", "url_regex": null, "selected_by": "rule", "items_about_city": 7551, "home_share": 0.434415, "home_country_share": 0.96776, "months_present": 81, "name": "keranews.org", "number_only_addresses": false},
   {"id": "dallasobserver-com", "host": "dallasobserver.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7211, "home_share": 0.902955, "home_country_share": 0.97706, "months_present": 51, "name": "dallasobserver.com", "number_only_addresses": false},
-  {"id": "mavsmoneyball-com", "host": "mavsmoneyball.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6378, "home_share": 0.955935, "home_country_share": 0.990707, "months_present": 83, "name": "mavsmoneyball.com", "number_only_addresses": false},
-  {"id": "thelandryhat-com", "host": "thelandryhat.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6240, "home_share": 0.997761, "home_country_share": 0.999841, "months_present": 45, "name": "thelandryhat.com", "number_only_addresses": false},
-  {"id": "dallascowboys-com", "host": "dallascowboys.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5370, "home_share": 0.79052, "home_country_share": 0.981109, "months_present": 82, "name": "dallascowboys.com", "number_only_addresses": false},
   {"id": "dallasvoice-com", "host": "dallasvoice.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4264, "home_share": 0.751366, "home_country_share": 0.961128, "months_present": 83, "name": "dallasvoice.com", "number_only_addresses": false},
   {"id": "focusdailynews-com", "host": "focusdailynews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2764, "home_share": 0.58796, "home_country_share": 0.968391, "months_present": 57, "name": "focusdailynews.com", "number_only_addresses": false},
-  {"id": "polkio-com", "host": "polkio.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2494, "home_share": 0.292792, "home_country_share": 0.827814, "months_present": 63, "name": "polkio.com", "number_only_addresses": false},
-  {"id": "bigblueview-com", "host": "bigblueview.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2382, "home_share": 0.291269, "home_country_share": 0.975753, "months_present": 46, "name": "bigblueview.com", "number_only_addresses": false}
+  {"id": "polkio-com", "host": "polkio.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2494, "home_share": 0.292792, "home_country_share": 0.827814, "months_present": 63, "name": "polkio.com", "number_only_addresses": false}
  ],
  "delhi": [
   {"id": "jagran-com", "host": "jagran.com", "url_regex": null, "selected_by": "rule", "items_about_city": 228251, "home_share": 0.498773, "home_country_share": 0.929248, "months_present": 83, "name": "jagran.com", "number_only_addresses": false},
@@ -551,12 +531,9 @@
  "denver": [
   {"id": "denverpost-com", "host": "denverpost.com", "url_regex": null, "selected_by": "rule", "items_about_city": 22907, "home_share": 0.540476, "home_country_share": 0.968518, "months_present": 64, "name": "denverpost.com", "number_only_addresses": false},
   {"id": "9news-com", "host": "9news.com", "url_regex": null, "selected_by": "rule", "items_about_city": 14834, "home_share": 0.39006, "home_country_share": 0.939925, "months_present": 69, "name": "9news.com", "number_only_addresses": false},
-  {"id": "milehighreport-com", "host": "milehighreport.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10164, "home_share": 0.933248, "home_country_share": 0.992892, "months_present": 83, "name": "milehighreport.com", "number_only_addresses": false},
   {"id": "westword-com", "host": "westword.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9957, "home_share": 0.883574, "home_country_share": 0.978035, "months_present": 53, "name": "westword.com", "number_only_addresses": false},
-  {"id": "predominantlyorange-com", "host": "predominantlyorange.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8039, "home_share": 0.986744, "home_country_share": 0.999269, "months_present": 45, "name": "predominantlyorange.com", "number_only_addresses": false},
   {"id": "999thepoint-com", "host": "999thepoint.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5680, "home_share": 0.340303, "home_country_share": 0.970105, "months_present": 83, "name": "999thepoint.com", "number_only_addresses": false},
   {"id": "cpr-org", "host": "cpr.org", "url_regex": null, "selected_by": "rule", "items_about_city": 4723, "home_share": 0.54138, "home_country_share": 0.983672, "months_present": 55, "name": "cpr.org", "number_only_addresses": false},
-  {"id": "denverbroncos-com", "host": "denverbroncos.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4313, "home_share": 0.921581, "home_country_share": 0.993108, "months_present": 71, "name": "denverbroncos.com", "number_only_addresses": false},
   {"id": "businessden-com", "host": "businessden.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4095, "home_share": 0.913655, "home_country_share": 0.977278, "months_present": 69, "name": "businessden.com", "number_only_addresses": false},
   {"id": "5280-com", "host": "5280.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3429, "home_share": 0.755619, "home_country_share": 0.987062, "months_present": 75, "name": "5280.com", "number_only_addresses": false},
   {"id": "kuvo-org", "host": "kuvo.org", "url_regex": null, "selected_by": "rule", "items_about_city": 3171, "home_share": 0.699846, "home_country_share": 0.920387, "months_present": 60, "name": "kuvo.org", "number_only_addresses": false},
@@ -673,17 +650,13 @@
  ],
  "harare": [
   {"id": "herald-co-zw", "host": "herald.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 17946, "home_share": 0.407086, "home_country_share": 0.8569, "months_present": 61, "name": "herald.co.zw", "number_only_addresses": false},
-  {"id": "bulawayo24-com", "host": "bulawayo24.com", "url_regex": null, "selected_by": "rule", "items_about_city": 12935, "home_share": 0.385947, "home_country_share": 0.940632, "months_present": 47, "name": "bulawayo24.com", "number_only_addresses": false},
   {"id": "thezimbabwemail-com", "host": "thezimbabwemail.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10283, "home_share": 0.456921, "home_country_share": 0.735193, "months_present": 82, "name": "thezimbabwemail.com", "number_only_addresses": false},
-  {"id": "chronicle-co-zw", "host": "chronicle.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 9364, "home_share": 0.285549, "home_country_share": 0.912626, "months_present": 61, "name": "chronicle.co.zw", "number_only_addresses": false},
   {"id": "newzimbabwe-com", "host": "newzimbabwe.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8935, "home_share": 0.395284, "home_country_share": 0.861404, "months_present": 83, "name": "newzimbabwe.com", "number_only_addresses": false},
   {"id": "newsday-co-zw", "host": "newsday.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 8374, "home_share": 0.461657, "home_country_share": 0.908308, "months_present": 56, "name": "newsday.co.zw", "number_only_addresses": false},
-  {"id": "wmdt-com", "host": "wmdt.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7034, "home_share": 0.410409, "home_country_share": 0.319755, "months_present": 83, "name": "wmdt.com", "number_only_addresses": false},
   {"id": "zimbabwesituation-com", "host": "zimbabwesituation.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5248, "home_share": 0.501337, "home_country_share": 0.984958, "months_present": 74, "name": "zimbabwesituation.com", "number_only_addresses": false},
   {"id": "thestandard-co-zw", "host": "thestandard.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 4902, "home_share": 0.419836, "home_country_share": 0.851014, "months_present": 56, "name": "thestandard.co.zw", "number_only_addresses": false},
   {"id": "sundaymail-co-zw", "host": "sundaymail.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 3878, "home_share": 0.453567, "home_country_share": 0.865102, "months_present": 60, "name": "sundaymail.co.zw", "number_only_addresses": false},
   {"id": "nehandaradio-com", "host": "nehandaradio.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3832, "home_share": 0.401846, "home_country_share": 0.751792, "months_present": 57, "name": "nehandaradio.com", "number_only_addresses": false},
-  {"id": "sundaynews-co-zw", "host": "sundaynews.co.zw", "url_regex": null, "selected_by": "rule", "items_about_city": 2677, "home_share": 0.281375, "home_country_share": 0.793195, "months_present": 60, "name": "sundaynews.co.zw", "number_only_addresses": false},
   {"id": "thezimbabwean-co", "host": "thezimbabwean.co", "url_regex": null, "selected_by": "rule", "items_about_city": 2390, "home_share": 0.52229, "home_country_share": 0.962642, "months_present": 44, "name": "thezimbabwean.co", "number_only_addresses": false}
  ],
  "havana": [
@@ -741,8 +714,7 @@
   {"id": "houstonherald-com", "host": "houstonherald.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3726, "home_share": 0.512799, "home_country_share": 0.929493, "months_present": 58, "name": "houstonherald.com", "number_only_addresses": false},
   {"id": "texasmonthly-com", "host": "texasmonthly.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3564, "home_share": 0.478389, "home_country_share": 0.98623, "months_present": 59, "name": "texasmonthly.com", "number_only_addresses": false},
   {"id": "gilmermirror-com", "host": "gilmermirror.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3275, "home_share": 0.280058, "home_country_share": 0.989129, "months_present": 82, "name": "gilmermirror.com", "number_only_addresses": false},
-  {"id": "texastribune-org", "host": "texastribune.org", "url_regex": null, "selected_by": "rule", "items_about_city": 3037, "home_share": 0.416541, "home_country_share": 0.999119, "months_present": 61, "name": "texastribune.org", "number_only_addresses": false},
-  {"id": "climbingtalshill-com", "host": "climbingtalshill.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2695, "home_share": 0.949947, "home_country_share": 0.994882, "months_present": 45, "name": "climbingtalshill.com", "number_only_addresses": false}
+  {"id": "texastribune-org", "host": "texastribune.org", "url_regex": null, "selected_by": "rule", "items_about_city": 3037, "home_share": 0.416541, "home_country_share": 0.999119, "months_present": 61, "name": "texastribune.org", "number_only_addresses": false}
  ],
  "hyderabad-in": [
   {"id": "siasat-com", "host": "siasat.com", "url_regex": null, "selected_by": "rule", "items_about_city": 52027, "home_share": 0.328582, "home_country_share": 0.827472, "months_present": 62, "name": "siasat.com", "number_only_addresses": false},
@@ -944,7 +916,6 @@
   {"id": "ynaija-com", "host": "ynaija.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2661, "home_share": 0.483203, "home_country_share": 0.931762, "months_present": 66, "name": "ynaija.com", "number_only_addresses": false}
  ],
  "las-vegas": [
-  {"id": "silverandblackpride-com", "host": "silverandblackpride.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9344, "home_share": 0.888213, "home_country_share": 0.990706, "months_present": 80, "name": "silverandblackpride.com", "number_only_addresses": false},
   {"id": "reviewjournal-com", "host": "reviewjournal.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9241, "home_share": 0.383333, "home_country_share": 0.944865, "months_present": 44, "name": "reviewjournal.com", "number_only_addresses": false},
   {"id": "fox5vegas-com", "host": "fox5vegas.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5337, "home_share": 0.430438, "home_country_share": 0.939241, "months_present": 63, "name": "fox5vegas.com", "number_only_addresses": false},
   {"id": "nevadabusiness-com", "host": "nevadabusiness.com", "url_regex": null, "selected_by": "rule", "items_about_city": 1720, "home_share": 0.375218, "home_country_share": 0.980068, "months_present": 46, "name": "nevadabusiness.com", "number_only_addresses": false},
@@ -968,14 +939,12 @@
   {"id": "malawivoice-com", "host": "malawivoice.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3670, "home_share": 0.416289, "home_country_share": 0.970546, "months_present": 74, "name": "malawivoice.com", "number_only_addresses": false}
  ],
  "lima": [
-  {"id": "limaohio-com", "host": "limaohio.com", "url_regex": null, "selected_by": "rule", "items_about_city": 14186, "home_share": 0.5847, "home_country_share": 0.521631, "months_present": 53, "name": "limaohio.com", "number_only_addresses": false},
   {"id": "panamericana-pe", "host": "panamericana.pe", "url_regex": null, "selected_by": "rule", "items_about_city": 10685, "home_share": 0.251229, "home_country_share": 0.74079, "months_present": 83, "name": "panamericana.pe", "number_only_addresses": false},
   {"id": "andina-pe", "host": "andina.pe", "url_regex": null, "selected_by": "rule", "items_about_city": 8768, "home_share": 0.866489, "home_country_share": 0.98461, "months_present": 54, "name": "andina.pe", "number_only_addresses": false},
   {"id": "expreso-com-pe", "host": "expreso.com.pe", "url_regex": null, "selected_by": "rule", "items_about_city": 7118, "home_share": 0.307407, "home_country_share": 0.787021, "months_present": 48, "name": "expreso.com.pe", "number_only_addresses": false},
   {"id": "tvperu-gob-pe", "host": "tvperu.gob.pe", "url_regex": null, "selected_by": "rule", "items_about_city": 5778, "home_share": 0.330209, "home_country_share": 0.852333, "months_present": 63, "name": "tvperu.gob.pe", "number_only_addresses": false},
   {"id": "radionacional-com-pe", "host": "radionacional.com.pe", "url_regex": null, "selected_by": "rule", "items_about_city": 5019, "home_share": 0.327547, "home_country_share": 0.796713, "months_present": 46, "name": "radionacional.com.pe", "number_only_addresses": false},
-  {"id": "peruinforma-com", "host": "peruinforma.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3609, "home_share": 0.29442, "home_country_share": 0.818132, "months_present": 61, "name": "peruinforma.com", "number_only_addresses": false},
-  {"id": "aliran-com", "host": "aliran.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3378, "home_share": 0.959387, "home_country_share": 0.921462, "months_present": 46, "name": "aliran.com", "number_only_addresses": false}
+  {"id": "peruinforma-com", "host": "peruinforma.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3609, "home_share": 0.29442, "home_country_share": 0.818132, "months_present": 61, "name": "peruinforma.com", "number_only_addresses": false}
  ],
  "lisbon": [
   {"id": "sapo-pt", "host": "sapo.pt", "url_regex": null, "selected_by": "rule", "items_about_city": 106996, "home_share": 0.355997, "home_country_share": 0.703606, "months_present": 83, "name": "sapo.pt", "number_only_addresses": false},
@@ -1049,16 +1018,12 @@
   {"id": "diariosigloxxi-com", "host": "diariosigloxxi.com", "url_regex": null, "selected_by": "rule", "items_about_city": 119726, "home_share": 0.379962, "home_country_share": 0.695362, "months_present": 83, "name": "diariosigloxxi.com", "number_only_addresses": false},
   {"id": "notimerica-com", "host": "notimerica.com", "url_regex": null, "selected_by": "rule", "items_about_city": 39179, "home_share": 0.468856, "home_country_share": 0.494713, "months_present": 77, "name": "notimerica.com", "number_only_addresses": false},
   {"id": "marca-com", "host": "marca.com", "url_regex": null, "selected_by": "rule", "items_about_city": 32438, "home_share": 0.259307, "home_country_share": 0.563812, "months_present": 83, "name": "marca.com", "number_only_addresses": false},
-  {"id": "estadiodeportivo-com", "host": "estadiodeportivo.com", "url_regex": null, "selected_by": "rule", "items_about_city": 21946, "home_share": 0.253922, "home_country_share": 0.653925, "months_present": 78, "name": "estadiodeportivo.com", "number_only_addresses": false},
   {"id": "lasexta-com", "host": "lasexta.com", "url_regex": null, "selected_by": "rule", "items_about_city": 19908, "home_share": 0.328802, "home_country_share": 0.631218, "months_present": 83, "name": "lasexta.com", "number_only_addresses": false},
   {"id": "vozpopuli-com", "host": "vozpopuli.com", "url_regex": null, "selected_by": "rule", "items_about_city": 17571, "home_share": 0.261007, "home_country_share": 0.763468, "months_present": 80, "name": "vozpopuli.com", "number_only_addresses": false},
-  {"id": "teamtalk-com", "host": "teamtalk.com", "url_regex": null, "selected_by": "rule", "items_about_city": 15455, "home_share": 0.252467, "home_country_share": 0.422514, "months_present": 83, "name": "teamtalk.com", "number_only_addresses": false},
   {"id": "libertaddigital-com", "host": "libertaddigital.com", "url_regex": null, "selected_by": "rule", "items_about_city": 14883, "home_share": 0.270851, "home_country_share": 0.737887, "months_present": 71, "name": "libertaddigital.com", "number_only_addresses": false},
   {"id": "madridiario-es", "host": "madridiario.es", "url_regex": null, "selected_by": "rule", "items_about_city": 13689, "home_share": 0.782452, "home_country_share": 0.890877, "months_present": 58, "name": "madridiario.es", "number_only_addresses": false},
   {"id": "donbalon-com", "host": "donbalon.com", "url_regex": null, "selected_by": "rule", "items_about_city": 13211, "home_share": 0.476467, "home_country_share": 0.643271, "months_present": 73, "name": "donbalon.com", "number_only_addresses": false},
   {"id": "elplural-com", "host": "elplural.com", "url_regex": null, "selected_by": "rule", "items_about_city": 12604, "home_share": 0.28852, "home_country_share": 0.795481, "months_present": 62, "name": "elplural.com", "number_only_addresses": false},
-  {"id": "managingmadrid-com", "host": "managingmadrid.com", "url_regex": null, "selected_by": "rule", "items_about_city": 12127, "home_share": 0.980197, "home_country_share": 0.978661, "months_present": 83, "name": "managingmadrid.com", "number_only_addresses": false},
-  {"id": "fotbolti-net", "host": "fotbolti.net", "url_regex": null, "selected_by": "rule", "items_about_city": 10590, "home_share": 0.322257, "home_country_share": 0.347354, "months_present": 53, "name": "fotbolti.net", "number_only_addresses": false},
   {"id": "cadenaser-com", "host": "cadenaser.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9854, "home_share": 0.259699, "home_country_share": 0.720088, "months_present": 45, "name": "cadenaser.com", "number_only_addresses": false},
   {"id": "elconfidencialdigital-com", "host": "elconfidencialdigital.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9575, "home_share": 0.26392, "home_country_share": 0.769838, "months_present": 77, "name": "elconfidencialdigital.com", "number_only_addresses": false}
  ],
@@ -1308,7 +1273,6 @@
   {"id": "parisguardian-com", "host": "parisguardian.com", "url_regex": null, "selected_by": "rule", "items_about_city": 20241, "home_share": 0.336766, "home_country_share": 0.677079, "months_present": 65, "name": "parisguardian.com", "number_only_addresses": false},
   {"id": "canal-supporters-com", "host": "canal-supporters.com", "url_regex": null, "selected_by": "rule", "items_about_city": 11198, "home_share": 0.799857, "home_country_share": 0.8379, "months_present": 72, "name": "canal-supporters.com", "number_only_addresses": false},
   {"id": "foot01-com", "host": "foot01.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9760, "home_share": 0.309979, "home_country_share": 0.737046, "months_present": 79, "name": "foot01.com", "number_only_addresses": false},
-  {"id": "wwd-com", "host": "wwd.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9476, "home_share": 0.324298, "home_country_share": 0.328613, "months_present": 55, "name": "wwd.com", "number_only_addresses": false},
   {"id": "gala-fr", "host": "gala.fr", "url_regex": null, "selected_by": "rule", "items_about_city": 8449, "home_share": 0.262636, "home_country_share": 0.601176, "months_present": 55, "name": "gala.fr", "number_only_addresses": false},
   {"id": "purepeople-com", "host": "purepeople.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7684, "home_share": 0.281362, "home_country_share": 0.697949, "months_present": 83, "name": "purepeople.com", "number_only_addresses": false},
   {"id": "femmeactuelle-fr", "host": "femmeactuelle.fr", "url_regex": null, "selected_by": "rule", "items_about_city": 6894, "home_share": 0.298856, "home_country_share": 0.771579, "months_present": 76, "name": "femmeactuelle.fr", "number_only_addresses": false},
@@ -1338,12 +1302,9 @@
   {"id": "pottsmerc-com", "host": "pottsmerc.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8937, "home_share": 0.313304, "home_country_share": 0.910609, "months_present": 66, "name": "pottsmerc.com", "number_only_addresses": false},
   {"id": "timesherald-com", "host": "timesherald.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8390, "home_share": 0.323826, "home_country_share": 0.903319, "months_present": 66, "name": "timesherald.com", "number_only_addresses": false},
   {"id": "thereporteronline-com", "host": "thereporteronline.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8385, "home_share": 0.355673, "home_country_share": 0.91092, "months_present": 66, "name": "thereporteronline.com", "number_only_addresses": false},
-  {"id": "bleedinggreennation-com", "host": "bleedinggreennation.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7050, "home_share": 0.804427, "home_country_share": 0.972664, "months_present": 82, "name": "bleedinggreennation.com", "number_only_addresses": false},
-  {"id": "insidetheiggles-com", "host": "insidetheiggles.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6983, "home_share": 0.951103, "home_country_share": 0.995059, "months_present": 45, "name": "insidetheiggles.com", "number_only_addresses": false},
   {"id": "wmgk-com", "host": "wmgk.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5401, "home_share": 0.496187, "home_country_share": 0.908847, "months_present": 50, "name": "wmgk.com", "number_only_addresses": false}
  ],
  "phoenix": [
-  {"id": "ifeng-com", "host": "ifeng.com", "url_regex": null, "selected_by": "rule", "items_about_city": 390181, "home_share": 0.5939, "home_country_share": 0.681841, "months_present": 83, "name": "ifeng.com", "number_only_addresses": true},
   {"id": "fox10phoenix-com", "host": "fox10phoenix.com", "url_regex": null, "selected_by": "rule", "items_about_city": 22171, "home_share": 0.326553, "home_country_share": 0.945884, "months_present": 83, "name": "fox10phoenix.com", "number_only_addresses": false},
   {"id": "ktar-com", "host": "ktar.com", "url_regex": null, "selected_by": "rule", "items_about_city": 20251, "home_share": 0.428747, "home_country_share": 0.977216, "months_present": 51, "name": "ktar.com", "number_only_addresses": false},
   {"id": "azfamily-com", "host": "azfamily.com", "url_regex": null, "selected_by": "rule", "items_about_city": 18980, "home_share": 0.582924, "home_country_share": 0.967064, "months_present": 71, "name": "azfamily.com", "number_only_addresses": false},
@@ -1352,11 +1313,9 @@
   {"id": "azcentral-com", "host": "azcentral.com", "url_regex": null, "selected_by": "rule", "items_about_city": 13687, "home_share": 0.339603, "home_country_share": 0.977241, "months_present": 45, "name": "azcentral.com", "number_only_addresses": false},
   {"id": "kjzz-org", "host": "kjzz.org", "url_regex": null, "selected_by": "rule", "items_about_city": 8680, "home_share": 0.350056, "home_country_share": 0.928523, "months_present": 83, "name": "kjzz.org", "number_only_addresses": false},
   {"id": "azbigmedia-com", "host": "azbigmedia.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7136, "home_share": 0.770876, "home_country_share": 0.977806, "months_present": 61, "name": "azbigmedia.com", "number_only_addresses": false},
-  {"id": "brightsideofthesun-com", "host": "brightsideofthesun.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7032, "home_share": 0.96276, "home_country_share": 0.988682, "months_present": 83, "name": "brightsideofthesun.com", "number_only_addresses": false},
   {"id": "phoenixnewtimes-com", "host": "phoenixnewtimes.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6336, "home_share": 0.920395, "home_country_share": 0.978531, "months_present": 54, "name": "phoenixnewtimes.com", "number_only_addresses": false},
   {"id": "azpbs-org", "host": "azpbs.org", "url_regex": null, "selected_by": "rule", "items_about_city": 4248, "home_share": 0.695026, "home_country_share": 0.989597, "months_present": 75, "name": "azpbs.org", "number_only_addresses": false},
   {"id": "arizonadailyindependent-com", "host": "arizonadailyindependent.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3652, "home_share": 0.525392, "home_country_share": 0.980571, "months_present": 65, "name": "arizonadailyindependent.com", "number_only_addresses": false},
-  {"id": "valleyofthesuns-com", "host": "valleyofthesuns.com", "url_regex": null, "selected_by": "rule", "items_about_city": 3345, "home_share": 0.991699, "home_country_share": 0.999115, "months_present": 45, "name": "valleyofthesuns.com", "number_only_addresses": false},
   {"id": "ahwatukee-com", "host": "ahwatukee.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2145, "home_share": 0.846154, "home_country_share": 0.971679, "months_present": 58, "name": "ahwatukee.com", "number_only_addresses": false}
  ],
  "portland": [
@@ -1451,9 +1410,7 @@
   {"id": "spbvedomosti-ru", "host": "spbvedomosti.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 24362, "home_share": 0.834372, "home_country_share": 0.96112, "months_present": 63, "name": "spbvedomosti.ru", "number_only_addresses": false},
   {"id": "metronews-ru", "host": "metronews.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 17995, "home_share": 0.522473, "home_country_share": 0.867302, "months_present": 83, "name": "metronews.ru", "number_only_addresses": false},
   {"id": "saint-petersburg-ru", "host": "saint-petersburg.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 15279, "home_share": 0.921588, "home_country_share": 0.961514, "months_present": 83, "name": "saint-petersburg.ru", "number_only_addresses": true},
-  {"id": "tbnweekly-com", "host": "tbnweekly.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2979, "home_share": 0.452049, "home_country_share": 0.349098, "months_present": 71, "name": "tbnweekly.com", "number_only_addresses": false},
-  {"id": "lenpravda-ru", "host": "lenpravda.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 2521, "home_share": 0.467978, "home_country_share": 0.931624, "months_present": 69, "name": "lenpravda.ru", "number_only_addresses": true},
-  {"id": "progress-index-com", "host": "progress-index.com", "url_regex": null, "selected_by": "rule", "items_about_city": 2268, "home_share": 0.553171, "home_country_share": 0.543375, "months_present": 42, "name": "progress-index.com", "number_only_addresses": false}
+  {"id": "lenpravda-ru", "host": "lenpravda.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 2521, "home_share": 0.467978, "home_country_share": 0.931624, "months_present": 69, "name": "lenpravda.ru", "number_only_addresses": true}
  ],
  "saltillo": [
   {"id": "zocalo-com-mx", "host": "zocalo.com.mx", "url_regex": null, "selected_by": "rule", "items_about_city": 379615, "home_share": 0.917842, "home_country_share": 0.966743, "months_present": 83, "name": "zocalo.com.mx", "number_only_addresses": false},
@@ -1478,8 +1435,6 @@
   {"id": "news4sanantonio-com", "host": "news4sanantonio.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10812, "home_share": 0.306306, "home_country_share": 0.95755, "months_present": 42, "name": "news4sanantonio.com", "number_only_addresses": false},
   {"id": "sacurrent-com", "host": "sacurrent.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9016, "home_share": 0.778382, "home_country_share": 0.959632, "months_present": 72, "name": "sacurrent.com", "number_only_addresses": false},
   {"id": "tpr-org", "host": "tpr.org", "url_regex": null, "selected_by": "rule", "items_about_city": 8058, "home_share": 0.365078, "home_country_share": 0.906547, "months_present": 83, "name": "tpr.org", "number_only_addresses": false},
-  {"id": "poundingtherock-com", "host": "poundingtherock.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5954, "home_share": 0.852886, "home_country_share": 0.971896, "months_present": 82, "name": "poundingtherock.com", "number_only_addresses": false},
-  {"id": "airalamo-com", "host": "airalamo.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4489, "home_share": 0.96871, "home_country_share": 0.98381, "months_present": 44, "name": "airalamo.com", "number_only_addresses": false},
   {"id": "herald-zeitung-com", "host": "herald-zeitung.com", "url_regex": null, "selected_by": "rule", "items_about_city": 1789, "home_share": 0.254589, "home_country_share": 0.926877, "months_present": 54, "name": "herald-zeitung.com", "number_only_addresses": false}
  ],
  "san-diego": [
@@ -1507,12 +1462,10 @@
   {"id": "eastbaytimes-com", "host": "eastbaytimes.com", "url_regex": null, "selected_by": "rule", "items_about_city": 15479, "home_share": 0.328439, "home_country_share": 0.910043, "months_present": 45, "name": "eastbaytimes.com", "number_only_addresses": false},
   {"id": "abc7news-com", "host": "abc7news.com", "url_regex": null, "selected_by": "rule", "items_about_city": 13744, "home_share": 0.280158, "home_country_share": 0.929099, "months_present": 60, "name": "abc7news.com", "number_only_addresses": false},
   {"id": "ebar-com", "host": "ebar.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10363, "home_share": 0.729019, "home_country_share": 0.968114, "months_present": 61, "name": "ebar.com", "number_only_addresses": true},
-  {"id": "ninersnation-com", "host": "ninersnation.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10152, "home_share": 0.871267, "home_country_share": 0.983817, "months_present": 83, "name": "ninersnation.com", "number_only_addresses": false},
   {"id": "sfexaminer-com", "host": "sfexaminer.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9424, "home_share": 0.743452, "home_country_share": 0.96637, "months_present": 59, "name": "sfexaminer.com", "number_only_addresses": false},
   {"id": "sfist-com", "host": "sfist.com", "url_regex": null, "selected_by": "rule", "items_about_city": 9313, "home_share": 0.794625, "home_country_share": 0.947082, "months_present": 83, "name": "sfist.com", "number_only_addresses": false},
   {"id": "marinij-com", "host": "marinij.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8292, "home_share": 0.399441, "home_country_share": 0.931296, "months_present": 45, "name": "marinij.com", "number_only_addresses": false},
   {"id": "dailycal-org", "host": "dailycal.org", "url_regex": null, "selected_by": "rule", "items_about_city": 8083, "home_share": 0.711657, "home_country_share": 0.900076, "months_present": 80, "name": "dailycal.org", "number_only_addresses": false},
-  {"id": "ninernoise-com", "host": "ninernoise.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6339, "home_share": 0.996072, "home_country_share": 0.999843, "months_present": 45, "name": "ninernoise.com", "number_only_addresses": false},
   {"id": "missionlocal-org", "host": "missionlocal.org", "url_regex": null, "selected_by": "rule", "items_about_city": 5407, "home_share": 0.928081, "home_country_share": 0.94448, "months_present": 56, "name": "missionlocal.org", "number_only_addresses": false},
   {"id": "sfstation-com", "host": "sfstation.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4293, "home_share": 0.77927, "home_country_share": 0.857352, "months_present": 76, "name": "sfstation.com", "number_only_addresses": false}
  ],
@@ -1558,7 +1511,6 @@
   {"id": "faktor-ba", "host": "faktor.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 20748, "home_share": 0.423896, "home_country_share": 0.541807, "months_present": 65, "name": "faktor.ba", "number_only_addresses": false},
   {"id": "federalna-ba", "host": "federalna.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 19659, "home_share": 0.330159, "home_country_share": 0.446773, "months_present": 59, "name": "federalna.ba", "number_only_addresses": false},
   {"id": "24sata-info", "host": "24sata.info", "url_regex": null, "selected_by": "rule", "items_about_city": 7702, "home_share": 0.29351, "home_country_share": 0.396553, "months_present": 83, "name": "24sata.info", "number_only_addresses": false},
-  {"id": "rtvusk-ba", "host": "rtvusk.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 7183, "home_share": 0.542195, "home_country_share": 0.660388, "months_present": 61, "name": "rtvusk.ba", "number_only_addresses": false},
   {"id": "bosnjaci-net", "host": "bosnjaci.net", "url_regex": null, "selected_by": "rule", "items_about_city": 5933, "home_share": 0.816543, "home_country_share": 0.971128, "months_present": 77, "name": "bosnjaci.net", "number_only_addresses": true},
   {"id": "capital-ba", "host": "capital.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 3433, "home_share": 0.355788, "home_country_share": 0.454964, "months_present": 52, "name": "capital.ba", "number_only_addresses": false}
  ],
@@ -1611,7 +1563,6 @@
   {"id": "tradearabia-com", "host": "tradearabia.com", "url_regex": null, "selected_by": "rule", "items_about_city": 39813, "home_share": 0.430527, "home_country_share": 0.467072, "months_present": 83, "name": "tradearabia.com", "number_only_addresses": false},
   {"id": "zawya-com", "host": "zawya.com", "url_regex": null, "selected_by": "rule", "items_about_city": 36403, "home_share": 0.289315, "home_country_share": 0.304526, "months_present": 59, "name": "zawya.com", "number_only_addresses": false},
   {"id": "wam-ae", "host": "wam.ae", "url_regex": null, "selected_by": "rule", "items_about_city": 30534, "home_share": 0.483332, "home_country_share": 0.768575, "months_present": 47, "name": "wam.ae", "number_only_addresses": true},
-  {"id": "thenationalnews-com", "host": "thenationalnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 15844, "home_share": 0.304604, "home_country_share": 0.308503, "months_present": 54, "name": "thenationalnews.com", "number_only_addresses": false},
   {"id": "whatson-ae", "host": "whatson.ae", "url_regex": null, "selected_by": "rule", "items_about_city": 14934, "home_share": 0.815932, "home_country_share": 0.89427, "months_present": 77, "name": "whatson.ae", "number_only_addresses": false},
   {"id": "arabianbusiness-com", "host": "arabianbusiness.com", "url_regex": null, "selected_by": "rule", "items_about_city": 11752, "home_share": 0.511423, "home_country_share": 0.443104, "months_present": 51, "name": "arabianbusiness.com", "number_only_addresses": false},
   {"id": "gulftoday-ae", "host": "gulftoday.ae", "url_regex": null, "selected_by": "rule", "items_about_city": 10634, "home_share": 0.29183, "home_country_share": 0.372471, "months_present": 49, "name": "gulftoday.ae", "number_only_addresses": false},
@@ -1630,7 +1581,6 @@
   {"id": "sbr-com-sg", "host": "sbr.com.sg", "url_regex": null, "selected_by": "rule", "items_about_city": 13544, "home_share": 0.93821, "home_country_share": 0.873129, "months_present": 66, "name": "sbr.com.sg", "number_only_addresses": false},
   {"id": "mothership-sg", "host": "mothership.sg", "url_regex": null, "selected_by": "rule", "items_about_city": 10486, "home_share": 0.89916, "home_country_share": 0.857854, "months_present": 63, "name": "mothership.sg", "number_only_addresses": false},
   {"id": "marketing-interactive-com", "host": "marketing-interactive.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6399, "home_share": 0.634821, "home_country_share": 0.498133, "months_present": 76, "name": "marketing-interactive.com", "number_only_addresses": false},
-  {"id": "ttrweekly-com", "host": "ttrweekly.com", "url_regex": null, "selected_by": "rule", "items_about_city": 4190, "home_share": 0.403778, "home_country_share": 0.391625, "months_present": 76, "name": "ttrweekly.com", "number_only_addresses": false},
   {"id": "humanresourcesonline-net", "host": "humanresourcesonline.net", "url_regex": null, "selected_by": "rule", "items_about_city": 3848, "home_share": 0.713782, "home_country_share": 0.543939, "months_present": 82, "name": "humanresourcesonline.net", "number_only_addresses": false},
   {"id": "police-gov-sg", "host": "police.gov.sg", "url_regex": null, "selected_by": "rule", "items_about_city": 2547, "home_share": 0.969178, "home_country_share": 0.974215, "months_present": 70, "name": "police.gov.sg", "number_only_addresses": false}
  ],
@@ -1738,11 +1688,7 @@
   {"id": "metrovaartha-com", "host": "metrovaartha.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8222, "home_share": 0.295745, "home_country_share": 0.882408, "months_present": 74, "name": "metrovaartha.com", "number_only_addresses": false}
  ],
  "tijuana": [
-  {"id": "elperiodicodearagon-com", "host": "elperiodicodearagon.com", "url_regex": null, "selected_by": "rule", "items_about_city": 44360, "home_share": 0.455947, "home_country_share": 0.336729, "months_present": 57, "name": "elperiodicodearagon.com", "number_only_addresses": false},
-  {"id": "zetatijuana-com", "host": "zetatijuana.com", "url_regex": null, "selected_by": "rule", "items_about_city": 21926, "home_share": 0.527295, "home_country_share": 0.876422, "months_present": 83, "name": "zetatijuana.com", "number_only_addresses": false},
-  {"id": "sandiegored-com", "host": "sandiegored.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10504, "home_share": 0.702139, "home_country_share": 0.769432, "months_present": 45, "name": "sandiegored.com", "number_only_addresses": false},
-  {"id": "ensenada-net", "host": "ensenada.net", "url_regex": null, "selected_by": "rule", "items_about_city": 2834, "home_share": 0.355004, "home_country_share": 0.698664, "months_present": 72, "name": "ensenada.net", "number_only_addresses": true},
-  {"id": "arainfo-org", "host": "arainfo.org", "url_regex": null, "selected_by": "rule", "items_about_city": 2483, "home_share": 0.651535, "home_country_share": 0.535581, "months_present": 64, "name": "arainfo.org", "number_only_addresses": false}
+  {"id": "zetatijuana-com", "host": "zetatijuana.com", "url_regex": null, "selected_by": "rule", "items_about_city": 21926, "home_share": 0.527295, "home_country_share": 0.876422, "months_present": 83, "name": "zetatijuana.com", "number_only_addresses": false}
  ],
  "tokyo": [
   {"id": "mainichi-jp", "host": "mainichi.jp", "url_regex": null, "selected_by": "rule", "items_about_city": 81596, "home_share": 0.342485, "home_country_share": 0.914411, "months_present": 83, "name": "mainichi.jp", "number_only_addresses": true},
@@ -1775,7 +1721,6 @@
   {"id": "durhamregion-com", "host": "durhamregion.com", "url_regex": null, "selected_by": "rule", "items_about_city": 7102, "home_share": 0.48574, "home_country_share": 0.955586, "months_present": 45, "name": "durhamregion.com", "number_only_addresses": false},
   {"id": "editorinleaf-com", "host": "editorinleaf.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5634, "home_share": 0.991552, "home_country_share": 0.993003, "months_present": 45, "name": "editorinleaf.com", "number_only_addresses": false},
   {"id": "salamtoronto-ca", "host": "salamtoronto.ca", "url_regex": null, "selected_by": "rule", "items_about_city": 5531, "home_share": 0.71285, "home_country_share": 0.902617, "months_present": 68, "name": "salamtoronto.ca", "number_only_addresses": true},
-  {"id": "jaysjournal-com", "host": "jaysjournal.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5121, "home_share": 0.941187, "home_country_share": 0.964789, "months_present": 45, "name": "jaysjournal.com", "number_only_addresses": false},
   {"id": "exclaim-ca", "host": "exclaim.ca", "url_regex": null, "selected_by": "rule", "items_about_city": 5039, "home_share": 0.399984, "home_country_share": 0.58022, "months_present": 83, "name": "exclaim.ca", "number_only_addresses": false}
  ],
  "tunis": [
@@ -1794,12 +1739,7 @@
   {"id": "vsluh-ru", "host": "vsluh.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 32087, "home_share": 0.77717, "home_country_share": 0.961992, "months_present": 83, "name": "vsluh.ru", "number_only_addresses": false},
   {"id": "newsprom-ru", "host": "newsprom.ru", "url_regex": null, "selected_by": "rule", "items_about_city": 26327, "home_share": 0.864825, "home_country_share": 0.966831, "months_present": 81, "name": "newsprom.ru", "number_only_addresses": true}
  ],
- "valencia-ve": [
-  {"id": "levante-emv-com", "host": "levante-emv.com", "url_regex": null, "selected_by": "rule", "items_about_city": 59402, "home_share": 0.562168, "home_country_share": 0.426874, "months_present": 77, "name": "levante-emv.com", "number_only_addresses": false},
-  {"id": "elperiodic-com", "host": "elperiodic.com", "url_regex": null, "selected_by": "rule", "items_about_city": 15441, "home_share": 0.654585, "home_country_share": 0.558181, "months_present": 83, "name": "elperiodic.com", "number_only_addresses": false},
-  {"id": "scvnews-com", "host": "scvnews.com", "url_regex": null, "selected_by": "rule", "items_about_city": 6842, "home_share": 0.483568, "home_country_share": 0.419337, "months_present": 83, "name": "scvnews.com", "number_only_addresses": false},
-  {"id": "eltemps-cat", "host": "eltemps.cat", "url_regex": null, "selected_by": "rule", "items_about_city": 4176, "home_share": 0.419235, "home_country_share": 0.333648, "months_present": 83, "name": "eltemps.cat", "number_only_addresses": false}
- ],
+ "valencia-ve": [],
  "vancouver": [
   {"id": "vancouversun-com", "host": "vancouversun.com", "url_regex": null, "selected_by": "rule", "items_about_city": 42129, "home_share": 0.86846, "home_country_share": 0.942702, "months_present": 83, "name": "vancouversun.com", "number_only_addresses": false},
   {"id": "dailyhive-com", "host": "dailyhive.com", "url_regex": null, "selected_by": "rule", "items_about_city": 32130, "home_share": 0.667207, "home_country_share": 0.929715, "months_present": 83, "name": "dailyhive.com", "number_only_addresses": false},
@@ -1844,7 +1784,6 @@
   {"id": "bns-lt", "host": "bns.lt", "url_regex": null, "selected_by": "rule", "items_about_city": 27652, "home_share": 0.612312, "home_country_share": 0.652913, "months_present": 83, "name": "bns.lt", "number_only_addresses": false},
   {"id": "vz-lt", "host": "vz.lt", "url_regex": null, "selected_by": "rule", "items_about_city": 16202, "home_share": 0.378269, "home_country_share": 0.619141, "months_present": 83, "name": "vz.lt", "number_only_addresses": false},
   {"id": "kurierwilenski-lt", "host": "kurierwilenski.lt", "url_regex": null, "selected_by": "rule", "items_about_city": 7229, "home_share": 0.999447, "home_country_share": 0.999724, "months_present": 45, "name": "kurierwilenski.lt", "number_only_addresses": false},
-  {"id": "baltictimes-com", "host": "baltictimes.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5503, "home_share": 0.391728, "home_country_share": 0.45929, "months_present": 77, "name": "baltictimes.com", "number_only_addresses": false},
   {"id": "voruta-lt", "host": "voruta.lt", "url_regex": null, "selected_by": "rule", "items_about_city": 3448, "home_share": 0.591627, "home_country_share": 0.942487, "months_present": 73, "name": "voruta.lt", "number_only_addresses": false},
   {"id": "skrastas-lt", "host": "skrastas.lt", "url_regex": null, "selected_by": "rule", "items_about_city": 1580, "home_share": 0.317269, "home_country_share": 0.915068, "months_present": 45, "name": "skrastas.lt", "number_only_addresses": false}
  ],

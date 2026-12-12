@@ -1792,3 +1792,140 @@ def test_a_run_killed_mid_write_resumes(tmp_path):
     assert s["skipped_already_done"] == 2 and s["labeled"] == 28 and s["failed"] == 0
     rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
     assert sorted(r["item_id"] for r in rows) == sorted(it["item_id"] for it in items)
+
+
+# --- Panel review (DECISIONS.md, News, 2026-12-12: wrong-place outlets) ----------------------
+
+
+def _set_about(work, tag, city, outlet, answer):
+    """Every coder answers ``answer`` to "about the city?" for one outlet's items."""
+    cands = json.loads((work / f"validation_candidates_{tag}.json").read_text())
+    ids = {c["item_id"] for c in cands if c["city"] == city and c["outlet"] == outlet}
+    for role in ("coder_a", "coder_b", "coder_c"):
+        path = work / f"coder_{role}_{tag}.jsonl"
+        rows = [json.loads(x) for x in path.read_text().splitlines()]
+        for r in rows:
+            if r["item_id"] in ids:
+                r["about_city"] = answer
+        _write_jsonl(path, rows)
+
+
+def test_score_uses_only_outlets_still_in_the_panel(news_work):
+    """Saint Petersburg's validation sample held two Florida and Virginia papers after they left
+    the panel would have been scored with them. Scores count only current panel outlets."""
+    _set_about(news_work.work, "all", "lviv", "o2", "no")
+    run.step_score(_args("all", cities=["lviv"]))
+    before = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert before["share_about_city"] < 0.9
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    run.step_score(_args("all", cities=["lviv"]))
+    after = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert after["share_about_city"] == 1.0
+    assert after["outlets"] == ["o1"]
+
+
+def test_build_holds_a_city_scored_on_outlets_that_left_the_panel(news_work):
+    """A panel change after scoring leaves the city's validation pending: the build keeps no
+    score for it, so its news fails the about-city check until it is scored again."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"] and "tunis" in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert k["counts"]["lviv"] == 26 * 2  # o1 only
+    vol = [r for r in publish._read_gz(news_work.inputs / "volume.csv.gz") if r["city"] == "lviv"]
+    assert {r["outlet"] for r in vol} == {"o1"}
+    audit = [r for r in publish._read_audit() if r["city"] == "lviv"]
+    assert {r["outlet"] for r in audit} <= {"o1"}
+    run.step_score(_args("all", cities=["lviv"]))
+    publish.step_build(_args("all"))
+    assert "lviv" in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_inputs_applies_the_review_to_the_kept_files(news_work):
+    """For the committed files, before the Mac can rescore: drop the excluded outlets and the
+    changed cities' scores, nothing else."""
+    publish.step_build(_args("all"))
+    before = _kept(news_work.inputs)
+    changed = publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    assert changed == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert "lviv" not in k["scores"]
+    assert k["counts"]["lviv"] == 26 * 2 and k["counts"]["tunis"] == before["counts"]["tunis"]
+    assert k["scores"]["tunis"] == before["scores"]["tunis"]
+    assert k["meta"]["labeling"]["items_labeled"] == sum(k["counts"].values())
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == []  # twice: same
+
+
+def _disc_ns(host, city, n_city, countries, area="RS66"):
+    rows = [
+        {"kind": "pair", "host": host, "city": city, "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "any", "host": host, "city": "*", "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "country", "host": host, "city": "", "key": k, "month": "", "n_items": n}
+        for k, n in countries.items()
+    ]
+    rows.append({"kind": "area", "host": "", "city": city, "key": area, "month": "", "n_items": 1})
+    return rows
+
+
+_RULE = {
+    "home_city_rank": 1,
+    "min_home_share": 0.25,
+    "min_items_present": 20,
+    "min_months_present_share": 0.5,
+    "min_home_country_share": 0.3,
+    "min_home_vs_foreign": 0.3,
+    "max_outlets": 10,
+}
+
+
+def test_panel_flags_a_namesake_paper_the_country_check_lets_in():
+    """tbnweekly.com: 2,979 items GDELT put in Saint Petersburg (Russia), 35% of its places in
+    Russia, so the 30% country check passed it. Outside the city it names Russia 77 times and
+    the United States 7,342 times."""
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    rows += _disc_ns("fontanka.ru", "saint-petersburg", 1000, {"*": 2000, "RS": 1800, "US": 150})
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE)
+    by = {c.host: c for c in cands}
+    assert by["tbnweekly.com"].home_country_share > 0.3  # the old check passes it
+    assert by["tbnweekly.com"].home_vs_foreign < 0.02
+    assert by["fontanka.ru"].home_vs_foreign > 5
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review={}) == [
+        ("saint-petersburg", "tbnweekly.com")
+    ]
+    review = {"saint-petersburg": {"tbnweekly.com": {"decision": "exclude", "why": "namesake"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=review)
+    chosen = panels.select(cands, rule=_RULE)
+    assert [o["host"] for o in chosen["saint-petersburg"]] == ["fontanka.ru"]
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=review) == []
+    keep = {"saint-petersburg": {"tbnweekly.com": {"decision": "keep", "why": "checked"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=keep)
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=keep) == []
+    assert len(chosen["saint-petersburg"]) == 2
+
+
+def test_panel_step_stops_on_an_unreviewed_flag(tmp_path, monkeypatch):
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    monkeypatch.setattr(run, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(run, "panel_review", lambda c: {})
+    monkeypatch.setattr(run, "window", lambda c: _MONTHS)
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    _write_gz(
+        work / "discovery.csv.gz",
+        ["kind", "host", "city", "key", "month", "n_items"],
+        [[r[k] for k in ("kind", "host", "city", "key", "month", "n_items")] for r in rows],
+    )
+    with pytest.raises(SystemExit, match="tbnweekly.com"):
+        run.step_panels(_args("all"))
+    assert not (work / "panels.json").exists()

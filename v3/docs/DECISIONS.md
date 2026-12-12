@@ -316,6 +316,37 @@ The news gate has two checks that need only label counts (3 or more outlets ever
 
 Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
 
+### 2026-12-12: Wrong-place outlets come out of the news panels; changed cities wait for a rescore
+
+A design review found two American papers in Saint Petersburg's panel: tbnweekly.com (Tampa Bay Newspapers, St. Petersburg, Florida) and progress-index.com (Petersburg, Virginia). Confirmed from the stored counts. All 295 of the city's English validation items came from them.
+
+**Cause.** GDELT places a bare "St. Petersburg", "Phoenix", "Valencia", "Lima" or "Alexandria" in the larger namesake. The panel rule's country check (30% of an outlet's places in the city's country) counted those misplaced mentions as places in the city's country, so it could not catch a namesake's paper: tbnweekly scored 35%. Outside the city, it named Russia 77 times and the United States 7,342 times.
+
+**Fix in the rule.** A new panel check (`config/news.yml` `panel.min_home_vs_foreign`, 0.3) is measured outside the city. An outlet must name the city's country at least 0.3 times per mention of its most-named other country, or have a decision in `config/news_panel_review.yml`. A flagged outlet with no decision stops `news panels`. City-states are not measured, because their country is the city.
+
+The line was set from the stored discovery counts for all 172 cities, before any result was recomputed. Every namesake found is under 0.17. The band up to 0.3 also holds real outlets of capitals and small countries: Belgrade's papers score 0.22 to 0.33, because GDELT codes Serbia RI against the city's RB. That is why a flag asks for a decision instead of removing the outlet. The screen cost $0.004 (one query on the discovery table, logged).
+
+**One rule for every city**, set with the coordinator under the autonomy rule. Cayden can reverse it.
+- (a) Wrong-place outlets (namesakes, another country) and sites that are not news outlets (single-team fan blogs, a team's own site) come out.
+- (b) An outlet based in another town comes out when that town is outside the city's named metro area. This is the line Cayden set for search areas. New Braunfels is in the San Antonio-New Braunfels metro area, so its Herald-Zeitung stays.
+- (c) Statewide or regional outlets that the rule admitted stay for now, marked `open`: removing them is Cayden's decision.
+
+The review file holds 96 decisions: 59 exclude, 24 keep, 13 open. The flagged band was reviewed for all 172 cities. The full panel was reviewed by hand for the 16 cities that publish news or pass the pilot's D1. Fan blogs were also looked for in the other English-language panels. The other cities' panels have not been checked for (b) or for non-news sites, and that check comes before any of them publishes.
+
+**Fix in scoring.** `news score`, `news code` and `news pilot` now use only validation items from outlets in the current panel. Before, an outlet that left the panel after the draw was still scored. Scores record their outlets. `news build` keeps no score for a city scored on outlets that have since left its panel, and keeps only panel outlets' volume rows. A failing test came first for each change.
+
+**Committed results.** `news hold` applied the exclusions to `inputs/news` without the Mac's working files. It removed the outlets' counts, volume and audit rows, and the scores of the 24 cities whose panels changed. Those cities fail the about-city check until `news prune`, `news score` and `news build` run on the Mac. No gate moved and nothing was hand-edited on the site.
+- Of the seven cities that published news, Saint Petersburg, San Antonio and Ciudad Juárez are held.
+- New York, Lviv, Tunis and Tyumen are unchanged.
+- Valencia (Venezuela) and Alexandria (Egypt) have no outlet left: all of Valencia's were Spanish or Californian, and all of Alexandria's were American or Italian.
+
+**Effect on the location-rule pilot** (`docs/news/pilot_d_summary.md`, computed on the old panels). Of the cities passing all three checks:
+- With no filter, 5 of 8 stand on clean panels and 3 wait for a rescore.
+- Under D1, 7 of 16 stand (Lviv, London, Melbourne, New York, San Diego, Tunis, Tyumen). Eight wait (Boston, Chicago, Ciudad Juárez, Phoenix, Saint Petersburg, San Antonio, Sarajevo, Singapore), and Valencia drops out.
+- Under D2, 16 of 22 stand, 5 wait and Valencia drops out.
+
+The rescore and a new `news pilot` run use the existing labels and coder answers, so they cost nothing. They need the Mac.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).

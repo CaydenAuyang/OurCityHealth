@@ -67,6 +67,19 @@ panel:
   # panel with 50-69% of their places in the UK, which GDELT's place matching cannot catch.
   # Endings sold as generic names (.io, .tv, .fm, .cc) are ignored.
   site_country_must_match: true
+  # Outside the city, the outlet must name the city's country at least this many times per
+  # time it names its most-named other country, or have a decision in the panel review file.
+  # Added 2026-12-12 (DECISIONS.md, News): GDELT puts a bare "St. Petersburg", "Phoenix",
+  # "Valencia" or "Lima" in the larger namesake, so a Florida paper's own city counted as
+  # Russian places and passed the 30% country check above (tbnweekly.com, 35%). Outside the
+  # city it named Russia 77 times and the United States 7,342 times (0.01). Set from the
+  # stored discovery counts for all 172 cities before any result was recomputed: every
+  # namesake found sits under 0.17, and the band up to 0.3 also takes in real outlets of
+  # capitals and small countries (Belgrade's papers, coded Serbia RI against the city's RB,
+  # 0.22 to 0.33), so a flag asks for a written decision instead of removing the outlet.
+  # City-states are not measured: their country is the city.
+  min_home_vs_foreign: 0.3
+  review_file: config/news_panel_review.yml
   max_outlets: 15
   # Titles of one publisher that syndicate the same stories count once (largest kept).
   max_outlets_per_publisher: 1

@@ -196,8 +196,10 @@ def run(
     months = new_months(meta["months"], as_of)
     if not months:
         raise Skip(f"news already runs to {meta['months'][-1]}")
-    cities = sorted(meta["cities_labeled"])
     kept = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    # A city whose every outlet left its panel on review (Valencia, 2026-12-12) has nothing
+    # to pull.
+    cities = sorted(k for k in meta["cities_labeled"] if kept.get(k))
     areas_p = INPUTS / "city_areas.json"
     if not areas_p.exists():
         raise Fail("inputs/news/city_areas.json is missing")
