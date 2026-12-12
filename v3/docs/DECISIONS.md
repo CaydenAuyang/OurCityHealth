@@ -177,6 +177,10 @@ So that most sets get a usable index, the plan adds one request per set per area
 
 The alignment thread pointed out that a set's index can enter the gap test only when its city and issue have a published official figure. 221 of the 1,089 one-set jobs qualify (442 pulls at two each). The plan now ranks those first (`official_pairs()` in `search/plan.py` reads `published` in `v3/data/official/`), so the gap test gets its inputs in two to three days instead of after the whole queue. The order depends only on which official figures are published, not on any search value. The plan is regenerated when official data changes, and a test keeps it current.
 
+### 2026-12-12: Search goes into the data folder, with pages for searches alone
+
+Search files built from the Trends pulls now enter `v3/data/` in the main build (`search/assemble.py`), on the pattern news set. A city whose search passes the gate with at least one term set keeps its file. If it has no row yet, it gets one, so the site gives it a page for its searches alone, as news-only cities have. A city whose search fails keeps no search series; its status entry names the failed check (`sparse` when every term set read zero too often). Before this, the search gate block was marked `frozen: true`. No value changed: the area rule (Cayden, 2026-12-07) and the 10% zero-month rule have stood since the brief. Reason for search-only pages: Cayden asked for news in every city that passes (2026-12-12), and the same reasoning holds for search; nothing is published from a voice that failed. The pipeline-built results are 72 cities with search. 20 of them, including Tokyo, Singapore and Moscow, have neither official data nor news and get a page for their searches alone. Gaziantep, Malatya, Riga and Van fail (every term set sparse).
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
