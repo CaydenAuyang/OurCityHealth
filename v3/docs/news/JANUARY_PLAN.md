@@ -59,7 +59,13 @@ Option keys are descriptive phrases ("crime and personal safety", not "safety" o
 
 **Where the text comes from.**
 
-1. *Live page, else the Internet Archive.* The coders' fetcher already does this for validation items. The Mac measured it on the pages fetched so far: _[readable share, live vs archive split and pages per hour: Mac measurement pending; filled in before this plan is used]_. The fetcher keeps one request at a time per site and waits between requests. Article text stays on the Mac and never goes in the repo.
+1. *Live page, else the Internet Archive.* The coders' fetcher already does this for validation items. Measured on its own files (2026-12-12, counts only):
+   - 89,884 pages attempted in the all-cities draws, 57,686 readable (64.2%). The test cities: 2,146 attempted, 1,506 readable (70.2%).
+   - Of the readable pages, 90% came from the live site and 10% from the Internet Archive.
+   - Speed: about 11,000 to 12,000 pages an hour with 24 workers and at most one request per second to any one site. The Dec 11 run took 3 h 54 min for 46,106 pages.
+   - The fetcher keeps only the title, the page's summary line and the first ~90 words. Full text needs a small change to keep up to 1,000 words. That text stays on the Mac and never goes in the repo.
+
+   A third of pages can't be read. The pilot reports that share per city, and compares today's labels on readable and unreadable items, with the same topic-mix test as the D1 second check. If the unreadable third is a skewed slice, labels from full text would be skewed too.
 2. *GDELT Web News NGrams 3.0* (`gdelt-bq.gdeltv2.webngrams`, from January 2020). It holds every word of each article GDELT read, with a few words of context on each side, so most of an article can be put back together. It covers pages that have since died. The catch is cost: the table is split by day, and one day costs about 34 GB (about $0.21) whatever is selected. The 83-month window would be about $600. It cannot supply text for scattered validation items, because those sit on a few hundred different days per city. Its use in the pilot is narrower: read 12 sampled days (about $2.60, inside the free tier) and measure how often its rebuilt text agrees with the fetched page, and how much of what the fetcher could not read it would fill.
 
 Recommendation: fetched pages are the source. NGrams is the 12-day check only.
@@ -69,12 +75,12 @@ Recommendation: fetched pages are the source. NGrams is the 12-day check only.
 - Arm B, full text: the same items, with Jev reading up to the first 1,000 words of the article. This isolates the text.
 - Arm C, a fresh random draw of 2,000 labeled items a city. Full text, to measure the about-city share and topic mix against today's labels.
 
-That is about 25,000 pages to fetch in total. Arm A needs no fetch.
+That is about 25,000 pages to fetch in total, about 2 to 3 hours at the measured rate. Arm A needs no fetch.
 
 **Cost.** The price given is $0.042 per million input tokens. The output price is not published on the model page; it goes in the cost log once the first call reports it. Answers are short (the docs' example returned 73 output tokens).
 - Per item: about 1,000 tokens of codebook and questions, plus up to about 1,400 tokens of article. That is about 2,400 tokens, or about $0.10 per 1,000 items.
 - Pilot: about 30,000 requests, about 65 million input tokens, about $2.75 plus output. The cap is $10 for the whole step.
-- Per city at full scale, if Jev replaced today's labeler: today's draw is about 50,000 items a city, so about $5 a city plus output, or about $850 for 170 cities. Fetching is the larger cost: about 8.4 million pages. At the measured rate that takes _[Mac measurement pending]_. A smaller draw (fewer items per outlet-month, still above the 300-item median gate) would cut both, and the pilot reports what size keeps the checks stable.
+- Per city at full scale, if Jev replaced today's labeler: today's draw is about 50,000 items a city, so about $5 a city plus output, or about $850 for 170 cities. Fetching is the real limit: about 8.4 million pages, which at the measured rate is about 30 days of continuous fetching on the Mac, with a third unreadable. That is not practical. A smaller draw (fewer items per outlet-month, still above the 300-item median gate) would cut both. For example, 10,000 items a city is about 1.7 million pages, roughly 6 days of fetching. The pilot reports what size keeps the checks stable.
 
 Jev needs an AI/ML API account, a key and prepaid credit. That is a payment step for Cayden, so it waits for his word. Nothing else in this pilot spends money.
 
