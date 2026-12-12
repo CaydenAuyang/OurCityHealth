@@ -48,3 +48,50 @@ def test_saint_petersburg_has_no_us_papers_and_waits_for_a_rescore():
     assert not hosts & {"tbnweekly.com", "progress-index.com"}
     scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
     assert "saint-petersburg" not in scores
+
+
+# --- Added by the break pass (DECISIONS.md, News, 2026-12-12) --------------------------------
+
+
+def _site(host: str) -> str:
+    from och_pipeline.news.panels import domain  # noqa: PLC0415
+
+    return domain(host)
+
+
+def test_no_excluded_site_is_in_a_kept_panel_under_another_host():
+    """The steps match a review entry by the outlet's site, so www.example.com is example.com."""
+    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    for city, hosts in _excluded().items():
+        sites = {_site(h) for h in hosts}
+        assert not sites & {_site(o["host"]) for o in panels.get(city, [])}, city
+
+
+def test_outlets_checked_since_follow_rule_b_like_their_neighbours():
+    """Two outlets were left open with "base not confirmed". Checked on 12 December: Cities
+    92.9 is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market, the same
+    town as the Pantagraph, which is excluded from Chicago; Capital.ba has its head office in
+    Banja Luka, outside the Sarajevo area like the excluded Bihać broadcaster. One rule for
+    every city: both come out."""
+    excluded = _excluded()
+    assert "cities929.com" in excluded["chicago"] and "pantagraph.com" in excluded["chicago"]
+    assert "capital.ba" in excluded["sarajevo"] and "rtvusk.ba" in excluded["sarajevo"]
+
+
+def test_il_piccolo_is_recorded_as_the_namesake_it_is():
+    """ilpiccolo.net is the paper of Alessandria in Piedmont, which GDELT reads as Alexandria.
+    The entry called it a Trieste daily, which is another paper with the same title."""
+    entry = _review()["outlets"]["alexandria"]["ilpiccolo.net"]
+    assert entry["decision"] == "exclude" and entry["why"] == "namesake"
+    assert "Alessandria" in entry["reason"] and "Trieste" not in entry["reason"]
+
+
+def test_a_scored_city_has_a_panel_and_was_scored_on_outlets_still_in_it():
+    """Scores taken after 12 December record their outlets. One taken on an outlet that has
+    since left the panel is a score of other news."""
+    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
+    for city, score in scores.items():
+        ids = {o["id"] for o in panels.get(city, [])}
+        assert ids, city
+        assert set(score.get("outlets") or ()) <= ids, city
