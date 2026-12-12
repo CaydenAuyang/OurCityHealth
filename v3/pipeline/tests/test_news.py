@@ -2050,13 +2050,19 @@ def test_hold_matches_an_outlet_by_its_site_as_the_other_steps_do(news_work):
         {"decision": "Exclude", "why": "namesake", "reason": "capital"},
         {"why": "namesake", "reason": "no decision"},
         None,
+        {"decision": "open", "why": "regional", "reason": "not settled"},
     ],
 )
 def test_a_review_entry_that_is_not_a_decision_stops_every_step_that_reads_it(
     tmp_path, monkeypatch, entry
 ):
     """Only `exclude` takes an outlet out, and any entry at all counts as reviewed. A misspelt
-    decision therefore kept the outlet in and switched its flag off, without a word."""
+    decision therefore kept the outlet in and switched its flag off, without a word.
+
+    `open` was a decision until Cayden's rule of 12 December: an outlet stays only if its
+    newsroom is confirmed inside the city's metro area, and an unconfirmed one stays out. An
+    entry left open kept its outlet in the panel and passed the namesake check as reviewed,
+    so it is no longer a decision."""
     f = tmp_path / "review.yml"
     f.write_text(yaml.safe_dump({"outlets": {"lviv": {"o2.example": entry}}}), encoding="utf-8")
     monkeypatch.setattr(run, "PIPELINE", tmp_path)

@@ -80,6 +80,23 @@ def test_outlets_checked_since_follow_rule_b_like_their_neighbours():
     assert "capital.ba" in excluded["sarajevo"] and "rtvusk.ba" in excluded["sarajevo"]
 
 
+def test_a_body_writing_about_itself_is_out_whether_team_league_or_police():
+    """Rule (a): a site that is not a news outlet comes out. A team's own site (the Cowboys',
+    the Broncos') is out, and so are a police force's own releases. afl.com.au is the
+    Australian Football League's own site, the same kind of site, and was kept because it is
+    a league and not a single team. One rule for every city: it comes out too, and Melbourne
+    waits for a rescore like every city whose panel changed."""
+    excluded = _excluded()
+    assert "dallascowboys.com" in excluded["dallas"]
+    assert "denverbroncos.com" in excluded["denver"]
+    assert "police.gov.sg" in excluded["singapore"]
+    assert "afl.com.au" in excluded["melbourne"]
+    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    assert "afl.com.au" not in {_site(o["host"]) for o in panels["melbourne"]}
+    scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
+    assert "melbourne" not in scores
+
+
 def test_il_piccolo_is_recorded_as_the_namesake_it_is():
     """ilpiccolo.net is the paper of Alessandria in Piedmont, which GDELT reads as Alexandria.
     The entry called it a Trieste daily, which is another paper with the same title."""
