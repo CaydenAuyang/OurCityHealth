@@ -3,6 +3,12 @@ with known answers. No network, no model."""
 
 from __future__ import annotations
 
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+
 import numpy as np
 
 from och_pipeline.news import pilot
@@ -121,3 +127,55 @@ def test_pilot_step_reads_flags_and_coder_answers(tmp_path, monkeypatch):
     assert x["d1"]["share_about_dropped"] == 0.0
     assert x["d2"]["n_kept"] == 0 and not x["d2"]["passes_first"]
     assert "| Cities scored | 1 | 1 | 1 |" in (docs / "pilot_d_summary.md").read_text()
+
+
+# The statements the pilot ran (docs/news/pilot_d.sql), tied to what BigQuery recorded and to the
+# committed inputs.
+SQL_FILE = Path(__file__).resolve().parents[2] / "docs" / "news" / "pilot_d.sql"
+INPUTS = Path(__file__).resolve().parents[1] / "inputs" / "news"
+
+
+def _statements() -> dict[str, tuple[str, str]]:
+    out = {}
+    parts = re.split(r"^-- statement: (.*)$", SQL_FILE.read_text(encoding="utf-8"), flags=re.M)
+    for head, body in zip(parts[1::2], parts[2::2], strict=True):
+        fields = dict(f.split(" ", 1) for f in head.split(" | ")[1:])
+        sql = body.split("\n", 2)[2].rstrip("\n")
+        assert sql.endswith(";")
+        out[head.split(" | ")[0]] = (sql[:-1], fields["sha256"])
+    return out
+
+
+def test_pilot_sql_is_what_bigquery_ran():
+    st = _statements()
+    assert list(st) == ["flags_test", "check_test", "flags_all", "kept", "counts"]
+    for sql, sha in st.values():
+        assert hashlib.sha256(sql.encode()).hexdigest() == sha
+
+
+def test_pilot_sql_arrays_follow_from_committed_inputs():
+    from och_pipeline.news import run
+
+    st = _statements()
+    areas = json.loads((INPUTS / "city_areas.json").read_text(encoding="utf-8"))
+    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    radii = {city.id: (city, r) for city, r in run.city_radii(run.cfg())}
+    cc = {"hong-kong": "HK", "singapore": "SN", "macau": "MC"}
+
+    def row(cid: str) -> str:
+        city, r = radii[cid]
+        return (
+            f"('{cid}', {city.lat:.5f}, {city.lon:.5f}, {r:.1f}, "
+            f"'{areas.get(cid, '')}', '{cc.get(cid, '')}')"
+        )
+
+    all_rows = ",".join(row(c) for c in radii if c in panels)
+    assert f"cc STRING>>[\n{all_rows}])" in st["flags_all"][0]
+    test_rows = ",\n    ".join(row(c) for c in ("london", "new-york", "hong-kong"))
+    assert f"cc STRING>>[\n    {test_rows}])" in st["flags_test"][0]
+    smp = run.cfg()["sample"]
+    low, per_city = smp["min_items_per_outlet_month"], smp["items_per_city_month"]
+    caps = ",".join(
+        f"('{k}',{max(low, math.ceil(per_city / len(v)))})" for k, v in sorted(panels.items())
+    )
+    assert f"cap INT64>>[{caps}]))" in st["counts"][0]
