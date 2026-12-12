@@ -38,7 +38,16 @@ const tested = listedCities().flatMap((c) => {
 const againstOfficial = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing !== 'news_search')));
 const testedShown = againstOfficial.filter((p) => p.gapTest?.tested).length;
 const shownCount = againstOfficial.length;
-const testedWords = tested.map(({ c, by }) => `${by.map((x) => `${x.v === 'news' ? 'news' : 'searches'} on ${say(x.n)} ${x.n === 1 ? 'issue' : 'issues'}`).join(' and ')} in ${c.name}`);
+const onIssues = (v: 'news' | 'search', n: number) => `${v === 'news' ? 'news' : 'searches'} on ${say(n)} ${n === 1 ? 'issue' : 'issues'}`;
+// Cities with tested news are named one by one; once searches were tested in many cities, the
+// rest are counted, so the sentence stays readable as cities are added.
+const named = tested.length > 6 ? tested.filter(({ by }) => by.some((x) => x.v === 'news')) : tested;
+const counted = tested.filter((t) => !named.includes(t));
+const countedIssues = counted.reduce((s, { by }) => s + by.reduce((a, x) => a + x.n, 0), 0);
+const testedWords = [
+  ...named.map(({ c, by }) => `${by.map((x) => onIssues(x.v, x.n)).join(' and ')} in ${c.name}`),
+  ...(counted.length ? [`${onIssues('search', countedIssues)} across ${say(counted.length)} more ${counted.length === 1 ? 'city' : 'cities'}`] : []),
+];
 const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const searchReadings = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search' && p.band !== 'unclear')));
 const singleSearch = searchReadings.filter((p) => p.singleForm).length;

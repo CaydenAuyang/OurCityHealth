@@ -1871,7 +1871,7 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
     // The list of what was tested follows the data: a city whose news passes the gate and has official figures joins it.
-    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues in Hong Kong, news on six issues in New York(,| and) news on four issues and searches on two issues in London( and [^.]+)?\. None could be confirmed\. [A-Z][a-z]+ of the [a-z]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
+    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues in Hong Kong, news on six issues in New York(,| and) news on four issues and searches on two issues in London((,| and) [^.]+)?\. None could be confirmed\. [A-Z][a-z -]+ of the [a-z -]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });
