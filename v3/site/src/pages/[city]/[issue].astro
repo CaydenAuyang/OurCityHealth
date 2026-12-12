@@ -1,5 +1,6 @@
 ---
 import { BAND_NAME, bandSentence, pairFigures, pairingName, pairingVoices, pairNotes, shownPairs, unclearWhy } from '../../lib/alignment';
+import AttentionHow from '../../components/AttentionHow.astro';
 import IssueChart from '../../components/IssueChart.astro';
 import Num from '../../components/Num.astro';
 import Parts from '../../components/Parts.astro';
@@ -11,12 +12,13 @@ import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
 import { BOX, ownWindow, scoreVoices } from '../../lib/score';
 import { breakMarks } from '../../lib/compare';
-import { attentionSentence, decimalsOf, gapParts, officialReading, period, type Part } from '../../lib/sentence';
+import { attentionReading, attentionSentence, decimalsOf, gapParts, officialReading, period, type Part } from '../../lib/sentence';
 import { indexToYm } from '../../lib/series';
 import { loadQuestions } from '../../lib/questions';
 import { rankingFor } from '../../lib/rankings';
 import { cityCard } from '../../lib/share';
 import { chanceNote, observationSentence, voiceNotes } from '../../lib/voice-notes';
+import { thinNewsWords } from '../../lib/words';
 
 export function getStaticPaths() {
   return listedCities().flatMap((city) => city.issues.map((issue) => ({ params: { city: city.id, issue: issue.id }, props: { city, issue } })));
@@ -32,7 +34,21 @@ const o = issue.official;
 const titleT = o ? o.titleT : issue.officialMissing?.title;
 // A city with official figures only has no news or search voice to speak of, so its pages do not speak of them.
 const alone = !issue.news && !issue.search;
-const title = titleT?.text ?? (alone ? issue.name : `${issue.name} in the news and in search`);
+// In a city shown for its news alone, a page is voiced by that one voice: it gives the head its
+// reading (the same measure as the line), and the page is named for it.
+const loneKind = city.attentionOnly && !!issue.news !== !!issue.search ? (issue.news ? 'news' : 'search') : undefined;
+const lone = loneKind && issue[loneKind]?.drawn ? issue[loneKind] : undefined;
+const loneReading = lone && attentionReading(lone, issue.about);
+// Nothing to show for this issue in such a city: the page is its head alone, as an issue with no figures is in any city.
+const bare = city.attentionOnly && !lone;
+// A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
+const title = titleT?.text ?? (alone || (city.attentionOnly && !lone) ? issue.name : lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : `${issue.name} in the news and in search`);
+// What a search result or a shared link says of the page. A page that draws nothing promises no figures.
+const about = bare
+  ? `${issue.name} in ${city.name}: ${loneKind === 'news' ? 'news about it is not shown here' : loneKind === 'search' ? 'searches about it are not shown here' : 'no figures are shown here yet'}.`
+  : city.attentionOnly
+  ? `${issue.name} in ${city.name}: ${loneKind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
+  : `${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
 // Source links as stored. Some carry a note after the address. Each gets a label that tells
 // it apart from the others: the site and the last part of the path.
@@ -97,11 +113,13 @@ const openChecks = (failed: { text: string; ptr: string }[]) => uniq(failed);
 const question = loadQuestions().find((q) => q.city.id === city.id && q.issue.id === issue.id);
 const ranking = rankingFor(city.id, issue.id);
 const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)+)\b/);
+// Where the limits page says why most cities' news fails the about-the-city check.
+const whyNews = `${base}/limits/#about-the-city`;
 ---
 
-<Base title={`${title}, ${city.name}`} description={`${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`} opened="opened" share={cityCard(city.id)}>
+<Base title={`${title}, ${city.name}`} description={about} opened="opened" share={cityCard(city.id)}>
   <div class="issue">
-    <header class="ihead" data-ihead>
+    <header class:list={['ihead', { 'ihead--bare': bare }]} data-ihead>
       <nav class="crumbs" aria-label="Where you are">
         <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
         <span class="crumbs__sep" aria-hidden="true">/</span>
@@ -167,7 +185,35 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
                 </p>
               </div>
             </Turn>
-          ) : alone ? (
+          ) : lone && loneReading ? (
+            // The one voice this city has reads the line, and turns over to say how we know.
+            <Turn id={lone.kind}>
+              <p class="say" data-lone={lone.kind}>
+                <span class="say__fig"><Parts parts={loneReading.figure} /></span>
+                <Parts parts={loneReading.rest} />{' '}
+                <button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls={`${lone.kind}-how`} hidden><span class="ul">How we know</span></button>
+              </p>
+              <div slot="back" class="how">
+                <div class="how__what">
+                  <h2 class="how__h">How we know</h2>
+                  <AttentionHow a={lone} issue={issue} city={city} />
+                </div>
+                <div class="how__rest">
+                  <p class="how__more">
+                    <a href="#src-h"><span class="ul">The outlets counted</span></a>{' '}
+                    <button type="button" class="turn__go" data-turn-go hidden><span class="ul">Back to the figure</span></button>
+                  </p>
+                </div>
+              </div>
+            </Turn>
+          ) : bare && loneKind ? (
+            // The city is shown for one voice and this issue's line did not pass a check: the page is this one sentence, with the cause
+            // and a way to where the check is described. The way back to the city is the crumb above the title.
+            <p class="say say--none" data-bare>
+              {loneKind === 'news' ? 'News about' : 'Searches about'} {issue.about} {loneKind === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[loneKind]?.why}{' '}
+              <a href={`${base}/methods/#${loneKind}-checks`} data-bare-check><span class="ul">How {loneKind === 'news' ? 'news is' : 'searches are'} checked</span></a>.
+            </p>
+          ) : alone || city.attentionOnly ? (
             <p class="say say--none">
               No official figures for {issue.about} in {city.name} yet. <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
             </p>
@@ -181,7 +227,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     </header>
 
     {
-      attention.length > 0 && (
+      attention.length > 0 && !lone && !bare && (
         <section class="block block--first" aria-labelledby="att-h">
           <h2 id="att-h">Attention</h2>
           <div class="atts">
@@ -199,27 +245,15 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
                       <button type="button" class="turn__go" data-turn-go aria-expanded="false" aria-controls={`${a.kind}-how`} aria-label={`How we know: ${who.toLowerCase()}`} hidden><span class="ul">How we know</span></button>
                     </p>
                     <div slot="back" class="how">
-                      {a.kind === 'news' ? (
-                        <p>
-                          Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and a sample is checked by three independent models and against publishers’ own sections.
-                          {a.kappa && (
-                            <>
-                              {' '}Their agreement for this issue here is <Num n={{ v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity', decimals: 2 }} /> on a scale where one is full agreement.
-                            </>
-                          )}
-                        </p>
-                      ) : (
-                        <p>
-                          Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track.{a.drawn && city.areas.search && <> <Traced t={city.areas.search} />.</>}
-                        </p>
-                      )}
+                      <AttentionHow a={a} issue={issue} city={city} />
                       {a.failed.length > 0 && a.drawn && (
                         <p class="how__open">
                           {openChecks(a.failed).length > 1 ? 'Checks' : 'Check'} still open: {openChecks(a.failed).map((f, i) => <>{i > 0 && ' '}<Traced t={f} /></>)}
                         </p>
                       )}
                       <p>
-                        <button type="button" class="turn__go" data-turn-go aria-label={`Back to the figure: ${who.toLowerCase()}`} hidden><span class="ul">Back to the figure</span></button>
+                        {/* A voice that is not shown has no figure to go back to. */}
+                        <button type="button" class="turn__go" data-turn-go aria-label={`${a.drawn ? 'Back to the figure' : 'Back'}: ${who.toLowerCase()}`} hidden><span class="ul">{a.drawn ? 'Back to the figure' : 'Back'}</span></button>
                       </p>
                     </div>
                   </Turn>
@@ -234,7 +268,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     {
       (drawable || o) && (
     <section class="block" aria-labelledby="chart-h" data-reveal>
-      <h2 id="chart-h">{!drawable ? 'Every figure collected' : alone ? 'The figure over time' : 'The voices over time'}</h2>
+      <h2 id="chart-h">{!drawable ? 'Every figure collected' : alone ? 'The figure over time' : lone ? (lone.kind === 'news' ? 'Coverage over time' : 'Searches over time') : 'The voices over time'}</h2>
       {drawable ? <IssueChart issue={issue} t0={win.t0} t1={win.t1} /> : <p class="block__lede">A line needs at least two figures since the score begins. There are none that recent here yet, so nothing is drawn.</p>}
       <details class="table" open={!drawable}>
         <summary><span class="ul">{drawable ? 'Show the numbers as a table' : 'The numbers'}</span></summary>
@@ -401,7 +435,7 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     }
 
     {
-      (o || !alone) && (
+      (o || !alone) && !bare && (
     <section class="block" aria-labelledby="src-h" data-reveal>
       <h2 id="src-h">Sources</h2>
       <div class="sources">
@@ -449,14 +483,38 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
           alone ? (
             <div>
               <h3>News and search</h3>
-              <p>No news or search figures for this city yet.</p>
+              {city.newsNotAboutCity ? (
+                <>
+                  <p>News is not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={whyNews}><span class="ul">Why that happens</span></a>.</p>
+                  {!city.areas.search && <p>No search figures for this city yet.</p>}
+                </>
+              ) : city.newsThin ? (
+                <>
+                  <p>News is not shown. {thinNewsWords(city.name, city.newsThin)} <a href={`${base}/methods/#news-checks`} data-news-thin-link><span class="ul">How news is checked</span></a>.</p>
+                  {!city.areas.search && <p>No search figures for this city yet.</p>}
+                </>
+              ) : (
+                <p>No news or search figures for this city yet.</p>
+              )}
             </div>
           ) : (
             <>
         <div>
               <h3>News outlets</h3>
-              {issue.news?.cityWide && <p><Parts parts={attentionSentence(issue.news)} /> The outlets collected:</p>}
-              {city.outlets.length > 0 ? <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p> : <p>No news figures for this city yet.</p>}
+              {issue.news?.cityWide && (
+                <p>
+                  <Parts parts={attentionSentence(issue.news)} />{' '}
+                  {city.newsNotAboutCity && (<><a href={whyNews}><span class="ul">Why that happens</span></a>.{' '}</>)}
+                  The outlets collected:
+                </p>
+              )}
+              {city.outlets.length > 0 ? (
+                <p data-trace-exempt="name">{city.outlets.map((x) => x.name).join(', ')}.</p>
+              ) : city.newsThin ? (
+                <p>Not shown. {thinNewsWords(city.name, city.newsThin)} <a href={`${base}/methods/#news-checks`} data-news-thin-link><span class="ul">How news is checked</span></a>.</p>
+              ) : (
+                <p>No news figures for this city yet.</p>
+              )}
               {city.panelNote && <p class="caption" data-trace-exempt="prose">{city.panelNote}</p>}
                 </div>
                 <div>
@@ -540,6 +598,12 @@ const coded = (text: string): string[] => text.split(/\b([a-z0-9]+(?:_[a-z0-9]+)
     row-gap: var(--s-6);
     min-height: 0;
     padding-bottom: var(--s-8);
+  }
+  /* A page that is its head alone (a news-only city's issue with no line) keeps the first screen
+     to itself, so the site's links below do not crowd its one sentence. */
+  .ihead.ihead--bare {
+    min-height: 100svh;
+    align-content: start;
   }
   .crumbs {
     grid-column: 1 / -1;

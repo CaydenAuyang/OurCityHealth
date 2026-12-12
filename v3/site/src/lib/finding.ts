@@ -3,10 +3,12 @@
 // an attention voice moved in opposite directions), take the longest; if two are as
 // long, the one that ended most recently. A city with no gap leads with the issue where a
 // shown voice most clearly moved with the official figure (alignment.json), and failing that
-// with the issue whose official line has the most figures to draw. Nothing here is chosen by hand or by a model.
+// with the issue whose official line has the most figures to draw. A city with no official line
+// to draw leads with the issue its local news (failing that, search) covered most over the
+// latest twelve months. Nothing here is chosen by hand or by a model.
 import type { CityVM, GapVM, IssueVM } from './data';
 import { clearness, shownPairs } from './alignment';
-import { officialFigures } from './score';
+import { officialFigures, scoreVoices } from './score';
 import { period, type Part } from './sentence';
 
 export interface Finding {
@@ -54,7 +56,24 @@ export function findingFor(city: CityVM): Finding | undefined {
       lead = issue;
     }
   }
-  return lead && { city, issue: lead };
+  if (lead) return { city, issue: lead };
+  // No official line to draw (a city shown for its news alone): the issue the drawn voice gave
+  // the largest share to over the latest twelve months, the first in the issue list's order on
+  // a tie. News is asked first; search only where no news line is drawn.
+  for (const kind of ['news', 'search'] as const) {
+    let heard: IssueVM | undefined;
+    let share = 0;
+    for (const issue of city.issues) {
+      const a = issue[kind];
+      if (!a?.drawn || !a.latest12 || !scoreVoices(issue, city.t0, city.t1).some((v) => v.id === kind)) continue;
+      if (a.latest12.v > share) {
+        share = a.latest12.v;
+        heard = issue;
+      }
+    }
+    if (heard) return { city, issue: heard };
+  }
+  return undefined;
 }
 
 /** The pieces of the sentence, kept apart so the page can set each voice's words in its own line style. */

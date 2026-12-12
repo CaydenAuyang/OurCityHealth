@@ -18,7 +18,8 @@ from .coding import LABELS
 SOURCE = "GDELT Global Knowledge Graph 2.0"
 BASIS_NOTE = (
     "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and "
-    "checked by three independent models and against publishers' own sections."
+    "checked by three independent models and, where an address names one, against publishers' "
+    "own sections."
 )
 
 
@@ -455,9 +456,17 @@ def build_validation(
             "headline and opening lines. The reference is the label at least two of the three "
             "gave."
         ),
+        # The second check needs an address that names a section. A city where none does
+        # must not say the check was made (reference_sections.n_with_section).
         "note": (
-            "Checked by three independent models and against publishers' own sections. "
-            f"Figures above are for the largest language sample ({main}); "
+            (
+                "Checked by three independent models and against publishers' own sections. "
+                if (sections or {}).get("n_with_section")
+                else "Checked by three independent models. No story here could be matched to "
+                "a section of its publisher, so the labels could not be checked against "
+                "publishers' own sections. "
+            )
+            + f"Figures above are for the largest language sample ({main}); "
             "consistency.by_language has every language."
         ),
         "threshold": threshold,

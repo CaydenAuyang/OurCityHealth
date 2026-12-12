@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.5"
+   "const": "1.6"
   },
   "gates_frozen": {
    "type": "boolean"
@@ -153,6 +153,46 @@
            "string",
            "null"
           ]
+         },
+         "gate": {
+          "type": "object",
+          "properties": {
+           "passes": {
+            "type": "boolean"
+           },
+           "checks": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              },
+              "passes": {
+               "type": "boolean"
+              },
+              "measured": {},
+              "required": {},
+              "rule": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "id",
+              "passes",
+              "measured",
+              "required",
+              "rule"
+             ],
+             "additionalProperties": false
+            }
+           }
+          },
+          "required": [
+           "passes",
+           "checks"
+          ],
+          "additionalProperties": false
          }
         },
         "required": [

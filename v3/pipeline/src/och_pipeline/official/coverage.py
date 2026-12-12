@@ -49,6 +49,8 @@ def render() -> str:
         "show it). The source is in brackets. An empty cell means no city-level series yet.",
         "",
     ]
+    # A city that has a page for its news alone has no official file and takes no row here.
+    cities = [c for c in cities if (DATA / "official" / c["id"]).is_dir()]
     rows = sorted(cities, key=lambda c: (c["basis"] != "study", c["country"]["code"], c["id"]))
     head = "| City | Country | " + " | ".join(i["name"] for i in issues) + " |"
     lines += [head, "| :-- | :-- | " + " | ".join(":--" for _ in issues) + " |"]
