@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from och_pipeline import bq, config, contract
 from och_pipeline.news import build as B
@@ -1929,3 +1931,134 @@ def test_panel_step_stops_on_an_unreviewed_flag(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="tbnweekly.com"):
         run.step_panels(_args("all"))
     assert not (work / "panels.json").exists()
+
+
+# --- Break pass on the panel review (DECISIONS.md, News, 2026-12-12) --------------------------
+
+
+def _review_excludes(monkeypatch, city, host):
+    monkeypatch.setattr(
+        run,
+        "panel_review",
+        lambda c: {city: {host: {"decision": "exclude", "why": "namesake", "reason": "test"}}},
+    )
+
+
+def test_build_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """Steps in the wrong order. The review excludes an outlet and `news build` runs before
+    `news prune` has taken it out of the working panel: the build read that panel as current,
+    so the outlet went back into the kept files and the city kept the score it earned with it."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    with pytest.raises(SystemExit, match="news prune"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_score_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The same wrong order one step earlier: a score taken now would count the excluded
+    outlet's items, and coding them would be paid for."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    before = (news_work.work / "scores_all.json").read_text()
+    with pytest.raises(SystemExit, match="news prune"):
+        run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == before
+
+
+def test_prune_takes_out_a_hand_picked_outlet_the_review_excludes(tmp_path, monkeypatch):
+    """A review decision is made by hand, about one outlet in one city, after the hand list
+    was written. Prune kept every hand-picked outlet whatever the review said, so the decision
+    did nothing for the cities whose panels are picked by hand."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    _review_excludes(monkeypatch, "london", "o2.example")
+    panel = [
+        {"id": "o1", "host": "o1.example", "selected_by": "hand"},
+        {"id": "o2", "host": "o2.example", "selected_by": "hand"},
+    ]
+    (work / "panels.json").write_text(json.dumps({"london": panel, "lviv": panel}))
+    run.step_prune(_args("all"))
+    after = json.loads((work / "panels.json").read_text())
+    assert [o["id"] for o in after["london"]] == ["o1"]
+    assert [o["id"] for o in after["lviv"]] == ["o1", "o2"]  # the decision names one city
+
+
+def test_build_stops_when_a_carried_test_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The test cities are carried whole from the test run, panel included. A review decision
+    against one of their outlets cannot be applied by carrying, so the build says so and writes
+    nothing instead of publishing the city on the panel the review turned down."""
+    _review_excludes(monkeypatch, "london", "o3.example")
+    with pytest.raises(SystemExit, match="london"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_a_hold_stopped_partway_is_finished_by_the_next_run(news_work, monkeypatch):
+    """`news hold` rewrote the panel before the scores. Stopped between the two, the next run
+    saw a panel with nothing left to take out and did nothing, so the city kept the score it
+    earned with the excluded outlet and could publish on it."""
+    publish.step_build(_args("all"))
+    real = Path.write_text
+
+    def full_disk(self, *args, **kwargs):
+        if self.name == "scores.json":
+            raise OSError(28, "No space left on device")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", full_disk)
+    with pytest.raises(OSError, match="No space left"):
+        publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    monkeypatch.setattr(Path, "write_text", real)
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_works_without_an_audit_file(news_work):
+    """The audit sample is the one kept file a pull may lack. Hold opened it without looking,
+    after it had already rewritten the counts and the volume."""
+    publish.step_build(_args("all"))
+    (news_work.inputs / "audit_sample.csv").unlink()
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    assert "lviv" not in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_matches_an_outlet_by_its_site_as_the_other_steps_do(news_work):
+    """The panel step and prune match a review entry by the outlet's site, so a decision on
+    o2.example covers www.o2.example. Hold compared the two as written."""
+    publish.step_build(_args("all"))
+    panels_path = news_work.inputs / "panels.json"
+    kept = json.loads(panels_path.read_text())
+    for o in kept["lviv"]:
+        if o["id"] == "o2":
+            o["host"] = "www.o2.example"
+    panels_path.write_text(json.dumps(kept))
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"decision": "exlude", "why": "namesake", "reason": "typo"},
+        {"decision": "Exclude", "why": "namesake", "reason": "capital"},
+        {"why": "namesake", "reason": "no decision"},
+        None,
+    ],
+)
+def test_a_review_entry_that_is_not_a_decision_stops_every_step_that_reads_it(
+    tmp_path, monkeypatch, entry
+):
+    """Only `exclude` takes an outlet out, and any entry at all counts as reviewed. A misspelt
+    decision therefore kept the outlet in and switched its flag off, without a word."""
+    f = tmp_path / "review.yml"
+    f.write_text(yaml.safe_dump({"outlets": {"lviv": {"o2.example": entry}}}), encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review({"panel": {"review_file": "review.yml"}})
