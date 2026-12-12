@@ -1141,3 +1141,53 @@ On the same working folder, in the shape the 2026-12-11 build had (three test ci
 `inputs/news/city_areas.json` gives Ciudad Juárez `MX15`, which is the State of México in the usual code list (Chihuahua is `MX06`). Checked against 34 of GDELT's public 15-minute files (76,606 records, 2020 to 2026, no BigQuery): GDELT files "Ciudad Juarez, México, Mexico" at 31.73, -106.48 under `MX15`, and all 66 Mexican places inside the city's radius carry that code. `MX15` is GDELT's label for the real Ciudad Juárez, the filter keeps the right items, and the city's result stands.
 
 For 162 of the 172 labeled cities the stored code equals both the most common code in the radius and the code on the city's own-name entries in that sample. All seven publishing cities are among them. Seven cities had fewer than ten places in the sample and were not checked (Conakry, Lilongwe, Mar del Plata, Mogadishu, Monrovia, São Luís, Yaoundé). Two real mismatches, neither of them publishing: Sharjah's area is Dubai's (`AE03`; 249 of 271 places in its radius are Dubai's and its own `AE06` entries are excluded), and Kyiv is split between two spellings with different codes (`UP00` "Kiev" is kept, `UP12` "Kyiv" is excluded). Fixing either changes which items are pulled, so it belongs with the rerun decision and is not changed here.
+
+## News in every passing city (2026-12-12)
+
+Cayden's instruction of 2026-12-12: news shows in every city that passes today's gates, with news-only city pages where news is the only voice; a city whose news failed gets one plain line saying its coverage did not pass the about-the-city check, linking to the limits page, which gives the cause in two or three sentences. No gate moved and no result changed. This thread spent nothing: no BigQuery, no model calls.
+
+### 2026-12-12: The set of cities comes from the gate results
+
+The data build wrote news for the three test cities only, from a fixed list. It now reads every city the pull labeled and keeps news where the city passes the whole news gate with at least one issue kept. Seven cities today: New York and San Antonio, which have official figures too, and Ciudad Juárez, Lviv, Saint Petersburg, Tunis and Tyumen, where news is the only voice. No list of those names exists in the pipeline, the site or the tests. If a later check changes a city's result, the next build follows it.
+
+### 2026-12-12: A news pull that failed its gate leaves no series in `v3/data/`
+
+Reason: the folder is public and downloadable, and Cayden's rule is that nothing publishes from a pile that fails. A hidden series in a public file is still out. For a failing city the folder keeps the gate as measured (`voices.news.gate` in `cities.json`) and a line in `status.json`, which is what the note needs and no more. The validator fails a build that keeps a news file for such a city. Hong Kong and London are left as they were: they are the test cities, their files are the test run's record that the method pages cite, and removing them is not part of this change.
+
+A city whose only voice is news has a row, and so pages, only while that news is published. If it goes stale or stops passing, the row goes on the next build. Tested on a made-up pull.
+
+### 2026-12-12: The site treats the news checks as final
+
+`gates.news.frozen` has been true since 2026-12-08, but the site read only the top-level `gates_frozen`, which stays false until launch. So a news line that failed a frozen check was still drawn with "check still open". The site now hides a news line that is not published and gives the reason; official, search and alignment stay in preview as before. Without this, a failing city's note would sit beside a drawn line.
+
+One thing changes on pages that were already reviewed: New York loses its news line on Safety, Environment, Health and Education, which fail the steady-outlets check (the line from every outlet and the line from the outlets present in 90% of months disagree). Each now says "Not shown. The line depends too much on which outlets published in a given month." New York still draws news on Economy, Housing, Transport and Governance. The Methods pages now describe that check; it was in force in the data and the pages had not said so.
+
+### 2026-12-12: The news-only city page is the same page with one voice
+
+Same head, score, staves, colophon and issue pages as every other city, reviewed at 8 on 2026-12-09. What differs follows from there being one line:
+
+- **Head.** The line drawn under the name is the issue with the largest share of local stories over the latest twelve months, among the issues whose news is shown (first in the issue order on a tie). A city with official data keeps the old rule. The words under it say "This line is transport: local news."
+- **Score.** It starts at the first news month (January 2020), not 2015, so the page is not two-thirds empty.
+- **Staves and issue pages.** An issue with a news line leads with the news figure, in the same place and size as an official figure: "4.7% of local stories were about transport in the year to November 2026, down from 5.5% the year before." It is the 12-month average, the same measure as the line. The title is "Transport in the news", so nobody reads the page as how transport is doing. The key says so too: "It says how much was covered, not how the city is doing."
+- **An issue with no news line** is one sentence with the cause and a way back, and nothing else on the screen. A first version showed the empty Attention and Sources blocks and failed the first-screen count.
+- **No "Preview" line** on a page whose only voice is news, because the news checks are final.
+
+### 2026-12-12: The note for a city whose news failed, and who gets it
+
+"Not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens." It sits where the page already says what each voice covers, in place of "No news figures for this city yet", and on the issue pages' sources line. The link goes to `/limits/#about-the-city`.
+
+41 cities carry it: every city with a row whose sample was read and came out under 85%, Hong Kong and London among them. 15 more cities failed the news gate without that being measured (13 missed a count check, so no sample was drawn; Genoa and Vilnius wait for the third model). They keep "No news or search figures for this city yet", because the note would claim something nobody measured.
+
+### 2026-12-12: The cause on the limits page
+
+One list item, four sentences: most cities have no news line because of this check; a story is collected when the news record places any location from it inside the city, so a passing mention is enough; it is worst in capitals and business centres, where national outlets' coverage of the whole country is placed in the city; news is shown only where at least 85% of a checked sample is about the city, which 8 of the 109 cities checked reached. The three figures are traced to `methods.json` (the gate value and two counts in the new `news_pull` block), and the counts are recomputed from the gates on every build. The cause is the one in `news/ABOUT_CITY_DIAGNOSIS.md`.
+
+The page says nothing about a fix, a rerun or the rules that were tried or priced. None of that is decided, and a test fails if those words appear.
+
+### 2026-12-12: Smaller ones
+
+- `status.json` lists news for every city with a row whose news was pulled, so the status page shows a failed city's news as hidden with the check named, not as "no figures".
+- San Antonio has official figures and published news, so two of its pairs (Safety and Economy) pass the alignment gate and the alignment page lists it. Both read "too uncertain". The adjusted p-values of 60 of the other 75 pairs move by at most 0.01, because two more pairs are in the family; no band changed and no gap is flagged. San Antonio's Safety page describes one stretch where the lines parted (February to December 2024), in the words and with the chance note that Thread 8, part 11 set for every such stretch.
+- The official coverage table leaves out a city that has no official file.
+- Contract 1.6. Nothing was renamed or removed (`DATA_CONTRACT.md`).
+- Tests read the sets of cities from the data: every news-only city, every city that carries the note and every city that must not carry it are checked, whichever cities those are.

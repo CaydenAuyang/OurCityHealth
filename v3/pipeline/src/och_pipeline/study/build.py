@@ -20,6 +20,7 @@ from ..alignment import build as alignment_build
 from ..alignment import calibrate as alignment_calibrate
 from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
+from ..news import assemble as news_assemble
 from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import jumps, licenses, study_refetch
@@ -694,6 +695,7 @@ def _refresh_block() -> dict | None:
 def build_all() -> dict[str, str]:
     """Every data file as canonical text, keyed by its path under ``v3/data/``."""
     ctx = Context()
+    news_publish.clear_cache()  # the kept news pull is read once per build
     docs: dict[str, dict] = {}
     published: dict[tuple[str, str, str], bool] = {}
     status_cities: dict = {}
@@ -780,6 +782,7 @@ def build_all() -> dict[str, str]:
                         ],
                         "issues_with_data": list(news["categories"]),
                         "area": news["area"]["name"],
+                        "gate": news["gate"],
                     },
                     "search": {
                         "published": search["published"],
@@ -799,6 +802,26 @@ def build_all() -> dict[str, str]:
     docs.update(extra["docs"])
     city_rows.extend(extra["rows"])
     status_cities.update(extra["status"])
+    # News beyond the study's cities: the files of every city whose news passes the gate, a
+    # row for a passing city that has no official data, and the gate as measured for a city
+    # with a row whose news did not pass (news/assemble.py).
+    pulled_news = news_assemble.build_all(
+        contract_version=ctx.contract,
+        gates_cfg=ctx.gates,
+        as_of=ctx.as_of,
+        with_rows={row["id"] for row in extra["rows"]},
+        study_ids={c["id"] for c in ctx.cities},
+    )
+    docs.update(pulled_news["docs"])
+    country_names = official_build.country_names()
+    for city in pulled_news["new_cities"]:
+        city_rows.append(official_build.city_row(city, country_names, {}))
+        status_cities[city.id] = {"official": {}}
+    for row in city_rows:
+        if row["id"] in pulled_news["voices"]:
+            row["voices"]["news"] = pulled_news["voices"][row["id"]]
+    for cid, entry in pulled_news["status"].items():
+        status_cities[cid]["news"] = entry
     # Alignment and gaps (Thread 7) are computed from the voice files built above, whatever
     # their basis, for every city that has a news or a search file.
     aligned = alignment_build.build(
@@ -834,6 +857,8 @@ def build_all() -> dict[str, str]:
     if refresh is not None:
         docs["status.json"]["refresh"] = refresh
     docs["methods.json"] = build_methods(ctx)
+    if pulled_news["summary"] is not None:
+        docs["methods.json"]["news_pull"] = pulled_news["summary"]
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()
     manifest = {

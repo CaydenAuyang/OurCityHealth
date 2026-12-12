@@ -1,0 +1,32 @@
+---
+// How an attention voice's figure is made, in one paragraph: the back of its reading on an
+// issue page. One place for the words, so the head of a news-only page and the Attention block
+// of every other page say the same thing.
+import type { AttentionVM, CityVM, IssueVM } from '../lib/data';
+import Num from './Num.astro';
+import Traced from './Traced.astro';
+
+interface Props {
+  a: AttentionVM;
+  issue: IssueVM;
+  city: CityVM;
+}
+const { a, issue, city } = Astro.props;
+---
+
+{
+  a.kind === 'news' ? (
+    <p>
+      Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and a sample is checked by three independent models and against publishers’ own sections.
+      {a.kappa && (
+        <>
+          {' '}Their agreement for this issue here is <Num n={{ v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity', decimals: 2 }} /> on a scale where one is full agreement.
+        </>
+      )}
+    </p>
+  ) : (
+    <p>
+      Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track.{a.drawn && city.areas.search && <> <Traced t={city.areas.search} />.</>}
+    </p>
+  )
+}

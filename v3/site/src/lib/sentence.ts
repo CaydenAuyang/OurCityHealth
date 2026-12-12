@@ -183,6 +183,24 @@ export function attentionSentence(a: AttentionVM): Part[] {
   return parts;
 }
 
+/**
+ * An attention voice as a stave's or a page's own reading, where it is the only voice there (a
+ * city shown for its news alone). The same measure as the line beside it: the share over the
+ * latest 12 months, against the 12 months before.
+ */
+export function attentionReading(a: AttentionVM, about: string): Reading | undefined {
+  if (!a.drawn || !a.latest12) return undefined;
+  const pct = (f: Fact): NumPart => num(f, { scale: 100, decimals: 1, suffix: '%' });
+  const rest: Part[] = [` of ${a.kind === 'news' ? 'local stories' : 'tracked searches'} were about ${about} in the year to `, period(a.latest12.month)];
+  if (a.prior12) {
+    const dir = direction(a.latest12.v, a.prior12.v);
+    if (dir === 'same') rest.push(', about the same as the year before');
+    else rest.push(`, ${dir} from `, pct(a.prior12), ' the year before');
+  }
+  rest.push('.');
+  return { figure: [pct(a.latest12)], rest };
+}
+
 /** A gap in its parts, for a page that sets them in columns: when it ran, what the official figure did, which voice, and which way it went. */
 export function gapParts(g: GapVM): { when: Part[]; official: 'getting worse' | 'getting better'; who: 'news coverage' | 'search interest'; attention: 'rising' | 'falling' } {
   return {

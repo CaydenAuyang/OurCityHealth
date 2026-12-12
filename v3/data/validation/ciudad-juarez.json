@@ -1,0 +1,671 @@
+{
+ "contract_version": "1.6",
+ "city": "ciudad-juarez",
+ "basis": "pipeline",
+ "status": "final",
+ "what_this_measures": "How often the labeler, which saw only the headline words in each web address and GDELT's topic tags, agrees with three independent models that read the real headline and opening lines. The reference is the label at least two of the three gave.",
+ "note": "Checked by three independent models and against publishers' own sections. Figures above are for the largest language sample (spa); consistency.by_language has every language.",
+ "threshold": 0.61,
+ "coders": [
+  {
+   "role": "coder_a",
+   "model": "claude-sonnet-5-5",
+   "model_details": {
+    "listed_name": null,
+    "version": "claude-sonnet-5-5",
+    "listed_on": "2026-12-07"
+   },
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
+  },
+  {
+   "role": "coder_b",
+   "model": "gemini-3.5-flash-lite",
+   "model_details": {
+    "listed_name": null,
+    "version": "gemini-3.5-flash-lite",
+    "listed_on": "2026-12-07"
+   },
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
+  },
+  {
+   "role": "coder_c",
+   "model": "gpt-6.1-terra",
+   "model_details": {
+    "listed_name": null,
+    "version": "gpt-6.1-terra",
+    "listed_on": "2026-12-07"
+   },
+   "reads": "The article's real headline and opening lines, from the live page or the Internet Archive."
+  }
+ ],
+ "sample": {
+  "n_items": 307,
+  "effective_n": null,
+  "by_language": {
+   "other": 7,
+   "spa": 300
+  },
+  "by_period": {
+   "2022": 43,
+   "2024": 42,
+   "2023": 64,
+   "2020": 44,
+   "2026": 37,
+   "2025": 41,
+   "2021": 36
+  },
+  "by_outlet": {
+   "puentelibre-mx": 47,
+   "tiempo-com-mx": 45,
+   "eldiariodechihuahua-mx": 42,
+   "laparadadigital-com": 30,
+   "masnoticias-net": 7,
+   "nortedigital-mx": 43,
+   "diario-mx": 45,
+   "calibre800-com": 4,
+   "juarezhoy-com-mx": 38,
+   "entrelineas-com-mx": 6
+  }
+ },
+ "overall": {
+  "kappa": 0.828365,
+  "kappa_ci_low": 0.767194,
+  "kappa_ci_high": 0.882463,
+  "agreement": 0.856041
+ },
+ "about_city": {
+  "share_about_city": 0.870953,
+  "share_not_about_city": 0.129047,
+  "by_outlet": {
+   "calibre800-com": {
+    "n": 4,
+    "share_not_about_city": 0.0
+   },
+   "diario-mx": {
+    "n": 45,
+    "share_not_about_city": 0.066667
+   },
+   "eldiariodechihuahua-mx": {
+    "n": 42,
+    "share_not_about_city": 0.214286
+   },
+   "entrelineas-com-mx": {
+    "n": 6,
+    "share_not_about_city": 0.0
+   },
+   "juarezhoy-com-mx": {
+    "n": 38,
+    "share_not_about_city": 0.105263
+   },
+   "laparadadigital-com": {
+    "n": 30,
+    "share_not_about_city": 0.233333
+   },
+   "masnoticias-net": {
+    "n": 7,
+    "share_not_about_city": 0.142857
+   },
+   "nortedigital-mx": {
+    "n": 43,
+    "share_not_about_city": 0.069767
+   },
+   "puentelibre-mx": {
+    "n": 47,
+    "share_not_about_city": 0.042553
+   },
+   "tiempo-com-mx": {
+    "n": 45,
+    "share_not_about_city": 0.2
+   }
+  }
+ },
+ "categories": {
+  "safety": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.825366,
+   "kappa_ci_low": 0.687771,
+   "kappa_ci_high": 0.922855,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 28,
+   "n_second": 37
+  },
+  "economy": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.755199,
+   "kappa_ci_low": 0.553339,
+   "kappa_ci_high": 0.896399,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 20,
+   "n_second": 17
+  },
+  "housing": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.720659,
+   "kappa_ci_low": 0.528294,
+   "kappa_ci_high": 0.871701,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 20,
+   "n_second": 14
+  },
+  "transport": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.791102,
+   "kappa_ci_low": 0.575875,
+   "kappa_ci_high": 0.920627,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 23,
+   "n_second": 26
+  },
+  "environment": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.852832,
+   "kappa_ci_low": 0.702561,
+   "kappa_ci_high": 0.947971,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 23,
+   "n_second": 22
+  },
+  "health": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.918541,
+   "kappa_ci_low": 0.815755,
+   "kappa_ci_high": 0.992103,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 21,
+   "n_second": 25
+  },
+  "education": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.751946,
+   "kappa_ci_low": 0.344257,
+   "kappa_ci_high": 0.910372,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 18,
+   "n_second": 8
+  },
+  "cost_of_living": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.92723,
+   "kappa_ci_low": 0.81524,
+   "kappa_ci_high": 1.0,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 16,
+   "n_second": 15
+  },
+  "governance": {
+   "passes": true,
+   "decision": "kept",
+   "kappa": 0.852869,
+   "kappa_ci_low": 0.728783,
+   "kappa_ci_high": 0.941281,
+   "passed_first_test": true,
+   "kappa_retest": null,
+   "kappa_fresh_sample": null,
+   "caution": false,
+   "threshold": 0.61,
+   "n_first": 29,
+   "n_second": 34
+  }
+ },
+ "consistency": {
+  "by_language": {
+   "other": {
+    "n_items": 7,
+    "n_no_majority": 0,
+    "overall_kappa": 0.363636,
+    "coder_pair_kappa": {
+     "coder_a|coder_b": 0.588235,
+     "coder_a|coder_c": 0.125,
+     "coder_b|coder_c": 0.054054
+    },
+    "share_about_city": 0.857143,
+    "decides": false,
+    "categories": {
+     "safety": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "economy": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "housing": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "transport": {
+      "n_reference": 0,
+      "n_labeler": 1,
+      "kappa": 0.0,
+      "kappa_interval": [0.0, 0.0],
+      "precision": 0.0,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "environment": {
+      "n_reference": 5,
+      "n_labeler": 5,
+      "kappa": 0.3,
+      "kappa_interval": [-0.279209, 1.0],
+      "precision": 0.8,
+      "recall": 0.8,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "health": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "education": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "cost_of_living": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "governance": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "culture": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "technology": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "community": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "not_civic": {
+      "n_reference": 2,
+      "n_labeler": 1,
+      "kappa": 0.588235,
+      "kappa_interval": [0.0, 1.0],
+      "precision": 1.0,
+      "recall": 0.5,
+      "passes": false,
+      "threshold": 0.61
+     }
+    }
+   },
+   "spa": {
+    "n_items": 300,
+    "n_no_majority": 23,
+    "overall_kappa": 0.828365,
+    "coder_pair_kappa": {
+     "coder_a|coder_b": 0.714516,
+     "coder_a|coder_c": 0.68187,
+     "coder_b|coder_c": 0.619823
+    },
+    "share_about_city": 0.870955,
+    "decides": true,
+    "categories": {
+     "safety": {
+      "n_reference": 37,
+      "n_labeler": 28,
+      "kappa": 0.825366,
+      "kappa_interval": [0.687771, 0.922855],
+      "precision": 0.928084,
+      "recall": 0.817076,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "economy": {
+      "n_reference": 17,
+      "n_labeler": 20,
+      "kappa": 0.755199,
+      "kappa_interval": [0.553339, 0.896399],
+      "precision": 0.700323,
+      "recall": 0.842377,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "housing": {
+      "n_reference": 14,
+      "n_labeler": 20,
+      "kappa": 0.720659,
+      "kappa_interval": [0.528294, 0.871701],
+      "precision": 0.625585,
+      "recall": 0.855955,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "transport": {
+      "n_reference": 26,
+      "n_labeler": 23,
+      "kappa": 0.791102,
+      "kappa_interval": [0.575875, 0.920627],
+      "precision": 0.879527,
+      "recall": 0.745049,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "environment": {
+      "n_reference": 22,
+      "n_labeler": 23,
+      "kappa": 0.852832,
+      "kappa_interval": [0.702561, 0.947971],
+      "precision": 0.804637,
+      "recall": 0.937384,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "health": {
+      "n_reference": 25,
+      "n_labeler": 21,
+      "kappa": 0.918541,
+      "kappa_interval": [0.815755, 0.992103],
+      "precision": 0.951678,
+      "recall": 0.903902,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "education": {
+      "n_reference": 8,
+      "n_labeler": 18,
+      "kappa": 0.751946,
+      "kappa_interval": [0.344257, 0.910372],
+      "precision": 0.610223,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "cost_of_living": {
+      "n_reference": 15,
+      "n_labeler": 16,
+      "kappa": 0.92723,
+      "kappa_interval": [0.81524, 1.0],
+      "precision": 0.871022,
+      "recall": 0.993289,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "governance": {
+      "n_reference": 34,
+      "n_labeler": 29,
+      "kappa": 0.852869,
+      "kappa_interval": [0.728783, 0.941281],
+      "precision": 0.857521,
+      "recall": 0.910969,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "culture": {
+      "n_reference": 8,
+      "n_labeler": 17,
+      "kappa": 0.618389,
+      "kappa_interval": [0.332472, 0.818299],
+      "precision": 0.448797,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "technology": {
+      "n_reference": 14,
+      "n_labeler": 17,
+      "kappa": 0.941841,
+      "kappa_interval": [0.810844, 1.0],
+      "precision": 0.890266,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "community": {
+      "n_reference": 12,
+      "n_labeler": 19,
+      "kappa": 0.532058,
+      "kappa_interval": [0.268394, 0.803637],
+      "precision": 0.52631,
+      "recall": 0.549285,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "not_civic": {
+      "n_reference": 45,
+      "n_labeler": 26,
+      "kappa": 0.805833,
+      "kappa_interval": [0.682355, 0.907162],
+      "precision": 0.847469,
+      "recall": 0.829147,
+      "passes": true,
+      "threshold": 0.61
+     }
+    }
+   }
+  },
+  "stable_panel": {
+   "stable_outlets": ["diario-mx", "eldiariodechihuahua-mx", "juarezhoy-com-mx", "puentelibre-mx", "tiempo-com-mx"],
+   "min_months_share": 0.9,
+   "rule": "Agree when 12-month rolling means correlate at 0.8 or more and the latest 12-month change has the same sign (changes under 10% of the level count as none).",
+   "checkable": true,
+   "issues": {
+    "safety": {
+     "rolling_corr": 0.9796,
+     "change_published": -0.025429,
+     "change_stable": -0.040954,
+     "same_direction": false,
+     "agrees": false
+    },
+    "economy": {
+     "rolling_corr": 0.6721,
+     "change_published": -0.002352,
+     "change_stable": -0.000558,
+     "same_direction": true,
+     "agrees": false
+    },
+    "housing": {
+     "rolling_corr": 0.8626,
+     "change_published": 0.001095,
+     "change_stable": 0.000183,
+     "same_direction": false,
+     "agrees": false
+    },
+    "transport": {
+     "rolling_corr": 0.9498,
+     "change_published": 0.003487,
+     "change_stable": 0.002002,
+     "same_direction": true,
+     "agrees": true
+    },
+    "environment": {
+     "rolling_corr": 0.9239,
+     "change_published": 0.00628,
+     "change_stable": 0.017175,
+     "same_direction": false,
+     "agrees": false
+    },
+    "health": {
+     "rolling_corr": 0.9992,
+     "change_published": -0.006583,
+     "change_stable": -0.006614,
+     "same_direction": true,
+     "agrees": true
+    },
+    "education": {
+     "rolling_corr": 0.7456,
+     "change_published": -0.001323,
+     "change_stable": 0.005486,
+     "same_direction": false,
+     "agrees": false
+    },
+    "cost_of_living": {
+     "rolling_corr": 0.9014,
+     "change_published": 0.003556,
+     "change_stable": 0.004029,
+     "same_direction": true,
+     "agrees": true
+    },
+    "governance": {
+     "rolling_corr": 0.9755,
+     "change_published": 0.026652,
+     "change_stable": 0.013812,
+     "same_direction": false,
+     "agrees": false
+    }
+   }
+  }
+ },
+ "reference_sections": {
+  "n_items": 58769,
+  "n_with_section": 0,
+  "categories": {
+   "safety": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "economy": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "housing": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "transport": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "health": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "education": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   },
+   "environment": {
+    "n_in_section": 0,
+    "labeled_as_section": null,
+    "n_labeled_with_any_section": 0,
+    "labeled_in_section": null
+   }
+  }
+ },
+ "audit_sample": {
+  "n_items": 100,
+  "file": "v3/pipeline/inputs/news/audit_sample.csv",
+  "how_to_flag": "Open an issue on the repository with the item's address and the label you think is right."
+ },
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and against publishers' own sections.",
+  "inputs": ["news_validation_sample", "news_coder_labels"]
+ }
+}

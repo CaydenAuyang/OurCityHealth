@@ -61,6 +61,50 @@ def country_names() -> dict[str, str]:
     return names
 
 
+EMPTY_VOICE = {"published": False, "issues_published": [], "issues_with_data": [], "area": None}
+
+
+def city_row(city, country_names: dict[str, str], official_docs: dict[str, dict]) -> dict:
+    """The cities.json row of a city the pipeline built (not the study), from its official
+    files. News, search and alignment start empty; the steps that build them fill them in. A
+    city with no official files (one that has a page for its news alone) gets the same row."""
+    name = city_names.english(city)
+    official = dict(EMPTY_VOICE)
+    if official_docs:
+        official = {
+            "published": any(d["published"] for d in official_docs.values()),
+            "issues_published": [k for k, d in official_docs.items() if d["published"]],
+            "issues_with_data": [k for k, d in official_docs.items() if d["components"]],
+            "area": (
+                f"Official statistics for {name}. Each indicator states the exact area it covers."
+            ),
+        }
+    return {
+        "id": city.id,
+        "name": name,
+        "name_long": name,
+        "name_local": city_names.local(city),
+        "country": {
+            "code": city.country_code,
+            "name": country_names.get(city.country_code, city.country_code),
+        },
+        "coordinates": {
+            "lat": city.lat,
+            "lon": city.lon,
+            "source": "GeoNames, as held in the v2 gazetteer",
+        },
+        "boundary_source": None,
+        "basis": "pipeline",
+        "study_name": None,
+        "voices": {
+            "official": official,
+            "news": dict(EMPTY_VOICE),
+            "search": dict(EMPTY_VOICE),
+            "alignment": {"published": False},
+        },
+    }
+
+
 def build_all(contract_version: str) -> dict:
     ctx = Ctx.load()
     out: dict = {"docs": {}, "rows": [], "status": {}, "areas": {}}
@@ -119,39 +163,5 @@ def build_all(contract_version: str) -> dict:
                 for k, d in docs.items()
             }
         }
-        empty = {"published": False, "issues_published": [], "issues_with_data": [], "area": None}
-        out["rows"].append(
-            {
-                "id": cid,
-                "name": city_names.english(city),
-                "name_long": city_names.english(city),
-                "name_local": city_names.local(city),
-                "country": {
-                    "code": city.country_code,
-                    "name": names.get(city.country_code, city.country_code),
-                },
-                "coordinates": {
-                    "lat": city.lat,
-                    "lon": city.lon,
-                    "source": "GeoNames, as held in the v2 gazetteer",
-                },
-                "boundary_source": None,
-                "basis": "pipeline",
-                "study_name": None,
-                "voices": {
-                    "official": {
-                        "published": any(d["published"] for d in docs.values()),
-                        "issues_published": [k for k, d in docs.items() if d["published"]],
-                        "issues_with_data": [k for k, d in docs.items() if d["components"]],
-                        "area": (
-                            f"Official statistics for {city_names.english(city)}. "
-                            "Each indicator states the exact area it covers."
-                        ),
-                    },
-                    "news": dict(empty),
-                    "search": dict(empty),
-                    "alignment": {"published": False},
-                },
-            }
-        )
+        out["rows"].append(city_row(city, names, docs))
     return out

@@ -123,12 +123,16 @@ export interface AttentionVM {
   published: boolean;
   /** Drawn on the page. False when its data did not pass its quality check, or the checks are frozen and it is not published. */
   drawn: boolean;
-  /** Why the voice is not drawn, in plain words. */
+  /** Why the voice is not drawn, in plain words: "Not shown." and the cause. */
   reason?: string;
+  /** The cause alone, for a sentence that has already said the voice is not shown. */
+  why?: string;
   /** Not drawn because of a check that is already decided, the same for every issue in the city. */
   cityWide?: boolean;
   /** For a search voice left out because its area is too wide: the area it does cover. */
   wideArea?: Text;
+  /** News only: the checks on news are final (methods.json gates.news.frozen), so a line that is not published is hidden, never "still open". */
+  decided?: boolean;
   failed: FailedCheck[];
   raw: Obs[];
   trend: Derived[];
@@ -250,6 +254,17 @@ export interface CityVM {
   gapRule?: Text;
   cityLevel: CityLevelVM[];
   asOf: string;
+  /**
+   * The city has no official figures at all, collected or planned: its pages are voiced by
+   * local news (or search) alone, and its score begins where those figures begin.
+   */
+  attentionOnly: boolean;
+  /**
+   * News was collected for the city and a checked sample found too few stories about the city
+   * itself (cities.json voices.news.gate, the about_city check, with a measured share). Nothing
+   * is drawn from it; the page says so once and links to the limits page.
+   */
+  newsNotAboutCity: boolean;
 }
 
 interface RawGate {
@@ -401,10 +416,15 @@ interface RawGaps {
 }
 interface RawCities {
   gates_frozen: boolean;
-  cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null }> }[];
+  cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null; gate?: { passes: boolean; checks: { id: string; passes: boolean; rule: string; measured?: unknown }[] } }> }[];
 }
 interface RawMethods {
   issues: { id: string; name: string }[];
+  gates?: { news?: { frozen?: boolean } };
+}
+/** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month. */
+interface RawValidation {
+  consistency?: { stable_panel?: { issues?: Record<string, { agrees?: boolean }> } | null };
 }
 
 const PER_YEAR: Record<Frequency, number> = { M: 12, Q: 4, A: 1 };
@@ -530,6 +550,10 @@ export function breakMonth(start: string): number {
   return q ? monthIndex(`${y}-${String((Number(q[1]) - 1) * 3 + 1).padStart(2, '0')}`) : monthIndex(`${y}-${rest}`);
 }
 
+/**
+ * `frozen`: this voice's checks are final. True for every voice once the gates are frozen; true for
+ * news already where methods.json says the news checks are (gates.news.frozen).
+ */
 function attention(kind: 'news' | 'search', city: string, issue: string, frozen: boolean): AttentionVM | undefined {
   const file = `${kind}/${city}.json`;
   const raw = readJson<RawNews & RawSearch>(file);
@@ -549,17 +573,24 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
   // unless it fails a check that is already decided.
   const drawn = sound && (cat.published || (!frozen && !decided));
   const wideArea: Text | undefined = decided === 'area' && raw.area ? { text: raw.area.name, ptr: `${file}#/area/name` } : undefined;
-  const reason = drawn
+  // The stable-panel check (gates.yml news.stable_panel): the line from every outlet and the line
+  // from the outlets present in nearly every month have to agree, or the issue's line is hidden.
+  const unsteady =
+    kind === 'news' && sound && !cat.published && readJson<RawValidation>(`validation/${city}.json`)?.consistency?.stable_panel?.issues?.[issue]?.agrees === false;
+  const why = drawn
     ? undefined
     : decided === 'about_city'
-      ? 'Not shown. Too few of the stories collected here are about the city itself.'
+      ? 'Too few of the stories collected here are about the city itself.'
       : decided === 'area'
-        ? 'Not shown. The search figures available here cover a wider area than the city.'
-        : sound
-          ? 'Not shown. This voice has not passed the publishing checks for this city.'
-          : kind === 'news'
-            ? 'Not shown. The labels for this issue did not pass our agreement check here.'
-            : 'Not shown. Too few searches for these terms in this area.';
+        ? 'The search figures available here cover a wider area than the city.'
+        : unsteady
+          ? 'The line depends too much on which outlets published in a given month.'
+          : sound
+            ? 'This voice has not passed the publishing checks for this city.'
+            : kind === 'news'
+              ? 'The labels for this issue did not pass our agreement check here.'
+              : 'Too few searches for these terms in this area.';
+  const reason = why && `Not shown. ${why}`;
   const f = cat.facts;
   const nOut = kind === 'news' ? raw.n_outlets : undefined;
   const outletsAt = (i: number) => ({ v: nOut![i], ptr: `${file}#/n_outlets/${i}`, month: { text: raw.months[i], ptr: `${file}#/months/${i}` } });
@@ -570,8 +601,10 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     published: cat.published,
     drawn,
     reason,
+    why,
     cityWide: !drawn && !!decided,
     wideArea,
+    decided: kind === 'news' && frozen,
     failed: [...failedChecks(raw.gate, `${file}#/gate`), ...(kind === 'search' ? failedChecks(cat.gate, `${base}/gate`) : [])],
     raw: obs,
     trend: trailingMean(obs, 12),
@@ -603,6 +636,9 @@ export function loadCities(): CityVM[] {
   if (!raw || !methods) return (cache = []);
   const t0 = monthIndex(site.scoreWindowStart);
   const al = readJson<RawAlignment>('alignment.json');
+  // The checks on news are final before the rest are (methods.json gates.news.frozen): a news
+  // line that is not published is hidden now, as every failing voice is once all gates are frozen.
+  const newsFrozen = raw.gates_frozen || methods.gates?.news?.frozen === true;
   cache = raw.cities.map((c, i): CityVM => {
     const gaps = readJson<RawGaps>(`gaps/${c.id}.json`);
     const vms = methods.issues.map((iss): IssueVM => {
@@ -623,7 +659,7 @@ export function loadCities(): CityVM[] {
         });
       });
       const shownOfficial = o.vm && (o.vm.published || !raw.gates_frozen) ? o.vm : undefined;
-      const news = attention('news', c.id, iss.id, raw.gates_frozen);
+      const news = attention('news', c.id, iss.id, newsFrozen);
       const search = attention('search', c.id, iss.id, raw.gates_frozen);
       const drawnVoice = { news: news?.drawn, search: search?.drawn };
       const observations: ObservationVM[] = [];
@@ -662,6 +698,12 @@ export function loadCities(): CityVM[] {
       ...(v.search?.trend.slice(-1).map((p) => p.t) ?? []),
     ]);
     const news = readJson<RawNews>(`news/${c.id}.json`);
+    // With no official figures, the score begins at the first month of the voices it does draw
+    // (news begins in 2020), so no stave is half empty.
+    const attentionOnly = !vms.some((v) => v.official || v.officialMissing);
+    const heardFrom = vms.flatMap((v) => [v.news, v.search].flatMap((a) => (a?.drawn && a.raw.length ? [a.raw[0].t] : [])));
+    const cityT0 = attentionOnly && heardFrom.length ? Math.max(t0, Math.min(...heardFrom)) : t0;
+    const aboutCity = c.voices.news.gate?.checks.find((k) => k.id === 'about_city');
     const area = (voice: 'official' | 'news' | 'search'): Text | undefined => {
       const text = c.voices[voice].area;
       return text ? { text, ptr: `cities.json#/cities/${i}/voices/${voice}/area` } : undefined;
@@ -675,7 +717,7 @@ export function loadCities(): CityVM[] {
       lon: { v: c.coordinates.lon, ptr: `cities.json#/cities/${i}/coordinates/lon` },
       areas: { official: area('official'), news: area('news'), search: area('search') },
       issues: vms,
-      t0,
+      t0: cityT0,
       t1: Math.max(...ends),
       outlets: news?.panel.outlets ?? [],
       panelNote: news?.panel.note,
@@ -686,6 +728,8 @@ export function loadCities(): CityVM[] {
       gapRule: gaps && gaps.status !== 'provisional' && gaps.method.summary ? { text: gaps.method.summary, ptr: `gaps/${c.id}.json#/method/summary` } : undefined,
       cityLevel: cityLevelOf(al, c.id),
       asOf: status?.as_of ?? '',
+      attentionOnly,
+      newsNotAboutCity: !!aboutCity && !aboutCity.passes && typeof aboutCity.measured === 'number' && !vms.some((v) => v.news?.drawn),
     };
   });
   return cache;
@@ -720,8 +764,12 @@ export interface CoderVM {
 }
 export interface MethodsVM {
   gatesFrozen: boolean;
+  /** The checks on news are final, ahead of the rest (methods.json gates.news.frozen). */
+  newsFrozen: boolean;
   official: { years?: Fact; grace?: Fact };
-  news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact };
+  news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact; stableMonths?: Fact; stableCorr?: Fact };
+  /** What the news pull tried, checked and publishes (methods.json news_pull, contract 1.6). */
+  newsPull?: { labeled?: Fact; checked?: Fact; passing?: Fact; published?: Fact };
   search: { zeroShare?: Fact; scopes: Text[] };
   alignment: { periods?: Fact; summary?: Text; caution?: Text; interval?: Text; bands?: Text; reliability?: Text; ranks?: Text; cityLevel?: Text; computed?: Fact; committed?: Text };
   /** The gap rule as the gaps files state it. `provisional` while any city's gap bands are still the study's. */
@@ -773,8 +821,13 @@ export function loadMethods(): MethodsVM {
     .map((c) => `gaps/${c.id}.json`)
     .filter((file) => readJson(file));
   const gapFile = gapFiles[0];
+  const pull = '/news_pull';
   return {
     gatesFrozen: Boolean(at(readJson(m), '/gates_frozen')),
+    newsFrozen: Boolean(at(readJson(m), '/gates_frozen')) || at(readJson(m), `${g}/news/frozen`) === true,
+    newsPull: at(readJson(m), pull)
+      ? { labeled: factAt(m, `${pull}/cities_labeled`), checked: factAt(m, `${pull}/cities_checked`), passing: factAt(m, `${pull}/cities_passing_about_city`), published: factAt(m, `${pull}/cities_published`) }
+      : undefined,
     official: { years: factAt(m, `${g}/official/min_history_years`), grace: factAt(m, `${g}/official/stale_grace_months`) },
     news: {
       since: textAt(m, `${g}/news/outlets_since`),
@@ -782,6 +835,8 @@ export function loadMethods(): MethodsVM {
       items: factAt(m, `${g}/news/min_median_items_per_month`),
       aboutCity: factAt(m, `${g}/news/min_share_about_city`),
       kappa: factAt(m, `${g}/news/min_kappa`),
+      stableMonths: factAt(m, `${g}/news/stable_panel/min_months_share`),
+      stableCorr: factAt(m, `${g}/news/stable_panel/min_rolling_corr`),
     },
     search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
     alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution'),

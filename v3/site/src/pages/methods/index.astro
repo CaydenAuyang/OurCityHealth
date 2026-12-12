@@ -47,13 +47,13 @@ const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
         <p>
           {m.news.outlets && (<>At least <Num n={n(m.news.outlets)} /> local outlets present every month{m.news.since && (<> since <Traced t={m.news.since} /></>)}</>)}
           {m.news.items && (<>, a median of at least <Num n={n(m.news.items)} /> stories a month</>)}
-          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}
+          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}{m.news.stableMonths && (<> An issue’s line also has to read the same when only the outlets present in at least <Num n={pctN(m.news.stableMonths)} /> of months are counted, so that a line is not made by outlets coming and going.</>)}
         </p>
         <h3>Search</h3>
         <p>
           The search area has to be the city or its named metro area. A country or region does not count, so where the only figures cover a wider area, search is left out.{m.search.zeroShare && (<> A set of searches with no recorded interest in more than <Num n={pctN(m.search.zeroShare)} /> of months is too sparse to draw.</>)}
         </p>
-        {!m.gatesFrozen && <p><strong>Preview.</strong> These checks are still being calibrated on the first cities. Until they are fixed, a voice that has not passed every check is drawn with a note that a check is still open.</p>}
+        {!m.gatesFrozen && <p><strong>Preview.</strong> These checks are still being calibrated on the first cities. Until they are fixed, a voice that has not passed every check is drawn with a note that a check is still open.{m.newsFrozen && ' The checks on local news are already final, so a news line that fails one is hidden now.'}</p>}
       </div>
     </section>
 

@@ -10,7 +10,7 @@ import '../styles/score.css';
 import type { CityVM, IssueVM } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks, type ScoreVoice } from '../lib/score';
 import { questionsOf } from '../lib/questions';
-import { attentionSentence, gapSentence, officialReading } from '../lib/sentence';
+import { attentionReading, attentionSentence, gapSentence, officialReading } from '../lib/sentence';
 import Parts from './Parts.astro';
 import Traced from './Traced.astro';
 
@@ -49,7 +49,14 @@ const view = (issue: IssueVM) => {
   const heard = Boolean(issue.news?.drawn || issue.search?.drawn);
   // The one line a closed row draws: the official figure, or the first voice there is.
   const closed = voices.find((v) => v.id === 'official') ?? voices[0];
-  return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play: JSON.stringify(voices.map((v) => v.play)) };
+  // In a city with no official figures a stave is its one attention voice, and that voice gives
+  // the stave its reading: the same measure as the line (the share over the latest 12 months).
+  const drawnAtt = [issue.news, issue.search].filter((a) => a?.drawn);
+  const lone = city.attentionOnly && drawnAtt.length === 1 ? drawnAtt[0] : undefined;
+  const loneReading = lone && attentionReading(lone, issue.about);
+  // Named for the issue, as its page is: with one voice on every stave, "In the news" alone would give every stave's link the same words.
+  const loneTitle = lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : undefined;
+  return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone: loneReading ? lone : undefined, loneReading, loneTitle, play: JSON.stringify(voices.map((v) => v.play)) };
 };
 // The issue list's own order in every city. An issue with nothing to draw takes no row: the
 // key above the staves names it in words (pages/[city]/index.astro).
@@ -71,7 +78,7 @@ const rows = issues.map(view);
     </div>
     {
       rows.map((row, n) => {
-        const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, play } = row;
+        const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone, loneReading, loneTitle, play } = row;
         return (
           <div class="stave" data-stave={issue.id} data-voices={play} data-reveal style={`--k:${n + 1}`}>
             <div class="stave__back" aria-hidden="true" />
@@ -99,7 +106,7 @@ const rows = issues.map(view);
               <p class="stave__issue">{issue.name}</p>
               <div class="stave__body">
               <h3 class="stave__title">
-                <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : 'In the news and in search'}</a>
+                <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : (loneTitle ?? 'In the news and in search')}</a>
               </h3>
               <div class="stave__open" data-open>
                 <p class="stave__scale" aria-hidden="true">
@@ -163,6 +170,15 @@ const rows = issues.map(view);
                       <p class="reading reading--none">
                         <span class="reading__rest">No official figure yet. The source could not be collected.</span>
                       </p>
+                    ) : lone && loneReading ? (
+                      <p class="reading" data-lone={lone.kind}>
+                        <span class="reading__fig">
+                          <Parts parts={loneReading.figure} />
+                        </span>
+                        <span class="reading__rest">
+                          <Parts parts={loneReading.rest} />
+                        </span>
+                      </p>
                     ) : (
                       <p class="reading reading--none">
                         <span class="reading__rest">{heard ? 'No official measure. This issue is followed through attention only.' : 'No figures for this issue here yet.'}</span>
@@ -180,7 +196,13 @@ const rows = issues.map(view);
                             <li class:list={['att', `att--${a.kind}`, { 'is-off': !a.drawn }]}>
                               <i class={`mark mark--${a.kind}`} aria-hidden="true" />
                               <span>
-                                <b class="att__who">{a.kind === 'news' ? 'News' : 'Search'}</b> <Parts parts={attentionSentence(a)} />
+                                {/* Where the voice already gives the stave its reading, the side says what it is counted from, not the figure twice. */}
+                                <b class="att__who">{a.kind === 'news' ? 'News' : 'Search'}</b>{' '}
+                                {a === lone && city.areas[a.kind] ? (
+                                  a.kind === 'news' ? (<>Counted across <Traced t={city.areas.news!} />.</>) : (<><Traced t={city.areas.search!} />.</>)
+                                ) : (
+                                  <Parts parts={attentionSentence(a)} />
+                                )}
                               </span>
                             </li>
                           ),

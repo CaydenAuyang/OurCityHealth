@@ -1,0 +1,286 @@
+"""News for every city that passes the news gate (news/assemble.py), and what the data folder
+says about the cities that do not.
+
+The rules under test: a city's news is in ``v3/data/`` only while it passes the frozen gate
+with at least one issue kept; a city with no official data gets a row for its news alone, and
+loses it when the news stops passing; a city whose news failed keeps the gate as measured and
+nothing else. No test names the passing cities: the set comes from the gate results.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+
+import pytest
+
+from och_pipeline import config, contract, jsonio
+from och_pipeline.news import assemble, publish
+from och_pipeline.news import cities as C
+
+STUDY = {c["id"] for c in config.load("cities")["cities"]}
+
+
+def doc(built, name):
+    return json.loads(built[name])
+
+
+def rows(built):
+    return {r["id"]: r for r in doc(built, "cities.json")["cities"]}
+
+
+def has_official(built, cid):
+    return any(name.startswith(f"official/{cid}/") for name in built)
+
+
+# ------------------------------------------------------------------ the built data folder
+
+
+def test_a_news_file_outside_the_study_exists_only_while_its_news_is_published(built):
+    kept = {n.split("/")[1][:-5] for n in built if n.startswith("news/")} - STUDY
+    assert kept, "the kept pull publishes news for at least one city beyond the study's"
+    for cid in kept:
+        news = doc(built, f"news/{cid}.json")
+        assert news["published"] and news["gate"]["passes"], cid
+        assert all(c["passes"] for c in news["gate"]["checks"]), cid
+        assert any(c["published"] for c in news["categories"].values()), cid
+        assert f"validation/{cid}.json" in built, cid
+    pull = doc(built, "methods.json")["news_pull"]
+    assert set(pull["published"]) - STUDY == kept
+    assert pull["cities_published"] == len(pull["published"])
+
+
+def test_the_row_says_what_the_news_file_says(built):
+    for cid, row in rows(built).items():
+        voice = row["voices"]["news"]
+        name = f"news/{cid}.json"
+        if name in built:
+            news = doc(built, name)
+            assert voice["gate"] == news["gate"], cid
+            assert voice["published"] == news["published"], cid
+            assert voice["issues_published"] == [
+                k for k, c in news["categories"].items() if c["published"]
+            ], cid
+        else:
+            # Nothing is published from a pull that failed: no issues, no area, only the gate.
+            assert voice["published"] is False and voice["issues_published"] == [], cid
+            assert voice["issues_with_data"] == [] and voice["area"] is None, cid
+            if "gate" in voice:
+                assert voice["gate"]["passes"] is False, cid
+
+
+def test_a_city_with_no_official_data_has_a_row_only_for_published_news(built):
+    """The news-only cities are exactly the published cities that have nothing else."""
+    pull = doc(built, "methods.json")["news_pull"]
+    all_rows = rows(built)
+    news_only = {cid for cid in all_rows if cid not in STUDY and not has_official(built, cid)}
+    assert news_only == {c for c in pull["published"] if not has_official(built, c)} - STUDY
+    for cid in news_only:
+        row = all_rows[cid]
+        assert row["voices"]["news"]["published"], cid
+        assert row["voices"]["official"]["issues_with_data"] == [], cid
+        # A row is a real place: the gazetteer's name, country and coordinates.
+        city = C.by_id()[cid]
+        assert row["basis"] == "pipeline" and row["country"]["code"] == city.country_code, cid
+        assert (row["coordinates"]["lat"], row["coordinates"]["lon"]) == (city.lat, city.lon), cid
+
+
+def test_a_city_whose_news_failed_publishes_no_series(built):
+    alignment = doc(built, "alignment.json")
+    failed = [
+        cid
+        for cid, row in rows(built).items()
+        if cid not in STUDY and row["voices"]["news"].get("gate", {}).get("passes") is False
+    ]
+    assert failed, "the kept pull has cities whose news failed"
+    for cid in failed:
+        for kind in ("news", "validation", "gaps"):
+            assert f"{kind}/{cid}.json" not in built, (kind, cid)
+        assert cid not in alignment["cities"], cid
+
+
+def test_status_lists_every_city_whose_news_was_pulled(built):
+    status = doc(built, "status.json")["cities"]
+    for cid, row in rows(built).items():
+        gate = row["voices"]["news"].get("gate")
+        if cid in STUDY:
+            continue
+        if gate is None:
+            assert "news" not in status[cid], cid
+            continue
+        entry = status[cid]["news"]
+        assert entry["published"] == row["voices"]["news"]["published"], cid
+        assert entry["failed_checks"] == [c["id"] for c in gate["checks"] if not c["passes"]]
+        assert entry["freshness"]["last_month"], cid
+
+
+def test_the_pull_summary_counts_what_the_gates_say(built):
+    pull = doc(built, "methods.json")["news_pull"]
+    labeled = sorted(publish.labeled_cities())
+    gates = {cid: publish.load_city(cid, contract.VERSION)["news"]["gate"] for cid in labeled}
+    about = {
+        cid: next(c for c in g["checks"] if c["id"] == "about_city") for cid, g in gates.items()
+    }
+    assert pull["cities_labeled"] == len(labeled)
+    assert pull["cities_checked"] == sum(a["measured"] is not None for a in about.values())
+    assert pull["cities_passing_about_city"] == sum(
+        a["measured"] is not None and a["passes"] for a in about.values()
+    )
+    assert (
+        pull["cities_published"]
+        <= pull["cities_passing_about_city"]
+        <= pull["cities_checked"]
+        <= pull["cities_labeled"]
+        <= pull["cities_with_a_panel"]
+    )
+    # The frozen line, read from the gates and never typed here.
+    line = config.load("gates")["news"]["min_share_about_city"]
+    for cid in pull["published"]:
+        assert about[cid]["measured"] >= line, cid
+
+
+def test_the_validator_catches_news_published_past_its_gate(built, data_dir, tmp_path):
+    folder = tmp_path / "data"
+    shutil.copytree(data_dir, folder)
+    cities = jsonio.read(folder / "cities.json")
+    failing = next(
+        r
+        for r in cities["cities"]
+        if r["id"] not in STUDY and r["voices"]["news"].get("gate", {}).get("passes") is False
+    )
+    kept = next(
+        r for r in cities["cities"] if r["id"] not in STUDY and r["voices"]["news"]["published"]
+    )
+    # A gate edited in the row no longer matches the news file beside it.
+    was = copy.deepcopy(cities)
+    kept["voices"]["news"]["gate"]["checks"][0]["passes"] = False
+    jsonio.write(folder / "cities.json", cities)
+    assert any(kept["id"] in p and "gate" in p for p in contract.validate_dir(folder))
+    # A news file for a city whose news failed is a series published past its gate.
+    jsonio.write(folder / "cities.json", was)
+    shutil.copy(folder / "news" / f"{kept['id']}.json", folder / "news" / f"{failing['id']}.json")
+    problems = contract.validate_dir(folder)
+    assert any(failing["id"] in p for p in problems), problems[:5]
+
+
+# ------------------------------------------------------------------ the rule, on made-up pulls
+
+
+def _news(*, passes: bool, about: float | None, published: bool, last: str = "2026-11") -> dict:
+    return {
+        "published": published,
+        "gate": {
+            "passes": passes,
+            "checks": [
+                {"id": "outlets", "passes": True, "measured": 3, "required": 3, "rule": "r"},
+                {
+                    "id": "about_city",
+                    "passes": about is not None and about >= 0.85,
+                    "measured": about,
+                    "required": 0.85,
+                    "rule": "r",
+                },
+            ],
+        },
+        "area": {"name": "3 local outlets", "scope": "panel"},
+        "months": ["2026-10", last],
+        "categories": {"safety": {"published": published}, "economy": {"published": False}},
+    }
+
+
+PULL = {
+    "lviv": dict(passes=True, about=0.9, published=True),  # no row: gets one
+    "tunis": dict(passes=False, about=0.5, published=False),  # no row: stays out
+    "paris": dict(passes=False, about=0.4, published=False),  # has a row: gate only
+    "berlin": dict(passes=True, about=0.95, published=True),  # has a row: news added
+    "oslo": dict(passes=False, about=None, published=False),  # has a row, never sampled
+    "new-york": dict(passes=True, about=0.94, published=True),  # the study's: counted only
+}
+
+
+@pytest.fixture
+def made_up(monkeypatch):
+    meta = {
+        "window": ["2020-01", "2026-11"],
+        "retrieved_between": ["2026-12-07", "2026-12-07"],
+        "cities_tried": [*PULL, "madrid"],
+        "cities_labeled": list(PULL),
+    }
+    monkeypatch.setattr(publish, "available", lambda: True)
+    monkeypatch.setattr(publish, "_json", lambda name: meta)
+    monkeypatch.setattr(publish, "labeled_cities", lambda: set(PULL))
+    monkeypatch.setattr(
+        publish,
+        "load_city",
+        lambda cid, version: {"news": _news(**PULL[cid]), "validation": {"city": cid}},
+    )
+
+    def run(as_of="2026-12-07"):
+        return assemble.build_all(
+            contract_version="9.9",
+            gates_cfg=config.load("gates"),
+            as_of=as_of,
+            with_rows={"paris", "berlin", "oslo"},
+            study_ids={"new-york"},
+        )
+
+    return run
+
+
+def test_only_passing_news_reaches_the_data_folder(made_up):
+    out = made_up()
+    assert sorted(out["docs"]) == [
+        "news/berlin.json",
+        "news/lviv.json",
+        "validation/berlin.json",
+        "validation/lviv.json",
+    ]
+    assert [c.id for c in out["new_cities"]] == ["lviv"]
+    # A failing city with no row is nowhere; one with a row keeps the gate and nothing else.
+    assert "tunis" not in out["voices"] and "tunis" not in out["status"]
+    paris = out["voices"]["paris"]
+    assert paris["published"] is False and paris["issues_with_data"] == [] and paris["area"] is None
+    assert paris["gate"]["passes"] is False
+    assert out["status"]["paris"]["failed_checks"] == ["about_city"]
+    assert out["voices"]["berlin"]["issues_published"] == ["safety"]
+    assert out["voices"]["berlin"]["area"] == "3 local outlets"
+    # The study's cities are built elsewhere.
+    assert "new-york" not in out["voices"] and "news/new-york.json" not in out["docs"]
+    s = out["summary"]
+    assert (s["cities_with_a_panel"], s["cities_labeled"]) == (7, 6)
+    assert (s["cities_checked"], s["cities_passing_about_city"]) == (5, 3)
+    assert s["published"] == ["berlin", "lviv", "new-york"] and s["cities_published"] == 3
+
+
+def test_running_it_twice_gives_the_same_answer(made_up):
+    assert jsonio.dumps(_plain(made_up())) == jsonio.dumps(_plain(made_up()))
+
+
+def test_stale_news_hides_itself_and_takes_a_news_only_row_with_it(made_up):
+    """Months after the last pull every voice is past its update: nothing is published, the
+    news-only city has no row, and a city with a row says its news is stale."""
+    out = made_up(as_of="2027-06-01")
+    assert out["docs"] == {} and out["new_cities"] == []
+    assert "lviv" not in out["voices"]
+    berlin = out["voices"]["berlin"]
+    assert berlin["published"] is False and berlin["gate"]["passes"] is False
+    assert out["status"]["berlin"]["freshness"]["stale"] is True
+    assert "fresh" in out["status"]["berlin"]["failed_checks"]
+    assert out["summary"]["published"] == [] and out["summary"]["cities_published"] == 0
+
+
+def test_no_pull_kept_adds_nothing(monkeypatch):
+    monkeypatch.setattr(publish, "available", lambda: False)
+    out = assemble.build_all(
+        contract_version="9.9",
+        gates_cfg=config.load("gates"),
+        as_of="2026-12-07",
+        with_rows=set(),
+        study_ids=set(),
+    )
+    assert out == {"docs": {}, "voices": {}, "status": {}, "new_cities": [], "summary": None}
+
+
+def _plain(out: dict) -> dict:
+    return {**out, "new_cities": [c.id for c in out["new_cities"]]}

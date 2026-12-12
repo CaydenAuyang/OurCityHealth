@@ -34,6 +34,10 @@ const has = {
   search: city.issues.some((i) => i.search?.drawn),
 };
 const heard = [has.news && 'what local news covers', has.search && 'what people search for'].filter(Boolean) as string[];
+// A city shown for its news alone has no official line anywhere: its page speaks of the voice it has.
+const told = [!city.attentionOnly && 'what official statistics say', ...heard].filter(Boolean) as string[];
+// What a stave is made of here, for the key: each voice with its own mark.
+const attentionVoices = [has.news && { id: 'news', words: 'local news' }, has.search && { id: 'search', words: 'what people search for' }].filter(Boolean) as { id: string; words: string }[];
 const freqs = new Set(staves.flatMap((i) => (i.official ? [i.official.frequency] : [])));
 const yearly = freqs.has('A');
 const monthly = freqs.has('M') || freqs.has('Q') || has.news || has.search;
@@ -43,7 +47,7 @@ const words = city.name.split(' ');
 // What the lines behind the name are, said once, with each line's own mark.
 const drawn = lead
   ? [
-      { id: 'official', words: 'the official figure' },
+      ...(lead.issue.official ? [{ id: 'official', words: 'the official figure' }] : []),
       ...(lead.issue.news?.drawn ? [{ id: 'news', words: 'local news' }] : []),
       ...(lead.issue.search?.drawn ? [{ id: 'search', words: 'what people search for' }] : []),
     ]
@@ -58,7 +62,16 @@ const newest = collected
   .flatMap((i) => i.official!.components.flatMap((k) => (k.latest && k.raw.length ? [{ t: k.raw[k.raw.length - 1].t, period: k.latest.period }] : [])))
   .sort((a, b) => b.t - a.t)[0];
 const uncollected = city.issues.filter((i) => !i.official);
+// The voices the city has nothing from, named once under what each voice covers. News that was
+// collected and failed the about-the-city check has its own line there and is not called missing.
+const missing = [
+  city.attentionOnly && 'official',
+  !has.news && !city.newsNotAboutCity && !city.areas.news && 'news',
+  !has.search && !city.areas.search && 'search',
+].filter(Boolean) as string[];
 const issueLink = (i: IssueVM) => `${base}/${city.id}/${i.id}/`;
+// The checks on news are already final (lib/data.ts). A page that shows news and nothing else has no check still open.
+const newsFinalOnly = city.attentionOnly && has.news && !has.search && city.issues.every((i) => !i.news || i.news.decided);
 // Each question this city's figures can answer, and each ranking it is in (lib/questions.ts, lib/rankings.ts).
 const questions = questionsOf(city.id);
 const rankings = loadRankings().filter((r) => r.cityIds.has(city.id));
@@ -66,7 +79,7 @@ const rankings = loadRankings().filter((r) => r.cityIds.has(city.id));
 const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.length))};--rows:${words.length}`;
 ---
 
-<Base title={city.name} description={`${city.name}: what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}, issue by issue.`} sound how={staves.length ? "#how" : `${base}/methods/`} opened="opened" share={cityCard(city.id)}>
+<Base title={city.name} description={`${city.name}: ${city.attentionOnly ? listOf(told) : `what official statistics say${heard.length ? `, ${listOf(heard)}` : ''}`}, issue by issue.`} sound how={staves.length ? "#how" : `${base}/methods/`} opened="opened" share={cityCard(city.id)}>
   <header class:list={['cityhead', { 'cityhead--silent': !lead }]} data-cityhead>
     <div class="cityhead__lines" data-own-pointer>
       {
@@ -122,23 +135,37 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 {staves.length === 1
                   ? 'One stave, for the one issue with figures to draw.'
                   : `${capital(countWord(staves.length))} staves, one for each issue${unstaved.length ? ' with figures to draw' : ''}.`}{' '}
-                Closed, a stave is one line: <i class="mark" aria-hidden="true" /> the official figure.{
-                  (has.news || has.search) && (
-                    <>
-                      {' '}Open, it adds{' '}
-                      {has.news && (<><i class="mark mark--news" aria-hidden="true" /> local news</>)}
-                      {has.news && has.search && ' and '}
-                      {has.search && (<><i class="mark mark--search" aria-hidden="true" /> what people search for</>)}.
-                    </>
-                  )
-                }
+                {city.attentionOnly ? (
+                  // No official figure here: a stave is the voice the city has, closed and open alike.
+                  <>
+                    {staves.length === 1 ? 'It' : 'Each'} is {attentionVoices.length === 1 ? 'one line' : 'two lines'}:{' '}
+                    {attentionVoices.map((v, i) => (<>{i > 0 && ' and '}<i class={`mark mark--${v.id}`} aria-hidden="true" /> {v.words}</>))}.
+                  </>
+                ) : (
+                  <>
+                    Closed, a stave is one line: <i class="mark" aria-hidden="true" /> the official figure.{
+                      (has.news || has.search) && (
+                        <>
+                          {' '}Open, it adds{' '}
+                          {has.news && (<><i class="mark mark--news" aria-hidden="true" /> local news</>)}
+                          {has.news && has.search && ' and '}
+                          {has.search && (<><i class="mark mark--search" aria-hidden="true" /> what people search for</>)}.
+                        </>
+                      )
+                    }
+                  </>
+                )}
               </p>
               <div class="key__notes">
-                <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual{(has.news || has.search) && ', or attention is higher than usual'}.</p>
+                {city.attentionOnly ? (
+                  <p>Each line is drawn against its own average since the score begins. Higher means {has.news ? 'a larger share of local stories was about the issue than usual' : 'attention was higher than usual'}. It says how much was covered, not how the city is doing.</p>
+                ) : (
+                  <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual{(has.news || has.search) && ', or attention is higher than usual'}.</p>
+                )}
                 {
                   monthly ? (
                     <p>
-                      Where figures are monthly, each point is the average of the twelve months ending there.{yearly && (<> A yearly figure is a point <i class="note note--key" aria-hidden="true" /> on the line.</>)} Move along any stave, or touch it, and every stave reads out that month.
+                      {city.attentionOnly ? 'Each point' : 'Where figures are monthly, each point'} is the average of the twelve months ending there.{yearly && (<> A yearly figure is a point <i class="note note--key" aria-hidden="true" /> on the line.</>)} Move along any stave, or touch it, and every stave reads out that month.
                     </p>
                   ) : (
                     <p>Every figure here is yearly. Each one is a point <i class="note note--key" aria-hidden="true" /> and a straight line joins it to the next. Move along any stave, or touch it, and every stave reads out that year.</p>
@@ -153,13 +180,13 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 {
                   unstaved.length > 0 && (
                     <p class="key__rest">
-                      Too few figures to draw a line yet:{' '}
+                      {city.attentionOnly ? 'No line here for' : 'Too few figures to draw a line yet:'}{' '}
                       {unstaved.map((i, n) => (
                         <>
                           {n > 0 && (n === unstaved.length - 1 ? ' and ' : ', ')}
                           <a href={issueLink(i)}>{i.name.toLowerCase()}</a>
                         </>
-                      ))}.
+                      ))}{city.attentionOnly ? `: ${has.news ? 'news' : 'search'} about ${unstaved.length === 1 ? 'it' : 'them'} did not pass a check in ${city.name}. Each page says which.` : '.'}
                     </p>
                   )
                 }
@@ -210,10 +237,17 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
           <h3 class="label">What each voice covers</h3>
           <dl>
             {city.areas.official && (<><dt><i class="mark" aria-hidden="true" />Official</dt><dd><Traced t={city.areas.official} /></dd></>)}
-            {city.areas.news && (<><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd><Traced t={city.areas.news} /></dd></>)}
+            {
+              city.newsNotAboutCity ? (
+                // News was collected and failed the check that its stories are about the city: said once, here.
+                <><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd data-news-note>Not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={`${base}/limits/#about-the-city`}><span class="ul">Why that happens</span></a>.</dd></>
+              ) : (
+                city.areas.news && (<><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd><Traced t={city.areas.news} /></dd></>)
+              )
+            }
             {city.areas.search && (<><dt><i class="mark mark--search" aria-hidden="true" />Search</dt><dd><Traced t={city.areas.search} /></dd></>)}
           </dl>
-          {!has.news && !has.search && <p class="colophon__note">No news or search figures for this city yet.</p>}
+          {missing.length > 0 && <p class="colophon__note">No {listOf(missing, 'or')} figures for this city yet.</p>}
           {city.nameLocal && <p class="colophon__note">{city.name} is also written <span lang="und"><Traced t={city.nameLocal} /></span>.</p>}
         </div>
         {
@@ -230,7 +264,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
         }
         <div>
           <h3 class="label">Status</h3>
-          {!city.gatesFrozen && <p>Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
+          {!city.gatesFrozen && !newsFinalOnly && <p>Preview. The publishing checks are not final yet, so a voice shown here may later be hidden.</p>}
           {city.gapsProvisional && (has.news || has.search) && <p>The gap bands are provisional. They use the measure from the study this site grew out of, and will be replaced by a stricter rule.</p>}
           <p>Every figure is computed from a public data file. Open any {staves.length ? "stave's" : "figure's"} title to see how each one is made and where it comes from.</p>
         </div>
