@@ -388,7 +388,21 @@ def test_rate_limit_and_errors():
     with pytest.raises(RateLimited) as e:
         c.complete("s", "u")
     assert e.value.retry_after == 7
-    c, _ = _client("messages", {"error": "x"}, status=500)
+    # An overload ("high demand") is waited out like a rate limit.
+    c, _ = _client("messages", {"error": "overloaded"}, status=503)
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+    # An empty balance stops the run: retrying cannot help.
+    from och_pipeline.news.models import OutOfCredit
+
+    c, _ = _client("chat_completions", {"error": {"code": "insufficient_quota"}}, status=429)
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+    c, _ = _client("generate_content", {"error": {"status": "RESOURCE_EXHAUSTED"}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+    c, _ = _client("messages", {"error": "x"}, status=400)
     with pytest.raises(ModelError):
         c.complete("s", "u")
     with pytest.raises(ModelError):
@@ -1134,3 +1148,647 @@ def test_precheck_runs_the_count_checks_before_validation():
     pre = run.precheck(items, pan, months, gcfg)
     assert pre["a"]["passes"] and pre["a"]["median_items"] == 4.0
     assert not pre["b"]["passes"] and pre["b"]["min_outlets"] == 1
+
+
+# -- daily limits and stray brackets (coder B, Dec 11) ---------------------------------------------
+def test_daily_limit_429_is_not_a_short_rate_limit():
+    from och_pipeline.news.models import DailyLimit, retry_delay
+
+    body = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Quota exceeded ... requests per day ... Please retry in 18h1m45.56s.",
+            "details": [{"@type": "x.RetryInfo", "retryDelay": "64905s"}],
+        }
+    }
+    assert retry_delay(body) == 64905
+    assert round(retry_delay({"error": {"message": "Please retry in 18h1m45.5s."}})) == 64906
+    assert retry_delay({"error": {"message": "Please retry in 41.2s."}}) == 41.2
+    assert retry_delay({"error": "x"}) is None
+    c, _ = _client("generate_content", body, status=429)
+    with pytest.raises(DailyLimit) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 64905
+    # A per-minute limit with a short delay is still waited out inside the run.
+    c, _ = _client("generate_content", {"error": {"message": "Please retry in 41.2s."}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+
+
+def test_run_ends_at_daily_limit(tmp_path):
+    from och_pipeline.news.models import DailyLimit
+
+    class Limited(FakeModel):
+        def complete(self, system, text):
+            if self.calls >= 2:
+                self.calls += 1
+                raise DailyLimit(60000)
+            return super().complete(system, text)
+
+    m = Limited()
+    s = coding.run(
+        m,
+        _items(100),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=tmp_path / "l.jsonl",
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    # Two batches coded, then one refused call ends the run: no retries, no failures counted.
+    assert s["labeled"] == 20 and s["failed"] == 0 and m.calls == 3
+    assert s["stopped"] == "daily limit" and s["retry_after_s"] == 60000
+
+
+def test_parse_array_skips_a_stray_bracket():
+    assert coding.parse_array('[note] here: ["1:economy:neutral", "2:housing:negative"]') == [
+        "1:economy:neutral",
+        "2:housing:negative",
+    ]
+    assert coding.parse_array('{"labels": ["1:economy:neutral"]}') == ["1:economy:neutral"]
+    with pytest.raises(ValueError, match="no JSON array in reply"):
+        coding.parse_array("[ 'not json' ]")
+
+
+def test_billing_errors_stop_the_run():
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "error": {
+                    "status": "FAILED_PRECONDITION",
+                    "message": "User location is not supported",
+                }
+            },
+        ),
+        (403, {"error": {"message": "Billing account is not active for this project."}}),
+        (429, {"error": {"message": "Your prepayment credits are depleted."}}),
+    ):
+        c, _ = _client("generate_content", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # The free tier's daily limit says "billing details" but is a quota, not a billing error.
+    c, _ = _client(
+        "generate_content",
+        {"error": {"message": "check your plan and billing details. Please retry in 18h1m4s."}},
+        status=429,
+    )
+    from och_pipeline.news.models import DailyLimit
+
+    with pytest.raises(DailyLimit):
+        c.complete("s", "u")
+
+
+def test_parse_array_skips_junk_after_the_bracket():
+    reply = '[ج\n  "1:not_civic:neutral:yes",\n  "2:education:negative:yes"\n]'
+    assert coding.parse_array(reply) == ["1:not_civic:neutral:yes", "2:education:negative:yes"]
+    assert coding.parse_array('[ñones\n"1:economy:positive:no"]') == ["1:economy:positive:no"]
+
+
+def test_damaged_reply_with_wrong_item_numbers_is_not_written(tmp_path):
+    """A reply that parses but names items outside the batch, or too few of them, is retried
+    instead of written."""
+
+    class Damaged(FakeModel):
+        def complete(self, system, text):
+            from och_pipeline.news.models import Reply
+
+            if self.calls == 0:  # junk bracket, numbers past the batch of 10
+                self.calls += 1
+                return Reply('[ج "11:economy:neutral", "12:housing:neutral"]', 1, 1, "v", "e")
+            return super().complete(system, text)
+
+    out = tmp_path / "l.jsonl"
+    m = Damaged()
+    s = coding.run(
+        m,
+        _items(10),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert m.calls == 2 and s["labeled"] == 10 and len(rows) == 10
+    assert {r["item_id"] for r in rows} == {f"i{k}" for k in range(10)}
+
+
+# -- break pass on the all-cities pull (Dec 12) ----------------------------------------------------
+def _run_kwargs(tmp_path, **more):
+    return {
+        "system": "s",
+        "fmt": coding.fmt_label_item,
+        "parse": coding.parse_label,
+        "out": tmp_path / "l.jsonl",
+        "batch": 10,
+        "max_usd": 100,
+        "tag": {},
+        "workers": 1,
+        "log": lambda x: None,
+        **more,
+    }
+
+
+def test_refused_requests_stop_the_run(tmp_path):
+    """A bad key, a missing permission or an unknown model fails every request the same way.
+    The run stops at the first one instead of retrying and splitting every batch."""
+    from och_pipeline.news.models import OutOfCredit, Refused
+
+    for status, body in (
+        (401, {"error": {"type": "authentication_error", "message": "invalid x-api-key"}}),
+        (403, {"error": {"type": "permission_error", "message": "not allowed"}}),
+        (404, {"error": {"type": "not_found_error", "message": "model: nope"}}),
+    ):
+        c, _ = _client("messages", body, status=status)
+        with pytest.raises(Refused):
+            c.complete("s", "u")
+    # A 403 about billing is still an empty balance, not a refusal.
+    c, _ = _client(
+        "generate_content", {"error": {"message": "Billing account is not active"}}, status=403
+    )
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+
+    class BadKey(FakeModel):
+        def complete(self, system, text):
+            self.calls += 1
+            raise Refused("HTTP 401: invalid x-api-key")
+
+    m = BadKey()
+    s = coding.run(m, _items(100), **_run_kwargs(tmp_path))
+    assert m.calls == 1 and s["labeled"] == 0 and s["failed"] == 0
+    assert s["stopped"] == "request refused" and not s["stopped_at_budget"]
+
+
+def test_low_credit_and_spend_caps_stop_the_run():
+    """The messages API answers an empty balance with a 400 and a monthly spend cap with a 429
+    that has no retry time. Neither is a rate limit: retrying cannot help."""
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "type": "error",
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "Your credit balance is too low to access the API. Please go "
+                    "to Plans & Billing to upgrade or purchase credits.",
+                },
+            },
+        ),
+        (
+            429,
+            {
+                "type": "error",
+                "error": {
+                    "type": "rate_limit_error",
+                    "message": "You have reached your API usage limits: ...",
+                    "details": {"error_code": "enforced_spend_limit_reached"},
+                },
+            },
+        ),
+        (402, {"type": "error", "error": {"type": "billing_error", "message": "payment"}}),
+    ):
+        c, _ = _client("messages", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # A 400 about the request itself is an ordinary failure: the batch is retried and split.
+    c, _ = _client(
+        "messages",
+        {"error": {"type": "invalid_request_error", "message": "prompt is too long"}},
+        status=400,
+    )
+    with pytest.raises(ModelError) as e:
+        c.complete("s", "u")
+    assert not isinstance(e.value, OutOfCredit)
+
+
+def test_a_long_wait_in_the_retry_after_header_ends_the_run():
+    """Two of the three API shapes give the wait in a header, not in the body."""
+    from och_pipeline.news.models import DailyLimit
+
+    c, _ = _client("messages", {"error": "limit"}, status=429, headers={"retry-after": "64800"})
+    with pytest.raises(DailyLimit) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 64800
+    c, _ = _client("messages", {"error": "limit"}, status=429, headers={"Retry-After": "600"})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 600
+
+
+@pytest.mark.parametrize("value", ["-5", "inf", "nan", "soon", "Wed, 21 Oct 2026 07:28:00 GMT"])
+def test_a_retry_after_that_is_not_a_usable_number_gets_the_default(value):
+    c, _ = _client("messages", {}, status=503, headers={"Retry-After": value})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+
+
+def test_an_overload_wait_is_capped():
+    from och_pipeline.news.models import MAX_WAIT_S
+
+    c, _ = _client("messages", {}, status=503, headers={"retry-after": "86400"})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == MAX_WAIT_S == 900
+
+
+def test_retry_delay_reads_durations_and_ignores_what_it_cannot_read():
+    from och_pipeline.news.models import retry_delay
+
+    # Half a second is not 500 minutes (which would end the run as a daily limit).
+    assert retry_delay({"error": {"message": "Please retry in 500ms."}}) == 0.5
+    assert round(retry_delay({"error": {"message": "Please retry in 853.146723ms."}}), 3) == 0.853
+    assert retry_delay({"error": {"message": "Please retry in 1h0m0s."}}) == 3600
+    assert retry_delay({"error": {"message": "Please retry in 1.2.3s."}}) is None
+    assert retry_delay({"error": {"details": [{"retryDelay": "..s"}]}}) is None
+
+
+def test_backoff_is_capped_and_not_spent_after_the_last_try(tmp_path):
+    class Busy(FakeModel):
+        slept: list = []
+
+        def sleep(self, s):
+            self.slept.append(s)
+
+        def complete(self, system, text):
+            self.calls += 1
+            raise RateLimited(600)
+
+    m = Busy()
+    m.slept = []
+    s = coding.run(m, _items(10), **_run_kwargs(tmp_path, max_attempts=6))
+    assert m.calls == 6 and s["failed"] == 10 and s["labeled"] == 0
+    # Five waits between six tries, none longer than fifteen minutes (plus the second of slack).
+    assert len(m.slept) == 5 and max(m.slept) <= 901
+
+
+def test_parse_array_survives_deep_nesting():
+    with pytest.raises(ValueError, match="no JSON array in reply"):
+        coding.parse_array("[" * 100_000 + "]")
+
+
+def test_a_reply_that_is_not_an_object_is_a_model_error():
+    c, _ = _client("chat_completions", ["not", "an", "object"])
+    with pytest.raises(ModelError):
+        c.complete("s", "u")
+
+
+def test_stopped_at_budget_is_only_for_the_budget(tmp_path):
+    from och_pipeline.news.models import DailyLimit
+
+    class Limited(FakeModel):
+        def complete(self, system, text):
+            self.calls += 1
+            raise DailyLimit(60000)
+
+    s = coding.run(Limited(), _items(20), **_run_kwargs(tmp_path))
+    assert s["stopped"] == "daily limit" and not s["stopped_at_budget"]
+
+
+# A small working folder for the steps that read one: two outlets, two months, every label.
+import csv as _csv  # noqa: E402
+import gzip as _gzip  # noqa: E402
+import types as _types  # noqa: E402
+
+from och_pipeline.news.textprep import item_id as _item_id  # noqa: E402
+
+_MONTHS = ("2020-01", "2020-02")
+
+
+def _write_gz(path, header, rows):
+    with _gzip.open(path, "wt", encoding="utf-8", newline="") as fh:
+        w = _csv.writer(fh)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def _write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _write_pull(work, tag, outlets_by_city, *, per_cell, validate):
+    """One pull's working files. ``outlets_by_city``: city -> outlet ids. ``validate``: the
+    cities that get a validation sample, pages and three coders."""
+    sample, labels, cands, pages, monthly = [], [], [], [], []
+    for city, outlets in outlets_by_city.items():
+        for o in outlets:
+            for m in _MONTHS:
+                monthly.append([city, o, m, per_cell * 3, per_cell * 2])
+                for k in range(per_cell):
+                    akey = f"{o}.example/{city}-{m}-{k}"
+                    url = f"https://{o}.example/news/{city}-story-{m}-{k}-about-things"
+                    iid = _item_id(f"{city}|{akey}")
+                    cat = LABELS[k % len(LABELS)]
+                    sample.append([city, o, akey, m, f"{m}-15", url, "eng", ""])
+                    labels.append(
+                        {"item_id": iid, "category": cat, "tone": "neutral", "model_version": "l-1"}
+                    )
+                    if city in validate:
+                        cands.append(
+                            {
+                                "item_id": iid,
+                                "city": city,
+                                "city_name": city.title(),
+                                "outlet": o,
+                                "outlet_name": o.upper(),
+                                "month": m,
+                                "url": url,
+                                "lang": "eng",
+                                "category": cat,
+                                # under 3,000 items, so the language is in the small group
+                                "lang_group": validation.OTHER_LANGUAGE,
+                                "need": 10_000,
+                                "order_in_category": k + 1,
+                            }
+                        )
+                        pages.append(
+                            {
+                                "item_id": iid,
+                                "title": f"A readable title {k}",
+                                "summary": "",
+                                "opening": "x",
+                            }
+                        )
+    _write_gz(
+        work / f"sample_{tag}.csv.gz",
+        ["city", "outlet", "akey", "month", "pdate", "url", "lang", "themes40"],
+        sample,
+    )
+    _write_gz(
+        work / f"monthly_{tag}.csv.gz",
+        ["city", "outlet", "month", "n_pulled", "n_after_filter"],
+        monthly,
+    )
+    _write_jsonl(work / f"labels_{tag}.jsonl", labels)
+    (work / f"sample_{tag}.json").write_text(
+        json.dumps({"cities": sorted(outlets_by_city), "retrieved": "2026-12-07"}), encoding="utf-8"
+    )
+    (work / f"validation_candidates_{tag}.json").write_text(json.dumps(cands), encoding="utf-8")
+    _write_jsonl(work / f"pages_{tag}.jsonl", pages)
+    for role in ("coder_a", "coder_b", "coder_c"):
+        _write_jsonl(
+            work / f"coder_{role}_{tag}.jsonl",
+            [
+                {
+                    "item_id": c["item_id"],
+                    "category": c["category"],
+                    "tone": "neutral",
+                    "about_city": "yes",
+                    "model_version": f"{role}-{tag}-v",
+                }
+                for c in cands
+            ],
+        )
+
+
+def _write_panels(work, outlets_by_city):
+    (work / "panels.json").write_text(
+        json.dumps(
+            {
+                city: [{"id": o, "host": f"{o}.example", "name": o.upper()} for o in outlets]
+                for city, outlets in outlets_by_city.items()
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _args(tag, cities=None):
+    return _types.SimpleNamespace(tag=tag, cities=cities, role="coder_a", max_usd=1.0)
+
+
+@pytest.fixture
+def news_work(tmp_path, monkeypatch):
+    """The test run (three test cities, London with a third outlet) built and kept, then an
+    all-cities run whose panel has lost London's third outlet and whose draw skips the test
+    cities, as on Dec 11."""
+    work, inputs = tmp_path / "work", tmp_path / "inputs"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    monkeypatch.setattr(run, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(publish, "INPUTS", inputs)
+    test_panel = {"hong-kong": ["o1", "o2"], "london": ["o1", "o2", "o3"], "new-york": ["o1", "o2"]}
+    _write_panels(work, test_panel)
+    _write_pull(work, "test", test_panel, per_cell=13, validate=set(test_panel))
+    run.step_score(_args("test"))
+    publish.step_build(_args("test"))
+    inputs.rename(work / "inputs_test")
+    all_panel = {**test_panel, "london": ["o1", "o2"], "lviv": ["o1", "o2"], "tunis": ["o1", "o2"]}
+    _write_panels(work, all_panel)
+    _write_pull(work, "all", all_panel, per_cell=26, validate={"lviv", "tunis"})
+    run.step_score(_args("all"))
+    return _types.SimpleNamespace(work=work, inputs=inputs, all_panel=all_panel)
+
+
+def _kept(inputs):
+    counts = Counter()
+    for r in publish._read_gz(inputs / "counts.csv.gz"):
+        counts[r["city"]] += int(r["n"])
+    return {
+        "counts": counts,
+        "panels": json.loads((inputs / "panels.json").read_text()),
+        "scores": json.loads((inputs / "scores.json").read_text()),
+        "meta": json.loads((inputs / "meta.json").read_text()),
+    }
+
+
+def test_build_carries_the_test_cities_from_the_test_run(news_work):
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    test_scores = json.loads((news_work.work / "scores_test.json").read_text())
+    # London: the test run's items (13 a cell, three outlets), panel and scores.
+    assert k["counts"]["london"] == 13 * 3 * 2 and k["counts"]["lviv"] == 26 * 2 * 2
+    assert [o["id"] for o in k["panels"]["london"]] == ["o1", "o2", "o3"]
+    assert k["scores"]["london"] == test_scores["london"] and set(k["scores"]) == {
+        "hong-kong",
+        "london",
+        "new-york",
+        "lviv",
+        "tunis",
+    }
+    # The total counts the items behind the kept counts, not the pull's.
+    assert k["meta"]["labeling"]["items_labeled"] == sum(k["counts"].values())
+    versions = {c["role"]: c["model_details"]["version"] for c in k["meta"]["coders"]}
+    assert versions["coder_a"] == "coder_a-all-v, coder_a-test-v"
+
+
+def test_build_refuses_a_partial_carry_and_writes_nothing(news_work):
+    """The test run's scores without its kept inputs would pair London's validated scores with
+    counts from items they were not validated on. The build stops before writing a file."""
+    (news_work.work / "inputs_test" / "volume.csv.gz").unlink()
+    with pytest.raises(SystemExit, match="inputs_test"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_build_uses_one_run_for_a_test_city(news_work):
+    """Once the all-cities run has validated a test city itself, everything for that city comes
+    from that run: scores, counts, volume and panel."""
+    _write_pull(
+        news_work.work,
+        "all",
+        news_work.all_panel,
+        per_cell=26,
+        validate={"lviv", "tunis", "london"},
+    )
+    run.step_score(_args("all"))
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    all_scores = json.loads((news_work.work / "scores_all.json").read_text())
+    assert k["scores"]["london"] == all_scores["london"]
+    assert k["counts"]["london"] == 26 * 2 * 2
+    assert [o["id"] for o in k["panels"]["london"]] == ["o1", "o2"]
+    # Hong Kong is still carried whole.
+    assert k["counts"]["hong-kong"] == 13 * 2 * 2
+
+
+def test_build_that_fails_halfway_leaves_the_kept_files_alone(news_work, monkeypatch):
+    publish.step_build(_args("all"))
+    names = sorted(p.name for p in news_work.inputs.iterdir())
+    for name in names:
+        (news_work.inputs / name).write_bytes(b"as it was")
+
+    def boom(*a, **k):
+        raise RuntimeError("report writer broke")
+
+    monkeypatch.setattr(publish, "validation_markdown", boom)
+    with pytest.raises(RuntimeError):
+        publish.step_build(_args("all"))
+    assert sorted(p.name for p in news_work.inputs.iterdir()) == names
+    assert all((news_work.inputs / n).read_bytes() == b"as it was" for n in names)
+
+
+def test_score_with_cities_keeps_the_other_cities_scores(news_work):
+    path = news_work.work / "scores_all.json"
+    before = json.loads(path.read_text())
+    assert set(before) == {"lviv", "tunis"}
+    run.step_score(_args("all", cities=["lviv"]))
+    after = json.loads(path.read_text())
+    assert after == before  # tunis kept, lviv scored again to the same figures
+
+
+def test_score_and_code_refuse_a_city_that_is_not_in_the_sample(news_work, monkeypatch):
+    path = news_work.work / "scores_all.json"
+    before = path.read_text()
+    with pytest.raises(SystemExit, match="Lviv"):
+        run.step_score(_args("all", cities=["Lviv"]))  # ids are lower case
+    assert path.read_text() == before
+    from och_pipeline.news import models
+
+    monkeypatch.setattr(models, "Client", lambda r: pytest.fail("no client for a wrong city"))
+    with pytest.raises(SystemExit, match="genoa"):
+        run.step_code(_args("all", cities=["lviv", "genoa"]))
+
+
+def test_code_logs_the_cost_when_a_run_crashes(news_work, monkeypatch):
+    from och_pipeline.news import models
+
+    class Spent:
+        cfg = {"role": "coder_a", "model": "m"}
+        usage = {"requests": 3, "input_tokens": 900, "output_tokens": 90}
+
+        def cost_usd(self):
+            return 0.42
+
+    def crash(*a, **k):
+        raise RuntimeError("worker died")
+
+    logged = []
+    monkeypatch.setattr(models, "Client", lambda r: Spent())
+    monkeypatch.setattr(coding, "run", crash)
+    monkeypatch.setattr(run, "_log_model_cost", lambda *a: logged.append(a))
+    with pytest.raises(RuntimeError):
+        run.step_code(_args("all"))
+    assert len(logged) == 1 and logged[0][3]["cost_usd"] == 0.42 and logged[0][3]["requests"] == 3
+
+
+def test_code_says_why_it_stopped(news_work, monkeypatch):
+    from och_pipeline.news import models
+
+    class Idle:
+        cfg = {"role": "coder_a", "model": "m"}
+        usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+
+        def cost_usd(self):
+            return 0.0
+
+    monkeypatch.setattr(models, "Client", lambda r: Idle())
+    monkeypatch.setattr(run, "_log_model_cost", lambda *a: None)
+    for why, hint in (
+        ("daily limit", "resets"),
+        ("out of credit", "balance"),
+        ("request refused", "key"),
+    ):
+        monkeypatch.setattr(coding, "run", lambda *a, why=why, **k: {"stopped": why})
+        with pytest.raises(SystemExit, match=hint):
+            run.step_code(_args("all"))
+
+
+def test_score_refuses_a_city_a_coder_has_not_finished(news_work, capsys):
+    """Rows a coder has not coded are dropped from the scoring, so a half-coded city would be
+    scored on half its sample without a word. A city is scored only when all three coders
+    have all of its items (decision of 2026-12-11)."""
+    path = news_work.work / "scores_all.json"
+    before = path.read_text()
+    sample = run._validation_sample("all")
+    tunis = [x["item_id"] for x in sample if x["city"] == "tunis"]
+    coder_c = news_work.work / "coder_coder_c_all.jsonl"
+    rows = run.read_jsonl(coder_c)
+    _write_jsonl(coder_c, [r for r in rows if r["item_id"] not in set(tunis[::2])])
+    with pytest.raises(SystemExit, match=r"tunis.*coder_c"):
+        run.step_score(_args("all", cities=["tunis"]))
+    assert path.read_text() == before
+    # A full scoring run leaves the unfinished city out and says so.
+    run.step_score(_args("all"))
+    assert set(json.loads(path.read_text())) == {"lviv"}
+    assert "tunis" in capsys.readouterr().out
+
+
+def test_a_messages_model_that_refuses_temperature_is_asked_once_more_without_it():
+    calls = []
+
+    def transport(url, headers, body, timeout):
+        calls.append("temperature" in body)
+        if "temperature" in body:
+            return 400, {"error": {"message": "`temperature` is deprecated for this model."}}, {}
+        return 200, {"content": [{"text": "[]"}], "usage": {}, "model": "m-1"}, {}
+
+    c = Client(
+        {**ROLE, "api": "messages", "temperature": 0},
+        transport=transport,
+        key="k",
+        sleep=lambda s: None,
+    )
+    assert c.complete("s", "u").model_version == "m-1"
+    assert calls == [True, False]
+
+
+def test_a_run_killed_mid_write_resumes(tmp_path):
+    """A process killed while writing leaves half a line at the end of the output. The next
+    run drops it and codes that item again, instead of failing to start."""
+    items = _items(30)
+    out = tmp_path / "l.jsonl"
+    done = [{"item_id": it["item_id"], "category": "safety", "tone": "neutral"} for it in items[:2]]
+    out.write_text(
+        "".join(json.dumps(r) + "\n" for r in done) + '{"item_id": "' + items[2]["item_id"],
+        encoding="utf-8",
+    )
+    s = coding.run(FakeModel(), items, **_run_kwargs(tmp_path))
+    assert s["skipped_already_done"] == 2 and s["labeled"] == 28 and s["failed"] == 0
+    rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    assert sorted(r["item_id"] for r in rows) == sorted(it["item_id"] for it in items)

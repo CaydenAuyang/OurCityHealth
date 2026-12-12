@@ -1029,6 +1029,34 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
   on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
   thread owns them and will move them into `v3/data`. Their hashes are in the results file.
 
+### 2026-12-10: Coders stop on an empty balance and wait out overloads
+
+Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read the 429 "insufficient_quota" reply as a rate limit and retried without a word. Coder B's Gemini calls returned 503 "high demand" for long stretches and its run ended with failures. Now a reply that says the balance is empty (`insufficient_quota`, `credit_balance`) stops the run with a clear message, and rate limits and overloads (429, 500, 502, 503, 529) are retried with a growing wait (up to six tries per batch; failed items are picked up on the next run). Per-minute and daily quota replies, which can say "exhausted", are not treated as an empty balance.
+
+### 2026-12-10: Coder C's price corrected
+
+`models.yml` gave coder C the provider's batch price ($0.50 in, $2.50 out per million tokens), but the coders make ordinary calls at the standard price ($1.00 and $5.00). The cost cap therefore counted half the real spend, and the balance ran out before the cap. The price is now the standard one. The billed spend was $8.88 for coder C in December (the logged $0.30 for the test cities was really about $0.59); the cost log keeps the figures as logged, and this entry records the difference.
+
+### 2026-12-11: The test cities carry over unchanged into the all-cities news build
+
+Hong Kong, London and New York were labeled and validated in the test run, and the all-cities draw skips them. The all-cities `news build` therefore carries the test run's scores, audit rows and validation rows for them, and also their label counts, outlet volumes and panels (from a copy of the test run's kept inputs in `work/news/inputs_test/`). With this the three cities' data files are byte-identical to what `v3` published from the test run. Reason: London's panel was pruned after the test run (express.co.uk, telegraph.co.uk, metro.co.uk and thesun.co.uk left it), so the all-cities extract drew a different set of London items (45,006 labeled against 38,300). Its news series and alignment figures would have moved away from the items they were validated on. London's news is not published in any case: it fails the about-city and stable-panel checks. Rescoring London on the pruned panel waits for the next refresh. Hong Kong's and New York's items were the same in both pulls.
+
+### 2026-12-11: Coder runs end at a daily limit and stop on a billing error
+
+Coder B on Gemini's free tier hit the 500-requests-a-day limit about 50 minutes into its run, and the client read the 429 ("retry in 18h") as a short rate limit and retried quietly for almost four hours. A 429 that asks for a wait of more than 15 minutes now ends the run; the next run resumes. A reply that names a billing, prepay or precondition problem stops the run at once. The reply parser also reads a list that has a stray character after its opening bracket (Gemini sends this on about 6% of replies); the item numbers are still checked against the batch. The Mac's overnight connection failures (3 to 5 AM) were its own network connection, not the provider.
+
+### 2026-12-11: Coder B moved to Gemini's paid tier
+
+Cayden linked the Gemini key's project to his billing account so coder B could finish in a day instead of four. The price checked on Google's page the same day matches `models.yml` ($0.30 in, $2.50 out per million tokens, thinking billed as output). The run was capped at $6 and cost $3.94 by the log for all 55,725 items.
+
+### 2026-12-11: Only cities all three coders finished are scored
+
+`news code` and `news score` take `--cities`. Coder budgets did not cover every new city at once, and a city with one coder missing cannot be scored, so coders work through whole cities in population order and scoring covers only finished cities. Genoa, Islamabad, Vancouver and Vilnius wait for coder C (about $1 more).
+
+### 2026-12-11: About-city results and diagnosis
+
+Of 106 scored cities, 7 pass the about-city check (85% or more of sampled items about the city): Changsha, Ciudad Juárez, Lviv, Saint Petersburg, San Antonio, Tunis and Tyumen. No gate or method changed. The diagnosis from existing data is in `v3/docs/news/ABOUT_CITY_DIAGNOSIS.md`: the main cause is the location match (a passing mention of a place inside the city's radius brings an item in, so even local outlets' items are only about two thirds about the city), made worse by panels that are mostly national outlets. A change to the match rule is a method change for a later decision.
+
 ## Front door headline and logo (2026-12-10)
 
 Cayden's design notes on the front door, 10 December 2026. Branch `claude/project-thread-ierckl`.
@@ -1046,3 +1074,70 @@ Cayden's design notes on the front door, 10 December 2026. Branch `claude/projec
 - **The wordmark has its own font cut, OCH Wordmark (1.6 KB), preloaded.** The serif at 72% and 430 is not a point the site's static display cut holds, and the variable serif is 62 KB that no page fetched before. `tools/subset_fonts.py --wordmark` pins the Latin cut at that point and keeps only the name's twelve letters. Its fallback list skips the variable serif: with it in the list, Chrome fetched the 62 KB file to draw the name while the cut was on its way. Reason: one more small request on every page instead of a large one.
 - **The share pictures carry the same mark and wordmark,** because they use the same component. On the Earth picture the mark takes its night colours, as the front door's masthead does.
 
+
+### 2026-12-11: Stricter city match, rules fixed before testing (free test, nothing published)
+
+Question: would a stricter city match let more cities pass the about-city check (85% of sampled items about the city), and how much volume would each keep? The test uses only data already stored, so it is free; no gate, config or published figure changes.
+
+What is stored per item: city, outlet, month, publication date, address (`url`, `akey`), the address's headline words, language, GDELT tone and up to 40 GDELT themes. GDELT's location fields (V2Locations, V2EnhancedLocations: character offsets, location types, mention counts, order of mention) were used inside the BigQuery filter and not kept, so no rule built on them (first-named location, two or more mentions, no country-level place ahead of the city) can be tested without a new BigQuery pull. The rules below use the address words instead. Both were written down before any result was computed.
+
+- **Rule A: the city is named in the address.** An item is kept only when the words of its web address contain the city's gazetteer name (lower case, accents removed, words in order), or the name of one of its parts listed in `config/news_city_parts.yml` (Brooklyn for New York, Kowloon for Hong Kong). Reason: an article whose headline names the city is very likely about it, and the address words carry the headline for most outlets.
+- **Rule B: Rule A, but only where the address has words.** An item whose address carries no headline words (number-only addresses, most non-Latin outlets) is kept as now; an item with words is kept only when they name the city. Reason: Rule A cannot judge an address without words and would drop those outlets entirely, which says nothing about whether their items are about the city.
+
+Measured for each rule, on the existing validation sample (the three coders' majority answer on whether an item is about the city): how many of the 106 scored cities would reach 85%, and the share of each city's labeled items the rule keeps. Hong Kong, London and New York are measured on the test run's sample. The gazetteer has one name per city (no local-language names), so both rules undercount non-English coverage; the results say so rather than adding names after seeing them.
+
+
+### 2026-12-12: Location-offset rules and a labeler about-city question, fixed before pricing (nothing run, nothing published)
+
+Cayden asked (12 December) for prices only: BigQuery dry runs, no spending, no gate change. These rules are written down before any result is computed with them.
+
+Correction to the 2026-12-11 entry: the BigQuery table `och_v3_news.extract_all` (the 8 December all-cities extract, 215.8M rows) still exists and keeps each item's `V2Locations`. In GDELT's BigQuery GKG table that column holds the enhanced locations: each block is type, name, country, first-level area, second-level area, latitude, longitude, feature id and the character offset of the mention, and a place named several times appears once per mention (the pipeline already reads latitude and longitude from the 6th and 7th fields, which is this layout). So rules on order and number of mentions can be computed from `extract_all` without a new GDELT scan. They were not stored locally, which is what the 2026-12-11 entry meant.
+
+- **Rule D1: the first place named is the city.** Among an item's city-level mentions (GDELT types 3 and 4, plus the country-level entry for a city-state as in `city_match.country_level`), the one with the smallest character offset must be a place matched to the city under the current `city_match` rule. Reason: an article tends to name its subject place first, and a passing mention of the city usually comes after the place the story is about. It works for any language GDELT reads, which the address rules do not.
+- **Rule D2: the city is named repeatedly and leads.** The city's matched places account for at least 2 mentions and at least half of the item's city-level mentions. Reason: a story about a city names it, or places in it, more than once and more than any other city.
+- **Rule E: the labeler judges whether the item is mainly about the city.** The labeling call adds one answer per item, "is this item mainly about <city>?" (yes or no), and only yes items enter the city's series; the three coders' about-city check (85%) then runs on kept items only. The labeler sees what it sees now (the headline words in the address and GDELT's themes, in order), plus the city's name and the names of the places GDELT found in the item, in order of first mention with a count of mentions. It does not see the article text, so for an address with no words it judges from themes and place names alone. Reason: it puts the about-city judgment where the category is judged, from the same evidence, and the coders still check it on page text.
+
+Pricing for D1 and D2: dry runs of (1) a test query that joins the validation sample to `extract_all` and computes each rule's about-city share per city, and (2) the rerun's filter and draw over `extract_all`. Pricing for E: the logged labeling tokens and price per item, plus the extra input tokens for the city and place names, per city from the labeled counts. No rule is applied to any published figure until Cayden picks one and it is re-run for every city, the test cities included.
+
+
+### 2026-12-12: Rules A and B withdrawn, rule E set aside, and a second check for any city filter (fixed before any result)
+
+Cayden's direction, 12 December 12:32 PM ET. A city's news line should come from the articles that are about the city, judged from the whole article in any language, and no filter may make the extraction less reliable.
+
+- **Rules A and B are withdrawn.** They keep or drop an article by whether the headline in its address names the city, which Cayden judged unrepresentative. Their 2026-12-11 results stay in `docs/news/STRICTER_MATCH_TEST.md` for the record only. Neither is a candidate for a rerun.
+- **Rule E is set aside.** The labeler never sees the article. It judges from the address's headline words, GDELT's topic tags and GDELT's place names. The tags and places come from GDELT reading the full text, but the yes or no would be the labeler's guess from that summary, not a reading of the article. For addresses with no words, which covers most non-Latin outlets, it would have tags and place names alone. That falls short of "judged from the whole article", so E is out of the pilot. It returns only if Cayden asks for it.
+- **D1 and D2 stay candidates.** GDELT finds places and their positions in the full text, in every language it reads.
+
+**Second check, for any filter (D1, D2, or any later rule), in the pilot and in any rerun.** The first check is unchanged: at least 85% of kept items are about the city (the news gate, not lowered). The second check measures what the filter throws away. It runs per city on the existing coded validation sample, which holds every item, kept or dropped, with the three coders' majority answers on about-city and category. Each item carries the validation draw's rake weights back to the full labeled sample (`validation.py`), so the shares below describe the city's labeled sample, not the draw.
+
+1. **Dropped coverage.** Report the weighted share of dropped items that are about the city, and the weighted share of all about-city items the filter keeps (recall).
+2. **Topic mix.** Compare the category mix (coders' majority category, the 8 issues plus governance and not-civic) of kept about-city items with the mix of all about-city items. Report the total variation distance and each category's difference in percentage points.
+3. **Pass rule, fixed now.** A filter passes the second check for a city only if the total variation distance is 0.10 or less and no issue's share moves by more than 5 percentage points. A city that fails the second check publishes nothing from the filtered pile, whatever its 85% result. A city that fails either check publishes nothing from that pile, and no gate is lowered to change that.
+4. Pooled across cities, the report also gives the same two figures, so a filter that skews every city the same small way is visible.
+
+What this costs: nothing beyond the pilot's BigQuery join. The 110 coded cities' samples already carry the coders' about-city and category answers for the items each rule would keep or drop, so no new coding is needed. The three test cities use their test-run samples, joined to `extract_test`. Limits that will be stated with the results: the coded items are those whose pages could be read, and a city's sample is a few hundred items, so small categories move by chance. Those categories are flagged, and the thresholds are not loosened for them.
+
+## Break and security pass on the news results (2026-12-12)
+
+A thread that did none of the news build tried to break the all-cities work before it merged. Both reports are in the pull request.
+
+### 2026-12-12: What the break pass changed in the news coders, scoring and build
+
+Each change has a test that failed first (`pipeline/tests/test_news.py`, under "break pass").
+
+- **A coder run stops on any error that retrying cannot fix.** Only some billing replies stopped a run. A refused key, a missing permission or an unknown model (401, 403, 404), an empty balance reported as a 400, and a spend limit reported as a 429 were each retried six times and then split down to single items: 588 requests for 50 items in the test. The first such reply now ends the run and says why.
+- **No wait inside a run is longer than 15 minutes.** A 429 whose `Retry-After` header asks for more than 15 minutes ends the run as a daily limit; before, only a delay in the reply's body did. Every other wait is capped at 15 minutes, the doubling between tries included, and a header that is not a plain number of seconds gets the default wait. "Retry in 500ms" is read as half a second, not 500 minutes.
+- **`news score` scores a city only when all three coders have all of its items.** That is the 2026-12-11 decision, but the code left it to whoever typed the city list: rows a coder had not coded were dropped without a word, so a half-coded city could be scored, and could pass, on part of its sample. With `--cities` an unfinished city is now an error. Without it the city is left out and named.
+- **`news score --cities` keeps the other cities' scores.** It used to rewrite the scores file with only the named cities, and a mistyped id wrote an empty file. An id that is not in the validation sample is now an error in `score` and in `code`.
+- **The build carries a test city whole or not at all.** One decision per test city (scored in the test run, not in this run) picks its scores, counts, volume, panel and sample rows together. Before, three different conditions decided them, so test-run scores could be paired with all-run counts when `work/news/inputs_test/` was missing. The build stops before writing anything when a file the carry needs is missing.
+- **The build changes the kept files together.** It builds in a staging folder and moves the files in once all of them and both reports exist, so a build that stops halfway leaves `inputs/news/` as it was.
+- **`items_labeled` in `inputs/news/meta.json` counts the items behind the kept counts.** It was the pull's count, which includes London's all-run items; the kept counts for London are the test run's. The committed file holds the pull's figure (8,783,703; the kept counts sum to 8,776,997) until the next `news build`, which needs the working files on the Mac.
+- Smaller ones: a reply of 100,000 nested brackets, a 200 reply that is not an object, and a messages-shape model that refuses a temperature setting no longer crash or loop. A coder run that ends on an error still logs what it spent. A half-written last line in a coder's output is dropped by the next run. `stopped_at_budget` is true only when the budget stopped the run.
+
+On the same working folder, in the shape the 2026-12-11 build had (three test cities carried, none in the all-cities validation sample), the old and new build steps write the same files byte for byte, apart from `items_labeled`. That was checked on a small made-up folder, not on the real working files, which are only on the Mac.
+
+### 2026-12-12: Area codes are GDELT's own labels (Ciudad Juárez checked)
+
+`inputs/news/city_areas.json` gives Ciudad Juárez `MX15`, which is the State of México in the usual code list (Chihuahua is `MX06`). Checked against 34 of GDELT's public 15-minute files (76,606 records, 2020 to 2026, no BigQuery): GDELT files "Ciudad Juarez, México, Mexico" at 31.73, -106.48 under `MX15`, and all 66 Mexican places inside the city's radius carry that code. `MX15` is GDELT's label for the real Ciudad Juárez, the filter keeps the right items, and the city's result stands.
+
+For 162 of the 172 labeled cities the stored code equals both the most common code in the radius and the code on the city's own-name entries in that sample. All seven publishing cities are among them. Seven cities had fewer than ten places in the sample and were not checked (Conakry, Lilongwe, Mar del Plata, Mogadishu, Monrovia, São Luís, Yaoundé). Two real mismatches, neither of them publishing: Sharjah's area is Dubai's (`AE03`; 249 of 271 places in its radius are Dubai's and its own `AE06` entries are excluded), and Kyiv is split between two spellings with different codes (`UP00` "Kiev" is kept, `UP12` "Kyiv" is excluded). Fixing either changes which items are pulled, so it belongs with the rerun decision and is not changed here.

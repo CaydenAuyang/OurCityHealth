@@ -16,7 +16,10 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import os
 import random
+import shutil
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -354,11 +357,43 @@ def validation_markdown(
 
 
 # -- the build step -------------------------------------------------------------------------------
+KEPT = (
+    "counts.csv.gz",
+    "volume.csv.gz",
+    "panels.json",
+    "scores.json",
+    "audit_sample.csv",
+    "meta.json",
+)
+
+
 def step_build(args) -> None:
+    """Build everything in a staging folder first. The kept files change only once every one
+    of them and both reports exist, so a build that stops halfway leaves them as they were."""
     from . import run as R  # noqa: PLC0415
 
-    tag = args.tag
+    INPUTS.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=".news-build-", dir=INPUTS.parent))
+    try:
+        gates_text, validation_text, n_cities = _build(args.tag, stage)
+        INPUTS.mkdir(parents=True, exist_ok=True)
+        for name in KEPT:
+            os.replace(stage / name, INPUTS / name)
+        R.DOCS.mkdir(parents=True, exist_ok=True)
+        (R.DOCS / "GATES.md").write_text(gates_text, encoding="utf-8")
+        (R.DOCS / "VALIDATION.md").write_text(validation_text, encoding="utf-8")
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    print(f"kept aggregates for {n_cities} cities; wrote GATES.md and VALIDATION.md")
+
+
+def _build(tag: str, out: Path) -> tuple[str, str, int]:
+    """Write the kept files for one pull into ``out``; return the two reports and the number
+    of cities with counts."""
+    from . import run as R  # noqa: PLC0415
+
     c = R.cfg()
+    roles = c["validation"]["roles"]
     gcfg = config.load("gates")
     first, last = R.window(c)
     months = months_between(first, last)
@@ -366,13 +401,60 @@ def step_build(args) -> None:
     meta_s = json.loads((R.WORK / f"sample_{tag}.json").read_text(encoding="utf-8"))
     labeled = R._labeled(tag)
     scores = json.loads((R.WORK / f"scores_{tag}.json").read_text(encoding="utf-8"))
-    INPUTS.mkdir(parents=True, exist_ok=True)
+    # The test cities were validated in the test run, and the all-cities draw skips them.
+    # A test city this run did not score is carried from that run whole: its scores, its
+    # counts, volume and panel, and its audit and validation rows, so its published figures
+    # stay matched to the items it was validated on. The test run's kept inputs are copied
+    # to work/news/inputs_test/ (DECISIONS.md, News, 2026-12-11). A test city this run did
+    # score takes everything from this run. One decision per city, used for every file.
+    carry: set[str] = set()
+    carried_panels: dict = {}
+    kept_test = R.WORK / "inputs_test"
+    if tag != "test":
+        path = R.WORK / "scores_test.json"
+        test_scores = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        carry = {cid for cid in R.TEST_CITIES if cid in test_scores and cid not in scores}
+        unscored = sorted(set(R.TEST_CITIES) - carry - set(scores))
+        if unscored:
+            print(f"no validation scores in either run for {', '.join(unscored)}: not published")
+    if carry:
+        needed = [kept_test / n for n in ("counts.csv.gz", "volume.csv.gz", "panels.json")]
+        needed += [R.WORK / "validation_candidates_test.json", R.WORK / "pages_test.jsonl"]
+        needed += [R.WORK / f"coder_{role}_test.jsonl" for role in roles]
+        missing = [str(p.relative_to(R.WORK)) for p in needed if not p.exists()]
+        if missing:
+            # Scores from one run with counts from another would publish figures for items
+            # the scores were never checked on. Stop before anything is written.
+            raise SystemExit(
+                f"cannot carry {', '.join(sorted(carry))} from the test run: "
+                f"{', '.join(missing)} missing under {R.WORK}. Nothing was written."
+            )
+        carried_panels = {
+            k: v
+            for k, v in json.loads((kept_test / "panels.json").read_text("utf-8")).items()
+            if k in carry
+        }
+        no_panel = sorted(carry - set(carried_panels))
+        if no_panel:
+            raise SystemExit(
+                f"inputs_test/panels.json has no panel for {', '.join(no_panel)}. "
+                "Nothing was written."
+            )
+        for cid in R.TEST_CITIES:  # in a fixed order, after this run's cities
+            if cid in carry:
+                scores[cid] = test_scores[cid]
+        panels = {**panels, **carried_panels}
 
     # label counts and outlet volumes
     counts: dict[str, dict] = defaultdict(lambda: defaultdict(Counter))
     for it in labeled:
-        counts[it["city"]][(it["outlet"], it["month"])][it["category"]] += 1
-    with gzip.open(INPUTS / "counts.csv.gz", "wt", encoding="utf-8", newline="") as fh:
+        if it["city"] not in carry:
+            counts[it["city"]][(it["outlet"], it["month"])][it["category"]] += 1
+    if carry:
+        for r in _read_gz(kept_test / "counts.csv.gz"):
+            if r["city"] in carry:
+                counts[r["city"]][(r["outlet"], r["month"])][r["category"]] += int(r["n"])
+    with gzip.open(out / "counts.csv.gz", "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["city", "outlet", "month", "category", "n"])
         for cid in sorted(counts):
@@ -381,7 +463,11 @@ def step_build(args) -> None:
                     if cc.get(k):
                         w.writerow([cid, o, m, k, cc[k]])
     vol = R.read_csv_gz(R.WORK / f"monthly_{tag}.csv.gz")
-    with gzip.open(INPUTS / "volume.csv.gz", "wt", encoding="utf-8", newline="") as fh:
+    if carry:
+        vol = [r for r in vol if r["city"] not in carry] + [
+            r for r in _read_gz(kept_test / "volume.csv.gz") if r["city"] in carry
+        ]
+    with gzip.open(out / "volume.csv.gz", "wt", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["city", "outlet", "month", "n_pulled", "n_after_filter"])
         for r in sorted(vol, key=lambda r: (r["city"], r["outlet"], r["month"])):
@@ -393,6 +479,9 @@ def step_build(args) -> None:
         no_words[(it["city"], it["outlet"])].append(not it["headline"])
     kept_panels = {}
     for cid in meta_s["cities"]:
+        if cid in carried_panels:
+            kept_panels[cid] = carried_panels[cid]
+            continue
         kept_panels[cid] = [
             {
                 **o,
@@ -404,23 +493,39 @@ def step_build(args) -> None:
             }
             for o in panels[cid]
         ]
-    (INPUTS / "panels.json").write_text(dumps(kept_panels), encoding="utf-8")
-    (INPUTS / "scores.json").write_text(dumps(scores), encoding="utf-8")
+    (out / "panels.json").write_text(dumps(kept_panels), encoding="utf-8")
+    (out / "scores.json").write_text(dumps(scores), encoding="utf-8")
 
     # public audit sample: up to N validation items per city, seeded
     sample = R._validation_sample(tag)
     coder = {
         role: {r["item_id"]: r for r in R.read_jsonl(R.WORK / f"coder_{role}_{tag}.jsonl")}
-        for role in c["validation"]["roles"]
+        for role in roles
     }
-    rng = random.Random(c["validation"]["seed"])
-    with (INPUTS / "audit_sample.csv").open("w", encoding="utf-8", newline="") as fh:
+    coder_files = {role: [R.WORK / f"coder_{role}_{tag}.jsonl"] for role in coder}
+    if carry:
+        test_rows = [x for x in R._validation_sample("test") if x["city"] in carry]
+        test_ids = {x["item_id"] for x in test_rows}
+        sample = test_rows + [x for x in sample if x["city"] not in carry]
+        for role in coder:
+            path = R.WORK / f"coder_{role}_test.jsonl"
+            coder[role] = {
+                **coder[role],
+                **{r["item_id"]: r for r in R.read_jsonl(path) if r["item_id"] in test_ids},
+            }
+            coder_files[role].insert(0, path)
+    # One seeded sequence per run, in city order. Carried test cities get their own sequence,
+    # so their audit rows are exactly the test run's.
+    rngs = {
+        True: random.Random(c["validation"]["seed"]),
+        False: random.Random(c["validation"]["seed"]),
+    }
+    with (out / "audit_sample.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        roles = c["validation"]["roles"]
         w.writerow(["city", "language", "outlet", "month", "url", "labeler", *roles])
         for cid in sorted({x["city"] for x in sample}):
             sub = [x for x in sample if x["city"] == cid]
-            rng.shuffle(sub)
+            rngs[cid in carry].shuffle(sub)
             for x in sorted(
                 sub[: c["validation"]["audit_sample_per_city"]], key=lambda x: x["url"]
             ):
@@ -457,7 +562,8 @@ def step_build(args) -> None:
             "prompt_version": lab["prompt_version"],
             "labels": len(LABELS),
             "reads": "The headline words in each article's web address plus GDELT's theme tags.",
-            "items_labeled": len(labeled),
+            # The items behind the kept counts (a carried city's are the test run's).
+            "items_labeled": sum(sum(cc.values()) for cm in counts.values() for cc in cm.values()),
         },
         "coders": [
             {
@@ -465,13 +571,16 @@ def step_build(args) -> None:
                 "model": model_role(r)["model"],
                 "model_details": {
                     "listed_name": None,
-                    "version": ", ".join(versions(R.WORK / f"coder_{r}_{tag}.jsonl")) or None,
+                    "version": ", ".join(
+                        sorted({v for path in coder_files[r] for v in versions(path)})
+                    )
+                    or None,
                     "listed_on": meta_s["retrieved"],
                 },
                 "reads": "The article's real headline and opening lines, from the live page "
                 "or the Internet Archive.",
             }
-            for r in c["validation"]["roles"]
+            for r in roles
         ],
         "min_kappa": gcfg["news"]["min_kappa"],
         "validation_rows": [
@@ -479,12 +588,12 @@ def step_build(args) -> None:
                 "city": x["city"],
                 "outlet": x["outlet"],
                 "period": x["month"][:4],
-                "not_about_city": _not_about(x, coder, c["validation"]["roles"]),
+                "not_about_city": _not_about(x, coder, roles),
             }
             for x in sample
         ],
     }
-    (INPUTS / "meta.json").write_text(dumps(meta), encoding="utf-8")
+    (out / "meta.json").write_text(dumps(meta), encoding="utf-8")
 
     names = {i["id"]: i["name"] for i in config.issues()}
     rows = gate_rows(
@@ -495,12 +604,11 @@ def step_build(args) -> None:
         scores=scores,
         gcfg=gcfg,
     )
-    R.DOCS.mkdir(parents=True, exist_ok=True)
-    (R.DOCS / "GATES.md").write_text(gates_markdown(rows, gcfg, names), encoding="utf-8")
-    (R.DOCS / "VALIDATION.md").write_text(
-        validation_markdown(scores, meta, names, rows), encoding="utf-8"
+    return (
+        gates_markdown(rows, gcfg, names),
+        validation_markdown(scores, meta, names, rows),
+        len(counts),
     )
-    print(f"kept aggregates for {len(counts)} cities; wrote GATES.md and VALIDATION.md")
 
 
 def _not_about(x: dict, coder: dict, roles: list[str]) -> bool:
