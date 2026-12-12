@@ -1,6 +1,7 @@
 ---
 import '../../styles/page.css';
 import Num from '../../components/Num.astro';
+import type { Fact } from '../../lib/data';
 import PageHead from '../../components/PageHead.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
@@ -10,6 +11,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const m = loadMethods();
 const what = m.validation.find((v) => v.what)?.what;
 const fp = m.study.fp;
+const count = (f: Fact) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0 });
+const pull = m.newsPull;
 ---
 
 <Base title="What it cannot tell you" description="The limits of OurCityHealth: what official figures, local news and search can and cannot show about a city.">
@@ -38,6 +41,17 @@ const fp = m.study.fp;
           <li>It is a fixed panel of local outlets, not all the news about a city. Outlets that are not in the record the site uses cannot be counted.</li>
           <li>Stories are sorted into issues by language models. {what ? <Traced t={what} /> : 'The agreement figure compares models with each other, not with a person reading the stories.'}</li>
           <li>A share of stories says what was covered, not whether the coverage was right or what it said.</li>
+          {/* Why most cities checked have no news line (docs/news/ABOUT_CITY_DIAGNOSIS.md; only what was measured there). A city page whose news failed this check links here. */}
+          <li id="about-the-city">
+            {m.news.aboutCity ? (
+              <>
+                News is shown for a city only where at least <Num n={{ v: m.news.aboutCity.v, from: [m.news.aboutCity.ptr], derive: 'identity', scale: 100, decimals: 0, suffix: '%' }} /> of a checked sample of its stories is about the city itself{pull?.checked && pull.passing && (<>, and <Num n={count(pull.passing)} /> of the <Num n={count(pull.checked)} /> cities checked so far reached that</>)}.
+              </>
+            ) : (
+              'News is shown for a city only where a checked sample of its stories is mostly about the city itself.'
+            )}{' '}
+            A story is collected for a city when the news record places any location from the story inside the city, so a passing mention is enough and many of the stories collected are about something else. It is worst in capitals and business centres, where most of the stories collected come from outlets that cover the whole country.
+          </li>
         </ul>
       </div>
     </section>

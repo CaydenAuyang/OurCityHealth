@@ -9,7 +9,9 @@ Run it with ``python -m och_pipeline build``.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +22,7 @@ from ..alignment import build as alignment_build
 from ..alignment import calibrate as alignment_calibrate
 from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
+from ..news import assemble as news_assemble
 from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import jumps, licenses, study_refetch
@@ -694,6 +697,7 @@ def _refresh_block() -> dict | None:
 def build_all() -> dict[str, str]:
     """Every data file as canonical text, keyed by its path under ``v3/data/``."""
     ctx = Context()
+    news_publish.clear_cache()  # the kept news pull is read once per build
     docs: dict[str, dict] = {}
     published: dict[tuple[str, str, str], bool] = {}
     status_cities: dict = {}
@@ -780,6 +784,7 @@ def build_all() -> dict[str, str]:
                         ],
                         "issues_with_data": list(news["categories"]),
                         "area": news["area"]["name"],
+                        "gate": news["gate"],
                     },
                     "search": {
                         "published": search["published"],
@@ -799,6 +804,26 @@ def build_all() -> dict[str, str]:
     docs.update(extra["docs"])
     city_rows.extend(extra["rows"])
     status_cities.update(extra["status"])
+    # News beyond the study's cities: the files of every city whose news passes the gate, a
+    # row for a passing city that has no official data, and the gate as measured for a city
+    # with a row whose news did not pass (news/assemble.py).
+    pulled_news = news_assemble.build_all(
+        contract_version=ctx.contract,
+        gates_cfg=ctx.gates,
+        as_of=ctx.as_of,
+        with_rows={row["id"] for row in extra["rows"]},
+        study_ids={c["id"] for c in ctx.cities},
+    )
+    docs.update(pulled_news["docs"])
+    country_names = official_build.country_names()
+    for city in pulled_news["new_cities"]:
+        city_rows.append(official_build.city_row(city, country_names, {}))
+        status_cities[city.id] = {"official": {}}
+    for row in city_rows:
+        if row["id"] in pulled_news["voices"]:
+            row["voices"]["news"] = pulled_news["voices"][row["id"]]
+    for cid, entry in pulled_news["status"].items():
+        status_cities[cid]["news"] = entry
     # Alignment and gaps (Thread 7) are computed from the voice files built above, whatever
     # their basis, for every city that has a news or a search file.
     aligned = alignment_build.build(
@@ -834,6 +859,8 @@ def build_all() -> dict[str, str]:
     if refresh is not None:
         docs["status.json"]["refresh"] = refresh
     docs["methods.json"] = build_methods(ctx)
+    if pulled_news["summary"] is not None:
+        docs["methods.json"]["news_pull"] = pulled_news["summary"]
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()
     manifest = {
@@ -919,14 +946,65 @@ def build_methods(ctx: Context) -> dict:
     }
 
 
+def written_before(out_dir: Path) -> list[str]:
+    """The files the last build wrote to ``out_dir`` and that are still there.
+
+    Read from the folder's own manifest, which lists every file a build wrote. A path the
+    contract does not know is left out, so a damaged or hand-edited manifest cannot name a
+    file anywhere else. No manifest, or one that cannot be read, means nothing is known to
+    be the build's.
+    """
+    from .. import contract
+
+    try:
+        listed = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    if not isinstance(listed, dict):
+        return []
+    known = (rel for rel in listed if isinstance(rel, str) and contract.kind_of(rel))
+    return sorted(rel for rel in known if (out_dir / rel).is_file())
+
+
 def write_all(out_dir: Path) -> list[str]:
-    """Build and write every file. Returns the paths written, relative to out_dir."""
+    """Build and write every file. Returns the paths written, relative to out_dir.
+
+    A build goes over the folder the last one left. A file the last build wrote and this
+    one no longer makes (the news of a city that stopped passing its gate, or went past
+    its update) is removed: left in place it would be a series kept past its gate, and the
+    folder would not match its own manifest. Nothing else is removed. A file no build
+    wrote is not the build's to delete, whatever its name, and the validator names it.
+
+    The manifest is the record of what a build wrote, so it is replaced last and in one
+    step. A run that stops anywhere before that leaves the old record for the next run.
+    """
+    from .. import contract
+
     texts = build_all()
+    stale = [rel for rel in written_before(out_dir) if rel not in texts]
     for name, text in texts.items():
+        if name == "manifest.json":
+            continue
         path = out_dir / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-    from .. import contract
-
     schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
+    for rel in stale:
+        path = out_dir / rel
+        path.unlink(missing_ok=True)  # another build over the same folder may have been first
+        # A city's folder of official files goes with its last file.
+        if path.parent != out_dir:
+            try:
+                path.parent.rmdir()
+            except OSError:
+                pass  # not empty, or already gone
+    if "manifest.json" in texts:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        # Its own name for each run, so two builds over one folder do not take each other's.
+        fresh = out_dir / f"manifest.json.{os.getpid()}.part"
+        try:
+            fresh.write_text(texts["manifest.json"], encoding="utf-8")
+            os.replace(fresh, out_dir / "manifest.json")
+        finally:
+            fresh.unlink(missing_ok=True)
     return sorted(texts) + schemas

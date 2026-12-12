@@ -21,6 +21,7 @@ import random
 import shutil
 import tempfile
 from collections import Counter, defaultdict
+from functools import cache
 from pathlib import Path
 
 from .. import config, gates
@@ -44,27 +45,93 @@ def available() -> bool:
     return (INPUTS / "meta.json").exists()
 
 
+# The kept files are read once for a whole build, not once per city: the data build asks for
+# every labeled city, and the counts file alone has over a million rows.
+@cache
+def _json(name: str) -> dict:
+    return json.loads((INPUTS / name).read_text(encoding="utf-8"))
+
+
+@cache
+def _counts_by_city() -> dict[str, dict[tuple[str, str], Counter]]:
+    out: dict[str, dict[tuple[str, str], Counter]] = defaultdict(lambda: defaultdict(Counter))
+    for r in _read_gz(INPUTS / "counts.csv.gz"):
+        out[r["city"]][(r["outlet"], r["month"])][r["category"]] += int(r["n"])
+    return out
+
+
+@cache
+def _volume_by_city() -> dict[str, dict[tuple[str, str], int]]:
+    out: dict[str, dict[tuple[str, str], int]] = defaultdict(dict)
+    for r in _read_gz(INPUTS / "volume.csv.gz"):
+        out[r["city"]][(r["outlet"], r["month"])] = int(r["n_after_filter"])
+    return out
+
+
+@cache
+def _validation_rows_by_city() -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = defaultdict(list)
+    for r in _json("meta.json")["validation_rows"]:
+        out[r["city"]].append(r)
+    return out
+
+
+@cache
+def _audit_by_city() -> dict[str, int]:
+    return Counter(r["city"] for r in _read_audit())
+
+
+def clear_cache() -> None:
+    """Forget what was read, so the next call reads the kept files again."""
+    for fn in (_json, _counts_by_city, _volume_by_city, _validation_rows_by_city, _audit_by_city):
+        fn.cache_clear()
+
+
+def labeled_cities() -> list[str]:
+    """Every city the kept pull labeled, once each, in the pull's own order. Empty with no
+    pull."""
+    return list(dict.fromkeys(_json("meta.json")["cities_labeled"])) if available() else []
+
+
+def _whole(city_id: str, counts: dict, volume: dict, city_val: dict | None) -> None:
+    """Stop on a kept pull that is not whole for a city it says it labeled.
+
+    A counts or volume file that was created and never filled reads as a good file with no
+    rows: every city would fail its gate and the build would quietly take all news away. And
+    the gate asks only whether the share about the city reaches its line, so a value that
+    cannot be a share has to be turned away here, before the gate sees it.
+    """
+    for name, rows in (("counts.csv.gz", counts), ("volume.csv.gz", volume)):
+        if not rows:
+            raise SystemExit(
+                f"news inputs: meta.json lists {city_id} as labeled, but {name} has no rows "
+                "for it. The kept pull is not whole (an empty or cut-off file?). Restore "
+                "inputs/news/ from the last commit or run `news build` again."
+            )
+    share = (city_val or {}).get("share_about_city")
+    is_number = isinstance(share, int | float) and not isinstance(share, bool)
+    if share is not None and not (is_number and 0 <= share <= 1):
+        raise SystemExit(
+            f"news inputs: scores.json gives {city_id} a share_about_city of {share!r}, which "
+            "is not a share between 0 and 1. Run `news score` again."
+        )
+
+
 def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
     """``{"news": doc, "validation": doc}`` for a city in the kept pull, else None."""
     if not available():
         return None
-    meta = json.loads((INPUTS / "meta.json").read_text(encoding="utf-8"))
-    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
-    scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
+    meta = _json("meta.json")
+    panels = _json("panels.json")
+    scores = _json("scores.json")
     if city_id not in meta["cities_labeled"]:
         return None
-    counts: dict[tuple[str, str], Counter] = defaultdict(Counter)
-    for r in _read_gz(INPUTS / "counts.csv.gz"):
-        if r["city"] == city_id:
-            counts[(r["outlet"], r["month"])][r["category"]] += int(r["n"])
-    volume = {
-        (r["outlet"], r["month"]): int(r["n_after_filter"])
-        for r in _read_gz(INPUTS / "volume.csv.gz")
-        if r["city"] == city_id
-    }
+    counts = _counts_by_city().get(city_id, {})
+    volume = _volume_by_city().get(city_id, {})
     gcfg = config.load("gates")
     issues = config.issues()
     city_val = scores.get(city_id)
+    _whole(city_id, counts, volume, city_val)
     news = B.build_news(
         city_id=city_id,
         contract_version=contract_version,
@@ -85,17 +152,16 @@ def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
     )
     out = {"news": news}
     if city_val:
-        audit = [r for r in _read_audit() if r["city"] == city_id]
         out["validation"] = B.build_validation(
             city_id=city_id,
             contract_version=contract_version,
             threshold=gcfg["news"]["min_kappa"],
             city_val=city_val,
             coders=meta["coders"],
-            sample_rows=[r for r in meta["validation_rows"] if r["city"] == city_id],
+            sample_rows=_validation_rows_by_city().get(city_id, []),
             sections=city_val.get("sections"),
             audit={
-                "n_items": len(audit),
+                "n_items": _audit_by_city().get(city_id, 0),
                 "file": "v3/pipeline/inputs/news/audit_sample.csv",
                 "how_to_flag": (
                     "Open an issue on the repository with the item's address and the label you "
@@ -379,6 +445,7 @@ def step_build(args) -> None:
         INPUTS.mkdir(parents=True, exist_ok=True)
         for name in KEPT:
             os.replace(stage / name, INPUTS / name)
+        clear_cache()  # the kept files just changed
         R.DOCS.mkdir(parents=True, exist_ok=True)
         (R.DOCS / "GATES.md").write_text(gates_text, encoding="utf-8")
         (R.DOCS / "VALIDATION.md").write_text(validation_text, encoding="utf-8")
