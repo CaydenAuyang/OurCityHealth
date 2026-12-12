@@ -32,7 +32,9 @@ def test_review_entries_are_complete():
     for city, outs in (_review().get("outlets") or {}).items():
         assert re.fullmatch(r"[a-z0-9-]+", city), city
         for host, d in outs.items():
-            assert d["decision"] in {"exclude", "keep", "open"}, (city, host)
+            # Cayden, 2026-12-12: an outlet stays only if its newsroom is confirmed inside the
+            # city's metro area, so no entry is left open.
+            assert d["decision"] in {"exclude", "keep"}, (city, host)
             assert d.get("why") and d.get("reason"), (city, host)
 
 

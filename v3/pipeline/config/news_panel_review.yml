@@ -5,11 +5,12 @@
 #     fan blog or a team's own site).
 # (b) An outlet based in another town comes out when that town is outside the city's named metro
 #     area (the line Cayden set for search areas); one inside the metro area stays.
-# (c) Statewide or regional outlets the panel rule admitted stay for now, marked `open`: removing
-#     them cuts real coverage, and that is Cayden's decision.
+# (c) Any other outlet whose newsroom is not confirmed inside the city's metro area (a statewide
+#     or regional outlet based elsewhere, or one whose base could not be confirmed) stays out
+#     until it is confirmed (Cayden, 2026-12-12; this replaced an interim rule that kept them).
 #
-# decision: exclude (kept out of the city's panel), keep (checked, stays) or open (stays, not
-# settled). why: namesake, another country, not a news outlet, another town or regional.
+# decision: exclude (kept out of the city's panel) or keep (checked, stays). why: namesake,
+# another country, not a news outlet, another town or regional.
 #
 # What was reviewed: every panel outlet in all 172 cities that the namesake check flags
 # (config/news.yml panel.min_home_vs_foreign), from the stored discovery counts; and by hand,
@@ -122,18 +123,22 @@ outlets:
       why: another town
       reason: Daily Hampshire Gazette, Northampton, Massachusetts, outside the Boston metro area.
     massachusettssun.com:
-      decision: open
+      decision: exclude
       why: another town
-      reason: Base not confirmed. Stays until checked.
+      reason: Base not confirmed. Newsroom not confirmed inside the city's metro area, so it stays out
+        until confirmed (Cayden, 2026-12-12).
     masslive.com:
-      decision: open
+      decision: exclude
       why: regional
-      reason: 'MassLive, statewide, based in Springfield. Statewide outlet: stays until Cayden decides.'
+      reason: 'MassLive, statewide, based in Springfield. Statewide outlet: stays until Cayden decides.
+        Newsroom not confirmed inside the city''s metro area, so it stays out until confirmed (Cayden,
+        2026-12-12).'
   brussels:
     eubusiness.com:
-      decision: open
+      decision: exclude
       why: namesake
-      reason: EU business news site; base not confirmed. Stays until checked.
+      reason: EU business news site; base not confirmed. Newsroom not confirmed inside the city's metro
+        area, so it stays out until confirmed (Cayden, 2026-12-12).
     politico.eu:
       decision: keep
       why: namesake
@@ -148,15 +153,16 @@ outlets:
       why: not a news outlet
       reason: Bleed Cubbie Blue, a Chicago Cubs fan blog.
     capitolfax.com:
-      decision: open
+      decision: exclude
       why: regional
       reason: 'Capitol Fax, Illinois state politics from Springfield. Statewide outlet: stays until Cayden
-        decides.'
+        decides. Newsroom not confirmed inside the city''s metro area, so it stays out until confirmed
+        (Cayden, 2026-12-12).'
     cities929.com:
       decision: exclude
       why: another town
-      reason: Cities 92.9 is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market,
-        outside the Chicago metro area (the Pantagraph's town). Checked in the break pass, 12 December.
+      reason: Cities 92.9 is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market, outside
+        the Chicago metro area (the Pantagraph's town). Checked in the break pass, 12 December.
     cubbiescrib.com:
       decision: exclude
       why: not a news outlet
@@ -184,14 +190,15 @@ outlets:
       why: another town
       reason: Entrelíneas, Chihuahua city; its local section is the city of Chihuahua.
     laparadadigital.com:
-      decision: open
+      decision: exclude
       why: regional
-      reason: La Parada Digital, Chihuahua news; base not confirmed. Stays until Cayden decides.
+      reason: La Parada Digital, Chihuahua news; base not confirmed. Newsroom not confirmed inside the
+        city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
     tiempo.com.mx:
-      decision: open
+      decision: exclude
       why: regional
-      reason: Tiempo, Chihuahua state news; base not confirmed (Chihuahua city or statewide). Stays until
-        Cayden decides.
+      reason: Tiempo, Chihuahua state news; base not confirmed (Chihuahua city or statewide). Newsroom
+        not confirmed inside the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
   dallas:
     bigblueview.com:
       decision: exclude
@@ -228,9 +235,10 @@ outlets:
       reason: Predominantly Orange, a Denver Broncos fan blog.
   hannover:
     funkytaurusmedia.com:
-      decision: open
+      decision: exclude
       why: namesake
-      reason: Site not identified; names the US 98,133 times outside the city. Stays until checked.
+      reason: Site not identified; names the US 98,133 times outside the city. Newsroom not confirmed
+        inside the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
   harare:
     bulawayo24.com:
       decision: exclude
@@ -302,10 +310,10 @@ outlets:
       reason: TEAMtalk, a UK football site.
   melbourne:
     afl.com.au:
-      decision: open
+      decision: keep
       why: not a news outlet
-      reason: 'The Australian Football League''s own site. A league, not a single team: stays until Cayden
-        decides.'
+      reason: The Australian Football League's own site; AFL Media's newsroom is at AFL House, Docklands,
+        inside Melbourne. A league, not a single team, so (a) does not take it out.
   paris:
     wwd.com:
       decision: exclude
@@ -336,10 +344,11 @@ outlets:
       reason: Valley of the Suns, a Phoenix Suns fan blog.
   saint-petersburg:
     lenpravda.ru:
-      decision: open
+      decision: exclude
       why: regional
       reason: 'Leningradskaya Pravda, the Leningrad Oblast paper (the oblast around the city). Statewide
-        or regional outlet: stays until Cayden decides.'
+        or regional outlet: stays until Cayden decides. Newsroom not confirmed inside the city''s metro
+        area, so it stays out until confirmed (Cayden, 2026-12-12).'
     progress-index.com:
       decision: exclude
       why: namesake
@@ -399,10 +408,9 @@ outlets:
       reason: The National, Abu Dhabi, about 150 km away, outside the Dubai-Sharjah metro area.
   singapore:
     police.gov.sg:
-      decision: open
+      decision: exclude
       why: not a news outlet
-      reason: Singapore Police Force news releases, a government source, not a news outlet. Stays until
-        Cayden decides.
+      reason: 'Singapore Police Force news releases: a government source, not a news outlet.'
     ttrweekly.com:
       decision: exclude
       why: another country
@@ -413,10 +421,11 @@ outlets:
       why: namesake
       reason: Agenda.ge, Georgian news agency in Tbilisi.
     sputnik-georgia.com:
-      decision: open
+      decision: exclude
       why: namesake
       reason: Sputnik Georgia, the Georgian service of Russian state media; flagged for naming Russia.
-        Stays until Cayden decides.
+        Newsroom not confirmed inside the city's metro area, so it stays out until confirmed (Cayden,
+        2026-12-12).
   tijuana:
     arainfo.org:
       decision: exclude
