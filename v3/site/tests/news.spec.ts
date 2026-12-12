@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { formatNumber, placesBeside } from '../src/lib/format';
 
 // News for every city that passes the news gate: a page for a city shown for its news alone,
 // the one-line note where a city's news failed the about-the-city check, and the limits page's
@@ -14,6 +15,7 @@ interface Voice {
   published: boolean;
   issues_published: string[];
   issues_with_data: string[];
+  area?: string | null;
   gate?: { passes: boolean; checks: Check[] };
 }
 interface City {
@@ -34,12 +36,39 @@ const NEWS_FAILED = CITIES.filter((c) => {
   const a = aboutCity(c);
   return !c.voices.news.published && !!a && !a.passes && typeof a.measured === 'number';
 });
+/** News collected, and every check it has not passed has yet to be run: nothing measured has failed. */
+const NEWS_UNRUN = CITIES.filter((c) => {
+  const failed = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes);
+  return !c.voices.news.published && failed.length > 0 && failed.every((k) => k.measured == null);
+});
 /** No news shown, and no about-the-city result to speak of. */
 const NEWS_SILENT = CITIES.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c));
 
 const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 const issueName = (id: string) => ISSUES.find((i) => i.id === id)!.name;
 const NOTE = (c: City) => `Not shown. ${c.name}’s news coverage did not pass the about-the-city check. Why that happens.`;
+
+// Which check hides an issue's news line, read from the data the way the gate decides it: labels
+// that did not reach the agreement mark, or a line that does not hold on the steady outlets.
+interface Steady {
+  agrees?: boolean;
+  rolling_corr?: number | null;
+  same_direction?: boolean | null;
+}
+const steadyOf = (c: City, id: string): Steady | undefined => read(`validation/${c.id}.json`).consistency?.stable_panel?.issues?.[id];
+const cause = (c: City, id: string): 'labels' | 'steady' | 'checks' =>
+  !read(`news/${c.id}.json`).categories[id].validation.passes ? 'labels' : steadyOf(c, id)?.agrees === false ? 'steady' : 'checks';
+const STEADY = 'The line does not read the same when only the outlets present in nearly every month are counted';
+const LABELS = 'The labels for this issue did not pass our agreement check here';
+const WHY = { steady: STEADY, labels: LABELS, checks: 'This voice has not passed the publishing checks for this city' };
+/** The city page's words for a cause, for one issue or several. */
+const causeWords = (kind: string, many: boolean, c: City) =>
+  kind === 'steady'
+    ? `${many ? 'the line for each' : 'its line'} does not read the same when only the outlets present in nearly every month are counted`
+    : kind === 'labels'
+      ? `the labels for ${many ? 'them' : 'it'} did not pass our agreement check`
+      : `news about ${many ? 'them' : 'it'} did not pass a check in ${c.name}`;
+const listed = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
 test('the data has cities of each kind for these checks to stand on', () => {
   expect(NEWS_ONLY.length).toBeGreaterThan(0);
@@ -93,10 +122,28 @@ for (const c of NEWS_ONLY) {
       expect(key).toMatch(shown.length === 1 ? /It is one line: local news\./ : /Each is one line: local news\./);
       expect(key).not.toMatch(/official figure/);
       expect(key).toMatch(/It says how much was covered, not how the city is doing\./);
-      if (hidden.length) expect(key).toMatch(new RegExp(`No line here for .+: news about (it|them) did not pass a check in ${c.name}\\. Each page says which\\.`));
-      const colophon = await text(page, '.colophon');
-      expect(colophon).toContain('No official or search figures for this city yet.');
-      expect(colophon).toMatch(/News\s*\d+ local outlets/);
+      // The score begins where the news begins, and a twelve-month average has no point before its first year is nearly over: the key says so.
+      expect(key).toMatch(/Each point is the average of the twelve months ending there, so each line starts late in its first year\./);
+      if (hidden.length) {
+        // The issues with no line are listed by the check that hid them, so the reader need not
+        // open each page to find the same sentence.
+        const groups: { kind: string; ids: string[] }[] = [];
+        for (const id of hidden) {
+          const kind = cause(c, id);
+          const g = groups.find((x) => x.kind === kind);
+          if (g) g.ids.push(id);
+          else groups.push({ kind, ids: [id] });
+        }
+        const said = groups.map((g, k) => `${k === 0 ? 'No line here for' : 'Nor for'} ${listed(g.ids.map((id) => issueName(id).toLowerCase()))}: ${causeWords(g.kind, g.ids.length > 1, c)}.`).join(' ');
+        expect(await text(page, '[data-no-line]')).toBe(groups.some((g) => g.kind === 'checks') ? `${said} Each page says which.` : said);
+        await expect(page.locator('[data-no-line] a')).toHaveCount(hidden.length);
+      }
+      // Each voice has its own entry under what each voice covers, with or without figures.
+      expect(await page.locator('.colophon dl dt').allTextContents()).toEqual(['Official', 'News', 'Search']);
+      const entries = (await page.locator('.colophon dl dd').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+      expect(entries[0]).toBe('No official figures for this city yet.');
+      expect(entries[1]).toMatch(/^\d+ local outlets\b/);
+      expect(entries[2]).toBe('No search figures for this city yet.');
       // The checks on news are final: no "preview" and no "check still open" on a page that shows only news.
       expect(await text(page, 'main')).not.toMatch(/Preview\.|still open/i);
       await expect(page.locator('[data-news-note]')).toHaveCount(0);
@@ -138,9 +185,8 @@ for (const c of NEWS_ONLY) {
         // Named for the issue alone: the page does not promise news it does not draw.
         await expect(page.locator('h1')).toHaveText(issueName(id));
         // One sentence with the cause, as an issue with no figures has in any city: no other block on the page.
-        expect(await text(page, '.ihead__says')).toMatch(
-          new RegExp(`^News about [a-z ]+ is not shown for ${c.name}\\. (The line depends too much on which outlets published in a given month|The labels for this issue did not pass our agreement check here)\\. Back to ${c.name}$`),
-        );
+        // The cause is the check the data says hid it, in words that say what the check found and no more.
+        expect(await text(page, '.ihead__says')).toMatch(new RegExp(`^News about [a-z ]+ is not shown for ${c.name}\\. ${WHY[cause(c, id)]}\\. How news is checked\\. Back to ${c.name}$`));
         await expect(page.locator('main h2')).toHaveCount(0);
         await expect(page.locator('.chart')).toHaveCount(0);
         await expect(page.locator('.ihead__line')).toHaveCount(0);
@@ -151,6 +197,11 @@ for (const c of NEWS_ONLY) {
           expect(said, sel).not.toMatch(/how much|month by month/);
           expect(said, sel).toBe(`${issueName(id)} in ${c.name}: news about it is not shown here.`);
         }
+        // The page has no room to describe the check, so it links to where the check is described.
+        await page.locator('[data-bare-check]').click();
+        await expect(page).toHaveURL(/\/methods\/#news-checks$/);
+        await expect(page.locator('#news-checks')).toBeInViewport();
+        await expect(page.locator('#news-checks')).toHaveText('Local news');
       });
     }
   });
@@ -167,6 +218,11 @@ test.describe('news that did not pass', () => {
       expect(note, c.id).toMatch(/href="[^"]*\/limits\/#about-the-city"/);
       expect(html, c.id).not.toMatch(/voice--news/);
       expect(html, c.id).not.toContain('No news or search figures for this city yet.');
+      // What the page says of search is an entry of its own, not a line that runs on from the note.
+      const colophon = /<section class="colophon"[^>]*>(.*?)<\/section>/s.exec(html)![1];
+      const entries = [...colophon.matchAll(/<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/gs)].map((m) => [m[1], m[2]].map((t) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()));
+      expect(entries.map((e) => e[0]), c.id).toEqual(['Official', 'News', 'Search']);
+      if (!c.voices.search.area) expect(entries[2][1], c.id).toBe('No search figures for this city yet.');
     }
   });
 
@@ -175,6 +231,8 @@ test.describe('news that did not pass', () => {
     for (const c of NEWS_SILENT.filter((x) => !x.voices.news.gate || aboutCity(x)?.measured == null)) {
       const html = await (await request.get(`/${c.id}/`)).text();
       expect(html, c.id).not.toMatch(/data-news-note|about-the-city check/);
+      // News has its own entry there too, and says only that there are no figures.
+      expect(html, c.id).toMatch(/News<\/dt>\s*<dd[^>]*>No news figures for this city yet\.<\/dd>/);
     }
   });
 
@@ -201,17 +259,23 @@ test.describe('news that did not pass', () => {
     // The checks on news are final ahead of the rest (methods.json gates.news.frozen). A news line
     // that failed one is hidden for good, so the grid must not say its check is still open.
     const final = METHODS.gates_frozen || METHODS.gates.news.frozen;
+    // The two last cells of a row are news and search.
+    const newsCell = (c: City) => page.locator('.st-table tbody tr', { has: page.locator(`th a[href$="/${c.id}/"]`) }).locator('td').nth(-2).locator('.st');
     for (const c of NEWS_FAILED.slice(0, 5)) {
-      const row = page.locator('.st-table tbody tr', { has: page.locator(`th a[href$="/${c.id}/"]`) });
-      // The two last cells are news and search.
-      const cell = row.locator('td').nth(-2).locator('.st');
-      await expect(cell).toHaveClass(final ? /st--hidden/ : /st--open/);
-      await expect(cell).toHaveText(final ? 'Hidden: a check failed' : 'Check still open');
+      await expect(newsCell(c)).toHaveClass(final ? /st--hidden/ : /st--open/);
+      await expect(newsCell(c)).toHaveText(final ? 'Hidden: a check failed' : 'Check still open');
     }
-    // Every mark the grid uses is in the key, with the same words.
+    // News that failed a counted check (too few outlets or stories) failed on a measured result too.
+    const failedCount = CITIES.filter((c) => !c.voices.news.published && c.voices.news.gate?.checks.some((k) => !k.passes && k.id !== 'about_city' && k.measured != null));
+    for (const c of failedCount.slice(0, 3)) await expect(newsCell(c)).toHaveClass(final ? /st--hidden/ : /st--open/);
+    // A check that has not been run has not failed: where nothing measured failed, the check is still open.
+    for (const c of NEWS_UNRUN) {
+      await expect(newsCell(c)).toHaveClass(/st--open/);
+      await expect(newsCell(c)).toHaveText('Check still open');
+    }
+    // The key holds every mark the grid uses, with the same words, and no mark the grid does not use.
     const marks = (sel: string) => page.locator(sel).evaluateAll((els) => [...new Set(els.map((el) => `${[...el.classList].find((k) => k.startsWith('st--'))}: ${(el.textContent ?? '').trim()}`))].sort());
-    const keyed = await marks('.st-key .st');
-    for (const used of await marks('.st-table td .st')) expect(keyed).toContain(used);
+    expect(await marks('.st-key .st')).toEqual(await marks('.st-table td .st'));
   });
 });
 
@@ -285,7 +349,59 @@ test.describe('the checks on news are final', () => {
     // An issue with news labels that passed and a line that did not hold on the steady outlets says so.
     const off = await page.locator('.att--news.is-off').allTextContents();
     expect(off.length).toBeGreaterThan(0);
-    for (const t of off) expect(t.replace(/\s+/g, ' ').trim()).toMatch(/^News Not shown\. (The line depends too much on which outlets published in a given month|The labels for this issue did not pass our agreement check here)\.$/);
+    for (const t of off) expect(t.replace(/\s+/g, ' ').trim()).toMatch(new RegExp(`^News Not shown\\. (${STEADY}|${LABELS})\\.$`));
+    // The old sentence said more than the check found: most of these lines are nearly the same line.
+    expect(await text(page, 'main')).not.toMatch(/depends too much/);
+  });
+
+  // The check that hides most unpublished lines compares the line with the same line from the
+  // steady outlets. Its sentence says what the check found, and the back of the sentence describes
+  // that check and what it measured here, not how stories are labelled.
+  test('a line hidden by the steady-outlets check says what the check found, and how we know describes that check', async ({ page }) => {
+    const min: number = METHODS.gates.news.stable_panel.min_rolling_corr;
+    const share: number = METHODS.gates.news.stable_panel.min_months_share;
+    const cases = CITIES.filter((c) => c.voices.news.published && c.voices.official.issues_with_data.length).flatMap((c) =>
+      c.voices.news.issues_with_data.filter((id) => !c.voices.news.issues_published.includes(id) && cause(c, id) === 'steady' && typeof steadyOf(c, id)?.rolling_corr === 'number').map((id) => ({ c, id, st: steadyOf(c, id)! })),
+    );
+    expect(cases.length).toBeGreaterThan(0);
+    // One page for each way the check can fail, as far as the data has them.
+    const kind = (st: Steady) => `${st.rolling_corr! >= min ? 'close' : 'apart'}/${st.same_direction ? 'same' : 'differ'}`;
+    const picked = [...new Map(cases.map((x) => [kind(x.st), x])).values()];
+    for (const { c, id, st } of picked) {
+      await page.goto(`/${c.id}/${id}/`, { waitUntil: 'networkidle' });
+      const att = page.locator('.att', { has: page.locator('.mark--news') });
+      expect((await att.locator('.say').evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())).replace(/ How we know$/, ''), `${c.id}/${id}`).toBe(`Not shown. ${STEADY}.`);
+      await att.locator('.say [data-turn-go]').click();
+      const how = await text(page, '#news-how');
+      expect(how, `${c.id}/${id}`).not.toMatch(/Each month we take the stories|language model/);
+      const corr = formatNumber(st.rolling_corr!, placesBeside(st.rolling_corr!, min));
+      const measured = ` (a correlation of ${corr}, where we ask for ${formatNumber(min, 1)})`;
+      const found =
+        st.rolling_corr! >= min
+          ? `Here they rise and fall together closely${measured}, but they do not say the same about the latest year.`
+          : `Here they do not rise and fall together closely enough${measured}${st.same_direction ? '.' : ', and they do not say the same about the latest year.'}`;
+      expect(how, `${c.id}/${id}`).toContain(
+        `We draw this line twice: once from every outlet on the panel, and once from only the outlets present in at least ${formatNumber(share * 100, 0)}% of months. It is shown where the two rise and fall together and say the same about the latest year: up, down or no change. ${found}`,
+      );
+      // The figures are the stored ones.
+      await expect(page.locator('#news-how [data-trace$="/rolling_corr"]')).toHaveAttribute('data-trace', `validation/${c.id}.json#/consistency/stable_panel/issues/${id}/rolling_corr`);
+      await expect(page.locator('#news-how [data-trace$="/min_rolling_corr"]')).toHaveCount(1);
+      await page.locator('#news-how [data-turn-go]').click();
+      await expect(att.locator('.say [data-turn-go]')).toBeVisible();
+    }
+  });
+
+  test('a figure shown beside a mark keeps enough places to stay on its own side of it', () => {
+    expect(placesBeside(0.9338, 0.8)).toBe(2);
+    expect(placesBeside(0.394, 0.8)).toBe(2);
+    // 0.7987 fails a mark of 0.8 and must not be shown as 0.80.
+    expect(placesBeside(0.7987, 0.8)).toBe(3);
+    expect(formatNumber(0.7987, placesBeside(0.7987, 0.8))).toBe('0.799');
+    expect(placesBeside(0.79996, 0.8)).toBe(5);
+    // 0.9984 is not the same line and must not be shown as 1.00.
+    expect(formatNumber(0.9984, placesBeside(0.9984, 0.8))).toBe('0.998');
+    expect(placesBeside(1, 0.8)).toBe(2);
+    expect(placesBeside(0.8, 0.8)).toBe(2);
   });
 
   test('the methods pages state the steady-outlets check and that news checks are final', async ({ page }) => {

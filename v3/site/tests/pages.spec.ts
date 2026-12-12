@@ -369,7 +369,9 @@ test.describe('official figures only', () => {
     // little of it was about the city, it says that once; otherwise that there is none yet.
     const about = CITIES.find((c) => c.id === 'paris')?.voices.news.gate?.checks.find((k) => k.id === 'about_city');
     const failed = !!about && !about.passes && typeof about.measured === 'number';
-    expect(words).toContain(failed ? 'News is not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens. No search figures for this city yet.' : 'No news or search figures for this city yet.');
+    expect(words).toContain(failed ? 'News is not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens.' : 'No news or search figures for this city yet.');
+    // What it says of search is a paragraph of its own, not the tail of the one about news.
+    if (failed) expect((await page.locator('main p').allTextContents()).map((t) => t.trim())).toContain('No search figures for this city yet.');
   });
 
   test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
