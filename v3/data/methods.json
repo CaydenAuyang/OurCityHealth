@@ -372,11 +372,11 @@
   "window": ["2020-01", "2026-11"],
   "retrieved_between": ["2026-12-07", "2026-12-07"],
   "cities_with_a_panel": 291,
-  "cities_labeled": 172,
-  "cities_checked": 109,
-  "cities_passing_about_city": 8,
-  "cities_published": 7,
-  "published": ["ciudad-juarez", "lviv", "new-york", "saint-petersburg", "san-antonio", "tunis", "tyumen"],
+  "cities_labeled": 170,
+  "cities_checked": 87,
+  "cities_passing_about_city": 5,
+  "cities_published": 4,
+  "published": ["lviv", "new-york", "tunis", "tyumen"],
   "note": "cities_with_a_panel: cities where at least one outlet met the panel rule. cities_labeled: those whose items were pulled and labeled. cities_checked: those where three independent models read a sample of items and said whether each is about the city. cities_passing_about_city: those where the share about the city met the gate. cities_published: those that pass the whole news gate with at least one issue kept; `published` lists them. A city the pipeline built that is not published keeps no news series in this folder."
  }
 }

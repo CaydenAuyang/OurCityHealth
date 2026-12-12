@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from och_pipeline import bq, config, contract
 from och_pipeline.news import build as B
@@ -1792,3 +1794,364 @@ def test_a_run_killed_mid_write_resumes(tmp_path):
     assert s["skipped_already_done"] == 2 and s["labeled"] == 28 and s["failed"] == 0
     rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
     assert sorted(r["item_id"] for r in rows) == sorted(it["item_id"] for it in items)
+
+
+# --- Panel review (DECISIONS.md, News, 2026-12-12: wrong-place outlets) ----------------------
+
+
+def _set_about(work, tag, city, outlet, answer):
+    """Every coder answers ``answer`` to "about the city?" for one outlet's items."""
+    cands = json.loads((work / f"validation_candidates_{tag}.json").read_text())
+    ids = {c["item_id"] for c in cands if c["city"] == city and c["outlet"] == outlet}
+    for role in ("coder_a", "coder_b", "coder_c"):
+        path = work / f"coder_{role}_{tag}.jsonl"
+        rows = [json.loads(x) for x in path.read_text().splitlines()]
+        for r in rows:
+            if r["item_id"] in ids:
+                r["about_city"] = answer
+        _write_jsonl(path, rows)
+
+
+def test_score_uses_only_outlets_still_in_the_panel(news_work):
+    """Saint Petersburg's validation sample held two Florida and Virginia papers after they left
+    the panel would have been scored with them. Scores count only current panel outlets."""
+    _set_about(news_work.work, "all", "lviv", "o2", "no")
+    run.step_score(_args("all", cities=["lviv"]))
+    before = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert before["share_about_city"] < 0.9
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    run.step_score(_args("all", cities=["lviv"]))
+    after = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert after["share_about_city"] == 1.0
+    assert after["outlets"] == ["o1"]
+
+
+def test_build_holds_a_city_scored_on_outlets_that_left_the_panel(news_work):
+    """A panel change after scoring leaves the city's validation pending: the build keeps no
+    score for it, so its news fails the about-city check until it is scored again."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"] and "tunis" in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert k["counts"]["lviv"] == 26 * 2  # o1 only
+    vol = [r for r in publish._read_gz(news_work.inputs / "volume.csv.gz") if r["city"] == "lviv"]
+    assert {r["outlet"] for r in vol} == {"o1"}
+    audit = [r for r in publish._read_audit() if r["city"] == "lviv"]
+    assert {r["outlet"] for r in audit} <= {"o1"}
+    run.step_score(_args("all", cities=["lviv"]))
+    publish.step_build(_args("all"))
+    assert "lviv" in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_inputs_applies_the_review_to_the_kept_files(news_work):
+    """For the committed files, before the Mac can rescore: drop the excluded outlets and the
+    changed cities' scores, nothing else."""
+    publish.step_build(_args("all"))
+    before = _kept(news_work.inputs)
+    changed = publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    assert changed == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert "lviv" not in k["scores"]
+    assert k["counts"]["lviv"] == 26 * 2 and k["counts"]["tunis"] == before["counts"]["tunis"]
+    assert k["scores"]["tunis"] == before["scores"]["tunis"]
+    assert k["meta"]["labeling"]["items_labeled"] == sum(k["counts"].values())
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == []  # twice: same
+
+
+def _disc_ns(host, city, n_city, countries, area="RS66"):
+    rows = [
+        {"kind": "pair", "host": host, "city": city, "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "any", "host": host, "city": "*", "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "country", "host": host, "city": "", "key": k, "month": "", "n_items": n}
+        for k, n in countries.items()
+    ]
+    rows.append({"kind": "area", "host": "", "city": city, "key": area, "month": "", "n_items": 1})
+    return rows
+
+
+_RULE = {
+    "home_city_rank": 1,
+    "min_home_share": 0.25,
+    "min_items_present": 20,
+    "min_months_present_share": 0.5,
+    "min_home_country_share": 0.3,
+    "min_home_vs_foreign": 0.3,
+    "max_outlets": 10,
+}
+
+
+def test_panel_flags_a_namesake_paper_the_country_check_lets_in():
+    """tbnweekly.com: 2,979 items GDELT put in Saint Petersburg (Russia), 35% of its places in
+    Russia, so the 30% country check passed it. Outside the city it names Russia 77 times and
+    the United States 7,342 times."""
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    rows += _disc_ns("fontanka.ru", "saint-petersburg", 1000, {"*": 2000, "RS": 1800, "US": 150})
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE)
+    by = {c.host: c for c in cands}
+    assert by["tbnweekly.com"].home_country_share > 0.3  # the old check passes it
+    assert by["tbnweekly.com"].home_vs_foreign < 0.02
+    assert by["fontanka.ru"].home_vs_foreign > 5
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review={}) == [
+        ("saint-petersburg", "tbnweekly.com")
+    ]
+    review = {"saint-petersburg": {"tbnweekly.com": {"decision": "exclude", "why": "namesake"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=review)
+    chosen = panels.select(cands, rule=_RULE)
+    assert [o["host"] for o in chosen["saint-petersburg"]] == ["fontanka.ru"]
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=review) == []
+    keep = {"saint-petersburg": {"tbnweekly.com": {"decision": "keep", "why": "checked"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=keep)
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=keep) == []
+    assert len(chosen["saint-petersburg"]) == 2
+
+
+def test_panel_step_stops_on_an_unreviewed_flag(tmp_path, monkeypatch):
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    monkeypatch.setattr(run, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(run, "panel_review", lambda c: {})
+    monkeypatch.setattr(run, "window", lambda c: _MONTHS)
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    _write_gz(
+        work / "discovery.csv.gz",
+        ["kind", "host", "city", "key", "month", "n_items"],
+        [[r[k] for k in ("kind", "host", "city", "key", "month", "n_items")] for r in rows],
+    )
+    with pytest.raises(SystemExit, match="tbnweekly.com"):
+        run.step_panels(_args("all"))
+    assert not (work / "panels.json").exists()
+
+
+# --- Break pass on the panel review (DECISIONS.md, News, 2026-12-12) --------------------------
+
+
+def _review_excludes(monkeypatch, city, host):
+    monkeypatch.setattr(
+        run,
+        "panel_review",
+        lambda c: {city: {host: {"decision": "exclude", "why": "namesake", "reason": "test"}}},
+    )
+
+
+def test_build_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """Steps in the wrong order. The review excludes an outlet and `news build` runs before
+    `news prune` has taken it out of the working panel: the build read that panel as current,
+    so the outlet went back into the kept files and the city kept the score it earned with it."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    with pytest.raises(SystemExit, match="news prune"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_score_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The same wrong order one step earlier: a score taken now would count the excluded
+    outlet's items, and coding them would be paid for."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    before = (news_work.work / "scores_all.json").read_text()
+    with pytest.raises(SystemExit, match="news prune"):
+        run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == before
+
+
+def test_prune_takes_out_a_hand_picked_outlet_the_review_excludes(tmp_path, monkeypatch):
+    """A review decision is made by hand, about one outlet in one city, after the hand list
+    was written. Prune kept every hand-picked outlet whatever the review said, so the decision
+    did nothing for the cities whose panels are picked by hand."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    _review_excludes(monkeypatch, "london", "o2.example")
+    panel = [
+        {"id": "o1", "host": "o1.example", "selected_by": "hand"},
+        {"id": "o2", "host": "o2.example", "selected_by": "hand"},
+    ]
+    (work / "panels.json").write_text(json.dumps({"london": panel, "lviv": panel}))
+    run.step_prune(_args("all"))
+    after = json.loads((work / "panels.json").read_text())
+    assert [o["id"] for o in after["london"]] == ["o1"]
+    assert [o["id"] for o in after["lviv"]] == ["o1", "o2"]  # the decision names one city
+
+
+def test_build_stops_when_a_carried_test_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The test cities are carried whole from the test run, panel included. A review decision
+    against one of their outlets cannot be applied by carrying, so the build says so and writes
+    nothing instead of publishing the city on the panel the review turned down."""
+    _review_excludes(monkeypatch, "london", "o3.example")
+    with pytest.raises(SystemExit, match="london"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_a_hold_stopped_partway_is_finished_by_the_next_run(news_work, monkeypatch):
+    """`news hold` rewrote the panel before the scores. Stopped between the two, the next run
+    saw a panel with nothing left to take out and did nothing, so the city kept the score it
+    earned with the excluded outlet and could publish on it."""
+    publish.step_build(_args("all"))
+    real = Path.write_text
+
+    def full_disk(self, *args, **kwargs):
+        if self.name == "scores.json":
+            raise OSError(28, "No space left on device")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", full_disk)
+    with pytest.raises(OSError, match="No space left"):
+        publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    monkeypatch.setattr(Path, "write_text", real)
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_works_without_an_audit_file(news_work):
+    """The audit sample is the one kept file a pull may lack. Hold opened it without looking,
+    after it had already rewritten the counts and the volume."""
+    publish.step_build(_args("all"))
+    (news_work.inputs / "audit_sample.csv").unlink()
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    assert "lviv" not in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_matches_an_outlet_by_its_site_as_the_other_steps_do(news_work):
+    """The panel step and prune match a review entry by the outlet's site, so a decision on
+    o2.example covers www.o2.example. Hold compared the two as written."""
+    publish.step_build(_args("all"))
+    panels_path = news_work.inputs / "panels.json"
+    kept = json.loads(panels_path.read_text())
+    for o in kept["lviv"]:
+        if o["id"] == "o2":
+            o["host"] = "www.o2.example"
+    panels_path.write_text(json.dumps(kept))
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"decision": "exlude", "why": "namesake", "reason": "typo"},
+        {"decision": "Exclude", "why": "namesake", "reason": "capital"},
+        {"why": "namesake", "reason": "no decision"},
+        None,
+        {"decision": "open", "why": "regional", "reason": "not settled"},
+    ],
+)
+def test_a_review_entry_that_is_not_a_decision_stops_every_step_that_reads_it(
+    tmp_path, monkeypatch, entry
+):
+    """Only `exclude` takes an outlet out, and any entry at all counts as reviewed. A misspelt
+    decision therefore kept the outlet in and switched its flag off, without a word.
+
+    `open` was a decision until Cayden's rule of 12 December: an outlet stays only if its
+    newsroom is confirmed inside the city's metro area, and an unconfirmed one stays out. An
+    entry left open kept its outlet in the panel and passed the namesake check as reviewed,
+    so it is no longer a decision."""
+    f = tmp_path / "review.yml"
+    f.write_text(yaml.safe_dump({"outlets": {"lviv": {"o2.example": entry}}}), encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review({"panel": {"review_file": "review.yml"}})
+
+
+def _review_file(tmp_path, monkeypatch, text):
+    (tmp_path / "review.yml").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    return {"panel": {"review_file": "review.yml"}}
+
+
+def test_two_review_entries_for_one_site_in_one_city_stop_the_step(tmp_path, monkeypatch):
+    """Entries are matched by site, so o2.example and www.o2.example are one outlet. With one
+    marked exclude and the other keep, whichever came last in the file won."""
+    entry = "      decision: {}\n      why: namesake\n      reason: test\n"
+    text = (
+        "outlets:\n  lviv:\n"
+        + "    o2.example:\n"
+        + entry.format("exclude")
+        + "    www.o2.example:\n"
+        + entry.format("keep")
+    )
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["- lviv\n", "outlets:\n  - lviv\n", "outlets:\n  lviv:\n    - o2.example\n", "outlets: yes\n"],
+)
+def test_a_review_file_of_the_wrong_shape_stops_with_its_name(tmp_path, monkeypatch, text):
+    with pytest.raises(SystemExit, match="review.yml"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+def test_building_twice_keeps_the_same_files(news_work):
+    """Running the build again over its own output changes nothing in what it keeps."""
+
+    def kept_now():
+        out = {}
+        for p in sorted(news_work.inputs.iterdir()):
+            if p.name.endswith(".gz"):
+                out[p.name] = _gzip.decompress(p.read_bytes())
+            elif p.is_file():
+                out[p.name] = p.read_bytes()
+        return out
+
+    publish.step_build(_args("all"))
+    first = kept_now()
+    publish.step_build(_args("all"))
+    assert kept_now() == first
+
+
+def test_a_held_city_scored_again_twice_and_built_twice_stays_the_same(news_work):
+    """The whole path a held city takes on the Mac, in order, with each step run twice."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    for _ in range(2):
+        run.step_score(_args("all", cities=["lviv"]))
+    once = (news_work.work / "scores_all.json").read_text()
+    run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == once
+    for _ in range(2):
+        publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert k["scores"]["lviv"]["outlets"] == ["o1"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_lists_a_city_with_no_outlet_left_as_the_build_would(news_work):
+    """Valencia and Alexandria lost every outlet on review. The build lists a city as labeled
+    only while it has counts; hold left such a city listed with no rows behind it, which the
+    data build has to read as a pull that is not whole."""
+    publish.step_build(_args("all"))
+    both = {"lviv": {"o1.example", "o2.example"}}
+    assert publish.hold_inputs(news_work.inputs, both) == ["lviv"]
+    held = _kept(news_work.inputs)
+    assert held["panels"]["lviv"] == [] and "lviv" not in held["counts"]
+    assert "lviv" not in held["meta"]["cities_labeled"]
+    assert "tunis" in held["meta"]["cities_labeled"]
+    # Files an earlier hold left with the city still listed are put right by the next run.
+    meta_path = news_work.inputs / "meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["cities_labeled"] = sorted([*meta["cities_labeled"], "lviv"])
+    meta_path.write_text(json.dumps(meta))
+    assert publish.hold_inputs(news_work.inputs, both) == []
+    assert "lviv" not in _kept(news_work.inputs)["meta"]["cities_labeled"]
+    # And it is the list the build writes for the same panel.
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": []})
+    publish.step_build(_args("all"))
+    assert _kept(news_work.inputs)["meta"]["cities_labeled"] == held["meta"]["cities_labeled"]

@@ -316,6 +316,62 @@ The news gate has two checks that need only label counts (3 or more outlets ever
 
 Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
 
+### 2026-12-12: Wrong-place outlets come out of the news panels; changed cities wait for a rescore
+
+A design review found two American papers in Saint Petersburg's panel: tbnweekly.com (Tampa Bay Newspapers, St. Petersburg, Florida) and progress-index.com (Petersburg, Virginia). Confirmed from the stored counts. All 295 of the city's English validation items came from them.
+
+**Cause.** GDELT places a bare "St. Petersburg", "Phoenix", "Valencia", "Lima" or "Alexandria" in the larger namesake. The panel rule's country check (30% of an outlet's places in the city's country) counted those misplaced mentions as places in the city's country, so it could not catch a namesake's paper: tbnweekly scored 35%. Outside the city, it named Russia 77 times and the United States 7,342 times.
+
+**Fix in the rule.** A new panel check (`config/news.yml` `panel.min_home_vs_foreign`, 0.3) is measured outside the city. An outlet must name the city's country at least 0.3 times per mention of its most-named other country, or have a decision in `config/news_panel_review.yml`. A flagged outlet with no decision stops `news panels`. City-states are not measured, because their country is the city.
+
+The line was set from the stored discovery counts for all 172 cities, before any result was recomputed. Every namesake found is under 0.17. The band up to 0.3 also holds real outlets of capitals and small countries: Belgrade's papers score 0.22 to 0.33, because GDELT codes Serbia RI against the city's RB. That is why a flag asks for a decision instead of removing the outlet. The screen cost $0.004 (one query on the discovery table, logged).
+
+**One rule for every city**, set with the coordinator under the autonomy rule. Cayden can reverse it.
+- (a) Wrong-place outlets (namesakes, another country) and sites that are not news outlets (single-team fan blogs, a team's own site) come out.
+- (b) An outlet based in another town comes out when that town is outside the city's named metro area. This is the line Cayden set for search areas. New Braunfels is in the San Antonio-New Braunfels metro area, so its Herald-Zeitung stays.
+- (c) Cayden's rule (2026-12-12, 5:12 PM): any other outlet stays only if its newsroom is confirmed inside the city's metro area. Unconfirmed ones stay out until confirmed. This covers statewide or regional outlets based elsewhere, and outlets whose base could not be found. It replaced an interim rule that kept them as `open`.
+
+The review file holds 96 decisions: 72 exclude and 24 keep. As first written it had 59 exclude, 24 keep and 13 open. The break pass settled two open outlets under (b). Under (c), ten more came out: masslive, massachusettssun, eubusiness, capitolfax, tiempo.com.mx, laparadadigital, funkytaurusmedia, lenpravda, sputnik-georgia and police.gov.sg (police.gov.sg because it is not a news outlet). afl.com.au was first kept, because AFL Media's newsroom is in Docklands, Melbourne; the break pass took it out under (a), below. The flagged band was reviewed for all 172 cities. The full panel was reviewed by hand for the 16 cities that publish news or pass the pilot's D1. Fan blogs were also looked for in the other English-language panels. The other cities' panels have not been checked for (b) or for non-news sites, and that check comes before any of them publishes.
+
+**Fix in scoring.** `news score`, `news code` and `news pilot` now use only validation items from outlets in the current panel. Before, an outlet that left the panel after the draw was still scored. Scores record their outlets. `news build` keeps no score for a city scored on outlets that have since left its panel, and keeps only panel outlets' volume rows. A failing test came first for each change.
+
+**Committed results.** `news hold` applied the exclusions to `inputs/news` without the Mac's working files. It removed the outlets' counts, volume and audit rows, and the scores of the cities whose panels changed: 28 cities, 22 of which had a score (Alexandria, Las Vegas, Tijuana, Vilnius, Hannover and Tbilisi had none). Brussels, Hannover and Tbilisi were added by rule (c), and Melbourne by the break pass. Those cities fail the about-city check until `news prune`, `news score` and `news build` run on the Mac. No gate moved and nothing was hand-edited on the site.
+- Of the seven cities that published news, Saint Petersburg, San Antonio and Ciudad Juárez are held.
+- New York, Lviv, Tunis and Tyumen are unchanged.
+- Valencia (Venezuela) and Alexandria (Egypt) have no outlet left: all of Valencia's were Spanish or Californian, and all of Alexandria's were American or Italian.
+
+**Effect on the location-rule pilot** (`docs/news/pilot_d_summary.md`, computed on the old panels). Of the cities passing all three checks:
+- With no filter, 5 of 8 stand on clean panels and 3 wait for a rescore.
+- Under D1, 6 of 16 stand (Lviv, London, New York, San Diego, Tunis, Tyumen). Nine wait (Boston, Chicago, Ciudad Juárez, Melbourne, Phoenix, Saint Petersburg, San Antonio, Sarajevo, Singapore), and Valencia drops out.
+- Under D2, 15 of 22 stand, 6 wait and Valencia drops out.
+
+The rescore and a new `news pilot` run use the existing labels and coder answers, so they cost nothing. They need the Mac.
+
+### 2026-12-12: What the break pass changed in the panel review
+
+A thread that built none of the panel review tried to bring an excluded outlet back, or keep a held city publishing, by every path it could find. Each item below had a failing test first. No gate moved.
+
+- **Score, code and build stop while the working panel holds an excluded outlet.** The review is applied to the Mac's working panel by `news prune`. Run before it, `news build` read the old panel as current: the excluded outlets went back into `inputs/news` and their cities kept the scores earned with them, so Saint Petersburg would have published again with the two American papers. `news score` would have counted their items. The three steps now read the working panel through one function that stops and says to run `news prune` first.
+- **A review decision applies to hand-picked outlets too.** Prune kept every hand-picked outlet whatever the review said. A decision in the review file is about one outlet in one city and is later than the hand list, so it wins. The general exclusion list still leaves hand-picked outlets alone, as before.
+- **A carried test panel is checked against the review.** Hong Kong, New York and London are carried whole from the test run, panel included. If the review excludes one of their outlets the build stops and says the test cities must be run again without it. No decision does today.
+- **`news hold` rewrites the panel last.** It wrote the panel before the scores. Stopped between the two, the next run found nothing left to take out and left the old score in place, so a held city could publish. The panel is what says an outlet is still to be removed, so it now goes last and a stopped run is done again in full. Hold also no longer needs the audit file (the one kept file a pull may lack), and it matches an outlet by its site, as the panel step and prune do.
+- **A city with no outlet left is no longer listed as labeled.** The build lists a city as labeled only while it has counts. `news hold` left Alexandria and Valencia in `meta.json`'s list with no rows behind them. The data build that writes news for every passing city (the launch pages' pull request) stops on a labeled city with no rows, because that is what a cut-off file looks like, so the two together could not build. Hold now leaves the files as the build would write them: 170 cities labeled, and it checks that on every run.
+- **A review entry must be a decision.** Only `exclude` takes an outlet out and any entry counts as reviewed, so `exlude` kept its outlet in and switched its flag off. An entry that is not `exclude` or `keep` now stops every step that reads the file. So do two entries for one site in one city (entries are matched by site, and the later one used to win) and a file of the wrong shape.
+- **Two open outlets were checked and follow rule (b).** Cities 92.9 (`cities929.com`, Chicago's panel) is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market: the Pantagraph's town, which is excluded. Capital.ba (Sarajevo's panel) has its head office in Banja Luka, outside the Sarajevo area like the excluded Bihać broadcaster. Both are now `exclude`, and `news hold` took their rows out of `inputs/news` (Chicago and Sarajevo were already waiting for a rescore, so no other city is held and nothing published changes). `ilpiccolo.net` was recorded as a Trieste daily; it is the paper of Alessandria in Piedmont, a namesake of Alexandria. Its decision was already `exclude`; the reason is corrected.
+
+After Cayden's rule of 12 December (5:12 PM) the news thread settled the eleven outlets still open: ten out, afl.com.au kept. The break pass read that change against the rule and changed two things, each with a failing test first:
+
+- **`open` is no longer a decision.** The file has no open entry, but the step that reads it still took `open` as a decision. Such an entry keeps its outlet in the panel and passes the namesake check as reviewed, which is the interim rule his rule replaced. An entry must now be `exclude` or `keep`; anything else stops the step.
+- **afl.com.au comes out under (a).** It is the Australian Football League's own site, written by the league's media arm in Docklands. The Cowboys' and the Broncos' own sites are out as "not a news outlet", and so are the Singapore police's releases, in the same change that kept the league's site. A body's own site is treated the same in every city, whether it is a team, a league or a police force. Rule (c) asks where a newsroom is; it does not make a site a news outlet. `news hold` took its rows out and Melbourne waits for a rescore with the others. Melbourne publishes no news today, so no page changes. Cayden can reverse this with one line in the review file and a rescore.
+
+The reasons recorded for masslive.com, capitolfax.com and lenpravda.ru still said "stays until Cayden decides" beside the new decision; that sentence is removed.
+
+The pilot's restated figures above were recomputed in the break pass from the pilot's result files (in the pilot's pull request) and the changed panels, and match.
+
+Still open:
+- The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
+- A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).

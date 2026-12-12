@@ -89,6 +89,92 @@ def exclude_hosts(c: dict) -> set[str]:
     return out
 
 
+# `open` was a third decision until 2026-12-12. Cayden's rule: an outlet stays only if its
+# newsroom is confirmed inside the city's metro area, so an unsettled entry is not a decision.
+REVIEW_DECISIONS = ("exclude", "keep")
+
+
+def panel_review(c: dict) -> dict[str, dict[str, dict]]:
+    """City -> site -> decision, from the panel review file (DECISIONS.md, News, 2026-12-12).
+
+    Only ``exclude`` takes an outlet out, and any entry at all counts as reviewed. So an entry
+    that is not one of the two decisions (a misspelt word, an empty entry, one left open)
+    would keep its outlet in and switch its flag off without a word: it stops the step
+    instead."""
+    f = c["panel"].get("review_file")
+    if not f:
+        return {}
+    data = yaml.safe_load((PIPELINE / f).read_text(encoding="utf-8")) or {}
+    cities = data.get("outlets") if isinstance(data, dict) else None
+    if not isinstance(cities or {}, dict) or not isinstance(data, dict):
+        raise SystemExit(f"{f}: expected `outlets:` with one entry per city. Nothing was changed.")
+    out: dict[str, dict[str, dict]] = {}
+    bad, twice = [], []
+    for city, outs in (cities or {}).items():
+        if not isinstance(outs or {}, dict):
+            raise SystemExit(
+                f"{f}: {city} must list its outlets as `host:` entries. Nothing was changed."
+            )
+        out[city] = {}
+        for h, d in (outs or {}).items():
+            site = panels.domain(str(h))
+            if not isinstance(d, dict) or d.get("decision") not in REVIEW_DECISIONS:
+                bad.append(f"{city} {h}")
+            elif site in out[city]:
+                twice.append(f"{city} {h}")
+            else:
+                out[city][site] = d
+    if bad:
+        raise SystemExit(
+            f"{f}: each entry needs a decision of {' or '.join(REVIEW_DECISIONS)}. Not one: "
+            + ", ".join(bad)
+            + ". Nothing was changed."
+        )
+    if twice:
+        # Entries are matched by site, so two hosts of one site are one outlet.
+        raise SystemExit(
+            f"{f}: more than one entry for the same site in a city: "
+            + ", ".join(twice)
+            + ". Nothing was changed."
+        )
+    return out
+
+
+def excluded_on_review(review: dict, city: str, host: str) -> bool:
+    """Whether the review takes this outlet out of this city's panel. Matched by the outlet's
+    site, as the panel step matches it."""
+    return ((review.get(city) or {}).get(panels.domain(host)) or {}).get("decision") == "exclude"
+
+
+def check_reviewed(chosen: dict, review: dict, *, where: str, fix: str) -> None:
+    """Stop when a panel holds an outlet the review excludes. The steps that score, code and
+    build read a panel as the city's outlets; one the review has not been applied to would
+    put an excluded outlet back and keep the score its city earned with it."""
+    left = sorted(
+        f"{city} {o['host']}"
+        for city, outs in chosen.items()
+        for o in outs
+        if excluded_on_review(review, city, o["host"])
+    )
+    if left:
+        raise SystemExit(
+            f"{where} holds outlets the panel review excludes: {', '.join(left)}. {fix} "
+            "Nothing was written."
+        )
+
+
+def working_panels(c: dict | None = None) -> dict:
+    """The working panels, for a step that scores, codes or builds from them."""
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    check_reviewed(
+        chosen,
+        panel_review(c or cfg()),
+        where="work/news/panels.json",
+        fix="Run `news prune` first.",
+    )
+    return chosen
+
+
 def section_outlets(c: dict) -> dict:
     return yaml.safe_load((PIPELINE / c["panel"]["sections_file"]).read_text(encoding="utf-8"))
 
@@ -263,6 +349,7 @@ def step_panels(args) -> None:
     first, last = window(c)
     months = panels.months_between(first, last)
     rows = read_csv_gz(WORK / "discovery.csv.gz")
+    review = panel_review(c)
     cands = panels.candidates(
         rows,
         months=months,
@@ -270,6 +357,7 @@ def step_panels(args) -> None:
         exclude_hosts=exclude_hosts(c),
         city_countries=country_level(c),
         city_iso={x.id: x.country_code for x in C.load()},
+        review=review,
     )
     chosen = panels.select(
         cands,
@@ -277,6 +365,14 @@ def step_panels(args) -> None:
         section_outlets=section_outlets(c),
         publishers=publisher_map(c),
     )
+    flagged = panels.unreviewed(chosen, cands, rule=c["panel"], review=review)
+    if flagged:
+        raise SystemExit(
+            "panel outlets that name another country far more than the city's own, with no "
+            f"decision in {c['panel']['review_file']}: "
+            + ", ".join(f"{city} {host}" for city, host in flagged)
+            + ". Nothing was written."
+        )
     for outs in chosen.values():
         for o in outs:
             o["name"] = o.get("name") or o["host"]
@@ -334,13 +430,17 @@ def step_prune(args) -> None:
     extracted."""
     c = cfg()
     excluded = {panels.domain(h) for h in exclude_hosts(c)}
+    review = panel_review(c)
     chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
     dropped = {}
     for city, outs in chosen.items():
+        # The exclusion list is general, so an outlet picked by hand for its city stays. A
+        # review decision is about this outlet in this city, so it applies to every outlet.
         keep = [
             o
             for o in outs
-            if o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded
+            if not excluded_on_review(review, city, o["host"])
+            and (o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded)
         ]
         if len(keep) != len(outs):
             dropped[city] = sorted({o["host"] for o in outs} - {o["host"] for o in keep})
@@ -800,10 +900,23 @@ def step_fetch(args) -> None:
     print(f"fetched {n} pages; run again to top up labels whose pages could not be read")
 
 
-def _validation_sample(tag: str) -> list[dict]:
+def panel_outlets(chosen: dict) -> dict[str, set[str]]:
+    return {city: {o["id"] for o in outs} for city, outs in chosen.items()}
+
+
+def _validation_sample(tag: str, outlets: dict[str, set[str]] | None = None) -> list[dict]:
+    """The readable validation items of outlets in the panel (``outlets``: city -> outlet ids;
+    default the current ``panels.json``). An outlet that left the panel after the draw is not
+    the city's news, so its items are not scored (DECISIONS.md, News, 2026-12-12)."""
     from .fetch import readable  # noqa: PLC0415
 
-    cands = json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
+    if outlets is None:
+        outlets = panel_outlets(working_panels())
+    cands = [
+        x
+        for x in json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
+        if x["outlet"] in outlets.get(x["city"], ())
+    ]
     pages = {r["item_id"]: r for r in read_jsonl(WORK / f"pages_{tag}.jsonl")}
     ok = {k for k, r in pages.items() if readable(r)}
     out = []
@@ -934,6 +1047,7 @@ def step_score(args) -> None:
             by_lang[lang]["decides"] = lang_n[lang] >= v["min_language_items"]
         sections = yaml.safe_load((PIPELINE / v["sections_file"]).read_text("utf-8"))["sections"]
         out[city] = {
+            "outlets": sorted({x["outlet"] for x in sample if x["city"] == city}),
             "by_language": by_lang,
             "decision": validation.city_decision(by_lang),
             "share_about_city": validation.share_about_city(by_lang, lang_n),
@@ -952,11 +1066,26 @@ def step_score(args) -> None:
     tmp.replace(path)
 
 
+def step_hold(args) -> None:
+    """Apply the panel review's exclusions to the committed files (``inputs/news``) without the
+    working files: the changed cities keep no score, so their news waits for ``news prune``,
+    ``news score`` and ``news build`` on the Mac (DECISIONS.md, News, 2026-12-12)."""
+    from . import publish  # noqa: PLC0415
+
+    excludes = {
+        city: {h for h, d in outs.items() if d.get("decision") == "exclude"}
+        for city, outs in panel_review(cfg()).items()
+    }
+    changed = publish.hold_inputs(publish.INPUTS, {k: v for k, v in excludes.items() if v})
+    print(f"held for rescoring: {', '.join(changed) or 'nothing'}")
+
+
 STEP_NAMES = [
     "discover",
     "publishers",
     "panels",
     "prune",
+    "hold",
     "extract",
     "estimate",
     "label",
@@ -1004,6 +1133,7 @@ def main(args: argparse.Namespace) -> int:
         "discover": step_discover,
         "panels": step_panels,
         "prune": step_prune,
+        "hold": step_hold,
         "publishers": step_publishers,
         "extract": step_extract,
         "estimate": step_estimate,
