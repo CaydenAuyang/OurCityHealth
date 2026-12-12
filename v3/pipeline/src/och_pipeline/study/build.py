@@ -944,13 +944,38 @@ def build_methods(ctx: Context) -> dict:
     }
 
 
+def data_files(out_dir: Path) -> list[str]:
+    """The files in ``out_dir`` that the contract knows, as paths under it."""
+    from .. import contract
+
+    if not out_dir.is_dir():
+        return []
+    on_disk = (p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*.json") if p.is_file())
+    return sorted(rel for rel in on_disk if contract.kind_of(rel))
+
+
 def write_all(out_dir: Path) -> list[str]:
-    """Build and write every file. Returns the paths written, relative to out_dir."""
+    """Build and write every file. Returns the paths written, relative to out_dir.
+
+    A build goes over the folder the last one left. A file this build no longer makes (the
+    news of a city that stopped passing its gate, or went past its update) is removed once
+    everything else is written: left in place it would be a series kept past its gate, and
+    the folder would not match its own manifest. Only files the contract knows are removed;
+    anything else in the folder is not the build's, and the validator names it.
+    """
     texts = build_all()
     for name, text in texts.items():
         path = out_dir / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+    for rel in data_files(out_dir):
+        if rel in texts:
+            continue
+        path = out_dir / rel
+        path.unlink()
+        # A city's folder of official files goes with its last file.
+        if path.parent != out_dir and not any(path.parent.iterdir()):
+            path.parent.rmdir()
     from .. import contract
 
     schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
