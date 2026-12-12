@@ -1025,6 +1025,19 @@ def step_score(args) -> None:
         print(f"left out, coding is unfinished: {waiting}")
         sample = [x for x in sample if x["city"] not in missing]
     labeled = _labeled(args.tag)
+    # A sample row is weighted back to the labeled items of its language group, so it has to
+    # be one of them. A row that is not (the sample and the labels are not from the same
+    # pull, or a label was lost) would be scored against items it was not drawn from.
+    known = {x["item_id"] for x in labeled}
+    stray = Counter(x["city"] for x in sample if x["item_id"] not in known)
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        if named:
+            raise SystemExit(
+                f"not scored, the sample holds items that are not among the labeled items: {which}"
+            )
+        print(f"left out, the sample holds items that are not among the labeled items: {which}")
+        sample = [x for x in sample if x["city"] not in stray]
     out = {}
     for city in sorted({x["city"] for x in sample}):
         pool = [x for x in labeled if x["city"] == city]

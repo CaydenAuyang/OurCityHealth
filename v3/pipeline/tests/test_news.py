@@ -2346,4 +2346,6 @@ def test_validation_headline_figures_come_from_a_language_group_that_decides(sma
         issues=[i["id"] for i in config.issues() if "news" in i["voices"]],
     )
     assert val["overall"]["kappa"] == 0.8 and "(spa)" in val["note"]
+    # The note says so only when a group that does not decide is the larger one.
+    assert ("among the languages that decide" in val["note"]) == (small_group_rows > 300)
     assert val["sample"]["by_language"] == {validation.OTHER_LANGUAGE: small_group_rows, "spa": 300}
