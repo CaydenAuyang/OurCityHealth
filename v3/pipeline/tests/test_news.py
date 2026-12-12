@@ -2155,3 +2155,24 @@ def test_hold_lists_a_city_with_no_outlet_left_as_the_build_would(news_work):
     _write_panels(news_work.work, {**news_work.all_panel, "lviv": []})
     publish.step_build(_args("all"))
     assert _kept(news_work.inputs)["meta"]["cities_labeled"] == held["meta"]["cities_labeled"]
+
+
+def test_score_groups_the_sample_by_the_pruned_pool_languages(news_work):
+    """A prune can take a language out of a city's pool after the draw (Madrid lost its
+    English outlets on 2026-12-12). The sample's stored group then has no pool to weight
+    against; its items fold into the group their language has in the pool now, instead of
+    crashing the run."""
+    path = news_work.work / "scores_all.json"
+    before = json.loads(path.read_text())
+    cands_path = news_work.work / "validation_candidates_all.json"
+    cands = json.loads(cands_path.read_text())
+    moved = 0
+    for x in cands:
+        if x["city"] == "lviv" and moved < 5:
+            x["lang_group"] = "eng-gone"  # a group the pool no longer has
+            moved += 1
+    cands_path.write_text(json.dumps(cands))
+    run.step_score(_args("all"))
+    after = json.loads(path.read_text())
+    assert "eng-gone" not in after["lviv"]["by_language"]
+    assert after == before

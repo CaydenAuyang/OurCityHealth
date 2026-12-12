@@ -372,6 +372,12 @@ Still open:
 - The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
 - A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
 
+### 2026-12-12: Scoring groups the sample by the languages of the pool it is scored against
+
+The rescore after the panel review crashed on Madrid. The prune took out its English outlets, so its labeled pool has no English group any more (Spanish 51,219 items, other 688). Its validation sample, drawn before the prune, still carries 25 items marked with the English group. `news score` built groups from the pool but looped over the groups stored in the sample, so the English group had no pool to weight against and the run divided by zero.
+
+`news score` now groups each sample row by the group its language has in the pool being scored. Rows whose language fell below `min_language_items` fold into "other", as they would in a fresh draw. A city whose pool did not change scores exactly as before, which the new test checks. No gate or threshold changed. For the launch data Madrid was left unscored instead (it had no score after the first rescore, and it failed the about-city check before the prune); it is scored once this change is merged.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
