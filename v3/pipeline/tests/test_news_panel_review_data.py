@@ -95,3 +95,22 @@ def test_a_scored_city_has_a_panel_and_was_scored_on_outlets_still_in_it():
         ids = {o["id"] for o in panels.get(city, [])}
         assert ids, city
         assert set(score.get("outlets") or ()) <= ids, city
+
+
+def test_every_city_listed_as_labeled_has_counts_behind_it():
+    """A city whose every outlet left its panel has no counts, and the build does not list it
+    as labeled. The data build stops on a labeled city with no rows."""
+    import csv  # noqa: PLC0415
+    import gzip  # noqa: PLC0415
+
+    meta = json.loads((INPUTS / "meta.json").read_text(encoding="utf-8"))
+    with gzip.open(INPUTS / "counts.csv.gz", "rt", encoding="utf-8", newline="") as fh:
+        with_counts = {r["city"] for r in csv.DictReader(fh)}
+    assert sorted(set(meta["cities_labeled"]) - with_counts) == []
+
+
+def test_the_namesake_check_is_switched_on():
+    """The panel step skips the check when its line is missing from the config."""
+    panel = yaml.safe_load((PIPELINE / "config" / "news.yml").read_text(encoding="utf-8"))["panel"]
+    assert panel["min_home_vs_foreign"] == 0.3
+    assert (PIPELINE / panel["review_file"]) == REVIEW

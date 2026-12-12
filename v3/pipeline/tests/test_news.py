@@ -2125,3 +2125,27 @@ def test_a_held_city_scored_again_twice_and_built_twice_stays_the_same(news_work
     k = _kept(news_work.inputs)
     assert k["scores"]["lviv"]["outlets"] == ["o1"]
     assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_lists_a_city_with_no_outlet_left_as_the_build_would(news_work):
+    """Valencia and Alexandria lost every outlet on review. The build lists a city as labeled
+    only while it has counts; hold left such a city listed with no rows behind it, which the
+    data build has to read as a pull that is not whole."""
+    publish.step_build(_args("all"))
+    both = {"lviv": {"o1.example", "o2.example"}}
+    assert publish.hold_inputs(news_work.inputs, both) == ["lviv"]
+    held = _kept(news_work.inputs)
+    assert held["panels"]["lviv"] == [] and "lviv" not in held["counts"]
+    assert "lviv" not in held["meta"]["cities_labeled"]
+    assert "tunis" in held["meta"]["cities_labeled"]
+    # Files an earlier hold left with the city still listed are put right by the next run.
+    meta_path = news_work.inputs / "meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["cities_labeled"] = sorted([*meta["cities_labeled"], "lviv"])
+    meta_path.write_text(json.dumps(meta))
+    assert publish.hold_inputs(news_work.inputs, both) == []
+    assert "lviv" not in _kept(news_work.inputs)["meta"]["cities_labeled"]
+    # And it is the list the build writes for the same panel.
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": []})
+    publish.step_build(_args("all"))
+    assert _kept(news_work.inputs)["meta"]["cities_labeled"] == held["meta"]["cities_labeled"]
