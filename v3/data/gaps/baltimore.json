@@ -1,0 +1,66 @@
+{
+ "contract_version": "1.6",
+ "city": "baltimore",
+ "basis": "pipeline",
+ "status": "final",
+ "method": {
+  "name": "v3_gap_rule",
+  "version": 2,
+  "summary": "A gap is a run of 6 or more months in a row in which the 12-month average of the official figure moved one way over a year and the 12-month average of attention moved the other, in both forms of the attention measure, each by at least 0.5 of its own usual yearly swing on average. A pair's gaps are listed only if unrelated series with the same rhythm rarely produce a run as large, after holding false discoveries to 2.5% across every pair tested. A gap describes what moved. It says nothing about why.",
+  "caution": "An empty list means no gap could be confirmed. It does not mean the voices agree. Two unrelated slow-moving series often move apart for a year or two, so a short history cannot tell a gap from chance.",
+  "history": "This is the second version of the rule. The first read each period as published, without the average, and was run first. It confirmed no gap. The second was committed before it was run, at half the first's false-discovery rate. On its first run a fault in the code flagged one pair wrongly. The fault was fixed with no change to the rule, and v3/docs/ALIGNMENT.md says what happened.",
+  "thresholds_committed": true,
+  "thresholds_file": "v3/pipeline/config/thresholds.yml",
+  "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
+  "min_months": 6,
+  "min_size": 0.5,
+  "smooth_months": 12,
+  "fdr": 0.025,
+  "pairs_tested": 89,
+  "pairs_flagged": 0,
+  "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
+ },
+ "tests": [
+  {
+   "issue": "safety",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.584208,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 2,
+   "runs": [
+    {"start": "2017-06", "end": "2017-11", "months": 6, "periods": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.419204, "mean_attention_change_sd": -0.611003, "size": 0.591297, "score": 3.547779, "p": 0.710145},
+    {"start": "2018-03", "end": "2019-01", "months": 11, "periods": 11, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.702781, "mean_attention_change_sd": 0.816322, "size": 0.567686, "score": 6.244546, "p": 0.584208}
+   ]
+  },
+  {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "housing", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "transport", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "environment", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+ ],
+ "gaps": [],
+ "observations": [
+  {"issue": "health", "voice": "search", "published": true, "start": "2018-01", "end": "2018-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.740355, "mean_attention_change_sd": 0.696836, "size": 0.696836, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2009-03", "end": "2010-01", "months": 11, "periods": 11, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.70376, "mean_attention_change_sd": -1.061123, "size": 0.70376, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2010-09", "end": "2011-09", "months": 13, "periods": 13, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.225943, "mean_attention_change_sd": 0.559197, "size": 0.51606, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2021-08", "end": "2022-04", "months": 9, "periods": 9, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.656349, "mean_attention_change_sd": 1.984495, "size": 0.656349, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": true, "start": "2017-06", "end": "2017-11", "months": 6, "periods": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.419204, "mean_attention_change_sd": -0.611003, "size": 0.611003, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": true, "start": "2018-03", "end": "2019-03", "months": 13, "periods": 13, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.660088, "mean_attention_change_sd": 0.714793, "size": 0.504408, "confirmed": false},
+  {"issue": "transport", "voice": "search", "published": true, "start": "2007-01", "end": "2008-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.884086, "mean_attention_change_sd": -0.761416, "size": 0.663772, "confirmed": false},
+  {"issue": "transport", "voice": "search", "published": true, "start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.705833, "mean_attention_change_sd": 0.937006, "size": 0.705833, "confirmed": false},
+  {"issue": "transport", "voice": "search", "published": true, "start": "2012-01", "end": "2012-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.073919, "mean_attention_change_sd": -0.992243, "size": 0.992243, "confirmed": false},
+  {"issue": "transport", "voice": "search", "published": true, "start": "2017-01", "end": "2017-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.37499, "mean_attention_change_sd": -0.601139, "size": 0.601139, "confirmed": false}
+ ],
+ "provenance": {
+  "basis": "pipeline",
+  "note": "Computed by the v3 pipeline from the official, news and search files in this folder. No model was called.",
+  "inputs": ["official/baltimore/cost_of_living.json", "official/baltimore/economy.json", "official/baltimore/environment.json", "official/baltimore/health.json", "official/baltimore/housing.json", "official/baltimore/safety.json", "official/baltimore/transport.json", "search/baltimore.json"]
+ }
+}

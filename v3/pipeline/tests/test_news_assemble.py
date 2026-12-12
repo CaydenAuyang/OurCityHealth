@@ -80,8 +80,17 @@ def test_a_city_with_no_official_data_has_a_row_only_for_published_news(built):
     """The news-only cities are exactly the published cities that have nothing else."""
     pull = doc(built, "methods.json")["news_pull"]
     all_rows = rows(built)
-    news_only = {cid for cid in all_rows if cid not in STUDY and not has_official(built, cid)}
-    assert news_only == {c for c in pull["published"] if not has_official(built, c)} - STUDY
+    # Rows with neither official data nor published search (a city can also have a page for
+    # its searches alone, search/assemble.py).
+    news_only = {
+        cid
+        for cid in all_rows
+        if cid not in STUDY
+        and not has_official(built, cid)
+        and not all_rows[cid]["voices"]["search"]["published"]
+    }
+    want = {c for c in pull["published"] if not has_official(built, c)} - STUDY
+    assert news_only == {c for c in want if not all_rows[c]["voices"]["search"]["published"]}
     for cid in news_only:
         row = all_rows[cid]
         assert row["voices"]["news"]["published"], cid
@@ -101,9 +110,16 @@ def test_a_city_whose_news_failed_publishes_no_series(built):
     ]
     assert failed, "the kept pull has cities whose news failed"
     for cid in failed:
-        for kind in ("news", "validation", "gaps"):
+        for kind in ("news", "validation"):
             assert f"{kind}/{cid}.json" not in built, (kind, cid)
-        assert cid not in alignment["cities"], cid
+        # A city whose news failed can still have search, and with it alignment and gaps for
+        # search; none of its pairs involves news.
+        if f"search/{cid}.json" not in built:
+            assert f"gaps/{cid}.json" not in built, cid
+            assert cid not in alignment["cities"], cid
+            continue
+        for pairs in alignment["cities"].get(cid, {}).values():
+            assert set(pairs) <= {"search"}, (cid, set(pairs))
 
 
 def test_status_lists_every_city_whose_news_was_pulled(built):

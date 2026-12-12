@@ -328,11 +328,15 @@ def test_gaps_follow_the_committed_rule(built):
             for run in t["runs"]:
                 assert run["months"] >= th["min_months"] and run["size"] >= th["min_size"]
                 assert run["start"] <= run["end"] and 0 < run["p"] <= 1
-                up, falling = (
-                    run["mean_official_change_sd"] > 0,
-                    run["mean_attention_change_sd"] < 0,
+                # Every period in a run moved in opposite directions (core.gap_runs). The run's
+                # means need not: with yearly periods a run can alternate (up then down against
+                # down then up; Berlin economy, search, 2021 to 2022). The labels follow the means.
+                assert run["official_direction"] == (
+                    "worsening" if run["mean_official_change_sd"] > 0 else "improving"
                 )
-                assert up == falling  # opposite directions
+                assert run["attention_direction"] == (
+                    "rising" if run["mean_attention_change_sd"] > 0 else "falling"
+                )
             if t["flagged"]:
                 assert t["p_adjusted"] <= th["fdr"]
         for gap in g["gaps"]:

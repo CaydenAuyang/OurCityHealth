@@ -53,6 +53,10 @@ news:
   release_lag_months: 1
 
 search:
+  # Frozen on 2026-12-12 with the values below unchanged since the brief and Cayden's area
+  # rule of 2026-12-07; no search threshold was ever moved. Set before search was staged into
+  # the data folder. A change after the freeze needs a written reason and a rebuild of every city.
+  frozen: true
   # The area Google Trends reports for must match the city (Cayden, 2026-12-07). The city
   # itself matches. A metro area matches if the page names it. A region or a country does
   # not: England is not London. A city whose area does not match publishes without search.

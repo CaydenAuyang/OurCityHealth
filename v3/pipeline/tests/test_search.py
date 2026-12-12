@@ -263,3 +263,28 @@ def test_share_jobs_kept_their_ids_and_come_first(tmp_path):
     n_share = sum(1 for p in phase.values() if p == "share")
     assert {phase[j] for j in out[:n_share]} == {"share"}
     assert out[n_share].startswith(("HK_S-", "US-NY-501_S-"))
+
+
+def test_assemble_keeps_only_passing_search_and_adds_rows_for_new_cities():
+    from och_pipeline import config as base_config
+    from och_pipeline.search import assemble
+
+    gates_cfg = base_config.load("gates")
+    files = assemble.staged()
+    some_rows = {c for c, d in files.items() if not d["published"]} | {"tokyo-not-a-city"}
+    out = assemble.build_all(
+        contract_version=str(base_config.load("release")["contract_version"]),
+        gates_cfg=gates_cfg,
+        as_of="2026-12-12",
+        with_rows=some_rows,
+        study_ids=set(),
+    )
+    kept = {p.split("/")[1][:-5] for p in out["docs"]}
+    assert kept == {c for c, d in files.items() if d["published"]}
+    assert all(out["docs"][f"search/{c}.json"]["published"] for c in kept)
+    # a passing city without a row gets one; a failing city with a row keeps an empty voice
+    assert {c.id for c in out["new_cities"]} == kept - some_rows
+    for c in some_rows & set(files):
+        assert out["voices"][c]["published"] is False and out["voices"][c]["area"] is None
+        assert out["status"][c]["failed_checks"], c
+    assert gates_cfg["search"]["frozen"] is True

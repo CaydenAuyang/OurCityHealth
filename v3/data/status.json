@@ -360,6 +360,16 @@
       "stale": true
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "albuquerque": {
@@ -429,6 +439,16 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -525,6 +545,16 @@
       "stale": true
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "antalya": {
@@ -550,6 +580,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -726,6 +766,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "baltimore": {
@@ -806,6 +856,16 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -939,6 +999,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -1105,6 +1175,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "bremen": {
@@ -1244,6 +1324,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "bucharest": {
@@ -1296,6 +1386,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -1360,6 +1460,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "bursa": {
@@ -1385,6 +1495,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -1455,6 +1575,16 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -1547,6 +1677,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "columbus": {
@@ -1621,6 +1761,16 @@
    "news": {
     "published": false,
     "failed_checks": ["outlets", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -1743,6 +1893,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "denver": {
@@ -1828,6 +1988,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -1925,6 +2095,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "diyarbakir": {
@@ -1950,6 +2130,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -2267,6 +2457,16 @@
       "stale": false
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "erzurum": {
@@ -2292,6 +2492,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -2444,6 +2654,16 @@
       "stale": false
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "frankfurt-am-main": {
@@ -2584,6 +2804,16 @@
       "stale": false
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "gaziantep": {
@@ -2609,6 +2839,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": false,
+    "failed_checks": ["sparse"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -2855,6 +3095,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -3107,6 +3357,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "indianapolis": {
@@ -3187,6 +3447,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "istanbul": {
@@ -3223,6 +3493,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "izmir": {
@@ -3253,6 +3533,16 @@
    "news": {
     "published": false,
     "failed_checks": ["outlets", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -3329,6 +3619,16 @@
       "stale": false
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "kayseri": {
@@ -3354,6 +3654,16 @@
       "as_of": "2026-12-07",
       "stale": true
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -3455,6 +3765,16 @@
    "news": {
     "published": false,
     "failed_checks": ["outlets", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -3583,6 +3903,16 @@
    "news": {
     "published": false,
     "failed_checks": ["outlets", "items", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -3984,6 +4314,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "lyon": {
@@ -4186,6 +4526,16 @@
       "stale": true
      }
     }
+   },
+   "search": {
+    "published": false,
+    "failed_checks": ["sparse"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "marseille": {
@@ -4303,6 +4653,16 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -4425,6 +4785,16 @@
    "news": {
     "published": false,
     "failed_checks": ["items", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -4617,6 +4987,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "nurnberg": {
@@ -4767,6 +5147,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "oslo": {
@@ -4819,6 +5209,16 @@
    "news": {
     "published": false,
     "failed_checks": ["outlets", "items", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -5021,6 +5421,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "phoenix": {
@@ -5112,6 +5522,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "portland": {
@@ -5186,6 +5606,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -5309,6 +5739,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "riga": {
@@ -5383,6 +5823,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": false,
+    "failed_checks": ["sparse"],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -5586,6 +6036,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "san-diego": {
@@ -5671,6 +6131,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -5768,6 +6238,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "san-jose": {
@@ -5837,6 +6317,16 @@
       "as_of": "2026-12-07",
       "stale": false
      }
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
     }
    }
   },
@@ -5923,6 +6413,16 @@
    "news": {
     "published": false,
     "failed_checks": ["items", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -6110,6 +6610,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -6314,6 +6824,16 @@
       "stale": false
      }
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "turin": {
@@ -6436,6 +6956,16 @@
       "stale": true
      }
     }
+   },
+   "search": {
+    "published": false,
+    "failed_checks": ["sparse"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "vienna": {
@@ -6499,6 +7029,16 @@
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -6723,6 +7263,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "wroclaw": {
@@ -6840,6 +7390,16 @@
      "as_of": "2026-12-07",
      "stale": false
     }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
    }
   },
   "zaragoza": {
@@ -6930,6 +7490,266 @@
   "tyumen": {
    "official": {},
    "news": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "alexandria": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "bangkok": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "buenos-aires": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "cairo": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "damascus": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "delhi": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "dubai": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "hanoi": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "islamabad": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "jakarta": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "kuala-lumpur": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "kyiv": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "maputo": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "mexico-city": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "montevideo": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "moscow": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "saint-petersburg": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "santo-domingo": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "singapore": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "tokyo": {
+   "official": {},
+   "search": {
     "published": true,
     "failed_checks": [],
     "freshness": {

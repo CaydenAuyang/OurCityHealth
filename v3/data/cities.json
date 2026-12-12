@@ -210,10 +210,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Adana (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -251,13 +251,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Albuquerque-Santa Fe metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -351,10 +351,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Ankara (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -392,10 +392,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Antalya (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -551,13 +551,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Austin metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -592,13 +592,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Baltimore metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -710,13 +710,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Berlin"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -828,13 +828,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Boston metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -928,13 +928,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Brussels-Capital Region"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -987,10 +987,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bucharest"
     },
     "alignment": {
      "published": false
@@ -1046,13 +1046,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Budapest"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1087,10 +1087,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bursa (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -1128,13 +1128,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Charlotte metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1187,13 +1187,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Chicago metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1246,13 +1246,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Columbus metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1364,13 +1364,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Dallas-Fort Worth metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1423,13 +1423,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Denver metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1482,13 +1482,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Detroit metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1523,10 +1523,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Diyarbakır (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -1746,13 +1746,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the El Paso metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1787,10 +1787,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Erzurum (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -1869,13 +1869,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Dallas-Fort Worth metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1951,13 +1951,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Fresno-Visalia metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2174,13 +2174,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Hamburg"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2351,13 +2351,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Houston metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2410,13 +2410,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Indianapolis metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2469,10 +2469,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Istanbul (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2528,10 +2528,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in İzmir (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2569,13 +2569,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Jacksonville metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2610,10 +2610,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kayseri (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2710,10 +2710,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Konya (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2810,13 +2810,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Las Vegas metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3110,13 +3110,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Los Angeles metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3374,13 +3374,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Memphis metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3492,13 +3492,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Milwaukee metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3651,13 +3651,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Nashville metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3751,13 +3751,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Oklahoma City metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3810,10 +3810,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Oslo"
     },
     "alignment": {
      "published": false
@@ -3987,13 +3987,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Philadelphia metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4046,13 +4046,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Phoenix metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4105,13 +4105,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Portland metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4205,10 +4205,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Prague"
     },
     "alignment": {
      "published": false
@@ -4423,13 +4423,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Antonio metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4482,13 +4482,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Diego metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4541,13 +4541,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Francisco-Oakland-San Jose metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4582,13 +4582,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Francisco-Oakland-San Jose metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4641,13 +4641,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Seattle-Tacoma metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4782,13 +4782,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Sofia City"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4923,13 +4923,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Tucson metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -5105,10 +5105,10 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Vienna"
     },
     "alignment": {
      "published": false
@@ -5282,13 +5282,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in District of Columbia"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -5382,13 +5382,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in City of Zagreb"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -5604,6 +5604,826 @@
      "issues_published": [],
      "issues_with_data": [],
      "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "alexandria",
+   "name": "Alexandria",
+   "name_long": "Alexandria",
+   "name_local": null,
+   "country": {
+    "code": "EG",
+    "name": "Egypt, Arab Rep."
+   },
+   "coordinates": {
+    "lat": 31.20176,
+    "lon": 29.91582,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Alexandria Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bangkok",
+   "name": "Bangkok",
+   "name_long": "Bangkok",
+   "name_local": null,
+   "country": {
+    "code": "TH",
+    "name": "Thailand"
+   },
+   "coordinates": {
+    "lat": 13.75398,
+    "lon": 100.50144,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bangkok"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "buenos-aires",
+   "name": "Buenos Aires",
+   "name_long": "Buenos Aires",
+   "name_local": null,
+   "country": {
+    "code": "AR",
+    "name": "Argentina"
+   },
+   "coordinates": {
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in City of Buenos Aires"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "cairo",
+   "name": "Cairo",
+   "name_long": "Cairo",
+   "name_local": null,
+   "country": {
+    "code": "EG",
+    "name": "Egypt, Arab Rep."
+   },
+   "coordinates": {
+    "lat": 30.06263,
+    "lon": 31.24967,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Cairo Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "damascus",
+   "name": "Damascus",
+   "name_long": "Damascus",
+   "name_local": null,
+   "country": {
+    "code": "SY",
+    "name": "Syrian Arab Republic"
+   },
+   "coordinates": {
+    "lat": 33.5102,
+    "lon": 36.29128,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Damascus"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "delhi",
+   "name": "Delhi",
+   "name_long": "Delhi",
+   "name_local": null,
+   "country": {
+    "code": "IN",
+    "name": "India"
+   },
+   "coordinates": {
+    "lat": 28.65195,
+    "lon": 77.23149,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Delhi (National Capital Territory)"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dubai",
+   "name": "Dubai",
+   "name_long": "Dubai",
+   "name_local": null,
+   "country": {
+    "code": "AE",
+    "name": "United Arab Emirates"
+   },
+   "coordinates": {
+    "lat": 25.07725,
+    "lon": 55.30927,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Dubai"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "hanoi",
+   "name": "Hanoi",
+   "name_long": "Hanoi",
+   "name_local": null,
+   "country": {
+    "code": "VN",
+    "name": "Viet Nam"
+   },
+   "coordinates": {
+    "lat": 21.0245,
+    "lon": 105.84117,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Hanoi"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "islamabad",
+   "name": "Islamabad",
+   "name_long": "Islamabad",
+   "name_local": null,
+   "country": {
+    "code": "PK",
+    "name": "Pakistan"
+   },
+   "coordinates": {
+    "lat": 33.72148,
+    "lon": 73.04329,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Islamabad Capital Territory"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "jakarta",
+   "name": "Jakarta",
+   "name_long": "Jakarta",
+   "name_local": null,
+   "country": {
+    "code": "ID",
+    "name": "Indonesia"
+   },
+   "coordinates": {
+    "lat": -6.21462,
+    "lon": 106.84513,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Jakarta"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "kuala-lumpur",
+   "name": "Kuala Lumpur",
+   "name_long": "Kuala Lumpur",
+   "name_local": null,
+   "country": {
+    "code": "MY",
+    "name": "Malaysia"
+   },
+   "coordinates": {
+    "lat": 3.1412,
+    "lon": 101.68653,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kuala Lumpur"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "kyiv",
+   "name": "Kyiv",
+   "name_long": "Kyiv",
+   "name_local": null,
+   "country": {
+    "code": "UA",
+    "name": "Ukraine"
+   },
+   "coordinates": {
+    "lat": 50.45466,
+    "lon": 30.5238,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kyiv"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "maputo",
+   "name": "Maputo",
+   "name_long": "Maputo",
+   "name_local": null,
+   "country": {
+    "code": "MZ",
+    "name": "Mozambique"
+   },
+   "coordinates": {
+    "lat": -25.96553,
+    "lon": 32.58322,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Maputo City"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "mexico-city",
+   "name": "Mexico City",
+   "name_long": "Mexico City",
+   "name_local": null,
+   "country": {
+    "code": "MX",
+    "name": "Mexico"
+   },
+   "coordinates": {
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Mexico City"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "montevideo",
+   "name": "Montevideo",
+   "name_long": "Montevideo",
+   "name_local": null,
+   "country": {
+    "code": "UY",
+    "name": "Uruguay"
+   },
+   "coordinates": {
+    "lat": -34.90328,
+    "lon": -56.18816,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Montevideo"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "moscow",
+   "name": "Moscow",
+   "name_long": "Moscow",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 55.75222,
+    "lon": 37.61556,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Moscow"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "saint-petersburg",
+   "name": "Saint Petersburg",
+   "name_long": "Saint Petersburg",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 59.93863,
+    "lon": 30.31413,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Saint Petersburg"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "santo-domingo",
+   "name": "Santo Domingo",
+   "name_long": "Santo Domingo",
+   "name_local": null,
+   "country": {
+    "code": "DO",
+    "name": "Dominican Republic"
+   },
+   "coordinates": {
+    "lat": 18.47186,
+    "lon": -69.89232,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "housing", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Distrito Nacional"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "singapore",
+   "name": "Singapore",
+   "name_long": "Singapore",
+   "name_local": null,
+   "country": {
+    "code": "SG",
+    "name": "Singapore"
+   },
+   "coordinates": {
+    "lat": 1.28967,
+    "lon": 103.85007,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Singapore"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tokyo",
+   "name": "Tokyo",
+   "name_long": "Tokyo",
+   "name_local": null,
+   "country": {
+    "code": "JP",
+    "name": "Japan"
+   },
+   "coordinates": {
+    "lat": 35.6895,
+    "lon": 139.69171,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Tokyo Metropolis"
     },
     "alignment": {
      "published": false
