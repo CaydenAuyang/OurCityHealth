@@ -37,9 +37,9 @@ outlets:
       reason: Echo Press, Alexandria, Minnesota (US).
     ilpiccolo.net:
       decision: exclude
-      why: another country
-      reason: Il Piccolo, an Italian daily (Trieste region); its places outside the city are Italian,
-        4,014 against Egypt's 3.
+      why: namesake
+      reason: Il Piccolo, the paper of Alessandria in Piedmont (Italy), which GDELT reads as Alexandria;
+        its places outside the city are Italian, 4,014 against Egypt's 3.
     kalb.com:
       decision: exclude
       why: namesake
@@ -153,9 +153,10 @@ outlets:
       reason: 'Capitol Fax, Illinois state politics from Springfield. Statewide outlet: stays until Cayden
         decides.'
     cities929.com:
-      decision: open
+      decision: exclude
       why: another town
-      reason: Radio station; city of license not confirmed. Stays until checked.
+      reason: Cities 92.9 is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market,
+        outside the Chicago metro area (the Pantagraph's town). Checked in the break pass, 12 December.
     cubbiescrib.com:
       decision: exclude
       why: not a news outlet
@@ -379,9 +380,10 @@ outlets:
       reason: Niners Nation, a San Francisco 49ers fan blog.
   sarajevo:
     capital.ba:
-      decision: open
+      decision: exclude
       why: another town
-      reason: Base not confirmed (may be Banja Luka). Stays until checked.
+      reason: Capital.ba, a business news site with its head office in Banja Luka, outside the Sarajevo
+        area. Checked in the break pass, 12 December.
     rtvusk.ba:
       decision: exclude
       why: another town

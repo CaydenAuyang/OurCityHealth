@@ -2539,14 +2539,6 @@ chicago,eng,chicagotribune-com,2025-08,https://www.chicagotribune.com/2025/08/16
 chicago,eng,chicagotribune-com,2026-01,https://www.chicagotribune.com/2026/01/24/auracast-theaters-hearing-loss/,health,technology,technology,health
 chicago,eng,chicagotribune-com,2026-03,https://www.chicagotribune.com/2026/03/09/property-tax-collection-rates-drop-big-bill-hikes/,cost_of_living,economy,housing,housing
 chicago,eng,chicagotribune-com,2026-09,https://www.chicagotribune.com/2026/09/03/home-avenue-bridge-design/,transport,transport,transport,not_civic
-chicago,eng,cities929-com,2021-10,https://www.cities929.com/2021/10/14/millions-being-distributed-to-music-and-entertainment-venues/,culture,culture,economy,culture
-chicago,eng,cities929-com,2022-05,https://www.cities929.com/2022/05/10/all-but-one-general-hospital-in-illinois-get-passing-grades-in-patient-safety/,health,health,health,health
-chicago,eng,cities929-com,2023-04,https://www.cities929.com/2023/04/07/illinois-quick-hits-johnson-to-meet-with-pritzker-food-assistance-for-former-prisoners-springfield-best-beer-city/,cost_of_living,governance,governance,not_civic
-chicago,eng,cities929-com,2023-05,https://www.cities929.com/2023/05/18/illinois-measure-would-require-gender-neutral-bathrooms-to-remove-offensive-urinals/,community,governance,governance,governance
-chicago,eng,cities929-com,2023-06,https://www.cities929.com/2023/06/19/illinois-quick-hits-mass-shooting-suspects-sought-hostess-fined-frozen-strawberries-recalled/,safety,safety,safety,safety
-chicago,eng,cities929-com,2023-08,https://www.cities929.com/2023/08/26/governor-signs-3-bills-to-safeguard-native-american-heritage-in-illinois/,culture,culture,governance,culture
-chicago,eng,cities929-com,2023-12,https://www.cities929.com/2023/12/21/illinois-quick-hits-tinley-park-adopts-rules-to-ticket-impound-migrant-buses/,governance,governance,housing,governance
-chicago,eng,cities929-com,2026-07,https://www.cities929.com/2026/07/22/chicago-can-force-landlords-to-pay-tenants-10k-for-relocation-assistance/,housing,housing,housing,housing
 chicago,eng,dailyherald-com,2025-01,https://www.dailyherald.com/20250130/submitted-content/aurora-museum-opens-away-from-home-exhibit-on-american-indian-boarding-schools/,culture,not_civic,culture,not_civic
 chicago,eng,dailyherald-com,2025-03,https://www.dailyherald.com/20250311/crime/third-person-pleads-guilty-in-hotel-sex-trafficking-case-gets-7-years-in-prison/,safety,safety,safety,safety
 chicago,eng,dailyherald-com,2025-06,https://www.dailyherald.com/20250603/news/why-your-comed-bills-are-going-up-this-month/,cost_of_living,cost_of_living,cost_of_living,cost_of_living
@@ -8671,11 +8663,6 @@ sarajevo,other,avaz-ba,2020-01,https://avaz.ba/kantoni/republika-srpska/544264/u
 sarajevo,other,avaz-ba,2021-10,https://avaz.ba/showbiz/jet-set/688286/rodica-dzejle-ramovic-nastupa-s-nazifom-gljivom,not_civic,not_civic,not_civic,not_civic
 sarajevo,bos,avaz-ba,2021-04,https://avaz.ba/vijesti/bih/643807/urucena-nagrada-jasmili-zbanic-za-doprinos-ocuvanju-kulture-sjecanja,not_civic,culture,culture,not_civic
 sarajevo,bos,avaz-ba,2022-03,https://avaz.ba/vijesti/kolumne/722108/poruka-putinu,safety,not_civic,safety,not_civic
-sarajevo,other,capital-ba,2025-08,https://capital.ba/povucen-laserski-pokazivac-sa-oblikom-kljuca-za-vozilo/,not_civic,safety,safety,safety
-sarajevo,hrv,capital-ba,2026-06,https://capital.ba/regionalna-podrska-romanu-zavrseku-za-novog-sefa-ohr-a/,not_civic,governance,governance,not_civic
-sarajevo,other,capital-ba,2025-12,https://capital.ba/sa-trzista-povuceno-skoro-6-000-neispravnih-proizvoda/,cost_of_living,not_civic,cost_of_living,safety
-sarajevo,hrv,capital-ba,2025-01,https://capital.ba/spasojevic-zavod-za-udzbenike-redovno-servisira-sve-obaveze/,education,education,education,not_civic
-sarajevo,other,capital-ba,2026-07,https://capital.ba/u-semberiji-pocela-berba-duvana-uprkos-susi-proizvodjaci-ocekuju-zadovoljavajuci-kvalitet/,environment,economy,economy,economy
 sarajevo,bos,faktor-ba,2024-01,https://faktor.ba/vijest/energoinvest-demantira-eleka-cijena-gasa-za-potrosace-bit-ce-veca/221707,cost_of_living,cost_of_living,cost_of_living,cost_of_living
 sarajevo,other,faktor-ba,2022-03,https://faktor.ba/vijest/javne-zdravstvene-ustanove-u-kantonu-sarajevo-vracaju-se-u-normalni-rezim-rada/155631,health,health,health,health
 sarajevo,bos,faktor-ba,2022-08,https://faktor.ba/vijest/nastavnici-u-srednjim-skolama-zele-povecanje-placa-jesu-li-moguci-novi-protesti/171969,education,education,education,economy
@@ -8686,7 +8673,6 @@ sarajevo,hrv,faktor-ba,2023-10,https://faktor.ba/vijest/zasto-gradani-u-apotekam
 sarajevo,bos,faktor-ba,2022-04,https://faktor.ba/vijest/zasto-se-ne-moze-otvoriti-registar-boraca-na-web-stranici-ministarstva/159517,technology,technology,technology,technology
 sarajevo,hrv,hayat-ba,2022-02,https://hayat.ba/sladic-najavio-zatopljenje-temperature-u-bosni-bi-mogle-rasti-do-20-stepeni/595444/,environment,not_civic,environment,not_civic
 sarajevo,other,klix-ba,2024-05,https://posao.klix.ba/oglasi/sachbearbeiter-m-w-d-fur-axa-schaden-motorfahrzeuge-telus-international/3826?prod=3826,economy,not_civic,economy,not_civic
-sarajevo,bos,capital-ba,2024-07,https://www.capital.ba/hrvatska-kompanija-jedini-kandidat-za-digitalizaciju-javnih-servisa-u-bih/,technology,technology,governance,not_civic
 sarajevo,bos,federalna-ba,2023-12,https://www.federalna.ba/fond-solidarnosti-me-ubija-elmgy,health,health,health,health
 sarajevo,bos,federalna-ba,2024-02,https://www.federalna.ba/nps-umjetnici-ne-smiju-pristati-na-politicke-pritiske-ucjene-i-agresivnost-p7aoy,culture,culture,governance,culture
 sarajevo,other,federalna-ba,2024-07,https://www.federalna.ba/off-nagradivani-glumac-adam-davenport-odrzat-ce-radionicu-za-glumce-oiyjr,not_civic,not_civic,not_civic,not_civic

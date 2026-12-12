@@ -394,8 +394,7 @@
   {"id": "dailyherald-com", "host": "dailyherald.com", "url_regex": null, "selected_by": "rule", "items_about_city": 21494, "home_share": 0.321608, "home_country_share": 0.843025, "months_present": 70, "name": "dailyherald.com", "number_only_addresses": false},
   {"id": "chicagobusiness-com", "host": "chicagobusiness.com", "url_regex": null, "selected_by": "rule", "items_about_city": 10015, "home_share": 0.851037, "home_country_share": 0.953209, "months_present": 61, "name": "chicagobusiness.com", "number_only_addresses": false},
   {"id": "capitolfax-com", "host": "capitolfax.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8959, "home_share": 0.750964, "home_country_share": 0.994077, "months_present": 83, "name": "capitolfax.com", "number_only_addresses": false},
-  {"id": "wttw-com", "host": "wttw.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8566, "home_share": 0.784792, "home_country_share": 0.976972, "months_present": 48, "name": "wttw.com", "number_only_addresses": false},
-  {"id": "cities929-com", "host": "cities929.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5402, "home_share": 0.538048, "home_country_share": 0.996374, "months_present": 79, "name": "cities929.com", "number_only_addresses": false}
+  {"id": "wttw-com", "host": "wttw.com", "url_regex": null, "selected_by": "rule", "items_about_city": 8566, "home_share": 0.784792, "home_country_share": 0.976972, "months_present": 48, "name": "wttw.com", "number_only_addresses": false}
  ],
  "chisinau": [
   {"id": "yam-md", "host": "yam.md", "url_regex": null, "selected_by": "rule", "items_about_city": 442844, "home_share": 0.553054, "home_country_share": 0.768904, "months_present": 83, "name": "yam.md", "number_only_addresses": true},
@@ -1511,8 +1510,7 @@
   {"id": "faktor-ba", "host": "faktor.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 20748, "home_share": 0.423896, "home_country_share": 0.541807, "months_present": 65, "name": "faktor.ba", "number_only_addresses": false},
   {"id": "federalna-ba", "host": "federalna.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 19659, "home_share": 0.330159, "home_country_share": 0.446773, "months_present": 59, "name": "federalna.ba", "number_only_addresses": false},
   {"id": "24sata-info", "host": "24sata.info", "url_regex": null, "selected_by": "rule", "items_about_city": 7702, "home_share": 0.29351, "home_country_share": 0.396553, "months_present": 83, "name": "24sata.info", "number_only_addresses": false},
-  {"id": "bosnjaci-net", "host": "bosnjaci.net", "url_regex": null, "selected_by": "rule", "items_about_city": 5933, "home_share": 0.816543, "home_country_share": 0.971128, "months_present": 77, "name": "bosnjaci.net", "number_only_addresses": true},
-  {"id": "capital-ba", "host": "capital.ba", "url_regex": null, "selected_by": "rule", "items_about_city": 3433, "home_share": 0.355788, "home_country_share": 0.454964, "months_present": 52, "name": "capital.ba", "number_only_addresses": false}
+  {"id": "bosnjaci-net", "host": "bosnjaci.net", "url_regex": null, "selected_by": "rule", "items_about_city": 5933, "home_share": 0.816543, "home_country_share": 0.971128, "months_present": 77, "name": "bosnjaci.net", "number_only_addresses": true}
  ],
  "seattle": [
   {"id": "chronline-com", "host": "chronline.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5110, "home_share": 0.264575, "home_country_share": 0.949596, "months_present": 59, "name": "chronline.com", "number_only_addresses": false},

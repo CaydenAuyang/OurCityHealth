@@ -331,7 +331,7 @@ The line was set from the stored discovery counts for all 172 cities, before any
 - (b) An outlet based in another town comes out when that town is outside the city's named metro area. This is the line Cayden set for search areas. New Braunfels is in the San Antonio-New Braunfels metro area, so its Herald-Zeitung stays.
 - (c) Statewide or regional outlets that the rule admitted stay for now, marked `open`: removing them is Cayden's decision.
 
-The review file holds 96 decisions: 59 exclude, 24 keep, 13 open. The flagged band was reviewed for all 172 cities. The full panel was reviewed by hand for the 16 cities that publish news or pass the pilot's D1. Fan blogs were also looked for in the other English-language panels. The other cities' panels have not been checked for (b) or for non-news sites, and that check comes before any of them publishes.
+The review file holds 96 decisions: 61 exclude, 24 keep, 11 open (59, 24 and 13 as first written; the break pass settled two of the open ones, below). The flagged band was reviewed for all 172 cities. The full panel was reviewed by hand for the 16 cities that publish news or pass the pilot's D1. Fan blogs were also looked for in the other English-language panels. The other cities' panels have not been checked for (b) or for non-news sites, and that check comes before any of them publishes.
 
 **Fix in scoring.** `news score`, `news code` and `news pilot` now use only validation items from outlets in the current panel. Before, an outlet that left the panel after the draw was still scored. Scores record their outlets. `news build` keeps no score for a city scored on outlets that have since left its panel, and keeps only panel outlets' volume rows. A failing test came first for each change.
 
@@ -346,6 +346,23 @@ The review file holds 96 decisions: 59 exclude, 24 keep, 13 open. The flagged ba
 - Under D2, 16 of 22 stand, 5 wait and Valencia drops out.
 
 The rescore and a new `news pilot` run use the existing labels and coder answers, so they cost nothing. They need the Mac.
+
+### 2026-12-12: What the break pass changed in the panel review
+
+A thread that built none of the panel review tried to bring an excluded outlet back, or keep a held city publishing, by every path it could find. Each item below had a failing test first. No gate moved.
+
+- **Score, code and build stop while the working panel holds an excluded outlet.** The review is applied to the Mac's working panel by `news prune`. Run before it, `news build` read the old panel as current: the excluded outlets went back into `inputs/news` and their cities kept the scores earned with them, so Saint Petersburg would have published again with the two American papers. `news score` would have counted their items. The three steps now read the working panel through one function that stops and says to run `news prune` first.
+- **A review decision applies to hand-picked outlets too.** Prune kept every hand-picked outlet whatever the review said. A decision in the review file is about one outlet in one city and is later than the hand list, so it wins. The general exclusion list still leaves hand-picked outlets alone, as before.
+- **A carried test panel is checked against the review.** Hong Kong, New York and London are carried whole from the test run, panel included. If the review excludes one of their outlets the build stops and says the test cities must be run again without it. No decision does today.
+- **`news hold` rewrites the panel last.** It wrote the panel before the scores. Stopped between the two, the next run found nothing left to take out and left the old score in place, so a held city could publish. The panel is what says an outlet is still to be removed, so it now goes last and a stopped run is done again in full. Hold also no longer needs the audit file (the one kept file a pull may lack), and it matches an outlet by its site, as the panel step and prune do.
+- **A review entry must be a decision.** Only `exclude` takes an outlet out and any entry counts as reviewed, so `exlude` kept its outlet in and switched its flag off. An entry that is not `exclude`, `keep` or `open` now stops every step that reads the file.
+- **Two open outlets were checked and follow rule (b).** Cities 92.9 (`cities929.com`, Chicago's panel) is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market: the Pantagraph's town, which is excluded. Capital.ba (Sarajevo's panel) has its head office in Banja Luka, outside the Sarajevo area like the excluded Bihać broadcaster. Both are now `exclude`, and `news hold` took their rows out of `inputs/news` (Chicago and Sarajevo were already waiting for a rescore, so no other city is held and nothing published changes). `ilpiccolo.net` was recorded as a Trieste daily; it is the paper of Alessandria in Piedmont, a namesake of Alexandria. Its decision was already `exclude`; the reason is corrected.
+
+Open, for Cayden:
+- An `open` outlet stays in its panel, so a city can publish with one. None of the four cities publishing today has one. Ciudad Juárez (two Chihuahua sites whose base is not confirmed) and Saint Petersburg (the Leningrad Oblast paper) would, if they pass again after the rescore.
+- `funkytaurusmedia.com` in Hannover's panel is not identified and names the United States 98,133 times outside the city. It is `open`, so it stays. Hannover does not pass the news gate. It should be settled before Hannover could.
+- Singapore's police news releases and the Australian Football League's own site are `open` as "not a news outlet", while fan blogs and teams' own sites are excluded under rule (a). Whether a government or league source is a news outlet is his call.
+- The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
 
 ## Thread 7: alignment and gaps
 
