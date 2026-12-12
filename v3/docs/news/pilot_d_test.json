@@ -4,12 +4,25 @@
   "max_tvd": 0.1,
   "max_issue_diff": 0.05
  },
+ "flags": {
+  "rows": 158222,
+  "no_match": 0,
+  "no_in_city": 5,
+  "d1": 122020,
+  "d2": 87100,
+  "d1_without_in_city": 0,
+  "d2_not_as_written": 0
+ },
  "cities": {
   "hong-kong": {
    "n_without_flags": 0,
    "d1": {
     "n_items": 573,
     "n_kept": 500,
+    "weight": 64220.0,
+    "weight_kept": 57869.139745,
+    "weight_about": 52579.128851,
+    "weight_kept_about": 49073.854153,
     "share_kept": 0.901108,
     "share_about_all": 0.818734,
     "share_about_kept": 0.848014,
@@ -54,11 +67,30 @@
     "tvd": 0.014536,
     "max_issue_diff": 0.009185,
     "passes_first": false,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 28,
+     "economy": 41,
+     "housing": 32,
+     "transport": 24,
+     "environment": 26,
+     "health": 48,
+     "education": 18,
+     "cost_of_living": 13,
+     "governance": 43,
+     "other": 221
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "d2": {
     "n_items": 573,
     "n_kept": 355,
+    "weight": 64220.0,
+    "weight_kept": 47296.883066,
+    "weight_about": 52579.128851,
+    "weight_kept_about": 42685.177145,
     "share_kept": 0.736482,
     "share_about_all": 0.818734,
     "share_about_kept": 0.902495,
@@ -103,11 +135,30 @@
     "tvd": 0.047426,
     "max_issue_diff": 0.029213,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 28,
+     "economy": 41,
+     "housing": 32,
+     "transport": 24,
+     "environment": 26,
+     "health": 48,
+     "education": 18,
+     "cost_of_living": 13,
+     "governance": 43,
+     "other": 221
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "none": {
     "n_items": 573,
     "n_kept": 573,
+    "weight": 64220.0,
+    "weight_kept": 64220.0,
+    "weight_about": 52579.128851,
+    "weight_kept_about": 52579.128851,
     "share_kept": 1.0,
     "share_about_all": 0.818734,
     "share_about_kept": 0.818734,
@@ -152,7 +203,22 @@
     "tvd": 0.0,
     "max_issue_diff": 0.0,
     "passes_first": false,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 28,
+     "economy": 41,
+     "housing": 32,
+     "transport": 24,
+     "environment": 26,
+     "health": 48,
+     "education": 18,
+     "cost_of_living": 13,
+     "governance": 43,
+     "other": 221
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    }
   },
   "london": {
@@ -160,6 +226,10 @@
    "d1": {
     "n_items": 564,
     "n_kept": 479,
+    "weight": 38300.0,
+    "weight_kept": 26113.441576,
+    "weight_about": 31885.382382,
+    "weight_kept_about": 23292.245912,
     "share_kept": 0.681813,
     "share_about_all": 0.832517,
     "share_about_kept": 0.891964,
@@ -204,11 +274,30 @@
     "tvd": 0.071909,
     "max_issue_diff": 0.042077,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 49,
+     "economy": 33,
+     "housing": 40,
+     "transport": 47,
+     "environment": 32,
+     "health": 31,
+     "education": 13,
+     "cost_of_living": 29,
+     "governance": 28,
+     "other": 172
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "d2": {
     "n_items": 564,
     "n_kept": 351,
+    "weight": 38300.0,
+    "weight_kept": 19879.085591,
+    "weight_about": 31885.382382,
+    "weight_kept_about": 18003.984811,
     "share_kept": 0.519036,
     "share_about_all": 0.832517,
     "share_about_kept": 0.905675,
@@ -253,11 +342,30 @@
     "tvd": 0.042558,
     "max_issue_diff": 0.012134,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 49,
+     "economy": 33,
+     "housing": 40,
+     "transport": 47,
+     "environment": 32,
+     "health": 31,
+     "education": 13,
+     "cost_of_living": 29,
+     "governance": 28,
+     "other": 172
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "none": {
     "n_items": 564,
     "n_kept": 564,
+    "weight": 38300.0,
+    "weight_kept": 38300.0,
+    "weight_about": 31885.382382,
+    "weight_kept_about": 31885.382382,
     "share_kept": 1.0,
     "share_about_all": 0.832517,
     "share_about_kept": 0.832517,
@@ -302,7 +410,22 @@
     "tvd": 0.0,
     "max_issue_diff": 0.0,
     "passes_first": false,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 49,
+     "economy": 33,
+     "housing": 40,
+     "transport": 47,
+     "environment": 32,
+     "health": 31,
+     "education": 13,
+     "cost_of_living": 29,
+     "governance": 28,
+     "other": 172
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    }
   },
   "new-york": {
@@ -310,6 +433,10 @@
    "d1": {
     "n_items": 279,
     "n_kept": 200,
+    "weight": 42284.0,
+    "weight_kept": 30721.13896,
+    "weight_about": 39744.249344,
+    "weight_kept_about": 30377.056944,
     "share_kept": 0.726543,
     "share_about_all": 0.939936,
     "share_about_kept": 0.9888,
@@ -354,11 +481,30 @@
     "tvd": 0.052766,
     "max_issue_diff": 0.036196,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 31,
+     "economy": 17,
+     "housing": 23,
+     "transport": 22,
+     "environment": 18,
+     "health": 24,
+     "education": 11,
+     "cost_of_living": 14,
+     "governance": 30,
+     "other": 82
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "d2": {
     "n_items": 279,
     "n_kept": 137,
+    "weight": 42284.0,
+    "weight_kept": 19190.756004,
+    "weight_about": 39744.249344,
+    "weight_kept_about": 18993.915371,
     "share_kept": 0.453854,
     "share_about_all": 0.939936,
     "share_about_kept": 0.989743,
@@ -403,11 +549,30 @@
     "tvd": 0.089505,
     "max_issue_diff": 0.029116,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 31,
+     "economy": 17,
+     "housing": 23,
+     "transport": 22,
+     "environment": 18,
+     "health": 24,
+     "education": 11,
+     "cost_of_living": 14,
+     "governance": 30,
+     "other": 82
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    },
    "none": {
     "n_items": 279,
     "n_kept": 279,
+    "weight": 42284.0,
+    "weight_kept": 42284.0,
+    "weight_about": 39744.249344,
+    "weight_kept_about": 39744.249344,
     "share_kept": 1.0,
     "share_about_all": 0.939936,
     "share_about_kept": 0.939936,
@@ -452,7 +617,22 @@
     "tvd": 0.0,
     "max_issue_diff": 0.0,
     "passes_first": true,
-    "passes_second": true
+    "passes_second": true,
+    "n_about": {
+     "safety": 31,
+     "economy": 17,
+     "housing": 23,
+     "transport": 22,
+     "environment": 18,
+     "health": 24,
+     "education": 11,
+     "cost_of_living": 14,
+     "governance": 30,
+     "other": 82
+    },
+    "small_categories": [],
+    "issues_over_limit": [],
+    "fails_only_on_small_categories": false
    }
   }
  }
