@@ -1,5 +1,7 @@
 # Stricter city match: a free test on stored data
 
+> **2026-12-12:** Rules A and B were withdrawn by Cayden as unrepresentative, and rule E was set aside because the labeler never sees the article. The pilot now tests D1 and D2 only, with the second check in `v3/docs/DECISIONS.md` (News, 2026-12-12). Their results below stay on record only.
+
 Written 2026-12-11. Report only: no BigQuery, labeling or coder spend, no change to `config/news.yml` or any gate, nothing published. Counts only; no article text. The two rules were written into `v3/docs/DECISIONS.md` (News, 2026-12-11) and committed before any result was computed.
 
 ## What the stored data allows
@@ -188,6 +190,6 @@ Relabeling for D depends on how many drawn items are new, which only the test sh
 - Each city keeps only its yes items, so volume falls to its yes share. Drawing more items to refill each outlet-month would cost about $1.20 more for the median city, about $200 in all.
 - Validation: the 110 cities already coded reuse their three coders' answers on the kept items, so the check costs nothing new there. The 62 uncoded cities cost about $0.67 each, about $42.
 
-**A pilot that prices both before a rerun.** Run the D test join ($0.66 BigQuery), then ask the labeler the about-city question for only the 55,725 validation items (about $1.20 of Ultra credit). That shows, for the 110 coded cities, how many reach 85% under D1, D2 and E, and how much volume each keeps. Total about $1.90.
+**Pilot (revised 2026-12-12: D1 and D2 only).** Run the D test join on the all-cities sample ($0.66) and on the test-city sample ($0.01, 1.8 GB). For each of the 113 coded cities, that gives the 85% check, the second check (dropped about-city share, recall, topic-mix distance) and the volume kept under D1 and D2. No model calls. Total about $0.67 of BigQuery.
 
 **Storage.** `extract_all` is 402.7 GB logical (82.5 GB compressed). Keeping it for a January rerun costs about $8 a month at the logical storage list price. Deleting it would mean re-pulling for $10.68.
