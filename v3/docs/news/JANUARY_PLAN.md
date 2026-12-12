@@ -15,13 +15,13 @@ Standing rule (Cayden, 2026-12-12): every method change is piloted on about 10 c
 - The median D1 city keeps 79% of items and 87% of its about-city items.
 - Topic-mix distance has a median of 0.038. Only Changsha fails the second check.
 - Kappa and the stable-panel check were not measured. A rerun measures both on its own draw.
-- After the wrong-place panel fix (PR 54), 7 of the 16 still stand on clean panels: Lviv, London, Melbourne, New York, San Diego, Tunis, Tyumen. 8 wait for the rescore and Valencia is out.
+- After the wrong-place panel fix (PR 54), 6 of the 16 still stand on clean panels: Lviv, London, New York, San Diego, Tunis, Tyumen. 9 wait for the rescore (Melbourne among them, after afl.com.au came out) and Valencia is out.
 
 **Before the pilot.**
 1. Panels for every pilot city are reviewed under Cayden's rule. An outlet stays only if its newsroom is confirmed inside the city's metro area. Only the 16 cities that publish or passed D1 have been reviewed by hand so far.
 2. The pass line goes into DECISIONS.md: the same three checks as the stored-data pilot, plus kappa of 0.61 in every deciding language and the stable-panel check, on the rerun's own draw.
 
-**Pilot: 10 cities.** These are the 7 clean D1 cities plus Saint Petersburg, San Antonio and Ciudad Juárez, once the Mac rescore settles their panels.
+**Pilot: 10 cities.** These are the 6 clean D1 cities plus Melbourne, Saint Petersburg, San Antonio and Ciudad Juárez, once the Mac rescore settles their panels.
 - BigQuery: the D1 filter reads the stored `extract_all` table, which still has the full location field. No new GDELT scan is needed. The cost is a share of the ~$2.53 all-cities estimate, under $1, inside January's free tier.
 - Relabeling: the draw has to be refilled where D1 drops items below the per-outlet cap. That is roughly a tenth of the all-cities estimate, about $4 of Ultra credit.
 - Coders: new validation items only, about $0.30 to $0.50 across the three coders.
