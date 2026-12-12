@@ -4,7 +4,7 @@
  "basis": "pipeline",
  "status": "final",
  "what_this_measures": "How often the labeler, which saw only the headline words in each web address and GDELT's topic tags, agrees with three independent models that read the real headline and opening lines. The reference is the label at least two of the three gave.",
- "note": "Checked by three independent models and against publishers' own sections. Figures above are for the largest language sample (fra); consistency.by_language has every language.",
+ "note": "Checked by three independent models. No story here could be matched to a section of its publisher, so the labels could not be checked against publishers' own sections. Figures above are for the largest language sample (fra); consistency.by_language has every language.",
  "threshold": 0.61,
  "coders": [
   {
@@ -800,7 +800,7 @@
  },
  "provenance": {
   "basis": "pipeline",
-  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and against publishers' own sections.",
+  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and, where an address names one, against publishers' own sections.",
   "inputs": ["news_validation_sample", "news_coder_labels"]
  }
 }

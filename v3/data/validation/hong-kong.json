@@ -830,7 +830,7 @@
  },
  "provenance": {
   "basis": "pipeline",
-  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and against publishers' own sections.",
+  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and, where an address names one, against publishers' own sections.",
   "inputs": ["news_validation_sample", "news_coder_labels"]
  }
 }

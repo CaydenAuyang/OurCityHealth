@@ -284,3 +284,23 @@ def test_no_pull_kept_adds_nothing(monkeypatch):
 
 def _plain(out: dict) -> dict:
     return {**out, "new_cities": [c.id for c in out["new_cities"]]}
+
+
+def test_a_city_with_no_publisher_sections_does_not_say_it_was_checked_against_them(built):
+    """The second check compares labels with the section a story's address names. Where no
+    address in a city names one, the check has nothing to compare, and the city's record must
+    not say it was made."""
+    seen = {True: 0, False: 0}
+    for name in sorted(n for n in built if n.startswith("validation/")):
+        val = doc(built, name)
+        if val["basis"] != "pipeline":
+            continue
+        matched = bool((val["reference_sections"] or {}).get("n_with_section"))
+        seen[matched] += 1
+        claims = "and against publishers' own sections" in val["note"]
+        assert claims == matched, name
+        if not matched:
+            assert "could not be checked against" in val["note"], name
+        for rel in (name, f"news/{val['city']}.json"):
+            assert "where an address names one" in doc(built, rel)["provenance"]["note"], rel
+    assert seen[True] and seen[False], "the folder should hold both kinds of city"

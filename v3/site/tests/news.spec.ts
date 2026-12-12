@@ -122,6 +122,11 @@ for (const c of NEWS_ONLY) {
       await say.locator('[data-turn-go]').click();
       await expect(page.locator('#news-how')).toContainText('Each month we take the stories from the local outlet panel');
       await expect(page.locator('#news-how')).toContainText('three independent models');
+      // The second check, against publishers' own sections, is claimed only where a story here could be matched to one.
+      const matched = (read(`validation/${c.id}.json`).reference_sections?.n_with_section ?? 0) > 0;
+      const how = await text(page, '#news-how');
+      expect(/checked by three independent models and against publishers’ own sections\./.test(how)).toBe(matched);
+      expect(/no story here could be matched to one\./.test(how)).toBe(!matched);
       await page.locator('#news-how [data-turn-go]').click();
       await expect(say.locator('[data-turn-go]')).toBeVisible();
     });

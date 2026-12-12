@@ -133,6 +133,8 @@ export interface AttentionVM {
   wideArea?: Text;
   /** News only: the checks on news are final (methods.json gates.news.frozen), so a line that is not published is hidden, never "still open". */
   decided?: boolean;
+  /** News only: at least one story here could be matched to a section of its publisher, so the labels were also checked against publishers' own sections. */
+  sections?: boolean;
   failed: FailedCheck[];
   raw: Obs[];
   trend: Derived[];
@@ -422,9 +424,10 @@ interface RawMethods {
   issues: { id: string; name: string }[];
   gates?: { news?: { frozen?: boolean } };
 }
-/** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month. */
+/** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month, and whether any story could be matched to a section of its publisher. */
 interface RawValidation {
   consistency?: { stable_panel?: { issues?: Record<string, { agrees?: boolean }> } | null };
+  reference_sections?: { n_with_section?: number } | null;
 }
 
 const PER_YEAR: Record<Frequency, number> = { M: 12, Q: 4, A: 1 };
@@ -575,8 +578,8 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
   const wideArea: Text | undefined = decided === 'area' && raw.area ? { text: raw.area.name, ptr: `${file}#/area/name` } : undefined;
   // The stable-panel check (gates.yml news.stable_panel): the line from every outlet and the line
   // from the outlets present in nearly every month have to agree, or the issue's line is hidden.
-  const unsteady =
-    kind === 'news' && sound && !cat.published && readJson<RawValidation>(`validation/${city}.json`)?.consistency?.stable_panel?.issues?.[issue]?.agrees === false;
+  const checked = kind === 'news' ? readJson<RawValidation>(`validation/${city}.json`) : undefined;
+  const unsteady = kind === 'news' && sound && !cat.published && checked?.consistency?.stable_panel?.issues?.[issue]?.agrees === false;
   const why = drawn
     ? undefined
     : decided === 'about_city'
@@ -605,6 +608,7 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     cityWide: !drawn && !!decided,
     wideArea,
     decided: kind === 'news' && frozen,
+    sections: kind === 'news' ? (checked?.reference_sections?.n_with_section ?? 0) > 0 : undefined,
     failed: [...failedChecks(raw.gate, `${file}#/gate`), ...(kind === 'search' ? failedChecks(cat.gate, `${base}/gate`) : [])],
     raw: obs,
     trend: trailingMean(obs, 12),
