@@ -22,12 +22,16 @@ const day = (t: { text: string }) => {
 const voiceName: Record<string, string> = { official: 'Official figures', news: 'Local news', search: 'Searches' };
 // A voice that is not shown is hidden for good once its checks are final, and still open until
 // then. The checks on news are final ahead of the rest (methods.json gates.news.frozen), so news
-// that failed one is never called open.
+// that failed one is never called open. News whose checks have not all been run yet is: nothing
+// has failed there (lib/data.ts newsCheckOpen).
 const newsFinal = s.gatesFrozen || loadMethods().newsFrozen;
 const mark = (x?: StatusCell, final = s.gatesFrozen) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : final ? 'hidden' : 'open');
+const newsMark = (c: (typeof s.cities)[number]) => mark(c.news, newsFinal && !c.city.newsCheckOpen);
 const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: 'Check still open', hidden: 'Hidden: a check failed' };
-// The key names the marks the grid uses: nothing is open once every check is final, and nothing is hidden by a check before any is.
-const keyed = ['shown', ...(s.gatesFrozen ? [] : ['open']), ...(newsFinal ? ['hidden'] : []), 'stale', 'none'];
+// The key names the marks the grid uses, and no others.
+const cols = issues.filter((i) => s.cities.some((c) => c.official.some((x) => x.issue === i.id)));
+const used = new Set(s.cities.flatMap((c) => [...cols.map((i) => mark(c.official.find((x) => x.issue === i.id))), newsMark(c), mark(c.search)]));
+const keyed = ['shown', 'open', 'hidden', 'stale', 'none'].filter((k) => used.has(k));
 ---
 
 <Base title="Status" description="Which voices are shown for each city, which checks are still open, and which official series are past their expected update.">
@@ -48,7 +52,7 @@ const keyed = ['shown', ...(s.gatesFrozen ? [] : ['open']), ...(newsFinal ? ['hi
           <thead>
             <tr>
               <th scope="col">City</th>
-              {issues.filter((i) => s.cities.some((c) => c.official.some((x) => x.issue === i.id))).map((i) => <th scope="col">{i.name}</th>)}
+              {cols.map((i) => <th scope="col">{i.name}</th>)}
               <th scope="col">News</th>
               <th scope="col">Search</th>
             </tr>
@@ -57,13 +61,11 @@ const keyed = ['shown', ...(s.gatesFrozen ? [] : ['open']), ...(newsFinal ? ['hi
             {s.cities.map((c) => (
               <tr>
                 <th scope="row"><a href={`${base}/${c.city.id}/`}>{c.city.name}</a></th>
-                {issues
-                  .filter((i) => s.cities.some((cc) => cc.official.some((x) => x.issue === i.id)))
-                  .map((i) => {
+                {cols.map((i) => {
                     const k = mark(c.official.find((x) => x.issue === i.id));
                     return <td><span class={`st st--${k}`}><span class="visually-hidden">{word[k]}</span></span></td>;
                   })}
-                <td><span class={`st st--${mark(c.news, newsFinal)}`}><span class="visually-hidden">{word[mark(c.news, newsFinal)]}</span></span></td>
+                <td><span class={`st st--${newsMark(c)}`}><span class="visually-hidden">{word[newsMark(c)]}</span></span></td>
                 <td><span class={`st st--${mark(c.search)}`}><span class="visually-hidden">{word[mark(c.search)]}</span></span></td>
               </tr>
             ))}

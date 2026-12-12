@@ -3,6 +3,7 @@
 // issue page. One place for the words, so the head of a news-only page and the Attention block
 // of every other page say the same thing.
 import type { AttentionVM, CityVM, IssueVM } from '../lib/data';
+import { placesBeside } from '../lib/format';
 import Num from './Num.astro';
 import Traced from './Traced.astro';
 
@@ -12,10 +13,28 @@ interface Props {
   city: CityVM;
 }
 const { a, issue, city } = Astro.props;
+// A line hidden by the steady-outlets check: the reader's question is what that check is and
+// what it found here, not how stories are labelled. The measured figure keeps enough places to
+// stay on its own side of the mark it is compared with (lib/format placesBeside).
+const st = a.steady;
+const corrN = st?.corr && { v: st.corr.v, from: [st.corr.ptr], derive: 'identity' as const, decimals: placesBeside(st.corr.v, st.minCorr?.v) };
+const minN = st?.minCorr && { v: st.minCorr.v, from: [st.minCorr.ptr], derive: 'identity' as const, decimals: 1 };
+const measured = corrN && minN;
 ---
 
 {
-  a.kind === 'news' ? (
+  st ? (
+    <p>
+      We draw this line twice: once from every outlet on the panel, and once from only the outlets present in {st.months ? <>at least <Num n={{ v: st.months.v, from: [st.months.ptr], derive: 'identity', scale: 100, decimals: 0, suffix: '%' }} /> of</> : 'nearly all'} months. It is shown where the two rise and fall together and say the same about the latest year: up, down or no change.{' '}
+      {!st.corr ? (
+        <>Here they do not.</>
+      ) : st.close ? (
+        <>Here they rise and fall together closely{measured && (<> (a correlation of <Num n={corrN} />, where we ask for <Num n={minN} />)</>)}, but they do not say the same about the latest year.</>
+      ) : (
+        <>Here they do not rise and fall together closely enough{measured && (<> (a correlation of <Num n={corrN} />, where we ask for <Num n={minN} />)</>)}{st.sameWay ? '.' : ', and they do not say the same about the latest year.'}</>
+      )}
+    </p>
+  ) : a.kind === 'news' ? (
     <p>
       Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and a sample is checked by three independent models{a.sections ? ' and against publishers’ own sections.' : '.'}
       {a.kappa && (

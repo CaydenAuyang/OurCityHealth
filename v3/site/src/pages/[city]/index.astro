@@ -62,14 +62,28 @@ const newest = collected
   .flatMap((i) => i.official!.components.flatMap((k) => (k.latest && k.raw.length ? [{ t: k.raw[k.raw.length - 1].t, period: k.latest.period }] : [])))
   .sort((a, b) => b.t - a.t)[0];
 const uncollected = city.issues.filter((i) => !i.official);
-// The voices the city has nothing from, named once under what each voice covers. News that was
-// collected and failed the about-the-city check has its own line there and is not called missing.
-const missing = [
-  city.attentionOnly && 'official',
-  !has.news && !city.newsNotAboutCity && !city.areas.news && 'news',
-  !has.search && !city.areas.search && 'search',
-].filter(Boolean) as string[];
 const issueLink = (i: IssueVM) => `${base}/${city.id}/${i.id}/`;
+// In a city shown for one voice, the issues with no line are listed by the check that hid them,
+// so the reader learns the cause here and need not open each page to find the same sentence.
+const loneVoice = has.news ? 'news' : 'search';
+const causeWords = (kind: string | undefined, many: boolean): string =>
+  kind === 'steady'
+    ? `${many ? 'the line for each' : 'its line'} does not read the same when only the outlets present in nearly every month are counted`
+    : kind === 'labels'
+      ? `the labels for ${many ? 'them' : 'it'} did not pass our agreement check`
+      : kind === 'sparse'
+        ? `too few people searched about ${many ? 'them' : 'it'} in this area`
+        : `${loneVoice} about ${many ? 'them' : 'it'} did not pass a check in ${city.name}`;
+const NAMED = ['steady', 'labels', 'sparse'];
+const byCause: { kind?: string; issues: IssueVM[] }[] = [];
+if (city.attentionOnly) {
+  for (const i of unstaved) {
+    const kind = i[loneVoice]?.whyKind;
+    const group = byCause.find((g) => g.kind === kind);
+    if (group) group.issues.push(i);
+    else byCause.push({ kind, issues: [i] });
+  }
+}
 // The checks on news are already final (lib/data.ts). A page that shows news and nothing else has no check still open.
 const newsFinalOnly = city.attentionOnly && has.news && !has.search && city.issues.every((i) => !i.news || i.news.decided);
 // Each question this city's figures can answer, and each ranking it is in (lib/questions.ts, lib/rankings.ts).
@@ -165,7 +179,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 {
                   monthly ? (
                     <p>
-                      {city.attentionOnly ? 'Each point' : 'Where figures are monthly, each point'} is the average of the twelve months ending there.{yearly && (<> A yearly figure is a point <i class="note note--key" aria-hidden="true" /> on the line.</>)} Move along any stave, or touch it, and every stave reads out that month.
+                      {city.attentionOnly ? 'Each point' : 'Where figures are monthly, each point'} is the average of the twelve months ending there{city.attentionOnly && ', so each line starts late in its first year'}.{yearly && (<> A yearly figure is a point <i class="note note--key" aria-hidden="true" /> on the line.</>)} Move along any stave, or touch it, and every stave reads out that month.
                     </p>
                   ) : (
                     <p>Every figure here is yearly. Each one is a point <i class="note note--key" aria-hidden="true" /> and a straight line joins it to the next. Move along any stave, or touch it, and every stave reads out that year.</p>
@@ -178,17 +192,33 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                   <p><Parts parts={cityLevelParts(c, city)} /> <a href={`${base}/alignment/#${city.id}`}><span class="ul">Issue by issue</span></a></p>
                 ))}
                 {
-                  unstaved.length > 0 && (
-                    <p class="key__rest">
-                      {city.attentionOnly ? 'No line here for' : 'Too few figures to draw a line yet:'}{' '}
-                      {unstaved.map((i, n) => (
-                        <>
-                          {n > 0 && (n === unstaved.length - 1 ? ' and ' : ', ')}
-                          <a href={issueLink(i)}>{i.name.toLowerCase()}</a>
-                        </>
-                      ))}{city.attentionOnly ? `: ${has.news ? 'news' : 'search'} about ${unstaved.length === 1 ? 'it' : 'them'} did not pass a check in ${city.name}. Each page says which.` : '.'}
-                    </p>
-                  )
+                  unstaved.length > 0 &&
+                    (city.attentionOnly ? (
+                      <p class="key__rest" data-no-line>
+                        {byCause.map((g, k) => (
+                          <>
+                            {k === 0 ? 'No line here for ' : ' Nor for '}
+                            {g.issues.map((i, n) => (
+                              <>
+                                {n > 0 && (n === g.issues.length - 1 ? ' and ' : ', ')}
+                                <a href={issueLink(i)}>{i.name.toLowerCase()}</a>
+                              </>
+                            ))}: {causeWords(g.kind, g.issues.length > 1)}.
+                          </>
+                        ))}
+                        {byCause.some((g) => !NAMED.includes(g.kind ?? '')) && ' Each page says which.'}
+                      </p>
+                    ) : (
+                      <p class="key__rest">
+                        Too few figures to draw a line yet:{' '}
+                        {unstaved.map((i, n) => (
+                          <>
+                            {n > 0 && (n === unstaved.length - 1 ? ' and ' : ', ')}
+                            <a href={issueLink(i)}>{i.name.toLowerCase()}</a>
+                          </>
+                        ))}.
+                      </p>
+                    ))
                 }
               </div>
             </section>
@@ -236,18 +266,21 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
         <div>
           <h3 class="label">What each voice covers</h3>
           <dl>
-            {city.areas.official && (<><dt><i class="mark" aria-hidden="true" />Official</dt><dd><Traced t={city.areas.official} /></dd></>)}
+            {/* Each voice has its own entry, whether or not the city has figures from it, so no line about one voice runs on from another's. */}
+            <dt><i class="mark" aria-hidden="true" />Official</dt>
+            <dd>{city.areas.official ? <Traced t={city.areas.official} /> : 'No official figures for this city yet.'}</dd>
+            <dt><i class="mark mark--news" aria-hidden="true" />News</dt>
             {
               city.newsNotAboutCity ? (
                 // News was collected and failed the check that its stories are about the city: said once, here.
-                <><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd data-news-note>Not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={`${base}/limits/#about-the-city`}><span class="ul">Why that happens</span></a>.</dd></>
+                <dd data-news-note>Not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={`${base}/limits/#about-the-city`}><span class="ul">Why that happens</span></a>.</dd>
               ) : (
-                city.areas.news && (<><dt><i class="mark mark--news" aria-hidden="true" />News</dt><dd><Traced t={city.areas.news} /></dd></>)
+                <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}</dd>
               )
             }
-            {city.areas.search && (<><dt><i class="mark mark--search" aria-hidden="true" />Search</dt><dd><Traced t={city.areas.search} /></dd></>)}
+            <dt><i class="mark mark--search" aria-hidden="true" />Search</dt>
+            <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}</dd>
           </dl>
-          {missing.length > 0 && <p class="colophon__note">No {listOf(missing, 'or')} figures for this city yet.</p>}
           {city.nameLocal && <p class="colophon__note">{city.name} is also written <span lang="und"><Traced t={city.nameLocal} /></span>.</p>}
         </div>
         {

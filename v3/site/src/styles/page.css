@@ -298,3 +298,11 @@
   color: var(--fg-3);
   max-width: 40em;
 }
+
+/* The words a link from another page points at are marked while they are its target, so a
+   reader who lands in the middle of a page sees which paragraph they came for. */
+.prose :target {
+  background: var(--wash);
+  box-shadow: 0 0 0 0.375rem var(--wash);
+  border-radius: 1px;
+}

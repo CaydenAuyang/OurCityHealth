@@ -127,6 +127,14 @@ export interface AttentionVM {
   reason?: string;
   /** The cause alone, for a sentence that has already said the voice is not shown. */
   why?: string;
+  /** Which check the cause is, for a page that names it in its own words (the city page lists its missing issues by cause). */
+  whyKind?: 'about_city' | 'area' | 'steady' | 'labels' | 'sparse' | 'checks';
+  /**
+   * News only, where the steady-outlets check is what hides the line: what that check measured
+   * here. `close` is its first half (the two lines move together closely enough), `sameWay` its
+   * second (they call the change over the latest year the same way). One of the two is false.
+   */
+  steady?: { corr?: Fact; minCorr?: Fact; months?: Fact; close: boolean; sameWay: boolean };
   /** Not drawn because of a check that is already decided, the same for every issue in the city. */
   cityWide?: boolean;
   /** For a search voice left out because its area is too wide: the area it does cover. */
@@ -267,6 +275,12 @@ export interface CityVM {
    * is drawn from it; the page says so once and links to the limits page.
    */
   newsNotAboutCity: boolean;
+  /**
+   * News was collected and no check has failed on a measured result: the checks it has not passed
+   * have not been run yet (cities.json voices.news.gate, failed checks with nothing measured).
+   * The status page calls this, and only this, a check still open for news.
+   */
+  newsCheckOpen: boolean;
 }
 
 interface RawGate {
@@ -426,7 +440,7 @@ interface RawMethods {
 }
 /** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month, and whether any story could be matched to a section of its publisher. */
 interface RawValidation {
-  consistency?: { stable_panel?: { issues?: Record<string, { agrees?: boolean }> } | null };
+  consistency?: { stable_panel?: { issues?: Record<string, { agrees?: boolean; rolling_corr?: number | null; same_direction?: boolean | null }> } | null };
   reference_sections?: { n_with_section?: number } | null;
 }
 
@@ -579,20 +593,43 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
   // The stable-panel check (gates.yml news.stable_panel): the line from every outlet and the line
   // from the outlets present in nearly every month have to agree, or the issue's line is hidden.
   const checked = kind === 'news' ? readJson<RawValidation>(`validation/${city}.json`) : undefined;
-  const unsteady = kind === 'news' && sound && !cat.published && checked?.consistency?.stable_panel?.issues?.[issue]?.agrees === false;
-  const why = drawn
+  const panel = checked?.consistency?.stable_panel?.issues?.[issue];
+  const unsteady = kind === 'news' && sound && !cat.published && panel?.agrees === false;
+  const whyKind: AttentionVM['whyKind'] = drawn
     ? undefined
-    : decided === 'about_city'
-      ? 'Too few of the stories collected here are about the city itself.'
-      : decided === 'area'
-        ? 'The search figures available here cover a wider area than the city.'
-        : unsteady
-          ? 'The line depends too much on which outlets published in a given month.'
-          : sound
-            ? 'This voice has not passed the publishing checks for this city.'
-            : kind === 'news'
-              ? 'The labels for this issue did not pass our agreement check here.'
-              : 'Too few searches for these terms in this area.';
+    : decided === 'about_city' || decided === 'area'
+      ? decided
+      : unsteady
+        ? 'steady'
+        : sound
+          ? 'checks'
+          : kind === 'news'
+            ? 'labels'
+            : 'sparse';
+  // The steady-outlets sentence says what the check found and no more: the two lines can be
+  // nearly the same line and still fail on the latest year alone. It follows the Methods page's words.
+  const WHY: Record<NonNullable<AttentionVM['whyKind']>, string> = {
+    about_city: 'Too few of the stories collected here are about the city itself.',
+    area: 'The search figures available here cover a wider area than the city.',
+    steady: 'The line does not read the same when only the outlets present in nearly every month are counted.',
+    checks: 'This voice has not passed the publishing checks for this city.',
+    labels: 'The labels for this issue did not pass our agreement check here.',
+    sparse: 'Too few searches for these terms in this area.',
+  };
+  const why = whyKind && WHY[whyKind];
+  const gates = 'methods.json';
+  const minCorr = factAt(gates, '/gates/news/stable_panel/min_rolling_corr');
+  const corr = typeof panel?.rolling_corr === 'number' ? { v: panel.rolling_corr, ptr: `validation/${city}.json#/consistency/stable_panel/issues/${issue}/rolling_corr` } : undefined;
+  const steady: AttentionVM['steady'] =
+    whyKind === 'steady'
+      ? {
+          corr,
+          minCorr,
+          months: factAt(gates, '/gates/news/stable_panel/min_months_share'),
+          close: !!corr && !!minCorr && corr.v >= minCorr.v,
+          sameWay: panel?.same_direction === true,
+        }
+      : undefined;
   const reason = why && `Not shown. ${why}`;
   const f = cat.facts;
   const nOut = kind === 'news' ? raw.n_outlets : undefined;
@@ -605,6 +642,8 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     drawn,
     reason,
     why,
+    whyKind,
+    steady,
     cityWide: !drawn && !!decided,
     wideArea,
     decided: kind === 'news' && frozen,
@@ -734,6 +773,10 @@ export function loadCities(): CityVM[] {
       asOf: status?.as_of ?? '',
       attentionOnly,
       newsNotAboutCity: !!aboutCity && !aboutCity.passes && typeof aboutCity.measured === 'number' && !vms.some((v) => v.news?.drawn),
+      newsCheckOpen: (() => {
+        const failed = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes);
+        return failed.length > 0 && failed.every((k) => k.measured === null || k.measured === undefined);
+      })(),
     };
   });
   return cache;

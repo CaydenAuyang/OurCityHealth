@@ -206,9 +206,11 @@ const whyNews = `${base}/limits/#about-the-city`;
               </div>
             </Turn>
           ) : bare && loneKind ? (
-            // The city is shown for one voice and this issue's line did not pass a check: the page is this one sentence, with the cause.
+            // The city is shown for one voice and this issue's line did not pass a check: the page is this one sentence, with the cause
+            // and a way to where the check is described.
             <p class="say say--none" data-bare>
               {loneKind === 'news' ? 'News about' : 'Searches about'} {issue.about} {loneKind === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[loneKind]?.why}{' '}
+              <a href={`${base}/methods/#${loneKind}-checks`} data-bare-check><span class="ul">How {loneKind === 'news' ? 'news is' : 'searches are'} checked</span></a>.{' '}
               <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
             </p>
           ) : alone || city.attentionOnly ? (
@@ -250,7 +252,8 @@ const whyNews = `${base}/limits/#about-the-city`;
                         </p>
                       )}
                       <p>
-                        <button type="button" class="turn__go" data-turn-go aria-label={`Back to the figure: ${who.toLowerCase()}`} hidden><span class="ul">Back to the figure</span></button>
+                        {/* A voice that is not shown has no figure to go back to. */}
+                        <button type="button" class="turn__go" data-turn-go aria-label={`${a.drawn ? 'Back to the figure' : 'Back'}: ${who.toLowerCase()}`} hidden><span class="ul">{a.drawn ? 'Back to the figure' : 'Back'}</span></button>
                       </p>
                     </div>
                   </Turn>
@@ -481,7 +484,10 @@ const whyNews = `${base}/limits/#about-the-city`;
             <div>
               <h3>News and search</h3>
               {city.newsNotAboutCity ? (
-                <p>News is not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={whyNews}><span class="ul">Why that happens</span></a>.{!city.areas.search && ' No search figures for this city yet.'}</p>
+                <>
+                  <p>News is not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={whyNews}><span class="ul">Why that happens</span></a>.</p>
+                  {!city.areas.search && <p>No search figures for this city yet.</p>}
+                </>
               ) : (
                 <p>No news or search figures for this city yet.</p>
               )}
