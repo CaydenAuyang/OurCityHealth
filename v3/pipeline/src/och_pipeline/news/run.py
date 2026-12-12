@@ -89,16 +89,70 @@ def exclude_hosts(c: dict) -> set[str]:
     return out
 
 
+REVIEW_DECISIONS = ("exclude", "keep", "open")
+
+
 def panel_review(c: dict) -> dict[str, dict[str, dict]]:
-    """City -> host -> decision, from the panel review file (DECISIONS.md, News, 2026-12-12)."""
+    """City -> site -> decision, from the panel review file (DECISIONS.md, News, 2026-12-12).
+
+    Only ``exclude`` takes an outlet out, and any entry at all counts as reviewed. So an entry
+    that is not one of the three decisions (a misspelt word, an empty entry) would keep its
+    outlet in and switch its flag off without a word: it stops the step instead."""
     f = c["panel"].get("review_file")
     if not f:
         return {}
     data = yaml.safe_load((PIPELINE / f).read_text(encoding="utf-8")) or {}
-    return {
-        city: {panels.domain(h): d for h, d in (outs or {}).items()}
-        for city, outs in (data.get("outlets") or {}).items()
-    }
+    out: dict[str, dict[str, dict]] = {}
+    bad = []
+    for city, outs in (data.get("outlets") or {}).items():
+        out[city] = {}
+        for h, d in (outs or {}).items():
+            if not isinstance(d, dict) or d.get("decision") not in REVIEW_DECISIONS:
+                bad.append(f"{city} {h}")
+            else:
+                out[city][panels.domain(str(h))] = d
+    if bad:
+        raise SystemExit(
+            f"{f}: each entry needs a decision of {', '.join(REVIEW_DECISIONS)}. Not one: "
+            + ", ".join(bad)
+            + ". Nothing was changed."
+        )
+    return out
+
+
+def excluded_on_review(review: dict, city: str, host: str) -> bool:
+    """Whether the review takes this outlet out of this city's panel. Matched by the outlet's
+    site, as the panel step matches it."""
+    return ((review.get(city) or {}).get(panels.domain(host)) or {}).get("decision") == "exclude"
+
+
+def check_reviewed(chosen: dict, review: dict, *, where: str, fix: str) -> None:
+    """Stop when a panel holds an outlet the review excludes. The steps that score, code and
+    build read a panel as the city's outlets; one the review has not been applied to would
+    put an excluded outlet back and keep the score its city earned with it."""
+    left = sorted(
+        f"{city} {o['host']}"
+        for city, outs in chosen.items()
+        for o in outs
+        if excluded_on_review(review, city, o["host"])
+    )
+    if left:
+        raise SystemExit(
+            f"{where} holds outlets the panel review excludes: {', '.join(left)}. {fix} "
+            "Nothing was written."
+        )
+
+
+def working_panels(c: dict | None = None) -> dict:
+    """The working panels, for a step that scores, codes or builds from them."""
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    check_reviewed(
+        chosen,
+        panel_review(c or cfg()),
+        where="work/news/panels.json",
+        fix="Run `news prune` first.",
+    )
+    return chosen
 
 
 def section_outlets(c: dict) -> dict:
@@ -360,13 +414,13 @@ def step_prune(args) -> None:
     chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
     dropped = {}
     for city, outs in chosen.items():
-        out_here = {
-            h for h, d in (review.get(city) or {}).items() if d.get("decision") == "exclude"
-        }
+        # The exclusion list is general, so an outlet picked by hand for its city stays. A
+        # review decision is about this outlet in this city, so it applies to every outlet.
         keep = [
             o
             for o in outs
-            if o["selected_by"] == "hand" or (panels.domain(o["host"]) not in excluded | out_here)
+            if not excluded_on_review(review, city, o["host"])
+            and (o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded)
         ]
         if len(keep) != len(outs):
             dropped[city] = sorted({o["host"] for o in outs} - {o["host"] for o in keep})
@@ -837,7 +891,7 @@ def _validation_sample(tag: str, outlets: dict[str, set[str]] | None = None) -> 
     from .fetch import readable  # noqa: PLC0415
 
     if outlets is None:
-        outlets = panel_outlets(json.loads((WORK / "panels.json").read_text(encoding="utf-8")))
+        outlets = panel_outlets(working_panels())
     cands = [
         x
         for x in json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
