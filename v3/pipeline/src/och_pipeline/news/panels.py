@@ -9,6 +9,11 @@ domain) joins a city's panel when, over the window (thresholds in ``config/news.
 2. at least ``min_home_share`` of the outlet's city-tagged items name the city,
 3. at least ``min_home_country_share`` of its items that name any place name a place in
    the city's country, and a country-code web address (.pl, .com.br) is the city's country,
+3a. outside the city, it names the city's country at least ``min_home_vs_foreign`` times as
+   often as its most-named other country, or the panel review (``config/news_panel_review.yml``)
+   has a decision for it. GDELT puts a bare "St. Petersburg" or "Phoenix" in the larger
+   namesake, so a Florida paper's own city counts as Russian places and passes check 3; outside
+   the city its places are American. A flagged outlet with no decision stops the panel step.
 4. the outlet has at least ``min_items_present`` such items in at least
    ``min_months_present_share`` of the window's months, and
 5. it is not on the exclusion list (aggregators, wires, press-release services), and
@@ -104,7 +109,20 @@ class Candidate:
     months_present: int
     months_in_window: int
     home_country_share: float | None = None
+    # Outside the city: items naming the city's country, and the most-named other country.
+    home_outside: int | None = None
+    top_foreign: str | None = None
+    top_foreign_items: int | None = None
     reasons_out: list[str] = field(default_factory=list)
+
+    @property
+    def home_vs_foreign(self) -> float | None:
+        """Items naming the city's country but not the city, per item naming the outlet's
+        most-named other country. None where it cannot be measured (a city-state, whose
+        country is the city, or no other country named)."""
+        if self.home_outside is None or not self.top_foreign_items:
+            return None
+        return round(self.home_outside / self.top_foreign_items, 6)
 
     @property
     def months_present_share(self) -> float:
@@ -133,12 +151,15 @@ def candidates(
     exclude_hosts: set[str] = frozenset(),
     city_countries: Mapping[str, str] | None = None,
     city_iso: Mapping[str, str] | None = None,
+    review: Mapping[str, Mapping[str, Mapping]] | None = None,
 ) -> list[Candidate]:
     """Every host-city pair in the discovery rows, with what was measured and why it is out.
 
     city_countries: city -> GDELT country code. Cities missing here take the code from their
     first-level area in the discovery rows (its first two letters).
     city_iso: city -> ISO country code (the gazetteer's), for the site-country check.
+    review: city -> host -> decision (``config/news_panel_review.yml``); ``exclude`` keeps the
+    outlet out of that city's panel.
     """
     window = set(months)
     d = split_rows(rows)
@@ -181,6 +202,18 @@ def candidates(
         code = countries.get(city)
         if code and hc.get("*"):
             c.home_country_share = round(hc.get(code, 0) / hc["*"], 6)
+            if city not in (city_countries or {}):  # a city-state's country is the city
+                # Every item naming the city names its country, so the difference is the
+                # items naming the country but not the city.
+                c.home_outside = max(0, hc.get(code, 0) - items)
+                other = sorted(
+                    ((n, k) for k, n in hc.items() if k not in ("*", code)), key=lambda t: -t[0]
+                )
+                if other:
+                    c.top_foreign_items, c.top_foreign = other[0]
+        decision = ((review or {}).get(city) or {}).get(domain(host)) or {}
+        if decision.get("decision") == "exclude":
+            c.reasons_out.append(f"excluded on review: {decision.get('why', '')}")
         if domain(host) in excluded:
             c.reasons_out.append("excluded host")
         if c.home_rank > rule["home_city_rank"]:
@@ -206,6 +239,33 @@ def candidates(
                 f"(needs {rule['min_months_present_share']:.0%})"
             )
         out.append(c)
+    return out
+
+
+def unreviewed(
+    chosen: Mapping[str, Sequence[Mapping]],
+    cands: Iterable[Candidate],
+    *,
+    rule: Mapping,
+    review: Mapping[str, Mapping[str, Mapping]] | None,
+) -> list[tuple[str, str]]:
+    """Panel outlets that name another country far more than their city's own, outside the
+    city (``home_vs_foreign`` under ``min_home_vs_foreign``), with no review decision."""
+    need = rule.get("min_home_vs_foreign")
+    if not need:
+        return []
+    by = {(c.city, c.host): c for c in cands}
+    out = []
+    for city, outs in sorted(chosen.items()):
+        for o in outs:
+            c = by.get((city, o["host"]))
+            hv = c.home_vs_foreign if c else None
+            if (
+                hv is not None
+                and hv < need
+                and domain(o["host"]) not in ((review or {}).get(city) or {})
+            ):
+                out.append((city, o["host"]))
     return out
 
 

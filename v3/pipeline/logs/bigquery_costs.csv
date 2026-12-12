@@ -16,3 +16,4 @@ when_utc,label,estimated_bytes,byte_cap,billed_bytes,estimated_usd,billed_usd
 2026-12-12T17:45:38Z,news pilot D1/D2: count checks on kept items,2017278879,175921860444,2017460224,0.0115,0.0115
 2026-12-12T18:58:00Z,news pilot D1/D2: job list to recover the statements (INFORMATION_SCHEMA),81251,175921860444,20971520,0.0000,0.0001
 2026-12-12T19:00:00Z,news pilot D1/D2: job list with statement hashes (INFORMATION_SCHEMA),44940,175921860444,20971520,0.0000,0.0001
+2026-12-12T21:32:00Z,news panel review: namesake screen on the discovery table (cloud connector),608812996,175921860444,609222656,0.0038,0.0038

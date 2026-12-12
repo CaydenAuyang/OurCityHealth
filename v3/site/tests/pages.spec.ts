@@ -26,7 +26,20 @@ const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUE
 const PAGE_BUDGET = 150 * 1024;
 const DOOR_BUDGET = 300 * 1024;
 // Every city in the data, read from it so the check follows the place list.
-const CITY_COUNT: number = JSON.parse(readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8')).cities.length;
+const CITIES: { id: string; voices: Record<'official' | 'news' | 'search', { published: boolean; issues_published: string[]; issues_with_data: string[]; gate?: { checks: { id: string; passes: boolean; measured?: unknown }[] } }> }[] = JSON.parse(
+  readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8'),
+).cities;
+const CITY_COUNT: number = CITIES.length;
+// A city shown for its news alone, read from the data (the gate results decide which there are):
+// its page, an issue page it draws and one it does not. Their first screens are counted below.
+const NEWS_ONLY_CITY = CITIES.find((c) => c.voices.news.published && !c.voices.official.issues_with_data.length && !c.voices.search.issues_with_data.length);
+const NEWS_ONLY_PAGES = NEWS_ONLY_CITY
+  ? [
+      `/${NEWS_ONLY_CITY.id}/`,
+      `/${NEWS_ONLY_CITY.id}/${NEWS_ONLY_CITY.voices.news.issues_published[0]}/`,
+      ...NEWS_ONLY_CITY.voices.news.issues_with_data.filter((i) => !NEWS_ONLY_CITY.voices.news.issues_published.includes(i)).slice(0, 1).map((i) => `/${NEWS_ONLY_CITY.id}/${i}/`),
+    ]
+  : [];
 
 type Probe = { __contexts: string[]; __painted: number; __glAt: number };
 
@@ -352,7 +365,13 @@ test.describe('official figures only', () => {
     expect(await text(page, '.chart__note')).toMatch(/^Each point is one year.s figure\./);
     const words = await text(page, 'main');
     expect(words).not.toMatch(/move together|twelve months|voices over time/i);
-    expect(words).toContain('No news or search figures for this city yet.');
+    // What the page says of news follows the data: where the city's news was collected and too
+    // little of it was about the city, it says that once; otherwise that there is none yet.
+    const about = CITIES.find((c) => c.id === 'paris')?.voices.news.gate?.checks.find((k) => k.id === 'about_city');
+    const failed = !!about && !about.passes && typeof about.measured === 'number';
+    expect(words).toContain(failed ? 'News is not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens.' : 'No news or search figures for this city yet.');
+    // What it says of search is a paragraph of its own, not the tail of the one about news.
+    if (failed) expect((await page.locator('main p').allTextContents()).map((t) => t.trim())).toContain('No search figures for this city yet.');
   });
 
   test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
@@ -1111,7 +1130,7 @@ const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [
 
 // The reviewer's sizes for the pages at scale add a short phone and the preview frame's shapes.
 const MORE_WINDOWS: [number, number][] = [[390, 660], [1100, 600], [1440, 700]];
-for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
+for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
   const extra = PAGES.slice(0, DOORS.length + CITY_PAGES.length + OFFICIAL_ONLY.length).includes(path) || path === NO_LINE || path === '/new-york/housing/' ? [] : MORE_WINDOWS;
   for (const size of [...WINDOWS, ...extra]) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
@@ -1851,7 +1870,8 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Closely together/);
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
-    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the fourteen readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
+    // The list of what was tested follows the data: a city whose news passes the gate and has official figures joins it.
+    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues in Hong Kong, news on six issues in New York(,| and) news on four issues and searches on two issues in London( and [^.]+)?\. None could be confirmed\. [A-Z][a-z]+ of the [a-z]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });

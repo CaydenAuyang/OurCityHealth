@@ -354,7 +354,9 @@ def test_news_month_end_to_end(tmp_path, monkeypatch):
     )
     # The fake writes three items for each of a city's first two outlets.
     n = sum(3 * min(2, len(outs)) for outs in panels.values())
-    assert out["months"] == ["2026-12"] and out["items"] == n and out["cities"] == len(panels)
+    # Cities whose every outlet left the panel on review have nothing to pull.
+    with_outlets = sum(1 for outs in panels.values() if outs)
+    assert out["months"] == ["2026-12"] and out["items"] == n and out["cities"] == with_outlets
     assert len(slept) == 1  # waited once for the batch
     with gzip.open(inputs / "counts.csv.gz", "rt") as fh:
         dec = [r for r in csv.DictReader(fh) if r["month"] == "2026-12"]

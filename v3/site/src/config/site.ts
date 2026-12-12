@@ -13,6 +13,9 @@ export const site = {
    * checks open. A voice that fails one of these is not drawn, because the answer will
    * not change (Cayden, 2026-12-07): the search area must be the city or a named metro
    * area, and the share of stories about the city is not lowered to let a city pass.
+   *
+   * News goes further: its checks are final as a whole (methods.json gates.news.frozen), so
+   * lib/data.ts hides any news line that is not published, whichever check it failed.
    */
   decidedChecks: ['area', 'about_city'],
 };

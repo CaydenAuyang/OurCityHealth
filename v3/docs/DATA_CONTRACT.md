@@ -1,6 +1,6 @@
 # Data contract
 
-Contract version 1.5. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
+Contract version 1.6. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
 
 The pipeline is the only writer. Nothing under `v3/data/` is edited by hand, and a test fails if a file on disk differs from what the pipeline builds. The machine-readable form of this contract is the JSON Schemas in `v3/data/schemas/`, which the pipeline writes from `v3/pipeline/src/och_pipeline/contract.py`.
 
@@ -17,6 +17,8 @@ Hong Kong, New York and London, built from the published data of the fall 2026 s
 
 Thread 4 added official data for 107 more cities (`basis: "pipeline"`): US series from BLS and EPA, UK series from ONS (through Nomis) and OHID, and Eurostat's city statistics for European and Turkish cities. These cities have official files and no news or search files yet. Every city in the gazetteer also has country values in `baseline.json` from the World Bank. Raw downloads are stored in `v3/pipeline/inputs/official/` with a hash of each; the method and what is still missing are in `v3/docs/feasibility/`.
 
+The news thread's own pull (`v3/docs/news/METHOD.md`) covers January 2020 to November 2026 for every city with an outlet panel. Since 1.6 the build takes news from that pull for every city, not only the three study cities, and writes a news file, a validation file and a gaps file for a city only while its news passes the whole news gate with at least one issue kept. Seven cities do today. Five of them have no official or search figures, so news is their only voice: they get a row in `cities.json` like any other city. The set is read from the gate results each time the data are built and is written nowhere else. A city whose news does not pass keeps no news series in this folder. What stays is the gate as measured (`voices.news.gate` in `cities.json`) and its line in `status.json`. Hong Kong and London are the exception because they are the test cities: their files hold the test run's record, marked unpublished.
+
 The study files the build reads are copied unchanged into `v3/pipeline/inputs/study/`, with the study commit and a hash of each file in `MANIFEST.json`.
 
 ## Rules for every file
@@ -28,7 +30,7 @@ The study files the build reads are copied unchanged into `v3/pipeline/inputs/st
 - **Missing is `null`.** A value is never filled in, carried forward or estimated. NaN is not allowed.
 - **Figures copied from a source keep the source's precision.** Figures the pipeline computes are rounded to six decimals (nine for shares).
 - **Every file has** `contract_version` and `provenance` (`basis`, a note, and the input files it was built from).
-- **`published`** says whether a voice passed its gate. The data stay in the file either way, so a page can show a voice as unpublished with the reason.
+- **`published`** says whether a voice passed its gate. The data stay in the file either way, so a page can show a voice as unpublished with the reason. One exception (1.6): news for a city outside the three test cities has a file only while it is published, so nothing from a news pull that failed its gate sits in this folder.
 - **`gate`** is `{passes, checks: [{id, passes, measured, required, rule}]}`. Each check carries what was measured and what was required.
 - **`facts`** are plain figures for sentences (latest value, a year earlier, the change). They are computed by the pipeline so that a page does not do arithmetic that cannot be checked.
 - **Key order is fixed** and lists of numbers sit on one line, so diffs between data versions are readable.
@@ -46,6 +48,7 @@ One entry per city.
 | `coordinates` | `{lat, lon, source}`. |
 | `boundary_source` | Where the city boundary comes from. Null for the three study cities: the study did not use one. |
 | `voices.official`, `.news`, `.search` | `published`, `issues_published`, `issues_with_data`, and `area`: one plain line naming the place the voice covers, or null when the voice has no data for the city. |
+| `voices.news.gate` | (1.6) The news gate as measured, in the usual `gate` shape, for every city whose news was pulled and labeled. It equals the gate in the city's news file where there is one, and it is the only record here of a city whose news did not pass. `measured` on the `about_city` check is null where no sample has been scored (the city missed a count check, or one of the three models has not finished its sample). Absent for a city with no labeled news. |
 | `voices.alignment.published` | True when at least one pair in `alignment.json` is published. |
 | `gates_frozen` (top level) | False until the gates are calibrated and frozen. |
 
@@ -98,7 +101,9 @@ Monthly news coverage. Column layout: `months` is one list and every series is a
 | `categories.{issue}.facts` | `latest`, `mean_latest_12m`, `mean_prior_12m`, `change`, `mean_all`, `peak`, `rank_latest_12m` (1 is the most covered of the nine issues). |
 | `not_shown` | Labels in the denominator that v3 does not show, with their summed share. The issues plus `not_shown` sum to 1 in every month. |
 
-A category is published when the city passes the news gate and the category passes validation.
+A category is published when the city passes the news gate and the category passes validation, which includes the steady-outlets check: the line drawn from every outlet has to agree with the line drawn from the outlets present in 90% of months (`gates.yml` `news.stable_panel`; the result per issue is in the validation file under `consistency.stable_panel`).
+
+A city has a row in `cities.json` when at least one voice has data. A city whose only voice is news has a row only while that news is published (1.6); if it stops passing, for example by going stale, the row, the files and the pages go with it. The build removes them itself: it deletes the files that the folder's `manifest.json` says the last build wrote and that it did not make this time, and names them in its output. It replaces `manifest.json` last. A file no build wrote is left in place, and the validator reports it.
 
 ### `search/{city}.json`
 
@@ -175,7 +180,7 @@ Harmonized country-level indicators, so that every city on the globe holds a rea
 
 ### `status.json`
 
-For every city and voice: `published`, the gate checks that failed, and `freshness`. `as_of` is the date the stale rule is judged on. It comes from `v3/pipeline/config/release.yml`, not the clock, so that a build is repeatable. The monthly refresh moves it to the run date.
+For every city and voice: `published`, the gate checks that failed, and `freshness`. News is listed for every city with a row whose news was pulled, passed or not (1.6), so a city whose news failed a check reads as hidden with the check named, not as a city with no figures. `as_of` is the date the stale rule is judged on. It comes from `v3/pipeline/config/release.yml`, not the clock, so that a build is repeatable. The monthly refresh moves it to the run date.
 
 The stale rule covers every voice. An official series fails its gate's `fresh` check; a news or search file gets a `fresh` check in its gate too (1.4), and when it fails the voice and every category in it are unpublished. All three use the official block's `stale_grace_months`.
 
@@ -184,6 +189,8 @@ The stale rule covers every voice. An official series fails its gate's `fresh` c
 ### `methods.json`
 
 Figures that Methods and About pages quote, so that they can be traced like any other number: the gate thresholds, the issue list, the labeling models, the study's pooled results and counts, the alignment and gap thresholds with the SHA-256 of their file, and `alignment.calibration`: what the method scored on made-up series (how often unrelated series were called related, for this method and for the study's).
+
+`news_pull` (1.6, present when the news pull is): the pull's window and retrieval dates, and five counts a page can quote: `cities_with_a_panel`, `cities_labeled`, `cities_checked` (three independent models read a sample and said whether each item is about the city), `cities_passing_about_city` and `cities_published`, with the published ids under `published`. Each count is recomputed from the gates on every build.
 
 ### `manifest.json`
 
@@ -266,5 +273,6 @@ CI runs it on the built site after `npm run build`.
 | 1.3 | `alignment.json` and `gaps/{city}.json` are built by the v3 method (`v3/docs/ALIGNMENT.md`) and no longer hold the study's pair table and runs. Alignment entries gain `indicator_id`, `n_eff`, `band_reason`, `single_form`, `reliability`, `reliability_class`, `forms`, `rank`, `gap_test`, `backup`; `band` is filled; the pairing `news_search` and the block `city_level` are new; `method` is rewritten. The alignment gate has two checks. Gaps files gain `tests`, and each gap gains `periods`, `size`, `score`, `p`, `published`. A gaps file's `method` gains `summary`, `caution`, `version`, `history` and `smooth_months`. A city has a gaps file when it has news or search. `methods.json` gains `alignment` (the thresholds and the made-up-series results). Search categories gain optional `index` and `index_pull_sd` (added by the search thread; `index` is the second form the gap test needs). Replacing these two files was planned from 1.0, which marked them provisional. One field is gone, `method.bootstrap_reps` in `alignment.json` (now `draws`), and the site did not read it. Nothing the site reads was renamed or removed. |
 | 1.4 | `status.json` gains the optional `refresh` block (the monthly refresh, Thread 9). News and search gates gain a `fresh` check: a voice past its expected update, plus the official grace, is unpublished with every category (the brief's stale rule, applied to every voice). Search and news `freshness.expected_next_by` is unchanged; `stale` now allows the grace, as official series always did. |
 | 1.5 | Gaps files gain `observations` and `method.observations` (Thread 8, 2026-12-09): the stretches in which the drawn lines part, which a page may describe in words. A description, not a test. Nothing was renamed or removed. |
+| 1.6 | News for every city that passes the news gate, not only the three test cities (2026-12-12). `cities.json`: `voices.news` gains the optional `gate`, and a city whose only voice is published news gets a row. `methods.json` gains the optional `news_pull`. `status.json` lists news for every city with a row whose news was pulled. The validator checks four more things: a city's `voices.news.gate` equals the gate in its news file, no city outside the test cities keeps a news file that is not published, every row has at least one voice with data, and no city has two rows. Nothing was renamed or removed. |
 
 Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.

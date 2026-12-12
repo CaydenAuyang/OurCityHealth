@@ -58,3 +58,19 @@ export function monthLabel(t: number, short = false): string {
 }
 
 export const lowerFirst = (s: string): string => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+/**
+ * How many decimal places a figure needs so that rounding does not move it across the mark it is
+ * shown beside, or up to one: 0.7987 beside 0.8 is shown as 0.799, never 0.80, and 0.9984 as
+ * 0.998, never 1.00. Two places otherwise.
+ */
+export function placesBeside(v: number, mark?: number): number {
+  for (let places = 2; places < 6; places++) {
+    const shown = roundHalfAway(v, places);
+    const crosses = mark !== undefined && v < mark !== shown < mark;
+    const reachesOne = Math.abs(v) < 1 && Math.abs(shown) >= 1;
+    if (!crosses && !reachesOne) return places;
+  }
+  return 6;
+}
+
