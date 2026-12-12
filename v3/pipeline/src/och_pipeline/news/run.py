@@ -905,6 +905,67 @@ def step_score(args) -> None:
     print(f"scored {len(out)} cities")
 
 
+def step_pilot(args) -> None:
+    """The location-rule pilot (DECISIONS.md, News, 2026-12-12): both checks for rules D1 and
+    D2 on the coded validation sample. Reads the flags BigQuery wrote (``pilot_d_flags_{tag}``,
+    downloaded once; listing rows is not billed) and the coders' answers in ``work/news``.
+    Writes ``docs/news/pilot_d_{tag}.json`` (counts only)."""
+    from . import pilot  # noqa: PLC0415
+
+    c, v = cfg(), cfg()["validation"]
+    g = config.load("gates")["news"]
+    flags_path = WORK / f"pilot_d_flags_{args.tag}.csv.gz"
+    if not flags_path.exists():
+        n = bq_client(c).download(table(c, f"pilot_d_flags_{args.tag}"), flags_path)
+        print(f"downloaded {n} flag rows")
+    flags = {}
+    for r in read_csv_gz(flags_path):
+        flags[(r["city"], item_id(r["akey"]))] = (r["d1"] == "True", r["d2"] == "True")
+    sample = _validation_sample(args.tag)
+    coder_rows = {
+        role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
+        for role in v["roles"]
+    }
+    for row in sample:
+        for role, rows in coder_rows.items():
+            got = rows.get(row["item_id"], {})
+            row[f"{role}_category"] = got.get("category")
+            row[f"{role}_about_city"] = got.get("about_city")
+    labeled = _labeled(args.tag)
+    coded = {x["city"] for x in sample if all(x.get(f"{r}_category") for r in v["roles"])}
+    limits = {
+        "min_share": g["min_share_about_city"],
+        "max_tvd": 0.10,  # fixed before any result (DECISIONS.md, News, 2026-12-12)
+        "max_issue_diff": 0.05,
+    }
+    out: dict = {"limits": limits, "cities": {}}
+    for city in sorted(coded):
+        pool = [x for x in labeled if x["city"] == city]
+        groups = validation.language_groups(pool, v["min_language_items"])
+        sub = [x for x in sample if x["city"] == city]
+        rows, w = pilot.city_rows(sub, pool, groups, v["roles"])
+        missing = sum(1 for r in rows if (city, r["item_id"]) not in flags)
+        res = {"n_without_flags": missing}
+        for i, rule in enumerate(("d1", "d2")):
+            kept = [flags.get((city, r["item_id"]), (False, False))[i] for r in rows]
+            res[rule] = pilot.evaluate(rows, w, kept, v["roles"], **limits)
+        res["none"] = pilot.evaluate(rows, w, [True] * len(rows), v["roles"], **limits)
+        out["cities"][city] = res
+    DOCS.mkdir(parents=True, exist_ok=True)
+    (DOCS / f"pilot_d_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
+    print(f"pilot: {len(out['cities'])} cities scored")
+    merged: dict = {}
+    for f in sorted(DOCS.glob("pilot_d_*.json")):
+        merged.update(json.loads(f.read_text(encoding="utf-8"))["cities"])
+    counts_file = DOCS / "pilot_d_counts.csv"
+    counts = (
+        {r["city"]: r for r in csv.DictReader(counts_file.open(encoding="utf-8"))}
+        if counts_file.exists()
+        else {}
+    )
+    (DOCS / "pilot_d_summary.md").write_text(pilot.report(merged, counts), encoding="utf-8")
+
+
 STEP_NAMES = [
     "discover",
     "publishers",
@@ -919,6 +980,7 @@ STEP_NAMES = [
     "code",
     "score",
     "build",
+    "pilot",
 ]
 
 
@@ -967,6 +1029,7 @@ def main(args: argparse.Namespace) -> int:
         "code": step_code,
         "score": step_score,
         "build": publish.step_build,
+        "pilot": step_pilot,
     }
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)

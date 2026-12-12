@@ -1116,3 +1116,12 @@ Cayden's direction, 12 December 12:32 PM ET. A city's news line should come from
 4. Pooled across cities, the report also gives the same two figures, so a filter that skews every city the same small way is visible.
 
 What this costs: nothing beyond the pilot's BigQuery join. The 110 coded cities' samples already carry the coders' about-city and category answers for the items each rule would keep or drop, so no new coding is needed. The three test cities use their test-run samples, joined to `extract_test`. Limits that will be stated with the results: the coded items are those whose pages could be read, and a city's sample is a few hundred items, so small categories move by chance. Those categories are flagged, and the thresholds are not loosened for them.
+
+
+### 2026-12-12: Location-rule pilot, BigQuery part (Cayden approved $0.67, step capped at $1.00)
+
+Cayden approved the pilot at 12:37 PM ET. It ran from the cloud through the BigQuery connector. The connector cannot set `maximum_bytes_billed`, so each query was dry-run first, and its bytes were checked against what was left of the $1.00 step budget before it ran. On-demand billing charges the bytes processed, and the dry run gives that figure exactly. Five queries billed $0.7176 in all (`logs/bigquery_costs.csv`). The all-cities flag query cost $0.69, against $0.66 priced, because it also reads each item's record id and date to choose one record per address.
+
+- `och_v3_news.pilot_d_flags_all` and `pilot_d_flags_test` hold D1 and D2 for every sampled item (8,783,703 and 158,222 rows). Every item had at least one city mention, as the current filter requires.
+- `docs/news/pilot_d_counts.csv`: the count checks (3 outlets every month, median 300 items) per city, for today's sample with dropped items removed, and for a rerun's draw estimated by refilling each outlet-month's cap from its kept articles. Of 172 cities, 113 pass the count checks now. On a rerun estimate, 109 would pass under D1 and 101 under D2.
+- The first and second checks need the coders' answers, which are only on the Mac. `news pilot --tag all` and `--tag test` compute them there. The pilot module and its tests are `news/pilot.py` and `tests/test_news_pilot.py`.
