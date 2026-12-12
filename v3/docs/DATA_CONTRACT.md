@@ -103,7 +103,7 @@ Monthly news coverage. Column layout: `months` is one list and every series is a
 
 A category is published when the city passes the news gate and the category passes validation, which includes the steady-outlets check: the line drawn from every outlet has to agree with the line drawn from the outlets present in 90% of months (`gates.yml` `news.stable_panel`; the result per issue is in the validation file under `consistency.stable_panel`).
 
-A city has a row in `cities.json` when at least one voice has data. A city whose only voice is news has a row only while that news is published (1.6); if it stops passing, for example by going stale, the row, the files and the pages go with it. The build removes them itself: once it has written everything, it deletes the files of a kind this contract knows that it did not make this time, and names them in its output. A file of any other kind is left in place, and the validator reports it.
+A city has a row in `cities.json` when at least one voice has data. A city whose only voice is news has a row only while that news is published (1.6); if it stops passing, for example by going stale, the row, the files and the pages go with it. The build removes them itself: it deletes the files that the folder's `manifest.json` says the last build wrote and that it did not make this time, and names them in its output. It replaces `manifest.json` last. A file no build wrote is left in place, and the validator reports it.
 
 ### `search/{city}.json`
 

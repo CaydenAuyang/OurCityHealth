@@ -9,7 +9,9 @@ Run it with ``python -m och_pipeline build``.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -944,33 +946,50 @@ def build_methods(ctx: Context) -> dict:
     }
 
 
-def data_files(out_dir: Path) -> list[str]:
-    """The files in ``out_dir`` that the contract knows, as paths under it."""
+def written_before(out_dir: Path) -> list[str]:
+    """The files the last build wrote to ``out_dir`` and that are still there.
+
+    Read from the folder's own manifest, which lists every file a build wrote. A path the
+    contract does not know is left out, so a damaged or hand-edited manifest cannot name a
+    file anywhere else. No manifest, or one that cannot be read, means nothing is known to
+    be the build's.
+    """
     from .. import contract
 
-    if not out_dir.is_dir():
+    try:
+        listed = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
         return []
-    on_disk = (p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*.json") if p.is_file())
-    return sorted(rel for rel in on_disk if contract.kind_of(rel))
+    if not isinstance(listed, dict):
+        return []
+    known = (rel for rel in listed if isinstance(rel, str) and contract.kind_of(rel))
+    return sorted(rel for rel in known if (out_dir / rel).is_file())
 
 
 def write_all(out_dir: Path) -> list[str]:
     """Build and write every file. Returns the paths written, relative to out_dir.
 
-    A build goes over the folder the last one left. A file this build no longer makes (the
-    news of a city that stopped passing its gate, or went past its update) is removed once
-    everything else is written: left in place it would be a series kept past its gate, and
-    the folder would not match its own manifest. Only files the contract knows are removed;
-    anything else in the folder is not the build's, and the validator names it.
+    A build goes over the folder the last one left. A file the last build wrote and this
+    one no longer makes (the news of a city that stopped passing its gate, or went past
+    its update) is removed: left in place it would be a series kept past its gate, and the
+    folder would not match its own manifest. Nothing else is removed. A file no build
+    wrote is not the build's to delete, whatever its name, and the validator names it.
+
+    The manifest is the record of what a build wrote, so it is replaced last and in one
+    step. A run that stops anywhere before that leaves the old record for the next run.
     """
+    from .. import contract
+
     texts = build_all()
+    stale = [rel for rel in written_before(out_dir) if rel not in texts]
     for name, text in texts.items():
+        if name == "manifest.json":
+            continue
         path = out_dir / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-    for rel in data_files(out_dir):
-        if rel in texts:
-            continue
+    schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
+    for rel in stale:
         path = out_dir / rel
         path.unlink(missing_ok=True)  # another build over the same folder may have been first
         # A city's folder of official files goes with its last file.
@@ -979,7 +998,13 @@ def write_all(out_dir: Path) -> list[str]:
                 path.parent.rmdir()
             except OSError:
                 pass  # not empty, or already gone
-    from .. import contract
-
-    schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
+    if "manifest.json" in texts:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        # Its own name for each run, so two builds over one folder do not take each other's.
+        fresh = out_dir / f"manifest.json.{os.getpid()}.part"
+        try:
+            fresh.write_text(texts["manifest.json"], encoding="utf-8")
+            os.replace(fresh, out_dir / "manifest.json")
+        finally:
+            fresh.unlink(missing_ok=True)
     return sorted(texts) + schemas

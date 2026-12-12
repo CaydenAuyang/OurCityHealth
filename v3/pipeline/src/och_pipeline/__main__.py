@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "build":
         from .study import build
 
-        before = build.data_files(args.out)
+        before = build.written_before(args.out)
         written = build.write_all(args.out)
         print(f"wrote {len(written)} files to {args.out}")
         # Named in the log, so a refresh says what a build took away.
