@@ -102,19 +102,36 @@ def panel_review(c: dict) -> dict[str, dict[str, dict]]:
     if not f:
         return {}
     data = yaml.safe_load((PIPELINE / f).read_text(encoding="utf-8")) or {}
+    cities = data.get("outlets") if isinstance(data, dict) else None
+    if not isinstance(cities or {}, dict) or not isinstance(data, dict):
+        raise SystemExit(f"{f}: expected `outlets:` with one entry per city. Nothing was changed.")
     out: dict[str, dict[str, dict]] = {}
-    bad = []
-    for city, outs in (data.get("outlets") or {}).items():
+    bad, twice = [], []
+    for city, outs in (cities or {}).items():
+        if not isinstance(outs or {}, dict):
+            raise SystemExit(
+                f"{f}: {city} must list its outlets as `host:` entries. Nothing was changed."
+            )
         out[city] = {}
         for h, d in (outs or {}).items():
+            site = panels.domain(str(h))
             if not isinstance(d, dict) or d.get("decision") not in REVIEW_DECISIONS:
                 bad.append(f"{city} {h}")
+            elif site in out[city]:
+                twice.append(f"{city} {h}")
             else:
-                out[city][panels.domain(str(h))] = d
+                out[city][site] = d
     if bad:
         raise SystemExit(
             f"{f}: each entry needs a decision of {', '.join(REVIEW_DECISIONS)}. Not one: "
             + ", ".join(bad)
+            + ". Nothing was changed."
+        )
+    if twice:
+        # Entries are matched by site, so two hosts of one site are one outlet.
+        raise SystemExit(
+            f"{f}: more than one entry for the same site in a city: "
+            + ", ".join(twice)
             + ". Nothing was changed."
         )
     return out
