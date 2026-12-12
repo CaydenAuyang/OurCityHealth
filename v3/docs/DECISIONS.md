@@ -1180,7 +1180,9 @@ Same head, score, staves, colophon and issue pages as every other city, reviewed
 
 ### 2026-12-12: The cause on the limits page
 
-One list item, four sentences: most cities have no news line because of this check; a story is collected when the news record places any location from it inside the city, so a passing mention is enough; it is worst in capitals and business centres, where national outlets' coverage of the whole country is placed in the city; news is shown only where at least 85% of a checked sample is about the city, which 8 of the 109 cities checked reached. The three figures are traced to `methods.json` (the gate value and two counts in the new `news_pull` block), and the counts are recomputed from the gates on every build. The cause is the one in `news/ABOUT_CITY_DIAGNOSIS.md`.
+One list item, three sentences: news is shown for a city only where at least 85% of a checked sample of its stories is about the city, and 8 of the 109 cities checked reached that; a story is collected when the news record places any location from it inside the city, so a passing mention is enough; it is worst in capitals and business centres, where most of the stories collected come from outlets that cover the whole country. The three figures are traced to `methods.json` (the gate value and two counts in the new `news_pull` block), and the counts are recomputed from the gates on every build.
+
+The text keeps to what `news/ABOUT_CITY_DIAGNOSIS.md` measured. Two things in a first draft went past it and were taken out. "Most cities have no news line, because their coverage did not pass the about-the-city check" was true of the cities checked, not of the cities on the site: 41 of 112 carry the note, and 49 have no labeled news at all. And "their coverage of the whole country is placed in it" says what the stories that are not about the city are about, which the diagnosis lists as not measured.
 
 The page says nothing about a fix, a rerun or the rules that were tried or priced. None of that is decided, and a test fails if those words appear.
 
@@ -1191,6 +1193,12 @@ Found while reading the Tunis pages. The "How we know" text on every issue page 
 Now the page says the check was made only where at least one story was matched, and otherwise says: "The labels are usually also checked against publishers' own sections, but no story here could be matched to one." The validation note is written the same way by the build, and the provenance note says "where an address names one". A test failed first on the old data. No figure and no gate result changed; 18 data files changed in their notes only.
 
 The pages give no sample size and say nothing of language groups. Tunis publishes with an English-language group scored on 170 items, and the gates set no minimum (an open item from the break pass, for Cayden). Nothing on the Tunis pages words that group as well sampled. The agreement figure on an issue page is the one for the city's largest language sample, as on every other city's pages.
+
+### 2026-12-12: A reading keeps its place when its control appears
+
+Lighthouse is not run on a news-only page in CI, so it was run once by hand on `/tunis/`, `/tunis/governance/`, `/lviv/economy/`, `/paris/` and `/limits/`. `/tunis/governance/` failed the layout-shift budget (0.065 against 0.05). The cause was not in the new page: the "How we know" control at the end of a reading is hidden until the script shows it, and when it appeared the sentence wrapped again and the block, which sits on the bottom of the head, grew upward. Every issue page did the same; on the pages in CI's list the jump scored under the budget (0.005 on `/new-york/housing/`).
+
+The control now keeps its place in the line from the first layout when script is on (`.js .turn__go[hidden]` is laid out and invisible), so the sentence is wrapped once. Without script it is still not there. A test hides the control again and checks that no line of the sentence moves, on a news-only issue page and on an issue page with all three voices, at four window sizes; it failed on all eight before the change. After it, the same hand run passes on all five pages.
 
 ### 2026-12-12: Smaller ones
 

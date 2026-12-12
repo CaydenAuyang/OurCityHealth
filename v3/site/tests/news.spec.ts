@@ -200,18 +200,53 @@ test.describe('news that did not pass', () => {
   });
 });
 
+// The control that turns a reading over is shown by script. If it took its place in the line only
+// then, the sentence would wrap again and jump a moment after the page loads (Lighthouse measured
+// it on a news-only issue page at 412 px). Its place is kept from the first layout.
+test.describe('a reading does not move when its control appears', () => {
+  const lone = NEWS_ONLY[0];
+  const three = CITIES.find((c) => c.voices.official.issues_with_data.length && c.voices.news.published)!;
+  const pages = [`/${lone.id}/${lone.voices.news.issues_published[0]}/`, `/${three.id}/${three.voices.official.issues_with_data[0]}/`];
+  for (const path of pages) {
+    for (const [width, height] of [[412, 823], [390, 660], [360, 672], [1440, 900]]) {
+      test(`${path} at ${width} by ${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const front = page.locator('.ihead__says [data-turn-front]').first();
+        await expect(front.locator('[data-turn-go]')).toBeVisible();
+        // Where each line of the sentence sits, without the control's own box.
+        const lines = () =>
+          front.evaluate((el) => {
+            const say = el.querySelector('.say:last-of-type')!;
+            const range = document.createRange();
+            range.setStart(say, 0);
+            range.setEndBefore(say.querySelector('[data-turn-go]')!);
+            const box = el.getBoundingClientRect();
+            return {
+              face: [Math.round(box.top + scrollY), Math.round(box.height)],
+              lines: [...range.getClientRects()].filter((r) => r.width > 1).map((r) => [Math.round(r.left), Math.round(r.top + scrollY), Math.round(r.width)]),
+            };
+          });
+        const shown = await lines();
+        // As the page stood before the script showed the control.
+        await front.locator('[data-turn-go]').evaluate((b) => ((b as HTMLButtonElement).hidden = true));
+        expect(await lines()).toEqual(shown);
+      });
+    }
+  }
+});
+
 test.describe('/limits/ on news that is not about the city', () => {
-  test('two or three sentences on the cause, the rule with its traced figures, and no talk of a fix', async ({ page }) => {
+  test('three sentences: the rule with its traced figures, then the cause, and no talk of a fix', async ({ page }) => {
     await page.goto('/limits/', { waitUntil: 'networkidle' });
     const item = page.locator('#about-the-city');
     const words = await item.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
-    expect(words).toMatch(/^Most cities have no news line, because their coverage did not pass the about-the-city check\. /);
-    expect(words).toMatch(/a passing mention is enough/);
     const pull = METHODS.news_pull;
     const line = Math.round(METHODS.gates.news.min_share_about_city * 100);
-    expect(words).toContain(`News is shown only where at least ${line}% of a checked sample is about the city itself, which ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached.`);
-    // The cause in two or three sentences, then the rule: four sentences at most.
-    expect(words.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(4);
+    expect(words.startsWith(`News is shown for a city only where at least ${line}% of a checked sample of its stories is about the city itself, and ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached that. `)).toBe(true);
+    expect(words).toMatch(/a passing mention is enough/);
+    // Cayden asked for the cause in two or three sentences.
+    expect(words.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(3);
     // Every figure in it is read from methods.json.
     expect(await item.locator('[data-trace]').evaluateAll((els) => els.map((el) => el.getAttribute('data-trace')))).toEqual([
       'methods.json#/gates/news/min_share_about_city',
@@ -220,8 +255,8 @@ test.describe('/limits/ on news that is not about the city', () => {
     ]);
     // Nothing about a rerun is decided: the page describes the cause and proposes no fix.
     expect(words).not.toMatch(/rerun|re-run|headline|web address|pilot|will be|soon|fix/i);
-    // "Most cities" is checked against the data.
-    expect(CITIES.filter((c) => c.voices.news.published).length).toBeLessThan(CITIES.length / 2);
+    // It says what was measured and no more: nothing on what the stories that are not about the city are about.
+    expect(words).not.toMatch(/most cities|national coverage|coverage of the whole country is placed/i);
   });
 });
 
