@@ -12,7 +12,7 @@ import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
-import { capital, countWord, listOf } from '../../lib/words';
+import { capital, countWord, listOf, thinNewsWords } from '../../lib/words';
 import { questionsOf } from '../../lib/questions';
 import { loadRankings } from '../../lib/rankings';
 import { cityCard } from '../../lib/share';
@@ -274,6 +274,9 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
               city.newsNotAboutCity ? (
                 // News was collected and failed the check that its stories are about the city: said once, here.
                 <dd data-news-note>Not shown. {city.name}’s news coverage did not pass the about-the-city check. <a href={`${base}/limits/#about-the-city`}><span class="ul">Why that happens</span></a>.</dd>
+              ) : city.newsThin ? (
+                // News was collected and failed a counted check: the status page marks it hidden, and this says which check.
+                <dd data-news-thin>Not shown. {thinNewsWords(city.name, city.newsThin)} <a href={`${base}/methods/#news-checks`}><span class="ul">How news is checked</span></a>.</dd>
               ) : (
                 <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}</dd>
               )

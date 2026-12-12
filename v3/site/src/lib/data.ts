@@ -143,6 +143,13 @@ export interface AttentionVM {
   decided?: boolean;
   /** News only: at least one story here could be matched to a section of its publisher, so the labels were also checked against publishers' own sections. */
   sections?: boolean;
+  /**
+   * News only: the sample the three models checked for this city, and how many of its stories
+   * are in each language group (validation file, consistency.by_language). The largest group
+   * comes first and the group of other languages last. `decides` is false for a group with too
+   * few stories in the city's news to be scored on its own: it is reported and decides nothing.
+   */
+  sample?: { total: Fact; groups: { lang: string; n: Fact; decides: boolean }[] };
   failed: FailedCheck[];
   raw: Obs[];
   trend: Derived[];
@@ -275,6 +282,13 @@ export interface CityVM {
    * is drawn from it; the page says so once and links to the limits page.
    */
   newsNotAboutCity: boolean;
+  /**
+   * News was collected for the city and a check other than the about-the-city one failed on a
+   * measured result: fewer outlets than the gate asks for in some month (`outlets`), or fewer
+   * labeled stories in a typical month (`stories`, the gate's `items` check). Nothing is drawn from
+   * it. The status page marks it hidden by a failed check, and the city's own pages say which.
+   */
+  newsThin?: { outlets: boolean; stories: boolean };
   /**
    * News was collected and no check has failed on a measured result: the checks it has not passed
    * have not been run yet (cities.json voices.news.gate, failed checks with nothing measured).
@@ -440,7 +454,11 @@ interface RawMethods {
 }
 /** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month, and whether any story could be matched to a section of its publisher. */
 interface RawValidation {
-  consistency?: { stable_panel?: { issues?: Record<string, { agrees?: boolean; rolling_corr?: number | null; same_direction?: boolean | null }> } | null };
+  sample?: { n_items?: number } | null;
+  consistency?: {
+    by_language?: Record<string, { n_items?: number; decides?: boolean }> | null;
+    stable_panel?: { issues?: Record<string, { agrees?: boolean; rolling_corr?: number | null; same_direction?: boolean | null }> } | null;
+  };
   reference_sections?: { n_with_section?: number } | null;
 }
 
@@ -630,6 +648,16 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
           sameWay: panel?.same_direction === true,
         }
       : undefined;
+  // The sample behind the agreement figures, by language group. It is given only where the
+  // groups add up to the sample, so the page never states a total its parts do not make.
+  const groups = Object.entries(checked?.consistency?.by_language ?? {})
+    .flatMap(([lang, g]) => (typeof g.n_items === 'number' ? [{ lang, n: { v: g.n_items, ptr: `validation/${city}.json#/consistency/by_language/${lang}/n_items` }, decides: g.decides !== false }] : []))
+    .sort((a, b) => Number(a.lang === 'other') - Number(b.lang === 'other') || b.n.v - a.n.v || a.lang.localeCompare(b.lang));
+  const sampled = checked?.sample?.n_items;
+  const sample: AttentionVM['sample'] =
+    kind === 'news' && typeof sampled === 'number' && groups.length > 0 && groups.reduce((sum, g) => sum + g.n.v, 0) === sampled
+      ? { total: { v: sampled, ptr: `validation/${city}.json#/sample/n_items` }, groups }
+      : undefined;
   const reason = why && `Not shown. ${why}`;
   const f = cat.facts;
   const nOut = kind === 'news' ? raw.n_outlets : undefined;
@@ -648,6 +676,7 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     wideArea,
     decided: kind === 'news' && frozen,
     sections: kind === 'news' ? (checked?.reference_sections?.n_with_section ?? 0) > 0 : undefined,
+    sample,
     failed: [...failedChecks(raw.gate, `${file}#/gate`), ...(kind === 'search' ? failedChecks(cat.gate, `${base}/gate`) : [])],
     raw: obs,
     trend: trailingMean(obs, 12),
@@ -747,6 +776,10 @@ export function loadCities(): CityVM[] {
     const heardFrom = vms.flatMap((v) => [v.news, v.search].flatMap((a) => (a?.drawn && a.raw.length ? [a.raw[0].t] : [])));
     const cityT0 = attentionOnly && heardFrom.length ? Math.max(t0, Math.min(...heardFrom)) : t0;
     const aboutCity = c.voices.news.gate?.checks.find((k) => k.id === 'about_city');
+    const newsDrawn = vms.some((v) => v.news?.drawn);
+    const newsNotAboutCity = !!aboutCity && !aboutCity.passes && typeof aboutCity.measured === 'number' && !newsDrawn;
+    // The news checks that failed on a result, as opposed to those not run yet.
+    const newsFailedOn = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes && k.measured !== null && k.measured !== undefined);
     const area = (voice: 'official' | 'news' | 'search'): Text | undefined => {
       const text = c.voices[voice].area;
       return text ? { text, ptr: `cities.json#/cities/${i}/voices/${voice}/area` } : undefined;
@@ -772,7 +805,11 @@ export function loadCities(): CityVM[] {
       cityLevel: cityLevelOf(al, c.id),
       asOf: status?.as_of ?? '',
       attentionOnly,
-      newsNotAboutCity: !!aboutCity && !aboutCity.passes && typeof aboutCity.measured === 'number' && !vms.some((v) => v.news?.drawn),
+      newsNotAboutCity,
+      newsThin:
+        !newsNotAboutCity && !newsDrawn && newsFailedOn.length > 0
+          ? { outlets: newsFailedOn.some((k) => k.id === 'outlets'), stories: newsFailedOn.some((k) => k.id === 'items') }
+          : undefined,
       newsCheckOpen: (() => {
         const failed = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes);
         return failed.length > 0 && failed.every((k) => k.measured === null || k.measured === undefined);
