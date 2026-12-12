@@ -159,3 +159,11 @@ jev_pilot:
     negative: the problem is bad or getting worse
     neutral: neutral
     positive: the problem is getting better
+
+# The private copy of work/news (labels, samples, coder answers, fetched pages, panels,
+# logs) so news steps run in a cloud session with the Mac off. Uniform access, public
+# access prevention enforced; only the project's owners and the och-news-cloud service
+# account can read it. `news sync` pulls it, `news sync --push` uploads changes.
+store:
+  bucket: ourcityhealth-news-private
+  prefix: work/news
