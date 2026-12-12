@@ -2062,3 +2062,66 @@ def test_a_review_entry_that_is_not_a_decision_stops_every_step_that_reads_it(
     monkeypatch.setattr(run, "PIPELINE", tmp_path)
     with pytest.raises(SystemExit, match="o2.example"):
         run.panel_review({"panel": {"review_file": "review.yml"}})
+
+
+def _review_file(tmp_path, monkeypatch, text):
+    (tmp_path / "review.yml").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    return {"panel": {"review_file": "review.yml"}}
+
+
+def test_two_review_entries_for_one_site_in_one_city_stop_the_step(tmp_path, monkeypatch):
+    """Entries are matched by site, so o2.example and www.o2.example are one outlet. With one
+    marked exclude and the other keep, whichever came last in the file won."""
+    entry = "      decision: {}\n      why: namesake\n      reason: test\n"
+    text = (
+        "outlets:\n  lviv:\n"
+        + "    o2.example:\n"
+        + entry.format("exclude")
+        + "    www.o2.example:\n"
+        + entry.format("keep")
+    )
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["- lviv\n", "outlets:\n  - lviv\n", "outlets:\n  lviv:\n    - o2.example\n", "outlets: yes\n"],
+)
+def test_a_review_file_of_the_wrong_shape_stops_with_its_name(tmp_path, monkeypatch, text):
+    with pytest.raises(SystemExit, match="review.yml"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+def test_building_twice_keeps_the_same_files(news_work):
+    """Running the build again over its own output changes nothing in what it keeps."""
+
+    def kept_now():
+        out = {}
+        for p in sorted(news_work.inputs.iterdir()):
+            if p.name.endswith(".gz"):
+                out[p.name] = _gzip.decompress(p.read_bytes())
+            elif p.is_file():
+                out[p.name] = p.read_bytes()
+        return out
+
+    publish.step_build(_args("all"))
+    first = kept_now()
+    publish.step_build(_args("all"))
+    assert kept_now() == first
+
+
+def test_a_held_city_scored_again_twice_and_built_twice_stays_the_same(news_work):
+    """The whole path a held city takes on the Mac, in order, with each step run twice."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    for _ in range(2):
+        run.step_score(_args("all", cities=["lviv"]))
+    once = (news_work.work / "scores_all.json").read_text()
+    run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == once
+    for _ in range(2):
+        publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert k["scores"]["lviv"]["outlets"] == ["o1"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
