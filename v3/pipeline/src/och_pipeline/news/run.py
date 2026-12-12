@@ -89,15 +89,18 @@ def exclude_hosts(c: dict) -> set[str]:
     return out
 
 
-REVIEW_DECISIONS = ("exclude", "keep", "open")
+# `open` was a third decision until 2026-12-12. Cayden's rule: an outlet stays only if its
+# newsroom is confirmed inside the city's metro area, so an unsettled entry is not a decision.
+REVIEW_DECISIONS = ("exclude", "keep")
 
 
 def panel_review(c: dict) -> dict[str, dict[str, dict]]:
     """City -> site -> decision, from the panel review file (DECISIONS.md, News, 2026-12-12).
 
     Only ``exclude`` takes an outlet out, and any entry at all counts as reviewed. So an entry
-    that is not one of the three decisions (a misspelt word, an empty entry) would keep its
-    outlet in and switch its flag off without a word: it stops the step instead."""
+    that is not one of the two decisions (a misspelt word, an empty entry, one left open)
+    would keep its outlet in and switch its flag off without a word: it stops the step
+    instead."""
     f = c["panel"].get("review_file")
     if not f:
         return {}
@@ -123,7 +126,7 @@ def panel_review(c: dict) -> dict[str, dict[str, dict]]:
                 out[city][site] = d
     if bad:
         raise SystemExit(
-            f"{f}: each entry needs a decision of {', '.join(REVIEW_DECISIONS)}. Not one: "
+            f"{f}: each entry needs a decision of {' or '.join(REVIEW_DECISIONS)}. Not one: "
             + ", ".join(bad)
             + ". Nothing was changed."
         )

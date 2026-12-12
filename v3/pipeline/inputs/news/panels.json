@@ -1038,7 +1038,6 @@
  "melbourne": [
   {"id": "heraldsun-com-au", "host": "heraldsun.com.au", "url_regex": null, "selected_by": "rule", "items_about_city": 23096, "home_share": 0.422091, "home_country_share": 0.836796, "months_present": 43, "name": "heraldsun.com.au", "number_only_addresses": false},
   {"id": "beat-com-au", "host": "beat.com.au", "url_regex": null, "selected_by": "rule", "items_about_city": 11191, "home_share": 0.844795, "home_country_share": 0.96251, "months_present": 78, "name": "beat.com.au", "number_only_addresses": false},
-  {"id": "afl-com-au", "host": "afl.com.au", "url_regex": null, "selected_by": "rule", "items_about_city": 11080, "home_share": 0.668921, "home_country_share": 0.985489, "months_present": 45, "name": "afl.com.au", "number_only_addresses": false},
   {"id": "starweekly-com-au", "host": "starweekly.com.au", "url_regex": null, "selected_by": "rule", "items_about_city": 10483, "home_share": 0.640066, "home_country_share": 0.979218, "months_present": 72, "name": "starweekly.com.au", "number_only_addresses": false},
   {"id": "sen-com-au", "host": "sen.com.au", "url_regex": null, "selected_by": "rule", "items_about_city": 7829, "home_share": 0.592209, "home_country_share": 0.958356, "months_present": 59, "name": "sen.com.au", "number_only_addresses": false},
   {"id": "neoskosmos-com", "host": "neoskosmos.com", "url_regex": null, "selected_by": "rule", "items_about_city": 5920, "home_share": 0.387384, "home_country_share": 0.684582, "months_present": 81, "name": "neoskosmos.com", "number_only_addresses": false},

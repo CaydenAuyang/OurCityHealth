@@ -130,9 +130,8 @@ outlets:
     masslive.com:
       decision: exclude
       why: regional
-      reason: 'MassLive, statewide, based in Springfield. Statewide outlet: stays until Cayden decides.
-        Newsroom not confirmed inside the city''s metro area, so it stays out until confirmed (Cayden,
-        2026-12-12).'
+      reason: MassLive, statewide, based in Springfield, Massachusetts. Newsroom not confirmed inside
+        the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
   brussels:
     eubusiness.com:
       decision: exclude
@@ -155,9 +154,8 @@ outlets:
     capitolfax.com:
       decision: exclude
       why: regional
-      reason: 'Capitol Fax, Illinois state politics from Springfield. Statewide outlet: stays until Cayden
-        decides. Newsroom not confirmed inside the city''s metro area, so it stays out until confirmed
-        (Cayden, 2026-12-12).'
+      reason: Capitol Fax, Illinois state politics from Springfield. Newsroom not confirmed inside the
+        city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
     cities929.com:
       decision: exclude
       why: another town
@@ -310,10 +308,11 @@ outlets:
       reason: TEAMtalk, a UK football site.
   melbourne:
     afl.com.au:
-      decision: keep
+      decision: exclude
       why: not a news outlet
-      reason: The Australian Football League's own site; AFL Media's newsroom is at AFL House, Docklands,
-        inside Melbourne. A league, not a single team, so (a) does not take it out.
+      reason: The Australian Football League's own site, written by its media arm at AFL House, Docklands,
+        Melbourne. A body's own site, like a team's own site or a police force's releases, so (a) takes
+        it out. Checked in the break pass, 12 December.
   paris:
     wwd.com:
       decision: exclude
@@ -346,9 +345,9 @@ outlets:
     lenpravda.ru:
       decision: exclude
       why: regional
-      reason: 'Leningradskaya Pravda, the Leningrad Oblast paper (the oblast around the city). Statewide
-        or regional outlet: stays until Cayden decides. Newsroom not confirmed inside the city''s metro
-        area, so it stays out until confirmed (Cayden, 2026-12-12).'
+      reason: Leningradskaya Pravda, the Leningrad Oblast paper (the oblast around the city). Newsroom
+        not confirmed inside the city's metro area, so it stays out until confirmed (Cayden,
+        2026-12-12).
     progress-index.com:
       decision: exclude
       why: namesake
