@@ -12,6 +12,7 @@ network. The default uses the standard library.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import threading
@@ -45,7 +46,13 @@ class ModelError(RuntimeError):
 
 
 class OutOfCredit(ModelError):
-    """The account has no balance left (a 429 that says so). Retrying cannot help."""
+    """The account cannot pay for the request: no balance left, billing not set up, or a
+    spend limit reached. Retrying cannot help."""
+
+
+class Refused(ModelError):
+    """The key, its permissions or the model name is wrong (401, 403, 404). Every request
+    would be refused the same way, so retrying cannot help."""
 
 
 class DailyLimit(ModelError):
@@ -59,24 +66,55 @@ class DailyLimit(ModelError):
 
 # A 429 whose own retry delay is longer than this is a daily limit, not a per-minute one.
 DAILY_LIMIT_AFTER_S = 900.0
+# No single wait inside a run is longer than this, whatever a reply asks for.
+MAX_WAIT_S = 900.0
+
+# Words in an error reply that mean the account cannot pay: an empty balance, billing that is
+# not set up, or a spend limit the account holder set. Matched in lower case.
+NO_FUNDS = (
+    "insufficient_quota",
+    "credit_balance",
+    "credit balance",
+    "spend_limit",
+    "spend limit",
+    "usage limits",
+    "prepay",
+    "failed_precondition",
+    "billing_disabled",
+    "billing not",
+)
+
+_UNIT_S = {"h": 3600.0, "m": 60.0, "s": 1.0, "ms": 0.001}
+_DURATION = re.compile(r"(\d+(?:\.\d+)?)(ms|h|m|s)")
+
+
+def _duration(text: str) -> float | None:
+    """Seconds in "58089s", "18h1m45.5s" or "500ms". None for anything else."""
+    text = text.rstrip(".")
+    if not re.fullmatch(r"(?:\d+(?:\.\d+)?(?:ms|h|m|s))+", text):
+        return None
+    return sum(float(num) * _UNIT_S[unit] for num, unit in _DURATION.findall(text))
+
+
+def _seconds(value: object) -> float | None:
+    """A wait in seconds from a header. None unless it is a finite number, zero or more (a
+    date, a negative number, "inf" and "nan" are not waits a run can sleep through)."""
+    try:
+        s = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return s if math.isfinite(s) and s >= 0 else None
 
 
 def retry_delay(payload: object) -> float | None:
     """The wait a rate-limit reply asks for in its body, in seconds: a ``retryDelay`` field
-    ("58089s") or a "retry in 18h1m45.5s" sentence. None when it gives none."""
+    ("58089s") or a "retry in 18h1m45.5s" sentence. None when it gives none it can read."""
     text = json.dumps(payload)
-    m = re.search(r'"retryDelay":\s*"([\d.]+)s"', text)
-    if m:
-        return float(m.group(1))
-    m = re.search(r"retry in ((?:\d+h)?(?:\d+m)?(?:[\d.]+s)?)", text)
-    if m and m.group(1):
-        parts = {unit: num for num, unit in re.findall(r"([\d.]+)([hms])", m.group(1))}
-        return (
-            float(parts.get("h", 0)) * 3600
-            + float(parts.get("m", 0)) * 60
-            + float(parts.get("s", 0))
-        )
-    return None
+    m = re.search(r'"retryDelay":\s*"([^"]*)"', text)
+    if m and _duration(m.group(1)) is not None:
+        return _duration(m.group(1))
+    m = re.search(r"retry in ([\d.hms]+)", text)
+    return _duration(m.group(1)) if m else None
 
 
 class RateLimited(ModelError):
@@ -162,6 +200,9 @@ class Client:
         c = self.cfg
         api, model, max_out = c["api"], c["model"], int(c.get("max_output_tokens") or 8000)
         if api == "messages":
+            body = messages_body(c, system, user)
+            if self._no_temperature:
+                body.pop("temperature", None)
             return (
                 c["endpoint"],
                 {
@@ -169,7 +210,7 @@ class Client:
                     "x-api-key": self.key,
                     "anthropic-version": c.get("api_version", "2023-06-01"),
                 },
-                messages_body(c, system, user),
+                body,
             )
         if api == "generate_content":
             return (
@@ -240,40 +281,48 @@ class Client:
         self._wait()
         status, payload, resp_headers = self.transport(url, headers, body, timeout)
         text = json.dumps(payload).lower() if status != 200 else ""
-        # Only an empty balance stops a run. Per-minute and daily quota messages (which can
-        # also say "exhausted" or mention billing) are waited out like any rate limit.
-        if status in (402, 429) and any(
-            w in text for w in ("insufficient_quota", "credit_balance")
+        # An account that cannot pay stops a run: an empty balance, billing that is not set
+        # up, a spend limit. Depending on the API that arrives as a 400, 402, 403 or 429.
+        # Per-minute and daily quota messages (which can also say "exhausted" or mention
+        # billing) are not that: they are waited out like any rate limit.
+        if (
+            status == 402
+            or (status in (400, 403, 429) and any(w in text for w in NO_FUNDS))
+            or (status == 403 and "billing" in text)
         ):
-            raise OutOfCredit(f"HTTP {status}: {text[:200]}")
-        if status in (400, 402, 403, 429) and any(
-            w in text for w in ("prepay", "failed_precondition", "billing_disabled", "billing not")
-        ):
-            # Billing is not set up or a prepaid balance is empty: retrying cannot help.
             raise OutOfCredit(f"HTTP {status}: {text[:300]}")
-        if status in (402, 403) and "billing" in text:
-            raise OutOfCredit(f"HTTP {status}: {text[:300]}")
-        if status == 429:
-            asked = retry_delay(payload)
-            if asked is not None and asked > DAILY_LIMIT_AFTER_S:
-                raise DailyLimit(asked)
+        if status in (401, 403, 404):
+            # A wrong key, a missing permission or an unknown model: the same for every item.
+            raise Refused(f"HTTP {status}: {text[:300]}")
         if status in (429, 500, 502, 503, 529):
-            # Rate limits and "high demand" overloads pass; wait and try again.
-            ra = resp_headers.get("retry-after") or resp_headers.get("Retry-After")
-            ra = ra or ("20" if status == 429 else "30")
-            try:
-                wait = float(ra)
-            except ValueError:
-                wait = 20.0 if status == 429 else 30.0
-            raise RateLimited(wait)
-        if status == 400 and "temperature" in json.dumps(payload) and "temperature" in body:
+            # The wait can come in the body or in a header. A 429 that asks for a long one
+            # is a daily limit; anything else is a rate limit or a "high demand" overload
+            # that passes, so wait (never longer than MAX_WAIT_S at a time) and try again.
+            lower = {str(k).lower(): v for k, v in dict(resp_headers or {}).items()}
+            in_header = _seconds(lower.get("retry-after"))
+            if status == 429:
+                asked = [x for x in (retry_delay(payload), in_header) if x is not None]
+                if asked and max(asked) > DAILY_LIMIT_AFTER_S:
+                    raise DailyLimit(max(asked))
+            wait = in_header if in_header is not None else (20.0 if status == 429 else 30.0)
+            raise RateLimited(min(wait, MAX_WAIT_S))
+        if (
+            status == 400
+            and "temperature" in text
+            and "temperature" in body
+            and not self._no_temperature
+        ):
             # The model refuses a temperature setting: send without it from now on.
             self._no_temperature = True
             return self.complete(system, user, timeout=timeout)
         if status != 200:
             msg = json.dumps(payload)[:300]
             raise ModelError(f"HTTP {status}: {msg}")
-        reply = self._parse(payload)
+        try:
+            reply = self._parse(payload)
+        except (AttributeError, TypeError, ValueError, KeyError, IndexError) as e:
+            # A 200 whose body is not the shape this API gives (a list, a null field).
+            raise ModelError(f"HTTP 200 with a reply that cannot be read: {e!r}"[:300]) from e
         with self._lock:
             self.usage["requests"] += 1
             self.usage["input_tokens"] += reply.input_tokens

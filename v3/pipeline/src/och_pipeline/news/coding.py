@@ -23,7 +23,15 @@ import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-from .models import Client, DailyLimit, ModelError, OutOfCredit, RateLimited
+from .models import (
+    MAX_WAIT_S,
+    Client,
+    DailyLimit,
+    ModelError,
+    OutOfCredit,
+    RateLimited,
+    Refused,
+)
 
 LABELS = [
     "safety",
@@ -74,6 +82,14 @@ def parse_array(text: str) -> list:
     """The reply's JSON array of "n:label:tone" strings. A reply that gives the same
     entries one per line without the array (the labeler does this on some requests) is
     read line by line."""
+    try:
+        return _parse_array(text)
+    except RecursionError:
+        # Thousands of nested brackets: not a label array, and not a reason to end the run.
+        raise ValueError(f"no JSON array in reply: {text[:80]!r}") from None
+
+
+def _parse_array(text: str) -> list:
     a, b = text.find("["), text.rfind("]")
     if a >= 0 and b > a:
         try:
@@ -123,6 +139,28 @@ def parse_validate(s: str) -> tuple[int, dict]:
 
 
 # -- the run ----------------------------------------------------------------------------------
+def drop_half_line(out: Path) -> bool:
+    """A run killed while writing can leave half a line at the end of ``out``. Cut it off, so
+    the file reads again and the next line is not glued to it. True when something was cut."""
+    if not out.exists() or out.stat().st_size == 0:
+        return False
+    with out.open("r+b") as fh:
+        pos = fh.seek(0, 2)
+        fh.seek(pos - 1)
+        if fh.read(1) == b"\n":
+            return False
+        while pos > 0:  # back to the last line end, a block at a time
+            step = min(65536, pos)
+            fh.seek(pos - step)
+            cut = fh.read(step).rfind(b"\n")
+            if cut >= 0:
+                fh.truncate(pos - step + cut + 1)
+                return True
+            pos -= step
+        fh.truncate(0)
+    return True
+
+
 def done_ids(out: Path) -> set[str]:
     if not out.exists():
         return set()
@@ -152,12 +190,15 @@ def run(
     is retried, then split, so one bad item cannot block the rest. The run stops before the
     model's cost passes ``max_usd``.
     """
+    if drop_half_line(out):
+        log(f"{out.name}: dropped a half-written last line; that item is coded again")
     have = done_ids(out)
     todo = [it for it in items if it["item_id"] not in have]
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     stats = {"labeled": 0, "failed": 0, "batches": 0}
     stop = threading.Event()
+    budget = threading.Event()  # the stop was the cost cap, not a limit or a refusal
 
     def write(rows: Iterable[dict]) -> None:
         with lock, out.open("a", encoding="utf-8") as fh:
@@ -168,6 +209,7 @@ def run(
         if stop.is_set():
             return
         if client.cost_usd() >= max_usd:
+            budget.set()
             stop.set()
             return
         text = "ITEMS\n" + "\n".join(fmt(i + 1, r) for i, r in enumerate(rows))
@@ -183,8 +225,16 @@ def run(
                     got[n] = fields
         except OutOfCredit as e:
             # No balance left: stop the whole run and say so, instead of retrying quietly.
-            log(f"stopped: out of credit ({str(e)[:120]})")
+            if not stop.is_set():
+                log(f"stopped: out of credit ({str(e)[:120]})")
             stats["stopped"] = "out of credit"
+            stop.set()
+            return
+        except Refused as e:
+            # A wrong key or model name fails every batch the same way: one request is enough.
+            if not stop.is_set():
+                log(f"stopped: request refused ({str(e)[:120]})")
+            stats["stopped"] = "request refused"
             stop.set()
             return
         except DailyLimit as e:
@@ -196,9 +246,10 @@ def run(
             stop.set()
             return
         except RateLimited as e:
-            # Back off longer on each retry (overloads can last minutes).
-            client.sleep(e.retry_after * (2 ** min(attempt, 4)) + 1)
+            # Back off longer on each retry (overloads can last minutes), never more than
+            # MAX_WAIT_S at a time, and not at all once there is no try left to wait for.
             if attempt + 1 < max_attempts:
+                client.sleep(min(e.retry_after * (2 ** min(attempt, 4)), MAX_WAIT_S) + 1)
                 one(rows, attempt + 1)
             else:
                 with lock:
@@ -246,7 +297,7 @@ def run(
             "input_tokens": client.usage["input_tokens"],
             "output_tokens": client.usage["output_tokens"],
             "cost_usd": client.cost_usd(),
-            "stopped_at_budget": stop.is_set(),
+            "stopped_at_budget": budget.is_set(),
         }
     )
     return stats
