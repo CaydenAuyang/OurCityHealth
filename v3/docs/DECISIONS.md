@@ -1184,6 +1184,14 @@ One list item, four sentences: most cities have no news line because of this che
 
 The page says nothing about a fix, a rerun or the rules that were tried or priced. None of that is decided, and a test fails if those words appear.
 
+### 2026-12-12: A city with no publisher sections does not say its labels were checked against them
+
+Found while reading the Tunis pages. The "How we know" text on every issue page said the labels were "checked by three independent models and against publishers' own sections". That second check compares a label with the section a story's address names. In Ciudad Juárez and Tunis no address names one (`reference_sections.n_with_section` is 0 in both validation files), so nothing was compared there and the sentence was not true for those two cities. The same words were in each validation file's note, which the technical methods page prints, and in the news files' provenance note.
+
+Now the page says the check was made only where at least one story was matched, and otherwise says: "The labels are usually also checked against publishers' own sections, but no story here could be matched to one." The validation note is written the same way by the build, and the provenance note says "where an address names one". A test failed first on the old data. No figure and no gate result changed; 18 data files changed in their notes only.
+
+The pages give no sample size and say nothing of language groups. Tunis publishes with an English-language group scored on 170 items, and the gates set no minimum (an open item from the break pass, for Cayden). Nothing on the Tunis pages words that group as well sampled. The agreement figure on an issue page is the one for the city's largest language sample, as on every other city's pages.
+
 ### 2026-12-12: Smaller ones
 
 - `status.json` lists news for every city with a row whose news was pulled, so the status page shows a failed city's news as hidden with the check named, not as "no figures".
