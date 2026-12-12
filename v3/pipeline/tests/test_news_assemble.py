@@ -353,32 +353,83 @@ def test_a_rebuild_takes_away_the_files_of_news_that_stopped_passing(
     assert _files(folder) == now
 
 
-def test_writing_removes_only_data_files_the_build_no_longer_makes(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        build, "build_all", lambda: {"cities.json": "{}\n", "news/kept.json": "{}\n"}
-    )
+BUILT = {
+    # First here, as a reminder that the order a build makes its files in is not the order
+    # they may be written in.
+    "manifest.json": json.dumps({"files": {"cities.json": {}, "news/kept.json": {}}}) + "\n",
+    "cities.json": "{}\n",
+    "news/kept.json": "{}\n",
+}
+WROTE_BEFORE = [
+    "news/kept.json",
+    "news/gone.json",
+    "validation/gone.json",
+    "gaps/gone.json",
+    "official/gone/safety.json",
+]
+
+
+def _last_months_folder(tmp_path, also_listed=(), not_listed=()):
+    """A folder as an earlier build left it: its manifest lists what that build wrote."""
     folder = tmp_path / "data"
-    stale = [
-        "news/gone.json",
-        "validation/gone.json",
-        "gaps/gone.json",
-        "official/gone/safety.json",
-    ]
-    mine = ["README.md", "news/notes.txt", "elsewhere/x.json", "news/deeper/x.json"]
-    for rel in ["news/kept.json", *stale, *mine]:
+    for rel in [*WROTE_BEFORE, *not_listed]:
         (folder / rel).parent.mkdir(parents=True, exist_ok=True)
         (folder / rel).write_text("old", encoding="utf-8")
+    listed = {rel: {} for rel in [*WROTE_BEFORE, *also_listed]}
+    (folder / "manifest.json").write_text(json.dumps({"files": listed}), encoding="utf-8")
+    return folder
+
+
+def test_writing_removes_only_what_an_earlier_build_wrote_and_this_one_does_not(
+    tmp_path, monkeypatch
+):
+    """The build deletes a file only when the folder's own manifest says an earlier build
+    wrote it, its path is of a kind the contract knows, and this build did not make it."""
+    monkeypatch.setattr(build, "build_all", lambda: dict(BUILT))
+    # Fits the contract's pattern, but no build wrote it: someone put it there.
+    mine = ["README.md", "news/notes.txt", "elsewhere/x.json", "news/planted.json"]
+    # Listed by a damaged or hand-edited manifest: not of a kind the contract knows.
+    outside = tmp_path / "outside.json"
+    outside.write_text("old", encoding="utf-8")
+    folder = _last_months_folder(
+        tmp_path, also_listed=["../outside.json", str(outside), "elsewhere/x.json"], not_listed=mine
+    )
 
     written = build.write_all(folder)
 
-    assert {"cities.json", "news/kept.json"} <= set(written)
+    assert {"cities.json", "news/kept.json", "manifest.json"} <= set(written)
     assert (folder / "news" / "kept.json").read_text(encoding="utf-8") == "{}\n"
-    for rel in stale:
+    for rel in WROTE_BEFORE[1:]:
         assert not (folder / rel).exists(), rel
     assert not (folder / "official" / "gone").exists(), "a city folder left empty goes too"
-    # A file the contract does not know is not the build's to delete: the validator names it.
     for rel in mine:
         assert (folder / rel).read_text(encoding="utf-8") == "old", rel
+    assert outside.read_text(encoding="utf-8") == "old"
+
+
+def test_a_write_that_stops_before_the_end_is_put_right_by_the_next_run(tmp_path, monkeypatch):
+    """The manifest is the record of what to clear away, so it is replaced last. A run that
+    stops anywhere before that leaves the old record in place for the next run to use."""
+    monkeypatch.setattr(build, "build_all", lambda: dict(BUILT))
+    folder = _last_months_folder(tmp_path)
+    old_manifest = (folder / "manifest.json").read_text(encoding="utf-8")
+    real = type(folder).write_text
+
+    def full_disk(self, *args, **kwargs):
+        if self.name == "kept.json":
+            raise OSError(28, "No space left on device")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(type(folder), "write_text", full_disk)
+    with pytest.raises(OSError, match="No space left"):
+        build.write_all(folder)
+    assert (folder / "manifest.json").read_text(encoding="utf-8") == old_manifest
+
+    monkeypatch.setattr(type(folder), "write_text", real)
+    build.write_all(folder)
+    assert (folder / "manifest.json").read_text(encoding="utf-8") == BUILT["manifest.json"]
+    for rel in WROTE_BEFORE[1:]:
+        assert not (folder / rel).exists(), rel
 
 
 def test_a_city_with_a_row_and_no_issue_kept_keeps_its_passing_gate_and_no_file(
