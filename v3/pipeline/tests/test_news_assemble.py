@@ -22,6 +22,7 @@ from och_pipeline.periods import add_months
 from och_pipeline.study import build
 
 STUDY = {c["id"] for c in config.load("cities")["cities"]}
+LABELED_CITIES = publish.labeled_cities  # the function itself; one fixture below stands in for it
 
 
 def doc(built, name):
@@ -68,8 +69,11 @@ def test_the_row_says_what_the_news_file_says(built):
             # Nothing is published from a pull that failed: no issues, no area, only the gate.
             assert voice["published"] is False and voice["issues_published"] == [], cid
             assert voice["issues_with_data"] == [] and voice["area"] is None, cid
-            if "gate" in voice:
-                assert voice["gate"]["passes"] is False, cid
+            if "gate" in voice and voice["gate"]["passes"]:
+                # A city can pass the gate and keep no issue: then the pull holds no issue
+                # to publish for it, and that is why it has no file.
+                pulled = publish.load_city(cid, contract.VERSION)["news"]
+                assert not any(c["published"] for c in pulled["categories"].values()), cid
 
 
 def test_a_city_with_no_official_data_has_a_row_only_for_published_news(built):
@@ -227,6 +231,7 @@ def made_up(monkeypatch):
             study_ids={"new-york"},
         )
 
+    run.meta = meta
     return run
 
 
@@ -393,3 +398,56 @@ def test_a_city_with_a_row_and_no_issue_kept_keeps_its_passing_gate_and_no_file(
         "freshness": out["status"]["berlin"]["freshness"],
     }
     assert "berlin" not in out["summary"]["published"]
+
+
+# ------------------------------------------------------------------ a kept pull that is not whole
+
+
+def test_a_city_the_pull_lists_twice_is_one_city(made_up, monkeypatch):
+    """Listed twice, a city would be counted twice in the figures the limits page quotes and
+    given two rows, so two pages at one address."""
+    made_up.meta["cities_labeled"].append("lviv")
+    made_up.meta["cities_tried"].append("madrid")
+    monkeypatch.setattr(publish, "labeled_cities", LABELED_CITIES)
+    out = made_up()
+    assert [c.id for c in out["new_cities"]] == ["lviv"]
+    s = out["summary"]
+    assert (s["cities_with_a_panel"], s["cities_labeled"]) == (7, 6)
+    assert (s["cities_checked"], s["cities_passing_about_city"]) == (5, 3)
+    assert s["published"] == ["berlin", "lviv", "new-york"] and s["cities_published"] == 3
+
+
+def test_the_validator_catches_a_city_with_two_rows(data_dir, tmp_path):
+    folder = tmp_path / "data"
+    shutil.copytree(data_dir, folder)
+    cities = jsonio.read(folder / "cities.json")
+    twice = cities["cities"][-1]["id"]
+    cities["cities"].append(copy.deepcopy(cities["cities"][-1]))
+    jsonio.write(folder / "cities.json", cities)
+    assert f"cities.json: {twice} has more than one row" in contract.validate_dir(folder)
+
+
+@pytest.mark.parametrize("name", ["counts.csv.gz", "volume.csv.gz"])
+def test_a_labeled_city_with_no_rows_in_a_kept_file_stops_the_build(monkeypatch, name):
+    """A file that was created and never filled reads as a good file with no rows. Without
+    this stop every city would quietly fail its gate and the build would take all news away."""
+    publish.clear_cache()
+    cid = sorted(publish.labeled_cities())[0]
+    reader = {"counts.csv.gz": "_counts_by_city", "volume.csv.gz": "_volume_by_city"}[name]
+    monkeypatch.setattr(publish, reader, lambda: {})
+    with pytest.raises(SystemExit, match=name.replace(".", r"\.")):
+        publish.load_city(cid, contract.VERSION)
+
+
+@pytest.mark.parametrize("share", [1.7, -0.1, float("nan"), "0.99", True])
+def test_an_about_city_share_that_is_not_a_share_stops_the_build(monkeypatch, share):
+    """The gate asks whether the share is at least its line. A value that cannot be a share
+    (above one, not a number) must not be put to it: 1.7 would pass."""
+    publish.clear_cache()
+    real = publish._json
+    scores = dict(real("scores.json"))
+    cid = sorted(scores)[0]
+    scores[cid] = {**scores[cid], "share_about_city": share}
+    monkeypatch.setattr(publish, "_json", lambda n: scores if n == "scores.json" else real(n))
+    with pytest.raises(SystemExit, match="share_about_city"):
+        publish.load_city(cid, contract.VERSION)

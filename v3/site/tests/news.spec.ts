@@ -145,6 +145,12 @@ for (const c of NEWS_ONLY) {
         await expect(page.locator('.chart')).toHaveCount(0);
         await expect(page.locator('.ihead__line')).toHaveCount(0);
         await expect(page.locator('main [data-trace^="news/"][data-trace*="/share/"]')).toHaveCount(0);
+        // What a search result or a shared link says about the page: no figures promised that the page does not draw.
+        for (const sel of ['meta[name="description"]', 'meta[property="og:description"]']) {
+          const said = await page.locator(sel).getAttribute('content');
+          expect(said, sel).not.toMatch(/how much|month by month/);
+          expect(said, sel).toBe(`${issueName(id)} in ${c.name}: news about it is not shown here.`);
+        }
       });
     }
   });
@@ -190,13 +196,22 @@ test.describe('news that did not pass', () => {
     await expect(page.locator('main a[href$="/limits/#about-the-city"]')).toHaveCount(1);
   });
 
-  test('the status page lists failed news as a failed check, not as no figures', async ({ page }) => {
+  test('the status page lists failed news as hidden by a failed check: not as no figures, and not as a check still open', async ({ page }) => {
     await page.goto('/status/');
+    // The checks on news are final ahead of the rest (methods.json gates.news.frozen). A news line
+    // that failed one is hidden for good, so the grid must not say its check is still open.
+    const final = METHODS.gates_frozen || METHODS.gates.news.frozen;
     for (const c of NEWS_FAILED.slice(0, 5)) {
       const row = page.locator('.st-table tbody tr', { has: page.locator(`th a[href$="/${c.id}/"]`) });
       // The two last cells are news and search.
-      await expect(row.locator('td').nth(-2).locator('.st')).toHaveClass(/st--open/);
+      const cell = row.locator('td').nth(-2).locator('.st');
+      await expect(cell).toHaveClass(final ? /st--hidden/ : /st--open/);
+      await expect(cell).toHaveText(final ? 'Hidden: a check failed' : 'Check still open');
     }
+    // Every mark the grid uses is in the key, with the same words.
+    const marks = (sel: string) => page.locator(sel).evaluateAll((els) => [...new Set(els.map((el) => `${[...el.classList].find((k) => k.startsWith('st--'))}: ${(el.textContent ?? '').trim()}`))].sort());
+    const keyed = await marks('.st-key .st');
+    for (const used of await marks('.st-table td .st')) expect(keyed).toContain(used);
   });
 });
 
