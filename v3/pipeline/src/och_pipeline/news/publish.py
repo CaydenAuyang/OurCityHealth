@@ -656,7 +656,12 @@ def hold_inputs(inputs: Path, excludes: dict[str, set[str]]) -> list[str]:
     working files. Returns the cities changed; a second run changes nothing.
 
     The panel is what says an outlet is still to be taken out, so it is rewritten last: a
-    run stopped anywhere before that is done again in full by the next one."""
+    run stopped anywhere before that is done again in full by the next one.
+
+    The files are left as the build would write them for the same panels. The build lists a
+    city as labeled only while it has counts, so a city whose every outlet is gone leaves
+    that list; the data build reads a labeled city with no rows as a pull that is not whole.
+    That part is checked on every run, so files an earlier hold left are put right."""
     panels = json.loads((inputs / "panels.json").read_text(encoding="utf-8"))
     gone: dict[str, set[str]] = {}
     for city, hosts in excludes.items():
@@ -666,17 +671,25 @@ def hold_inputs(inputs: Path, excludes: dict[str, set[str]]) -> list[str]:
         if ids:
             gone[city] = ids
             panels[city] = [o for o in outs if o["id"] not in ids]
-    if not gone:
-        return []
 
     def keep(r: dict) -> bool:
         return r["outlet"] not in gone.get(r["city"], ())
 
-    for name, header in (
-        ("counts.csv.gz", ["city", "outlet", "month", "category", "n"]),
-        ("volume.csv.gz", ["city", "outlet", "month", "n_pulled", "n_after_filter"]),
+    counts = [r for r in _read_gz(inputs / "counts.csv.gz") if keep(r)]
+    meta = json.loads((inputs / "meta.json").read_text(encoding="utf-8"))
+    with_counts = {r["city"] for r in counts}
+    labeled = [c for c in meta["cities_labeled"] if c in with_counts]
+    if not gone:
+        if labeled != meta["cities_labeled"]:
+            meta["cities_labeled"] = labeled
+            (inputs / "meta.json").write_text(dumps(meta), encoding="utf-8")
+        return []
+
+    volume = [r for r in _read_gz(inputs / "volume.csv.gz") if keep(r)]
+    for name, header, rows in (
+        ("counts.csv.gz", ["city", "outlet", "month", "category", "n"], counts),
+        ("volume.csv.gz", ["city", "outlet", "month", "n_pulled", "n_after_filter"], volume),
     ):
-        rows = [r for r in _read_gz(inputs / name) if keep(r)]
         with gzip.open(inputs / name, "wt", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(header)
@@ -693,8 +706,8 @@ def hold_inputs(inputs: Path, excludes: dict[str, set[str]]) -> list[str]:
     scores = json.loads((inputs / "scores.json").read_text(encoding="utf-8"))
     for city in gone:
         scores.pop(city, None)
-    meta = json.loads((inputs / "meta.json").read_text(encoding="utf-8"))
-    meta["labeling"]["items_labeled"] = sum(int(r["n"]) for r in _read_gz(inputs / "counts.csv.gz"))
+    meta["cities_labeled"] = labeled
+    meta["labeling"]["items_labeled"] = sum(int(r["n"]) for r in counts)
     meta["validation_rows"] = [r for r in meta.get("validation_rows", []) if keep(r)]
     (inputs / "scores.json").write_text(dumps(scores), encoding="utf-8")
     (inputs / "meta.json").write_text(dumps(meta), encoding="utf-8")
