@@ -952,42 +952,149 @@ def step_score(args) -> None:
     tmp.replace(path)
 
 
+def _fetch_once(c: dict, name: str) -> Path:
+    """A BigQuery table as a file in the working folder, downloaded once (listing rows is not
+    billed). It is written beside the final name and moved in when complete: a download that
+    stops halfway closes its file cleanly, and part of a table must not pass for all of it."""
+    path = WORK / f"{name}.csv.gz"
+    if not path.exists():
+        part = path.with_name(path.name + ".part")
+        try:
+            n = bq_client(c).download(table(c, name), part)
+            part.replace(path)
+        finally:
+            part.unlink(missing_ok=True)
+        print(f"downloaded {n} rows of {name}")
+    return path
+
+
+def _flag_rows(path: Path, flags: dict):
+    """Reads a flag file row by row: fills ``flags`` with (D1, D2) per (city, item id) and
+    yields each row's numbers for ``pilot.tally_flags``."""
+    spelled = {"true": True, "1": True, "false": False, "0": False}
+    for r in read_csv_gz(path):
+        vals = []
+        for col in ("d1", "d2", "no_match"):
+            word = str(r[col]).strip().lower()
+            if word not in spelled:
+                raise SystemExit(
+                    f"{path.name}: {col} is {r[col]!r} for {r['city']}; expected True or False"
+                )
+            vals.append(spelled[word])
+        # Items are named by city and address, as step_extract names them.
+        flags[(r["city"], item_id(f"{r['city']}|{r['akey']}"))] = (vals[0], vals[1])
+        yield int(r["n_city_level"]), int(r["n_in_city"]), *vals
+
+
+def _by_city(counter: Counter) -> str:
+    return ", ".join(f"{city}: {n}" for city, n in sorted(counter.items()))
+
+
 def step_pilot(args) -> None:
     """The location-rule pilot (DECISIONS.md, News, 2026-12-12): both checks for rules D1 and
-    D2 on the coded validation sample. Reads the flags BigQuery wrote (``pilot_d_flags_{tag}``,
-    downloaded once; listing rows is not billed) and the coders' answers in ``work/news``.
-    Writes ``docs/news/pilot_d_{tag}.json`` (counts only)."""
+    D2 on the coded validation sample, and the gate's count checks under each rule. Reads the
+    flags BigQuery wrote (``pilot_d_flags_{tag}``) and the pull's monthly counts, each
+    downloaded once, and the coders' answers in ``work/news``. Writes
+    ``docs/news/pilot_d_{tag}.json``, this run's rows of ``pilot_d_counts.csv`` and the summary
+    (counts only). Every input is checked before anything is written."""
     from . import pilot  # noqa: PLC0415
 
     c, v = cfg(), cfg()["validation"]
     g = config.load("gates")["news"]
-    flags_path = WORK / f"pilot_d_flags_{args.tag}.csv.gz"
-    if not flags_path.exists():
-        n = bq_client(c).download(table(c, f"pilot_d_flags_{args.tag}"), flags_path)
-        print(f"downloaded {n} flag rows")
-    flags = {}
-    for r in read_csv_gz(flags_path):
-        # Items are named by city and address, as step_extract names them.
-        key = (r["city"], item_id(f"{r['city']}|{r['akey']}"))
-        flags[key] = (r["d1"] == "True", r["d2"] == "True")
+    flags_path = _fetch_once(c, f"pilot_d_flags_{args.tag}")
+    flags: dict = {}
+    tally = pilot.tally_flags(_flag_rows(flags_path, flags))
+    if tally["d1_without_in_city"] or tally["d2_not_as_written"]:
+        raise SystemExit(
+            f"{flags_path.name} does not follow the rules as written: "
+            f"{tally['d2_not_as_written']} rows where d2 is not 'at least two in-city mentions "
+            f"and at least half of the city-level mentions', {tally['d1_without_in_city']} rows "
+            "where d1 is set without an in-city mention. Nothing was written."
+        )
     sample = _validation_sample(args.tag)
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
         for role in v["roles"]
     }
+    # As in step_score: a city is measured only when all three coders have all of its items.
+    unfinished: dict[str, Counter] = defaultdict(Counter)
     for row in sample:
         for role, rows in coder_rows.items():
             got = rows.get(row["item_id"], {})
             row[f"{role}_category"] = got.get("category")
             row[f"{role}_about_city"] = got.get("about_city")
+            if not got.get("category"):
+                unfinished[row["city"]][role] += 1
+    if unfinished:
+        waiting = "; ".join(
+            f"{city} ({', '.join(f'{role} lacks {n}' for role, n in sorted(k.items()))})"
+            for city, k in sorted(unfinished.items())
+        )
+        print(f"left out, coding is unfinished: {waiting}")
+    # Every sampled item has a flag row, so a coded item without one means the join is wrong
+    # or the flags file is incomplete. Counting it as dropped would bend every share.
+    no_flag = Counter(
+        x["city"]
+        for x in sample
+        if x["city"] not in unfinished and (x["city"], x["item_id"]) not in flags
+    )
+    if no_flag:
+        raise SystemExit(
+            f"coded items without a flag row ({_by_city(no_flag)}). "
+            f"Check {flags_path.name}; nothing was written."
+        )
     labeled = _labeled(args.tag)
-    coded = {x["city"] for x in sample if all(x.get(f"{r}_category") for r in v["roles"])}
+    # The count checks, on the items the gate counts. The test cities' kept results come from
+    # the test run (decision of 2026-12-11), so an all-cities run leaves their rows to it.
+    counted = [x for x in labeled if args.tag == "test" or x["city"] not in TEST_CITIES]
+    no_flag = Counter(x["city"] for x in counted if (x["city"], x["item_id"]) not in flags)
+    if no_flag:
+        raise SystemExit(
+            f"labeled items without a flag row ({_by_city(no_flag)}). "
+            f"Check {flags_path.name}; nothing was written."
+        )
+    meta_path = WORK / f"sample_{args.tag}.json"
+    if not meta_path.exists():
+        raise SystemExit(
+            f"{meta_path.name} is missing: it records the caps and the months of the pull, which "
+            "the count checks need. Nothing was written."
+        )
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    available = {
+        (r["city"], r["outlet"], r["month"]): int(r["n_after_filter"])
+        for r in read_csv_gz(_fetch_once(c, f"monthly_{args.tag}"))
+    }
+    caps = meta.get("caps", {})
+    # The pull's months: its own record, or else the months its monthly counts cover.
+    first, last = meta.get("window") or (
+        min(k[2] for k in available),
+        max(k[2] for k in available),
+    )
+    no_cap = sorted({x["city"] for x in counted} - set(caps))
+    no_volume = Counter(
+        x["city"] for x in counted if (x["city"], x["outlet"], x["month"]) not in available
+    )
+    if no_cap or no_volume:
+        raise SystemExit(
+            f"the pull's record does not cover the labeled items: no cap for {no_cap}, items in "
+            f"an outlet-month without a monthly count ({_by_city(no_volume)}). "
+            "Nothing was written."
+        )
+    count_rows = pilot.count_checks(
+        counted,
+        flags,
+        available,
+        caps,
+        panels.months_between(first, last),
+        g["outlets_since"],
+    )
+    coded = {x["city"] for x in sample} - set(unfinished)
     limits = {
         "min_share": g["min_share_about_city"],
         "max_tvd": 0.10,  # fixed before any result (DECISIONS.md, News, 2026-12-12)
         "max_issue_diff": 0.05,
     }
-    out: dict = {"limits": limits, "cities": {}}
+    out: dict = {"limits": limits, "flags": tally, "cities": {}}
     for city in sorted(coded):
         pool = [x for x in labeled if x["city"] == city]
         groups = validation.language_groups(pool, v["min_language_items"])
@@ -1003,16 +1110,39 @@ def step_pilot(args) -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     (DOCS / f"pilot_d_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
     print(f"pilot: {len(out['cities'])} cities scored")
-    merged: dict = {}
-    for f in sorted(DOCS.glob("pilot_d_*.json")):
-        merged.update(json.loads(f.read_text(encoding="utf-8"))["cities"])
+    # This run's count rows replace its cities' rows; other cities' rows stay.
     counts_file = DOCS / "pilot_d_counts.csv"
-    counts = (
-        {r["city"]: r for r in csv.DictReader(counts_file.open(encoding="utf-8"))}
-        if counts_file.exists()
-        else {}
+    counts: dict = {}
+    if counts_file.exists():
+        with counts_file.open(encoding="utf-8", newline="") as fh:
+            counts = {r["city"]: r for r in csv.DictReader(fh)}
+    counts.update(count_rows)
+    tmp = counts_file.with_name(counts_file.name + ".part")
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        w_ = csv.DictWriter(fh, fieldnames=pilot.COUNT_FIELDS, extrasaction="ignore")
+        w_.writeheader()
+        w_.writerows(counts[city] for city in sorted(counts))
+    tmp.replace(counts_file)
+    print(f"count checks: {len(count_rows)} cities")
+    merged: dict = {}
+    tallies: dict = {}
+    for f in sorted(DOCS.glob("pilot_d_*.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        merged.update(doc["cities"])
+        if "flags" in doc:
+            tallies[f.stem.removeprefix("pilot_d_")] = doc["flags"]
+    with counts_file.open(encoding="utf-8", newline="") as fh:
+        counts = {r["city"]: r for r in csv.DictReader(fh)}
+    (DOCS / "pilot_d_summary.md").write_text(
+        pilot.report(
+            merged,
+            counts,
+            flags=tallies,
+            min_outlets=g["min_outlets_every_month"],
+            min_median_items=g["min_median_items_per_month"],
+        ),
+        encoding="utf-8",
     )
-    (DOCS / "pilot_d_summary.md").write_text(pilot.report(merged, counts), encoding="utf-8")
 
 
 STEP_NAMES = [
