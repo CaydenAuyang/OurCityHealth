@@ -41,6 +41,24 @@ const NEWS_UNRUN = CITIES.filter((c) => {
   const failed = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes);
   return !c.voices.news.published && failed.length > 0 && failed.every((k) => k.measured == null);
 });
+/**
+ * News collected, and a check other than the about-the-city one failed on a measured result: too
+ * few outlets in some month, or too few stories in a typical month (cities.json voices.news.gate).
+ */
+const failedOn = (c: City, id: string) => !!c.voices.news.gate?.checks.some((k) => k.id === id && !k.passes && k.measured != null);
+const NEWS_THIN = CITIES.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c) && (c.voices.news.gate?.checks ?? []).some((k) => !k.passes && k.measured != null));
+/** What such a city's page says, by the checks that failed. The words follow the Methods page's. */
+const THIN = (c: City) => {
+  const outlets = failedOn(c, 'outlets');
+  const stories = failedOn(c, 'items');
+  return outlets && stories
+    ? 'Too few local outlets were present in some months, and too few stories were collected in a typical month.'
+    : outlets
+      ? 'Too few local outlets were present in some months.'
+      : stories
+        ? 'Too few stories were collected in a typical month.'
+        : `${c.name}’s news coverage did not pass one of our checks.`;
+};
 /** No news shown, and no about-the-city result to speak of. */
 const NEWS_SILENT = CITIES.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c));
 
@@ -186,7 +204,10 @@ for (const c of NEWS_ONLY) {
         await expect(page.locator('h1')).toHaveText(issueName(id));
         // One sentence with the cause, as an issue with no figures has in any city: no other block on the page.
         // The cause is the check the data says hid it, in words that say what the check found and no more.
-        expect(await text(page, '.ihead__says')).toMatch(new RegExp(`^News about [a-z ]+ is not shown for ${c.name}\\. ${WHY[cause(c, id)]}\\. How news is checked\\. Back to ${c.name}$`));
+        expect(await text(page, '.ihead__says')).toMatch(new RegExp(`^News about [a-z ]+ is not shown for ${c.name}\\. ${WHY[cause(c, id)]}\\. How news is checked\\.$`));
+        // One link in the sentence: the way back to the city is the crumb above the title.
+        await expect(page.locator('.ihead__says a')).toHaveCount(1);
+        await expect(page.locator(`.crumbs a[href$="/${c.id}/"]`)).toHaveText(c.name);
         await expect(page.locator('main h2')).toHaveCount(0);
         await expect(page.locator('.chart')).toHaveCount(0);
         await expect(page.locator('.ihead__line')).toHaveCount(0);
@@ -231,9 +252,62 @@ test.describe('news that did not pass', () => {
     for (const c of NEWS_SILENT.filter((x) => !x.voices.news.gate || aboutCity(x)?.measured == null)) {
       const html = await (await request.get(`/${c.id}/`)).text();
       expect(html, c.id).not.toMatch(/data-news-note|about-the-city check/);
-      // News has its own entry there too, and says only that there are no figures.
-      expect(html, c.id).toMatch(/News<\/dt>\s*<dd[^>]*>No news figures for this city yet\.<\/dd>/);
+      // News has its own entry there too. Where no check has failed on a result, it says only that there are no figures.
+      if (!NEWS_THIN.includes(c)) expect(html, c.id).toMatch(/News<\/dt>\s*<dd[^>]*>No news figures for this city yet\.<\/dd>/);
     }
+  });
+
+  // The status page marks these cities' news "Hidden: a check failed". Their own page used to say
+  // "No news figures for this city yet.", as if nothing had been collected.
+  test('every city whose news failed a counted check says which, once, and links to where the checks are described', async ({ request }) => {
+    test.setTimeout(120000);
+    for (const c of NEWS_THIN) {
+      const html = await (await request.get(`/${c.id}/`)).text();
+      expect(html.match(/data-news-thin/g)?.length, c.id).toBe(1);
+      const line = /<dd data-news-thin[^>]*>(.*?)<\/dd>/s.exec(html)![1];
+      expect(line.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), c.id).toBe(`Not shown. ${THIN(c)} How news is checked.`);
+      expect(line, c.id).toMatch(/href="[^"]*\/methods\/#news-checks"/);
+      expect(html, c.id).not.toMatch(/voice--news/);
+      expect(html, c.id).not.toMatch(/No news figures for this city yet\.|No news or search figures for this city yet\./);
+      // The line gives no figure: the marks are on the Methods page it links to.
+      expect(line.replace(/<[^>]+>/g, ''), c.id).not.toMatch(/\d/);
+    }
+  });
+
+  test('the status page and each city page agree on news that a check hides', async ({ page, request }) => {
+    test.setTimeout(180000);
+    await page.goto('/status/');
+    const hidden = await page.locator('.st-table tbody tr').evaluateAll((rows) =>
+      rows.filter((r) => r.querySelectorAll('td')[r.querySelectorAll('td').length - 2]?.querySelector('.st--hidden')).map((r) => r.querySelector('th a')!.getAttribute('href')!.replace(/\/$/, '').split('/').pop()!),
+    );
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const c of CITIES) {
+      const html = await (await request.get(`/${c.id}/`)).text();
+      const entry = /News<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/s.exec(html)![1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      expect(entry.startsWith('Not shown.'), `${c.id}: ${entry}`).toBe(hidden.includes(c.id));
+    }
+  });
+
+  test('the line for a counted check lands on the paragraph that describes the checks', async ({ page }) => {
+    const c = NEWS_THIN.find((x) => x.voices.official.issues_with_data.length > 0) ?? NEWS_THIN[0];
+    test.skip(!c, 'no city in the data failed a counted news check');
+    await page.goto(`/${c.id}/`, { waitUntil: 'networkidle' });
+    const line = page.locator('.colophon [data-news-thin]');
+    expect(await line.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())).toBe(`Not shown. ${THIN(c)} How news is checked.`);
+    await line.locator('a').click();
+    await expect(page).toHaveURL(/\/methods\/#news-checks$/);
+    await expect(page.locator('#news-checks')).toBeInViewport();
+  });
+
+  test('an issue page of a city whose news failed a counted check says the same, with the same link', async ({ page }) => {
+    const c = NEWS_THIN.find((x) => x.voices.official.issues_with_data.length > 0 && !x.voices.search.issues_with_data.length);
+    test.skip(!c, 'no such city in the data');
+    await page.goto(`/${c!.id}/${c!.voices.official.issues_with_data[0]}/`, { waitUntil: 'networkidle' });
+    const main = await text(page, 'main');
+    expect(main).toContain(`News is not shown. ${THIN(c!)} How news is checked.`);
+    expect(main).not.toMatch(/No news or search figures for this city yet\.|No news figures for this city yet\./);
+    await expect(page.locator('main a[data-news-thin-link]')).toHaveCount(1);
+    await expect(page.locator('main a[data-news-thin-link]')).toHaveAttribute('href', /\/methods\/#news-checks$/);
   });
 
   test('the note reads as one line under what each voice covers, and its link lands on the reason', async ({ page }) => {
@@ -390,6 +464,60 @@ test.describe('the checks on news are final', () => {
       await expect(att.locator('.say [data-turn-go]')).toBeVisible();
     }
   });
+
+  // Cayden, 2026-12-12: "How we know" states the sample size behind each language group, so a
+  // group scored on few stories (Tunis's English group) is seen for what it is. It is read from
+  // the data for every city whose news is shown, whichever cities those are.
+  for (const c of CITIES.filter((x) => x.voices.news.published)) {
+    test(`/${c.id}/ how we know states the sample behind each language group`, async ({ page }) => {
+      const v = read(`validation/${c.id}.json`);
+      const by: Record<string, { n_items: number; decides?: boolean; categories: Record<string, { kappa: number | null }> }> = v.consistency.by_language;
+      const groups = Object.entries(by)
+        .map(([lang, g]) => ({ lang, n: g.n_items, decides: g.decides !== false }))
+        .sort((a, b) => Number(a.lang === 'other') - Number(b.lang === 'other') || b.n - a.n || a.lang.localeCompare(b.lang));
+      expect(groups.length).toBeGreaterThan(0);
+      // The groups make up the sample: the page states both, so they have to add up.
+      expect(groups.reduce((sum, g) => sum + g.n, 0)).toBe(v.sample.n_items);
+      const inWords = (g: { lang: string; n: number }) => (g.lang === 'other' ? (g.n === 1 ? 'another language' : 'other languages') : new Intl.DisplayNames(['en'], { type: 'language' }).of(g.lang)!);
+      for (const g of groups) expect(inWords(g), g.lang).not.toBe(g.lang === 'other' ? '' : g.lang);
+
+      const id = c.voices.news.issues_published[0];
+      await page.goto(`/${c.id}/${id}/`, { waitUntil: 'networkidle' });
+      const front = NEWS_ONLY.includes(c) ? page.locator('.ihead__says .say') : page.locator('.att', { has: page.locator('.mark--news') }).locator('.say');
+      await front.locator('[data-turn-go]').click();
+      const how = await text(page, '#news-how');
+      const total = formatNumber(v.sample.n_items, 0);
+      const said =
+        groups.length === 1
+          ? `The models checked ${total} stories here${groups[0].lang === 'other' ? '' : `, all in ${inWords(groups[0])}`}.`
+          : `The models checked ${total} stories here: ${listed(groups.map((g) => `${formatNumber(g.n, 0)} in ${inWords(g)}`))}.`;
+      expect(how).toContain(said);
+      // Each count is the stored one.
+      await expect(page.locator(`#news-how [data-trace="validation/${c.id}.json#/sample/n_items"]`)).toHaveText(total);
+      // With one group the total is that group's count, said once.
+      if (groups.length > 1) for (const g of groups) await expect(page.locator(`#news-how [data-trace="validation/${c.id}.json#/consistency/by_language/${g.lang}/n_items"]`)).toHaveText(formatNumber(g.n, 0));
+
+      // The agreement figure is the lowest among the groups large enough to decide, and the page says whose it is.
+      const cat = read(`news/${c.id}.json`).categories[id].validation;
+      const deciding = groups.filter((g) => g.decides);
+      const aside = groups.filter((g) => !g.decides);
+      if (typeof cat.kappa === 'number' && cat.kappa_retest == null) {
+        expect(cat.kappa).toBeCloseTo(Math.min(...deciding.map((g) => by[g.lang].categories[id].kappa ?? NaN)), 6);
+        const k = formatNumber(cat.kappa, 2);
+        const scale = 'on a scale where one is full agreement.';
+        const agreement =
+          deciding.length > 1
+            ? `Agreement is worked out for ${listed(deciding.map(inWords))} separately, and the ${deciding.length === 2 ? 'lower' : 'lowest'} for this issue is ${k} ${scale}`
+            : aside.length
+              ? `Agreement is worked out on the stories in ${inWords(deciding[0])}, and for this issue it is ${k} ${scale}`
+              : `Their agreement for this issue here is ${k} ${scale}`;
+        expect(how).toContain(aside.length ? `${agreement} Other languages have too few stories in the city’s news to decide.` : agreement);
+      }
+      // Turned over, the words are inside the window: the reader can read them and get back.
+      const back = page.locator(`#news-how [data-turn-go]`).last();
+      await expect(back).toBeInViewport();
+    });
+  }
 
   test('a figure shown beside a mark keeps enough places to stay on its own side of it', () => {
     expect(placesBeside(0.9338, 0.8)).toBe(2);
