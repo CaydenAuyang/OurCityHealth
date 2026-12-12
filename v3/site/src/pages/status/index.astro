@@ -5,7 +5,7 @@ import '../../styles/page.css';
 import PageHead from '../../components/PageHead.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { loadStatus, type StatusCell } from '../../lib/data';
+import { loadMethods, loadStatus, type StatusCell } from '../../lib/data';
 import { periodLabel } from '../../lib/format';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -20,8 +20,14 @@ const day = (t: { text: string }) => {
   return d ? `${Number(d)} ${periodLabel(`${y}-${String(mo).padStart(2, '0')}`)}` : periodLabel(t.text);
 };
 const voiceName: Record<string, string> = { official: 'Official figures', news: 'Local news', search: 'Searches' };
-const mark = (x?: StatusCell) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : 'open');
-const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: s.gatesFrozen ? 'Hidden: a check failed' : 'Check still open' };
+// A voice that is not shown is hidden for good once its checks are final, and still open until
+// then. The checks on news are final ahead of the rest (methods.json gates.news.frozen), so news
+// that failed one is never called open.
+const newsFinal = s.gatesFrozen || loadMethods().newsFrozen;
+const mark = (x?: StatusCell, final = s.gatesFrozen) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : final ? 'hidden' : 'open');
+const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: 'Check still open', hidden: 'Hidden: a check failed' };
+// The key names the marks the grid uses: nothing is open once every check is final, and nothing is hidden by a check before any is.
+const keyed = ['shown', ...(s.gatesFrozen ? [] : ['open']), ...(newsFinal ? ['hidden'] : []), 'stale', 'none'];
 ---
 
 <Base title="Status" description="Which voices are shown for each city, which checks are still open, and which official series are past their expected update.">
@@ -30,7 +36,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
     <PageHead title="Status" lines={false} fill={false}>
       {s.asOf ? (<>Figures as of <span data-trace={s.asOf.ptr}>{day(s.asOf)}</span>{s.dataVersion && (<>, data version <Traced t={s.dataVersion} /></>)}. </>) : ''}
       What is shown for each city: official figures by issue, then news and search for the city as a whole.{' '}
-      <span class="st-key"><span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span></span>
+      <span class="st-key">{keyed.map((k, i) => (<>{i > 0 && ' '}<span class={`st st--${k}`}>{word[k]}</span></>))}</span>
     </PageHead>
 
     <section class="st-all" aria-labelledby="all-h">
@@ -57,7 +63,7 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
                     const k = mark(c.official.find((x) => x.issue === i.id));
                     return <td><span class={`st st--${k}`}><span class="visually-hidden">{word[k]}</span></span></td>;
                   })}
-                <td><span class={`st st--${mark(c.news)}`}><span class="visually-hidden">{word[mark(c.news)]}</span></span></td>
+                <td><span class={`st st--${mark(c.news, newsFinal)}`}><span class="visually-hidden">{word[mark(c.news, newsFinal)]}</span></span></td>
                 <td><span class={`st st--${mark(c.search)}`}><span class="visually-hidden">{word[mark(c.search)]}</span></span></td>
               </tr>
             ))}
@@ -231,6 +237,10 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
   }
   .st--open::before {
     background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+  }
+  /* Hidden by a failed check: an empty ring with a bar through it. */
+  .st--hidden::before {
+    background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat;
   }
   .st--stale::before {
     border-color: var(--gap-text);

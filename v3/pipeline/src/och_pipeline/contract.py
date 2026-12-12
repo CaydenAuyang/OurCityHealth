@@ -1066,6 +1066,10 @@ def validate_dir(data_dir: Path) -> list[str]:
     if "cities.json" not in docs:
         return problems
     issues = {i["id"]: i for i in config.issues()}
+    ids = [city["id"] for city in docs["cities.json"]["cities"]]
+    # One row for a city: two would be two pages at one address.
+    for cid in sorted({cid for cid in ids if ids.count(cid) > 1}):
+        problems.append(f"cities.json: {cid} has more than one row")
     for city in docs["cities.json"]["cities"]:
         cid = city["id"]
         # A city carries the files of a voice only when that voice has data for it (1.2).

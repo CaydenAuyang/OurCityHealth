@@ -42,7 +42,10 @@ const loneReading = lone && attentionReading(lone, issue.about);
 const bare = city.attentionOnly && !lone;
 // A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
 const title = titleT?.text ?? (alone || (city.attentionOnly && !lone) ? issue.name : lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : `${issue.name} in the news and in search`);
-const about = city.attentionOnly
+// What a search result or a shared link says of the page. A page that draws nothing promises no figures.
+const about = bare
+  ? `${issue.name} in ${city.name}: ${loneKind === 'news' ? 'news about it is not shown here' : loneKind === 'search' ? 'searches about it are not shown here' : 'no figures are shown here yet'}.`
+  : city.attentionOnly
   ? `${issue.name} in ${city.name}: ${loneKind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
   : `${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');

@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         # Named in the log, so a refresh says what a build took away.
         gone = sorted(set(before) - set(written))
         if gone:
-            print(f"removed {len(gone)} files this build no longer makes: {', '.join(gone)}")
+            print(f"removed {len(gone)} file(s) this build no longer makes: {', '.join(gone)}")
         return 0
     if args.cmd == "news":
         return news_run.main(args)

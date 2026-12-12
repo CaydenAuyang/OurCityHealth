@@ -88,8 +88,33 @@ def clear_cache() -> None:
 
 
 def labeled_cities() -> list[str]:
-    """Every city the kept pull labeled, in the pull's own order. Empty with no pull."""
-    return list(_json("meta.json")["cities_labeled"]) if available() else []
+    """Every city the kept pull labeled, once each, in the pull's own order. Empty with no
+    pull."""
+    return list(dict.fromkeys(_json("meta.json")["cities_labeled"])) if available() else []
+
+
+def _whole(city_id: str, counts: dict, volume: dict, city_val: dict | None) -> None:
+    """Stop on a kept pull that is not whole for a city it says it labeled.
+
+    A counts or volume file that was created and never filled reads as a good file with no
+    rows: every city would fail its gate and the build would quietly take all news away. And
+    the gate asks only whether the share about the city reaches its line, so a value that
+    cannot be a share has to be turned away here, before the gate sees it.
+    """
+    for name, rows in (("counts.csv.gz", counts), ("volume.csv.gz", volume)):
+        if not rows:
+            raise SystemExit(
+                f"news inputs: meta.json lists {city_id} as labeled, but {name} has no rows "
+                "for it. The kept pull is not whole (an empty or cut-off file?). Restore "
+                "inputs/news/ from the last commit or run `news build` again."
+            )
+    share = (city_val or {}).get("share_about_city")
+    is_number = isinstance(share, int | float) and not isinstance(share, bool)
+    if share is not None and not (is_number and 0 <= share <= 1):
+        raise SystemExit(
+            f"news inputs: scores.json gives {city_id} a share_about_city of {share!r}, which "
+            "is not a share between 0 and 1. Run `news score` again."
+        )
 
 
 def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
@@ -106,6 +131,7 @@ def load_city(city_id: str, contract_version: str) -> dict[str, dict] | None:
     gcfg = config.load("gates")
     issues = config.issues()
     city_val = scores.get(city_id)
+    _whole(city_id, counts, volume, city_val)
     news = B.build_news(
         city_id=city_id,
         contract_version=contract_version,

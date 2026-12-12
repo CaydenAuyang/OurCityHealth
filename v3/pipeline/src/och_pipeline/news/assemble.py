@@ -106,8 +106,9 @@ def build_all(
     out["summary"] = {
         "window": list(meta["window"]),
         "retrieved_between": list(meta["retrieved_between"]),
-        "cities_with_a_panel": len(meta["cities_tried"]),
-        "cities_labeled": len(meta["cities_labeled"]),
+        # Counted once each, however the pull lists them.
+        "cities_with_a_panel": len(set(meta["cities_tried"])),
+        "cities_labeled": len(set(meta["cities_labeled"])),
         "cities_checked": checked,
         "cities_passing_about_city": passing,
         "cities_published": len(published),

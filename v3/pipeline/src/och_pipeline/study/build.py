@@ -972,10 +972,13 @@ def write_all(out_dir: Path) -> list[str]:
         if rel in texts:
             continue
         path = out_dir / rel
-        path.unlink()
+        path.unlink(missing_ok=True)  # another build over the same folder may have been first
         # A city's folder of official files goes with its last file.
-        if path.parent != out_dir and not any(path.parent.iterdir()):
-            path.parent.rmdir()
+        if path.parent != out_dir:
+            try:
+                path.parent.rmdir()
+            except OSError:
+                pass  # not empty, or already gone
     from .. import contract
 
     schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
