@@ -181,3 +181,60 @@ test.describe('launch wording', () => {
     for (const p of ['/methods/', '/about/']) expect(text(await (await request.get(p)).text())).not.toContain('before any city was scored');
   });
 });
+
+// The break pass on the launch fixes (2026-12-13). Each sentence below was false, or said more
+// than a data file holds, in some state of today's data: with the gates open or frozen.
+test.describe('launch wording, break pass', () => {
+  const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+  test("the front door's story counts the staves its city's page draws", async ({ request }) => {
+    // Once the gates are frozen New York's Education has no line, so its page draws eight staves, not nine.
+    const front = await (await request.get('/')).text();
+    const said = text(front)
+      .replace(/&#39;/g, "'")
+      .match(/(\w+) staves like this one, on one line of time, make (.+?)'s score/);
+    expect(said, 'the story names its city and counts its staves').not.toBeNull();
+    const city = CITIES.find((c) => c.name === said![2]);
+    expect(city, said![2]).toBeDefined();
+    const staves = new Set((await (await request.get(`/${city!.id}/`)).text()).match(/data-stave="[^"]+"/g) ?? []).size;
+    expect(WORDS.indexOf(said![1].toLowerCase()), `${city!.name}'s page draws ${staves} staves`).toBe(staves);
+    // The small score beside the words has a row for each stave, the open one included, and no empty row.
+    expect((front.match(/class="story__row[ "]/g) ?? []).length + 1).toBe(staves);
+  });
+
+  test('a page for an issue with no official measure never says official figures are yet to come', async ({ request }) => {
+    // Governance is followed through attention only, in every city: "No official figures for governance in … yet" promises a measure that is not planned.
+    const wrong: string[] = [];
+    for (const c of CITIES) {
+      for (const i of ISSUES.filter((x) => !x.voices.includes('official'))) {
+        const res = await request.get(`/${c.id}/${i.id}/`);
+        if (res.status() !== 200) continue;
+        if (/No official figures? for /.test(text(await res.text()))) wrong.push(`/${c.id}/${i.id}/`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  test('outlets with no story in the checked sample are named for that, and for no cause the data does not hold', async ({ request }) => {
+    // sample.by_outlet counts each outlet's stories in the sample. It does not say why an outlet has
+    // none: a page that could not be read is one way, the order of the draw is another.
+    let seen = 0;
+    for (const c of CITIES) {
+      const n = voice('news', c.id);
+      const by = has(`validation/${c.id}.json`) ? read(`validation/${c.id}.json`).sample?.by_outlet : undefined;
+      if (!n || !by || !n.panel.outlets.some((o: { id?: string }) => o.id && !(by[o.id] > 0))) continue;
+      for (const path of [`/${c.id}/`, ...ISSUES.map((i) => `/${c.id}/${i.id}/`)]) {
+        const res = await request.get(path);
+        if (res.status() !== 200) continue;
+        const html = await res.text();
+        if (!html.includes('data-unread')) continue;
+        seen += 1;
+        const t = text(html);
+        expect(t, path).not.toMatch(/could be read for that sample|could read none from/);
+        // On the city page the sentence follows the count of outlets, as a sentence of its own.
+        expect(t, path).not.toMatch(/local outlets? The /);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+});
