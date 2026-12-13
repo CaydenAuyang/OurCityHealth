@@ -1668,6 +1668,16 @@ Still open:
 - The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
 - No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
 
+### 2026-12-13: The front door story on small phones, and what the break pass changed
+
+The design recheck of the launch fixes asked for 24 px or more between "Choose a city" and the small score's year labels at 320x568 and 360x640 as well. The fix (search thread): the link's paragraph sits closer under the last words, and under 23rem the story's words are 16 px and their row takes 36svh instead of 33svh. Gaps 26 and 52 px there; the larger sizes gain 8 px.
+
+The break pass measured every story step at 22 window sizes, with v3 beside it. The fix was better than v3 at every size, but it keys on width and the gap depends on height. A phone wider than 23rem with a short window kept the tight layout: an iPhone SE in Safari with its bars shown (375x548) cleared the labels by 1 px, 375x600 by 15 px, and a small Android phone in Chrome (360x560) by 23 px. On a short window the words' row is held at its 11.5rem minimum, so the fraction of the window does not help.
+
+What changed: the 16 px words and the 36svh row now apply on any phone up to 30rem wide whose window is at most 40rem tall, as well as under 23rem, and the row's minimum there is 12.75rem (36svh of 568 px), so the words never get less room than on the 320x568 phone the design was checked at. Gaps are now 26 px or more at every size measured, from 320x480 to 1366x657 and in landscape; the sizes the design recheck measured are unchanged (26, 52, 35, 63, 45, 55, 71 px). The gap test covers 375x548, 360x560, 375x600 and 414x640 as well.
+
+Not checked: a real phone, Safari's own engine (svh with its bars hidden and shown), and Lighthouse on the front door.
+
 ### 2026-12-13: A page whose official series could not be collected, with nothing drawn, is the plain page
 
 The design rescore for launch (`art-direction/launch/RESCORE.md`) found `/london/health/` over the first-screen limit: ten blocks at 390 by 660 by the page tests' count, five allowed. Its official series could not be collected (NHS England's pages answer scripted requests with a browser challenge), and news and search are both hidden by a check, so it drew nothing. It still had the full head, an Attention section with two label-and-sentence pairs, and a Sources section. Every other page with nothing shown is the plain page.
