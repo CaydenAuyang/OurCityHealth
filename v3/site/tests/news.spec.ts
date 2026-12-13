@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, placesBeside } from '../src/lib/format';
+import { listed as hasPage, officialShown } from './state';
 
 // News for every city that passes the news gate: a page for a city shown for its news alone,
 // the one-line note where a city's news failed the about-the-city check, and the limits page's
@@ -25,6 +26,8 @@ interface City {
 }
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../data/${name}`, import.meta.url), 'utf8'));
 const CITIES: City[] = read('cities.json').cities;
+/** The cities with a page: all of them in preview; once the gates are frozen, those with a voice published. */
+const LISTED: City[] = CITIES.filter(hasPage);
 const METHODS = read('methods.json');
 const ISSUES: { id: string; name: string }[] = METHODS.issues;
 const aboutCity = (c: City) => c.voices.news.gate?.checks.find((k) => k.id === 'about_city');
@@ -32,12 +35,12 @@ const aboutCity = (c: City) => c.voices.news.gate?.checks.find((k) => k.id === '
 /** Shown for their news alone: news published, and no official or search figures at all. */
 const NEWS_ONLY = CITIES.filter((c) => c.voices.news.published && !c.voices.official.issues_with_data.length && !c.voices.search.issues_with_data.length);
 /** News collected, sampled, and found to be too little about the city. */
-const NEWS_FAILED = CITIES.filter((c) => {
+const NEWS_FAILED = LISTED.filter((c) => {
   const a = aboutCity(c);
   return !c.voices.news.published && !!a && !a.passes && typeof a.measured === 'number';
 });
 /** News collected, and every check it has not passed has yet to be run: nothing measured has failed. */
-const NEWS_UNRUN = CITIES.filter((c) => {
+const NEWS_UNRUN = LISTED.filter((c) => {
   const failed = (c.voices.news.gate?.checks ?? []).filter((k) => !k.passes);
   return !c.voices.news.published && failed.length > 0 && failed.every((k) => k.measured == null);
 });
@@ -46,7 +49,7 @@ const NEWS_UNRUN = CITIES.filter((c) => {
  * few outlets in some month, or too few stories in a typical month (cities.json voices.news.gate).
  */
 const failedOn = (c: City, id: string) => !!c.voices.news.gate?.checks.some((k) => k.id === id && !k.passes && k.measured != null);
-const NEWS_THIN = CITIES.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c) && (c.voices.news.gate?.checks ?? []).some((k) => !k.passes && k.measured != null));
+const NEWS_THIN = LISTED.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c) && (c.voices.news.gate?.checks ?? []).some((k) => !k.passes && k.measured != null));
 /** What such a city's page says, by the checks that failed. The words follow the Methods page's. */
 const THIN = (c: City) => {
   const outlets = failedOn(c, 'outlets');
@@ -60,7 +63,7 @@ const THIN = (c: City) => {
         : `${c.name}’s news coverage did not pass one of our checks.`;
 };
 /** No news shown, and no about-the-city result to speak of. */
-const NEWS_SILENT = CITIES.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c));
+const NEWS_SILENT = LISTED.filter((c) => !c.voices.news.published && !NEWS_FAILED.includes(c));
 
 const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 const issueName = (id: string) => ISSUES.find((i) => i.id === id)!.name;
@@ -281,7 +284,7 @@ test.describe('news that did not pass', () => {
       rows.filter((r) => r.querySelectorAll('td')[r.querySelectorAll('td').length - 2]?.querySelector('.st--hidden')).map((r) => r.querySelector('th a')!.getAttribute('href')!.replace(/\/$/, '').split('/').pop()!),
     );
     expect(hidden.length).toBeGreaterThan(0);
-    for (const c of CITIES) {
+    for (const c of LISTED) {
       const html = await (await request.get(`/${c.id}/`)).text();
       const entry = /News<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/s.exec(html)![1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
       expect(entry.startsWith('Not shown.'), `${c.id}: ${entry}`).toBe(hidden.includes(c.id));
@@ -289,7 +292,7 @@ test.describe('news that did not pass', () => {
   });
 
   test('the line for a counted check lands on the paragraph that describes the checks', async ({ page }) => {
-    const c = NEWS_THIN.find((x) => x.voices.official.issues_with_data.length > 0) ?? NEWS_THIN[0];
+    const c = NEWS_THIN.find((x) => officialShown(x).length > 0) ?? NEWS_THIN[0];
     test.skip(!c, 'no city in the data failed a counted news check');
     await page.goto(`/${c.id}/`, { waitUntil: 'networkidle' });
     const line = page.locator('.colophon [data-news-thin]');
@@ -300,9 +303,10 @@ test.describe('news that did not pass', () => {
   });
 
   test('an issue page of a city whose news failed a counted check says the same, with the same link', async ({ page }) => {
-    const c = NEWS_THIN.find((x) => x.voices.official.issues_with_data.length > 0 && !x.voices.search.issues_with_data.length);
+    // An issue whose official figure is on the pages, so the page is the issue's own and not the plain one.
+    const c = NEWS_THIN.find((x) => officialShown(x).length > 0 && !x.voices.search.issues_with_data.length);
     test.skip(!c, 'no such city in the data');
-    await page.goto(`/${c!.id}/${c!.voices.official.issues_with_data[0]}/`, { waitUntil: 'networkidle' });
+    await page.goto(`/${c!.id}/${officialShown(c!)[0]}/`, { waitUntil: 'networkidle' });
     const main = await text(page, 'main');
     expect(main).toContain(`News is not shown. ${THIN(c!)} How news is checked.`);
     expect(main).not.toMatch(/No news or search figures for this city yet\.|No news figures for this city yet\./);
@@ -311,7 +315,7 @@ test.describe('news that did not pass', () => {
   });
 
   test('the note reads as one line under what each voice covers, and its link lands on the reason', async ({ page }) => {
-    const c = NEWS_FAILED.find((x) => x.voices.official.issues_with_data.length > 0)!;
+    const c = NEWS_FAILED.find((x) => officialShown(x).length > 0)!;
     await page.goto(`/${c.id}/`, { waitUntil: 'networkidle' });
     const note = page.locator('.colophon [data-news-note]');
     expect(await note.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())).toBe(NOTE(c));
@@ -321,8 +325,8 @@ test.describe('news that did not pass', () => {
   });
 
   test('an issue page of such a city says the same, with the same link', async ({ page }) => {
-    const c = NEWS_FAILED.find((x) => x.voices.official.issues_with_data.length > 0 && !x.voices.search.issues_with_data.length && !x.voices.news.issues_with_data.length)!;
-    await page.goto(`/${c.id}/${c.voices.official.issues_with_data[0]}/`, { waitUntil: 'networkidle' });
+    const c = NEWS_FAILED.find((x) => officialShown(x).length > 0 && !x.voices.search.issues_with_data.length && !x.voices.news.issues_with_data.length)!;
+    await page.goto(`/${c.id}/${officialShown(c)[0]}/`, { waitUntil: 'networkidle' });
     const main = await text(page, 'main');
     expect(main).toContain(`News is not shown. ${c.name}’s news coverage did not pass the about-the-city check. Why that happens.`);
     await expect(page.locator('main a[href$="/limits/#about-the-city"]')).toHaveCount(1);
@@ -340,7 +344,7 @@ test.describe('news that did not pass', () => {
       await expect(newsCell(c)).toHaveText(final ? 'Hidden: a check failed' : 'Check still open');
     }
     // News that failed a counted check (too few outlets or stories) failed on a measured result too.
-    const failedCount = CITIES.filter((c) => !c.voices.news.published && c.voices.news.gate?.checks.some((k) => !k.passes && k.id !== 'about_city' && k.measured != null));
+    const failedCount = LISTED.filter((c) => !c.voices.news.published && c.voices.news.gate?.checks.some((k) => !k.passes && k.id !== 'about_city' && k.measured != null));
     for (const c of failedCount.slice(0, 3)) await expect(newsCell(c)).toHaveClass(final ? /st--hidden/ : /st--open/);
     // A check that has not been run has not failed: where nothing measured failed, the news is not
     // shown and the grid says a check has not been run. Never "check still open", which the launch
@@ -349,7 +353,7 @@ test.describe('news that did not pass', () => {
       await expect(newsCell(c)).toHaveClass(/st--unrun/);
       await expect(newsCell(c)).toHaveText('Not shown: a check not yet run');
     }
-    if (final) for (const c of CITIES.filter((x) => x.voices.news.issues_with_data.length).slice(0, 40)) await expect(newsCell(c)).not.toHaveText('Check still open');
+    if (final) for (const c of LISTED.filter((x) => x.voices.news.issues_with_data.length).slice(0, 40)) await expect(newsCell(c)).not.toHaveText('Check still open');
     // The key holds every mark the grid uses, with the same words, and no mark the grid does not use.
     const marks = (sel: string) => page.locator(sel).evaluateAll((els) => [...new Set(els.map((el) => `${[...el.classList].find((k) => k.startsWith('st--'))}: ${(el.textContent ?? '').trim()}`))].sort());
     expect(await marks('.st-key .st')).toEqual(await marks('.st-table td .st'));

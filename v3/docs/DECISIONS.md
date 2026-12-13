@@ -1229,6 +1229,33 @@ headline finding. Two changes follow on every issue page.
   its own review. Once they are merged as data, the search notes for the economy and the cost of
   living are the place for them, in the same inform-not-claim wording.
 
+### Thread 8, part 12: the page tests hold with the gates open or frozen (2026-12-13)
+
+The launch-freeze rehearsal (top-level `frozen: true`, data and site rebuilt) failed 87 runs of
+17 page tests. Every one assumed open gates: it counted all 131 cities where 125 have a page,
+opened a city or issue page that has none or turns plain once frozen (Gaziantep, Athens, Berlin's
+environment, Amsterdam's environment, Paris's safety), or expected a stave count that drops when a
+failed official series is hidden (New York 9 to 8, London 7 to 5, Hong Kong 9 to 7, Paris 3 to 1).
+No page was wrong in either state.
+
+- `tests/state.ts` reads the state from `cities.json` (`gates_frozen`) and says which cities have a
+  page and which official issues are shown. The tests read their examples from it, so CI checks
+  whichever state the commit holds and the launch commit runs the same suite frozen.
+- Examples that exist in both states are kept where they can be (New York's staves, Paris's yearly
+  line). Where the frozen state has no such page, the test picks one from the data or opens the
+  same element on a page that has it (the keyboard table test opens New York's safety table).
+- Three scenarios cannot happen once frozen, because a series too old to draw fails the freshness
+  check: a city with no line, an issue page with only old figures, and the link out of such a city.
+  Those tests skip with that reason. A new test checks every city returns its page or the 404
+  exactly as `listed` decides and, once frozen, that no city page says it has no line to draw.
+- The stave counts per state are written out with the hidden issues named, not derived, so a
+  change in what the pages draw still fails the test.
+
+Found while doing it, not changed (a page fault, for the data thread): Sofia's safety figure is
+1 every year from 2002 to 2025. A flat line has no spread to draw, so the issue page says "A line
+needs at least two figures since the score begins. There are none that recent here yet", which is
+false (eleven figures since 2015). The value itself looks wrong for a city of Sofia's size.
+
 ### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
 
 - **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
