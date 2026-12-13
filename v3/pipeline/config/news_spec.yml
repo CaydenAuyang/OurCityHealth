@@ -173,3 +173,36 @@ quote:
   draw_items_per_city_month: 1000
   jev_tokens_per_item: 2630
   fetch_pages_per_hour: {mac: 11800, cloud: 27000}
+
+# The tie-break design (Cayden, 2026-12-13 5:51 PM ET; DECISIONS.md, "Tie-break design fixed
+# before any panel answer"). Fixed before any panel answer on a pilot or rebuild item existed:
+# the only panel answers so far are the trial's 20 items. Cayden has not approved a panel run;
+# these settings apply to any run under this design. `tiebreak.check_design` refuses a config
+# that breaks the rules written beside them.
+tie_break:
+  # Read every item, at the effort the trial's rule chose for each (panel_trial.json).
+  always: {ref_a: high, ref_c: high}
+  # Reads only the items below, at Extra: under the trial's rule High did not hold for it
+  # (18 of 20 the same on category, under 19). Whether the pilot also runs it at High is an
+  # open question for Cayden.
+  tie_breaker: {ref_b: xhigh}
+  # Must be every field in reference.fields. A split on a field left out would stay unclear
+  # where the full panel's third answer breaks the tie, so the reference would no longer be
+  # the full panel's. Leaving tone out is a change to reference.fields, Cayden's to make.
+  trigger_fields: [about_city, category, tone]
+  audit:
+    # Of the items that did not trigger, in each city-language group: this share, raised so
+    # the group has at least min_reads_per_group items read by the tie-breaker (all of them
+    # when it has fewer). min_reads_per_group is reference.min_pair_items, so D4's 50-item
+    # line can be met for the pairs with the tie-breaker.
+    rate: 0.10
+    min_reads_per_group: 50
+    # The audit takes the first items in the order sha256("<seed>|<item_id>"): fixed by the
+    # seed and the item ids alone, before any answer.
+    seed: "och-v3-panel-audit-2026-12-13"
+  # Intervals for the pairs with the tie-breaker, alpha and the all-agree share: percentile
+  # bootstrap within strata (group x triggered or audited), at reference interval level.
+  bootstrap:
+    draws: 2000
+    level: 0.95
+    seed: "och-v3-panel-bootstrap-2026-12-13"

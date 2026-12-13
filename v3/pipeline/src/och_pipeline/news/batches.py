@@ -7,18 +7,24 @@ and key come from config; the code names no provider.
 
 State lives in the work folder: one ``batch_<id>.json`` per submitted batch, holding which
 items each request carries, so collecting can be resumed and nothing is labeled twice.
+
+A role's ``effort`` (models.yml), or the one a run passes, goes into every request, as in a
+single request (``models.Client``), and is stored with the batch and on every row collected
+from it. A redirect is followed only to the same host: following one elsewhere would send the
+key in the request's headers to whatever address the reply names.
 """
 
 from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from .coding import parse_array
-from .models import ModelError, key_from_env, messages_body
+from .models import EFFORTS, ModelError, key_from_env, messages_body
 
 MAX_REQUESTS_PER_BATCH = 50_000  # below the API's limit of 100,000 requests
 # The API refuses a batch body over 256 MB; stay well under it. The all-cities run's first
@@ -51,17 +57,40 @@ def _headers(cfg: Mapping, key: str) -> dict:
     }
 
 
+class _SameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to the same scheme and host. The request carries the key in
+    its headers, and the standard handler copies them to wherever the reply points."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if (new.scheme, new.hostname, new.port) != (old.scheme, old.hostname, old.port):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SameHostRedirect)
+
+
 def http(method: str, url: str, headers: dict, body: dict | None = None) -> tuple[int, bytes]:
     data = None if body is None else json.dumps(body).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
+        with _OPENER.open(req, timeout=300) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
 
 
 Http = Callable[[str, str, dict, dict | None], tuple[int, bytes]]
+
+
+def batch_effort(cfg: Mapping, effort: str | None = None) -> str | None:
+    """The effort a batch sends: the run's own setting, else the role's (models.yml), else
+    none. An unknown name stops before anything is sent."""
+    e = effort if effort is not None else cfg.get("effort")
+    if e is not None and e not in EFFORTS:
+        raise ModelError(f"role {cfg.get('role')!r}: unknown effort {e!r}")
+    return e
 
 
 def requests_for(
@@ -71,23 +100,24 @@ def requests_for(
     system: str,
     fmt: Callable[[int, Mapping], str],
     per_request: int,
+    effort: str | None = None,
 ) -> tuple[list[dict], dict[str, list[str]]]:
-    """Batch requests of ``per_request`` items each, and custom_id -> item ids."""
+    """Batch requests of ``per_request`` items each, and custom_id -> item ids. Each request
+    carries the effort ``batch_effort`` picks, in the same field a single request uses."""
+    eff = batch_effort(cfg, effort)
     reqs, owners = [], {}
     for start in range(0, len(items), per_request):
         chunk = items[start : start + per_request]
         cid = f"r{start:08d}-{chunk[0]['item_id']}"
         owners[cid] = [it["item_id"] for it in chunk]
-        reqs.append(
-            {
-                "custom_id": cid,
-                "params": messages_body(
-                    cfg,
-                    system,
-                    "ITEMS\n" + "\n".join(fmt(i + 1, r) for i, r in enumerate(chunk)),
-                ),
-            }
+        params = messages_body(
+            cfg,
+            system,
+            "ITEMS\n" + "\n".join(fmt(i + 1, r) for i, r in enumerate(chunk)),
         )
+        if eff:
+            params["output_config"] = {"effort": eff}
+        reqs.append({"custom_id": cid, "params": params})
     return reqs, owners
 
 
@@ -102,16 +132,21 @@ def submit(
     tag: Mapping[str, str],
     http_fn: Http = http,
     key: str | None = None,
+    effort: str | None = None,
 ) -> list[str]:
     """Submit the items. Returns the batch ids. Items already in a pending or collected
-    batch must be left out by the caller (``pending_item_ids``)."""
+    batch must be left out by the caller (``pending_item_ids``). ``effort`` as in
+    ``requests_for``."""
     if not cfg.get("batch_endpoint"):
         raise ModelError(f"role {cfg.get('role')!r} has no batch_endpoint in models.yml")
     # ``key_env`` can name several variables (models.yml ref_a); the first one set is used.
     key = key if key is not None else key_from_env(cfg.get("key_env"))
     if not key:
         raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
-    reqs, owners = requests_for(items, cfg=cfg, system=system, fmt=fmt, per_request=per_request)
+    eff = batch_effort(cfg, effort)
+    reqs, owners = requests_for(
+        items, cfg=cfg, system=system, fmt=fmt, per_request=per_request, effort=eff
+    )
     ids = []
     for part in split(reqs, max_requests=MAX_REQUESTS_PER_BATCH, max_bytes=MAX_BATCH_BYTES):
         # Each accepted batch is saved before the next is sent, so a failure partway keeps
@@ -135,6 +170,8 @@ def submit(
             "tag": dict(tag),
             "collected": False,
         }
+        if eff:
+            state["effort"] = eff
         work.mkdir(parents=True, exist_ok=True)
         (work / f"batch_{b['id']}.json").write_text(json.dumps(state), encoding="utf-8")
         ids.append(b["id"])
@@ -230,6 +267,7 @@ def collect(
                         **fields,
                         "model_version": msg.get("model", ""),
                         **s["tag"],
+                        **({"effort": s["effort"]} if s.get("effort") else {}),
                         "batch": s["id"],
                     }
                 )
