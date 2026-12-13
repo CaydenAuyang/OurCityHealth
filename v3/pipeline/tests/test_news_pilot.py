@@ -207,6 +207,7 @@ def _pilot_folder(
                     {
                         "item_id": iid,
                         "city": city,
+                        "lang": "eng",
                         "lang_group": "eng",
                         "outlet": "o",
                         "category": "housing",
@@ -591,3 +592,41 @@ def test_a_rerun_estimate_never_falls_below_what_the_sample_already_holds():
                 if not ok:
                     bad.append((r["city"], rule, k, sample, rerun))
     assert not bad
+
+
+# -- break pass on the score fix, carried to the pilot (Dec 13) -----------------------------------
+def test_pilot_counts_a_pruned_language_in_the_small_group(tmp_path, monkeypatch):
+    """Madrid on 2026-12-12: a prune took a language out of the city's labeled items after the
+    draw. The sample rows drawn in that language's group then have no labeled items to be
+    weighted against, and the pilot divided by zero as the score did. They count in the group
+    their language has among the labeled items now, the small-language group."""
+    import json
+
+    run, _, docs, sample = _pilot_folder(tmp_path, monkeypatch)
+    pool = run._labeled("t")
+    for x in pool[4:]:
+        x["lang"] = "spa"  # the city's labeled items are Spanish now, bar the four coded ones
+    assert {r["lang_group"] for r in sample} == {"eng"}  # as drawn, before the prune
+    run.step_pilot(_pilot_args())
+    res = json.loads((docs / "pilot_d_t.json").read_text())["cities"]["x"]
+    assert res["none"]["n_items"] == 4 and res["d1"]["n_kept"] == 3
+
+
+def test_pilot_leaves_out_a_city_whose_sample_is_not_among_the_labeled_items(
+    tmp_path, monkeypatch, capsys
+):
+    """A sample row that is not one of the city's labeled items (the sample and the labels are
+    not from the same pull, or a label was lost) was weighted against items it was not drawn
+    from. The city is left out and named, as `news score` leaves it out, and the other city is
+    still scored."""
+    import json
+
+    run, _, docs, sample = _pilot_folder(tmp_path, monkeypatch, cities=("x", "y"))
+    pool = run._labeled("t")
+    gone = {r["item_id"] for r in sample if r["city"] == "x"}
+    kept = [x for x in pool if x["item_id"] not in gone]
+    monkeypatch.setattr(run, "_labeled", lambda tag: kept)
+    run.step_pilot(_pilot_args())
+    out = capsys.readouterr().out
+    assert "not among the labeled items: x (4 items)" in out
+    assert set(json.loads((docs / "pilot_d_t.json").read_text())["cities"]) == {"y"}
