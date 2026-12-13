@@ -62,9 +62,10 @@ def _no_archive(monkeypatch):
     monkeypatch.setattr(F, "archive_url", lambda url, pdate, get: None)
 
 
-def _name_is_public(monkeypatch, name="news.example.test"):
+def _name_is_public(monkeypatch, name="news.example.test", reachable=True):
     """Let one made-up public name reach this machine's test server, so the tests can tell a
-    public first hop from a private second one. Every other name is looked up as usual."""
+    public first hop from a private second one. Every other name is looked up as usual.
+    ``reachable=False`` leaves the check on the address the connection lands on as it is."""
     real = getattr(F, "_addresses", None)
 
     def addresses(host):
@@ -73,6 +74,8 @@ def _name_is_public(monkeypatch, name="news.example.test"):
         return real(host) if real else []
 
     monkeypatch.setattr(F, "_addresses", addresses, raising=False)
+    if reachable:
+        monkeypatch.setattr(F, "_peer_ok", lambda address: True, raising=False)
     # the name still has to connect to the test server
     import socket
 
@@ -138,6 +141,63 @@ def test_a_public_address_is_allowed(monkeypatch):
     assert not F.allowed("https://news.example.test:port/story")
     monkeypatch.setattr(F, "_addresses", lambda host: [])  # a name that does not resolve
     assert not F.allowed("https://news.example.test/story")
+
+
+# Found by /security-review (2026-12-13): the name that was checked and the name that was
+# connected to could differ, because urllib unescapes a host before it connects.
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://intern%61l.example.test:8080/admin",  # checked as written, fetched as "internal"
+        "http://pub%2elic.example.test/",
+        "http://127.0.0.1@public.example.test/",
+        "http://public.example.test\\@127.0.0.1/",
+        "http://public.example.test :80/",
+        "http://public.example.test\t/",
+    ],
+)
+def test_the_name_checked_is_the_name_connected_to(monkeypatch, url):
+    monkeypatch.setattr(F, "_addresses", lambda host: ["93.184.216.34"])  # any name is public
+    assert not F.allowed(url)
+
+
+def test_a_redirect_to_a_host_written_with_escapes_is_not_followed(monkeypatch):
+    _no_archive(monkeypatch)
+    name = _name_is_public(monkeypatch)
+    monkeypatch.setattr(F, "_addresses", lambda host: ["93.184.216.34"])  # as its owner's DNS says
+    import socket
+
+    real_gai = socket.getaddrinfo
+    inner = "internal.example.test"  # the unescaped name points at this machine
+
+    def gai(host, *a, **k):
+        return real_gai("127.0.0.1" if host in (name, inner) else host, *a, **k)
+
+    monkeypatch.setattr(socket, "getaddrinfo", gai)
+    with _Serve(_page) as inside:
+
+        def redirect(h):
+            h.send_response(302)
+            h.send_header("location", f"http://intern%61l.example.test:{inside.port}/admin")
+            h.end_headers()
+
+        with _Serve(redirect) as outside:
+            got = F.fetch_one(_item(f"http://{name}:{outside.port}/story"))
+            assert outside.requests == ["/story"]
+    assert inside.requests == []
+    assert got["source"] == "none"
+
+
+def test_a_name_that_points_at_this_machine_when_it_is_connected_to_is_not_asked(monkeypatch):
+    # The name passes the check (its DNS says a public address) and then resolves to this
+    # machine for the connection. The address the socket reached is what counts.
+    _no_archive(monkeypatch)
+    name = _name_is_public(monkeypatch, reachable=False)
+    with _Serve(_page) as local:
+        assert F.http_get(f"http://{name}:{local.port}/admin", timeout=2) == (0, "")
+        got = F.fetch_one(_item(f"http://{name}:{local.port}/admin"))
+    assert local.requests == []
+    assert got["source"] == "none"
 
 
 def test_a_local_file_is_never_read(tmp_path):
