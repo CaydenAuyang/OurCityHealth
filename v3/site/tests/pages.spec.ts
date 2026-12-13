@@ -1178,6 +1178,71 @@ for (const path of ['/', '/new-york/', '/paris/', ...(NO_LINE ? [NO_LINE] : []),
   }
 }
 
+// An issue page whose official series could not be collected, and that draws no voice, is the plain
+// page every other page with nothing shown is: the issue's name, one paragraph that says why each
+// voice is not shown, one link, and the first screen to itself. /london/health/ kept the full head,
+// "Attention" and two label-and-sentence pairs: seven blocks on a phone (design rescore for launch,
+// 2026-12-13). The pages are read from the data: an official file whose series holds no figure.
+const ISSUE_NAMES: Record<string, string> = Object.fromEntries(
+  (JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues as { id: string; name: string }[]).map((i) => [i.id, i.name]),
+);
+const UNCOLLECTED: { path: string; issue: string; attention: ('news' | 'search')[] }[] = CITIES.filter(listed).flatMap((c) =>
+  Object.keys(ISSUE_NAMES)
+    .filter((i) => {
+      const f = officialFile(c.id, i);
+      return !!f && !f.components.some((k) => k.values.length);
+    })
+    .map((i) => ({ path: `/${c.id}/${i}/`, issue: i, attention: (['news', 'search'] as const).filter((k) => c.voices[k].issues_with_data.includes(i)) })),
+);
+test.describe('an issue page whose official series could not be collected', () => {
+  test('draws nothing, so it is the plain page: its name, one paragraph with every cause, one link', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    let checked = 0;
+    for (const u of UNCOLLECTED) {
+      const html = await (await request.get(u.path)).text();
+      // A page that draws a voice has a line in its head and is not in this state.
+      if (html.includes('data-ihead-line')) continue;
+      checked++;
+      const head = /<header class="([^"]*)"[^>]*data-ihead[^>]*>(.*?)<\/header>/s.exec(html)!;
+      expect(head[1], u.path).toContain('ihead--bare');
+      const says = /<div class="ihead__says"[^>]*>(.*?)<span id="opened"/s.exec(head[2])![1];
+      const words = (t: string) => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      expect(words(/<h1[^>]*>(.*?)<\/h1>/s.exec(head[2])![1]), u.path).toBe(ISSUE_NAMES[u.issue]);
+      expect(says.match(/<p\b/g)?.length, u.path).toBe(1);
+      expect(says.match(/<a\b/g)?.length, u.path).toBe(1);
+      expect(says, u.path).not.toContain('data-turn-go');
+      const text = words(says);
+      expect(text, u.path).toMatch(/could not be collected/);
+      if (u.attention.includes('news')) expect(text, u.path).toMatch(/\bnews\b/i);
+      if (u.attention.includes('search')) expect(text, u.path).toMatch(/\bsearch/i);
+      // A search hidden because its figures cover a wider area names that area, as the city's
+      // other pages do ("cover England, which is wider than the city"): a named area can be checked.
+      if (u.attention.includes('search')) {
+        const s = JSON.parse(readFileSync(new URL(`../../data/search/${u.path.split('/')[1]}.json`, import.meta.url), 'utf8')) as { area?: { name: string }; gate: { checks: { id: string; passes: boolean }[] } };
+        if (s.gate.checks.some((k) => k.id === 'area' && !k.passes)) expect(says.replace(/<\/?span[^>]*>/g, ''), u.path).toContain(`cover ${s.area!.name}, which is wider than the city`);
+      }
+      expect(html, u.path).not.toContain('id="att-h"');
+      expect(html, u.path).not.toContain('id="src-h"');
+    }
+    test.skip(!checked, 'no page is in this state: every official series that could not be collected has a voice drawn beside it');
+  });
+
+  for (const [w, h] of [[390, 660], [320, 568]] as const) {
+    test(`first screen at ${w} by ${h}: five blocks of text or fewer`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'the sizes are set here');
+      const paths = UNCOLLECTED.map((u) => u.path);
+      test.skip(!paths.length, 'every official series was collected');
+      await page.setViewportSize({ width: w, height: h });
+      for (const path of paths) {
+        await page.goto(path, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(1500);
+        const blocks = await firstScreen(page);
+        expect(blocks.length, `${path}: ${blocks.join(' | ')}`).toBeLessThanOrEqual(5);
+      }
+    });
+  }
+});
+
 // The opening view is chosen, not found: wherever the visitor is, the label names a city whose page
 // has all three voices, it stands clear of the headline and inside the window, and the lines reach it.
 for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australia/Sydney', 'Africa/Johannesburg']) {
