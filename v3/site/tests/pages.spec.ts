@@ -373,6 +373,32 @@ test('/new-york/ on a phone: a finger on the open stave reads the month under it
 // A finger on the score is most often a scroll on its way past. A swipe that scrolls picks no month,
 // a tap on a row opens its stave with no month, and only a sideways drag (or a tap on the open stave)
 // picks one. Real swipes come through Chromium's own touch events.
+// Break pass of the design review's fixes. A row is 13 px tall, less than a finger: Chromium moves a
+// touch to the row below (touch adjustment), so a tap on Environment opened Health. The row under
+// the middle of the touch is the one opened, with the gates open or frozen.
+test('/new-york/ on a phone: a tap on a row opens that row\'s stave, not the one below it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'a finger on a phone');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const n = await page.locator('.score--open .stave').count();
+  const wrong: string[] = [];
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(() => document.querySelectorAll('.stave__reading')[2]!.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await page.waitForTimeout(400);
+    const stave = page.locator('.score--open .stave').nth(i);
+    const box = (await stave.locator('.stave__plot').boundingBox())!;
+    if (box.y < 0 || box.y + box.height > 659) continue;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    // Wait for the page to stop moving, then read which stave is open.
+    let last = -1;
+    await expect.poll(async () => { const y = await page.evaluate(() => scrollY); const same = y === last; last = y; return same; }, { intervals: [250] }).toBe(true);
+    const active = await page.locator('.score--open .stave').evaluateAll((els) => els.findIndex((el) => el.classList.contains('is-active')));
+    if (active !== i) wrong.push(`row ${i} (${await stave.getAttribute('data-stave')}) opened stave ${active}`);
+  }
+  expect(wrong).toEqual([]);
+});
+
 test('/new-york/ on a phone: a swipe that scrolls picks no month; a sideways drag on the open stave does', async ({ page, browserName }, info) => {
   test.skip(info.project.name !== 'phone' || browserName !== 'chromium', 'real touch swipes come through Chromium only');
   test.setTimeout(90_000);
