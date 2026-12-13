@@ -16,7 +16,7 @@ from collections import Counter
 import pytest
 
 from och_pipeline import agreement, config
-from och_pipeline.news import coding, jev, models, run_jev
+from och_pipeline.news import coding, jev, models, robots, run_jev
 from och_pipeline.news import fetch as F
 from och_pipeline.news import run as R
 from och_pipeline.news.models import Client, ModelError, OutOfCredit, role
@@ -1228,6 +1228,7 @@ def test_the_pilot_design_is_the_one_written_down_before_any_result():
     ]
     assert (J["location_rule"], J["seed"]) == ("d1", 20261212)
     assert (J["fresh_items_per_city"], J["full_text_words"], J["cap_usd"]) == (2000, 1000, 10)
+    assert J["max_crawl_delay_seconds"] == 30  # which sites the full-text fetch leaves alone
     assert (jev.MIN_CITIES_PASSING, jev.MIN_REFERENCE_ITEMS) == (8, 10)
     assert config.load("gates")["news"]["min_kappa"] == 0.61
     assert config.load("news")["validation"]["min_language_items"] == 3000
@@ -1241,17 +1242,131 @@ def test_the_estimate_counts_the_questions_at_their_real_size():
         assert J["question_tokens"] >= len(sent) / J["chars_per_token"]
 
 
-def test_the_pilot_fetch_does_not_run_until_the_fetcher_reads_robots(tmp_path, monkeypatch):
-    # Decided 2026-12-13: the pilot's pages are read only by a fetcher that asks each site's
-    # robots.txt first. That check is a separate change with its own break and security
-    # pass. Until it is in, the step stops before any page is asked for.
+def _fetch_folder(tmp_path, monkeypatch):
     monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
-    item = {"item_id": "a", "city": "lviv", "url": "https://news.example/a", "pdate": "2026-01-01"}
-    _jsonl(tmp_path / "items_B.jsonl", [item])
-    _jsonl(tmp_path / "items_C.jsonl", [])
+    items = [
+        {"item_id": k, "city": "lviv", "url": f"https://news.example/{k}", "pdate": "2026-01-01"}
+        for k in "abcdefg"
+    ]
+    _jsonl(tmp_path / "items_B.jsonl", items[:4])
+    _jsonl(tmp_path / "items_C.jsonl", items[3:])  # one item is in both arms
+    return items
+
+
+def test_the_pilot_fetch_asks_each_sites_robots_file(tmp_path, monkeypatch):
+    # Decided 2026-12-13: the pilot's pages are read only by a fetcher that asks each site's
+    # robots.txt first and keeps its crawl delay. The step has no way to run without it.
+    items = _fetch_folder(tmp_path, monkeypatch)
+    seen = {}
+
+    def fetch_all(todo, out, **kw):
+        seen.update(kw, todo=todo, out=out)
+        return 0
+
+    monkeypatch.setattr(F, "fetch_all", fetch_all)
+    run_jev.step_jev_fetch(types.SimpleNamespace(workers=3))
+    assert isinstance(seen["robots"], robots.Robots)
+    assert seen["robots"].agent == robots.AGENT
+    assert seen["robots"].max_delay == J["max_crawl_delay_seconds"] == 30
+    assert "get" not in seen and "step" not in seen  # the fetcher's own requests, unreplaced
+    assert [x["item_id"] for x in seen["todo"]] == [x["item_id"] for x in items]
+    assert seen["out"] == tmp_path / "pages_full.jsonl"
+
+
+def test_a_second_fetch_on_the_same_folder_is_refused(tmp_path, monkeypatch):
+    # Two runs at once would ask every site twice as often as its crawl delay allows, and
+    # each would write over the other's rows.
+    _fetch_folder(tmp_path, monkeypatch)
     asked = []
     monkeypatch.setattr(F, "fetch_all", lambda *a, **k: asked.append(a) or 0)
-    with pytest.raises(SystemExit, match=r"robots\.txt.*[Nn]othing was fetched"):
-        run_jev.step_jev_fetch(types.SimpleNamespace(workers=1))
+    with (tmp_path / "fetch.lock").open("w") as other:  # another run holds the fetch lock
+        fcntl.flock(other, fcntl.LOCK_EX)
+        with pytest.raises(SystemExit, match=r"jev-fetch is already running.*Nothing was fetched"):
+            run_jev.step_jev_fetch(types.SimpleNamespace(workers=1))
     assert asked == []
-    assert not (tmp_path / "pages_full.jsonl").exists()
+    run_jev.step_jev_fetch(types.SimpleNamespace(workers=1))  # the lock goes with the run
+    assert len(asked) == 1
+
+
+def _fetched_rows():
+    blank = {"title": "", "summary": "", "opening": ""}
+    return [
+        {**_page("a"), "source": "live"},
+        {**_page("b"), "source": "archive"},
+        {"item_id": "c", "source": "none", **blank},
+        {"item_id": "d", "source": "none", **blank, "skipped": "robots"},
+        {"item_id": "e", "source": "none", **blank, "skipped": "robots_unreachable"},
+        {"item_id": "f", "source": "none", **blank, "skipped": "robots_delay"},
+    ]
+
+
+def test_the_fetch_counts_pages_skipped_for_robots_on_their_own(tmp_path, monkeypatch, capsys):
+    _fetch_folder(tmp_path, monkeypatch)
+    _jsonl(tmp_path / "pages_full.jsonl", _fetched_rows())  # "g" has not been tried
+    want = {
+        "items": 7,
+        "readable_live": 1,
+        "readable_archive": 1,
+        "not_readable": 1,
+        "robots_disallowed": 1,
+        "robots_rules_unreadable": 1,
+        "robots_delay_over_limit": 1,
+        "not_tried": 1,
+    }
+    assert run_jev.fetch_counts(list("abcdefg")) == want
+    assert sum(v for k, v in want.items() if k != "items") == want["items"]
+    # the step prints the same count when it ends
+    monkeypatch.setattr(F, "fetch_all", lambda *a, **k: 0)
+    run_jev.step_jev_fetch(types.SimpleNamespace(workers=1))
+    printed = capsys.readouterr().out
+    assert json.loads(printed[printed.index("{") :]) == want
+
+
+def test_the_report_counts_pages_skipped_for_robots_and_does_not_wait_for_them(
+    tmp_path, monkeypatch
+):
+    # A page not asked for because of a robots.txt is like any page that could not be read:
+    # left out of arm B, counted, and no reason to call the city unfinished.
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"])
+    val = R.read_jsonl(tmp_path / "items_A.jsonl")
+    lviv = [x["item_id"] for x in val if x["city"] == "lviv"]
+    reasons = ["robots"] * 3 + ["robots_unreachable"] * 2 + ["robots_delay"]
+    why = dict(zip(lviv[:6], reasons, strict=True))
+    pages = [
+        {**r, "source": "none", "title": "", "opening": "", "skipped": why[r["item_id"]]}
+        if r["item_id"] in why
+        else r
+        for r in R.read_jsonl(tmp_path / "pages_full.jsonl")
+    ]
+    _jsonl(tmp_path / "pages_full.jsonl", pages)
+    answers = [r for r in R.read_jsonl(tmp_path / "answers_B.jsonl") if r["item_id"] not in why]
+    _jsonl(tmp_path / "answers_B.jsonl", answers)
+    # the pilot's items carry their addresses, as `jev-select` writes them
+    for arm in ("B", "C"):
+        rows = R.read_jsonl(tmp_path / f"items_{arm}.jsonl")
+        _jsonl(
+            tmp_path / f"items_{arm}.jsonl",
+            [
+                {**x, "url": f"https://news.example/{x['item_id']}", "pdate": "2026-01-01"}
+                for x in rows
+            ],
+        )
+    rep = _report()
+    city = rep["cities"]["lviv"]
+    assert city["full_text_skipped_for_robots"] == {
+        "robots_disallowed": 3,
+        "robots_rules_unreadable": 2,
+        "robots_delay_over_limit": 1,
+    }
+    assert (city["full_text_readable"], city["full_text_not_fetched"]) == (54, 0)
+    assert rep["cities"]["tunis"]["full_text_skipped_for_robots"] == {
+        "robots_disallowed": 0,
+        "robots_rules_unreadable": 0,
+        "robots_delay_over_limit": 0,
+    }
+    assert rep["cities_not_finished"] == []
+    total = rep["full_text_fetch"]
+    assert total["items"] == 10 * (60 + 4) and total["readable_live"] == total["items"] - 6
+    assert (total["robots_disallowed"], total["robots_rules_unreadable"]) == (3, 2)
+    assert (total["robots_delay_over_limit"], total["not_tried"]) == (1, 0)
+    assert rep["design"]["max_crawl_delay_seconds"] == 30
