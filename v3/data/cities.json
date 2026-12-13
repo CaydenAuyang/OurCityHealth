@@ -148,7 +148,7 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "13 local outlets",
+     "area": "13 local outlets, 1 of which rarely covers any of the nine issues",
      "gate": {
       "passes": false,
       "checks": [
@@ -5520,7 +5520,7 @@
      "published": true,
      "issues_published": ["transport", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "14 local outlets",
+     "area": "14 local outlets, 7 of which rarely cover any of the nine issues",
      "gate": {
       "passes": true,
       "checks": [

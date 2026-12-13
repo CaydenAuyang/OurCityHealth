@@ -2351,3 +2351,82 @@ def test_validation_headline_figures_come_from_a_language_group_that_decides(sma
     # The note says so only when a group that does not decide is the larger one.
     assert ("among the languages that decide" in val["note"]) == (small_group_rows > 300)
     assert val["sample"]["by_language"] == {validation.OTHER_LANGUAGE: small_group_rows, "spa": 300}
+
+
+def test_area_name_says_how_many_outlets_rarely_cover_the_issues():
+    # Two of five outlets carry almost only stories outside the nine issues (audit F3).
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"economy": 80, "culture": 20},
+        ("c", "2025-01"): {"transport": 60, "community": 40},
+        ("d", "2025-01"): {"culture": 95, "health": 5},
+        ("e", "2025-01"): {"not_civic": 97, "technology": 2, "housing": 1},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    issue_ids = [i["id"] for i in config.issues()]
+    assert (
+        B.panel_area_name(panel, counts, issue_ids)
+        == "5 local outlets, 2 of which rarely cover any of the nine issues"
+    )
+    plain = {k: v for k, v in counts.items() if k[0] in "abc"}
+    assert B.panel_area_name(panel[:3], plain, issue_ids) == "3 local outlets: a, b and c"
+    assert B.panel_area_name(panel, {}, issue_ids) == "5 local outlets"
+    one = {**plain, ("d", "2025-01"): {"culture": 95, "health": 5}}
+    assert B.panel_area_name(panel[:4], one, issue_ids) == (
+        "4 local outlets: a, b, c and d, 1 of which rarely covers any of the nine issues"
+    )
+
+
+def test_committed_area_names_follow_from_the_kept_counts():
+    """Every committed news file names its panel as the kept counts say, worked out here a second
+    way. No figure is typed in: a refresh that changes a city's counts changes its name with
+    them, and this still holds. (It read Melbourne's "14 ... 7" as typed before the break pass.)"""
+    import re  # noqa: PLC0415
+
+    root = Path(__file__).resolve().parents[2]
+    issue_ids = {i["id"] for i in config.issues() if "news" in i["voices"]}
+    totals: dict[tuple[str, str], Counter] = {}
+    kept = root / "pipeline" / "inputs" / "news" / "counts.csv.gz"
+    with _gzip.open(kept, "rt", encoding="utf-8") as fh:
+        for r in _csv.DictReader(fh):
+            totals.setdefault((r["city"], r["outlet"]), Counter())[r["category"]] += int(r["n"])
+    files = sorted((root / "data" / "news").glob("*.json"))
+    assert files
+    for path in files:
+        doc = json.loads(path.read_text())
+        poor = 0
+        for o in doc["panel"]["outlets"]:
+            c = totals.get((path.stem, o["id"]), Counter())
+            total = sum(c.values())
+            outside = sum(n for label, n in c.items() if label not in issue_ids)
+            poor += bool(total) and outside / total >= B.ISSUE_POOR_SHARE
+        name = doc["area"]["name"]
+        said = re.search(r", (\d+) of which rarely covers? any of the (\w+) issues$", name)
+        assert (int(said.group(1)) if said else 0) == poor, path.stem
+        assert name.startswith(f"{len(doc['panel']['outlets'])} local outlets"), path.stem
+
+
+# -- break pass on the panel's name ------------------------------------------------------------
+def test_area_name_counts_the_issues_it_is_given():
+    """The number of issues in the name is worked out from the issues the build tracks for news,
+    not typed: with eight issues it says eight."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    eight = [i["id"] for i in config.issues()][:8]
+    assert B.panel_area_name(panel, counts, eight) == (
+        "5 local outlets, 1 of which rarely covers any of the eight issues"
+    )
+
+
+def test_area_name_says_nothing_about_issues_when_it_is_given_none():
+    """With no issue to compare against, every outlet's stories are outside the issues. The
+    name then stays the plain one instead of ending "any of the no issues"."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    assert B.panel_area_name(panel, counts, []) == "5 local outlets"

@@ -45,6 +45,12 @@ const alone = (!issue.news && !issue.search) || (noOfficial && !city.attentionOn
 const loneKind = noOfficial && drawnKinds.length === 1 ? drawnKinds[0] : undefined;
 const lone = loneKind ? issue[loneKind] : undefined;
 const loneReading = lone && attentionReading(lone, issue.about);
+// The voice a one-voice page does not draw, where it was collected and hidden by a check.
+const otherHidden = loneKind ? issue[loneKind === 'news' ? 'search' : 'news'] : undefined;
+// A page that draws nothing and has no official figure is its head alone, like a bare page: it keeps the first
+// screen to itself, so the site's footer does not crowd its one sentence (rescore, 2026-12-13).
+const plain = alone && noOfficial;
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const inVoice = (k: 'news' | 'search') => (k === 'news' ? 'the news' : 'search');
 // In a city with no official figures, a page that draws nothing is its head alone: one sentence for each
 // voice that is not shown, with its cause, as an issue with no figures is in any city.
@@ -149,7 +155,7 @@ const whyNews = `${base}/limits/#about-the-city`;
 
 <Base title={`${title}, ${city.name}`} description={about} opened="opened" share={cityCard(city.id)}>
   <div class="issue">
-    <header class:list={['ihead', { 'ihead--bare': bare }]} data-ihead>
+    <header class:list={['ihead', { 'ihead--bare': bare || plain }]} data-ihead>
       <nav class="crumbs" aria-label="Where you are">
         <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
         <span class="crumbs__sep" aria-hidden="true">/</span>
@@ -227,6 +233,10 @@ const whyNews = `${base}/limits/#about-the-city`;
                 <div class="how__what">
                   <h2 class="how__h">How we know</h2>
                   <AttentionHow a={lone} issue={issue} city={city} />
+                  {otherHidden && otherHidden.why && (
+                    // The other voice was collected here and did not pass: said once, where the reading is explained (rescore, 2026-12-13).
+                    <p data-other-hidden>{otherHidden.kind === 'news' ? 'News about' : 'Searches about'} {issue.about} {otherHidden.kind === 'news' ? 'is' : 'are'} not shown here. {otherHidden.why} <a href={`${base}/methods/#${otherHidden.kind}-checks`}><span class="ul">How {otherHidden.kind === 'news' ? 'news is' : 'searches are'} checked</span></a>.</p>
+                  )}
                 </div>
                 <div class="how__rest">
                   <p class="how__more">
@@ -239,14 +249,22 @@ const whyNews = `${base}/limits/#about-the-city`;
           ) : bare && bareKinds.length > 0 ? (
             // The city has no official figures and this issue's lines did not pass a check: the page is a sentence for
             // each voice, with the cause and a way to where the check is described. The way back is the crumb above the title.
-            <>
-              {bareKinds.map((k) => (
-                <p class="say say--none" data-bare>
-                  {k === 'news' ? 'News about' : 'Searches about'} {issue.about} {k === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[k]?.why}{' '}
-                  <a href={`${base}/methods/#${k}-checks`} data-bare-check><span class="ul">How {k === 'news' ? 'news is' : 'searches are'} checked</span></a>.
-                </p>
-              ))}
-            </>
+            bareKinds.length === 2 ? (
+              // Both voices hidden: one paragraph with both causes and one link, so the head stays one block (rescore, 2026-12-13).
+              <p class="say say--none" data-bare>
+                Neither news nor searches about {issue.about} are shown for {city.name}. For news, {lowerFirst(issue.news?.why ?? '')} For searches, {lowerFirst(issue.search?.why ?? '')}{' '}
+                <a href={`${base}/methods/#gates-h`} data-bare-check><span class="ul">How the voices are checked</span></a>.
+              </p>
+            ) : (
+              <>
+                {bareKinds.map((k) => (
+                  <p class="say say--none" data-bare>
+                    {k === 'news' ? 'News about' : 'Searches about'} {issue.about} {k === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[k]?.why}{' '}
+                    <a href={`${base}/methods/#${k}-checks`} data-bare-check><span class="ul">How {k === 'news' ? 'news is' : 'searches are'} checked</span></a>.
+                  </p>
+                ))}
+              </>
+            )
           ) : alone || city.attentionOnly ? (
             <p class="say say--none">
               {noOfficialWords} <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>

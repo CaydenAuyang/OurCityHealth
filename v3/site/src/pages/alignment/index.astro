@@ -63,7 +63,7 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     {/* With forty cities the page is long, so it lists them first and each name jumps to its table (review, 2026-12-13). */}
     <nav class="al-jump" aria-label="Cities on this page">
       <ul>
-        {cities.map(({ c }) => (
+        {[...cities].sort((x, y) => x.c.name.localeCompare(y.c.name)).map(({ c }) => (
           <li><a href={`#${c.id}`}><span class="ul">{c.name}</span></a></li>
         ))}
       </ul>

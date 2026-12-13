@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { stavesElsewhere } from '../src/lib/words';
 
 // The design review of the search build (2026-12-13, art-direction/search-pages/REVIEW.md): each
 // "done when" of the fixes that went in, read against the data, never against a list of cities.
@@ -211,7 +212,7 @@ test.describe('launch wording, break pass', () => {
     const front = await (await request.get('/')).text();
     const said = text(front)
       .replace(/&#39;/g, "'")
-      .match(/(\w+) staves like this one, on one line of time, make (.+?)'s score/);
+      .match(/(\w+) staves like this one make (.+?)'s score/);
     expect(said, 'the story names its city and counts its staves').not.toBeNull();
     const city = CITIES.find((c) => c.name === said![2]);
     expect(city, said![2]).toBeDefined();
@@ -219,6 +220,28 @@ test.describe('launch wording, break pass', () => {
     expect(WORDS.indexOf(said![1].toLowerCase()), `${city!.name}'s page draws ${staves} staves`).toBe(staves);
     // The small score beside the words has a row for each stave, the open one included, and no empty row.
     expect((front.match(/class="story__row[ "]/g) ?? []).length + 1).toBe(staves);
+  });
+
+  test('the story compares its city with the others only as far as the stave counts go', async ({ request }) => {
+    // "Most cities have fewer" when more than half do. Otherwise "as many or fewer" only while no city has more.
+    expect(stavesElsewhere(8, [1, 2, 3, 8, 9])).toBe('Most cities have fewer');
+    expect(stavesElsewhere(4, [1, 2, 4, 4, 4])).toBe('Other cities have as many or fewer');
+    expect(stavesElsewhere(4, [1, 2, 4, 8, 9])).toBe('Other cities have more or fewer');
+    // And the front door says what the city pages draw: the staves are counted on every city page that is there.
+    const counts: number[] = [];
+    let mine = -1;
+    const front = text(await (await request.get('/')).text()).replace(/&#39;/g, "'");
+    const named = front.match(/staves like this one make (.+?)'s score\. ([^,.]+), each with only the voices that passed\./);
+    expect(named, 'the story sets its city beside the others').not.toBeNull();
+    for (const c of CITIES) {
+      const res = await request.get(`/${c.id}/`);
+      if (res.status() !== 200) continue;
+      const n = new Set((await res.text()).match(/data-stave="[^"]+"/g) ?? []).size;
+      counts.push(n);
+      if (c.name === named![1]) mine = n;
+    }
+    expect(mine, named![1]).toBeGreaterThan(0);
+    expect(named![2]).toBe(stavesElsewhere(mine, counts));
   });
 
   test('a page for an issue with no official measure never says official figures are yet to come', async ({ request }) => {
@@ -255,5 +278,65 @@ test.describe('launch wording, break pass', () => {
       }
     }
     expect(seen).toBeGreaterThan(0);
+  });
+});
+
+// Design rescore of PR 64 (2026-12-13): the story's last step grew and pushed "Choose a city" onto
+// the small score's year labels. The link's box has to clear the labels by 24px at these sizes.
+test.describe('the front door story ends clear of its year labels', () => {
+  for (const [w, h] of [[390, 660], [1100, 600], [1366, 657], [390, 745], [1280, 720]] as const) {
+    test(`at ${w} by ${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        const s = document.querySelector<HTMLElement>('[data-story]')!;
+        window.scrollTo(0, s.offsetTop + s.offsetHeight - innerHeight - 4);
+      });
+      await expect(page.locator('[data-step="all"]')).toHaveClass(/is-on/);
+      await page.waitForTimeout(600);
+      const gap = await page.evaluate(() => {
+        const go = document.querySelector('[data-step="all"] .story__go')!.getBoundingClientRect();
+        const ticks = [...document.querySelectorAll('.story__axis span')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+        return Math.min(...ticks.map((r) => r.top)) - go.bottom;
+      });
+      expect(gap).toBeGreaterThanOrEqual(24);
+    });
+  }
+});
+
+// Rescore of PR 64 (2026-12-13): the smaller points.
+test.describe('rescore of the launch fixes', () => {
+  test('an issue page where both voices are hidden gives both causes in one paragraph with one link', async ({ request }) => {
+    for (const { c, i } of PAGES) {
+      const html = await (await request.get(`/${c.id}/${i.id}/`)).text();
+      if (!html.includes('Neither news nor searches about')) continue;
+      const paras = html.match(/<p[^>]*\sdata-bare(?=[\s>])[^>]*>[\s\S]*?<\/p>/g) ?? [];
+      expect(paras.length, `${c.id}/${i.id}`).toBe(1);
+      expect(((paras[0] ?? '').match(/<a\s/g) ?? []).length, `${c.id}/${i.id}`).toBe(1);
+    }
+  });
+
+  test('a page voiced by one voice says why the other is not shown, where the other was collected', async ({ request }) => {
+    for (const { c, i } of PAGES) {
+      const kinds = (['news', 'search'] as Kind[]).filter((k) => voice(k, c.id)?.categories?.[i.id]);
+      const shown = kinds.filter((k) => drawn(k, c.id, i.id));
+      if (kinds.length !== 2 || shown.length !== 1) continue;
+      const other = shown[0] === 'news' ? 'Searches about' : 'News about';
+      expect(text(await (await request.get(`/${c.id}/${i.id}/`)).text()), `${c.id}/${i.id}`).toMatch(new RegExp(`${other} [a-z ]+ (is|are) not shown here\\.`));
+    }
+  });
+
+  test('once the gates are frozen, a city whose search was collected and hidden says why on its page', async ({ request }) => {
+    const status = read('status.json');
+    test.skip(!status.gates_frozen, 'only after the freeze');
+    for (const c of CITIES) {
+      const s = status.cities[c.id]?.search;
+      if (!s || s.published || !s.failed_checks.length) continue;
+      const res = await request.get(`/${c.id}/`);
+      if (!res.ok()) continue;
+      const page = text(await res.text());
+      expect(page, c.id).not.toContain('No search figures for this city yet');
+      expect(page, c.id).toMatch(/Search Not shown\./);
+    }
   });
 });

@@ -42,8 +42,8 @@
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "5a90be6b918cdf0711c6a82aa98741921305b70e00d51ba66706e81ab027e9e0",
-   "bytes": 198666
+   "sha256": "1cf09e53381e2b149f83a74fbadba946f4db3038b7ddb3e308d1c9f8d38f224b",
+   "bytes": 198763
   },
   "gaps/adana.json": {
    "sha256": "cfed2d27ff6b71cb1ce1a98cce498f625f671379dee7aa872e11924a42c9ef90",
@@ -370,16 +370,16 @@
    "bytes": 47283
   },
   "news/london.json": {
-   "sha256": "58c5fd15549784da655d8cc8f39d651b7695482b3613e56d9754ac0121b7c603",
-   "bytes": 47887
+   "sha256": "0f08a6193f4b563e0f186e715f5c4e6d4574b5b81aab4ba2a5fc80b12ef68319",
+   "bytes": 47936
   },
   "news/lviv.json": {
    "sha256": "249083ad8071badbc8edf7a353993c50510ab6d394635176c1423ee535cf4c07",
    "bytes": 42856
   },
   "news/melbourne.json": {
-   "sha256": "4e4a21b0ffb0a20a15d7ad771bd288586e0d6f119c8cd919f0dcf559868b16f3",
-   "bytes": 47010
+   "sha256": "d18652c5097949ab78c4924a16f787a4e67f1eb737acd53103d36e02a2a60ee5",
+   "bytes": 47058
   },
   "news/new-york.json": {
    "sha256": "2c4a6c7d0ed96fb948ec942ffc1eed9858e0303026d2f80dc804959dc5d5712c",

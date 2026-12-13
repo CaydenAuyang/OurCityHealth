@@ -130,7 +130,7 @@ for (const c of NEWS_ONLY) {
         expect((await reading.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))).toMatch(/^\d+\.\d% of local stories were about [a-z ]+ in the year to [A-Z][a-z]+ \d{4}, (about the same as the year before|(up|down) from \d+\.\d% the year before)\.$/);
         await expect(reading.locator('.reading__fig [data-trace]')).toHaveAttribute('data-trace', new RegExp(`^news/${c.id}\\.json#/categories/${id}/facts/mean_latest_12m$`));
         // The side says what the line is counted from, not the figure a second time.
-        expect(await stave.locator('.att--news').evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())).toMatch(/^News Counted across \d+ local outlets(: .+)?\.$/);
+        expect(await stave.locator('.att--news').evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim())).toMatch(/^News Counted across \d+ local outlets(: .+?)?(, \d+ of which rarely covers? any of the nine issues)?\.$/);
         await expect(stave.locator('path.voice--official')).toHaveCount(0);
       }
       // The score begins where the news begins, so no stave is half empty.
