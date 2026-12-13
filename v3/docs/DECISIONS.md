@@ -1265,6 +1265,22 @@ Found while doing it, not changed (a page fault, for the data thread): Sofia's s
 1 every year from 2002 to 2025. A flat line has no spread to draw, so the issue page says "A line
 needs at least two figures since the score begins. There are none that recent here yet", which is
 false (eleven figures since 2015). The value itself looks wrong for a city of Sofia's size.
+(It went to the official data thread, whose fix is a separate change.)
+
+What the break pass changed (2026-12-13), after merging v3 with the launch fixes' last round:
+
+- **One test expected wording the launch fixes replaced.** Once the gates are frozen, a city
+  whose searches were collected and hidden by a check now says why on its page (Riga: every set
+  read zero too often). The news test for cities whose news failed the about-the-city check
+  still expected "No search figures for this city yet." there, and failed frozen. It now expects
+  the "Not shown. ... How searches are checked." entry when the gates are frozen and
+  `status.json` lists the failed checks, and the old sentence otherwise.
+- **Nothing tested that the site leads nowhere it has no page for.** The city counts were "at
+  least", so a link, a search row or a globe light for one of the six cities with no page once
+  frozen would have passed. A new test reads every built page, `find.json` and the globe's page
+  list, and asks for each such city's issue pages, expecting 404. It skips while the gates are
+  open (every city has a page then). It passes on the frozen build; it was checked to fail on a
+  made-up link, search row, globe light and issue page, one at a time.
 
 ### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
 

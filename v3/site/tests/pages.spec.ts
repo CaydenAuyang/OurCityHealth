@@ -1428,6 +1428,25 @@ test.describe('shell', () => {
     }
   });
 
+  // Once the gates are frozen, nothing left on the site may lead to a city that has no page: no
+  // link on any built page, no entry in the find list, no light on the globe that opens a page,
+  // and no issue page under the city. Every built page is read from the folder the server serves.
+  test('nothing on the site leads to a city that has no page', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    const gone = CITIES.filter((c) => !listed(c)).map((c) => c.id);
+    test.skip(!gone.length, 'every city has a page while the gates are open');
+    const dist = new URL('../dist/', import.meta.url);
+    const link = new RegExp(`href="/(?:${gone.join('|')})/`);
+    const built = (readdirSync(dist, { recursive: true }) as string[]).filter((f) => f.endsWith('.html'));
+    expect(built.length).toBeGreaterThan(CITY_COUNT);
+    for (const f of built) expect(link.test(readFileSync(new URL(f, dist), 'utf8')), `${f} links to a city with no page`).toBe(false);
+    const find: string[][] = JSON.parse(readFileSync(new URL('find.json', dist), 'utf8'));
+    expect(find.map((row) => row[1]).filter((path) => gone.includes(path.split('/')[0]))).toEqual([]);
+    const lights: { pages: { id: string }[] } = JSON.parse(readFileSync(new URL('globe/lights.json', dist), 'utf8'));
+    expect(lights.pages.map((p) => p.id).sort()).toEqual(CITIES.filter(listed).map((c) => c.id).sort());
+    for (const id of gone) expect((await request.get(`/${id}/safety/`)).status(), `/${id}/safety/`).toBe(404);
+  });
+
   test('the sound switch is in the footer and off until asked for', async ({ page }) => {
     await page.goto('/new-york/', { waitUntil: 'networkidle' });
     const sound = page.locator('footer [data-sound]').first();

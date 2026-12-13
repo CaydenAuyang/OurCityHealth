@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, placesBeside } from '../src/lib/format';
-import { listed as hasPage, officialShown } from './state';
+import { FROZEN, listed as hasPage, officialShown } from './state';
 
 // News for every city that passes the news gate: a page for a city shown for its news alone,
 // the one-line note where a city's news failed the about-the-city check, and the limits page's
@@ -29,6 +29,7 @@ const CITIES: City[] = read('cities.json').cities;
 /** The cities with a page: all of them in preview; once the gates are frozen, those with a voice published. */
 const LISTED: City[] = CITIES.filter(hasPage);
 const METHODS = read('methods.json');
+const STATUS: { cities: Record<string, { search?: { published: boolean; failed_checks: string[] } }> } = read('status.json');
 const ISSUES: { id: string; name: string }[] = METHODS.issues;
 const aboutCity = (c: City) => c.voices.news.gate?.checks.find((k) => k.id === 'about_city');
 
@@ -246,7 +247,13 @@ test.describe('news that did not pass', () => {
       const colophon = /<section class="colophon"[^>]*>(.*?)<\/section>/s.exec(html)![1];
       const entries = [...colophon.matchAll(/<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>/gs)].map((m) => [m[1], m[2]].map((t) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()));
       expect(entries.map((e) => e[0]), c.id).toEqual(['Official', 'News', 'Search']);
-      if (!c.voices.search.area) expect(entries[2][1], c.id).toBe('No search figures for this city yet.');
+      // A city with no search figures says so. Once the gates are frozen, one whose searches were
+      // collected and hidden by a check says why instead (the launch fixes' last round: Riga).
+      if (!c.voices.search.area) {
+        const s = STATUS.cities[c.id]?.search;
+        if (FROZEN && s && !s.published && s.failed_checks.length) expect(entries[2][1], c.id).toMatch(/^Not shown\. .+ How searches are checked\.$/);
+        else expect(entries[2][1], c.id).toBe('No search figures for this city yet.');
+      }
     }
   });
 
