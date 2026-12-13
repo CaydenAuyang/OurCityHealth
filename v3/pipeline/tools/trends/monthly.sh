@@ -91,8 +91,9 @@ fail_note() {
 
 # ------------------------------------------------------------------ 1. the month
 read -r MONTH DAY < <(python3 - <<'PY'
-import datetime as d
-t = d.datetime.now(d.timezone.utc).date()
+import datetime as d, os
+t = os.environ.get("OCH_SEARCH_TODAY")  # a date to run as (YYYY-MM-DD); the tests set it
+t = d.date.fromisoformat(t) if t else d.datetime.now(d.timezone.utc).date()
 back = 1 if t.day >= 3 else 2
 y, m = t.year, t.month - back
 while m < 1:
