@@ -484,6 +484,13 @@ def fetch_checked(
     return nothing
 
 
+def _row_reasons(out: Path) -> dict[str, str | None]:
+    """Every item with a row in ``out``, and why it was skipped (None when it was not)."""
+    with out.open(encoding="utf-8") as fh:
+        rows = (json.loads(x) for x in fh if x.strip())
+        return {r["item_id"]: r.get("skipped") for r in rows}
+
+
 def _try_again(out: Path, reason: str) -> None:
     """Take the rows skipped for ``reason`` out of ``out``, so this run asks for them again."""
     tmp = out.with_suffix(out.suffix + ".tmp")
@@ -524,15 +531,11 @@ def fetch_all(
     have = set()
     if out.exists():
         drop_half_line(out)  # a run killed while writing leaves half a line at the end
-        again = False
-        for x in out.open(encoding="utf-8"):
-            if x.strip():
-                row = json.loads(x)
-                again = again or row.get("skipped") == "robots_unreachable"
-                have.add(row["item_id"])
-        if robots is not None and again:
+        rows = _row_reasons(out)
+        if robots is not None and "robots_unreachable" in rows.values():
             _try_again(out, "robots_unreachable")
-            have = {json.loads(x)["item_id"] for x in out.open(encoding="utf-8") if x.strip()}
+            rows = _row_reasons(out)
+        have = set(rows)
     todo = [it for it in items if it["item_id"] not in have]
     lock = threading.Lock()
     asked_at: dict[str, float] = {}
