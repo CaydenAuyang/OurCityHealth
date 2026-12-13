@@ -1380,6 +1380,7 @@ STEP_NAMES = [
     "jev-estimate",
     "jev-label",
     "jev-report",
+    "jev-project",
 ]
 
 

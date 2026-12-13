@@ -167,7 +167,9 @@ def _lab(city, n):
     return [{"city": city, "item_id": f"{city}-l{i}", "category": "housing"} for i in range(n)]
 
 
-def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
+def test_select_marks_the_location_rule_and_keeps_arms_apart():
+    # D1 is a comparison, not a filter (DECISIONS.md, News, 2026-12-13): every coded item is in
+    # arms A and B with its mark; arm C draws from what D1 keeps, arm D from what it drops.
     val = _val("lviv", 10) + _val("tunis", 4)
     lab = _lab("lviv", 50) + _lab("tunis", 50) + val  # validation items are also labeled
     keep = {x["item_id"] for x in val[:8] + lab[:30] + lab[50:60]} | {"tunis-v0"}
@@ -178,13 +180,19 @@ def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
         d1_keep=keep,
         fresh_per_city=20,
         seed=1,
+        dropped_per_city=15,
     )
-    assert [x["item_id"] for x in arms["A"]] == [f"lviv-v{i}" for i in range(8)] + ["tunis-v0"]
+    assert [x["item_id"] for x in arms["A"]] == [x["item_id"] for x in val]
+    assert [x["d1_kept"] for x in arms["A"]] == [x["item_id"] in keep for x in val]
     assert arms["B"] == arms["A"] and arms["B"] is not arms["A"]
     c_ids = [x["item_id"] for x in arms["C"]]
     assert all(i in keep for i in c_ids)
     assert not set(c_ids) & {x["item_id"] for x in val}
     assert Counter(x["city"] for x in arms["C"]) == {"lviv": 20, "tunis": 10}
+    d_ids = [x["item_id"] for x in arms["D"]]
+    assert not set(d_ids) & keep and not set(d_ids) & {x["item_id"] for x in val}
+    assert Counter(x["city"] for x in arms["D"]) == {"lviv": 15, "tunis": 15}
+    assert not any(x["d1_kept"] for x in arms["D"])
     again = jev.select(
         cities=["lviv", "tunis"],
         validation_rows=val,
@@ -192,8 +200,14 @@ def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
         d1_keep=keep,
         fresh_per_city=20,
         seed=1,
+        dropped_per_city=15,
     )
     assert [x["item_id"] for x in again["C"]] == c_ids  # same draw whatever the input order
+    assert [x["item_id"] for x in again["D"]] == d_ids
+    none = jev.select(
+        cities=["lviv"], validation_rows=val, labeled=lab, d1_keep=keep, fresh_per_city=5, seed=1
+    )
+    assert none["D"] == []  # no arm D unless asked for
 
 
 # -- money ----------------------------------------------------------------------------------
@@ -1194,7 +1208,9 @@ def test_weights_come_from_the_label_an_item_was_drawn_under_not_the_models_answ
     assert g["B"]["overall_kappa"] == round(float(want), 6)
 
 
-def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monkeypatch):
+def test_the_report_weights_to_the_whole_pool_and_the_d1_comparison_to_what_d1_keeps(
+    tmp_path, monkeypatch
+):
     # the rule drops every transport item in the labeled pool
     _report_folder(tmp_path, monkeypatch, cities=J["cities"], kept=lambda c: c == "housing")
     seen = []
@@ -1206,9 +1222,12 @@ def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monke
 
     monkeypatch.setattr(jev, "report_group", spy)
     _report()
-    # what is left of each city's pool: 1,500 housing items, the 60 validation items (kept,
-    # half of each label) and the 4 fresh ones
-    assert seen and all(k == {"housing": 1534, "transport": 30} for k in seen)
+    # D1 is a comparison (2026-12-13): the pass line weights to the whole labeled pool, and
+    # the comparison to what D1 keeps of it (1,500 housing items, the 60 validation items,
+    # half of each label, and the 4 fresh ones).
+    whole, kept = {"housing": 1534, "transport": 1530}, {"housing": 1534, "transport": 30}
+    assert seen and all(k in (whole, kept) for k in seen)
+    assert seen.count(whole) == seen.count(kept) == len(J["cities"])
 
 
 def test_the_pilot_design_is_the_one_written_down_before_any_result():
