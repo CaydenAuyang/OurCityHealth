@@ -773,6 +773,18 @@ test.describe('/ the globe', () => {
     await expect(first).toContainText('No page yet, and none nearby');
   });
 
+  // Break pass of the phone revision: letters NFD leaves whole (ł, ı) are found by the plain letters
+  // people type for them, as in the footer's find field.
+  test('search finds a name typed in plain letters', async ({ page }) => {
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    const first = page.locator('#earth-hits [role="option"]').first();
+    for (const [typed, name] of [['lodz', 'Łódź'], ['wroclaw', 'Wrocław'], ['diyarbakir', 'Diyarbakır']] as const) {
+      await input.fill(typed);
+      await expect(first).toContainText(name, { timeout: 15000 });
+    }
+  });
+
   test('keyboard: the arrow keys step from city to city, the lines never let go, and Enter opens the tied city', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
@@ -1601,6 +1613,86 @@ test.describe('shell', () => {
     const right = await page.locator('.mast__nav a').evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().right)));
     expect(right).toBeLessThanOrEqual(320);
     await context.close();
+  });
+
+  // Break pass of the phone revision: what a visitor really types. A name in plain letters (Lodz,
+  // Wroclaw, Diyarbakir: letters NFD leaves whole), a city's name in its own language (Hong Kong's two
+  // characters), and Enter pressed to finish a word in an input method.
+  const typed = (s: string): string =>
+    s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[łŁ]/g, 'l')
+      .replace(/ı/g, 'i')
+      .replace(/[øØ]/g, 'o')
+      .replace(/[đĐðÐ]/g, 'd')
+      .replace(/ß/g, 'ss')
+      .replace(/[æÆ]/g, 'ae')
+      .replace(/[œŒ]/g, 'oe');
+  test('on a phone the find field finds every city by its name in plain letters and by its name in its own language', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    const all: { id: string; name: string; name_local?: string | null }[] = JSON.parse(readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8')).cities;
+    const missed: string[] = [];
+    for (const c of all.filter((c) => listed(c as never))) {
+      const tries = [typed(c.name), ...(c.name_local && c.name_local !== c.name ? [c.name_local] : [])];
+      for (const t of tries) {
+        await q.fill(t);
+        if (!(await shown()).includes(`/${c.id}/`)) missed.push(`${c.id} as "${t}"`);
+      }
+    }
+    expect(missed).toEqual([]);
+    await expect(page.locator('[data-cities-none]')).toBeHidden();
+  });
+
+  test('on a phone Enter that finishes a word in an input method does not open a city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    await q.fill('hong');
+    await q.evaluate((el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, isComposing: true, bubbles: true, cancelable: true })));
+    await page.waitForTimeout(600);
+    expect(new URL(page.url()).pathname).toBe('/about/');
+    await expect(q).toHaveValue('hong');
+  });
+
+  test('on a phone a page opened at #cities shows the index unfolded, and its link folds it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    await page.goto('/about/#cities');
+    const list = page.locator('#cities-list');
+    const all = page.locator('[data-cities-all]');
+    await expect(list).toBeVisible();
+    await expect(all).toHaveAttribute('aria-expanded', 'true');
+    await expect(all).toHaveText('Fold the list');
+    await all.click();
+    await expect(list).toBeHidden();
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    await expect(all).toHaveText('Show every city');
+  });
+
+  test('on a phone Escape in the find field over the page clears the field first, and the list it leaves behind is whole', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-cities-open]').first().click();
+    const panel = page.locator('#cities');
+    await expect(panel).toHaveClass(/is-open/);
+    const q = page.locator('[data-cities-q]');
+    await q.fill('par');
+    await expect(page.locator('#cities-list li:not([hidden])')).not.toHaveCount(CITY_COUNT);
+    await q.press('Escape');
+    await expect(q).toHaveValue('');
+    await expect(panel).toHaveClass(/is-open/);
+    await expect(page.locator('#cities-list li:not([hidden])')).toHaveCount(CITY_COUNT);
+    await q.press('Escape');
+    await expect(panel).not.toHaveClass(/is-open/);
+    await expect(panel).not.toHaveClass(/is-finding/);
+    await expect(page.locator('#cities-list')).toBeHidden();
+    await expect(page.locator('[data-cities-all]')).toBeVisible();
   });
 
   test('on a desktop the city index is not folded and has no find field', async ({ page }, info) => {
