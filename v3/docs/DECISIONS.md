@@ -1667,3 +1667,13 @@ Still open:
 - **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
 - The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
 - No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
+
+### 2026-12-13: A page whose official series could not be collected, with nothing drawn, is the plain page
+
+The design rescore for launch (`art-direction/launch/RESCORE.md`) found `/london/health/` over the first-screen limit: ten blocks at 390 by 660 by the page tests' count, five allowed. Its official series could not be collected (NHS England's pages answer scripted requests with a browser challenge), and news and search are both hidden by a check, so it drew nothing. It still had the full head, an Attention section with two label-and-sentence pairs, and a Sources section. Every other page with nothing shown is the plain page.
+
+Such a page is now the plain page: named for the issue ("Health", not the series that was never built), one paragraph that says there is no official figure because the source could not be collected and gives each hidden voice's cause, and one link, to how the voices are checked (to Back to the city when the city has no attention voice for the issue). No Attention or Sources section. Five blocks at 390 by 660 and at 320 by 568, gates open and frozen. A page whose series could not be collected but which draws a voice is unchanged: it keeps the series' name and its "How we know".
+
+The pages come from the data: any official file whose series holds no figure. Today that is London's health alone, in both gate states; no other page changes.
+
+What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause is the general one ("cover a wider area than the city"); the hidden attention sentence named England.
