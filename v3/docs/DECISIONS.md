@@ -416,6 +416,7 @@ A thread that built none of it tried to break the pilot's steps and the bucket s
 **The page fetcher** (also used by `news fetch` and `news publishers`).
 
 - It asks only http and https addresses whose every resolved address is public. This machine, private networks, link-local addresses (cloud metadata) and local files are refused, on the first request and on every redirect. It had followed a redirect to an address on the same machine and stored that page as an article, which would then have been sent to the model provider.
+- The name that is checked is the name that is connected to. `/security-review` found that the first version of this check could be passed by a host written with escapes (`intern%61l` was checked as written and fetched as `internal`). A host part with an escape, a user name, a backslash or a space is now refused, and on a plain http connection made directly the address the socket reached is checked before any of the request is sent, which also covers a name that resolves differently the second time. For https the certificate check does that job. Through a proxy (https in a cloud session) the proxy makes the connection and its own rules apply.
 - The Internet Archive's copy is fetched only from `web.archive.org`. The address came from the lookup's answer unchecked.
 - One page has a wall-clock limit (60 seconds) as well as the size limit. A page sent a few bytes at a time was not bounded by the read timeout.
 - Text inside a script or style tag within a paragraph is no longer article text. A page can no longer choose a codec that is not a page encoding (escape codecs, punycode, utf-7).
@@ -448,7 +449,7 @@ Still open, for Cayden:
 - The estimate counted the questions at 1,000 tokens an article. As sent they are about 4,850 characters, 1,390 tokens at the config's 3.5 characters a token, so `question_tokens` is now 1,400 and a test keeps it at or above the real size. At roughly 28,000 articles (20,000 fresh, plus the validation items twice; the real count comes from `jev-estimate` on the working files) that adds about 45 cents to the $2.80.
 - The estimate counts characters, which undercounts text in Chinese, Japanese, Arabic and Cyrillic (seven of the ten cities). The cap does not depend on the estimate, but the figure may still be low.
 - The about-city pass line (agreement with the majority at least the coders' pairwise agreement) is easier to meet than it reads: agreeing with a majority of three is easier than agreeing with any one coder.
-- The fetcher's address check resolves a name and then connects, so a name that answers differently the second time is not caught. A server that is slow before its first byte holds a worker until the time limit, not longer.
+- A page server that is slow before its first byte holds a fetch worker until the time limit (60 seconds plus the read timeout), then the page counts as not fetched. The abandoned connection stays open until the server ends it or the run does.
 - The bucket's own settings and the service account's roles were not checked from here.
 
 ## Thread 7: alignment and gaps

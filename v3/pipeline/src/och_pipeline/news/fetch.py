@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import codecs
 import concurrent.futures as cf
+import http.client
 import ipaddress
 import json
 import re
@@ -185,12 +186,22 @@ def allowed(url: str) -> bool:
     """Whether the fetcher may ask ``url``: http or https, to a name whose every address is a
     public one. This machine, private networks, link-local addresses (cloud metadata) and
     local files are refused, however the address is written."""
+    # A control character or a space is in no address. Two readers of a URL can disagree
+    # about one (one drops a tab, the other keeps it), so it is refused before it is read.
+    if not isinstance(url, str) or any(ord(ch) < 33 or ord(ch) == 127 for ch in url):
+        return False
     try:
         parts = urllib.parse.urlsplit(url)
         host, _ = parts.hostname, parts.port  # a port that is not a number raises here
     except (ValueError, AttributeError, TypeError):
         return False
     if parts.scheme not in ("http", "https") or not host:
+        return False
+    # The name that is checked must be the name that is connected to. urllib unescapes a
+    # host before it connects ("intern%61l" is fetched as "internal") and reads user@host
+    # its own way, so a host written with either is refused, like anything else in the
+    # host part that is not a plain name.
+    if any(ch in "%@\\" or ch.isspace() for ch in parts.netloc):
         return False
     found = _addresses(host)
     if not found:
@@ -217,6 +228,35 @@ def _public(address: str) -> bool:
     return ip.is_global
 
 
+def _peer_ok(address: str) -> bool:
+    """Whether a connection that reached ``address`` may carry a request."""
+    return _public(address)
+
+
+class _CheckedHTTP(http.client.HTTPConnection):
+    """A plain http connection made directly. A name can resolve to one address when it is
+    checked and to another when it is connected to, so the address the socket reached is
+    checked too, before any of the request is sent. (For https the certificate check does
+    this job: a machine on the inside does not hold the name's certificate.)"""
+
+    def connect(self) -> None:
+        super().connect()
+        try:
+            peer = str(self.sock.getpeername()[0])
+        except (OSError, AttributeError, IndexError, TypeError):
+            peer = ""
+        if not _peer_ok(peer):
+            self.close()
+            raise OSError("the connection did not reach a public address")
+
+
+class _DirectHTTP(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        # Through a proxy, the proxy makes the connection and its own rules apply.
+        direct = not req.has_proxy()
+        return self.do_open(_CheckedHTTP if direct else http.client.HTTPConnection, req)
+
+
 class _Guard(urllib.request.HTTPRedirectHandler):
     """Follow a redirect only to an address the fetcher may ask, and only a few times."""
 
@@ -228,7 +268,7 @@ class _Guard(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-_OPENER = urllib.request.build_opener(_Guard)
+_OPENER = urllib.request.build_opener(_Guard, _DirectHTTP)
 
 
 def _get(url: str, timeout: float) -> tuple[int, str]:
