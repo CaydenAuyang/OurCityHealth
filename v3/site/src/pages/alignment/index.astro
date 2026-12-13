@@ -261,4 +261,15 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     padding: 0;
     list-style: none;
   }
+  /* A phone: each name is a finger's height. */
+  @media (max-width: 44rem) {
+    .al-jump ul {
+      row-gap: 0;
+    }
+    .al-jump a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+  }
 </style>

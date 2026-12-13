@@ -191,6 +191,24 @@
     display: none;
   }
 }
+/* A phone, at the last step: the axis narrows to make room for the names, so only every fourth
+   year stays, and each name sets small enough to keep inside its row (the area is a container,
+   so a row's height is its share of it). On a short phone the years ran together, the last was
+   cut at the window's edge, and the names overlapped. */
+.story__area {
+  container-type: size;
+}
+@media (max-width: 44rem) {
+  .story__axis span.far {
+    opacity: calc(1 - var(--all, 0));
+  }
+  .story__name {
+    font-size: min(var(--t-micro), calc(100cqh / var(--n) - 0.25rem));
+    line-height: 1;
+    padding: 0.1rem 0.4rem 0.08rem;
+    margin-left: -0.4rem;
+  }
+}
 
 /* With script and motion allowed: the panel holds still while the stave is built. */
 @media (prefers-reduced-motion: no-preference) {
