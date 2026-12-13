@@ -32,13 +32,17 @@ const rows = pick
       .map((r, row) => ({ i: r.i, row, line: r.vs.find((v) => v.id === 'official') ?? r.vs[0] }))
   : [];
 const mine = rows.find((r) => r.i === pick?.i)?.row ?? 0;
+// Whether most cities have fewer staves than this one: counted the same way, from every city with a page.
+const staveCount = (c: (typeof options)[number]['c']) => c.issues.filter((i) => scoreVoices(i, c.t0, c.t1).length > 0).length;
+const all = listedCities();
+const fewer = pick ? all.filter((c) => staveCount(c) < rows.length).length * 2 > all.length : false;
 const steps = [
   { id: 'official', say: ['Start with what is', 'measured.'], more: 'The solid line is an official statistic for the city, drawn against its own average. Higher means worse than usual.' },
   has('news') && { id: 'news', say: ['Add what is', 'reported.'], more: 'The dashed line is the share of local news stories about the same issue.' },
   has('search') && { id: 'search', say: ['Add what people', 'look for.'], more: 'The dotted line is the share of tracked searches about it.' },
   gaps.length > 0 && { id: 'gap', say: ['Where they part, there is', 'a gap.'], more: 'A shaded band marks months in which the official figure and attention moved in opposite directions. It says what moved, never why.' },
   // Not every city has as many staves, or as many lines on each, as this one (number audit B3).
-  { id: 'all', say: ['Every city is read', 'the same way.'], more: pick ? `${capital(countWord(rows.length))} staves like this one, on one line of time, make ${pick.c.name}'s score. Another city has a stave for each issue where a voice passed its checks, and each stave draws only the voices that passed, so most have fewer lines.` : '' },
+  { id: 'all', say: ['Every city is read', 'the same way.'], more: pick ? `${capital(countWord(rows.length))} staves like this one make ${pick.c.name}'s score. ${fewer ? 'Most cities have fewer' : 'Other cities have as many or fewer'}, each with only the voices that passed.` : '' },
 ].filter(Boolean) as { id: string; say: [string, string]; more: string }[];
 ---
 

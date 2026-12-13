@@ -8,7 +8,7 @@ import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { listedCities, unsampledOutlets, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, searchHiddenBy, unsampledOutlets, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
@@ -30,6 +30,7 @@ const lead = findingFor(city);
 const staves = city.issues.filter((i) => scoreVoices(i, city.t0, city.t1).length > 0);
 const unstaved = city.issues.filter((i) => !staves.includes(i));
 const unread = unsampledOutlets(city.id);
+const searchHidden = searchHiddenBy(city.id);
 const has = {
   news: city.issues.some((i) => i.news?.drawn),
   search: city.issues.some((i) => i.search?.drawn),
@@ -184,7 +185,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
               </p>
               <div class="key__notes">
                 {city.attentionOnly ? (
-                  <p>Each line is drawn against its own average since the score begins. Higher means {has.news ? 'a larger share of local stories was about the issue than usual' : 'attention was higher than usual'}. It says how much was covered, not how the city is doing.</p>
+                  <p>Each line is drawn against its own average since the score begins. Higher means {has.news && has.search ? 'a larger share of local stories, or of tracked searches, was about the issue than usual' : has.news ? 'a larger share of local stories was about the issue than usual' : has.search ? 'a larger share of tracked searches was about the issue than usual' : 'attention was higher than usual'}. It says how much {has.news && has.search ? 'was covered or searched for' : has.search ? 'was searched for' : 'was covered'}, not how the city is doing.</p>
                 ) : (
                   <p>Each line is drawn against its own average since the score begins. Higher means the official figure is worse than usual{(has.news || has.search) && ', or attention is higher than usual'}.</p>
                 )}
@@ -294,7 +295,24 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
               )
             }
             <dt><i class="mark mark--search" aria-hidden="true" />Search</dt>
-            <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}</dd>
+            {
+              !has.search && city.gatesFrozen && searchHidden ? (
+                // Collected and hidden by a check once the gates are final: said, not "not yet" (rescore, 2026-12-13).
+                <dd data-search-hidden>
+                  Not shown.{' '}
+                  {searchHidden === 'area' ? (
+                    <>Google's figures cover only a wider area{city.areas.search && <> (<Traced t={city.areas.search} />)</>}, and search is shown only for the city or its named metro area.</>
+                  ) : searchHidden === 'sparse' ? (
+                    'Every set of searches read zero in more than one month in ten over the whole Google Trends record.'
+                  ) : (
+                    'Searches here did not pass their checks.'
+                  )}{' '}
+                  <a href={`${base}/methods/#search-checks`}><span class="ul">How searches are checked</span></a>.
+                </dd>
+              ) : (
+                <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}</dd>
+              )
+            }
           </dl>
           {city.nameLocal && <p class="colophon__note">{city.name} is also written <span lang="und"><Traced t={city.nameLocal} /></span>.</p>}
         </div>

@@ -844,6 +844,19 @@ export function unsampledOutlets(city: string): Text[] {
   return raw.panel.outlets.flatMap((o, i) => (o.id && !(byOutlet[o.id] > 0) ? [{ text: o.name, ptr: `${file}#/panel/outlets/${i}/name` }] : []));
 }
 
+let statusCache: { cities: Record<string, { search?: { published: boolean; failed_checks: string[] } }> } | undefined;
+/**
+ * Why a city's search voice is not shown, where status.json says it was collected and failed a
+ * check: `area` (the only figures cover a wider area) or `sparse` (every set read zero too often).
+ * The city page says so instead of "No search figures yet" (rescore of PR 64, 2026-12-13).
+ */
+export function searchHiddenBy(city: string): 'area' | 'sparse' | 'other' | undefined {
+  statusCache ??= readJson('status.json');
+  const s = statusCache?.cities?.[city]?.search;
+  if (!s || s.published) return undefined;
+  return s.failed_checks.includes('area') ? 'area' : s.failed_checks.includes('sparse') ? 'sparse' : s.failed_checks.length ? 'other' : undefined;
+}
+
 /** The cities that get pages (see `CityVM.listed`). Every page, list and file that names cities reads this. */
 export const listedCities = (): CityVM[] => loadCities().filter((c) => c.listed);
 
