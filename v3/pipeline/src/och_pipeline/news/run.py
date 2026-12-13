@@ -1360,6 +1360,8 @@ STEP_NAMES = [
     "jev-label",
     "jev-report",
     "draw-size",
+    "panel-trial",
+    "panel-trial-report",
 ]
 
 
@@ -1430,6 +1432,9 @@ def main(args: argparse.Namespace) -> int:
     from .run_spec import STEPS as SPEC_STEPS  # noqa: PLC0415
 
     steps.update(SPEC_STEPS)
+    from .run_panel import STEPS as PANEL_STEPS  # noqa: PLC0415
+
+    steps.update(PANEL_STEPS)
     steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
