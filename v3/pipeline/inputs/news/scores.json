@@ -23440,6 +23440,373 @@
    }
   }
  },
+ "madrid": {
+  "outlets": ["cadenaser-com", "diariosigloxxi-com", "donbalon-com", "elconfidencialdigital-com", "elplural-com", "lasexta-com", "libertaddigital-com", "madridiario-es", "marca-com", "notimerica-com", "vozpopuli-com"],
+  "by_language": {
+   "other": {
+    "n_items": 190,
+    "n_with_reference": 181,
+    "n_no_majority": 9,
+    "overall_kappa": 0.881094,
+    "overall_kappa_interval": [0.8177, 0.938763],
+    "overall_agreement": 0.916878,
+    "coder_pair_kappa": {
+     "coder_a|coder_b": 0.697664,
+     "coder_a|coder_c": 0.793831,
+     "coder_b|coder_c": 0.672393
+    },
+    "categories": {
+     "safety": {
+      "n_reference": 19,
+      "n_labeler": 16,
+      "kappa": 0.925431,
+      "kappa_interval": [0.809612, 0.984929],
+      "precision": 0.9375,
+      "recall": 0.926314,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "economy": {
+      "n_reference": 10,
+      "n_labeler": 11,
+      "kappa": 0.858209,
+      "kappa_interval": [0.668244, 1.0],
+      "precision": 0.818182,
+      "recall": 0.907563,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "housing": {
+      "n_reference": 10,
+      "n_labeler": 9,
+      "kappa": 0.621044,
+      "kappa_interval": [0.242638, 1.0],
+      "precision": 0.888889,
+      "recall": 0.484869,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "transport": {
+      "n_reference": 19,
+      "n_labeler": 22,
+      "kappa": 0.924064,
+      "kappa_interval": [0.822203, 1.0],
+      "precision": 0.867581,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "environment": {
+      "n_reference": 20,
+      "n_labeler": 21,
+      "kappa": 0.971454,
+      "kappa_interval": [0.901567, 1.0],
+      "precision": 0.948708,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "health": {
+      "n_reference": 21,
+      "n_labeler": 21,
+      "kappa": 0.698741,
+      "kappa_interval": [0.432989, 0.92896],
+      "precision": 0.842007,
+      "recall": 0.618125,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "education": {
+      "n_reference": 6,
+      "n_labeler": 7,
+      "kappa": 0.761629,
+      "kappa_interval": [0.398464, 1.0],
+      "precision": 0.714286,
+      "recall": 0.820896,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "cost_of_living": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "governance": {
+      "n_reference": 17,
+      "n_labeler": 18,
+      "kappa": 0.906422,
+      "kappa_interval": [0.76841, 1.0],
+      "precision": 0.862808,
+      "recall": 0.985669,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "culture": {
+      "n_reference": 3,
+      "n_labeler": 8,
+      "kappa": 0.542549,
+      "kappa_interval": [0.0, 0.856299],
+      "precision": 0.375,
+      "recall": 1.0,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "technology": {
+      "n_reference": 0,
+      "n_labeler": 0,
+      "kappa": null,
+      "kappa_interval": null,
+      "precision": null,
+      "recall": null,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "community": {
+      "n_reference": 4,
+      "n_labeler": 5,
+      "kappa": 0.269399,
+      "kappa_interval": [-0.010613, 0.798257],
+      "precision": 0.4,
+      "recall": 0.21271,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "not_civic": {
+      "n_reference": 52,
+      "n_labeler": 43,
+      "kappa": 0.917315,
+      "kappa_interval": [0.845093, 0.96782],
+      "precision": 0.967961,
+      "recall": 0.950851,
+      "passes": true,
+      "threshold": 0.61
+     }
+    },
+    "share_about_city": 0.676237,
+    "share_about_city_unweighted": 0.679558,
+    "pool_items": 688,
+    "decides": false
+   },
+   "spa": {
+    "n_items": 288,
+    "n_with_reference": 273,
+    "n_no_majority": 15,
+    "overall_kappa": 0.787837,
+    "overall_kappa_interval": [0.705098, 0.865126],
+    "overall_agreement": 0.854696,
+    "coder_pair_kappa": {
+     "coder_a|coder_b": 0.681863,
+     "coder_a|coder_c": 0.77159,
+     "coder_b|coder_c": 0.637081
+    },
+    "categories": {
+     "safety": {
+      "n_reference": 18,
+      "n_labeler": 20,
+      "kappa": 0.886226,
+      "kappa_interval": [0.744515, 0.970708],
+      "precision": 0.814528,
+      "recall": 0.987398,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "economy": {
+      "n_reference": 14,
+      "n_labeler": 19,
+      "kappa": 0.658623,
+      "kappa_interval": [0.421356, 0.836615],
+      "precision": 0.592117,
+      "recall": 0.762502,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "housing": {
+      "n_reference": 14,
+      "n_labeler": 19,
+      "kappa": 0.846149,
+      "kappa_interval": [0.709574, 0.956788],
+      "precision": 0.736385,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "transport": {
+      "n_reference": 16,
+      "n_labeler": 18,
+      "kappa": 0.893818,
+      "kappa_interval": [0.764793, 0.979705],
+      "precision": 0.844574,
+      "recall": 0.956727,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "environment": {
+      "n_reference": 9,
+      "n_labeler": 20,
+      "kappa": 0.597091,
+      "kappa_interval": [0.367033, 0.816477],
+      "precision": 0.431503,
+      "recall": 1.0,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "health": {
+      "n_reference": 27,
+      "n_labeler": 23,
+      "kappa": 0.854972,
+      "kappa_interval": [0.707749, 0.970073],
+      "precision": 0.907466,
+      "recall": 0.83148,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "education": {
+      "n_reference": 12,
+      "n_labeler": 19,
+      "kappa": 0.765471,
+      "kappa_interval": [0.550015, 0.90515],
+      "precision": 0.623278,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "cost_of_living": {
+      "n_reference": 12,
+      "n_labeler": 18,
+      "kappa": 0.79613,
+      "kappa_interval": [0.597206, 0.930124],
+      "precision": 0.661921,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "governance": {
+      "n_reference": 30,
+      "n_labeler": 24,
+      "kappa": 0.792951,
+      "kappa_interval": [0.607062, 0.926376],
+      "precision": 0.768,
+      "recall": 0.930599,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "culture": {
+      "n_reference": 17,
+      "n_labeler": 18,
+      "kappa": 0.470126,
+      "kappa_interval": [0.195516, 0.931182],
+      "precision": 0.840035,
+      "recall": 0.330606,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "technology": {
+      "n_reference": 15,
+      "n_labeler": 19,
+      "kappa": 0.890454,
+      "kappa_interval": [0.757653, 0.975697],
+      "precision": 0.802895,
+      "recall": 1.0,
+      "passes": true,
+      "threshold": 0.61
+     },
+     "community": {
+      "n_reference": 8,
+      "n_labeler": 16,
+      "kappa": 0.562026,
+      "kappa_interval": [0.234851, 0.787335],
+      "precision": 0.419896,
+      "recall": 0.864216,
+      "passes": false,
+      "threshold": 0.61
+     },
+     "not_civic": {
+      "n_reference": 81,
+      "n_labeler": 40,
+      "kappa": 0.770185,
+      "kappa_interval": [0.651794, 0.879676],
+      "precision": 0.960486,
+      "recall": 0.818572,
+      "passes": true,
+      "threshold": 0.61
+     }
+    },
+    "share_about_city": 0.513162,
+    "share_about_city_unweighted": 0.593407,
+    "pool_items": 51219,
+    "decides": true
+   }
+  },
+  "decision": {
+   "safety": true,
+   "economy": true,
+   "housing": true,
+   "transport": true,
+   "environment": false,
+   "health": true,
+   "education": true,
+   "cost_of_living": true,
+   "governance": true,
+   "culture": false,
+   "technology": true,
+   "community": false,
+   "not_civic": true
+  },
+  "share_about_city": 0.515323,
+  "sections": {
+   "n_items": 51907,
+   "n_with_section": 0,
+   "categories": {
+    "safety": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "economy": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "housing": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "transport": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "health": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "education": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    },
+    "environment": {
+     "n_in_section": 0,
+     "labeled_as_section": null,
+     "n_labeled_with_any_section": 0,
+     "labeled_in_section": null
+    }
+   }
+  }
+ },
  "manila": {
   "outlets": ["bulatlat-com", "inquirer-net", "manilatimes-net", "philstar-com", "rappler-com"],
   "by_language": {

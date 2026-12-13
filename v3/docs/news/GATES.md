@@ -177,7 +177,7 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | macapa | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | macau | 4 | fail 1 (41 months below) | pass 452 | fail not measured | none | no |
 | maceio | 3 | fail 1 (74 months below) | pass 466 | fail not measured | none | no |
-| madrid | 11 | pass 6 | pass 648 | fail not measured | none | no |
+| madrid | 11 | pass 6 | pass 648 | fail 51.5% | Safety, Economy, Housing, Transport, Health, Education, Cost of living | no |
 | makhachkala | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | malatya | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | managua | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
