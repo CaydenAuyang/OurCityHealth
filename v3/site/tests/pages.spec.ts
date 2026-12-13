@@ -1797,6 +1797,24 @@ test.describe('shell', () => {
     }
   });
 
+  // Break pass of the design review's fixes: two letters find a country only by a short name of its
+  // own (UK, US), never by a small word inside a longer one ("of" in "united states of america").
+  test('on a phone two letters find a country by its own short name, not by a word inside a longer name', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    const us = (CITIES as unknown as { id: string; country: { name: string } }[]).filter((c) => c.country.name === 'United States' && listed(c as never)).map((c) => `/${c.id}/`);
+    await page.goto('/limits/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li[data-k]:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    await q.fill('of');
+    expect(await shown()).toEqual([]);
+    await expect(page.locator('[data-cities-none]')).toBeVisible();
+    if (us.length) {
+      await q.fill('us');
+      expect((await shown()).sort()).toEqual(expect.arrayContaining(us));
+    }
+  });
+
   test('on a phone the footer field rises above where the keyboard opens, and the index over the page brings both columns in together', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
     await page.goto('/about/');
