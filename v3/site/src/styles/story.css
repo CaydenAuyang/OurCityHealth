@@ -65,7 +65,9 @@
 .story__more:has(> .story__go) {
   margin-top: var(--s-2);
 }
-@media (max-width: 23rem) {
+/* On the smallest phones, and on any phone whose window is short (an iPhone SE in Safari with its
+   bars shown is 375 by 548), the story's words are 16px (break pass of PR 68). */
+@media (max-width: 23rem), (max-width: 30rem) and (max-height: 40rem) {
   .story__more {
     font-size: 1rem;
   }
@@ -245,10 +247,12 @@
     transition: opacity 0.7s var(--ease-out) 0.55s;
   }
   /* On the smallest phones the words take a little more of the window, so the way on under the
-     last step clears the year labels (design rescore of PR 64, 320 by 568). */
-  @media (max-width: 23rem) {
+     last step clears the year labels (design rescore of PR 64, 320 by 568). On a phone whose window
+     is short the words' row is never shorter than it is there: 12.75rem is 36svh of 568px (break
+     pass of PR 68). */
+  @media (max-width: 23rem), (max-width: 30rem) and (max-height: 40rem) {
     .js .story.is-live .story__pin {
-      grid-template-rows: auto clamp(11.5rem, 36svh, 20rem) minmax(0, 1fr);
+      grid-template-rows: auto clamp(12.75rem, 36svh, 20rem) minmax(0, 1fr);
     }
   }
   /* The stave takes all the room the words leave, down to the foot of the window. */
