@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, roundHalfAway } from '../src/lib/format';
+import { FROZEN, listed, official as officialFile, officialShown, tooOld } from './state';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
@@ -9,13 +10,13 @@ const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
 const OFFICIAL_ONLY = ['/paris/'];
 // Staves with a line on each city page. London draws official figures only: its search area is
 // England, and its news fails the share-about-the-city rule (83.3% against 85%), both checks
-// Cayden has ruled on, so neither voice is drawn even in preview.
-const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
+// Cayden has ruled on, so neither voice is drawn even in preview. Once the gates are frozen an
+// official series that failed a check is hidden with its stave: London's transport and
+// environment, New York's education, Hong Kong's safety and education, Paris's safety and
+// transport (cities.json `issues_published`).
+const STAVES: Record<string, number> = FROZEN ? { '/london/': 5, '/new-york/': 8, '/hong-kong/': 7, '/paris/': 1 } : { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
 // City pages where news or search is drawn, so the playhead has their figures to read.
 const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
-// A city with official figures only and nothing recent enough to draw.
-// Ankara gained search (2026-12-12), so it has a line; Gaziantep is official-only with none.
-const NO_LINE = '/gaziantep/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
@@ -30,7 +31,31 @@ const DOOR_BUDGET = 300 * 1024;
 const CITIES: { id: string; voices: Record<'official' | 'news' | 'search', { published: boolean; issues_published: string[]; issues_with_data: string[]; gate?: { checks: { id: string; passes: boolean; measured?: unknown }[] } }> }[] = JSON.parse(
   readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8'),
 ).cities;
-const CITY_COUNT: number = CITIES.length;
+// The cities with a page: every one in preview, and once the gates are frozen only those with a
+// voice published.
+const CITY_COUNT: number = CITIES.filter(listed).length;
+
+// A city with official figures only and nothing recent enough to draw: in preview, Gaziantep
+// (Ankara gained search on 2026-12-12, so it has a line). Read from the data, because once the
+// gates are frozen there is none: a series that old fails the freshness check and is hidden, and
+// a city with nothing published has no page. The tests of this page skip then, and a test below
+// checks that no page says it.
+const NO_LINE_CITIES = CITIES.filter((c) => listed(c) && !c.voices.news.issues_with_data.length && !c.voices.search.issues_with_data.length && officialShown(c).length > 0 && officialShown(c).every((i) => tooOld(c, i)));
+const NO_LINE: string | undefined = NO_LINE_CITIES.length ? `/${(NO_LINE_CITIES.find((c) => c.id === 'gaziantep') ?? NO_LINE_CITIES[0]).id}/` : undefined;
+const NO_LINE_WHY = 'no city is left with nothing to draw once the gates are frozen: a series too old to draw fails the freshness check';
+
+// Issue pages whose official figures all come before the score begins and no other voice is
+// followed: in preview Gaziantep's safety and Berlin's environment among them. Once the gates are
+// frozen a series that old fails the freshness check and is hidden, so there are none.
+const TOO_OLD_PAGES: string[] = CITIES.filter(listed).flatMap((c) =>
+  officialShown(c)
+    .filter((i) => tooOld(c, i) && !c.voices.news.issues_with_data?.includes(i) && !c.voices.search.issues_with_data?.includes(i))
+    .map((i) => `/${c.id}/${i}/`),
+);
+const TOO_OLD_WHY = 'no issue page is left with only figures too old to draw once the gates are frozen: they fail the freshness check';
+// A yearly official line drawn alone on Paris's pages: safety in preview; once the gates are
+// frozen Paris's safety and transport fail their checks and economy is the one shown.
+const PARIS_YEARLY: string = `/paris/${['safety', 'transport', 'economy'].find((i) => officialShown(CITIES.find((c) => c.id === 'paris')!).includes(i) && officialFile('paris', i)?.indicator.frequency === 'A')}/`;
 // A city shown for its news alone, read from the data (the gate results decide which there are):
 // its page, an issue page it draws and one it does not. Their first screens are counted below.
 const NEWS_ONLY_CITY = CITIES.find((c) => c.voices.news.published && !c.voices.official.issues_with_data.length && !c.voices.search.issues_with_data.length);
@@ -229,8 +254,8 @@ for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/new-york/', { waitUntil: 'networkidle' });
     const staves = page.locator('.score--open .stave');
-    await expect(staves).toHaveCount(9);
-    for (let i = 0; i < 9; i++) {
+    await expect(staves).toHaveCount(STAVES['/new-york/']);
+    for (let i = 0; i < STAVES['/new-york/']; i++) {
       // Go to the stave as its row does: its words come to rest under its own row.
       const at = await staves.nth(i).evaluate(async (stave) => {
         stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -257,7 +282,7 @@ for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
   });
 }
 
-// A phone, at the heights its browser leaves the page with the bars showing. Nine rows and an
+// A phone, at the heights its browser leaves the page with the bars showing. Nine rows (eight once the gates are frozen) and an
 // opening that holds a chart and its words are a lot for 660 px, so the rows thin and the chart
 // gives up height: every row keeps its name, and the stave being read is whole at one scroll position.
 for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) {
@@ -266,8 +291,8 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/new-york/', { waitUntil: 'networkidle' });
     const staves = page.locator('.score--open .stave');
-    await expect(staves).toHaveCount(9);
-    for (let i = 0; i < 9; i++) {
+    await expect(staves).toHaveCount(STAVES['/new-york/']);
+    for (let i = 0; i < STAVES['/new-york/']; i++) {
       const at = await staves.nth(i).evaluate(async (stave) => {
         stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -294,7 +319,7 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
       expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(80);
       expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
       expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
-      // The nine rows are all on the screen, none thinner than 13 px, each name inside its own row
+      // The rows are all on the screen, none thinner than 13 px, each name inside its own row
       // and clear of the one before.
       at.rows.forEach((row, k) => {
         expect(row.plot.top, `${at.id}: row ${k + 1} is on the screen`).toBeGreaterThanOrEqual(0);
@@ -329,9 +354,10 @@ test.describe('official figures only', () => {
   });
 
   test('a city with no line to draw says so, shows no empty chart, and lists the figures collected', async ({ page }) => {
+    test.skip(!NO_LINE, NO_LINE_WHY);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(NO_LINE, { waitUntil: 'networkidle' });
+    await page.goto(NO_LINE!, { waitUntil: 'networkidle' });
     await expect(page.locator('h1')).toBeVisible();
     expect(await text(page, '.cityhead__what')).toMatch(/^No line to draw yet\. The newest official figure here is from \d{4}, before this score begins\.$/);
     await expect(page.locator('.score--open')).toHaveCount(0);
@@ -341,7 +367,7 @@ test.describe('official figures only', () => {
     expect(await sofar.locator('.sofar__item').count()).toBeGreaterThanOrEqual(1);
     // Every figure listed goes to its issue page and is traced.
     for (const item of await sofar.locator('.sofar__item').all()) {
-      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/gaziantep\/[a-z_]+\/$/);
+      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', new RegExp(`^${NO_LINE}[a-z_]+/$`));
       expect(await item.locator('.reading [data-trace]').count()).toBeGreaterThanOrEqual(1);
     }
     await page.locator('.cityhead__down').click();
@@ -350,7 +376,7 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with a yearly line alone: its own years, a year under every point, no talk of other voices', async ({ page }) => {
-    await page.goto('/paris/safety/', { waitUntil: 'networkidle' });
+    await page.goto(PARIS_YEARLY, { waitUntil: 'networkidle' });
     // The line across the head runs over its own years, with a point for each figure.
     const xs = await page.locator('.ihead__notes .note').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
     expect(xs.length).toBeGreaterThanOrEqual(2);
@@ -386,7 +412,8 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
-    await page.goto('/gaziantep/safety/', { waitUntil: 'networkidle' });
+    test.skip(!TOO_OLD_PAGES.length, TOO_OLD_WHY);
+    await page.goto(TOO_OLD_PAGES.includes('/gaziantep/safety/') ? '/gaziantep/safety/' : TOO_OLD_PAGES[0], { waitUntil: 'networkidle' });
     await expect(page.locator('#chart-h')).toHaveText('Every figure collected');
     await expect(page.locator('.chart')).toHaveCount(0);
     await expect(page.locator('.ihead__line')).toHaveCount(0);
@@ -401,8 +428,13 @@ test.describe('official figures only', () => {
   // a table taller than its box scrolls inside it, and Safari gives a box that scrolls no focus by
   // itself. On the 57 issue pages that open on such a table, the rows below the box's edge could
   // not be reached without a pointer.
+  // In preview the page is Berlin's environment, which opens on its table. Once the gates are
+  // frozen no page opens on a table (its figures would be too old to pass), so the same box is
+  // opened on a drawn page with a long monthly table: the box and its keyboard reach are the same.
   test('a table taller than its box is reached and moved with the keyboard', async ({ page }) => {
-    await page.goto('/berlin/environment/', { waitUntil: 'networkidle' });
+    const opensOnTable = TOO_OLD_PAGES.includes('/berlin/environment/');
+    await page.goto(opensOnTable ? '/berlin/environment/' : '/new-york/safety/', { waitUntil: 'networkidle' });
+    if (!opensOnTable) await page.locator('details.table summary').first().click();
     const box = page.getByRole('region', { name: 'The numbers as a table' });
     await expect(box).toBeVisible();
     expect(await box.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40);
@@ -1131,7 +1163,7 @@ const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [
 
 // The reviewer's sizes for the pages at scale add a short phone and the preview frame's shapes.
 const MORE_WINDOWS: [number, number][] = [[390, 660], [1100, 600], [1440, 700]];
-for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
+for (const path of ['/', '/new-york/', '/paris/', ...(NO_LINE ? [NO_LINE] : []), '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
   const extra = PAGES.slice(0, DOORS.length + CITY_PAGES.length + OFFICIAL_ONLY.length).includes(path) || path === NO_LINE || path === '/new-york/housing/' ? [] : MORE_WINDOWS;
   for (const size of [...WINDOWS, ...extra]) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
@@ -1347,6 +1379,7 @@ test.describe('shell', () => {
     ['/gaziantep/', '.sofar__title a', /^\/gaziantep\/[a-z_]+\/$/],
   ] as const) {
     test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
+      test.skip(from === '/gaziantep/' && NO_LINE !== '/gaziantep/', NO_LINE_WHY);
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
       page.on('console', (m) => m.type() === 'error' && errors.push(`${new URL(page.url()).pathname}: ${m.text()}`));
@@ -1382,6 +1415,36 @@ test.describe('shell', () => {
     expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
     await page.keyboard.press('Escape');
     await expect(folded ? menu : opener).toBeFocused();
+  });
+
+  // Both states: in preview every city has a page; once the gates are frozen a city with nothing
+  // published has none (the host's 404), and none of the pages left says it has no line to draw.
+  test('a city has a page exactly when it has something to show', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    for (const c of CITIES) {
+      const res = await request.get(`/${c.id}/`);
+      expect(res.status(), c.id).toBe(listed(c) ? 200 : 404);
+      if (FROZEN && listed(c)) expect(await res.text(), c.id).not.toContain('No line to draw yet');
+    }
+  });
+
+  // Once the gates are frozen, nothing left on the site may lead to a city that has no page: no
+  // link on any built page, no entry in the find list, no light on the globe that opens a page,
+  // and no issue page under the city. Every built page is read from the folder the server serves.
+  test('nothing on the site leads to a city that has no page', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    const gone = CITIES.filter((c) => !listed(c)).map((c) => c.id);
+    test.skip(!gone.length, 'every city has a page while the gates are open');
+    const dist = new URL('../dist/', import.meta.url);
+    const link = new RegExp(`href="/(?:${gone.join('|')})/`);
+    const built = (readdirSync(dist, { recursive: true }) as string[]).filter((f) => f.endsWith('.html'));
+    expect(built.length).toBeGreaterThan(CITY_COUNT);
+    for (const f of built) expect(link.test(readFileSync(new URL(f, dist), 'utf8')), `${f} links to a city with no page`).toBe(false);
+    const find: string[][] = JSON.parse(readFileSync(new URL('find.json', dist), 'utf8'));
+    expect(find.map((row) => row[1]).filter((path) => gone.includes(path.split('/')[0]))).toEqual([]);
+    const lights: { pages: { id: string }[] } = JSON.parse(readFileSync(new URL('globe/lights.json', dist), 'utf8'));
+    expect(lights.pages.map((p) => p.id).sort()).toEqual(CITIES.filter(listed).map((c) => c.id).sort());
+    for (const id of gone) expect((await request.get(`/${id}/safety/`)).status(), `/${id}/safety/`).toBe(404);
   });
 
   test('the sound switch is in the footer and off until asked for', async ({ page }) => {
@@ -1994,7 +2057,16 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
     // What gets counted, that a city figure hides its neighbourhoods, and how late it comes.
     expect(official).toMatch(/never reported|nobody reports/);
     expect(official).toMatch(/neighbourhoods/);
-    await page.goto('/amsterdam/environment/');
+    // A yearly figure for an area wider than the city that comes out more than a month late, the
+    // first on the pages (Amsterdam's environment was the example; once the gates are frozen it is
+    // hidden, and Paris's economy is one such figure that stays).
+    const wide = CITIES.filter(listed).flatMap((c) => officialShown(c).map((i) => `/${c.id}/${i}/`)).find((p) => {
+      const [, c, i] = p.split('/');
+      const o = officialFile(c, i);
+      return o?.area.scope === 'wider' && o.indicator.frequency === 'A' && (o.release_lag_months ?? 0) >= 1.5;
+    });
+    expect(wide, 'a yearly figure for a wider area is on the pages').toBeTruthy();
+    await page.goto(wide!);
     const ams = await page.locator('[data-voice-note="official"]').innerText();
     expect(ams).toMatch(/wider than the city/);
     expect(ams).toMatch(/comes out about \d+ months after the year it covers/);
