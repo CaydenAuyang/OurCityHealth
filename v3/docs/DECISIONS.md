@@ -426,6 +426,7 @@ A thread that built none of it tried to break the pilot's steps and the bucket s
 - **`--approved-usd` must be a positive number.** `nan` compares false with everything and switched the approval check and the cap off.
 - **One run at a time on a folder.** A lock file refuses a second `jev-label`. It does not reach another machine working on its own copy: the spend file travels with the sync, and the account's prepaid balance is the limit that holds across machines.
 - **A run that meets one bad reply keeps what it paid for.** One answer outside the options ended the run and lost the batch's answers. Each reply is now stored as it arrives; one that cannot be used goes to `failed_{arm}.jsonl` and is not paid for twice. The first request of a run goes alone, and a run stops when the first reply, or more than a tenth of them, cannot be used.
+- **A run stopped in the middle of a batch.** The first version of this fix wrote a batch's answers and its spend only when the whole batch was back, so a run stopped in between lost answers that were paid for and counted the spend short (half of it in the test). Each batch is now booked in the spend file at the most it can cost before it is sent and settled at what it cost when it is back, and each answer is written as it arrives. A batch that was never settled counts at its booking.
 - The cost log row now carries the number of items answered, and a half-written last line no longer stops a resumed run.
 
 **Model replies are data.**

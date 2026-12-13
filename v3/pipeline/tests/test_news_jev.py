@@ -538,7 +538,7 @@ def test_a_request_with_no_reply_is_counted_at_the_most_it_can_cost_and_asked_ag
     answered = sorted(r["item_id"] for r in R.read_jsonl(tmp_path / "answers_A.jsonl"))
     assert answered == [x["item_id"] for x in items if x["item_id"] != "a003"]  # the rest kept
     assert not R.read_jsonl(tmp_path / "failed_A.jsonl")
-    ledger = R.read_jsonl(tmp_path / "spend.jsonl")
+    ledger = [r for r in R.read_jsonl(tmp_path / "spend.jsonl") if r["state"] == "done"]
     lost = sum(r["no_reply_usd"] for r in ledger)
     asked = [b for b in sent if b["state"]["headline"] == "Headline number 3"]
     assert lost == pytest.approx(len(json.dumps(asked[0]).encode()) / 1e6 * 1.0, rel=1e-3)

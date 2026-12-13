@@ -21,6 +21,7 @@ import fcntl
 import gzip
 import json
 import math
+import uuid
 from collections import Counter
 
 from ..jsonio import dumps
@@ -307,7 +308,21 @@ def spent_so_far(price_in: float, price_out: float) -> float:
     counts: the spend file, written after every batch of requests, and the token counts kept
     with the stored answers. Either one can be behind the other (a run killed between the
     two writes, a spend file that was not synced), and the cap has to hold in both cases."""
-    ledger = sum(float(r.get("usd") or 0) for r in _rows(JEV_DIR / SPEND))
+    # A batch is booked at the most it can cost when it is sent and settled at what it cost
+    # when it is back. One that was never settled (the run died) counts at its booking.
+    booked: dict[str, float] = {}
+    settled: dict[str, float] = {}
+    ledger = 0.0
+    for r in _rows(JEV_DIR / SPEND):
+        usd, batch = float(r.get("usd") or 0), r.get("batch")
+        if batch is None:
+            ledger += usd
+        elif r.get("state") == "done":
+            settled[batch] = usd
+        else:
+            booked[batch] = usd
+    ledger += sum(settled.get(b, usd) for b, usd in booked.items())
+    ledger += sum(usd for b, usd in settled.items() if b not in booked)
     tok_in = tok_out = 0
     for arm in jev.ARMS:
         for name in (f"answers_{arm}.jsonl", f"failed_{arm}.jsonl"):
@@ -440,16 +455,47 @@ def _label(limit: float) -> None:
         except ValueError as e:
             return {**row, "error": str(e)[:300]}
 
-    stopped = None
-    n_done = n_failed = n_lost = 0
-    lost_usd = 0.0  # requests with no reply, at the most they can have cost
-    peak = 0  # the most input tokens one reply reported in this run
+    # What the run has seen so far. ``lost_usd``: requests with no reply, at the most they
+    # can have cost. ``peak``: the most input tokens one reply reported.
+    s = {"stopped": None, "done": 0, "failed": 0, "lost": 0, "lost_usd": 0.0, "peak": 0}
 
     def reserve(reqs) -> float:
         """The most a batch can cost. A token is at least one byte of what is sent, so the
         bytes bound it; if a reply ever reported more tokens than that, its count is used."""
-        tokens = sum(max(sent_bytes(qs, st), peak) for _, qs, st in reqs)
+        tokens = sum(max(sent_bytes(qs, st), s["peak"]) for _, qs, st in reqs)
         return tokens / 1e6 * price_in + len(reqs) * 200 / 1e6 * price_out
+
+    def now() -> str:
+        return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def line(fh, row) -> None:
+        # On disk at once: a run stopped from outside keeps every answer that had arrived.
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        fh.flush()
+
+    def take(f, fh, fb) -> None:
+        """Store one request's outcome, or note why the run has to stop."""
+        try:
+            row = f.result()
+        except OutOfCredit:
+            s["stopped"] = s["stopped"] or "out of credit"
+        except DailyLimit:
+            s["stopped"] = s["stopped"] or "daily limit"
+        except Refused:
+            s["stopped"] = s["stopped"] or "request refused"
+        except RateLimited:
+            s["stopped"] = s["stopped"] or "rate limited"
+        else:
+            if "no_reply" in row:
+                s["lost"] += 1
+                s["lost_usd"] += row["bytes"] / 1e6 * price_in
+            elif "error" in row:
+                line(fb, row)
+                s["failed"] += 1
+            else:
+                line(fh, row)
+                s["done"] += 1
+                s["peak"] = max(s["peak"], int(row["input_tokens"]))
 
     try:
         for arm in jev.ARMS:
@@ -463,9 +509,9 @@ def _label(limit: float) -> None:
                 (JEV_DIR / SPEND).open("a", encoding="utf-8") as spend,
                 cf.ThreadPoolExecutor(WORKERS) as ex,
             ):
-                while pos < len(items) and not stopped:
+                while pos < len(items) and not s["stopped"]:
                     # The first request of a run goes alone.
-                    size = 1 if client.usage["requests"] + n_lost == 0 else BATCH
+                    size = 1 if client.usage["requests"] + s["lost"] == 0 else BATCH
                     reqs = [
                         (
                             it,
@@ -476,66 +522,60 @@ def _label(limit: float) -> None:
                     ]
                     # Checked before a batch is sent, not after: the run stops while what
                     # is spent plus the most the batch can cost is still inside the limit.
-                    if before + client.cost_usd() + lost_usd + reserve(reqs) > limit:
-                        stopped = "budget reached"
+                    booked = reserve(reqs)
+                    if before + client.cost_usd() + s["lost_usd"] + booked > limit:
+                        s["stopped"] = "budget reached"
                         break
-                    was = dict(client.usage)
-                    lost_batch = 0.0
+                    # The batch is booked at the most it can cost before it is sent, and
+                    # settled at what it cost when it is back. A run that dies in between
+                    # leaves the booking, so the next run never counts it short.
+                    batch = uuid.uuid4().hex[:12]
+                    head = {"arm": arm, "batch": batch, "requests_sent": len(reqs)}
+                    line(spend, {"when_utc": now(), **head, "state": "sent", "usd": booked})
+                    was, lost_was = dict(client.usage), s["lost_usd"]
                     futures = [ex.submit(ask, it, qs, st, arm) for it, qs, st in reqs]
-                    for f in futures:  # every reply of the batch is kept, whatever one was
-                        try:
-                            row = f.result()
-                        except OutOfCredit:
-                            stopped = stopped or "out of credit"
-                        except DailyLimit:
-                            stopped = stopped or "daily limit"
-                        except Refused:
-                            stopped = stopped or "request refused"
-                        except RateLimited:
-                            stopped = stopped or "rate limited"
-                        else:
-                            if "no_reply" in row:
-                                n_lost += 1
-                                lost_batch += row["bytes"] / 1e6 * price_in
-                            elif "error" in row:
-                                fb.write(json.dumps(row, ensure_ascii=False) + "\n")
-                                n_failed += 1
-                            else:
-                                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-                                n_done += 1
-                                peak = max(peak, int(row["input_tokens"]))
-                    fh.flush()
-                    fb.flush()
-                    lost_usd += lost_batch
+                    taken = set()
+                    try:
+                        for f in cf.as_completed(futures):
+                            taken.add(f)
+                            take(f, fh, fb)
+                    except BaseException:
+                        # Stopped by hand, or a fault in one request. Nothing more is
+                        # started, and what the provider had already answered is written.
+                        for f in futures:
+                            f.cancel()
+                        for f in futures:
+                            if f in taken or f.cancelled():
+                                continue
+                            with contextlib.suppress(BaseException):
+                                f.exception()  # waits for a request that is in flight
+                                take(f, fh, fb)
+                        raise
+                    lost_batch = s["lost_usd"] - lost_was
                     used = {k: client.usage[k] - was[k] for k in was}
-                    spend.write(
-                        json.dumps(
-                            {
-                                "when_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                "arm": arm,
-                                **used,
-                                "no_reply_usd": round(lost_batch, 6),
-                                "usd": used["input_tokens"] / 1e6 * price_in
-                                + used["output_tokens"] / 1e6 * price_out
-                                + lost_batch,
-                            }
-                        )
-                        + "\n"
+                    line(
+                        spend,
+                        {
+                            "when_utc": now(),
+                            **head,
+                            "state": "done",
+                            **used,
+                            "no_reply_usd": round(lost_batch, 6),
+                            "usd": used["input_tokens"] / 1e6 * price_in
+                            + used["output_tokens"] / 1e6 * price_out
+                            + lost_batch,
+                        },
                     )
-                    spend.flush()
                     pos += size
-                    asked = n_done + n_failed + n_lost
+                    asked = s["done"] + s["failed"] + s["lost"]
+                    most = max(FAILED_FLOOR, FAILED_SHARE * asked)
                     if client.unmetered:
-                        stopped = stopped or "no token count"
-                    elif n_failed and (
-                        n_done == 0 or n_failed > max(FAILED_FLOOR, FAILED_SHARE * asked)
-                    ):
-                        stopped = stopped or "replies could not be used"
-                    elif n_lost and (
-                        n_done == 0 or n_lost > max(FAILED_FLOOR, FAILED_SHARE * asked)
-                    ):
-                        stopped = stopped or "requests got no reply"
-            if stopped:
+                        s["stopped"] = s["stopped"] or "no token count"
+                    elif s["failed"] and (s["done"] == 0 or s["failed"] > most):
+                        s["stopped"] = s["stopped"] or "replies could not be used"
+                    elif s["lost"] and (s["done"] == 0 or s["lost"] > most):
+                        s["stopped"] = s["stopped"] or "requests got no reply"
+            if s["stopped"]:
                 break
     finally:
         if client.usage["requests"]:
@@ -543,8 +583,15 @@ def _label(limit: float) -> None:
                 "jev_pilot",
                 "pilot",
                 client.cfg,
-                {**client.usage, "labeled": n_done, "cost_usd": client.cost_usd()},
+                {**client.usage, "labeled": s["done"], "cost_usd": client.cost_usd()},
             )
+    stopped, n_done, n_failed, n_lost, lost_usd = (
+        s["stopped"],
+        s["done"],
+        s["failed"],
+        s["lost"],
+        s["lost_usd"],
+    )
     print(
         dumps(
             {
