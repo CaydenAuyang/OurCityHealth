@@ -2,6 +2,8 @@
 
 Rule: `docs/DECISIONS.md`, "News method spec (2026-12-13)", "Draw-size test, rule fixed before it ran", written and committed before the test ran. Free: stored headline labels only, no model call, no BigQuery. Step: `python -m och_pipeline news draw-size`. Full output: `draw_size.json` (summary) and `draw_size_rows.csv` (every city, issue and size).
 
+The readings in `draw_size_rows.csv` are simulation outputs on a random two thirds of each outlet-month, made to choose the draw size. They are not the site's figures, and most of these cities show no news line on the site.
+
 Data: 107 cities with coded validation items and a current panel, nine issues each (963 city-issues), months 2020-01 to 2026-11. A random third of each outlet-month's stored items is removed to stand in for the about-the-city filter.
 
 ## Result: 1,000 (no smaller size passes all three checks)
@@ -42,7 +44,7 @@ At 400 about half of all city-issues fall under reliability 0.8.
 | 600 | 6,545,807 | about $770 | 10 days | 23 days |
 | 400 | 4,728,076 | about $560 | 7 days | 17 days |
 
-These are estimates on today's piles. Spec A adds non-geotagged articles from local outlets, which makes piles, and therefore draws in cities that run short of the cap, larger. The cloud rate is from the pilot's progress lines and may fall at full scale (some sites block cloud addresses).
+The "Every article" row is `cost.every_article` in `draw_size.json`: the piles (articles after the city filter) of current panel outlets, summed over the 170 cities. These are estimates on today's piles. Spec A adds non-geotagged articles from local outlets, which makes piles, and therefore draws in cities that run short of the cap, larger. The cloud rate is from the pilot's progress lines and may fall at full scale (some sites block cloud addresses).
 
 ## Volume line restated (spec A3)
 

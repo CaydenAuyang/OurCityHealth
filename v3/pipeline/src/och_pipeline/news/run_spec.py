@@ -102,6 +102,17 @@ def jev_items(pile: dict, panels: dict, size: int, cities=None) -> int:
     return sum(sum(min(math.ceil(size / len(v)), n) for n in v) for v in by.values())
 
 
+def pile_items(pile: dict, panels: dict, cities=None) -> int:
+    """Every article after the city filter from current panel outlets: what Jev would read
+    with no draw (the "Every article" row of DRAW_SIZE.md)."""
+    allowed = R.panel_outlets(panels)
+    return sum(
+        n
+        for (c, o, _m), n in pile.items()
+        if n > 0 and (cities is None or c in cities) and o in allowed.get(c, ())
+    )
+
+
 def step_draw_size(args) -> None:
     ncfg = R.cfg()
     spec = config.load("news_spec")
@@ -278,6 +289,12 @@ def step_draw_size(args) -> None:
             "jev_usd": items * JEV_TOKENS_PER_ITEM * jev_price / 1e6,
             "fetch_days": {k: items / v / 24 for k, v in FETCH_PER_HOUR.items()},
         }
+    every = pile_items(pile, panels, set(all_cities))
+    cost["every_article"] = {
+        "articles": every,
+        "jev_usd": every * JEV_TOKENS_PER_ITEM * jev_price / 1e6,
+        "fetch_days": {k: every / v / 24 for k, v in FETCH_PER_HOUR.items()},
+    }
     report = {
         "rule": "DECISIONS.md, News method spec (2026-12-13), Draw-size test",
         "seed": seed,

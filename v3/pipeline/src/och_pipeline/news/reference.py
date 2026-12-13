@@ -37,15 +37,40 @@ _MISSING = (None, "")
 
 
 def _given(v) -> bool:
+    """A usable answer: not missing, not "unclear" and not NaN (how numpy and pandas mark a
+    missing value; two NaNs must never agree on a reference)."""
+    if isinstance(v, float) and math.isnan(v):
+        return False
     return v not in _MISSING and v != UNCLEAR
 
 
+def _finite(name: str, *arrays) -> None:
+    """Every value a number: None, NaN or an infinite value means an unclear or missing label
+    reached an estimate, which must be decided before it (``news_spec.yml`` reference)."""
+    for a in arrays:
+        x = np.asarray(a, dtype=object)
+        if any(v is None for v in x.ravel()) or not np.all(np.isfinite(x.astype(float))):
+            raise ValueError(f"{name}: a value is missing or not a number")
+
+
+def _item_weights(weights: Mapping[Hashable, float] | None, ids: Sequence) -> list[float]:
+    """One weight per item (1 each when ``weights`` is None); finite and not negative."""
+    if weights is None:
+        return [1.0] * len(ids)
+    w = [float(weights[i]) for i in ids]
+    if any(not math.isfinite(v) or v < 0 for v in w):
+        raise ValueError("a weight is negative or not a number")
+    return w
+
+
 # -- D1: the reference label ----------------------------------------------------------------------
-def majority(answers: Iterable, need: int = 2) -> str:
+def majority(answers: Iterable, need: int = 2, allowed: Iterable | None = None) -> str:
     """The answer at least ``need`` models give, if exactly one answer reaches the top count;
     else "unclear". Missing answers do not count, so two models agreeing still decide when the
-    third failed, and one answer alone never decides."""
-    vals = [a for a in answers if _given(a)]
+    third failed, and one answer alone never decides. With ``allowed``, an answer outside it
+    (a misspelt or made-up label: an unreadable reply, spec D1) counts as no answer."""
+    ok = None if allowed is None else set(allowed)
+    vals = [a for a in answers if _given(a) and (ok is None or a in ok)]
     if len(vals) < need:
         return UNCLEAR
     top = Counter(vals).most_common()
@@ -60,10 +85,18 @@ def reference(
     roles: Sequence[str],
     fields: Sequence[str],
     need: int = 2,
+    allowed: Mapping[str, Iterable] | None = None,
 ) -> dict[Hashable, dict[str, str]]:
-    """item -> field -> reference label. ``panel``: item -> role -> answer row (or None)."""
+    """item -> field -> reference label. ``panel``: item -> role -> answer row (or None).
+    ``allowed``: field -> its labels (about_city_levels in news_spec.yml, the codebook's
+    categories and tones in news.yml). Pass it: an answer outside a field's labels then
+    counts as that model giving no answer."""
+    allowed = allowed or {}
     return {
-        item: {f: majority([(by_role.get(r) or {}).get(f) for r in roles], need) for f in fields}
+        item: {
+            f: majority([(by_role.get(r) or {}).get(f) for r in roles], need, allowed.get(f))
+            for f in fields
+        }
         for item, by_role in panel.items()
     }
 
@@ -76,19 +109,32 @@ def unclear_counts(ref: Mapping[Hashable, Mapping[str, str]], fields: Sequence[s
 
 
 # -- D4: agreement among the panel ----------------------------------------------------------------
-def cohen_kappa(a: Sequence, b: Sequence) -> tuple[float | None, int]:
+def cohen_kappa(
+    a: Sequence, b: Sequence, weights: Sequence[float] | None = None
+) -> tuple[float | None, int]:
     """Cohen's kappa over the items both raters answered, and how many those are. None when no
-    item is shared or neither rater ever varies (chance agreement 1: kappa is undefined)."""
+    item is shared or neither rater ever varies (chance agreement 1: kappa is undefined).
+    ``weights`` (one per item) weight the agreement and the chance agreement, as
+    ``agreement.weighted_kappa`` does for the news gate; the count stays a count."""
     if len(a) != len(b):
         raise ValueError("kappa needs two answers per item")
-    pairs = [(x, y) for x, y in zip(a, b, strict=True) if _given(x) and _given(y)]
+    if weights is not None and len(weights) != len(a):
+        raise ValueError("one weight per item")
+    w = _item_weights(None if weights is None else dict(enumerate(weights)), range(len(a)))
+    pairs = [(x, y, wi) for x, y, wi in zip(a, b, w, strict=True) if _given(x) and _given(y)]
     n = len(pairs)
     if n == 0:
         return None, 0
-    po = sum(x == y for x, y in pairs) / n
-    ca = Counter(x for x, _ in pairs)
-    cb = Counter(y for _, y in pairs)
-    pe = sum(ca[k] * cb.get(k, 0) for k in ca) / n**2
+    tot = sum(wi for _, _, wi in pairs)
+    if tot <= 0:
+        return None, n
+    po = sum(wi for x, y, wi in pairs if x == y) / tot
+    ca: Counter = Counter()
+    cb: Counter = Counter()
+    for x, y, wi in pairs:
+        ca[x] += wi
+        cb[y] += wi
+    pe = sum(ca[k] * cb.get(k, 0) for k in ca) / tot**2
     if pe >= 1 - 1e-12:
         return None, n
     return (po - pe) / (1 - pe), n
@@ -132,16 +178,21 @@ def panel_agreement(
     roles: Sequence[str],
     field: str,
     items: Iterable[Hashable] | None = None,
+    weights: Mapping[Hashable, float] | None = None,
 ) -> dict:
     """Pairwise Cohen's kappa for every pair of panel models, and Krippendorff's alpha over
-    all three, on one field over ``items`` (default: every item)."""
-    ids = sorted(panel if items is None else items, key=str)
+    all three, on one field over ``items`` (default: every item; an item listed twice counts
+    once). ``weights`` (item -> weight) weight each pair's kappa to the city's pool, as
+    ``news_spec.yml`` reference.min_pair_kappa asks; alpha is reported unweighted."""
+    ids = sorted(set(panel if items is None else items), key=str)
+    w = None if weights is None else _item_weights(weights, ids)
     pairs = {}
     for i, r1 in enumerate(roles):
         for r2 in roles[i + 1 :]:
             k, n = cohen_kappa(
                 [_answer(panel, it, r1, field) for it in ids],
                 [_answer(panel, it, r2, field) for it in ids],
+                w,
             )
             pairs[f"{r1}|{r2}"] = {"kappa": k, "items": n}
     alpha = krippendorff_alpha([[_answer(panel, it, r, field) for r in roles] for it in ids])
@@ -171,30 +222,38 @@ def about_city_scores(
     *,
     positive_pred: Iterable = ("mainly",),
     positive_ref: Iterable = ("mainly",),
+    weights: Mapping[Hashable, float] | None = None,
 ) -> dict:
     """Precision and recall of a labeler's "about the city" against the reference, over items
     whose reference is not "unclear". A labeler with no usable answer on an item did not keep
     it (the line is built only from items it keeps), so a missing answer counts as not kept;
-    how many there were is reported."""
+    how many there were is reported. ``weights`` (item -> weight) weight precision and recall
+    to the city's pool (``news_spec.yml`` checks.about_city); the four counts stay counts."""
     pp, rp = set(positive_pred), set(positive_ref)
     tp = fp = fn = tn = 0
+    wt = {"tp": 0.0, "fp": 0.0, "fn": 0.0, "tn": 0.0}
     unclear = missing = 0
     for item, r in ref.items():
-        if r == UNCLEAR or r in _MISSING:
+        if not _given(r):
             unclear += 1
             continue
         p = pred.get(item)
-        if p in _MISSING:
+        if not _given(p):
             missing += 1
+        wi = _item_weights(weights, [item])[0]
         kept, truth = p in pp, r in rp
         if kept and truth:
             tp += 1
+            wt["tp"] += wi
         elif kept:
             fp += 1
+            wt["fp"] += wi
         elif truth:
             fn += 1
+            wt["fn"] += wi
         else:
             tn += 1
+            wt["tn"] += wi
     return {
         "items": tp + fp + fn + tn,
         "unclear_reference": unclear,
@@ -203,8 +262,10 @@ def about_city_scores(
         "fp": fp,
         "fn": fn,
         "tn": tn,
-        "precision": tp / (tp + fp) if tp + fp else None,
-        "recall": tp / (tp + fn) if tp + fn else None,
+        "precision": wt["tp"] / (wt["tp"] + wt["fp"]) if wt["tp"] + wt["fp"] > 0 else None,
+        "recall": wt["tp"] / (wt["tp"] + wt["fn"]) if wt["tp"] + wt["fn"] > 0 else None,
+        "weighted": weights is not None,
+        "weighted_counts": wt,
     }
 
 
@@ -221,15 +282,18 @@ def dropped_share(
     *,
     positive_pred: Iterable = ("mainly",),
     positive_ref: Iterable = ("mainly",),
+    weights: Mapping[Hashable, float] | None = None,
 ) -> dict:
     """Of the items the labeler did not keep (clear reference only), the share the reference
-    says are about the city: the dropped-items check."""
-    s = about_city_scores(pred, ref, positive_pred=positive_pred, positive_ref=positive_ref)
-    dropped = s["fn"] + s["tn"]
+    says are about the city: the dropped-items check (weighted with ``weights``)."""
+    s = about_city_scores(
+        pred, ref, positive_pred=positive_pred, positive_ref=positive_ref, weights=weights
+    )
+    w_fn, w_tn = s["weighted_counts"]["fn"], s["weighted_counts"]["tn"]
     return {
-        "dropped": dropped,
+        "dropped": s["fn"] + s["tn"],
         "about_city": s["fn"],
-        "share": s["fn"] / dropped if dropped else None,
+        "share": w_fn / (w_fn + w_tn) if w_fn + w_tn > 0 else None,
     }
 
 
@@ -238,21 +302,25 @@ def category_scores(
     ref: Mapping[Hashable, str],
     labels: Sequence[str],
     rule: Mapping,
+    weights: Mapping[Hashable, float] | None = None,
 ) -> dict:
     """Overall Cohen's kappa of a labeler's category against the reference, and per category
     the one-against-the-rest kappa where the reference holds at least ``min_reference_items``
     of it. Passes when every such category is at or over ``min_kappa``. A missing answer
-    counts as a disagreement (an answer outside the label list)."""
+    counts as a disagreement (an answer outside the label list). ``weights`` (item -> weight)
+    weight every kappa to the city's pool, as the news gate does; the reference count that
+    decides whether a category is judged stays a count."""
     ids = [i for i, r in ref.items() if r in labels]
     got = [pred.get(i) if pred.get(i) in labels else "_none" for i in ids]
     want = [ref[i] for i in ids]
-    overall, n = cohen_kappa(got, want)
+    w = None if weights is None else _item_weights(weights, ids)
+    overall, n = cohen_kappa(got, want, w)
     per = {}
     for lab in labels:
-        n_ref = sum(1 for w in want if w == lab)
+        n_ref = sum(1 for x in want if x == lab)
         if n_ref < rule["min_reference_items"]:
             continue
-        k, _ = cohen_kappa([g == lab for g in got], [w == lab for w in want])
+        k, _ = cohen_kappa([g == lab for g in got], [x == lab for x in want], w)
         per[lab] = {"reference_items": n_ref, "kappa": k}
     passes = bool(per) and all(
         v["kappa"] is not None and v["kappa"] >= rule["min_kappa"] for v in per.values()
@@ -287,7 +355,10 @@ def section_agreement(
     """Per city-language and per source (``answers``: source -> item -> answer row): of the
     items filed under a category section, the share the source put in that category; of the
     items filed under a local section, the share it calls mainly about the city (and mainly or
-    partly). ``items`` carry ``item_id``, ``url``, ``city`` and ``language``. Report only."""
+    partly). ``items`` carry ``item_id``, ``url``, ``city`` and ``language``. Report only.
+    An "unclear" answer (the panel without a majority) neither agrees nor disagrees with the
+    section: it is left out of the share and counted, as in the other checks. A missing answer
+    from a labeler counts as not agreeing (it did not put the item there)."""
     pos = set(positive)
     groups: dict[tuple, list[Mapping]] = defaultdict(list)
     for it in items:
@@ -303,9 +374,13 @@ def section_agreement(
             "sources": {},
         }
         for src, ans in answers.items():
-            cat_hits = [((ans.get(i) or {}).get("category") == s) for i, s in cat_sec.items() if s]
-            about = [(ans.get(i) or {}).get("about_city") for i in loc]
+            cats = [((ans.get(i) or {}).get("category"), s) for i, s in cat_sec.items() if s]
+            cat_hits = [c == s for c, s in cats if c != UNCLEAR]
+            about_all = [(ans.get(i) or {}).get("about_city") for i in loc]
+            about = [a for a in about_all if a != UNCLEAR]
             row["sources"][src] = {
+                "category_unclear": len(cats) - len(cat_hits),
+                "local_unclear": len(about_all) - len(about),
                 "category_agrees": sum(cat_hits) / len(cat_hits) if cat_hits else None,
                 "local_mainly": sum(a in pos for a in about) / len(about) if about else None,
                 "local_mainly_or_partly": (
@@ -335,6 +410,8 @@ def _norm(w, n) -> np.ndarray:
     w = np.ones(n) if w is None else np.asarray(w, dtype=float)
     if len(w) != n:
         raise ValueError("one weight per item")
+    if not np.all(np.isfinite(w)) or np.any(w < 0):
+        raise ValueError("a weight is negative or not a number")
     if n == 0 or w.sum() <= 0:
         raise ValueError("weights must sum to more than zero")
     return w / w.sum()
@@ -383,6 +460,7 @@ def ppi_ratio(
     Jev on the labeled set; the share is their ratio, its variance by the delta method. For a
     share of an issue among kept items: num = kept and in the issue, den = kept.
     """
+    _finite("ppi_ratio", f_num, f_den, g_num, g_den, h_num, h_den)
     f_num, f_den = np.asarray(f_num, float), np.asarray(f_den, float)
     g_num, g_den = np.asarray(g_num, float), np.asarray(g_den, float)
     h_num, h_den = np.asarray(h_num, float), np.asarray(h_den, float)
@@ -428,12 +506,18 @@ def dsl_ratio(
     n = len(f_num)
     if not (len(f_den) == len(g_num) == len(g_den) == len(r) == len(pi) == n):
         raise ValueError("one value per item in every list")
-    if np.any(r & (pi <= 0)):
-        raise ValueError("an item in the reference sample has a sampling chance of zero")
-    gn = np.array([0.0 if v is None else v for v in g_num], float)
-    gd = np.array([0.0 if v is None else v for v in g_den], float)
+    _finite("dsl_ratio", f_num, f_den)
+    if np.any(r & ~((pi > 0) & (pi <= 1))):
+        raise ValueError("an item in the reference sample has a sampling chance outside (0, 1]")
     if any(g_num[i] is None or g_den[i] is None for i in np.flatnonzero(r)):
         raise ValueError("an item in the reference sample has no reference value")
+    _finite(
+        "dsl_ratio reference",
+        [g_num[i] for i in np.flatnonzero(r)],
+        [g_den[i] for i in np.flatnonzero(r)],
+    )
+    gn = np.array([0.0 if v is None else v for v in g_num], float)
+    gd = np.array([0.0 if v is None else v for v in g_den], float)
     safe = np.where(r, pi, 1.0)
     yn = f_num + r * (gn - f_num) / safe
     yd = f_den + r * (gd - f_den) / safe
@@ -450,6 +534,9 @@ def holm(pvals: Mapping[str, float | None], alpha: float) -> list[str]:
     """Holm's step-down method: the keys rejected at family-wise level ``alpha``. Keys with
     no p-value are not tested."""
     tested = {k: p for k, p in pvals.items() if p is not None}
+    if any(not (0.0 <= p <= 1.0) for p in tested.values()):
+        # a NaN sorted among the p-values stops the step-down early and hides real rejections
+        raise ValueError("a p-value is not a number between 0 and 1")
     order = sorted(tested, key=lambda k: tested[k])
     rejected = []
     for i, k in enumerate(order):
@@ -467,6 +554,8 @@ def stable_error(rectifier_by_year: Mapping[str, Sequence[float]]) -> dict:
     no item are left out. The p-values of one city-language's issues then go through ``holm``
     at the spec's 5%: an issue rejected there is not drawn (DECISIONS.md, "Intervals")."""
     years = {y: np.asarray(v, float) for y, v in sorted(rectifier_by_year.items()) if len(v)}
+    if any(not np.all(np.isfinite(v)) for v in years.values()):
+        raise ValueError("stable_error: an error value is missing or not a number")
     rows = {y: {"items": len(v), "mean": float(v.mean())} for y, v in years.items()}
     if len(years) < 2:
         return {"years": rows, "q": None, "df": 0, "p": None}
@@ -491,6 +580,8 @@ def shown_interval(
     corrected share can leave [0, 1]; it is clipped for the interval and that is reported."""
     if share is None or variance is None:
         return {"shown": False, "reason": "no estimate", "interval": None}
+    if math.isnan(share) or math.isnan(variance):
+        raise ValueError("shown_interval: the share or its variance is not a number")
     p = min(max(share, 0.0), 1.0)
     lo, hi = IV.korn_graubard(p, variance, n_nominal, rule["level"])
     n_eff = IV.effective_n(p, variance, n_nominal)
@@ -510,6 +601,9 @@ def mix_shift(a: Mapping[str, float], b: Mapping[str, float], rule: Mapping) -> 
     """Total variation distance between two topic mixes and the largest single move, against
     ``max_total_variation`` and ``max_issue_points`` (``news_spec.yml``; both are shares, so
     0.05 is 5 points)."""
+    for mix in (a, b):
+        if any(not math.isfinite(v) or v < 0 for v in mix.values()):
+            raise ValueError("mix_shift: a count is negative or not a number")
     labels = sorted(set(a) | set(b))
     sa, sb = sum(a.values()), sum(b.values())
     if sa <= 0 or sb <= 0:
@@ -552,7 +646,15 @@ def unreadable_shift(
     """Spec F: headline-label mix of every drawn item against the mix of readable items
     reweighted within outlet-month (each outlet-month keeps its place in the average however
     many of its pages were readable). Outlet-months with no readable page drop out and are
-    counted."""
+    counted. Readable pages are a part of the drawn ones: an outlet-month not in the draw, or
+    more readable pages of a label than were drawn, is an error in the input."""
+    for k, c in readable_counts.items():
+        if sum(c.values()) and k not in all_counts:
+            raise ValueError(f"unreadable_shift: readable pages for {k}, which is not in the draw")
+        drawn = all_counts.get(k, {})
+        over = [lab for lab, v in c.items() if v > drawn.get(lab, 0)]
+        if over:
+            raise ValueError(f"unreadable_shift: more readable pages than drawn for {k}: {over}")
     lost = sum(
         1
         for k, c in all_counts.items()
