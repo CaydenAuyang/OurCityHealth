@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.6"
+VERSION = "1.7"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -814,6 +814,17 @@ NEWS_PULL = obj(
     }
 )
 
+SEARCH_PULL = obj(
+    {
+        "window": arr(MONTH, minItems=2, maxItems=2),
+        "retrieved_between": DATE_PAIR,
+        "cities_matched": {"type": "integer", "minimum": 0},
+        "cities_published": {"type": "integer", "minimum": 0},
+        "published": arr(CITY_ID),
+        "note": {"type": "string"},
+    }
+)
+
 METHODS = obj(
     {
         "contract_version": {"const": VERSION},
@@ -835,7 +846,7 @@ METHODS = obj(
         ),
         "provenance": PROVENANCE,
     },
-    {"news_pull": NEWS_PULL},
+    {"news_pull": NEWS_PULL, "search_pull": SEARCH_PULL},
 )
 
 HASHED = obj(

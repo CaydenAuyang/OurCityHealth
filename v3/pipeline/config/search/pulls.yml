@@ -3,7 +3,9 @@
 
 source: Google Trends, downloaded from the website as CSV files
 # Every pull of a request uses exactly this range, so pulls can be averaged.
-# Trends returns monthly values for ranges longer than five years.
+# Trends returns monthly values for ranges longer than five years. Each month the Mac job moves
+# the end forward one month (`python -m och_pipeline search roll --through YYYY-MM`) and pulls
+# every request again; the build never averages pulls of different ranges (search/build.py).
 date_range: "2004-01-01 2026-11-30"
 hl: en-US
 # Each request compares five term sets (Trends' limit). Every request carries the reference

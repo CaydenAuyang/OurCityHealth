@@ -8,13 +8,20 @@ nine ratios. A set that reads zero in more than the gate's share of months is sp
 Files go to ``v3/pipeline/staged/search/{city}.json`` in the contract's ``search`` shape. They
 move into ``v3/data/`` when the city gets its other files and a row in cities.json (Thread 8):
 the contract requires news, validation and gaps files for every city it lists.
+
+Pulls are grouped by their window, the last month a download covers. Each month the plan's range
+moves forward one month (``search roll``) and every request is pulled again. Pulls of different
+windows are never averaged together: a city is built from the newest window in which every one
+of its shared requests has enough pulls, and a set's own index request counts only when it has
+enough pulls in that same window. Until a new window is complete the city keeps the last one,
+and the stale rule hides it once that is past its expected update.
 """
 
 from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .. import config as base_config
@@ -75,6 +82,35 @@ def _hours_apart(a: str, b: str) -> float:
     return abs((datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds()) / 3600
 
 
+def window(pull: Pull) -> str:
+    """The last month a pull covers ("2026-11"): pulls are averaged only within one window."""
+    return max(pull.download.values)
+
+
+def in_window(pulls: list[Pull], w: str) -> list[Pull]:
+    return [x for x in pulls if window(x) == w]
+
+
+def newest_window(per_request: dict[str, list[Pull]]) -> str | None:
+    """The newest window in which every request has enough pulls, or None."""
+    windows = {window(x) for pulls in per_request.values() for x in pulls}
+    for w in sorted(windows, reverse=True):
+        if all(enough_pulls(in_window(v, w)) for v in per_request.values()):
+            return w
+    return None
+
+
+def plan_window() -> str:
+    """The window the current plan asks for: the month its date range ends in."""
+    return config.pulls()["date_range"].split()[1][:7]
+
+
+def _month_end(month: str) -> str:
+    y, m = (int(x) for x in month.split("-"))
+    nxt = date(y + (m == 12), m % 12 + 1, 1)
+    return (nxt - timedelta(days=1)).isoformat()
+
+
 def enough_pulls(pulls: list[Pull]) -> bool:
     p = config.pulls()
     if len(pulls) < int(p["pulls_min"]):
@@ -84,11 +120,17 @@ def enough_pulls(pulls: list[Pull]) -> bool:
     )
 
 
-def index_pulls(geo: str, issue: str, item: str, raw_dir: Path) -> list[Pull] | None:
-    """The pulls of a set's own one-set request, or None until it has enough of them."""
+def index_pulls(
+    geo: str, issue: str, item: str, raw_dir: Path, w: str | None = None
+) -> list[Pull] | None:
+    """The pulls of a set's own one-set request in window ``w`` (its newest window when not
+    given), or None until it has enough of them there."""
     jid = P.job_id(geo, P.index_request(issue), [item])
     job = {"id": jid, "items": [item], "categories": [issue]}
     pulls = load_pulls(job, raw_dir)
+    if not pulls:
+        return None
+    pulls = in_window(pulls, w or max(window(x) for x in pulls))
     return pulls if pulls and enough_pulls(pulls) else None
 
 
@@ -201,7 +243,7 @@ def build_city(
         "method": {
             "source": p["source"],
             "retrieved_between": [dates[0], dates[-1]],
-            "date_range": p["date_range"],
+            "date_range": f"{months[0]}-01 {_month_end(months[-1])}",
             "pulls_averaged": n_pulls,
             "reference_set": ref,
             "share": (
@@ -243,9 +285,11 @@ def build_all(raw_dir: Path | None = None) -> dict[str, str]:
         for req, cats in config.pulls()["requests"].items():
             jid = P.job_id(area.geo, req, [T.item(sets[c]) for c in cats])
             per_req[req] = load_pulls(jobs[jid], raw_dir)
-        if not all(enough_pulls(v) for v in per_req.values()):
+        w = newest_window(per_req)
+        if w is None:
             continue
-        solo = {c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir) for c in T.search_issues()}
+        per_req = {req: in_window(v, w) for req, v in per_req.items()}
+        solo = {c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir, w) for c in T.search_issues()}
         doc = build_city(area, jobs, per_req, solo)
         problems = contract._schema_problems(f"search/{area.city}.json", doc, "search")
         problems = problems or contract.validate_doc(f"search/{area.city}.json", doc)
@@ -256,10 +300,29 @@ def build_all(raw_dir: Path | None = None) -> dict[str, str]:
 
 
 def status_rows(raw_dir: Path | None = None) -> list[dict]:
-    """Pull progress per job, for the PR and the Mac thread."""
+    """Pull progress per job in the plan's window, for the PR and the Mac job."""
     raw_dir = raw_dir or config.RAW_DIR
+    w = plan_window()
     rows = []
     for job in P.build_plan()["jobs"]:
-        pulls = [r for r in read_manifest(raw_dir) if r["job_id"] == job["id"]]
-        rows.append({"job": job["id"], "cities": job["cities"], "pulls": len(pulls)})
+        pulls = in_window(load_pulls(job, raw_dir), w)
+        rows.append(
+            {
+                "job": job["id"],
+                "phase": job["phase"],
+                "cities": job["cities"],
+                "pulls": len(pulls),
+                "enough": bool(pulls) and enough_pulls(pulls),
+            }
+        )
     return rows
+
+
+def progress(raw_dir: Path | None = None) -> dict:
+    """How far the plan's window has come: what the Mac job reads to decide its next step."""
+    rows = status_rows(raw_dir)
+    out: dict = {"window": plan_window()}
+    for phase in ("share", "index"):
+        mine = [r for r in rows if r["phase"] == phase]
+        out[phase] = {"jobs": len(mine), "enough": sum(r["enough"] for r in mine)}
+    return out

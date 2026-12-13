@@ -141,7 +141,12 @@ def build_all(
     out: dict = {"docs": {}, "voices": {}, "status": {}, "new_cities": [], "summary": None}
     files = staged()
     if not files:
-        return out
+        # Search for 121 cities is in v3; an empty folder means `search build` lost its pulls or
+        # was run in the wrong place, and building on would drop search from every page.
+        raise ValueError(
+            "staged/search/ holds no files: run `python -m och_pipeline search build` "
+            "where inputs/search/raw/ has the pulls"
+        )
     by_id = gazetteer.by_id()
     checked = _checked(
         files,
@@ -170,6 +175,10 @@ def build_all(
         out["docs"][f"search/{cid}.json"] = search
     pulled = sorted({d for doc in files.values() for d in doc["method"]["retrieved_between"]})
     out["summary"] = {
+        "window": [
+            min(doc["months"][0] for doc in files.values()),
+            max(doc["months"][-1] for doc in files.values()),
+        ],
         "retrieved_between": [pulled[0], pulled[-1]],
         "cities_matched": len(files),
         "cities_published": len(published),
