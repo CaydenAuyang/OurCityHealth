@@ -580,7 +580,10 @@ def test_a_rerun_estimate_never_falls_below_what_the_sample_already_holds():
 
     with (SQL_FILE.parent / "pilot_d_counts.csv").open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    assert len(rows) == 172
+    # One row for each city with an outlet in its panel, and none for a city without one:
+    # the panel review left Alexandria and Valencia (Venezuela) no outlet.
+    panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
+    assert sorted(r["city"] for r in rows) == sorted(c for c, outlets in panels.items() if outlets)
     bad = []
     for r in rows:
         for rule in ("d1", "d2"):
@@ -630,3 +633,42 @@ def test_pilot_leaves_out_a_city_whose_sample_is_not_among_the_labeled_items(
     out = capsys.readouterr().out
     assert "not among the labeled items: x (4 items)" in out
     assert set(json.loads((docs / "pilot_d_t.json").read_text())["cities"]) == {"y"}
+
+
+def test_a_rerun_removes_the_count_row_of_a_city_with_no_labeled_item_left(
+    tmp_path, monkeypatch, capsys
+):
+    """Alexandria and Valencia on 2026-12-13: the panel review left them no outlet, so the pull
+    has no labeled item of theirs any more. The rerun wrote no row for them and kept the old
+    one, which still said three outlets and 265 and 459 items a month. A city the pull covers
+    has this run's row or none; a city of another pull keeps its row."""
+    run, _, docs, sample = _pilot_folder(tmp_path, monkeypatch, cities=("x", "y"))
+    docs.mkdir()
+    other = {**dict.fromkeys(pilot.COUNT_FIELDS, "1"), "city": "z"}  # not in this pull's record
+    (docs / "pilot_d_counts.csv").write_text(
+        ",".join(pilot.COUNT_FIELDS) + "\n" + ",".join(other.values()) + "\n"
+    )
+    run.step_pilot(_pilot_args())
+    assert list(_counts_rows(docs)) == ["x", "y", "z"]
+    pool = run._labeled("t")
+    monkeypatch.setattr(run, "_labeled", lambda tag: [x for x in pool if x["city"] == "x"])
+    left = [dict(r) for r in sample if r["city"] == "x"]
+    monkeypatch.setattr(run, "_validation_sample", lambda tag: [dict(r) for r in left])
+    capsys.readouterr()
+    run.step_pilot(_pilot_args())
+    rows = _counts_rows(docs)
+    assert list(rows) == ["x", "z"] and rows["z"]["items_now"] == "1"
+    assert "no labeled item left: y" in capsys.readouterr().out
+    assert set(json.loads((docs / "pilot_d_t.json").read_text())["cities"]) == {"x"}
+
+
+def test_a_test_run_does_not_remove_another_runs_count_rows(tmp_path, monkeypatch):
+    """The all-cities pull's record names the test cities too. Its run leaves their rows to the
+    test run, also when it has no labeled item of theirs."""
+    run, _, docs, _ = _pilot_folder(tmp_path, monkeypatch, cities=("london",), tag="test")
+    run.step_pilot(_pilot_args("test"))
+    _pilot_folder(tmp_path, monkeypatch, cities=("x", "london"), tag="all")
+    pool = run._labeled("all")
+    monkeypatch.setattr(run, "_labeled", lambda tag: [x for x in pool if x["city"] == "x"])
+    run.step_pilot(_pilot_args("all"))
+    assert list(_counts_rows(docs)) == ["london", "x"]
