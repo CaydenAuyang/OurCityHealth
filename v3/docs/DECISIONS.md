@@ -1262,6 +1262,49 @@ headline finding. Two changes follow on every issue page.
   its own review. Once they are merged as data, the search notes for the economy and the cost of
   living are the place for them, in the same inform-not-claim wording.
 
+### Thread 8, part 12: the page tests hold with the gates open or frozen (2026-12-13)
+
+The launch-freeze rehearsal (top-level `frozen: true`, data and site rebuilt) failed 87 runs of
+17 page tests. Every one assumed open gates: it counted all 131 cities where 125 have a page,
+opened a city or issue page that has none or turns plain once frozen (Gaziantep, Athens, Berlin's
+environment, Amsterdam's environment, Paris's safety), or expected a stave count that drops when a
+failed official series is hidden (New York 9 to 8, London 7 to 5, Hong Kong 9 to 7, Paris 3 to 1).
+No page was wrong in either state.
+
+- `tests/state.ts` reads the state from `cities.json` (`gates_frozen`) and says which cities have a
+  page and which official issues are shown. The tests read their examples from it, so CI checks
+  whichever state the commit holds and the launch commit runs the same suite frozen.
+- Examples that exist in both states are kept where they can be (New York's staves, Paris's yearly
+  line). Where the frozen state has no such page, the test picks one from the data or opens the
+  same element on a page that has it (the keyboard table test opens New York's safety table).
+- Three scenarios cannot happen once frozen, because a series too old to draw fails the freshness
+  check: a city with no line, an issue page with only old figures, and the link out of such a city.
+  Those tests skip with that reason. A new test checks every city returns its page or the 404
+  exactly as `listed` decides and, once frozen, that no city page says it has no line to draw.
+- The stave counts per state are written out with the hidden issues named, not derived, so a
+  change in what the pages draw still fails the test.
+
+Found while doing it, not changed (a page fault, for the data thread): Sofia's safety figure is
+1 every year from 2002 to 2025. A flat line has no spread to draw, so the issue page says "A line
+needs at least two figures since the score begins. There are none that recent here yet", which is
+false (eleven figures since 2015). The value itself looks wrong for a city of Sofia's size.
+(It went to the official data thread, whose fix is a separate change.)
+
+What the break pass changed (2026-12-13), after merging v3 with the launch fixes' last round:
+
+- **One test expected wording the launch fixes replaced.** Once the gates are frozen, a city
+  whose searches were collected and hidden by a check now says why on its page (Riga: every set
+  read zero too often). The news test for cities whose news failed the about-the-city check
+  still expected "No search figures for this city yet." there, and failed frozen. It now expects
+  the "Not shown. ... How searches are checked." entry when the gates are frozen and
+  `status.json` lists the failed checks, and the old sentence otherwise.
+- **Nothing tested that the site leads nowhere it has no page for.** The city counts were "at
+  least", so a link, a search row or a globe light for one of the six cities with no page once
+  frozen would have passed. A new test reads every built page, `find.json` and the globe's page
+  list, and asks for each such city's issue pages, expecting 404. It skips while the gates are
+  open (every city has a page then). It passes on the frozen build; it was checked to fail on a
+  made-up link, search row, globe light and issue page, one at a time.
+
 ### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
 
 - **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
@@ -1624,6 +1667,16 @@ Still open:
 - **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
 - The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
 - No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
+
+### 2026-12-13: The front door story on small phones, and what the break pass changed
+
+The design recheck of the launch fixes asked for 24 px or more between "Choose a city" and the small score's year labels at 320x568 and 360x640 as well. The fix (search thread): the link's paragraph sits closer under the last words, and under 23rem the story's words are 16 px and their row takes 36svh instead of 33svh. Gaps 26 and 52 px there; the larger sizes gain 8 px.
+
+The break pass measured every story step at 22 window sizes, with v3 beside it. The fix was better than v3 at every size, but it keys on width and the gap depends on height. A phone wider than 23rem with a short window kept the tight layout: an iPhone SE in Safari with its bars shown (375x548) cleared the labels by 1 px, 375x600 by 15 px, and a small Android phone in Chrome (360x560) by 23 px. On a short window the words' row is held at its 11.5rem minimum, so the fraction of the window does not help.
+
+What changed: the 16 px words and the 36svh row now apply on any phone up to 30rem wide whose window is at most 40rem tall, as well as under 23rem, and the row's minimum there is 12.75rem (36svh of 568 px), so the words never get less room than on the 320x568 phone the design was checked at. Gaps are now 26 px or more at every size measured, from 320x480 to 1366x657 and in landscape; the sizes the design recheck measured are unchanged (26, 52, 35, 63, 45, 55, 71 px). The gap test covers 375x548, 360x560, 375x600 and 414x640 as well.
+
+Not checked: a real phone, Safari's own engine (svh with its bars hidden and shown), and Lighthouse on the front door.
 
 ## News method spec (2026-12-13)
 
