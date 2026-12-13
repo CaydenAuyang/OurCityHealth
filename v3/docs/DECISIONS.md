@@ -1624,3 +1624,58 @@ Still open:
 - **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
 - The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
 - No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
+
+## News method spec (2026-12-13)
+
+Cayden reviewed the news method on 2026-12-13 and wrote a spec for an outside methods reviewer (1:24 PM ET), then changed it three times the same afternoon (1:31, 1:37 and 1:40 PM). Every entry in this section was written and committed before any result of the new method or of the draw-size test existed. Launch work comes first and is not touched: no file under `v3/site/` or `v3/data/` changes, the launch pages describe today's method, and no gate in `gates.yml` moves.
+
+### 2026-12-13: The spec is committed, and where its lines live
+
+- `docs/news/METHOD_SPEC.md` holds the spec as it stands, the list of changes, and the 1:24 PM text whole. `docs/news/METHOD.md` still describes the method as it runs today.
+- The lines the spec asks to fix in advance are in `pipeline/config/news_spec.yml`, not in `gates.yml`. Reason: `study/build.py` copies every key of `gates.yml` except `frozen` into the published `methods.json`, so a new section there would change the launch data. The lines move into `gates.yml` with the rerun of every city that replaces today's method, which waits for Cayden.
+- No human coding (1:31 PM): no coding tool is built and nobody is contacted. The brief's rule ("do not say a person coded anything") stays true. The reference comes from a three-company model panel (spec section D).
+- Split of the work. The thread running the Jev pilot does "Do now 1" (its entry under News, above). This thread prices the panel, runs the draw-size test and writes the scoring code. The two coordinate through files in the private bucket, not through each other's branches.
+- Page wording for the Limits and Methods pages (spec D5) is drafted in the spec and used only when the new method publishes.
+
+### 2026-12-13: The reference panel's three models (checked on our keys, no call made)
+
+Listing the models on each key is free and was the only call made. On 2026-12-13 the OpenAI key lists `gpt-6.3-astra` and the Gemini key lists `gemini-4-neon` and `gemini-4-carbon`. The Anthropic key is not in the cloud environment (it is on the Mac); the model is `claude-fable-5-2`. The roles are `ref_a`, `ref_b` and `ref_c` in `config/models.yml`.
+
+- **ref_a: Fable 5.2 at Extra** (effort `xhigh`), as Cayden named.
+- **ref_b: Gemini 4 Neon at its highest thinking level** (`xhigh`). Cayden named Neon. Google's pricing page calls Carbon its "most capable reasoning model"; the one independent index found (Artificial Analysis, via a third-party write-up) puts Neon at its top setting at 62 and Carbon at 60, and Neon costs 25% less. Neon is used; Carbon is a one-word swap if Cayden prefers Google's own label.
+- **ref_c: GPT-6.3 Astra at `xhigh`**, which OpenAI's model pages call its flagship with "state-of-the-art intelligence". The older "pro" models on the key (5.2 to 5.5) are a generation behind.
+- All three at the same named setting, so no model gets more thinking than another by choice.
+- List prices per million tokens, checked 2026-12-13: Fable 5.2 $8 in, $40 out; GPT-6.3 Astra $8 in, $40 out; Neon $3 in, $15 out. The batch endpoints of all three charge half. Thinking tokens are billed as output at all three, and at `xhigh` they are most of the cost.
+- Each model reads the full article (up to 1,000 words, as Jev does) and answers the spec's three questions: about the city (mainly, partly, not), category (the 13 codebook labels, codebook unchanged) and tone. The runner is not built; nothing is sent until Cayden approves an amount.
+
+### 2026-12-13: Lines fixed before any result (`config/news_spec.yml`)
+
+Each line has its reason in the file. In short:
+
+- **Reference.** The answer at least two of the three models give. All three different, or fewer than two answers: "unclear", reported and counted, never forced.
+- **Which fields are trusted (D4).** A field is trusted in a city-language only when every pair of panel models has Cohen's kappa of 0.61 or more on it, on at least 50 items both answered. 0.61 is the news gate's existing agreement line, so "disagree often" means the same thing everywhere on the site.
+- **Checks (F).** Jev's "mainly about the city" against the panel's: precision and recall both 0.85 or more per city-language. Category kappa against the panel 0.61 or more, per category with at least 10 reference items, in every language group that decides the city. Dropped items and topic mix: 0.10 total and 5 points per issue (the lines of 2026-12-12). Unreadable pages: the reweighted mix may not move by more than the same two lines, because both ask whether losing items changes what the line says.
+- **Volume (A3).** Median over months of estimated kept articles in the full pile (articles after the city filter times Jev's kept share in the outlet's draw), at least 300, today's line now counted in the pile.
+- **Intervals (E).** Prediction-powered inference with the panel's sample as the labeled set and Jev's answers on the draw as the unlabeled set, both weighted to the pool; a share's interval from the two corrected means by the delta method. Jev's error is measured over the whole window, which assumes it does not change from year to year; an issue whose measured error differs across years beyond chance (Holm-corrected, 5%) is not drawn in that city-language.
+- **Which points are drawn.** The NCHS Data Presentation Standards for Proportions (Parker et al. 2017), applied to every 12-month point a chart draws: hidden with fewer than 30 items or an effective sample size under 30, an interval 0.30 wide or more, or an interval wider than 0.05 and wider than 1.3 times the share. Reason: a published standard for when an estimated proportion is reliable enough to show, which a reviewer can look up, instead of a number of our own. Known trade: work on corrected AI labels (arXiv 2509.08825) finds corrections cut false findings but raise missed ones, so more lines will be hidden. Hiding what cannot be shown with confidence is the site's rule, so that is the intended direction.
+- **Publishers' sections (D3).** Report only, per city-language. Category sections are the existing `news_sections.yml` list. Local sections are a fixed list (local, metro, nyregion and their spellings) plus a path segment equal to the city's own id.
+
+### 2026-12-13: Draw-size test, rule fixed before it ran (Cayden 1:37 and 1:40 PM)
+
+Cayden's 1:40 PM rule replaced the test he described at 1:37 PM before either was run. Free: stored labels only, no model call, no BigQuery.
+
+**Data.** The stored headline labels of today's draw of up to 1,000 a city-month, as counts per city, outlet, month and label: `build_all_dec11/counts.csv.gz` for the all-cities pull and `inputs_test/counts.csv.gz` for the three test cities, in the private bucket. Outlets are limited to the current panels (`panels.json`, after the 2026-12-12 review). The pile per outlet-month (articles after the city filter) comes from the matching volume files. Cities: every city with coded validation items (`scores_all.json`, `scores_test.json`) and at least one current panel outlet.
+
+**Simulation, per outlet-month, item by item.** Each stored item gets a random place in line (standing in for GDELT's hash order, which cannot be computed offline) and a keep mark with probability 2/3, which removes about a third of items at random to stand in for the about-the-city filter. Random removal does not model a filter that keeps some issues more than others; the Jev pilot measures that. A draw of N a city-month takes, from each outlet present that month (an item in the stored draw), the first ceil(N / outlets present) items in line, with no floor of 20 (Cayden's words: up to N a city-month), and keeps the marked ones. The draws are nested: the same line and the same marks for every size, so each smaller draw lies inside the larger. Where a cap is larger than what the stored draw kept, the stored items are used, so a smaller draw is never given items the 1,000 draw did not have. The 1,000 draw is built by the same rule. Seed: `news.yml` sample.seed; the decision uses that seed, and 20 more seeds are reported for check (c).
+
+**Readings, as the site computes them.** Monthly share = mean over present outlets of each outlet's share; 12-month reading = mean of the 12 monthly shares (at least 9 present); change = the latest 12 months' mean minus the 12 before. Sampling variance per outlet-month without replacement from its kept pile (2/3 of the pile): p(1 - p)/n x (K - n)/(K - 1), with n kept items drawn and K the kept pile. Means of outlets and of months combine by the usual sums. The 95% interval on a change is normal; on a 12-month reading it is the Korn-Graubard interval (Clopper-Pearson at the effective sample size), as in the NCHS standard.
+
+**Checks, per city-issue** (the eight issues and governance, every city above):
+
+- (a) The half-width of the 95% interval on the latest year change is at most 1 point x sqrt(p(1 - p) / (0.05 x 0.95)), where p is the issue's latest 12-month reading in the 1,000 draw. At p = 5% this is Cayden's line exactly (a 1-point change would be called a change). For other shares it asks for the same signal to noise, since a 1-point change means more in a 2% issue than in a 20% one. The plain 1-point version is reported too.
+- (b) The steady-outlets check (`gates.yml` news.stable_panel, today's code unchanged) gives the same pass or fail as with the 1,000 draw.
+- (c) The latest 12-month reading with N lies within its own 95% interval of the reading with the 1,000 draw.
+
+**Decision.** A size passes when (a) every city-issue that passes (a) with the 1,000 draw also passes with it, (b) no city-issue flips, and (c) no reading moves outside its interval. The smallest passing size among 800, 600 and 400 is recommended; if none passes, 1,000. Known before running: check (c) covers about a thousand readings, so a few can move outside a 95% interval by chance alone at sizes well below 1,000. The report gives the count expected by chance beside the count found, and the rule is not changed for that.
+
+**Also reported.** Per size and city-issue, the share of the monthly share series' variance that is sampling noise (mean sampling variance over months, over the variance of the monthly series), and how many city-issues fall below reliability 0.6 and 0.8 (the classes in `thresholds.yml`). The volume line of A3 with the coders' about-city share standing in for Jev's (Jev's shares come from the pilot). Jev's cost and fetch days at each size: items are the sum of the draws over the cities and months; Jev at $0.042 per million input tokens (output free) at an estimated 2,800 tokens an item until the pilot's measured figure is in; fetch at the Mac's 11,800 pages an hour and the cloud pilot's measured rate.
