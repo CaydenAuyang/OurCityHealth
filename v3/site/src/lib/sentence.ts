@@ -6,6 +6,7 @@ import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } fr
 import { periodEndLabel, periodLabel, roundHalfAway } from './format';
 import type { Derived } from './series';
 import { answerFor, breakAcross, decimalsOf } from './compare';
+import { countUnit } from './words';
 
 export interface NumPart {
   v: number;
@@ -108,9 +109,11 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const counted = !pct && !short && countedUnit(o);
   const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : short ? o.unitShort : o.unit;
   // A stored unit can carry digits ("aged 16 to 64"), so the words keep their pointer.
-  const unitPart: Part[] = counted
-    ? [{ text: o.unitShort, from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
-    : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
+  // A count of 1 takes the singular unit ("1 death a year").
+  const unitPart = (v: number): Part[] =>
+    counted
+      ? [{ text: countUnit(o.unitShort, v, dec), from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
+      : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
   // A twelve-month average made with a month the publisher left out says so (lib/series.ts).
   const WORDS = ['', 'one', 'two'];
   const unpublished = (x: { missing?: number }): string =>
@@ -124,7 +127,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (opts.phrase) rest.push(...opts.phrase, ' on average over the year to ', dWhen);
     else {
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart(d.v));
     // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
@@ -150,7 +153,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   if (opts.phrase) rest.push(...opts.phrase);
   else {
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart(k.latest.v));
   }
   // A value that already covers twelve months reads as the twelve months to its last month.
   if (o.windowed) rest.push(' over the twelve months to ', { text: periodEndLabel(k.latest.period.text), from: [k.latest.period.ptr] });
