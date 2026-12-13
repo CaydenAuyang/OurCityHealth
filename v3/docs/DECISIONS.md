@@ -613,6 +613,26 @@ For each: the share of the labeled pool kept (from arm C for D1-kept items and a
 
 **Code.** `jev-select` writes arms D and R and the D1 mark; `jev-fetch` reads arms B, C, D and R with the same robots.txt and crawl-delay rules; `jev-label` answers arms A and B first, then D and R, then C; `jev-report` adds the comparison, the projection, the readability comparison and the range. The streaming readers (a cloud session ran out of memory reading every city's labels) change no row.
 
+### 2026-12-13: What the break pass changed in the cloud Jev pilot (PR 69)
+
+A fresh thread that did none of the build checked PR 69. It pulled the work folder from the private bucket read only, made no paid call and ran no `news sync --push`. Re-running `jev-report` and `jev-project` on the pulled files reproduced `jev_pilot.json`, `jev_projection.json` and `JEV_PILOT.md` byte for byte. An independent recount (its own kappa and raking) gave the same pass or fail for every category, language group and city, and the same arm D and arm R shares. No verdict changed: 0 of 10 cities pass.
+
+Changed:
+
+- **Recall draw money.** The 40 GB recall query ran ten times on 2026-12-13, $2.28 at list price against the $0.50 written above for both draws (a test bought it; the builder fixed the test). The step now treats `recall_cap_usd` ($0.50) as one amount for every recall query of the pilot, read back from the cost log, so it is spent and a new draw needs a new approval from Cayden. A draw already paid for left its table in BigQuery: when the local file is missing or does not cover the cities, the step reads that table back first (not billed) and queries only as a last resort.
+- **City range.** The range scaled each city's median by the kept share, which leaves out the refill to the outlet-month cap that the per-city projection and `news pilot` apply. Tokyo, for one, passed the count checks in its own projection at an 11.2% kept share while the range counted every city as failing at that share. The range now uses the same refill rule on each coded city's monthly counts (with share 1 it reproduces today's counts for all 107 cities). Count checks pass at the low, middle and high kept shares for 50, 93 and 101 cities under Jev alone (was 0, 41, 93) and 39, 84 and 100 under D1 then Jev (was 0, 0, 88). The range is 0 to 101 and 0 to 100; the low end stays 0 because no pilot city passed. All three voices: 0 to 20 either way.
+- **Unknown is not zero.** Count checks for a pipeline whose keep rate has no answers are null, not "0 outlets, fail". `jev-project` refuses to run while any readable page of arms B, C, D or R has no answer (arm C is answered last), and replaces its two files only after the summary page is made.
+- **Readable share named by its denominator.** 68.2% is of pages whose robots.txt could be read; of all 34,080 pages asked it is 65.1%, and of pages actually requested 72.0%. The projection keeps the 68.2% for its dollar figures (an upper bound on what Jev would be paid) and now records both.
+- **Mac comparison in code.** `jev_projection.json` has a `fetch_comparison` block. The Mac's 64.4% includes 5,917 Internet Archive copies (58.0% from live sites); on the 4,719 items both fetched, Mac 97.2% (80.8% live only) against the cloud's 78.4%. Most of that gap is the Archive, which the cloud cannot reach, and robots.txt (429 of those items skipped), not sites refusing cloud addresses.
+- **Fetch rate on record.** The 8,400 and 44,100 pages an hour behind the fetch days were typed into `fetch_timing.json`; the pages file has no times, so they cannot be checked. `jev-fetch` now appends each run's start, end and rows to `fetch_runs.jsonl`, and `jev-project` uses it when present and otherwise says the rate was typed by hand.
+- **Tests and the network.** Besides the builder's stand-in for BigQuery, every test now refuses any connection off the machine (proxy variables cleared, the proxy's port refused).
+
+Corrections to what PR 69 said: New York fails the count checks under both pipelines (median 263 and 195 items a month, under 300), so only London loses them because of D1; 26,783 answers, not 26,826; the $2.791 spend is the ledger's conservative count (the answers' token counts give $2.777).
+
+Not changed, noted: raking cannot always meet both margins (New York English misses the category margin by 6.8 points), so a kappa near the line can move by up to 0.03 with the order of the raking steps. This is the shared validation code, not new here, and moves no pilot verdict.
+
+Open: the fetch rate of this run stays unverified. The city range applies one kept share to every outlet, so whole outlets the cloud cannot read (New York's main outlet) make its high end optimistic.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
