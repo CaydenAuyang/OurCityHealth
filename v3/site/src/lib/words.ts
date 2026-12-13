@@ -1,7 +1,28 @@
+import { roundHalfAway } from './format';
 // Small counts written as words, worked out from the data and never typed by hand.
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const countWord = (n: number): string => WORDS[n] ?? String(n);
 export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+// A count shown as exactly 1 takes the singular unit: "1 death", never "1 deaths" (design review,
+// 2026-12-13). The stored short units are plural nouns; one with no singular here is left as stored.
+const SINGULAR: Record<string, string> = {
+  accidents: 'accident',
+  casualties: 'casualty',
+  complaints: 'complaint',
+  crimes: 'crime',
+  days: 'day',
+  deaths: 'death',
+  households: 'household',
+  incidents: 'incident',
+  notifications: 'notification',
+  offences: 'offence',
+  offenses: 'offense',
+  people: 'person',
+  weeks: 'week',
+  years: 'year',
+};
+export const countUnit = (unit: string, v: number, decimals: number): string =>
+  decimals === 0 && roundHalfAway(v, 0) === 1 ? (SINGULAR[unit] ?? unit) : unit;
 /**
  * How the other cities' stave counts stand beside this city's, said only as far as the counts go
  * (the front door's story). `all` holds every city's count, this city's own included.

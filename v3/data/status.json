@@ -6542,13 +6542,13 @@
    "official": {
     "safety": {
      "indicator": "eu_sa3005v_bg001c",
-     "published": true,
-     "failed_checks": [],
+     "published": false,
+     "failed_checks": ["fresh"],
      "freshness": {
-      "last_period_end": "2025-12-31",
-      "expected_next_by": "2028-12-31",
+      "last_period_end": "2008-12-31",
+      "expected_next_by": "2011-12-31",
       "as_of": "2026-12-07",
-      "stale": false
+      "stale": true
      }
     },
     "economy": {
