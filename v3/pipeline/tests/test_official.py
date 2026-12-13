@@ -309,6 +309,140 @@ def test_jump_screen_flags_a_scale_change_and_not_small_count_noise():
     ] == ["2019"]
 
 
+def test_jump_screen_flags_a_count_that_never_moves():
+    from och_pipeline.official import jumps
+
+    # Sofia: Eurostat gives exactly 1 murder every year from 2010 to 2025 (80 in 2001)
+    sofia = [("2001", 80.0), ("2008", 24.0)] + [(str(y), 1.0) for y in range(2010, 2026)]
+    flat = [
+        f
+        for f in jumps.screen("t", "number a year", "pct_log", "A", {"value": sofia})
+        if f.test == "flat"
+    ]
+    assert [(f.before_period, f.period) for f in flat] == [("2010", "2025")]
+    # zeros in a small town, a rate that holds and a short run are not flagged
+    zeros = [(str(y), 0.0) for y in range(2010, 2025)]
+    assert not jumps.screen("t", "number a year", "pct_log", "A", {"value": zeros})
+    rate = [(f"2020-{m:02d}", 4.7) for m in range(1, 10)]
+    assert not jumps.screen("t", "% of the labour force", "points", "M", {"value": rate})
+    short = [(str(y), 1.0) for y in range(2020, 2024)]
+    assert not jumps.screen("t", "number a year", "pct_log", "A", {"value": short})
+
+
+def test_sofia_murders_are_not_shown_as_one_a_year():
+    """Read from what is stored, not from which years are there, so it still passes on the day
+    Eurostat replaces its 1 a year with counts and the series comes back."""
+    from och_pipeline.official import jumps
+
+    doc = json.loads((check.DATA / "official" / "sofia" / "safety.json").read_text())
+    i = doc["indicator"]
+    pts = [(v["period"], v["value"]) for v in doc["components"][0]["values"]]
+    flags = jumps.screen(i["id"], i["unit"], i["change_rule"], i["frequency"], {"value": pts})
+    assert not [f.text() for f in flags if f.test == "flat"]
+    since_2010 = [v for p, v in pts if p >= "2010"]
+    assert set(since_2010) != {1.0}, pts  # Eurostat's 1 a year is left out
+    if not since_2010:
+        assert not doc["published"]  # nothing newer than 2008 is too old to show
+
+
+# -- break pass on the flat-count test ---------------------------------------------------------
+def _flat_runs(unit, rule, frequency, points):
+    from och_pipeline.official import jumps
+
+    flags = jumps.screen("t", unit, rule, frequency, {"value": points})
+    return [(f.before_period, f.period) for f in flags if f.test == "flat"]
+
+
+def test_flat_count_chance_is_for_the_whole_series_not_for_one_run():
+    """The 1 in 1,000 is the chance that a count series of this length shows such a run
+    anywhere in it. Judged one run at a time, five 3s in a row somewhere in 300 months flagged
+    about one honest series of chance counts in six."""
+    import math
+    import random
+
+    from och_pipeline.official import jumps
+
+    months = [f"{2000 + i // 12}-{i % 12 + 1:02d}" for i in range(300)]
+    moving = [float((2, 4, 5, 6)[i % 4]) for i in range(300)]  # never the same twice running
+    five = [*moving]
+    five[100:105] = [3.0] * 5
+    assert not _flat_runs("deaths", "pct_log", "M", list(zip(months, five, strict=True)))
+    # the same five months standing alone are a run chance gives under 1 time in 1,000
+    alone = list(zip(months[100:105], [3.0] * 5, strict=True))
+    assert _flat_runs("deaths", "pct_log", "M", alone) == [("2008-05", "2008-09")]
+    # and a year of 3s is flagged in 300 months too
+    year = [*moving]
+    year[100:112] = [3.0] * 12
+    held = _flat_runs("deaths", "pct_log", "M", list(zip(months, year, strict=True)))
+    assert held == [("2008-05", "2009-04")]
+
+    # Made-up chance counts with a steady mean: 2,000 series of 300 months for each mean.
+    rng = random.Random(20261213)
+
+    def chance(mean):
+        limit, k, p = math.exp(-mean), 0, 1.0
+        while True:
+            p *= rng.random()
+            if p <= limit:
+                return float(k)
+            k += 1
+
+    for mean in (1, 3, 8):
+        flagged = sum(
+            bool(jumps._flat([(m, chance(mean)) for m in months], "deaths")) for _ in range(2000)
+        )
+        assert flagged <= 6, (mean, flagged)  # 6 in 2,000 is 3 in 1,000
+
+
+def test_a_rate_that_names_what_it_counts_is_screened_as_a_rate():
+    """ "percent of student days" (New York's attendance series) names days, and it is a rate:
+    it may hold still, and its moves are a rate's moves, not a count's chance."""
+    from och_pipeline.official import jumps
+
+    assert not jumps._is_count("percent of student days")
+    assert jumps._is_count("number a year") and jumps._is_count("deaths")
+    held = [(str(y), 91.3) for y in range(2010, 2020)]
+    assert not jumps.screen("t", "percent of student days", "points", "A", {"value": held})
+    values = [90.0, 90.2, 90.1, 90.3, 90.2, 90.4, 90.3, 87.9]
+    fell = [(str(2010 + i), v) for i, v in enumerate(values)]
+    flags = jumps.screen("t", "percent of student days", "points", "A", {"value": fell})
+    assert [f.period for f in flags] == ["2017"]
+
+
+def test_the_sofia_drop_holds_while_the_source_shows_the_run_and_lets_a_corrected_series_through():
+    """The verdict leaves values out only while a flag in its years fires. On the day Eurostat
+    replaces the 1 a year with counts nothing is flagged, so nothing is left out."""
+    from och_pipeline.official import jumps
+
+    sid = "eu_sa3005v_bg001c"
+    since_2010 = {str(y) for y in range(2010, 2026)}
+    today = [("2001", 80.0), ("2008", 24.0)] + [(str(y), 1.0) for y in range(2010, 2026)]
+    res = jumps.review(sid, "number a year", "pct_log", "A", {"value": today})
+    assert {p for _, p in res.drop} == since_2010 and not res.unreviewed
+    # one more year of 1 is not left out unseen under a note that names 2010 to 2025: it is
+    # kept, and its fall from 24 holds the series back until someone checks it (break pass on
+    # PR 67, second checker)
+    longer = [*today, ("2026", 1.0)]
+    res = jumps.review(sid, "number a year", "pct_log", "A", {"value": longer})
+    assert {p for _, p in res.drop} == since_2010
+    assert [f.period for f in res.unreviewed] == ["2026"]
+    # a real count for 2026 is kept and is not held back
+    real = [*today, ("2026", 31.0)]
+    res = jumps.review(sid, "number a year", "pct_log", "A", {"value": real})
+    assert {p for _, p in res.drop} == since_2010 and not res.unreviewed
+    assert "2010 to 2025 are left out" in res.caveat()
+    # counts in every year: kept
+    counts = [(str(y), 30.0 - y % 5) for y in range(2010, 2026)]
+    mended = [("2001", 80.0), ("2008", 24.0), *counts]
+    res = jumps.review(sid, "number a year", "pct_log", "A", {"value": mended})
+    assert not res.drop and not res.unreviewed
+    # counts in the last three years only: every year from 2010 stays out, the new ones too,
+    # until the verdict is rewritten. Hidden, not shown wrong.
+    partly = [*today[:15], ("2023", 31.0), ("2024", 28.0), ("2025", 27.0)]
+    res = jumps.review(sid, "number a year", "pct_log", "A", {"value": partly})
+    assert {p for _, p in res.drop} == since_2010
+
+
 def test_no_shown_series_has_a_jump_without_a_verdict():
     from och_pipeline.official import jumps
 

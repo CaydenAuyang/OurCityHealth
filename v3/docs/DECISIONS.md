@@ -122,6 +122,29 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
 - 2026-12-08 · Amsterdam and Rotterdam murders and violent deaths are marked as a change of definition from 2019 (12 and 14 in 2011, 305 and 375 in 2019, with no years between). Reason: a 25-fold rise is not a change in killings; Statistics Netherlands could not be checked to say what the new figure counts, so the page says the two are not comparable rather than guessing.
 - 2026-12-08 · Late series that are late because we left out a part year or an off-scale value are reported as "left out on purpose" in `stale.md`, not as source delays or fetch problems. Reason: the source does have something newer, and the report must say why we do not show it.
 - 2026-12-08 · Four series stay hidden with a flag and no verdict, pending a source check: Essen, Lisbon and Zagreb crime (Eurostat) and Phoenix air (EPA). Sheffield crime and the London Underground backup also carry unchecked flags but were hidden already for other reasons. Reason: the source pages did not explain the move, and the rule is to check before showing, not to guess a verdict.
+- 2026-12-13 · Eurostat's murders and violent deaths for Sofia, 2010 to 2025, are left out by a written drop verdict, so Sofia safety is hidden as out of date (newest kept figure 2008). Reason: Eurostat itself gives exactly 1 a year in all sixteen years (our fetch reads it correctly), after 80 in 2001, while its figure for Bulgaria is 52 to 113 a year and no Bulgarian city in the table shows more than 3 in any year from 2010; what those values measure could not be confirmed, so they are not shown as counts.
+- 2026-12-13 · The jump screen gains a fourth test: a count repeating one value above zero for 5 periods or more, when chance would give that run less than 1 time in 1,000, is flagged and needs a verdict like any jump. Reason: Sofia's fall to 1 came in 2010, before the screen's review year, so nothing held the series back; across every official file the new test flags only Sofia.
+- 2026-12-13 · An issue page whose figures since the score begins never change says so ("all the same, so there is no line to draw") instead of saying there are no recent figures. Reason: a flat series cannot be drawn as a line, and the old sentence was false for Sofia's eleven figures since 2015.
+
+### 2026-12-13: What the break pass changed in the flat-count test and the Sofia verdict
+
+The flat test and the verdict were run on odd input (no figures, one, missing values, not-a-number, negative, zero, a run across missing years, a run broken once, two runs, 200,000 months), on 44 units as the files write them, and on made-up chance counts. The data build was run again from the stored downloads and gave the committed files back. Three things changed.
+
+- **The 1 in 1,000 is for the whole series.** The test judged each run by itself: v repeating k times, at a chance of P(v) to the power k. A long series has many places a run can start. Of made-up monthly counts with a steady mean of 1 or 3, 300 months each, about 18 in 100 were flagged, and 5 in 100 at a mean of 8. The test now multiplies by the number of places the run could have started (n - k + 1 among n figures). Made-up series are now flagged about 1 time in 1,000 or less (0.02% to 0.13% of them, at means from 0.5 to 20 and lengths from 16 to 300 figures). Sofia is flagged as before: 16 of its 18 figures are 1, where 10 would be enough. No other series was flagged before or is now. Five equal figures standing alone still flag from a value of 3 up.
+- **A unit that says "percent" is a rate.** "percent of student days" (New York's attendance series, the education backup) names days, so the screen read it as a count: it could have been flagged for holding still, and its moves were excused as a count's chance. It is the only unit of the 44 in the data that changes. Read as a rate, its fall from 91.8 in 2020 to 89.4 in 2021 is flagged, with no verdict yet. The series was hidden already (its newest figure is 2021), so nothing on the site changes: one line of `official/new-york/education.json` says the breaks check is open, and `jumps.md` counts 11 flags holding a series back where it counted 10.
+- **The verdict's note said one thing the table does not.** It read "every other Bulgarian city in the table also shows only 0, 1 or 2 from 2010". Yambol has 3 in 2015. The note is printed on Sofia's safety page, so it now reads "No other Bulgarian city in the table shows more than 3 in any year from 2010". The other figures in it were checked against the stored download: Bulgaria 52 to 113 a year from 2010 to 2022, Sofia 80 in 2001, 24 in 2008 and 1 in each year from 2010 to 2025.
+
+- **The verdict names its sixteen years, not "202*".** Added by a second check of the same pull request after the merge of the launch fixes. The note printed on Sofia's safety page says 2010 to 2025 are left out, but the pattern `202*` would also have left out a figure for 2026 to 2029 without a word: a real count for 2026 would have been dropped and the page would still say only 2010 to 2025 were. The verdict now lists 2010 to 2025. A new year is kept: a plausible count shows, and another 1 is flagged by its own fall from 24, with no verdict, so it holds the series back until someone checks it.
+
+The test on Sofia's stored file was rewritten to read the values, not which years are present. As written it would have failed the monthly refresh on the day Eurostat replaced the 1 a year with counts, when nothing would be wrong.
+
+Still open:
+
+- The verdict leaves values out only while a flag in its years fires (the fall from 24 to 1, or the run of 1s). Counts in every year come straight back, which a test now pins. Counts in some of 2010 to 2025 only stay out with the rest until the verdict's years are narrowed by hand. A series revised to wander between 0 and 2 with no long run and no 2008 figure would not be flagged at all, and would show.
+- A verdict on a flat flag is matched by the last period of its run, which moves when the run grows. A verdict that names its years stops matching when the run grows past them, and the series is held back again until someone checks the new year. That is the intended way round: hidden for a look, never left out unseen.
+- The count words do not cover every count: "crimes", "incidents", "people", "households" and "complaints" are units in the data that tests 2 and 4 pass over, and so is any count worded "per month". None of those series repeats a figure four times running today. Rates do it all the time (Hong Kong's unemployment rate reads 3.3 for 18 months to December 2015), which is why the test is for counts only. Zagreb's yearly unemployment rate, 11.88 in each of 2013 to 2016, is the one flat run in a rate that looks like Sofia's; it stays shown and is an open question for the source.
+- The sentence for a level series ("all the same, so there is no line to draw") is on no page today, because the one series it was written for is now left out. It was read on Sofia's page built from the data before the verdict, where it is right. A test for it is with the page tests.
+- New York's attendance flag needs a verdict from the source before that backup could ever show. It is late as well.
 
 ## Search (Thread 6)
 
@@ -1268,6 +1291,49 @@ headline finding. Two changes follow on every issue page.
   its own review. Once they are merged as data, the search notes for the economy and the cost of
   living are the place for them, in the same inform-not-claim wording.
 
+### Thread 8, part 12: the page tests hold with the gates open or frozen (2026-12-13)
+
+The launch-freeze rehearsal (top-level `frozen: true`, data and site rebuilt) failed 87 runs of
+17 page tests. Every one assumed open gates: it counted all 131 cities where 125 have a page,
+opened a city or issue page that has none or turns plain once frozen (Gaziantep, Athens, Berlin's
+environment, Amsterdam's environment, Paris's safety), or expected a stave count that drops when a
+failed official series is hidden (New York 9 to 8, London 7 to 5, Hong Kong 9 to 7, Paris 3 to 1).
+No page was wrong in either state.
+
+- `tests/state.ts` reads the state from `cities.json` (`gates_frozen`) and says which cities have a
+  page and which official issues are shown. The tests read their examples from it, so CI checks
+  whichever state the commit holds and the launch commit runs the same suite frozen.
+- Examples that exist in both states are kept where they can be (New York's staves, Paris's yearly
+  line). Where the frozen state has no such page, the test picks one from the data or opens the
+  same element on a page that has it (the keyboard table test opens New York's safety table).
+- Three scenarios cannot happen once frozen, because a series too old to draw fails the freshness
+  check: a city with no line, an issue page with only old figures, and the link out of such a city.
+  Those tests skip with that reason. A new test checks every city returns its page or the 404
+  exactly as `listed` decides and, once frozen, that no city page says it has no line to draw.
+- The stave counts per state are written out with the hidden issues named, not derived, so a
+  change in what the pages draw still fails the test.
+
+Found while doing it, not changed (a page fault, for the data thread): Sofia's safety figure is
+1 every year from 2002 to 2025. A flat line has no spread to draw, so the issue page says "A line
+needs at least two figures since the score begins. There are none that recent here yet", which is
+false (eleven figures since 2015). The value itself looks wrong for a city of Sofia's size.
+(It went to the official data thread, whose fix is a separate change.)
+
+What the break pass changed (2026-12-13), after merging v3 with the launch fixes' last round:
+
+- **One test expected wording the launch fixes replaced.** Once the gates are frozen, a city
+  whose searches were collected and hidden by a check now says why on its page (Riga: every set
+  read zero too often). The news test for cities whose news failed the about-the-city check
+  still expected "No search figures for this city yet." there, and failed frozen. It now expects
+  the "Not shown. ... How searches are checked." entry when the gates are frozen and
+  `status.json` lists the failed checks, and the old sentence otherwise.
+- **Nothing tested that the site leads nowhere it has no page for.** The city counts were "at
+  least", so a link, a search row or a globe light for one of the six cities with no page once
+  frozen would have passed. A new test reads every built page, `find.json` and the globe's page
+  list, and asks for each such city's issue pages, expecting 404. It skips while the gates are
+  open (every city has a page then). It passes on the frozen build; it was checked to fail on a
+  made-up link, search row, globe light and issue page, one at a time.
+
 ### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
 
 - **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
@@ -1630,3 +1696,110 @@ Still open:
 - **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
 - The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
 - No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
+
+### 2026-12-13: The front door story on small phones, and what the break pass changed
+
+The design recheck of the launch fixes asked for 24 px or more between "Choose a city" and the small score's year labels at 320x568 and 360x640 as well. The fix (search thread): the link's paragraph sits closer under the last words, and under 23rem the story's words are 16 px and their row takes 36svh instead of 33svh. Gaps 26 and 52 px there; the larger sizes gain 8 px.
+
+The break pass measured every story step at 22 window sizes, with v3 beside it. The fix was better than v3 at every size, but it keys on width and the gap depends on height. A phone wider than 23rem with a short window kept the tight layout: an iPhone SE in Safari with its bars shown (375x548) cleared the labels by 1 px, 375x600 by 15 px, and a small Android phone in Chrome (360x560) by 23 px. On a short window the words' row is held at its 11.5rem minimum, so the fraction of the window does not help.
+
+What changed: the 16 px words and the 36svh row now apply on any phone up to 30rem wide whose window is at most 40rem tall, as well as under 23rem, and the row's minimum there is 12.75rem (36svh of 568 px), so the words never get less room than on the 320x568 phone the design was checked at. Gaps are now 26 px or more at every size measured, from 320x480 to 1366x657 and in landscape; the sizes the design recheck measured are unchanged (26, 52, 35, 63, 45, 55, 71 px). The gap test covers 375x548, 360x560, 375x600 and 414x640 as well.
+
+Not checked: a real phone, Safari's own engine (svh with its bars hidden and shown), and Lighthouse on the front door.
+
+### 2026-12-13: A page whose official series could not be collected, with nothing drawn, is the plain page
+
+The design rescore for launch (`art-direction/launch/RESCORE.md`) found `/london/health/` over the first-screen limit: ten blocks at 390 by 660 by the page tests' count, five allowed. Its official series could not be collected (NHS England's pages answer scripted requests with a browser challenge), and news and search are both hidden by a check, so it drew nothing. It still had the full head, an Attention section with two label-and-sentence pairs, and a Sources section. Every other page with nothing shown is the plain page.
+
+Such a page is now the plain page: named for the issue ("Health", not the series that was never built), one paragraph that says there is no official figure because the source could not be collected and gives each hidden voice's cause, and one link, to how the voices are checked (to Back to the city when the city has no attention voice for the issue). No Attention or Sources section. Five blocks at 390 by 660 and at 320 by 568, gates open and frozen. A page whose series could not be collected but which draws a voice is unchanged: it keeps the series' name and its "How we know".
+
+The pages come from the data: any official file whose series holds no figure. Today that is London's health alone, in both gate states; no other page changes.
+
+What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause names the area, as the city's other pages do: "the search figures available here cover England, which is wider than the city" (the design reviewer's point: a named area can be checked).
+
+### 2026-12-13: Two notes in the data files and the technical page's 85% (number audit F12, F13)
+
+The audit's final rerun found two notes in the public data files that were not true, and one line on the technical methods page. No page shows either note, and no figure changes.
+
+- **"No new data were pulled and no model was called."** `cities.json`, `methods.json` and `status.json` hold every city and voice, so they carry official downloads, news labeled by a language model and Google Trends downloads as well as the study's data. Their provenance is now `basis: "pipeline"` with a note that says so and points to each voice's own file. The three official files whose series were fetched again from the publisher (Hong Kong safety and education, New York economy) keep `basis: "study"`, which the official coverage report reads, and their note now names the series fetched again. Files built from the study's data alone keep the old note, which is true of them.
+- **"Every term set pulled is shown, so the shares sum to one."** In 67 of the 72 search files at least one set is not published. The note now says every set pulled is one of the issues, so the shares sum to one across them, including any set that is not published. The staged search files were rebuilt from the committed downloads with `och_pipeline search build`; only this note changed in them.
+- **The technical page's table of checks** called the 85% a "share of a checked sample about the city". It now says "share of stories about the city, estimated from a checked sample weighted to the city's mix of outlets", as Methods and Limits do.
+
+Each has a test that failed first.
+
+## News method spec (2026-12-13)
+
+Cayden reviewed the news method on 2026-12-13 and wrote a spec for an outside methods reviewer (1:24 PM ET), then changed it three times the same afternoon (1:31, 1:37 and 1:40 PM). Every entry in this section was written and committed before any result of the new method or of the draw-size test existed. Launch work comes first and is not touched: no file under `v3/site/` or `v3/data/` changes, the launch pages describe today's method, and no gate in `gates.yml` moves.
+
+### 2026-12-13: The spec is committed, and where its lines live
+
+- `docs/news/METHOD_SPEC.md` holds the spec as it stands, the list of changes, and the 1:24 PM text whole. `docs/news/METHOD.md` still describes the method as it runs today.
+- The lines the spec asks to fix in advance are in `pipeline/config/news_spec.yml`, not in `gates.yml`. Reason: `study/build.py` copies every key of `gates.yml` except `frozen` into the published `methods.json`, so a new section there would change the launch data. The lines move into `gates.yml` with the rerun of every city that replaces today's method, which waits for Cayden.
+- No human coding (1:31 PM): no coding tool is built and nobody is contacted. The brief's rule ("do not say a person coded anything") stays true. The reference comes from a three-company model panel (spec section D).
+- Split of the work. The thread running the Jev pilot does "Do now 1" (its entry under News, above). This thread prices the panel, runs the draw-size test and writes the scoring code. The two coordinate through files in the private bucket, not through each other's branches.
+- Page wording for the Limits and Methods pages (spec D5) is drafted in the spec and used only when the new method publishes.
+
+### 2026-12-13: The reference panel's three models (checked on our keys, no call made)
+
+Listing the models on each key is free and was the only call made. On 2026-12-13 the OpenAI key lists `gpt-6.3-astra` and the Gemini key lists `gemini-4-neon` and `gemini-4-carbon`. The Anthropic key is not in the cloud environment (it is on the Mac); the model is `claude-fable-5-2`. The roles are `ref_a`, `ref_b` and `ref_c` in `config/models.yml`.
+
+- **ref_a: Fable 5.2 at Extra** (effort `xhigh`), as Cayden named.
+- **ref_b: Gemini 4 Neon at its highest thinking level** (`xhigh`). Cayden named Neon. Google's pricing page calls Carbon its "most capable reasoning model"; the one independent index found (Artificial Analysis, via a third-party write-up) puts Neon at its top setting at 62 and Carbon at 60, and Neon costs 25% less. Neon is used; Carbon is a one-word swap if Cayden prefers Google's own label.
+- **ref_c: GPT-6.3 Astra at `xhigh`**, which OpenAI's model pages call its flagship with "state-of-the-art intelligence". The older "pro" models on the key (5.2 to 5.5) are a generation behind.
+- All three at the same named setting, so no model gets more thinking than another by choice.
+- List prices per million tokens, checked 2026-12-13: Fable 5.2 $8 in, $40 out; GPT-6.3 Astra $8 in, $40 out; Neon $3 in, $15 out. The batch endpoints of all three charge half. Thinking tokens are billed as output at all three, and at `xhigh` they are most of the cost.
+- Each model reads the full article (up to 1,000 words, as Jev does) and answers the spec's three questions: about the city (mainly, partly, not), category (the 13 codebook labels, codebook unchanged) and tone. The runner is not built; nothing is sent until Cayden approves an amount.
+
+### 2026-12-13: Lines fixed before any result (`config/news_spec.yml`)
+
+Each line has its reason in the file. In short:
+
+- **Reference.** The answer at least two of the three models give. All three different, or fewer than two answers: "unclear", reported and counted, never forced.
+- **Which fields are trusted (D4).** A field is trusted in a city-language only when every pair of panel models has Cohen's kappa of 0.61 or more on it, on at least 50 items both answered. 0.61 is the news gate's existing agreement line, so "disagree often" means the same thing everywhere on the site.
+- **Checks (F).** Jev's "mainly about the city" against the panel's: precision and recall both 0.85 or more per city-language. Category kappa against the panel 0.61 or more, per category with at least 10 reference items, in every language group that decides the city. Dropped items and topic mix: 0.10 total and 5 points per issue (the lines of 2026-12-12). Unreadable pages: the reweighted mix may not move by more than the same two lines, because both ask whether losing items changes what the line says.
+- **Volume (A3).** Median over months of estimated kept articles in the full pile (articles after the city filter times Jev's kept share in the outlet's draw), at least 300, today's line now counted in the pile.
+- **Intervals (E).** Prediction-powered inference with the panel's sample as the labeled set and Jev's answers on the draw as the unlabeled set, both weighted to the pool; a share's interval from the two corrected means by the delta method. Jev's error is measured over the whole window, which assumes it does not change from year to year; an issue whose measured error differs across years beyond chance (Holm-corrected, 5%) is not drawn in that city-language.
+- **Which points are drawn.** The NCHS Data Presentation Standards for Proportions (Parker et al. 2017), applied to every 12-month point a chart draws: hidden with fewer than 30 items or an effective sample size under 30, an interval 0.30 wide or more, or an interval wider than 0.05 and wider than 1.3 times the share. Reason: a published standard for when an estimated proportion is reliable enough to show, which a reviewer can look up, instead of a number of our own. Known trade: work on corrected AI labels (arXiv 2509.08825) finds corrections cut false findings but raise missed ones, so more lines will be hidden. Hiding what cannot be shown with confidence is the site's rule, so that is the intended direction.
+- **Publishers' sections (D3).** Report only, per city-language. Category sections are the existing `news_sections.yml` list. Local sections are a fixed list (local, metro, nyregion and their spellings) plus a path segment equal to the city's own id.
+
+### 2026-12-13: Draw-size test, rule fixed before it ran (Cayden 1:37 and 1:40 PM)
+
+Cayden's 1:40 PM rule replaced the test he described at 1:37 PM before either was run. Free: stored labels only, no model call, no BigQuery.
+
+**Data.** The stored headline labels of today's draw of up to 1,000 a city-month, as counts per city, outlet, month and label: `build_all_dec11/counts.csv.gz` for the all-cities pull and `inputs_test/counts.csv.gz` for the three test cities, in the private bucket. Outlets are limited to the current panels (`panels.json`, after the 2026-12-12 review). The pile per outlet-month (articles after the city filter) comes from the matching volume files. Cities: every city with coded validation items (`scores_all.json`, `scores_test.json`) and at least one current panel outlet.
+
+**Simulation, per outlet-month, item by item.** Each stored item gets a random place in line (standing in for GDELT's hash order, which cannot be computed offline) and a keep mark with probability 2/3, which removes about a third of items at random to stand in for the about-the-city filter. Random removal does not model a filter that keeps some issues more than others; the Jev pilot measures that. A draw of N a city-month takes, from each outlet present that month (an item in the stored draw), the first ceil(N / outlets present) items in line, with no floor of 20 (Cayden's words: up to N a city-month), and keeps the marked ones. The draws are nested: the same line and the same marks for every size, so each smaller draw lies inside the larger. Where a cap is larger than what the stored draw kept, the stored items are used, so a smaller draw is never given items the 1,000 draw did not have. The 1,000 draw is built by the same rule. Seed: `news.yml` sample.seed; the decision uses that seed, and 20 more seeds are reported for check (c).
+
+**Readings, as the site computes them.** Monthly share = mean over present outlets of each outlet's share; 12-month reading = mean of the 12 monthly shares (at least 9 present); change = the latest 12 months' mean minus the 12 before. Sampling variance per outlet-month without replacement from its kept pile (2/3 of the pile): p(1 - p)/n x (K - n)/(K - 1), with n kept items drawn and K the kept pile. Means of outlets and of months combine by the usual sums. The 95% interval on a change is normal; on a 12-month reading it is the Korn-Graubard interval (Clopper-Pearson at the effective sample size), as in the NCHS standard.
+
+**Checks, per city-issue** (the eight issues and governance, every city above):
+
+- (a) The half-width of the 95% interval on the latest year change is at most 1 point x sqrt(p(1 - p) / (0.05 x 0.95)), where p is the issue's latest 12-month reading in the 1,000 draw. At p = 5% this is Cayden's line exactly (a 1-point change would be called a change). For other shares it asks for the same signal to noise, since a 1-point change means more in a 2% issue than in a 20% one. The plain 1-point version is reported too.
+- (b) The steady-outlets check (`gates.yml` news.stable_panel, today's code unchanged) gives the same pass or fail as with the 1,000 draw.
+- (c) The latest 12-month reading with N lies within its own 95% interval of the reading with the 1,000 draw.
+
+**Decision.** A size passes when (a) every city-issue that passes (a) with the 1,000 draw also passes with it, (b) no city-issue flips, and (c) no reading moves outside its interval. The smallest passing size among 800, 600 and 400 is recommended; if none passes, 1,000. Known before running: check (c) covers about a thousand readings, so a few can move outside a 95% interval by chance alone at sizes well below 1,000. The report gives the count expected by chance beside the count found, and the rule is not changed for that.
+
+**Also reported.** Per size and city-issue, the share of the monthly share series' variance that is sampling noise (mean sampling variance over months, over the variance of the monthly series), and how many city-issues fall below reliability 0.6 and 0.8 (the classes in `thresholds.yml`). The volume line of A3 with the coders' about-city share standing in for Jev's (Jev's shares come from the pilot). Jev's cost and fetch days at each size: items are the sum of the draws over the cities and months; Jev at $0.042 per million input tokens (output free) at an estimated 2,800 tokens an item until the pilot's measured figure is in; fetch at the Mac's 11,800 pages an hour and the cloud pilot's measured rate.
+
+### 2026-12-13: Correction to the interval code before the draw-size results were read
+
+The first run of the code capped the effective sample size at a thousand times the nominal size. The rule above says the interval is Korn-Graubard "as in the NCHS standard", and NCHS caps the effective sample size at the actual sample size (NHANES reliability tutorial: "the effective sample size should be capped at the actual sample size"). The code now follows the rule as written. The run was stopped and rerun; no result of it was read. While testing the code, one city's numbers (New York, four issues: half-width of the change and the steady-outlets result at each size) were printed as a check that the code ran; check (c) and the decision were not looked at. The rule itself is unchanged.
+
+### 2026-12-13: Draw-size test result: 1,000 stays
+
+Under the rule above, no smaller size passes all three checks, so the full rebuild draws up to 1,000 a city-month (report: `docs/news/DRAW_SIZE.md`). 800 passes (a) and (c) and fails (b) on 70 of 963 city-issues; 600 fails (a) once and (b) 121 times; 400 fails all three. The rule is not changed after seeing this. Reported beside it: two 1,000 draws that differ only in which random third is removed flip the steady-outlets result on 218 city-issues on average, so check (b) measures how close many city-issues sit to the steady-outlets lines more than it measures draw size. That is an open item for Cayden, because it applies to any rerun. Volume line restated in kept articles: 102 of 107 cities pass with the coders' about-city share standing in for Jev's (107 under today's count).
+
+### 2026-12-13: What the break pass changed in the news method code
+
+A fresh thread that did none of the build ran the break and security passes on PR 71. Nothing under `v3/site/` or `v3/data/` changes, no line in `news_spec.yml` or `gates.yml` moves, and the draw-size decision (1,000) stands: the step was rerun from the bucket's stored labels and gave the committed report byte for byte, and the fixes below do not touch the code it uses, apart from one figure added to the report. Each bug has a test in `tests/test_news_spec_break.py` that failed before its fix.
+
+- **Weights.** `news_spec.yml` says the panel's pair kappa and Jev's about-city precision and recall are weighted to the city's pool, and the category line is "as in the news gate", whose kappa is weighted. The scoring code could not weight. `cohen_kappa`, `panel_agreement`, `about_city_scores`, `dropped_share` and `category_scores` now take item weights and give the news gate's weighted kappa (checked against `agreement.weighted_kappa` to 1e-14). Item counts stay counts, so the 50-item and 10-item lines still count items. Krippendorff's alpha stays unweighted; no line depends on it. The step that reads the panel's answers must pass the weights.
+- **Answers that are not answers.** A NaN (how numpy and pandas mark a missing value) counted as an answer, so two NaNs could become the reference. A label outside the field's list ("maybe", "Mainly", "mainly ") also counted. NaN is now no answer, and `reference(..., allowed=...)` treats a label outside a field's list as no answer, as spec D1 says for an unreadable reply. The reader step must pass `allowed`: about_city_levels from `news_spec.yml`, categories and tones from `news.yml`.
+- **A NaN p-value hid a rejection.** In `holm`, a NaN sorted among the p-values stopped the step-down, so an issue whose error drifts across years would have been drawn. `holm` and `stable_error` now refuse values that are not numbers.
+- **Unclear labels in an estimate.** A reference value of None (an unclear item passed through) turned a corrected share into NaN with no error, and the NCHS check then failed with an unrelated message. `ppi_ratio` and `dsl_ratio` now refuse missing or non-numeric values, sampling chances outside (0, 1] and negative weights, and `shown_interval` refuses a NaN share. How unclear items enter a corrected share is not fixed in `news_spec.yml`; it is an open item for Cayden.
+- **Publishers' sections.** An "unclear" panel answer counted as disagreeing with the publisher's section. It is now left out of the share and counted (`category_unclear`, `local_unclear`), as in the other checks. A labeler's missing answer still counts as not agreeing.
+- **Smaller.** An item listed twice in `panel_agreement` counted twice; it counts once. `mix_shift` refuses negative counts, and `unreadable_shift` refuses readable pages for an outlet-month not in the draw or more readable pages of a label than were drawn. A labeler's "unclear" answer is counted in `missing_answer`.
+- **Draw-size report.** The "Every article" row of `DRAW_SIZE.md` (54,025,227) was not written by the step. The break pass reproduced it as the piles of current panel outlets summed over the 170 cities, and the step now writes it (`cost.every_article`, `run_spec.pile_items`). `DRAW_SIZE.md` says the rows file holds simulation readings, not the site's figures.
+
+Checked and left as they are (reported in the pull request): the interval code matches scipy (incomplete beta to 4e-10, Clopper-Pearson to 1e-12, chi-square to 1e-14); kappa matches scikit-learn and alpha the `krippendorff` package; corrected shares cover the true share 96 to 97% of the time at 95% in simulation, weighted or not; the year-error test raises a false alarm about 5% of the time on sparse errors. The draw-size variance is the plug-in p(1 - p)/n x (K - n)/(K - 1) the rule names, a little under the unbiased (1 - n/K) p(1 - p)/(n - 1); it cannot change the decision, because check (b), which uses no variance, decided it. With the NCHS cap, the 12-month reading's interval covered the kept pile's reading 99 to 100% of the time in simulation, so check (c) is lenient; the change interval covered 97%. Every outlet-month of today's draw is within the 1,000 cap, so two 1,000 draws do differ only in which third is removed, as the report says.

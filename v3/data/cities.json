@@ -4753,7 +4753,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["safety", "transport"],
+     "issues_published": ["transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
      "area": "Official statistics for Sofia. Each indicator states the exact area it covers."
     },
@@ -6725,8 +6725,8 @@
   }
  ],
  "provenance": {
-  "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "basis": "pipeline",
+  "note": "Built by the pipeline from the published data of the fall 2026 study Measuring What Matters and from its own work since: official series downloaded from their publishers, news labeled by a language model, and Google Trends downloads. Each voice's own file says which of these it rests on.",
   "inputs": ["outlets.csv", "search_term_sets.json"]
  }
 }
