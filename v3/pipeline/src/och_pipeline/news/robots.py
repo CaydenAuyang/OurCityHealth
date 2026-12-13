@@ -39,6 +39,7 @@ _OFF_LIMITS = "off limits"  # it is at an address the fetcher does not ask at al
 # A robots.txt line ends at a carriage return, a line feed, or both (RFC 9309), and at
 # nothing else: Python's own line splitting also breaks at a dozen other characters.
 _LINE_END = re.compile(r"\r\n|\r|\n")
+_LEADING_NUMBER = re.compile(r"[0-9]+(\.[0-9]+)?")
 _UNRESERVED = frozenset(string.ascii_letters + string.digits + "-._~")
 _HEX = frozenset(string.hexdigits)
 _NAME = frozenset(string.ascii_letters + "_-")
@@ -107,11 +108,17 @@ def _name(value: str) -> str:
 
 
 def _seconds(value: str) -> float | None:
-    """A ``Crawl-delay`` value in seconds; None when it is not a number that can be kept."""
+    """A ``Crawl-delay`` value in seconds; None when it is not a number that can be kept.
+    A number followed by a unit ("10s") or written with a decimal comma is read as the
+    number: leaving it out would mean asking the site as fast as any other."""
+    value = value.replace(",", ".")
     try:
         x = float(value)
     except ValueError:
-        return None
+        leading = _LEADING_NUMBER.match(value)
+        if leading is None:
+            return None
+        x = float(leading.group())
     return x if x >= 0 and not math.isnan(x) else None
 
 
