@@ -1,0 +1,1243 @@
+{
+ "method": "DECISIONS.md, News, 2026-12-13: Jev pilot changes from Cayden (projection)",
+ "pilot_report_cities_passing": [],
+ "pilot_report_cities_not_finished": [],
+ "cities": {
+  "new-york": {
+   "arm_d_dropped_by_d1": {
+    "answered": 233,
+    "mainly_about_city": 198,
+    "somewhere_else": 35,
+    "unclear": 0,
+    "share_mainly_about_city": 0.849785
+   },
+   "arm_r_recall": {
+    "answered": 208,
+    "mainly_about_city": 184,
+    "somewhere_else": 24,
+    "unclear": 0,
+    "share_mainly_about_city": 0.884615
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.720546,
+    "readable_share": 0.4412,
+    "checks_d1_alone": {
+     "n_items": 222,
+     "n_kept": 153,
+     "share_kept": 0.696885,
+     "share_about_kept": 0.992092,
+     "share_about_dropped": 0.956093,
+     "recall_about": 0.704635,
+     "tvd": 0.160109,
+     "max_issue_diff": 0.113839,
+     "issues_over_limit": ["environment", "health", "governance"],
+     "small_categories": ["education", "cost_of_living"],
+     "passes_first": true,
+     "passes_second": false
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 5,
+     "median_items_a_month": 476.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.917439,
+     "share_of_pool_kept_and_readable": 0.404774,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.987349,
+     "share_about_city_items_dropped_coders": 0.682858,
+     "recall_of_about_city_items_coders": 0.9859,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.006941,
+     "largest_issue_shift": 0.002233,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 263.0,
+      "pass": false
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.679963,
+     "share_of_pool_kept_and_readable": 0.3,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.999868,
+     "share_about_city_items_dropped_coders": 0.941502,
+     "recall_of_about_city_items_coders": 0.692764,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.163895,
+     "largest_issue_shift": 0.113839,
+     "issues_over_limit": ["environment", "health", "governance"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 195.0,
+      "pass": false
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2798,
+    "readable": 1342,
+    "readable_share": 0.479628,
+    "outlet_mix_distance": 0.918688,
+    "topic_mix_distance": 0.089357,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": 0.031627,
+     "economy": -0.018009,
+     "housing": -0.036974,
+     "transport": 0.000392,
+     "environment": -0.007473,
+     "health": 0.016785,
+     "education": 0.010424,
+     "cost_of_living": -0.005741,
+     "governance": 0.030129,
+     "other": -0.02116
+    },
+    "outlets_reading_nothing": ["brooklyneagle-com", "nytimes-nyregion", "silive-com"],
+    "readable_share_by_outlet": {
+     "amny-com": 0.971,
+     "amsterdamnews-com": 0.9844,
+     "bkreader-com": 0.9922,
+     "brooklyneagle-com": 0.0,
+     "cbsnews-newyork": 0.987,
+     "crainsnewyork-com": 0.9231,
+     "gothamist-com": 1.0,
+     "nydailynews-com": 0.0545,
+     "nytimes-nyregion": 0.0,
+     "qchron-com": 0.251,
+     "silive-com": 0.0
+    }
+   }
+  },
+  "london": {
+   "arm_d_dropped_by_d1": {
+    "answered": 440,
+    "mainly_about_city": 240,
+    "somewhere_else": 200,
+    "unclear": 0,
+    "share_mainly_about_city": 0.545455
+   },
+   "arm_r_recall": {
+    "answered": 161,
+    "mainly_about_city": 66,
+    "somewhere_else": 95,
+    "unclear": 0,
+    "share_mainly_about_city": 0.409938
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.738695,
+    "readable_share": 0.8781,
+    "checks_d1_alone": {
+     "n_items": 506,
+     "n_kept": 435,
+     "share_kept": 0.699908,
+     "share_about_kept": 0.890087,
+     "share_about_dropped": 0.710001,
+     "recall_about": 0.745151,
+     "tvd": 0.059535,
+     "max_issue_diff": 0.031715,
+     "issues_over_limit": [],
+     "small_categories": [],
+     "passes_first": true,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 8,
+     "median_items_a_month": 419.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.647387,
+     "share_of_pool_kept_and_readable": 0.568471,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.99987,
+     "share_about_city_items_dropped_coders": 0.585706,
+     "recall_of_about_city_items_coders": 0.722887,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.084202,
+     "largest_issue_shift": 0.053154,
+     "issues_over_limit": ["safety"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 318.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.504857,
+     "share_of_pool_kept_and_readable": 0.443315,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.999828,
+     "share_about_city_items_dropped_coders": 0.699642,
+     "recall_of_about_city_items_coders": 0.543413,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.064671,
+     "largest_issue_shift": 0.033164,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 282.0,
+      "pass": false
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2937,
+    "readable": 2613,
+    "readable_share": 0.889683,
+    "outlet_mix_distance": 0.92284,
+    "topic_mix_distance": 0.246648,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.12997,
+     "economy": 0.207286,
+     "housing": -0.000468,
+     "transport": -0.027182,
+     "environment": -0.023887,
+     "health": -0.042997,
+     "education": -0.009086,
+     "cost_of_living": -0.00832,
+     "governance": 0.039362,
+     "other": -0.004738
+    },
+    "outlets_reading_nothing": ["cityam-com"],
+    "readable_share_by_outlet": {
+     "bbc-london": 1.0,
+     "cityam-com": 0.0,
+     "eliberico-com": 0.9902,
+     "islingtontribune-co-uk": 0.9948,
+     "lbc-co-uk": 0.9839,
+     "londonist-com": 0.9897,
+     "londonlovesbusiness-com": 0.9763,
+     "mylondon-news": 1.0,
+     "standard-co-uk": 0.9922,
+     "theirishworld-com": 0.992,
+     "thisislocallondon-co-uk": 0.9841,
+     "voice-online-co-uk": 0.9958
+    }
+   }
+  },
+  "hong-kong": {
+   "arm_d_dropped_by_d1": {
+    "answered": 227,
+    "mainly_about_city": 95,
+    "somewhere_else": 128,
+    "unclear": 4,
+    "share_mainly_about_city": 0.418502
+   },
+   "arm_r_recall": {
+    "answered": 330,
+    "mainly_about_city": 62,
+    "somewhere_else": 262,
+    "unclear": 6,
+    "share_mainly_about_city": 0.187879
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.867471,
+    "readable_share": 0.4088,
+    "checks_d1_alone": {
+     "n_items": 455,
+     "n_kept": 395,
+     "share_kept": 0.886138,
+     "share_about_kept": 0.904249,
+     "share_about_dropped": 0.496631,
+     "recall_about": 0.934082,
+     "tvd": 0.024374,
+     "max_issue_diff": 0.01626,
+     "issues_over_limit": [],
+     "small_categories": [],
+     "passes_first": true,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 7,
+     "median_items_a_month": 818.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.741802,
+     "share_of_pool_kept_and_readable": 0.303249,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.990736,
+     "share_about_city_items_dropped_coders": 0.358253,
+     "recall_of_about_city_items_coders": 0.912247,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.049227,
+     "largest_issue_shift": 0.026329,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 415.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.686339,
+     "share_of_pool_kept_and_readable": 0.280575,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.990404,
+     "share_about_city_items_dropped_coders": 0.461624,
+     "recall_of_about_city_items_coders": 0.865089,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.063209,
+     "largest_issue_shift": 0.039385,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 407.0,
+      "pass": true
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 3090,
+    "readable": 1492,
+    "readable_share": 0.482848,
+    "outlet_mix_distance": 0.826428,
+    "topic_mix_distance": 0.103601,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.016425,
+     "economy": 0.068264,
+     "housing": 0.004261,
+     "transport": -0.028766,
+     "environment": -0.018124,
+     "health": 0.00439,
+     "education": -0.025233,
+     "cost_of_living": -0.015053,
+     "governance": 0.021156,
+     "other": 0.005531
+    },
+    "outlets_reading_nothing": ["hket-com", "inmediahk-net", "mingpao-com", "takungpao-com-hk"],
+    "readable_share_by_outlet": {
+     "etnet-com-hk": 0.7517,
+     "hkcd-com": 0.9439,
+     "hkcna-hk": 0.0321,
+     "hkej-com": 0.1622,
+     "hket-com": 0.0,
+     "inmediahk-net": 0.0,
+     "mingpao-com": 0.0,
+     "now-com": 0.142,
+     "on-cc": 0.1227,
+     "rthk-hk": 0.7883,
+     "scmp-hong-kong": 1.0,
+     "stheadline-com": 0.4074,
+     "takungpao-com-hk": 0.0,
+     "thestandard-com-hk": 1.0,
+     "wenweipo-com": 0.9747
+    }
+   }
+  },
+  "lviv": {
+   "arm_d_dropped_by_d1": {
+    "answered": 376,
+    "mainly_about_city": 112,
+    "somewhere_else": 264,
+    "unclear": 0,
+    "share_mainly_about_city": 0.297872
+   },
+   "arm_r_recall": {
+    "answered": 237,
+    "mainly_about_city": 43,
+    "somewhere_else": 193,
+    "unclear": 1,
+    "share_mainly_about_city": 0.181435
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.889669,
+    "readable_share": 0.7104,
+    "checks_d1_alone": {
+     "n_items": 211,
+     "n_kept": 189,
+     "share_kept": 0.875998,
+     "share_about_kept": 0.882426,
+     "share_about_dropped": 0.492989,
+     "recall_about": 0.926713,
+     "tvd": 0.046188,
+     "max_issue_diff": 0.025806,
+     "issues_over_limit": [],
+     "small_categories": ["economy", "cost_of_living"],
+     "passes_first": true,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 3,
+     "median_items_a_month": 838.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.785271,
+     "share_of_pool_kept_and_readable": 0.557857,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.914412,
+     "share_about_city_items_dropped_coders": 0.471161,
+     "recall_of_about_city_items_coders": 0.897702,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.022452,
+     "largest_issue_shift": 0.014841,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 2,
+      "median_items_a_month": 620.0,
+      "pass": false
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.752406,
+     "share_of_pool_kept_and_readable": 0.534509,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.922123,
+     "share_about_city_items_dropped_coders": 0.518126,
+     "recall_of_about_city_items_coders": 0.864718,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.039067,
+     "largest_issue_shift": 0.026463,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 2,
+      "median_items_a_month": 614.0,
+      "pass": false
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2878,
+    "readable": 1999,
+    "readable_share": 0.69458,
+    "outlet_mix_distance": 0.964733,
+    "topic_mix_distance": 0.128246,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.007472,
+     "economy": 0.015814,
+     "housing": -0.021454,
+     "transport": -0.026683,
+     "environment": -0.003736,
+     "health": -0.002244,
+     "education": -0.003252,
+     "cost_of_living": -0.004583,
+     "governance": -0.058821,
+     "other": 0.112432
+    },
+    "outlets_reading_nothing": ["032-ua", "galinfo-com-ua"],
+    "readable_share_by_outlet": {
+     "032-ua": 0.0,
+     "dailylviv-com": 0.9956,
+     "galinfo-com-ua": 0.0,
+     "lviv-ua": 0.9509,
+     "tvoemisto-tv": 0.9979,
+     "zaxid-net": 0.9982
+    }
+   }
+  },
+  "tunis": {
+   "arm_d_dropped_by_d1": {
+    "answered": 224,
+    "mainly_about_city": 48,
+    "somewhere_else": 176,
+    "unclear": 0,
+    "share_mainly_about_city": 0.214286
+   },
+   "arm_r_recall": {
+    "answered": 0,
+    "mainly_about_city": 0,
+    "somewhere_else": 0,
+    "unclear": 0,
+    "share_mainly_about_city": null
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.900299,
+    "readable_share": 0.644358,
+    "checks_d1_alone": {
+     "n_items": 281,
+     "n_kept": 259,
+     "share_kept": 0.967523,
+     "share_about_kept": 0.847113,
+     "share_about_dropped": 0.853993,
+     "recall_about": 0.967268,
+     "tvd": 0.020326,
+     "max_issue_diff": 0.010789,
+     "issues_over_limit": [],
+     "small_categories": ["housing", "education"],
+     "passes_first": false,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 4,
+     "median_items_a_month": 584.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.462059,
+     "share_of_pool_kept_and_readable": 0.297731,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.977114,
+     "share_about_city_items_dropped_coders": 0.71467,
+     "recall_of_about_city_items_coders": 0.582929,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.139787,
+     "largest_issue_shift": 0.086334,
+     "issues_over_limit": ["safety", "environment", "health"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 234.0,
+      "pass": false
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.440694,
+     "share_of_pool_kept_and_readable": 0.283965,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.976769,
+     "share_about_city_items_dropped_coders": 0.718936,
+     "recall_of_about_city_items_coders": 0.574071,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.146473,
+     "largest_issue_shift": 0.086334,
+     "issues_over_limit": ["safety", "environment", "health"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 227.0,
+      "pass": false
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2360,
+    "readable": 1615,
+    "readable_share": 0.684322,
+    "outlet_mix_distance": 0.769726,
+    "topic_mix_distance": 0.181457,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.004613,
+     "economy": -0.065597,
+     "housing": -0.008253,
+     "transport": -0.024435,
+     "environment": -0.024955,
+     "health": 0.010152,
+     "education": -0.009583,
+     "cost_of_living": -0.009795,
+     "governance": 0.171305,
+     "other": -0.034226
+    },
+    "outlets_reading_nothing": [],
+    "readable_share_by_outlet": {
+     "africanmanager-com": 0.9939,
+     "businessnews-com-tn": 0.148,
+     "lapresse-tn": 0.4076,
+     "leaders-com-tn": 1.0,
+     "leconomistemaghrebin-com": 0.971,
+     "realites-com-tn": 1.0,
+     "webdo-tn": 0.8513
+    }
+   }
+  },
+  "saint-petersburg": {
+   "arm_d_dropped_by_d1": {
+    "answered": 377,
+    "mainly_about_city": 215,
+    "somewhere_else": 160,
+    "unclear": 2,
+    "share_mainly_about_city": 0.570292
+   },
+   "arm_r_recall": {
+    "answered": 368,
+    "mainly_about_city": 74,
+    "somewhere_else": 293,
+    "unclear": 1,
+    "share_mainly_about_city": 0.201087
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.869752,
+    "readable_share": 0.7676,
+    "checks_d1_alone": {
+     "n_items": 226,
+     "n_kept": 195,
+     "share_kept": 0.878313,
+     "share_about_kept": 0.935701,
+     "share_about_dropped": 0.619968,
+     "recall_about": 0.915922,
+     "tvd": 0.035625,
+     "max_issue_diff": 0.012237,
+     "issues_over_limit": [],
+     "small_categories": ["education"],
+     "passes_first": true,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 5,
+     "median_items_a_month": 700.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.82107,
+     "share_of_pool_kept_and_readable": 0.630253,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.966196,
+     "share_about_city_items_dropped_coders": 0.526941,
+     "recall_of_about_city_items_coders": 0.907863,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.025585,
+     "largest_issue_shift": 0.014849,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 600.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.746791,
+     "share_of_pool_kept_and_readable": 0.573237,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.99433,
+     "share_about_city_items_dropped_coders": 0.571522,
+     "recall_of_about_city_items_coders": 0.853797,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.044473,
+     "largest_issue_shift": 0.023773,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 4,
+      "median_items_a_month": 600.0,
+      "pass": true
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2794,
+    "readable": 2152,
+    "readable_share": 0.770222,
+    "outlet_mix_distance": 0.623681,
+    "topic_mix_distance": 0.145699,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.00891,
+     "economy": 0.032499,
+     "housing": 0.010019,
+     "transport": 0.010376,
+     "environment": -0.032654,
+     "health": 0.03435,
+     "education": -0.006186,
+     "cost_of_living": -0.003613,
+     "governance": 0.058455,
+     "other": -0.094337
+    },
+    "outlets_reading_nothing": [],
+    "readable_share_by_outlet": {
+     "abnews-ru": 0.8689,
+     "dp-ru": 0.005,
+     "fontanka-ru": 0.8379,
+     "metronews-ru": 0.9796,
+     "piter-tv": 0.958,
+     "saint-petersburg-ru": 0.7888,
+     "spbvedomosti-ru": 0.9624
+    }
+   }
+  },
+  "ciudad-juarez": {
+   "arm_d_dropped_by_d1": {
+    "answered": 277,
+    "mainly_about_city": 156,
+    "somewhere_else": 121,
+    "unclear": 0,
+    "share_mainly_about_city": 0.563177
+   },
+   "arm_r_recall": {
+    "answered": 470,
+    "mainly_about_city": 207,
+    "somewhere_else": 262,
+    "unclear": 1,
+    "share_mainly_about_city": 0.440426
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.894382,
+    "readable_share": 0.578,
+    "checks_d1_alone": {
+     "n_items": 128,
+     "n_kept": 116,
+     "share_kept": 0.870627,
+     "share_about_kept": 0.939772,
+     "share_about_dropped": 0.819486,
+     "recall_about": 0.885286,
+     "tvd": 0.057783,
+     "max_issue_diff": 0.047869,
+     "issues_over_limit": [],
+     "small_categories": ["economy", "housing", "education", "cost_of_living"],
+     "passes_first": true,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 2,
+     "median_items_a_month": 483.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.744817,
+     "share_of_pool_kept_and_readable": 0.430504,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 1.0,
+     "share_about_city_items_dropped_coders": 0.556725,
+     "recall_of_about_city_items_coders": 0.897007,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.040759,
+     "largest_issue_shift": 0.027028,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 1,
+      "median_items_a_month": 304.0,
+      "pass": false
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.685336,
+     "share_of_pool_kept_and_readable": 0.396124,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 1.0,
+     "share_about_city_items_dropped_coders": 0.718405,
+     "recall_of_about_city_items_coders": 0.790789,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.100788,
+     "largest_issue_shift": 0.054811,
+     "issues_over_limit": ["safety", "transport"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 1,
+      "median_items_a_month": 294.0,
+      "pass": false
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2684,
+    "readable": 1583,
+    "readable_share": 0.589791,
+    "outlet_mix_distance": 0.869108,
+    "topic_mix_distance": 0.068235,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": 0.034234,
+     "economy": 0.010157,
+     "housing": -0.001735,
+     "transport": 0.007359,
+     "environment": -0.026238,
+     "health": 0.016485,
+     "education": -0.008087,
+     "cost_of_living": -0.002801,
+     "governance": -0.018716,
+     "other": -0.010658
+    },
+    "outlets_reading_nothing": ["diario-mx"],
+    "readable_share_by_outlet": {
+     "calibre800-com": 0.1607,
+     "diario-mx": 0.0,
+     "juarezhoy-com-mx": 0.9183,
+     "masnoticias-net": 0.3931,
+     "nortedigital-mx": 0.9888,
+     "puentelibre-mx": 0.9876
+    }
+   }
+  },
+  "beijing": {
+   "arm_d_dropped_by_d1": {
+    "answered": 328,
+    "mainly_about_city": 21,
+    "somewhere_else": 306,
+    "unclear": 1,
+    "share_mainly_about_city": 0.064024
+   },
+   "arm_r_recall": {
+    "answered": 440,
+    "mainly_about_city": 10,
+    "somewhere_else": 425,
+    "unclear": 5,
+    "share_mainly_about_city": 0.022727
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.665117,
+    "readable_share": 0.697553,
+    "checks_d1_alone": {
+     "n_items": 699,
+     "n_kept": 495,
+     "share_kept": 0.62119,
+     "share_about_kept": 0.229822,
+     "share_about_dropped": 0.090971,
+     "recall_about": 0.805553,
+     "tvd": 0.06142,
+     "max_issue_diff": 0.021792,
+     "issues_over_limit": [],
+     "small_categories": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "passes_first": false,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 14,
+     "median_items_a_month": 955.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.209993,
+     "share_of_pool_kept_and_readable": 0.146481,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.882481,
+     "share_about_city_items_dropped_coders": 0.079212,
+     "recall_of_about_city_items_coders": 0.607579,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.113091,
+     "largest_issue_shift": 0.08389,
+     "issues_over_limit": ["health"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 11,
+      "median_items_a_month": 775.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.188552,
+     "share_of_pool_kept_and_readable": 0.131525,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.871282,
+     "share_about_city_items_dropped_coders": 0.092521,
+     "recall_of_about_city_items_coders": 0.534728,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.106147,
+     "largest_issue_shift": 0.083019,
+     "issues_over_limit": ["health"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 11,
+      "median_items_a_month": 768.0,
+      "pass": true
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 3335,
+    "readable": 2461,
+    "readable_share": 0.737931,
+    "outlet_mix_distance": 0.632702,
+    "topic_mix_distance": 0.08578,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": -0.013153,
+     "economy": -0.005593,
+     "housing": -9.6e-05,
+     "transport": -0.00972,
+     "environment": -0.015056,
+     "health": 0.074852,
+     "education": -0.003978,
+     "cost_of_living": -0.005004,
+     "governance": 0.010928,
+     "other": -0.033181
+    },
+    "outlets_reading_nothing": ["baidu-com", "sohu-com"],
+    "readable_share_by_outlet": {
+     "163-com": 0.9061,
+     "baidu-com": 0.0,
+     "bjnews-com-cn": 0.7186,
+     "china-com-cn": 0.7411,
+     "chinadaily-com-cn": 0.9936,
+     "cnr-cn": 0.9095,
+     "cyol-com": 0.9421,
+     "gmw-cn": 0.4268,
+     "ntdtv-com": 0.9779,
+     "people-com-cn": 0.9618,
+     "qianlong-com": 0.927,
+     "shanghaisun-com": 0.5021,
+     "sina-com-cn": 0.9485,
+     "sohu-com": 0.0,
+     "workercn-cn": 0.6933
+    }
+   }
+  },
+  "sao-paulo": {
+   "arm_d_dropped_by_d1": {
+    "answered": 449,
+    "mainly_about_city": 131,
+    "somewhere_else": 316,
+    "unclear": 2,
+    "share_mainly_about_city": 0.291759
+   },
+   "arm_r_recall": {
+    "answered": 500,
+    "mainly_about_city": 15,
+    "somewhere_else": 485,
+    "unclear": 0,
+    "share_mainly_about_city": 0.03
+   },
+   "arm_r_items_drawn": 500,
+   "projection": {
+    "d1_share_of_pool": 0.706074,
+    "readable_share": 0.893791,
+    "checks_d1_alone": {
+     "n_items": 265,
+     "n_kept": 192,
+     "share_kept": 0.712602,
+     "share_about_kept": 0.585298,
+     "share_about_dropped": 0.173204,
+     "recall_about": 0.893376,
+     "tvd": 0.055238,
+     "max_issue_diff": 0.021772,
+     "issues_over_limit": [],
+     "small_categories": ["economy", "transport", "education", "cost_of_living"],
+     "passes_first": false,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 7,
+     "median_items_a_month": 915.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.409762,
+     "share_of_pool_kept_and_readable": 0.366242,
+     "check_85": false,
+     "share_about_city_of_kept_coders": 0.770925,
+     "share_about_city_items_dropped_coders": 0.201054,
+     "recall_of_about_city_items_coders": 0.770222,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.063609,
+     "largest_issue_shift": 0.025229,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 784.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.324006,
+     "share_of_pool_kept_and_readable": 0.289594,
+     "check_85": false,
+     "share_about_city_of_kept_coders": 0.790709,
+     "share_about_city_items_dropped_coders": 0.229892,
+     "recall_of_about_city_items_coders": 0.715651,
+     "topic_mix_check": true,
+     "topic_mix_distance": 0.068797,
+     "largest_issue_shift": 0.036535,
+     "issues_over_limit": [],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 7,
+      "median_items_a_month": 769.0,
+      "pass": true
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2751,
+    "readable": 2470,
+    "readable_share": 0.897855,
+    "outlet_mix_distance": 0.682412,
+    "topic_mix_distance": 0.127464,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": 0.047527,
+     "economy": -0.005899,
+     "housing": -0.004708,
+     "transport": 0.017903,
+     "environment": 0.016519,
+     "health": 0.010405,
+     "education": -0.010866,
+     "cost_of_living": -0.011101,
+     "governance": 0.03511,
+     "other": -0.09489
+    },
+    "outlets_reading_nothing": [],
+    "readable_share_by_outlet": {
+     "abril-com-br": 1.0,
+     "conjur-com-br": 0.9954,
+     "correiodoestado-com-br": 1.0,
+     "dgabc-com-br": 1.0,
+     "ebc-com-br": 0.9586,
+     "estadao-com-br": 0.9447,
+     "futebolinterior-com-br": 1.0,
+     "ig-com-br": 0.9916,
+     "istoe-com-br": 0.8561,
+     "r7-com": 0.7532,
+     "regiaonoroeste-com": 0.9713,
+     "revistaforum-com-br": 0.4138,
+     "segs-com-br": 0.9665,
+     "terra-com-br": 0.9821,
+     "uol-com-br": 0.6095
+    }
+   }
+  },
+  "tokyo": {
+   "arm_d_dropped_by_d1": {
+    "answered": 228,
+    "mainly_about_city": 31,
+    "somewhere_else": 175,
+    "unclear": 22,
+    "share_mainly_about_city": 0.135965
+   },
+   "arm_r_recall": {
+    "answered": 0,
+    "mainly_about_city": 0,
+    "somewhere_else": 0,
+    "unclear": 0,
+    "share_mainly_about_city": null
+   },
+   "arm_r_items_drawn": 0,
+   "projection": {
+    "d1_share_of_pool": 0.716577,
+    "readable_share": 0.513675,
+    "checks_d1_alone": {
+     "n_items": 542,
+     "n_kept": 394,
+     "share_kept": 0.712365,
+     "share_about_kept": 0.428146,
+     "share_about_dropped": 0.373166,
+     "recall_about": 0.739686,
+     "tvd": 0.065081,
+     "max_issue_diff": 0.04621,
+     "issues_over_limit": [],
+     "small_categories": ["environment", "education", "cost_of_living"],
+     "passes_first": false,
+     "passes_second": true
+    },
+    "count_checks_today": {
+     "fewest_outlets_in_a_month": 12,
+     "median_items_a_month": 951.0
+    },
+    "jev_alone": {
+     "share_of_pool_kept_among_readable": 0.218048,
+     "share_of_pool_kept_and_readable": 0.112006,
+     "check_85": false,
+     "share_about_city_of_kept_coders": 0.746997,
+     "share_about_city_items_dropped_coders": 0.284366,
+     "recall_of_about_city_items_coders": 0.501109,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.14297,
+     "largest_issue_shift": 0.105989,
+     "issues_over_limit": ["economy"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 9,
+      "median_items_a_month": 475.0,
+      "pass": true
+     }
+    },
+    "d1_then_jev": {
+     "share_of_pool_kept_among_readable": 0.179512,
+     "share_of_pool_kept_and_readable": 0.092211,
+     "check_85": true,
+     "share_about_city_of_kept_coders": 0.862492,
+     "share_about_city_items_dropped_coders": 0.295738,
+     "recall_of_about_city_items_coders": 0.43032,
+     "topic_mix_check": false,
+     "topic_mix_distance": 0.210713,
+     "largest_issue_shift": 0.147878,
+     "issues_over_limit": ["economy"],
+     "count_checks": {
+      "fewest_outlets_in_a_month": 9,
+      "median_items_a_month": 431.0,
+      "pass": true
+     }
+    }
+   },
+   "readability": {
+    "pages_asked": 2929,
+    "readable": 1762,
+    "readable_share": 0.601571,
+    "outlet_mix_distance": 0.696706,
+    "topic_mix_distance": 0.11971,
+    "topic_diff_unreadable_minus_readable": {
+     "safety": 0.049479,
+     "economy": -0.01976,
+     "housing": -0.021544,
+     "transport": -0.00346,
+     "environment": -0.000198,
+     "health": 0.055345,
+     "education": 2.5e-05,
+     "cost_of_living": -0.017515,
+     "governance": 0.014861,
+     "other": -0.057233
+    },
+    "outlets_reading_nothing": ["agara-co-jp"],
+    "readable_share_by_outlet": {
+     "agara-co-jp": 0.0,
+     "asahi-com": 0.8132,
+     "chibanippo-co-jp": 0.7547,
+     "excite-co-jp": 0.2892,
+     "famitsu-com": 0.9581,
+     "iwate-np-co-jp": 0.0217,
+     "japantimes-co-jp": 0.974,
+     "jiji-com": 0.2216,
+     "kyodo-co-jp": 0.3547,
+     "mainichi-jp": 0.7652,
+     "nhk-or-jp": 0.0279,
+     "nikkei-com": 0.9576,
+     "sankei-com": 0.7836,
+     "sponichi-co-jp": 0.8994
+    }
+   }
+  }
+ },
+ "scale": {
+  "jev_alone": {
+   "cities": 107,
+   "pages_to_fetch": 6182202,
+   "fetch_days": 30.67,
+   "fetch_days_at_fast_rate": 5.84,
+   "pages_readable": 4216225,
+   "jev_usd": 459.75
+  },
+  "d1_then_jev": {
+   "cities": 107,
+   "pages_to_fetch": 4831369,
+   "fetch_days": 23.97,
+   "fetch_days_at_fast_rate": 4.56,
+   "pages_readable": 3294965,
+   "jev_usd": 359.3
+  },
+  "inputs": {
+   "pages_per_hour_cloud": 8400.0,
+   "pages_per_hour_cloud_fast": 44100,
+   "pages_per_hour_note": "measured on this run, 96 workers, one request a second per site plus robots.txt crawl delays: 30,825 pages requested in about 3.7 hours of fetching (whole run, slow sites at the end included); 44,100 an hour over 9.5 minutes while about 300 sites were open. The Mac's validation fetch, without robots.txt, ran about 11,800 an hour.",
+   "readable_share_cloud": 0.681994,
+   "tokens_per_full_text_answer": 2596,
+   "price_per_mtok_input": 0.042
+  }
+ },
+ "city_range": {
+  "jev_alone": {
+   "coded_cities": 107,
+   "kept_share_low_mid_high": [0.112, 0.3855, 0.6303],
+   "count_checks_pass_at_low_mid_high": [0, 41, 93],
+   "pilot_pass_share": 0.0,
+   "news_cities_range": [0, 93],
+   "three_voice_cap": 40,
+   "three_voice_cap_coded": 22,
+   "three_voices_range": [0, 17]
+  },
+  "d1_then_jev": {
+   "coded_cities": 107,
+   "kept_share_low_mid_high": [0.0922, 0.2948, 0.5732],
+   "count_checks_pass_at_low_mid_high": [0, 0, 88],
+   "pilot_pass_share": 0.0,
+   "news_cities_range": [0, 88],
+   "three_voice_cap": 40,
+   "three_voice_cap_coded": 22,
+   "three_voices_range": [0, 14]
+  }
+ },
+ "readability_all": {
+  "pages_asked": 28556,
+  "readable": 19489,
+  "readable_share": 0.682484,
+  "outlet_mix_distance": 0.811916,
+  "topic_mix_distance": 0.079338,
+  "topic_diff_unreadable_minus_readable": {
+   "safety": 0.00401,
+   "economy": 0.019862,
+   "housing": -0.005507,
+   "transport": -0.011441,
+   "environment": -0.012189,
+   "health": 0.024431,
+   "education": -0.00064,
+   "cost_of_living": -0.008601,
+   "governance": 0.031035,
+   "other": -0.040961
+  },
+  "outlets_reading_nothing": ["032-ua", "agara-co-jp", "baidu-com", "brooklyneagle-com", "cityam-com", "diario-mx", "galinfo-com-ua", "hket-com", "inmediahk-net", "mingpao-com", "nytimes-nyregion", "silive-com", "sohu-com", "takungpao-com-hk"],
+  "readable_share_by_outlet": {
+   "032-ua": 0.0,
+   "163-com": 0.9061,
+   "abnews-ru": 0.8689,
+   "abril-com-br": 1.0,
+   "africanmanager-com": 0.9939,
+   "agara-co-jp": 0.0,
+   "amny-com": 0.971,
+   "amsterdamnews-com": 0.9844,
+   "asahi-com": 0.8132,
+   "baidu-com": 0.0,
+   "bbc-london": 1.0,
+   "bjnews-com-cn": 0.7186,
+   "bkreader-com": 0.9922,
+   "brooklyneagle-com": 0.0,
+   "businessnews-com-tn": 0.148,
+   "calibre800-com": 0.1607,
+   "cbsnews-newyork": 0.987,
+   "chibanippo-co-jp": 0.7547,
+   "china-com-cn": 0.7411,
+   "chinadaily-com-cn": 0.9936,
+   "cityam-com": 0.0,
+   "cnr-cn": 0.9095,
+   "conjur-com-br": 0.9954,
+   "correiodoestado-com-br": 1.0,
+   "crainsnewyork-com": 0.9231,
+   "cyol-com": 0.9421,
+   "dailylviv-com": 0.9956,
+   "dgabc-com-br": 1.0,
+   "diario-mx": 0.0,
+   "dp-ru": 0.005,
+   "ebc-com-br": 0.9586,
+   "eliberico-com": 0.9902,
+   "estadao-com-br": 0.9447,
+   "etnet-com-hk": 0.7517,
+   "excite-co-jp": 0.2892,
+   "famitsu-com": 0.9581,
+   "fontanka-ru": 0.8379,
+   "futebolinterior-com-br": 1.0,
+   "galinfo-com-ua": 0.0,
+   "gmw-cn": 0.4268,
+   "gothamist-com": 1.0,
+   "hkcd-com": 0.9439,
+   "hkcna-hk": 0.0321,
+   "hkej-com": 0.1622,
+   "hket-com": 0.0,
+   "ig-com-br": 0.9916,
+   "inmediahk-net": 0.0,
+   "islingtontribune-co-uk": 0.9948,
+   "istoe-com-br": 0.8561,
+   "iwate-np-co-jp": 0.0217,
+   "japantimes-co-jp": 0.974,
+   "jiji-com": 0.2216,
+   "juarezhoy-com-mx": 0.9183,
+   "kyodo-co-jp": 0.3547,
+   "lapresse-tn": 0.4076,
+   "lbc-co-uk": 0.9839,
+   "leaders-com-tn": 1.0,
+   "leconomistemaghrebin-com": 0.971,
+   "londonist-com": 0.9897,
+   "londonlovesbusiness-com": 0.9763,
+   "lviv-ua": 0.9509,
+   "mainichi-jp": 0.7652,
+   "masnoticias-net": 0.3931,
+   "metronews-ru": 0.9796,
+   "mingpao-com": 0.0,
+   "mylondon-news": 1.0,
+   "nhk-or-jp": 0.0279,
+   "nikkei-com": 0.9576,
+   "nortedigital-mx": 0.9888,
+   "now-com": 0.142,
+   "ntdtv-com": 0.9779,
+   "nydailynews-com": 0.0545,
+   "nytimes-nyregion": 0.0,
+   "on-cc": 0.1227,
+   "people-com-cn": 0.9618,
+   "piter-tv": 0.958,
+   "puentelibre-mx": 0.9876,
+   "qchron-com": 0.251,
+   "qianlong-com": 0.927,
+   "r7-com": 0.7532,
+   "realites-com-tn": 1.0,
+   "regiaonoroeste-com": 0.9713,
+   "revistaforum-com-br": 0.4138,
+   "rthk-hk": 0.7883,
+   "saint-petersburg-ru": 0.7888,
+   "sankei-com": 0.7836,
+   "scmp-hong-kong": 1.0,
+   "segs-com-br": 0.9665,
+   "shanghaisun-com": 0.5021,
+   "silive-com": 0.0,
+   "sina-com-cn": 0.9485,
+   "sohu-com": 0.0,
+   "spbvedomosti-ru": 0.9624,
+   "sponichi-co-jp": 0.8994,
+   "standard-co-uk": 0.9922,
+   "stheadline-com": 0.4074,
+   "takungpao-com-hk": 0.0,
+   "terra-com-br": 0.9821,
+   "theirishworld-com": 0.992,
+   "thestandard-com-hk": 1.0,
+   "thisislocallondon-co-uk": 0.9841,
+   "tvoemisto-tv": 0.9979,
+   "uol-com-br": 0.6095,
+   "voice-online-co-uk": 0.9958,
+   "webdo-tn": 0.8513,
+   "wenweipo-com": 0.9747,
+   "workercn-cn": 0.6933,
+   "zaxid-net": 0.9982
+  }
+ }
+}
