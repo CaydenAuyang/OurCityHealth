@@ -884,11 +884,12 @@ def _report_folder(
     answered_b=lambda i: True,
     right=lambda city, i: True,
     kept=lambda category: True,
+    pool_n=lambda lang: 3000,
 ):
     """A made-up finished pilot. Each city has 3,000 labeled items a language (so every
-    language decides), ``n`` coded validation items a language, half housing and half
-    transport, all readable, and a model that answers as ``right`` says. ``kept`` is the
-    location rule on the labeled pool by today's label."""
+    language decides; ``pool_n`` says otherwise), ``n`` coded validation items a language,
+    half housing and half transport, all readable, and a model that answers as ``right``
+    says. ``kept`` is the location rule on the labeled pool by today's label."""
     monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
     monkeypatch.setattr(run_jev, "REPORT", tmp_path / "jev_pilot.json")
     pool, items_a, items_c, pages, flags = [], [], [], [], {"test": [], "all": []}
@@ -900,7 +901,7 @@ def _report_folder(
     for city in cities:
         tag = "test" if city in R.TEST_CITIES else "all"
         for lang in langs:
-            for i in range(3000):
+            for i in range(pool_n(lang)):
                 key = f"p-{lang}-{i}"
                 iid = item_id(f"{city}|{key}")
                 pool.append(
@@ -1036,6 +1037,35 @@ def test_a_reply_that_could_not_be_used_counts_against_the_model_not_as_unfinish
     assert rep["replies_that_could_not_be_used"]["B"] == 30 * len(J["cities"])
     assert rep["cities_passing"] == [] and rep["cities_not_finished"] == []
     assert rep["pilot_passes"] is False
+
+
+def test_a_language_pruned_below_the_minimum_after_the_draw_does_not_stop_the_report(
+    tmp_path, monkeypatch
+):
+    # Madrid's case in `news score` (DECISIONS.md, 2026-12-12): the panel review took out a
+    # city's English outlets after the validation sample was drawn. Its sample still holds
+    # rows marked English; its labeled items no longer have an English group to weight to.
+    few = {"es": 3000, "en": 0}
+    _report_folder(
+        tmp_path, monkeypatch, cities=J["cities"], langs=("es", "en"), pool_n=lambda g: few[g]
+    )
+    rep = _report()
+    groups = rep["cities"]["lviv"]["by_language"]
+    assert sorted(groups) == ["es", "other"]  # the English rows fold into the small group
+    assert groups["es"]["decides"] and not groups["other"]["decides"]
+    assert groups["other"]["B"]["items"] == 60
+    assert rep["pilot_passes"] is True
+
+
+def test_validation_items_that_are_not_among_the_labeled_items_stop_the_report(
+    tmp_path, monkeypatch
+):
+    pool = _report_folder(tmp_path, monkeypatch, cities=J["cities"])
+    gone = {x["item_id"] for x in R.read_jsonl(tmp_path / "items_A.jsonl") if x["city"] == "tunis"}
+    pool[:] = [x for x in pool if x["item_id"] not in gone]  # labels from another pull
+    with pytest.raises(SystemExit, match="not among the labeled items"):
+        _report()
+    assert not run_jev.REPORT.exists()
 
 
 def test_the_report_is_written_when_a_city_has_no_fresh_answers(tmp_path, monkeypatch):
