@@ -44,12 +44,15 @@ def test_no_excluded_outlet_is_in_a_kept_panel():
         assert not hosts & {o["host"] for o in panels.get(city, [])}, city
 
 
-def test_saint_petersburg_has_no_us_papers_and_waits_for_a_rescore():
+def test_saint_petersburg_has_no_us_papers_and_is_scored_only_on_its_panel():
+    """Held until the rescore of 2026-12-12; now scored, and only on outlets in its panel."""
     panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
     hosts = {o["host"] for o in panels["saint-petersburg"]}
     assert not hosts & {"tbnweekly.com", "progress-index.com"}
     scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
-    assert "saint-petersburg" not in scores
+    if "saint-petersburg" in scores:
+        ids = {o["id"] for o in panels["saint-petersburg"]}
+        assert set(scores["saint-petersburg"]["outlets"]) <= ids
 
 
 # --- Added by the break pass (DECISIONS.md, News, 2026-12-12) --------------------------------
@@ -85,7 +88,7 @@ def test_a_body_writing_about_itself_is_out_whether_team_league_or_police():
     the Broncos') is out, and so are a police force's own releases. afl.com.au is the
     Australian Football League's own site, the same kind of site, and was kept because it is
     a league and not a single team. One rule for every city: it comes out too, and Melbourne
-    waits for a rescore like every city whose panel changed."""
+    is scored again without it (rescore of 2026-12-12)."""
     excluded = _excluded()
     assert "dallascowboys.com" in excluded["dallas"]
     assert "denverbroncos.com" in excluded["denver"]
@@ -94,7 +97,9 @@ def test_a_body_writing_about_itself_is_out_whether_team_league_or_police():
     panels = json.loads((INPUTS / "panels.json").read_text(encoding="utf-8"))
     assert "afl.com.au" not in {_site(o["host"]) for o in panels["melbourne"]}
     scores = json.loads((INPUTS / "scores.json").read_text(encoding="utf-8"))
-    assert "melbourne" not in scores
+    if "melbourne" in scores:
+        assert "afl-com-au" not in scores["melbourne"]["outlets"]
+        assert set(scores["melbourne"]["outlets"]) <= {o["id"] for o in panels["melbourne"]}
 
 
 def test_il_piccolo_is_recorded_as_the_namesake_it_is():
