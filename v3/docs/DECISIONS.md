@@ -500,6 +500,38 @@ Still open, for Cayden:
 - A page server that is slow before its first byte holds a fetch worker until the time limit (60 seconds plus the read timeout), then the page counts as not fetched. The abandoned connection stays open until the server ends it or the run does.
 - The bucket's own settings and the service account's roles were not checked from here.
 
+### 2026-12-13: The pilot's full-text fetch honors robots.txt
+
+Decided on 2026-12-13 by the coordinator under Cayden's autonomy rule, his to reverse: the pilot's full-text fetch (`jev-fetch`) honors robots.txt and any crawl delay a site names. He asked for a polite rate, the project names its sources, and the pilot exists to measure what share of pages can properly be read. The thread that did the break pass of the pilot built this, so its own break and security pass was done by another thread (reports in the pull request). `jev-fetch` had been stopped until this was in; the stop is removed here.
+
+**What `jev-fetch` does now.**
+
+- Before it asks a site for anything else it reads the site's robots.txt (same scheme, host and port), once a run. A redirect is put to the robots.txt of the site it points to before it is followed, so redirects are followed one request at a time. Every hop is still checked as a public address, as before.
+- The rules are read as RFC 9309 says: the group written for the fetcher's own name if there is one, otherwise the group for everyone; the longest matching rule decides and an allow wins a tie; `*` is any run of characters and `$` ends an address. The fetcher's name is the first word of its user agent, `OurCityHealth-validation`, and a group written for `OurCityHealth` applies to it too. Python's own robots.txt reader takes the first rule that matches and does not know `*` or `$`, so it is not used.
+- A page its site does not allow is not asked for, and is not read from the Internet Archive either: the publisher's rule covers the page, whoever holds a copy. The Archive's own robots.txt covers its lookups and copies like any site's.
+- A site with no robots.txt (a 4xx answer other than 429) has no rules. A robots.txt that cannot be read (a server error, 429, no answer, redirects without end) means the site is not asked, as the RFC says, and no Archive copy is read. Those pages are tried again on the next run; pages skipped for the other reasons are settled.
+- `Crawl-delay` is kept between all requests to a site, its robots.txt and redirects included, and never less than the one second the fetcher already kept. A site that asks for more than 30 seconds (`jev_pilot.max_crawl_delay_seconds`) is not asked for pages at all. At 30 seconds a site with 2,000 pilot pages takes about 17 hours, which is the longest wait the pilot takes on.
+- One worker takes one site's pages, in order, so a slow site keeps one worker waiting and the others go on. One `jev-fetch` runs on a folder at a time (lock file `fetch.lock`): two would ask every site twice as often as its robots.txt allows.
+- Every skipped page is counted under its own reason. A row in `pages_full.jsonl` carries `skipped`: `robots` (disallowed), `robots_unreachable` (rules could not be read) or `robots_delay` (delay over the limit). `jev-fetch` prints the counts when it ends, and `jev-report` records them for each city's validation items and for all items of arms B and C. For the pass lines a skipped page is like any page that could not be read: left out of arm B and counted, and no reason to call a city unfinished.
+- A page address with letters outside ASCII in its path or query (raw Cyrillic, Chinese, Arabic) is now sent with escapes. The fetcher had never sent such an address at all, because the request line could not be written; the page could only come from the Archive.
+- A robots.txt is text from outside. At most 500 KiB of it is read, a line the limit cuts through is dropped, and patterns are matched with plain string searches, so a file written to be slow costs time in proportion to its size. A robots.txt that redirects to a private address is not read.
+
+**Readings chosen where the decision was silent, each his to reverse.**
+
+- A disallowed page is not read from the Archive (above). The other reading: robots.txt speaks only for the publisher's own server.
+- Unreadable rules mean "do not ask", Archive copy included. A site that refuses cloud addresses with a server error then loses its pages in a cloud run; the count shows how many, and a run from another network tries them again.
+- A 401 or 403 for robots.txt is read as "no robots.txt", as the RFC says for every 4xx. A site that answers 403 to everything then has its pages asked for (and refused), and its Archive copies read.
+- `Crawl-delay` is honored although the RFC does not define it. `Request-rate` and `Visit-time` lines are not read.
+- A crawl delay line is a rule of its group, so it ends a list of crawler names, as the sites that write it mean it.
+
+**Not changed.** `news fetch` (headline and opening lines for the validation sample) and `news publishers` (outlets' home pages) use the same fetcher without robots.txt and without the fix for addresses outside ASCII. Switching them changes a step behind published figures, so it waits for the pilot's result and Cayden's word. The pilot's readable share will therefore differ from the 64% in the January plan on two counts, robots.txt (lower) and addresses outside ASCII (higher); the report's counts show the first.
+
+**Still open, for Cayden.**
+
+- A site that turns away named AI crawlers (GPTBot and the like) but not everyone is still read: robots.txt rules go by crawler name and ours is not on those lists. The pilot sends article text to a model provider for labeling, not for training. Whether the pilot should also stay away from such sites is his call.
+- Whether `news fetch` and `news publishers` should honor robots.txt too.
+- The 30-second limit. A lower one skips more sites and ends sooner.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
