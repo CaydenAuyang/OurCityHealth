@@ -326,3 +326,58 @@ SELECT city, outlet, month, n_pulled, IFNULL(n_after_filter, 0) AS n_after_filte
 FROM (SELECT city, outlet, month, COUNT(*) AS n_pulled FROM `{extract_table}` GROUP BY 1, 2, 3)
 LEFT JOIN (SELECT city, outlet, month, COUNT(*) AS n_after_filter
            FROM `{articles_table}` GROUP BY 1, 2, 3) USING (city, outlet, month)"""
+
+
+# The cleaned address, as ``articles_sql`` writes it (a test checks the two stay the same).
+AKEY_EXPR = r"""REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(url),
+      r'^https?://(www[0-9]?[.]|m[.]|beta[.])?', ''), r':(80|443)/', '/'),
+      r'[?&](utm_[a-z]+|home|mtc|icid|d_str)=[^&]*', ''), r'[/?&]+$', '')"""
+
+
+def recall_sql(
+    *,
+    extract_table: str,
+    articles_table: str,
+    local: Mapping[str, Sequence[str]],
+    per_city: int,
+    seed: str,
+) -> str:
+    """The Jev pilot's recall draw: articles of each city's local outlets (``local``: city id
+    -> outlet ids) in the pull that the city filter did not keep, cleaned as ``articles_sql``
+    cleans them (article-shaped address, first record per cleaned address), and ``per_city``
+    of them a city in a seeded order. Reads only tables this project wrote."""
+    pairs = [(c, o) for c, outs in sorted(local.items()) for o in sorted(outs)]
+    if not pairs:
+        raise ValueError("no local outlets to draw from")
+    rows = ", ".join(f"({_q(c)}, {_q(o)})" for c, o in pairs)
+    cities = ", ".join(_q(c) for c in sorted({c for c, _ in pairs}))
+    return f"""
+WITH loc AS (
+  SELECT * FROM UNNEST(ARRAY<STRUCT<city STRING, outlet STRING>>[{rows}])
+),
+e AS (
+  SELECT e.city, e.outlet, e.month, e.pdate, e.url, e.TranslationInfo,
+    {AKEY_EXPR} AS akey,
+    REGEXP_EXTRACT(url, r'^https?://[^/]+(/[^?#]*)') AS path
+  FROM `{extract_table}` e JOIN loc USING (city, outlet)
+),
+f AS (
+  SELECT * FROM e
+  WHERE path IS NOT NULL AND path != '/' AND NOT REGEXP_CONTAINS(LOWER(path), r'{NON_ARTICLE}')
+),
+d AS (
+  SELECT * EXCEPT(rn) FROM (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY city, akey ORDER BY pdate, url) AS rn FROM f)
+  WHERE rn = 1
+),
+kept AS (SELECT DISTINCT city, akey FROM `{articles_table}` WHERE city IN ({cities})),
+n AS (
+  SELECT d.* FROM d LEFT JOIN kept k USING (city, akey) WHERE k.akey IS NULL
+)
+SELECT city, outlet, month, CAST(pdate AS STRING) AS pdate, url, akey, lang FROM (
+  SELECT city, outlet, month, pdate, url, akey,
+    IFNULL(REGEXP_EXTRACT(TranslationInfo, r'srclc:([a-z]+)'), 'eng') AS lang,
+    ROW_NUMBER() OVER (PARTITION BY city
+      ORDER BY FARM_FINGERPRINT(CONCAT({_q(seed + "|R|")}, city, '|', akey))) AS rk
+  FROM n)
+WHERE rk <= {int(per_city)}"""

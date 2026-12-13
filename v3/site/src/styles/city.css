@@ -381,6 +381,29 @@
     grid-template-columns: 1fr;
   }
 }
+/* A phone: the colophon starts closer under the score and ends closer to the footer, and each short
+   answer is a row a finger can take. */
+@media (max-width: 44rem) {
+  .colophon {
+    padding-block: var(--s-7);
+  }
+  .colophon__cols {
+    margin-top: var(--s-6);
+  }
+  .colophon__links li + li {
+    margin-top: 0;
+  }
+  .colophon__links li {
+    border-bottom: 1px solid var(--line);
+  }
+  /* One block, not a flex box: a link's words are several pieces (the measure, then ": Austin
+     beside..."), and flex set each piece in a column of its own. */
+  .colophon__links a {
+    display: block;
+    min-height: 2.75rem;
+    padding-block: 0.6rem;
+  }
+}
 
 /* Short answers: the city's question pages and the rankings it is in, one a line. */
 .colophon__links li + li {

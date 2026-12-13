@@ -61,7 +61,16 @@ const keyed = ['shown', 'open', 'unrun', 'hidden', 'stale', 'none'].filter((k) =
             </tr>
           </thead>
           <tbody>
-            {s.cities.map((c) => (
+            {s.cities.map((c, n) => (
+              <>
+              {n > 0 && n % 15 === 0 && (
+                <tr class="st-again" aria-hidden="true">
+                  <td></td>
+                  {cols.map((i) => <td>{i.name}</td>)}
+                  <td>News</td>
+                  <td>Search</td>
+                </tr>
+              )}
               <tr>
                 <th scope="row"><a href={`${base}/${c.city.id}/`}>{c.city.name}</a></th>
                 {cols.map((i) => {
@@ -71,6 +80,7 @@ const keyed = ['shown', 'open', 'unrun', 'hidden', 'stale', 'none'].filter((k) =
                 <td><span class={`st st--${newsMark(c)}`}><span class="visually-hidden">{word[newsMark(c)]}</span></span></td>
                 <td><span class={`st st--${mark(c.search)}`}><span class="visually-hidden">{word[mark(c.search)]}</span></span></td>
               </tr>
+              </>
             ))}
           </tbody>
         </table>
@@ -172,12 +182,42 @@ const keyed = ['shown', 'open', 'unrun', 'hidden', 'stale', 'none'].filter((k) =
     margin-top: var(--s-3);
     font-size: var(--t-small);
   }
-  /* The city stays in place while the grid pans, and the edge fades where more columns wait. */
-  .st-table th[scope='row'] {
+  /* The city stays in place while the grid pans, and the edge fades where more columns wait. The
+     header's first cell stays with it. */
+  .st-table th[scope='row'],
+  .st-table thead th:first-child,
+  .st-again td:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
     background: var(--bg);
+  }
+  /* On a phone the column names scroll away after two screens: they come back every fifteen cities,
+     for the eye only (a screen reader has them from the table's own header). */
+  .st-again {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .st-again {
+      display: table-row;
+    }
+    .st-table .st-again td {
+      padding-block: 0.9rem 0.4rem;
+      font-weight: 600;
+      color: var(--fg);
+      vertical-align: bottom;
+    }
+    /* A city's name is a finger-height row, and its marks sit in the middle of it. */
+    .st-table th[scope='row'],
+    .st-table td {
+      padding-block: 0;
+      vertical-align: middle;
+    }
+    .st-table th[scope='row'] a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
   }
   @media (max-width: 48rem) {
     .st-scroll {

@@ -21,8 +21,9 @@ import fcntl
 import gzip
 import json
 import math
+import statistics
 import uuid
-from collections import Counter
+from collections import Counter, defaultdict
 
 from ..jsonio import dumps
 from . import jev, validation
@@ -33,6 +34,9 @@ JEV_DIR = R.WORK / "jev"
 REPORT = R.DOCS / "jev_pilot.json"
 LOCK = "label.lock"
 FETCH_LOCK = "fetch.lock"
+# One line per jev-fetch run: when it started and ended and how many page rows it wrote, so
+# the fetch rate behind the projection's days is a record, not a number typed in afterwards.
+FETCH_RUNS = "fetch_runs.jsonl"
 SPEND = "spend.jsonl"
 # Requests in flight at once, and requests between two looks at the budget. The first request
 # of a run goes alone: a reply shape the client cannot read, or a reply with no token count,
@@ -163,6 +167,123 @@ def _coded_validation(tag: str, cities: list[str]) -> list[dict]:
     return out
 
 
+def local_outlets(city: str, panels: dict, min_home_share: float) -> list[str]:
+    """Outlet ids of ``city``'s panel that place at least ``min_home_share`` of their
+    GDELT-located items in the city (``home_share`` in panels.json, from discovery)."""
+    return sorted(
+        o["id"] for o in panels.get(city, []) if float(o.get("home_share") or 0) >= min_home_share
+    )
+
+
+RECALL_LABEL = "jev pilot: recall draw ("
+
+
+def _billed_usd(c: dict, label_prefix: str) -> float:
+    """List-price dollars billed so far for queries whose cost-log label starts with
+    ``label_prefix`` (refused and dry-run rows bill nothing)."""
+    from .. import bq  # noqa: PLC0415
+
+    b = c["bigquery"]
+    log = R.V3.parent / b["cost_log"]
+    if not log.exists():
+        return 0.0
+    with log.open(encoding="utf-8", newline="") as fh:
+        n = sum(
+            int(r.get("billed_bytes") or 0)
+            for r in csv.DictReader(fh)
+            if str(r.get("label", "")).startswith(label_prefix)
+        )
+    return bq.usd(n, b["usd_per_tib"])
+
+
+def recall_items(tag: str, cities: list[str], j: dict, client=None) -> list[dict]:
+    """Arm R: up to ``recall_items_per_city`` articles a city from its local outlets that
+    the city filter did not keep (GDELT never placed them in the city). One guarded query
+    per tag, kept in work/news/jev as a file. DECISIONS.md, News, 2026-12-13.
+
+    Money (break pass, 2026-12-13: the 40 GB draw was bought ten times). ``recall_cap_usd``
+    is one amount for every recall draw of the pilot, read back from the cost log, so a
+    rerun can never buy it again past the approval. A draw already paid for left its table
+    in BigQuery: when the local file is missing or does not cover the cities, that table is
+    read back first (reading a table is not billed), and a new query is the last resort."""
+    from . import sql as S  # noqa: PLC0415
+    from .textprep import headline_words  # noqa: PLC0415
+
+    n = int(j.get("recall_items_per_city") or 0)
+    if n <= 0:
+        return []
+    c = R.cfg()
+    panels = json.loads((R.WORK / "panels.json").read_text(encoding="utf-8"))
+    pilot = sorted(x for x in j["cities"] if _tag(x) == tag)
+    local = {x: local_outlets(x, panels, float(j["recall_min_home_share"])) for x in pilot}
+    need = {x for x in pilot if local[x]}
+    path = JEV_DIR / f"recall_{tag}.csv.gz"
+    rows = _flag_rows(path)
+    if rows is None or not need <= {r["city"] for r in rows}:
+        client = client or R.bq_client(c)
+        dest = R.table(c, f"jev_recall_{tag}")
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        label = f"{RECALL_LABEL}{tag})"
+        if _billed_usd(c, label) > 0:
+            try:
+                client.download(dest, tmp)
+                tmp.replace(path)
+                rows = _flag_rows(path)
+            except Exception as e:  # any failure (table gone, no access): no usable paid table
+                print(f"the recall table of the paid draw could not be read back ({e!s:.200})")
+                rows = None
+        if rows is None or not need <= {r["city"] for r in rows}:
+            cap = float(j["recall_cap_usd"])
+            spent = _billed_usd(c, RECALL_LABEL)
+            if spent >= cap:
+                raise SystemExit(
+                    f"the recall draw's approved ${cap:.2f} (every recall query of the pilot "
+                    f"together) is spent: ${spent:.4f} billed so far at list price. A new draw "
+                    "needs a new approval from Cayden. Nothing was selected."
+                )
+            q = S.recall_sql(
+                extract_table=R.table(c, f"extract_{tag}"),
+                articles_table=R.table(c, f"articles_{tag}"),
+                local=local,
+                per_city=n,
+                seed=str(j["seed"]),
+            )
+            R.guarded(
+                client,
+                f"CREATE OR REPLACE TABLE `{dest}` AS {q}",
+                label,
+                c,
+                cap_usd=cap - spent,
+            )
+            client.download(dest, tmp)
+            tmp.replace(path)
+            rows = _flag_rows(path) or []
+    names = {(k, o["id"]): o["name"] for k, v in panels.items() for o in v}
+    city_names = {x.id: x.name for x in R.C.load()}
+    out = []
+    for r in rows:
+        if r["city"] not in cities:
+            continue
+        out.append(
+            {
+                "item_id": item_id(f"{r['city']}|{r['akey']}"),
+                "city": r["city"],
+                "city_name": city_names.get(r["city"], r["city"]),
+                "outlet": r["outlet"],
+                "outlet_name": names.get((r["city"], r["outlet"]), r["outlet"]),
+                "month": r["month"],
+                "pdate": r["pdate"],
+                "url": r["url"],
+                "lang": r["lang"],
+                "headline": headline_words(r["url"]),
+                "d1_kept": False,
+                "geotagged_in_city": False,
+            }
+        )
+    return out
+
+
 def step_jev_select(args) -> None:
     j = _cfg()
     cities = _cities(args)
@@ -174,7 +295,7 @@ def step_jev_select(args) -> None:
     for tag in sorted({_tag(x) for x in cities}):
         names = [x for x in cities if _tag(x) == tag]
         val = _coded_validation(tag, names)
-        labeled = [x for x in R._labeled(tag) if x["city"] in names]
+        labeled = [x for x in R._labeled(tag, names) if x["city"] in names]
         # An item with no flag row would count as "not kept" without a word. The tables hold
         # a row for every sampled item, so a missing one means the files do not belong together.
         unflagged += [x for x in val + labeled if x["item_id"] not in flags]
@@ -185,7 +306,9 @@ def step_jev_select(args) -> None:
             d1_keep=keep,
             fresh_per_city=j["fresh_items_per_city"],
             seed=j["seed"],
+            dropped_per_city=int(j.get("dropped_items_per_city") or 0),
         )
+        got["R"] = recall_items(tag, names, j)
         for a in jev.ARMS:
             arms[a] += got[a]
         for city in names:
@@ -193,12 +316,19 @@ def step_jev_select(args) -> None:
             n_lab = sum(x["city"] == city for x in labeled)
             summary[city] = {
                 "validation_items_coded": n_val,
-                "validation_items_kept_by_rule": sum(x["city"] == city for x in got["A"]),
+                "validation_items_kept_by_rule": sum(
+                    x["city"] == city and x["d1_kept"] for x in got["A"]
+                ),
+                "validation_items_dropped_by_rule": sum(
+                    x["city"] == city and not x["d1_kept"] for x in got["A"]
+                ),
                 "labeled_items": n_lab,
                 "labeled_items_kept_by_rule": sum(
                     x["city"] == city and x["item_id"] in keep for x in labeled
                 ),
                 "fresh_items": sum(x["city"] == city for x in got["C"]),
+                "dropped_items": sum(x["city"] == city for x in got["D"]),
+                "recall_items": sum(x["city"] == city for x in got["R"]),
             }
     if unflagged:
         some = ", ".join(sorted({f"{x['city']} {x['item_id']}" for x in unflagged})[:5])
@@ -207,7 +337,12 @@ def step_jev_select(args) -> None:
             "The flags, the labels and the panels must come from the same pull. "
             "Nothing was written."
         )
-    missing = [x for x in cities if not summary.get(x, {}).get("validation_items_kept_by_rule")]
+    missing = [
+        x
+        for x in cities
+        if not (summary.get(x, {}).get("validation_items_kept_by_rule") or 0)
+        + (summary.get(x, {}).get("validation_items_dropped_by_rule") or 0)
+    ]
     # A run for some cities replaces those cities' items and leaves the others as they were.
     for a in jev.ARMS:
         path = JEV_DIR / f"items_{a}.jsonl"
@@ -219,7 +354,7 @@ def step_jev_select(args) -> None:
     sel.write_text(dumps(summary), encoding="utf-8")
     print(dumps(summary))
     if missing:
-        print(f"no coded validation items kept by the rule in: {', '.join(missing)}")
+        print(f"no coded validation items in: {', '.join(missing)}")
 
 
 # -- fetch ------------------------------------------------------------------------------------
@@ -266,7 +401,7 @@ def fetch_counts(ids, pages: dict | None = None) -> dict:
 
 def _fetch_items() -> list[dict]:
     seen, items = set(), []
-    for a in ("B", "C"):
+    for a in ("B", "C", "D", "R"):
         for it in R.read_jsonl(JEV_DIR / f"items_{a}.jsonl"):
             if it["item_id"] not in seen and it.get("url"):
                 seen.add(it["item_id"])
@@ -283,13 +418,33 @@ def step_jev_fetch(args) -> None:
     if not items:
         raise SystemExit("no pilot items: run `news jev-select` first")
     with _one_run(FETCH_LOCK, "jev-fetch", "Nothing was fetched."):
-        n = fetch_all(
-            items,
-            JEV_DIR / "pages_full.jsonl",
-            workers=args.workers,
-            words=int(j["full_text_words"]),
-            robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
-        )
+        start = dt.datetime.now(dt.UTC)
+        n = 0
+        try:
+            n = fetch_all(
+                items,
+                JEV_DIR / "pages_full.jsonl",
+                workers=args.workers,
+                words=int(j["full_text_words"]),
+                robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+            )
+        finally:
+            # A run that stops halfway still recorded its rows; its time counts too. (A run
+            # killed outright writes no line, so the rate can only come out low, never high.)
+            end = dt.datetime.now(dt.UTC)
+            with (JEV_DIR / FETCH_RUNS).open("a", encoding="utf-8") as fh:
+                fh.write(
+                    json.dumps(
+                        {
+                            "started_utc": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "ended_utc": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "seconds": round((end - start).total_seconds(), 1),
+                            "pages": int(n or 0),
+                            "workers": int(args.workers),
+                        }
+                    )
+                    + "\n"
+                )
     print(f"fetched {n} pages of {len(items)}; run again to resume")
     print(dumps(fetch_counts([x["item_id"] for x in items])))
 
@@ -692,7 +847,10 @@ def step_jev_report(args) -> None:
     tried = set(pages)
     expected = {"A": {x["item_id"] for x in items["A"]}, "B": readable_b}
     fresh_text = {x["item_id"]: x for x in _with_text("C")}
-    labeled = {tag: R._labeled(tag) for tag in sorted({_tag(x) for x in cities})}
+    labeled = {
+        tag: [x for x in R._labeled(tag, cities) if x["city"] in cities]
+        for tag in sorted({_tag(x) for x in cities})
+    }
     # A validation row is weighted back to the labeled items of its language group, so it
     # has to be one of them (as in `news score`).
     known = {x["item_id"] for rows in labeled.values() for x in rows}
@@ -703,27 +861,29 @@ def step_jev_report(args) -> None:
             f"the pilot's validation items are not among the labeled items: {which}. The "
             "selection and the labels must come from the same pull. Nothing was written."
         )
-    out = {}
-    for city in cities:
+
+    def city_block(city: str, d1_only: bool) -> dict:
+        """One city's figures. ``d1_only``: the comparison of 2026-12-12 (coded items D1
+        keeps, weighted to the labeled items D1 keeps). Otherwise every coded item, weighted
+        to every labeled item: D1 is a comparison, not a filter (2026-12-13)."""
         pool = [x for x in labeled[_tag(city)] if x["city"] == city]
         groups = validation.language_groups(pool, v["min_language_items"])
         lang_n = Counter(groups[x["lang"]] for x in pool)
-        # The location rule comes first, so the sample is weighted to the items it keeps.
-        kept_pool = [x for x in pool if x["item_id"] in keep]
+        weight_pool = [x for x in pool if x["item_id"] in keep] if d1_only else pool
         # Rows are grouped by the languages of the labeled items as they are now, not by the
         # group stored at the draw: a language the panel review took below the minimum folds
         # into the small-language group, as in `news score` (DECISIONS.md, 2026-12-12).
         val = [
             {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
             for x in items["A"]
-            if x["city"] == city
+            if x["city"] == city and (not d1_only or x["item_id"] in keep)
         ]
         # Every language group that decides the city is listed, with or without validation
-        # items: one that has none left after the rule fails the city, it does not vanish.
+        # items: one that has none left fails the city, it does not vanish.
         deciding = {g for g, n in lang_n.items() if n >= v["min_language_items"]}
         by_lang = {}
         for lang in sorted({x["lang_group"] for x in val} | deciding):
-            lp = [x for x in kept_pool if groups[x["lang"]] == lang]
+            lp = [x for x in weight_pool if groups[x["lang"]] == lang]
             g = jev.report_group(
                 val_rows=[x for x in val if x["lang_group"] == lang],
                 answers=answers,
@@ -736,14 +896,13 @@ def step_jev_report(args) -> None:
                 unusable=unusable,
             )
             g["pool_items"] = lang_n[lang]
-            g["pool_items_kept_by_rule"] = len(lp)
+            g["pool_items_weighted_to"] = len(lp)
             g["decides"] = lang in deciding
             g["passes"] = jev.group_passes(g)
             by_lang[lang] = g
-        fresh = [fresh_text.get(x["item_id"], x) for x in items["C"] if x["city"] == city]
         not_fetched = sum(x["item_id"] not in tried for x in val)
         fetched = fetch_counts([x["item_id"] for x in val], pages)
-        out[city] = {
+        return {
             "validation_items": len(val),
             "full_text_readable": sum(x["item_id"] in readable_b for x in val),
             "full_text_not_fetched": not_fetched,
@@ -754,8 +913,16 @@ def step_jev_report(args) -> None:
             },
             "full_text_unanswered": jev.unfinished(by_lang),
             "by_language": by_lang,
-            "fresh": jev.report_fresh(fresh, answers["C"]),
             "passes": jev.passes(by_lang) and not not_fetched,
+        }
+
+    out = {}
+    for city in cities:
+        fresh = [fresh_text.get(x["item_id"], x) for x in items["C"] if x["city"] == city]
+        out[city] = {
+            **city_block(city, d1_only=False),
+            "fresh": jev.report_fresh(fresh, answers["C"]),
+            "d1_comparison": city_block(city, d1_only=True),
         }
     versions = sorted(
         {str(r.get("model_version", ""))[:100] for a in answers.values() for r in a.values()}
@@ -763,12 +930,17 @@ def step_jev_report(args) -> None:
     passing = {c: r["passes"] for c, r in out.items()}
     open_items = {c: r["full_text_unanswered"] + r["full_text_not_fetched"] for c, r in out.items()}
     report = {
-        "method": "DECISIONS.md, News, 2026-12-12: Jev pilot",
+        "method": (
+            "DECISIONS.md, News, 2026-12-12: Jev pilot; 2026-12-13: Jev pilot changes from Cayden"
+        ),
         "design": {
             "cities": cities,
             "location_rule": j["location_rule"],
             "seed": j["seed"],
             "fresh_items_per_city": j["fresh_items_per_city"],
+            "dropped_items_per_city": j.get("dropped_items_per_city"),
+            "recall_items_per_city": j.get("recall_items_per_city"),
+            "location_rule_use": "comparison only",
             "full_text_words": j["full_text_words"],
             "min_kappa": min_kappa,
             "min_reference_items": jev.MIN_REFERENCE_ITEMS,
@@ -797,12 +969,321 @@ def step_jev_report(args) -> None:
     )
 
 
+def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
+    """The additions of 2026-12-13 (DECISIONS.md, News, "Jev pilot changes from Cayden"):
+    arms D and R, the two pipelines side by side, readability, scale and the city range."""
+    from . import jev_project as P  # noqa: PLC0415
+    from . import panels as PN  # noqa: PLC0415
+    from . import pilot  # noqa: PLC0415
+    from .fetch import readable  # noqa: PLC0415
+
+    v = R.cfg()["validation"]
+    g = R.config.load("gates")["news"]
+    limits = {"min_share": g["min_share_about_city"], "max_tvd": 0.10, "max_issue_diff": 0.05}
+    all_pages = list(pages.values())
+    mac_pages = [r for t in ("all", "test") for r in R.iter_jsonl(R.WORK / f"pages_{t}.jsonl")]
+    is_readable = {
+        i: readable(p) for i, p in pages.items() if not p.get("skipped") == "robots_unreachable"
+    }
+    readable_by_city = {}
+    per_city: dict[str, dict] = {}
+    meta, available, caps, months = {}, {}, {}, {}
+    # Every coded city's monthly counts, for the city range (each city from its own pull).
+    coded = set()
+    for tag in ("all", "test"):
+        path = R.WORK / f"scores_{tag}.json"
+        if path.exists():
+            coded |= set(json.loads(path.read_text(encoding="utf-8")))
+    panel_outlets = {
+        cc: {o["id"] for o in outs}
+        for cc, outs in json.loads((R.WORK / "panels.json").read_text(encoding="utf-8")).items()
+    }
+    city_avail: dict[str, dict[tuple[str, str], int]] = defaultdict(dict)
+    city_cap: dict[str, int] = {}
+    for tag in sorted({_tag(x) for x in cities} | {_tag(x) for x in coded}):
+        meta = json.loads((R.WORK / f"sample_{tag}.json").read_text(encoding="utf-8"))
+        rows = R.read_csv_gz(R.WORK / f"monthly_{tag}.csv.gz")
+        for r in rows:
+            if _tag(r["city"]) != tag:
+                continue
+            if r["city"] in cities:
+                available[(r["city"], r["outlet"], r["month"])] = int(r["n_after_filter"])
+            # an outlet that left the panel after the pull has no labeled items (as today)
+            if r["outlet"] in panel_outlets.get(r["city"], ()):
+                city_avail[r["city"]][(r["outlet"], r["month"])] = int(r["n_after_filter"])
+        for cc, cap in meta.get("caps", {}).items():
+            if _tag(cc) == tag:
+                caps[cc] = cap
+                city_cap[cc] = int(cap)
+        first, last = meta.get("window") or (
+            min(r["month"] for r in rows),
+            max(r["month"] for r in rows),
+        )
+        months[tag] = PN.months_between(first, last)
+    for city in cities:
+        pool = [x for x in labeled[_tag(city)] if x["city"] == city]
+        d1_share = sum(x["item_id"] in keep for x in pool) / len(pool) if pool else 0.0
+        arm = {a: [x for x in items[a] if x["city"] == city] for a in ("B", "C", "D", "R")}
+        rate_c = P.keep_rates(arm["C"], answers["C"])
+        rate_d = P.keep_rates(arm["D"], answers["D"])
+        asked = [x for a in ("C", "D") for x in arm[a] if x["item_id"] in is_readable]
+        rd = [is_readable[x["item_id"]] for x in asked]
+        readable_city = sum(rd) / len(rd) if rd else 0.0
+        readable_by_city[city] = readable_city
+        by_outlet: dict[str, list[bool]] = defaultdict(list)
+        for x, ok in zip(asked, rd, strict=True):
+            by_outlet[x["outlet"]].append(ok)
+        readable_outlet = {o: sum(k) / len(k) for o, k in by_outlet.items() if len(k) >= 20}
+        # the checks, on coded items read in full text and answered
+        groups = validation.language_groups(pool, v["min_language_items"])
+        sub = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in items["A"]
+            if x["city"] == city and x["item_id"] in answers["B"]
+        ]
+        rows, w = pilot.city_rows(sub, pool, groups, v["roles"])
+        ck = (
+            P.checks(
+                rows,
+                w,
+                [answers["B"][r["item_id"]]["about_city"] == P.MAINLY for r in rows],
+                [r["item_id"] in keep for r in rows],
+                v["roles"],
+                limits,
+            )
+            if rows
+            else {}
+        )
+        av = {(o, m): n for (cc, o, m), n in available.items() if cc == city}
+        counts = P.count_checks(
+            pool,
+            keep,
+            {"C": rate_c, "D": rate_d},
+            readable_outlet,
+            readable_city,
+            av,
+            int(caps.get(city, 0)),
+            months[_tag(city)],
+            g["outlets_since"],
+        )
+        shares = P.kept_shares(d1_share, rate_c[0], rate_d[0])
+        pipelines = {}
+        for name in P.PIPELINES:
+            cnt = counts[name] or {"fewest_outlets_in_a_month": None, "median_items_a_month": None}
+            ok_counts = (
+                None
+                if counts[name] is None
+                else (
+                    cnt["fewest_outlets_in_a_month"] >= g["min_outlets_every_month"]
+                    and cnt["median_items_a_month"] >= g["min_median_items_per_month"]
+                )
+            )
+            k = ck.get(name, {})
+            pipelines[name] = {
+                "share_of_pool_kept_among_readable": shares[name],
+                "share_of_pool_kept_and_readable": None
+                if shares[name] is None
+                else round(shares[name] * readable_city, 6),
+                "check_85": k.get("passes_first"),
+                "share_about_city_of_kept_coders": k.get("share_about_kept"),
+                "share_about_city_items_dropped_coders": k.get("share_about_dropped"),
+                "recall_of_about_city_items_coders": k.get("recall_about"),
+                "topic_mix_check": k.get("passes_second"),
+                "topic_mix_distance": k.get("tvd"),
+                "largest_issue_shift": k.get("max_issue_diff"),
+                "issues_over_limit": k.get("issues_over_limit"),
+                "count_checks": {**cnt, "pass": ok_counts},
+            }
+        per_city[city] = {
+            "arm_d_dropped_by_d1": P.about_counts(
+                answers["D"][x["item_id"]] for x in arm["D"] if x["item_id"] in answers["D"]
+            ),
+            "arm_r_recall": P.about_counts(
+                answers["R"][x["item_id"]] for x in arm["R"] if x["item_id"] in answers["R"]
+            ),
+            "arm_r_items_drawn": len(arm["R"]),
+            "projection": {
+                "d1_share_of_pool": round(d1_share, 6),
+                "readable_share": round(readable_city, 6),
+                "checks_d1_alone": ck.get("d1_alone"),
+                "count_checks_today": counts["now"],
+                **pipelines,
+            },
+            "readability": P.readability(
+                [x for a in ("B", "C", "D") for x in arm[a]],
+                is_readable,
+            ),
+        }
+    # Scale: every coded city's labeled pool, at this run's measured fetch rate, readable
+    # share and tokens per full-text answer.
+    _, price_in, _ = _prices()
+    toks = [
+        int(r["input_tokens"])
+        for a in ("B", "C", "D", "R")
+        for r in answers[a].values()
+        if r.get("input_tokens")
+    ]
+    timing_path = JEV_DIR / "fetch_timing.json"
+    timing = json.loads(timing_path.read_text("utf-8")) if timing_path.exists() else {}
+    runs = R.read_jsonl(JEV_DIR / FETCH_RUNS)
+    measured = P.fetch_rate(runs)
+    if measured:
+        pph = measured
+        pph_source = f"{FETCH_RUNS}, {len(runs)} recorded run(s)"
+    else:
+        pph = float(timing.get("pages_per_hour") or 0)
+        pph_source = (
+            "typed by hand in fetch_timing.json; no stored record" if pph else "not recorded"
+        )
+    counts_csv = {
+        r["city"]: r for r in csv.DictReader((R.DOCS / "pilot_d_counts.csv").open(encoding="utf-8"))
+    }
+    pools = {
+        cc: {"all": int(counts_csv[cc]["items_now"]), "d1": int(counts_csv[cc]["items_d1_sample"])}
+        for cc in sorted(coded)
+        if cc in counts_csv
+    }
+    all_read = [k for k in is_readable.values()]
+    readable_share = sum(all_read) / len(all_read) if all_read else 0.0
+    n_read = sum(readable(p) for p in all_pages)
+    readable_share_all = n_read / len(all_pages) if all_pages else 0.0
+    scale = P.scale(
+        pools,
+        pages_per_hour=pph,
+        readable_share=readable_share,
+        pages_per_hour_fast=0.0 if measured else float(timing.get("pages_per_hour_fast") or 0),
+        tokens_per_answer=statistics.mean(toks) if toks else 0.0,
+        price_per_mtok=price_in,
+    )
+    scale["inputs"] = {
+        "pages_per_hour_cloud": pph,
+        "pages_per_hour_cloud_fast": None if measured else timing.get("pages_per_hour_fast"),
+        "pages_per_hour_note": None if measured else timing.get("note"),
+        "pages_per_hour_source": pph_source,
+        "readable_share_cloud": round(readable_share, 6),
+        "readable_share_cloud_note": "of pages whose robots.txt could be read",
+        "readable_share_cloud_all_asked": round(readable_share_all, 6),
+        "tokens_per_full_text_answer": round(statistics.mean(toks)) if toks else None,
+        "price_per_mtok_input": price_in,
+    }
+    cities_json = json.loads((R.V3 / "data" / "cities.json").read_text(encoding="utf-8"))
+    three = {
+        x["id"]
+        for x in cities_json["cities"]
+        if x["voices"]["official"]["published"] and x["voices"].get("search", {}).get("published")
+    }
+    shares = [
+        per_city[cc]["projection"]["jev_alone"]["share_of_pool_kept_and_readable"]
+        for cc in cities
+        if per_city[cc]["projection"]["jev_alone"]["share_of_pool_kept_and_readable"] is not None
+    ]
+    shares_d1 = [
+        per_city[cc]["projection"]["d1_then_jev"]["share_of_pool_kept_and_readable"]
+        for cc in cities
+        if per_city[cc]["projection"]["d1_then_jev"]["share_of_pool_kept_and_readable"] is not None
+    ]
+    pass_share = sum(bool(x) for x in passing.values()) / len(passing) if passing else None
+
+    def measure(city: str, share: float):
+        if city not in city_avail or city not in city_cap:
+            return None
+        return P.uniform_counts(
+            city_avail[city], city_cap[city], months[_tag(city)], g["outlets_since"], share
+        )
+
+    rng = {
+        name: P.city_range(
+            measure,
+            coded,
+            sh,
+            pass_share,
+            three,
+            min_outlets=g["min_outlets_every_month"],
+            min_median=g["min_median_items_per_month"],
+        )
+        for name, sh in (("jev_alone", shares), ("d1_then_jev", shares_d1))
+    }
+    return {
+        "cities": per_city,
+        "scale": scale,
+        "city_range": rng,
+        "readability_all": P.readability(
+            [x for a in ("B", "C", "D") for x in items[a]], is_readable
+        ),
+        # The Mac's validation fetch (work/news/pages_{tag}.jsonl), when this folder has it.
+        "fetch_comparison": P.fetch_comparison(mac_pages, all_pages) if mac_pages else None,
+    }
+
+
+PROJECTION = R.DOCS / "jev_projection.json"
+
+
+def step_jev_project(args) -> None:
+    """The projection of 2026-12-13, from the pilot's files and ``jev-report``'s verdicts.
+    Writes ``docs/news/jev_projection.json``. Report only."""
+    if getattr(args, "cities", None):
+        raise SystemExit("jev-project covers the whole pilot and takes no --cities.")
+    if not REPORT.exists():
+        raise SystemExit("run `news jev-report` first: the projection uses its verdicts.")
+    from .fetch import readable  # noqa: PLC0415
+
+    rep = json.loads(REPORT.read_text(encoding="utf-8"))
+    cities = list(_cfg()["cities"])
+    items = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
+    answers = {
+        a: {r["item_id"]: r for r in _rows(JEV_DIR / f"answers_{a}.jsonl")} for a in jev.ARMS
+    }
+    pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    # The projection reads keep rates from arms C and D and the checks from arm B. On a pilot
+    # whose labeling is not finished (arm C goes last) a missing answer would read as "not
+    # about the city" (break pass, 2026-12-13). An unusable reply was asked and is not waited
+    # for; a page not fetched yet is the fetch's business, and jev-report says so.
+    failed = {a: {r["item_id"] for r in _rows(JEV_DIR / f"failed_{a}.jsonl")} for a in jev.ARMS}
+    for a in ("B", "C", "D", "R"):
+        open_n = sum(
+            1
+            for x in items[a]
+            if x["item_id"] in pages
+            and readable(pages[x["item_id"]])
+            and x["item_id"] not in answers[a]
+            and x["item_id"] not in failed[a]
+        )
+        if open_n:
+            raise SystemExit(
+                f"arm {a} has {open_n} readable page(s) with no answer yet: run "
+                "`news jev-label` until it finishes, then `news jev-report`. Nothing was written."
+            )
+    labeled = {
+        tag: [x for x in R._labeled(tag, cities) if x["city"] in cities]
+        for tag in sorted({_tag(x) for x in cities})
+    }
+    passing = {c: bool(r["passes"]) for c, r in rep["cities"].items()}
+    out = _projection(cities, items, answers, pages, labeled, d1_keep(cities), passing)
+    out = {
+        "method": "DECISIONS.md, News, 2026-12-13: Jev pilot changes from Cayden (projection)",
+        "pilot_report_cities_passing": rep.get("cities_passing"),
+        "pilot_report_cities_not_finished": rep.get("cities_not_finished"),
+        **out,
+    }
+    from . import jev_project  # noqa: PLC0415
+
+    # The page is made before either file is replaced, so a failure leaves both as they were.
+    page = jev_project.render(rep, out)
+    summary = R.DOCS / "JEV_PILOT.md"
+    for path, text in ((PROJECTION, dumps(out)), (summary, page)):
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
+    print(f"wrote {PROJECTION} and JEV_PILOT.md")
+
+
 STEPS = {
     "jev-select": step_jev_select,
     "jev-fetch": step_jev_fetch,
     "jev-estimate": step_jev_estimate,
     "jev-label": step_jev_label,
     "jev-report": step_jev_report,
+    "jev-project": step_jev_project,
 }
 
 __all__ = ["STEPS"]

@@ -1,6 +1,7 @@
 // Finding a city by name. The front doors share this: the list is the globe's lights
 // file, so a place with no page still answers, with the nearest place that has one.
 import { base } from './core';
+import { fold } from '../lib/fold';
 
 export interface Place {
   name: string;
@@ -28,12 +29,8 @@ export const loadPlaces = (): Promise<Places> =>
     .then((r) => r.json() as Promise<{ lights: [number, number, number, number, string][]; pages: PageRef[] }>)
     .then((f) => ({ pages: f.pages, places: f.lights.map(([lat, lon, size, page, name]) => ({ lat, lon, size, page, name })) })));
 
-export const norm = (s: string): string =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+// Accents, case and letters such as ł and ı folded the same way as the footer's find field (lib/fold.ts).
+export const norm = fold;
 
 /** Places whose name starts with the words typed, then those with a later word that does. Pages first.
     Letters in the middle of a word do not count: "lon" is London, not Barcelona. */
