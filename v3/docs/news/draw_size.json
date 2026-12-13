@@ -1,0 +1,669 @@
+{
+ "rule": "DECISIONS.md, News method spec (2026-12-13), Draw-size test",
+ "seed": "och-v3-news-2026-12",
+ "keep": 0.6666666666666666,
+ "cities": 107,
+ "city_issues": 963,
+ "months": ["2020-01", "2026-11"],
+ "summary": {
+  "800": {
+   "a_pass": 960,
+   "a_plain_pass": 872,
+   "a_lost_vs_1000": [],
+   "b_flips": ["abuja/health", "abuja/governance", "accra/health", "accra/governance", "amsterdam/education", "athens/housing", "baghdad/housing", "baghdad/education", "barcelona-es/environment", "belgrade/transport", "berlin/education", "brasilia/environment", "brasilia/health", "caracas/education", "chennai/health", "dakar/transport", "delhi/safety", "dublin/economy", "dublin/housing", "guayaquil/safety", "helsinki/economy", "istanbul/transport", "istanbul/education", "jakarta/transport", "jakarta/cost_of_living", "kyiv/education", "lagos/health", "los-angeles/education", "milan/economy", "montreal/safety", "montreal/housing", "montreal/transport", "montreal/governance", "moscow/housing", "mumbai/economy", "munich/health", "new-york/health", "philadelphia/health", "philadelphia/education", "philadelphia/governance", "prague/transport", "riga/housing", "riyadh/housing", "rome/economy", "rome/housing", "salvador/environment", "sao-paulo/safety", "sao-paulo/transport", "sao-paulo/education", "sao-paulo/cost_of_living", "seoul/environment", "shanghai/environment", "sharjah/governance", "sofia/housing", "sydney/education", "taipei/economy", "thiruvananthapuram/cost_of_living", "toronto/environment", "tunis/safety", "vienna/transport", "vienna/health", "vienna/governance", "warsaw/education", "washington/housing", "yekaterinburg/health", "yekaterinburg/education", "yekaterinburg/cost_of_living", "yerevan/safety", "zagreb/education", "zagreb/cost_of_living"],
+   "c_outside": [],
+   "c_outside_expected_by_chance": 0.0002386728619133335,
+   "c_outside_mean_over_extra_seeds": 0.0,
+   "b_flips_mean_over_extra_seeds": 64.4,
+   "largest_shift_points": 0.4573971217854411,
+   "passes": false
+  },
+  "600": {
+   "a_pass": 959,
+   "a_plain_pass": 788,
+   "a_lost_vs_1000": ["istanbul/health"],
+   "b_flips": ["abuja/safety", "abuja/economy", "abuja/transport", "abuja/environment", "abuja/health", "abuja/cost_of_living", "abuja/governance", "accra/health", "accra/governance", "almaty/health", "amsterdam/health", "amsterdam/education", "athens/housing", "athens/health", "baghdad/economy", "baghdad/transport", "baghdad/education", "baku/education", "barcelona-es/environment", "belgrade/safety", "belgrade/health", "berlin/economy", "berlin/transport", "berlin/education", "bishkek/safety", "bogota/transport", "boston/housing", "boston/environment", "brasilia/housing", "brasilia/environment", "brussels/housing", "brussels/education", "brussels/governance", "bucharest/governance", "budapest/transport", "cairo/transport", "conakry/governance", "dakar/cost_of_living", "delhi/environment", "delhi/governance", "dhaka/environment", "dublin/economy", "dublin/transport", "guayaquil/safety", "guayaquil/cost_of_living", "havana/education", "helsinki/economy", "helsinki/housing", "helsinki/education", "hong-kong/safety", "hong-kong/environment", "hong-kong/cost_of_living", "istanbul/transport", "jakarta/transport", "jakarta/governance", "jerusalem/health", "johannesburg/transport", "johannesburg/environment", "kuala-lumpur/education", "kyiv/governance", "lagos/economy", "lagos/health", "lagos/education", "lisbon/housing", "lisbon/transport", "lisbon/governance", "los-angeles/education", "milan/safety", "milan/economy", "milan/transport", "montreal/housing", "montreal/transport", "montreal/environment", "moscow/housing", "moscow/cost_of_living", "mumbai/economy", "mumbai/housing", "munich/health", "munich/education", "new-york/health", "paris/health", "philadelphia/education", "philadelphia/governance", "prague/transport", "prague/health", "riga/housing", "riga/health", "rome/governance", "saint-petersburg/housing", "saint-petersburg/education", "salvador/environment", "salvador/health", "san-diego/housing", "san-diego/environment", "sao-paulo/safety", "sao-paulo/transport", "sao-paulo/education", "sarajevo/governance", "shanghai/safety", "shanghai/environment", "sharjah/cost_of_living", "singapore/economy", "singapore/housing", "singapore/transport", "sofia/housing", "sofia/governance", "sydney/health", "sydney/education", "taipei/economy", "taipei/governance", "thiruvananthapuram/cost_of_living", "toronto/housing", "tunis/safety", "vienna/health", "vienna/governance", "warsaw/education", "yekaterinburg/environment", "yekaterinburg/education", "yekaterinburg/cost_of_living", "yerevan/safety", "zagreb/education"],
+   "c_outside": [],
+   "c_outside_expected_by_chance": 0.15135447543234393,
+   "c_outside_mean_over_extra_seeds": 0.2,
+   "b_flips_mean_over_extra_seeds": 123.2,
+   "largest_shift_points": 0.7366877177619635,
+   "passes": false
+  },
+  "400": {
+   "a_pass": 877,
+   "a_plain_pass": 621,
+   "a_lost_vs_1000": ["abuja/environment", "abuja/education", "athens/housing", "athens/transport", "athens/environment", "athens/education", "belgrade/housing", "belgrade/transport", "belgrade/health", "belgrade/education", "belgrade/cost_of_living", "bengaluru/cost_of_living", "bogota/housing", "bogota/education", "brasilia/housing", "budapest/health", "cairo/safety", "cairo/housing", "chicago/health", "chicago/governance", "delhi/safety", "delhi/education", "hanoi/safety", "hanoi/housing", "hanoi/transport", "hanoi/environment", "istanbul/economy", "istanbul/housing", "istanbul/transport", "istanbul/health", "istanbul/governance", "jakarta/safety", "jakarta/economy", "jakarta/health", "jakarta/governance", "kharkiv/education", "lisbon/health", "los-angeles/economy", "los-angeles/housing", "los-angeles/environment", "montreal/housing", "montreal/education", "moscow/safety", "moscow/economy", "moscow/housing", "moscow/health", "moscow/education", "moscow/cost_of_living", "moscow/governance", "mumbai/housing", "philadelphia/economy", "prague/health", "puebla/housing", "puebla/cost_of_living", "rome/health", "rome/governance", "saint-petersburg/housing", "sao-paulo/economy", "sao-paulo/housing", "sao-paulo/health", "sao-paulo/education", "seoul/safety", "seoul/environment", "seoul/health", "seoul/governance", "shanghai/housing", "singapore/housing", "sofia/economy", "sofia/education", "sydney/environment", "sydney/health", "sydney/education", "taipei/housing", "taipei/transport", "taipei/health", "taipei/education", "tehran/housing", "vienna/cost_of_living", "washington/economy", "washington/housing", "washington/education", "zagreb/education", "zagreb/cost_of_living"],
+   "b_flips": ["abuja/safety", "abuja/health", "abuja/education", "abuja/cost_of_living", "accra/housing", "accra/health", "accra/cost_of_living", "accra/governance", "almaty/health", "amsterdam/housing", "amsterdam/education", "athens/housing", "athens/education", "athens/governance", "baghdad/safety", "baghdad/transport", "baghdad/health", "baghdad/education", "baghdad/cost_of_living", "baku/education", "bamako/environment", "barcelona-es/environment", "barcelona-es/health", "belgrade/economy", "bengaluru/health", "berlin/transport", "berlin/health", "berlin/education", "berlin/governance", "bishkek/safety", "bishkek/economy", "bishkek/education", "bishkek/cost_of_living", "bogota/housing", "bogota/health", "boston/housing", "boston/governance", "brasilia/transport", "brasilia/environment", "brussels/safety", "brussels/education", "brussels/governance", "bucharest/education", "budapest/transport", "budapest/education", "cairo/transport", "caracas/economy", "caracas/education", "chicago/health", "chisinau/environment", "ciudad-juarez/housing", "ciudad-juarez/health", "ciudad-juarez/governance", "conakry/cost_of_living", "conakry/governance", "dakar/economy", "dakar/health", "dakar/education", "dakar/cost_of_living", "delhi/safety", "detroit/cost_of_living", "dhaka/environment", "dhaka/cost_of_living", "dublin/economy", "dublin/transport", "guayaquil/safety", "harare/economy", "harare/transport", "harare/cost_of_living", "helsinki/economy", "helsinki/governance", "hong-kong/housing", "hong-kong/environment", "hong-kong/cost_of_living", "istanbul/economy", "jakarta/education", "jakarta/governance", "jerusalem/environment", "jerusalem/health", "johannesburg/transport", "johannesburg/environment", "johannesburg/cost_of_living", "kuala-lumpur/housing", "kuala-lumpur/transport", "kuala-lumpur/environment", "kuala-lumpur/education", "kuala-lumpur/governance", "kyiv/education", "kyiv/governance", "la-paz/safety", "la-paz/transport", "la-paz/education", "lagos/safety", "lagos/education", "lagos/cost_of_living", "lima/housing", "lisbon/housing", "lisbon/transport", "lisbon/environment", "lisbon/education", "lisbon/governance", "los-angeles/education", "los-angeles/cost_of_living", "lviv/housing", "lviv/health", "melbourne/health", "melbourne/governance", "milan/safety", "milan/economy", "milan/health", "montreal/transport", "montreal/health", "montreal/cost_of_living", "moscow/safety", "moscow/environment", "mumbai/economy", "mumbai/housing", "mumbai/transport", "munich/health", "nairobi/education", "nairobi/governance", "new-york/health", "new-york/cost_of_living", "palermo/safety", "palermo/health", "palermo/education", "paris/health", "philadelphia/health", "philadelphia/education", "philadelphia/governance", "phoenix/economy", "phoenix/housing", "prague/health", "puebla/housing", "puebla/environment", "puebla/cost_of_living", "riga/safety", "riga/housing", "riga/health", "riyadh/economy", "saint-petersburg/housing", "saint-petersburg/education", "salvador/economy", "salvador/housing", "salvador/environment", "san-diego/housing", "san-diego/environment", "san-diego/health", "san-diego/education", "sao-paulo/safety", "sao-paulo/transport", "sao-paulo/education", "sao-paulo/cost_of_living", "sarajevo/education", "shanghai/environment", "shanghai/education", "sharjah/cost_of_living", "singapore/safety", "singapore/housing", "singapore/transport", "singapore/education", "sofia/housing", "sofia/governance", "stockholm/housing", "sydney/transport", "sydney/health", "tehran/housing", "thiruvananthapuram/cost_of_living", "tokyo/transport", "toronto/housing", "toronto/health", "tunis/safety", "tunis/cost_of_living", "vienna/economy", "vienna/housing", "vienna/health", "vienna/education", "warsaw/economy", "warsaw/education", "yekaterinburg/transport", "yekaterinburg/health", "yekaterinburg/education", "yekaterinburg/cost_of_living", "yerevan/safety", "yerevan/economy", "yerevan/transport", "yerevan/cost_of_living", "yerevan/governance", "zagreb/education"],
+   "c_outside": [
+    {"city": "copenhagen", "issue": "cost_of_living", "shift": 0.003365368937547435}
+   ],
+   "c_outside_expected_by_chance": 2.120012363335941,
+   "c_outside_mean_over_extra_seeds": 1.95,
+   "b_flips_mean_over_extra_seeds": 176.7,
+   "largest_shift_points": 1.1918599430437964,
+   "passes": false
+  },
+  "1000": {
+   "a_pass": 960,
+   "a_plain_pass": 889,
+   "a_applies": 963,
+   "b_flips_1000_vs_1000_other_third_removed": 218.25
+  }
+ },
+ "alignment_noise": {
+  "1000": {
+   "city_issues": 963,
+   "median_noise_share": 0.10097931380234873,
+   "reliability_below_0_6": 37,
+   "reliability_below_0_8": 202
+  },
+  "800": {
+   "city_issues": 963,
+   "median_noise_share": 0.11057426194668331,
+   "reliability_below_0_6": 46,
+   "reliability_below_0_8": 232
+  },
+  "600": {
+   "city_issues": 963,
+   "median_noise_share": 0.137587157288204,
+   "reliability_below_0_6": 71,
+   "reliability_below_0_8": 313
+  },
+  "400": {
+   "city_issues": 963,
+   "median_noise_share": 0.20328784002161782,
+   "reliability_below_0_6": 156,
+   "reliability_below_0_8": 490
+  }
+ },
+ "recommended": 1000,
+ "volume": {
+  "line": 300,
+  "summary": {
+   "cities": 107,
+   "pass_restated": 102,
+   "pass_today": 107
+  },
+  "cities": {
+   "abuja": {
+    "about_city_share_coders": 0.539252,
+    "median_kept_articles_in_pile": 1734.7736839999998,
+    "median_labeled_items_in_draw": 735
+   },
+   "accra": {
+    "about_city_share_coders": 0.707057,
+    "median_kept_articles_in_pile": 1554.111286,
+    "median_labeled_items_in_draw": 700
+   },
+   "algiers": {
+    "about_city_share_coders": 0.549428,
+    "median_kept_articles_in_pile": 223.617196,
+    "median_labeled_items_in_draw": 369
+   },
+   "almaty": {
+    "about_city_share_coders": 0.611757,
+    "median_kept_articles_in_pile": 732.8848859999999,
+    "median_labeled_items_in_draw": 631
+   },
+   "amsterdam": {
+    "about_city_share_coders": 0.480166,
+    "median_kept_articles_in_pile": 583.40169,
+    "median_labeled_items_in_draw": 673
+   },
+   "athens": {
+    "about_city_share_coders": 0.659097,
+    "median_kept_articles_in_pile": 3966.4457460000003,
+    "median_labeled_items_in_draw": 872
+   },
+   "baghdad": {
+    "about_city_share_coders": 0.620835,
+    "median_kept_articles_in_pile": 319.730025,
+    "median_labeled_items_in_draw": 446
+   },
+   "baku": {
+    "about_city_share_coders": 0.694066,
+    "median_kept_articles_in_pile": 2409.103086,
+    "median_labeled_items_in_draw": 669
+   },
+   "bamako": {
+    "about_city_share_coders": 0.693098,
+    "median_kept_articles_in_pile": 964.792416,
+    "median_labeled_items_in_draw": 671
+   },
+   "barcelona-es": {
+    "about_city_share_coders": 0.782,
+    "median_kept_articles_in_pile": 3027.904,
+    "median_labeled_items_in_draw": 760
+   },
+   "beijing": {
+    "about_city_share_coders": 0.199469,
+    "median_kept_articles_in_pile": 6763.594852,
+    "median_labeled_items_in_draw": 955
+   },
+   "belgrade": {
+    "about_city_share_coders": 0.721847,
+    "median_kept_articles_in_pile": 9964.375988,
+    "median_labeled_items_in_draw": 939
+   },
+   "bengaluru": {
+    "about_city_share_coders": 0.707588,
+    "median_kept_articles_in_pile": 1190.870604,
+    "median_labeled_items_in_draw": 532
+   },
+   "berlin": {
+    "about_city_share_coders": 0.759282,
+    "median_kept_articles_in_pile": 2688.617562,
+    "median_labeled_items_in_draw": 657
+   },
+   "bishkek": {
+    "about_city_share_coders": 0.73159,
+    "median_kept_articles_in_pile": 912.29273,
+    "median_labeled_items_in_draw": 567
+   },
+   "bogota": {
+    "about_city_share_coders": 0.62978,
+    "median_kept_articles_in_pile": 3448.0455,
+    "median_labeled_items_in_draw": 911
+   },
+   "boston": {
+    "about_city_share_coders": 0.785521,
+    "median_kept_articles_in_pile": 1688.87015,
+    "median_labeled_items_in_draw": 639
+   },
+   "brasilia": {
+    "about_city_share_coders": 0.424226,
+    "median_kept_articles_in_pile": 727.971816,
+    "median_labeled_items_in_draw": 590
+   },
+   "brussels": {
+    "about_city_share_coders": 0.589529,
+    "median_kept_articles_in_pile": 1371.833983,
+    "median_labeled_items_in_draw": 744
+   },
+   "bucharest": {
+    "about_city_share_coders": 0.619154,
+    "median_kept_articles_in_pile": 3281.5162,
+    "median_labeled_items_in_draw": 949
+   },
+   "budapest": {
+    "about_city_share_coders": 0.684122,
+    "median_kept_articles_in_pile": 1838.2358140000001,
+    "median_labeled_items_in_draw": 804
+   },
+   "cairo": {
+    "about_city_share_coders": 0.468897,
+    "median_kept_articles_in_pile": 9460.934769,
+    "median_labeled_items_in_draw": 737
+   },
+   "caracas": {
+    "about_city_share_coders": 0.661591,
+    "median_kept_articles_in_pile": 1489.9029320000002,
+    "median_labeled_items_in_draw": 792
+   },
+   "changsha": {
+    "about_city_share_coders": 0.905824,
+    "median_kept_articles_in_pile": 752.739744,
+    "median_labeled_items_in_draw": 475
+   },
+   "chennai": {
+    "about_city_share_coders": 0.753612,
+    "median_kept_articles_in_pile": 1368.559392,
+    "median_labeled_items_in_draw": 738
+   },
+   "chicago": {
+    "about_city_share_coders": 0.848005,
+    "median_kept_articles_in_pile": 3604.869255,
+    "median_labeled_items_in_draw": 469
+   },
+   "chisinau": {
+    "about_city_share_coders": 0.779027,
+    "median_kept_articles_in_pile": 5347.241328,
+    "median_labeled_items_in_draw": 671
+   },
+   "ciudad-juarez": {
+    "about_city_share_coders": 0.916915,
+    "median_kept_articles_in_pile": 2056.6403450000003,
+    "median_labeled_items_in_draw": 483
+   },
+   "colombo": {
+    "about_city_share_coders": 0.742372,
+    "median_kept_articles_in_pile": 1021.503872,
+    "median_labeled_items_in_draw": 539
+   },
+   "conakry": {
+    "about_city_share_coders": 0.761139,
+    "median_kept_articles_in_pile": 441.46062,
+    "median_labeled_items_in_draw": 478
+   },
+   "copenhagen": {
+    "about_city_share_coders": 0.66029,
+    "median_kept_articles_in_pile": 822.72134,
+    "median_labeled_items_in_draw": 628
+   },
+   "dakar": {
+    "about_city_share_coders": 0.780056,
+    "median_kept_articles_in_pile": 871.322552,
+    "median_labeled_items_in_draw": 767
+   },
+   "dallas": {
+    "about_city_share_coders": 0.832059,
+    "median_kept_articles_in_pile": 1245.592323,
+    "median_labeled_items_in_draw": 513
+   },
+   "delhi": {
+    "about_city_share_coders": 0.319326,
+    "median_kept_articles_in_pile": 6042.605898,
+    "median_labeled_items_in_draw": 823
+   },
+   "denver": {
+    "about_city_share_coders": 0.655773,
+    "median_kept_articles_in_pile": 644.624859,
+    "median_labeled_items_in_draw": 504
+   },
+   "detroit": {
+    "about_city_share_coders": 0.77723,
+    "median_kept_articles_in_pile": 429.80818999999997,
+    "median_labeled_items_in_draw": 446
+   },
+   "dhaka": {
+    "about_city_share_coders": 0.631431,
+    "median_kept_articles_in_pile": 1159.307316,
+    "median_labeled_items_in_draw": 520
+   },
+   "dublin": {
+    "about_city_share_coders": 0.665874,
+    "median_kept_articles_in_pile": 2568.276018,
+    "median_labeled_items_in_draw": 853
+   },
+   "guangzhou": {
+    "about_city_share_coders": 0.576184,
+    "median_kept_articles_in_pile": 2048.33412,
+    "median_labeled_items_in_draw": 1002
+   },
+   "guayaquil": {
+    "about_city_share_coders": 0.725202,
+    "median_kept_articles_in_pile": 1564.260714,
+    "median_labeled_items_in_draw": 661
+   },
+   "hanoi": {
+    "about_city_share_coders": 0.582764,
+    "median_kept_articles_in_pile": 9518.867176,
+    "median_labeled_items_in_draw": 938
+   },
+   "harare": {
+    "about_city_share_coders": 0.746842,
+    "median_kept_articles_in_pile": 545.19466,
+    "median_labeled_items_in_draw": 444
+   },
+   "havana": {
+    "about_city_share_coders": 0.731502,
+    "median_kept_articles_in_pile": 297.721314,
+    "median_labeled_items_in_draw": 400
+   },
+   "helsinki": {
+    "about_city_share_coders": 0.566282,
+    "median_kept_articles_in_pile": 1763.96843,
+    "median_labeled_items_in_draw": 852
+   },
+   "hong-kong": {
+    "about_city_share_coders": 0.818734,
+    "median_kept_articles_in_pile": 5853.129366,
+    "median_labeled_items_in_draw": 818
+   },
+   "houston": {
+    "about_city_share_coders": 0.720222,
+    "median_kept_articles_in_pile": 1751.5799040000002,
+    "median_labeled_items_in_draw": 720
+   },
+   "indianapolis": {
+    "about_city_share_coders": 0.84041,
+    "median_kept_articles_in_pile": 289.94145,
+    "median_labeled_items_in_draw": 330
+   },
+   "istanbul": {
+    "about_city_share_coders": 0.718388,
+    "median_kept_articles_in_pile": 8425.254464,
+    "median_labeled_items_in_draw": 938
+   },
+   "jakarta": {
+    "about_city_share_coders": 0.484596,
+    "median_kept_articles_in_pile": 32427.225936000003,
+    "median_labeled_items_in_draw": 938
+   },
+   "jerusalem": {
+    "about_city_share_coders": 0.52763,
+    "median_kept_articles_in_pile": 1831.4037300000002,
+    "median_labeled_items_in_draw": 717
+   },
+   "johannesburg": {
+    "about_city_share_coders": 0.632544,
+    "median_kept_articles_in_pile": 984.871008,
+    "median_labeled_items_in_draw": 645
+   },
+   "kharkiv": {
+    "about_city_share_coders": 0.801515,
+    "median_kept_articles_in_pile": 1994.9708349999999,
+    "median_labeled_items_in_draw": 742
+   },
+   "kuala-lumpur": {
+    "about_city_share_coders": 0.688014,
+    "median_kept_articles_in_pile": 1546.6554720000001,
+    "median_labeled_items_in_draw": 668
+   },
+   "kyiv": {
+    "about_city_share_coders": 0.4588,
+    "median_kept_articles_in_pile": 2081.1168,
+    "median_labeled_items_in_draw": 871
+   },
+   "la-paz": {
+    "about_city_share_coders": 0.640722,
+    "median_kept_articles_in_pile": 526.032762,
+    "median_labeled_items_in_draw": 625
+   },
+   "lagos": {
+    "about_city_share_coders": 0.545641,
+    "median_kept_articles_in_pile": 1641.833769,
+    "median_labeled_items_in_draw": 653
+   },
+   "lima": {
+    "about_city_share_coders": 0.804486,
+    "median_kept_articles_in_pile": 255.022062,
+    "median_labeled_items_in_draw": 317
+   },
+   "lisbon": {
+    "about_city_share_coders": 0.567513,
+    "median_kept_articles_in_pile": 3130.9692210000003,
+    "median_labeled_items_in_draw": 866
+   },
+   "london": {
+    "about_city_share_coders": 0.832517,
+    "median_kept_articles_in_pile": 1363.662846,
+    "median_labeled_items_in_draw": 419
+   },
+   "los-angeles": {
+    "about_city_share_coders": 0.427003,
+    "median_kept_articles_in_pile": 2047.052382,
+    "median_labeled_items_in_draw": 958
+   },
+   "lviv": {
+    "about_city_share_coders": 0.858046,
+    "median_kept_articles_in_pile": 1992.3828119999998,
+    "median_labeled_items_in_draw": 838
+   },
+   "manila": {
+    "about_city_share_coders": 0.416543,
+    "median_kept_articles_in_pile": 2186.434207,
+    "median_labeled_items_in_draw": 558
+   },
+   "melbourne": {
+    "about_city_share_coders": 0.862524,
+    "median_kept_articles_in_pile": 897.887484,
+    "median_labeled_items_in_draw": 575
+   },
+   "milan": {
+    "about_city_share_coders": 0.590886,
+    "median_kept_articles_in_pile": 2706.25788,
+    "median_labeled_items_in_draw": 846
+   },
+   "montreal": {
+    "about_city_share_coders": 0.64125,
+    "median_kept_articles_in_pile": 1655.7075,
+    "median_labeled_items_in_draw": 869
+   },
+   "moscow": {
+    "about_city_share_coders": 0.35611,
+    "median_kept_articles_in_pile": 14103.73655,
+    "median_labeled_items_in_draw": 938
+   },
+   "mumbai": {
+    "about_city_share_coders": 0.577223,
+    "median_kept_articles_in_pile": 3601.87152,
+    "median_labeled_items_in_draw": 737
+   },
+   "munich": {
+    "about_city_share_coders": 0.454045,
+    "median_kept_articles_in_pile": 3158.33702,
+    "median_labeled_items_in_draw": 886
+   },
+   "nairobi": {
+    "about_city_share_coders": 0.744404,
+    "median_kept_articles_in_pile": 1314.617464,
+    "median_labeled_items_in_draw": 547
+   },
+   "new-york": {
+    "about_city_share_coders": 0.939936,
+    "median_kept_articles_in_pile": 841.24272,
+    "median_labeled_items_in_draw": 476
+   },
+   "palermo": {
+    "about_city_share_coders": 0.691329,
+    "median_kept_articles_in_pile": 2024.211312,
+    "median_labeled_items_in_draw": 891
+   },
+   "paris": {
+    "about_city_share_coders": 0.404031,
+    "median_kept_articles_in_pile": 720.791304,
+    "median_labeled_items_in_draw": 722
+   },
+   "philadelphia": {
+    "about_city_share_coders": 0.734732,
+    "median_kept_articles_in_pile": 2615.6459200000004,
+    "median_labeled_items_in_draw": 814
+   },
+   "phoenix": {
+    "about_city_share_coders": 0.828992,
+    "median_kept_articles_in_pile": 1398.5095039999999,
+    "median_labeled_items_in_draw": 601
+   },
+   "portland": {
+    "about_city_share_coders": 0.742368,
+    "median_kept_articles_in_pile": 259.8288,
+    "median_labeled_items_in_draw": 320
+   },
+   "prague": {
+    "about_city_share_coders": 0.635307,
+    "median_kept_articles_in_pile": 2839.1869829999996,
+    "median_labeled_items_in_draw": 892
+   },
+   "puebla": {
+    "about_city_share_coders": 0.666983,
+    "median_kept_articles_in_pile": 2002.282966,
+    "median_labeled_items_in_draw": 625
+   },
+   "riga": {
+    "about_city_share_coders": 0.828227,
+    "median_kept_articles_in_pile": 1630.7789630000002,
+    "median_labeled_items_in_draw": 645
+   },
+   "riyadh": {
+    "about_city_share_coders": 0.556115,
+    "median_kept_articles_in_pile": 1540.9946650000002,
+    "median_labeled_items_in_draw": 670
+   },
+   "rome": {
+    "about_city_share_coders": 0.373331,
+    "median_kept_articles_in_pile": 8909.917646,
+    "median_labeled_items_in_draw": 938
+   },
+   "saint-petersburg": {
+    "about_city_share_coders": 0.92763,
+    "median_kept_articles_in_pile": 4092.70356,
+    "median_labeled_items_in_draw": 700
+   },
+   "salvador": {
+    "about_city_share_coders": 0.606161,
+    "median_kept_articles_in_pile": 492.20273199999997,
+    "median_labeled_items_in_draw": 464
+   },
+   "san-antonio": {
+    "about_city_share_coders": 0.866381,
+    "median_kept_articles_in_pile": 771.945471,
+    "median_labeled_items_in_draw": 473
+   },
+   "san-diego": {
+    "about_city_share_coders": 0.837252,
+    "median_kept_articles_in_pile": 2431.379808,
+    "median_labeled_items_in_draw": 665
+   },
+   "san-francisco": {
+    "about_city_share_coders": 0.681689,
+    "median_kept_articles_in_pile": 1317.704837,
+    "median_labeled_items_in_draw": 681
+   },
+   "sao-paulo": {
+    "about_city_share_coders": 0.477025,
+    "median_kept_articles_in_pile": 4559.881974999999,
+    "median_labeled_items_in_draw": 915
+   },
+   "sarajevo": {
+    "about_city_share_coders": 0.720277,
+    "median_kept_articles_in_pile": 1810.7763779999998,
+    "median_labeled_items_in_draw": 697
+   },
+   "seoul": {
+    "about_city_share_coders": 0.606506,
+    "median_kept_articles_in_pile": 10452.524404,
+    "median_labeled_items_in_draw": 914
+   },
+   "shanghai": {
+    "about_city_share_coders": 0.405603,
+    "median_kept_articles_in_pile": 6107.164371,
+    "median_labeled_items_in_draw": 889
+   },
+   "sharjah": {
+    "about_city_share_coders": 0.27522,
+    "median_kept_articles_in_pile": 1533.80106,
+    "median_labeled_items_in_draw": 747
+   },
+   "singapore": {
+    "about_city_share_coders": 0.828591,
+    "median_kept_articles_in_pile": 2865.2676779999997,
+    "median_labeled_items_in_draw": 710
+   },
+   "sofia": {
+    "about_city_share_coders": 0.703541,
+    "median_kept_articles_in_pile": 5050.017298,
+    "median_labeled_items_in_draw": 938
+   },
+   "stockholm": {
+    "about_city_share_coders": 0.612415,
+    "median_kept_articles_in_pile": 1807.2366650000001,
+    "median_labeled_items_in_draw": 728
+   },
+   "sydney": {
+    "about_city_share_coders": 0.381487,
+    "median_kept_articles_in_pile": 2111.912032,
+    "median_labeled_items_in_draw": 804
+   },
+   "taipei": {
+    "about_city_share_coders": 0.628793,
+    "median_kept_articles_in_pile": 13375.684696,
+    "median_labeled_items_in_draw": 873
+   },
+   "tehran": {
+    "about_city_share_coders": 0.347747,
+    "median_kept_articles_in_pile": 352.96320499999996,
+    "median_labeled_items_in_draw": 616
+   },
+   "thiruvananthapuram": {
+    "about_city_share_coders": 0.759355,
+    "median_kept_articles_in_pile": 759.355,
+    "median_labeled_items_in_draw": 724
+   },
+   "tokyo": {
+    "about_city_share_coders": 0.451595,
+    "median_kept_articles_in_pile": 2972.849885,
+    "median_labeled_items_in_draw": 951
+   },
+   "toronto": {
+    "about_city_share_coders": 0.588918,
+    "median_kept_articles_in_pile": 2063.5686720000003,
+    "median_labeled_items_in_draw": 803
+   },
+   "tunis": {
+    "about_city_share_coders": 0.860991,
+    "median_kept_articles_in_pile": 763.6990169999999,
+    "median_labeled_items_in_draw": 584
+   },
+   "tyumen": {
+    "about_city_share_coders": 0.880323,
+    "median_kept_articles_in_pile": 1667.331762,
+    "median_labeled_items_in_draw": 1000
+   },
+   "vienna": {
+    "about_city_share_coders": 0.633092,
+    "median_kept_articles_in_pile": 4332.248556,
+    "median_labeled_items_in_draw": 888
+   },
+   "warsaw": {
+    "about_city_share_coders": 0.549365,
+    "median_kept_articles_in_pile": 1962.33178,
+    "median_labeled_items_in_draw": 952
+   },
+   "washington": {
+    "about_city_share_coders": 0.197222,
+    "median_kept_articles_in_pile": 1959.006126,
+    "median_labeled_items_in_draw": 938
+   },
+   "yekaterinburg": {
+    "about_city_share_coders": 0.721044,
+    "median_kept_articles_in_pile": 1397.383272,
+    "median_labeled_items_in_draw": 816
+   },
+   "yerevan": {
+    "about_city_share_coders": 0.689568,
+    "median_kept_articles_in_pile": 4931.100767999999,
+    "median_labeled_items_in_draw": 688
+   },
+   "zagreb": {
+    "about_city_share_coders": 0.649294,
+    "median_kept_articles_in_pile": 3624.359108,
+    "median_labeled_items_in_draw": 871
+   }
+  }
+ },
+ "cost": {
+  "cities_in_pull": 170,
+  "jev_tokens_per_item": 2800,
+  "fetch_pages_per_hour": {
+   "mac": 11800,
+   "cloud": 27000
+  },
+  "by_size": {
+   "1000": {
+    "articles": 9662665,
+    "jev_usd": 1136.329404,
+    "fetch_days": {
+     "mac": 34.119579802259885,
+     "cloud": 14.911520061728396
+    }
+   },
+   "800": {
+    "articles": 8200585,
+    "jev_usd": 964.3887960000001,
+    "fetch_days": {
+     "mac": 28.956867937853108,
+     "cloud": 12.655223765432098
+    }
+   },
+   "600": {
+    "articles": 6545807,
+    "jev_usd": 769.7869032000001,
+    "fetch_days": {
+     "mac": 23.113725282485873,
+     "cloud": 10.101554012345678
+    }
+   },
+   "400": {
+    "articles": 4728076,
+    "jev_usd": 556.0217376,
+    "fetch_days": {
+     "mac": 16.695183615819207,
+     "cloud": 7.296413580246913
+    }
+   }
+  }
+ },
+ "rows_file": "draw_size_rows.csv"
+}
