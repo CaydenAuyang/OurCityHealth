@@ -282,9 +282,10 @@ test.describe('launch wording, break pass', () => {
 });
 
 // Design rescore of PR 64 (2026-12-13): the story's last step grew and pushed "Choose a city" onto
-// the small score's year labels. The link's box has to clear the labels by 24px at these sizes.
+// the small score's year labels. The link's box has to clear the labels by 24px at these sizes,
+// down to a 320 by 568 phone (recheck, 2026-12-13).
 test.describe('the front door story ends clear of its year labels', () => {
-  for (const [w, h] of [[390, 660], [1100, 600], [1366, 657], [390, 745], [1280, 720]] as const) {
+  for (const [w, h] of [[320, 568], [360, 640], [390, 660], [1100, 600], [1366, 657], [390, 745], [1280, 720]] as const) {
     test(`at ${w} by ${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/', { waitUntil: 'networkidle' });

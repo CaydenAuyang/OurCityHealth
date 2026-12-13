@@ -60,6 +60,16 @@
   line-height: 1.36;
   color: var(--fg-2);
 }
+/* The way on sits close under the last words, so it clears the small score's year labels on a
+   small phone too (design rescore of PR 64: 24px or more down to 320 by 568). */
+.story__more:has(> .story__go) {
+  margin-top: var(--s-2);
+}
+@media (max-width: 23rem) {
+  .story__more {
+    font-size: 1rem;
+  }
+}
 .story__go {
   display: inline-flex;
   align-items: center;
@@ -233,6 +243,13 @@
   .js .story.is-live li.is-on .story__more {
     opacity: 1;
     transition: opacity 0.7s var(--ease-out) 0.55s;
+  }
+  /* On the smallest phones the words take a little more of the window, so the way on under the
+     last step clears the year labels (design rescore of PR 64, 320 by 568). */
+  @media (max-width: 23rem) {
+    .js .story.is-live .story__pin {
+      grid-template-rows: auto clamp(11.5rem, 36svh, 20rem) minmax(0, 1fr);
+    }
   }
   /* The stave takes all the room the words leave, down to the foot of the window. */
   .js .story.is-live .story__stave {
