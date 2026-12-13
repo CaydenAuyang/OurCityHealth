@@ -8,11 +8,11 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 
 | City | Panel outlets | Outlets every month | Median items a month | About the city | Categories kept | News published |
 | :-- | --: | :-- | :-- | :-- | :-- | :-- |
-| ciudad-juarez | 11 | pass 5 | pass 782 | pass 87.1% | Transport, Health, Cost of living | yes |
 | lviv | 6 | pass 3 | pass 838 | pass 85.8% | Safety, Housing | yes |
+| melbourne | 14 | pass 6 | pass 575 | pass 86.3% | Transport, Health, Cost of living | yes |
 | new-york | 11 | pass 5 | pass 476 | pass 94.0% | Economy, Housing, Transport, Governance | yes |
-| saint-petersburg | 10 | pass 7 | pass 766 | pass 90.2% | Transport | yes |
-| san-antonio | 8 | pass 5 | pass 564 | pass 88.6% | Safety, Economy, Environment, Health, Cost of living | yes |
+| saint-petersburg | 7 | pass 5 | pass 700 | pass 92.8% | Transport, Health | yes |
+| san-antonio | 6 | pass 4 | pass 473 | pass 86.6% | Economy, Environment, Health, Cost of living | yes |
 | tunis | 8 | pass 4 | pass 584 | pass 86.1% | Transport, Health, Education, Governance | yes |
 | tyumen | 4 | pass 3 | pass 1000 | pass 88.0% | Safety, Transport, Environment, Health | yes |
 | abidjan | 5 | fail 2 (1 months below) | pass 602 | fail not measured | none | no |
@@ -21,7 +21,7 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | aguascalientes | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | ahmedabad | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | albuquerque | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
-| alexandria | 5 | pass 3 | fail 265 | fail not measured | none | no |
+| alexandria | 0 | fail 0 in panel | fail not measured | fail not measured | none | no |
 | algiers | 6 | pass 4 | pass 369 | fail 54.9% | Housing, Health | no |
 | almaty | 10 | pass 5 | pass 631 | fail 61.2% | none | no |
 | amman | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
@@ -51,10 +51,10 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | birmingham | 3 | fail 1 (46 months below) | pass 418 | fail not measured | none | no |
 | bishkek | 8 | pass 4 | pass 567 | fail 73.2% | Transport, Health | no |
 | bogota | 15 | pass 6 | pass 911 | fail 63.0% | Economy, Housing, Cost of living | no |
-| boston | 15 | pass 12 | pass 811 | fail 71.2% | Housing, Transport, Environment, Education, Governance | no |
+| boston | 12 | pass 10 | pass 639 | fail 78.6% | Economy, Housing, Transport, Education, Governance | no |
 | brasilia | 7 | pass 5 | pass 590 | fail 42.4% | Housing, Environment, Health, Governance | no |
 | brazzaville | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
-| brussels | 14 | pass 8 | pass 772 | fail 58.0% | none | no |
+| brussels | 13 | pass 7 | pass 744 | fail 59.0% | none | no |
 | bucaramanga | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | bucharest | 15 | pass 13 | pass 949 | fail 61.9% | Safety, Housing, Transport, Environment, Health, Education, Cost of living, Governance | no |
 | budapest | 15 | pass 7 | pass 804 | fail 68.4% | Transport, Environment, Health | no |
@@ -72,10 +72,11 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | chelyabinsk | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | chengdu | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | chennai | 8 | pass 6 | pass 738 | fail 75.4% | Health, Education | no |
-| chicago | 15 | pass 10 | pass 854 | fail 77.7% | Transport, Environment, Health, Education, Cost of living, Governance | no |
+| chicago | 8 | pass 5 | pass 469 | fail 84.8% | Transport, Environment, Education | no |
 | chisinau | 13 | pass 8 | pass 671 | fail 77.9% | Safety, Education, Cost of living, Governance | no |
 | chongqing | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | chuzhou | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
+| ciudad-juarez | 6 | fail 2 (3 months below) | pass 483 | pass 91.7% | Safety, Economy, Housing, Transport, Health, Cost of living, Governance | no |
 | colombo | 12 | pass 4 | pass 539 | fail 74.2% | none | no |
 | columbus | 3 | fail 1 (38 months below) | pass 350 | fail not measured | none | no |
 | comilla | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
@@ -87,12 +88,12 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | curitiba | 5 | fail 2 (10 months below) | pass 600 | fail not measured | none | no |
 | dakar | 10 | pass 4 | pass 767 | fail 78.0% | Economy, Health, Education, Cost of living | no |
 | dalian | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
-| dallas | 15 | pass 11 | pass 751 | fail 74.3% | Safety, Economy, Housing, Transport, Environment, Education, Governance | no |
+| dallas | 10 | pass 6 | pass 513 | fail 83.2% | Safety, Economy, Housing, Transport, Environment, Education, Governance | no |
 | damascus | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | dar-es-salaam | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | davao | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | delhi | 15 | pass 11 | pass 823 | fail 31.9% | Housing, Environment, Health | no |
-| denver | 15 | pass 10 | pass 635 | fail 62.5% | Economy, Health, Cost of living | no |
+| denver | 12 | pass 8 | pass 504 | fail 65.6% | Economy, Health, Cost of living | no |
 | detroit | 12 | pass 7 | pass 446 | fail 77.7% | Safety, Economy, Environment, Education, Cost of living | no |
 | dhaka | 7 | pass 3 | pass 520 | fail 63.1% | Economy, Environment, Cost of living | no |
 | diyarbakir | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
@@ -115,16 +116,16 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | guwahati | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | hamburg | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | hangzhou | 3 | fail 2 (34 months below) | pass 569 | fail not measured | none | no |
-| hannover | 4 | fail 1 (21 months below) | pass 680 | fail not measured | none | no |
+| hannover | 3 | fail 0 (45 months below) | pass 430 | fail not measured | none | no |
 | hanoi | 15 | pass 12 | pass 938 | fail 58.3% | Safety, Economy, Housing, Transport, Cost of living | no |
-| harare | 13 | pass 5 | pass 598 | fail 56.0% | Safety, Housing, Transport, Health | no |
+| harare | 9 | pass 3 | pass 444 | fail 74.7% | Economy, Housing | no |
 | havana | 5 | pass 3 | pass 400 | fail 73.2% | Health | no |
 | hebi | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | helsinki | 15 | pass 11 | pass 852 | fail 56.6% | Safety, Cost of living, Governance | no |
 | hiroshima | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | ho-chi-minh-city | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | hong-kong | 15 | pass 7 | pass 818 | fail 81.9% | Safety, Housing, Governance | no |
-| houston | 15 | pass 8 | pass 740 | fail 71.1% | Transport, Environment, Health, Governance | no |
+| houston | 14 | pass 8 | pass 720 | fail 72.0% | Transport, Environment, Health, Governance | no |
 | hyderabad-in | 3 | fail 1 (38 months below) | pass 657 | fail not measured | none | no |
 | hyderabad-pk | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | ibague | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
@@ -162,11 +163,11 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | la-paz | 7 | pass 4 | pass 625 | fail 64.1% | Safety, Economy, Transport, Environment, Health, Education, Cost of living, Governance | no |
 | lagos | 15 | pass 8 | pass 653 | fail 54.6% | Safety, Economy, Environment, Governance | no |
 | lahore | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
-| las-vegas | 5 | fail 2 (2 months below) | pass 354 | fail not measured | none | no |
+| las-vegas | 4 | fail 1 (23 months below) | fail 232 | fail not measured | none | no |
 | leipzig | 3 | fail 0 (23 months below) | pass 474 | fail not measured | none | no |
 | libreville | 4 | pass 3 | fail 191 | fail not measured | none | no |
 | lilongwe | 4 | fail 2 (26 months below) | fail 242 | fail not measured | none | no |
-| lima | 8 | pass 3 | pass 503 | fail 67.5% | Safety, Environment, Cost of living | no |
+| lima | 6 | fail 2 (6 months below) | pass 317 | fail 80.4% | Environment, Cost of living | no |
 | lisbon | 15 | pass 9 | pass 866 | fail 56.8% | Safety, Environment, Health, Education, Governance | no |
 | liverpool | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | london | 13 | pass 8 | pass 419 | fail 83.3% | none | no |
@@ -176,7 +177,7 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | macapa | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | macau | 4 | fail 1 (41 months below) | pass 452 | fail not measured | none | no |
 | maceio | 3 | fail 1 (74 months below) | pass 466 | fail not measured | none | no |
-| madrid | 15 | pass 9 | pass 873 | fail 47.8% | Safety, Transport, Health | no |
+| madrid | 11 | pass 6 | pass 648 | fail not measured | none | no |
 | makhachkala | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | malatya | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | managua | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
@@ -184,7 +185,6 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | manila | 8 | pass 5 | pass 558 | fail 41.7% | none | no |
 | maputo | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | mar-del-plata | 4 | fail 1 (38 months below) | pass 446 | fail not measured | none | no |
-| melbourne | 15 | pass 7 | pass 584 | fail 83.6% | Health, Cost of living | no |
 | mexico-city | 3 | fail 1 (26 months below) | fail 150 | fail not measured | none | no |
 | mianyang | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | milan | 15 | pass 7 | pass 846 | fail 59.1% | Health, Cost of living | no |
@@ -218,11 +218,11 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | ottawa | 5 | fail 2 (2 months below) | pass 402 | fail not measured | none | no |
 | ouagadougou | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | palermo | 15 | pass 5 | pass 891 | fail 69.1% | Safety, Housing, Transport, Environment, Health, Cost of living | no |
-| paris | 15 | pass 8 | pass 780 | fail 39.0% | Safety, Transport, Environment, Health | no |
+| paris | 14 | pass 8 | pass 722 | fail 40.4% | Safety, Transport, Environment, Health | no |
 | perth | 3 | fail 1 (38 months below) | pass 350 | fail not measured | none | no |
-| philadelphia | 15 | pass 6 | pass 904 | fail 75.6% | Safety, Transport, Health, Education, Cost of living | no |
+| philadelphia | 13 | pass 5 | pass 814 | fail 73.5% | Safety, Transport, Health, Education, Cost of living | no |
 | phnom-penh | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
-| phoenix | 15 | pass 10 | pass 765 | fail 76.5% | none | no |
+| phoenix | 12 | pass 8 | pass 601 | fail 82.9% | Safety, Housing, Transport, Education | no |
 | port-au-prince | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | port-harcourt | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | portland | 7 | pass 4 | pass 320 | fail 74.2% | Safety, Housing, Health, Education, Cost of living, Governance | no |
@@ -248,18 +248,18 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | salvador | 5 | pass 3 | pass 464 | fail 60.6% | Safety, Transport, Environment, Health, Governance | no |
 | samara | 3 | fail 2 (18 months below) | pass 476 | fail not measured | none | no |
 | san-diego | 15 | pass 9 | pass 665 | fail 83.7% | Safety, Housing, Transport, Environment | no |
-| san-francisco | 15 | pass 8 | pass 815 | fail 71.0% | Economy, Environment, Health, Education, Governance | no |
+| san-francisco | 13 | pass 7 | pass 681 | fail 68.2% | Economy, Environment, Health, Education, Governance | no |
 | san-miguel-de-tucuman | 4 | fail 2 (2 months below) | pass 582 | fail not measured | none | no |
 | sanaa | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | santiago-de-queretaro | 3 | fail 1 (68 months below) | pass 390 | fail not measured | none | no |
 | sao-luis | 3 | fail 1 (38 months below) | pass 577 | fail not measured | none | no |
 | sao-paulo | 15 | pass 7 | pass 915 | fail 47.7% | Safety, Housing, Transport, Environment, Health, Cost of living, Governance | no |
-| sarajevo | 11 | pass 7 | pass 796 | fail 71.9% | Transport, Health, Cost of living, Governance | no |
+| sarajevo | 9 | pass 5 | pass 697 | fail 72.0% | Transport, Environment, Health, Cost of living, Governance | no |
 | seattle | 5 | pass 3 | fail 218 | fail not measured | none | no |
 | seoul | 15 | pass 12 | pass 914 | fail 60.7% | none | no |
 | shanghai | 15 | pass 11 | pass 889 | fail 40.6% | Housing | no |
-| sharjah | 15 | pass 8 | pass 796 | fail 26.2% | Housing, Health | no |
-| singapore | 12 | pass 6 | pass 775 | fail 80.1% | none | no |
+| sharjah | 14 | pass 7 | pass 747 | fail 27.5% | Health | no |
+| singapore | 10 | pass 6 | pass 710 | fail 82.9% | Safety | no |
 | sofia | 15 | pass 11 | pass 938 | fail 70.4% | Economy, Transport, Environment, Health, Cost of living, Governance | no |
 | stockholm | 15 | pass 10 | pass 728 | fail 61.2% | Cost of living | no |
 | surabaya | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
@@ -268,20 +268,20 @@ Cities tried: 291. Passing the news gate with at least one category: 7.
 | taipei | 15 | pass 10 | pass 873 | fail 62.9% | none | no |
 | tangshan | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | tashkent | 4 | fail 2 (27 months below) | pass 506 | fail not measured | none | no |
-| tbilisi | 3 | fail 2 (45 months below) | pass 420 | fail not measured | none | no |
+| tbilisi | 2 | fail 1 (83 months below) | fail 86 | fail not measured | none | no |
 | tegucigalpa | 4 | fail 2 (1 months below) | pass 657 | fail not measured | none | no |
 | tehran | 8 | pass 3 | pass 616 | fail 34.8% | Housing, Environment | no |
 | thiruvananthapuram | 6 | pass 3 | pass 724 | fail 75.9% | Safety, Housing, Transport, Environment, Health, Education, Cost of living, Governance | no |
 | tianjin | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
-| tijuana | 5 | fail 2 (2 months below) | pass 491 | fail not measured | none | no |
+| tijuana | 1 | fail 1 (83 months below) | fail 200 | fail not measured | none | no |
 | tokyo | 15 | pass 12 | pass 951 | fail 45.2% | Economy | no |
-| toronto | 15 | pass 8 | pass 820 | fail 59.2% | none | no |
+| toronto | 14 | pass 8 | pass 803 | fail 58.9% | none | no |
 | tripoli | 2 | fail 2 in panel | fail not measured | fail not measured | none | no |
 | tucson | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
-| valencia-ve | 4 | pass 3 | pass 459 | fail 82.5% | Safety, Housing, Transport, Environment, Governance | no |
+| valencia-ve | 0 | fail 0 in panel | fail not measured | fail not measured | none | no |
 | vancouver | 15 | pass 3 | pass 737 | fail not measured | none | no |
 | vienna | 15 | pass 10 | pass 888 | fail 63.3% | Safety, Economy, Transport, Environment, Health, Education, Cost of living, Governance | no |
-| vilnius | 12 | pass 8 | pass 788 | fail not measured | none | no |
+| vilnius | 11 | pass 7 | pass 739 | fail not measured | none | no |
 | visakhapatnam | 1 | fail 1 in panel | fail not measured | fail not measured | none | no |
 | volgograd | 3 | fail 1 (32 months below) | fail 183 | fail not measured | none | no |
 | warsaw | 15 | pass 10 | pass 952 | fail 54.9% | Safety, Transport, Health, Education, Cost of living, Governance | no |

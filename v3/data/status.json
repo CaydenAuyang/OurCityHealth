@@ -6028,8 +6028,8 @@
     }
    },
    "news": {
-    "published": false,
-    "failed_checks": ["about_city"],
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -7474,6 +7474,42 @@
     }
    }
   },
+  "melbourne": {
+   "official": {},
+   "news": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "saint-petersburg": {
+   "official": {},
+   "news": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "tunis": {
    "official": {},
    "news": {
@@ -7696,19 +7732,6 @@
    }
   },
   "moscow": {
-   "official": {},
-   "search": {
-    "published": true,
-    "failed_checks": [],
-    "freshness": {
-     "last_month": "2026-11",
-     "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
-     "stale": false
-    }
-   }
-  },
-  "saint-petersburg": {
    "official": {},
    "search": {
     "published": true,
