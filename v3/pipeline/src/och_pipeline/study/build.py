@@ -864,14 +864,25 @@ def build_all() -> dict[str, str]:
         "gates_frozen": bool(ctx.gates["frozen"]),
         "note": (
             "A series is stale when as_of is past the day its next value was expected. "
-            "The gates are the brief's starting values and are not frozen, so `published` "
-            "here is provisional."
+            + (
+                "The gates are frozen, so `published` here is final until the next data version."
+                if ctx.gates["frozen"]
+                else "The gates are the brief's starting values and are not frozen, so "
+                "`published` here is provisional."
+            )
         ),
         "cities": status_cities,
         "provenance": ctx.provenance(),
     }
     refresh = _refresh_block()
     if refresh is not None:
+        # Search is pulled on the Mac, not by the refresh run, so the run's state cannot know
+        # when it was last brought up to date: that is the newest download in the search files.
+        pulled = [
+            d["method"]["retrieved_between"][1] for p, d in docs.items() if p.startswith("search/")
+        ]
+        if pulled and "search" in refresh["voices"]:
+            refresh["voices"]["search"]["last_updated"] = max(pulled)
         docs["status.json"]["refresh"] = refresh
     docs["methods.json"] = build_methods(ctx)
     if pulled_news["summary"] is not None:

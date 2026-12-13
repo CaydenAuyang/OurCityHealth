@@ -1543,3 +1543,64 @@ Still open:
 - An outlet counts as rarely covering the issues at 90% of its labeled stories, with no minimum number of stories. Every outlet in today's files has thousands. A panel outlet with a handful of labeled stories would be named on very little.
 - "1 local outlets" is what a one-outlet panel would be called, and "1 local outlets, 1 of which rarely covers ..." if that outlet is off the issues. The wording is older than this change. No committed file has such a panel, and news cannot publish with fewer than three outlets in every month.
 - An empty panel is named "0 local outlets". No committed file has one.
+
+## Launch fixes: search page review and audit wording (2026-12-13)
+
+From the design review of the search pages (`/mnt/project-files/art-direction/search-pages/REVIEW.md`, shared project files) and the number audit at `c27b076e` (draft PR 63). Wording and templates only: no gate, figure or method changed.
+
+### 2026-12-13: A news check that has not been run reads "Not shown: a check not yet run"
+Genoa, Islamabad and Vilnius have no measured about-the-city share (the third checking model has not run on them), so the gate has nothing to hide them by, and Status called them "Check still open", which the launch checklist forbids after the freeze. Status now gives them a state of their own, "Not shown: a check not yet run", in the key and the grid, before and after the freeze. Nothing failed, nothing passed, nothing is drawn. If the third model runs later, each city moves to its real state with no site change. This was the coordinator's call under the autonomy rule; Cayden can reverse it.
+
+### 2026-12-13: Lines that promised three voices now say each shows where it passes its checks
+The front door's description and hint, the story's last step, Methods, About and every issue page's description named all three voices, while news is shown in 7 of 125 cities. Each now says a voice is shown only where it passes its checks, and an issue page's description names only the voices that page draws. The front door's headline key is unchanged: it is the signed-off design and names the three voices as a legend; the hint under it now says a city opens on the voices that pass their checks there.
+
+### 2026-12-13: How the checks were set, said as it happened
+"Checks written down before any city was scored" is replaced by: the checks are public and the same for every city, were set on three test cities before any other city was run, and every change since is recorded with its reason (this file).
+
+### 2026-12-13: The 85% line says it is a weighted estimate
+The about-the-city share is weighted to the city's mix of outlets, so a plain count of the public sample can read lower (San Antonio 81.9% against 86.6%). Methods, Limits and the technical table say "estimated from a checked sample weighted to the city's mix of outlets".
+
+### 2026-12-13: San Antonio and Melbourne publish, and their pages say what the check did not cover
+The about-the-city sample has no story from kens5.com (San Antonio) or from the Herald Sun, drive.com.au, themusic.com.au and artshub.com.au (Melbourne): the news thread drew them, but none of their pages could be read (0 of 66, 56, 46, 29 and 36), so a top-up cannot fix it. These outlets supply about a quarter of each city's labeled stories (25.2% and 24.1%, news thread's figures). Both cities publish under the gate as coded. Every page that describes the check now names the panel outlets with no story in the sample (read from the validation file's `sample.by_outlet`, so any city in the same position says it too), and Limits says the check reads only pages that could be fetched. This was the coordinator's call under the autonomy rule; Cayden can reverse it. The uncovered share is not printed: it is not in a data file.
+
+### 2026-12-13: Smaller wording
+- Limits: the labeler sentence is written out as sentences (it embedded a field description); "averages several downloads" is "at least two"; the second form of the search measure is said to be missing for some readings, not all; a month's news share averages outlets with equal weight, so an outlet with one or two stories can move it; the search terms were drafted with a language model and not yet checked by a speaker of each language (also beside the terms on each issue page).
+- About: the paragraph that said the site describes gaps now says it marks stretches where lines parted, and that chance alone can make one.
+- An official series that exists but is late (or fails a check once frozen) is said to exist: issue pages, the score's coda and the city page's "What each voice covers" no longer say "no official figures yet" or "Official statistics for …" when none is drawn.
+- Status lists the cities that have no page once the gates are frozen, with their late series, and `status.json`'s note no longer says the gates are not frozen once they are.
+- "Slightly" in a sentence is read off the figures as rounded on the page, the same as the question page's answer.
+
+### 2026-12-13: What the break pass changed in the launch fixes
+
+The fixes were built with the gates open and in a freeze rehearsal (top-level `frozen: true`, data and site rebuilt). Every issue page's title and description was compared with the voices the data files say are shown (1,179 pages with the gates open, 1,125 frozen; none differed), and every sentence the fixes add or change was read against the data in both states. Four things changed, each with a failing test first.
+
+- **The front door's story counts the staves its city's page draws.** The last step said "Nine staves like this one ... make New York's score", counted from the issue list. Once the gates are frozen New York's Education series fails its check and no voice draws that issue, so New York's page has eight staves. The story still said nine and drew an empty ninth row. It now builds its rows as the city page does: an issue with no line takes no row.
+- **A Governance page promises no official figure.** 47 Governance pages already said "No official figures for governance in ... yet", and the fixes added London's. Governance has no official measure in any city (`config/issues.yml`). Those pages now say "No official measure. This issue is followed through attention only, and neither news nor searches about it are shown for" the city.
+- **Outlets with no story in the checked sample are named for that, with no cause.** The pages said none of the outlet's pages "could be read". The validation file holds each outlet's count in the sample and not the reason for a zero, and the draw takes candidates in a seeded order, so a zero does not prove that every page was unreadable. The news thread measured the cause for kens5.com and the four Melbourne outlets. Nobody measured it for takungpao.com.hk, and the same sentence was printed on Hong Kong's pages. The pages now say "That sample holds no story from ...", and Limits says the check reads only pages that could be fetched, so the sample can hold no story from an outlet. On the two city pages the sentence ran on from "6 local outlets" with no full stop; it is now a sentence of its own.
+- **Two of the fixes' own tests held only with the gates open.** They chose their page by whether an official file exists. After the freeze Adana's series are all late, so its issue page is the one-sentence page of a city with no official figures, and Hong Kong's Safety page is the plain page, which does not speak of searches. Both tests would have failed on the commit that freezes the gates. They now read `status.json` and pass in both states.
+
+The longer "How we know" was measured on a 320 by 568 phone: Melbourne's is 14 lines and fits one screen with its two links (the same length as Tunis's, the known limit for a page voiced by news alone), San Antonio's is 16 lines and Hong Kong's 17 inside the Attention block, each on one screen.
+
+Still open:
+
+- An issue page that draws one voice, or none in a city with no official figures, does not mention an official series that exists and is late. The city page and Status do. After the freeze that is ten one-sentence pages (Antalya's Safety is one) and the search-only pages of cities such as Chicago.
+- "Every official series for the city is past its expected update" is said when any hidden series is late. No city today has a late series and a failed one with none shown. If a refresh makes one, the sentence is wrong for the failed series.
+- London's city page lists "Search: Google searches in England" under what each voice covers, while its search is not shown. These fixes did not touch it.
+- Whether takungpao.com.hk's pages could be read was not measured here; the pages no longer say.
+
+### 2026-12-13: The design rescore's fixes, and what the break pass changed in them
+
+The design rescore of the launch fixes found the longer last step of the front door's story pushing "Choose a city" onto the small score's year labels, and asked for six smaller things. The fixes: the last step is two short sentences ("Nine staves like this one make New York's score. Most cities have fewer, each with only the voices that passed."), an issue page where both voices are hidden gives both causes in one paragraph with one link, a city page's key names searches where search is drawn, a plain issue page keeps the first screen to itself, a page voiced by one voice says why the other is not shown where it was collected, a city whose search was collected and hidden says why once the gates are frozen (London for its area, Riga because every set read zero too often), and the alignment page lists its cities A to Z.
+
+The break pass read every sentence the fixes add or remove, in both gate states, against the data. Riga's nine search sets all read zero in 43% to 78% of months, so "every set" holds; 124 of 131 cities draw fewer staves than New York with the gates open and 80 of 125 once frozen, so "most" holds. Two things changed.
+
+- **The story's fallback sentence.** Where not most cities have fewer staves, the step said "Other cities have as many or fewer". That is false whenever a city has more, and once the gates are frozen five cities draw nine staves to New York's eight. It is not said today, and a refresh that changes which city the story shows could reach it. The choice is now `stavesElsewhere` in `lib/words.ts`, with a third answer ("Other cities have more or fewer"), and a test counts the staves on every city page and checks the front door's sentence against them. The front door is the same page, byte for byte.
+- **The type check.** CI stopped on the new both-hidden test (a paragraph the compiler could not see was there). The test reads it safely.
+
+Measured, both gate states: "Choose a city" clears the year labels by 27, 37, 47, 55 and 63 px at 390x660, 1100x600, 1366x657, 390x745 and 1280x720. The five one-voice card backs that gained a paragraph fit one screen at 320x568, 390x660 and 1100x600 (the tallest, Saint Petersburg's transport, is 369 px at 320 wide). The full-height head is now on 413 issue pages (507 once frozen); the longest, Saint Petersburg's safety, ends at 504 of 568 px on a 320 px phone with the footer off the first screen.
+
+Still open:
+
+- **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
+- The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
+- No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.

@@ -21,12 +21,12 @@ const n = (f: Fact, extra: object = {}) => ({ v: f.v, from: [f.ptr], derive: 'id
 const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
 ---
 
-<Base title="How it works" description="How OurCityHealth sets official statistics, local news and searches side by side for each issue, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
+<Base title="How it works" description="How OurCityHealth sets official statistics, local news and searches side by side for each issue where they pass their checks, step by step, with one city's real figures." how={`${base}/methods/`} opened="opened">
   <div class="pg">
     <header class="pg-head pg-head--fill">
       <h1 class="display pg-title">How it works</h1>
       <p class="pg-lede">
-        For each issue in a city, the site sets three voices side by side: what official statistics say, what local news covers and what people search for. Scroll to build one stave from {pick ? `${pick.c.name}'s` : 'a city’s'} own figures.
+        For each issue in a city, the site sets up to three voices side by side: what official statistics say, what local news covers and what people search for. Each is shown only where it passes its checks, so most cities show one or two. Scroll to build one stave from {pick ? `${pick.c.name}'s` : 'a city’s'} own figures.
       </p>
       {/* Where the build starts: the published figure alone, with no words. */}
       {pick ? <HeadLines city={pick.c} issue={pick.f!.issue} official /> : <div class="pg-lines" />}
@@ -38,7 +38,7 @@ const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
     <section class="pg-block" aria-labelledby="gates-h" data-reveal>
       <h2 id="gates-h">When a voice is shown</h2>
       <div class="prose">
-        <p>A voice is shown for a city only when it passes checks written down before any city was scored. A voice that fails is left out, and the page says why.</p>
+        <p>A voice is shown for a city only when it passes its checks. The checks are public and the same for every city. They were set on three test cities before any other city was run, and every change since is recorded with its reason. A voice that fails is left out, and the page says why.</p>
         <h3 id="official-checks">Official statistics</h3>
         <p>
           {m.official.years && (<>At least <Num n={n(m.official.years)} /> years of figures, </>)}updated when the publisher said it would be{m.official.grace && (<> (with <Num n={n(m.official.grace)} /> month of grace)</>)}, with the source and its terms of use recorded and any breaks in the series marked. A series past its expected update is hidden and listed on the <a href={`${base}/status/`}>status page</a>.
@@ -47,7 +47,7 @@ const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
         <p>
           {m.news.outlets && (<>At least <Num n={n(m.news.outlets)} /> local outlets present every month{m.news.since && (<> since <Traced t={m.news.since} /></>)}</>)}
           {m.news.items && (<>, a median of at least <Num n={n(m.news.items)} /> stories a month</>)}
-          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of a checked sample about the city itself</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}{m.news.stableMonths && (<> An issue’s line also has to read the same when only the outlets present in at least <Num n={pctN(m.news.stableMonths)} /> of months are counted, so that a line is not made by outlets coming and going.</>)}
+          {m.news.aboutCity && (<>, and at least <Num n={pctN(m.news.aboutCity)} /> of its stories about the city itself, estimated from a checked sample weighted to the city’s mix of outlets</>)}. Each story is labelled by a language model, and the labels are checked by three independent models and against publishers’ own sections.{m.news.kappa && (<> An issue is shown only where their agreement reaches <Num n={n(m.news.kappa, { decimals: 2 })} /> on a scale where one is full agreement.</>)}{m.news.stableMonths && (<> An issue’s line also has to read the same when only the outlets present in at least <Num n={pctN(m.news.stableMonths)} /> of months are counted, so that a line is not made by outlets coming and going.</>)}
         </p>
         <h3 id="search-checks">Search</h3>
         <p>

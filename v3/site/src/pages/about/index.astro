@@ -9,17 +9,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const m = loadMethods();
 ---
 
-<Base title="About" description="OurCityHealth is a free and non-commercial site that sets what official statistics say beside what local news covers and what people search for, city by city.">
+<Base title="About" description="OurCityHealth is a free and non-commercial site that sets what official statistics say beside what local news covers and what people search for, city by city, wherever each passes its checks.">
   <div class="pg">
     <PageHead title="About">
-      A free and non-commercial site where anyone can look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, and where the three part.
+      A free and non-commercial site where anyone can look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, wherever each passes its checks, and where they part.
     </PageHead>
 
     <section class="pg-block pg-block--first" aria-labelledby="why-h">
       <h2 id="why-h">Why three voices</h2>
       <div class="prose">
         <p>Official statistics are careful and slow. News is fast and chooses what to cover. Searches show what people want to know, whether or not it makes the news. None of them is the whole picture of how a city is doing, and each can be read wrongly on its own.</p>
-        <p>Putting them side by side shows when attention follows the figures, when it runs ahead of them, and when a problem grows with little attention at all. The site describes those gaps. It does not say why they happen, and it never blames anyone for them.</p>
+        <p>Putting them side by side shows whether attention tends to follow the figures, and marks stretches in which a line and the official figure moved in opposite directions. Chance alone can make such a stretch, and the site says so beside each one. It does not say why lines part, and it never blames anyone for it.</p>
       </div>
     </section>
 
@@ -40,7 +40,7 @@ const m = loadMethods();
         <ul>
           <li>Free and non-commercial. No ads, no accounts and no tracking. The front door reads your time zone in your browser to choose where the globe opens, and sends it nowhere.</li>
           <li>Every number is computed by code from a public data file, and a test fails the build if any number on a page cannot be traced back to one. No number is written by a language model.</li>
-          <li>A voice is shown for a city only when it passes checks set before any city was scored, and the site says why where one is missing.</li>
+          <li>A voice is shown for a city only when it passes its checks. The checks are public and the same for every city. They were set on three test cities before any other city was run, and every change since is recorded with its reason. The site says why where a voice is missing.</li>
           <li>The code and the data are public. Anyone can check a figure, and anyone can <a href={`${base}/report/`}>report a problem</a>.</li>
         </ul>
       </div>

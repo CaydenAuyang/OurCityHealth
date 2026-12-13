@@ -9,7 +9,6 @@ import { loadMethods } from '../../lib/data';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const m = loadMethods();
-const what = m.validation.find((v) => v.what)?.what;
 const fp = m.study.fp;
 const count = (f: Fact) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0 });
 const pull = m.newsPull;
@@ -39,19 +38,21 @@ const pull = m.newsPull;
       <div class="prose">
         <ul>
           <li>It is a fixed panel of local outlets, not all the news about a city. Outlets that are not in the record the site uses cannot be counted.</li>
-          <li>Stories are sorted into issues by language models. {what ? <Traced t={what} /> : 'The agreement figure compares models with each other, not with a person reading the stories.'}</li>
+          <li>Stories are sorted into issues by language models. The labeler saw only the headline words in each web address and the news record’s topic tags. Its labels are compared with those of three independent models that read the real headline and opening lines, and the label at least two of the three gave is the reference. The agreement figure compares models with each other, not with a person reading the stories.</li>
+          <li>A month’s share averages each outlet’s share with equal weight, so an outlet with only one or two stories that month can move it.</li>
           <li>A share of stories says what was covered, not whether the coverage was right or what it said.</li>
           {/* Why most cities checked have no news line (docs/news/ABOUT_CITY_DIAGNOSIS.md; only what was measured there). A city page whose news failed this check links here. */}
           <li id="about-the-city">
             {m.news.aboutCity ? (
               <>
-                News is shown for a city only where at least <Num n={{ v: m.news.aboutCity.v, from: [m.news.aboutCity.ptr], derive: 'identity', scale: 100, decimals: 0, suffix: '%' }} /> of a checked sample of its stories is about the city itself{pull?.checked && pull.passing && (<>, and <Num n={count(pull.passing)} /> of the <Num n={count(pull.checked)} /> cities checked so far reached that</>)}.
+                News is shown for a city only where at least <Num n={{ v: m.news.aboutCity.v, from: [m.news.aboutCity.ptr], derive: 'identity', scale: 100, decimals: 0, suffix: '%' }} /> of its stories are about the city itself, estimated from a checked sample weighted to the city’s mix of outlets{pull?.checked && pull.passing && (<>, and <Num n={count(pull.passing)} /> of the <Num n={count(pull.checked)} /> cities checked so far reached that</>)}.
               </>
             ) : (
-              'News is shown for a city only where a checked sample of its stories is mostly about the city itself.'
+              'News is shown for a city only where its stories are mostly about the city itself, estimated from a checked sample weighted to the city’s mix of outlets.'
             )}{' '}
             A story is collected for a city when the news record places any location from the story inside the city, so a passing mention is enough and many of the stories collected are about something else. It is worst in capitals and business centres, where most of the stories collected come from outlets that cover the whole country.
           </li>
+          <li>The about-the-city check reads only stories whose pages could be fetched, so the checked sample can hold no story from an outlet. The check does not cover such an outlet, and the city’s pages name it.</li>
         </ul>
       </div>
     </section>
@@ -61,7 +62,8 @@ const pull = m.newsPull;
       <div class="prose">
         <ul>
           <li>It follows a fixed set of searches for each issue, in the local language. People who search in other words, or not at all, are not counted.</li>
-          <li>The figures are shares, not numbers of people, and are drawn from a sample, so they wobble from one download to the next. The site averages several downloads.</li>
+          <li>The sets of searches were drafted with a language model and have not yet been checked by a speaker of each language. Each issue page lists its searches.</li>
+          <li>The figures are shares, not numbers of people, and are drawn from a sample, so they wobble from one download to the next. The site averages at least two downloads.</li>
           <li>Where the only figures cover a whole country or region, search is left out for that city.</li>
         </ul>
       </div>
@@ -72,7 +74,7 @@ const pull = m.newsPull;
       <div class="prose">
         <ul>
           <li>A gap says that the official figure and attention moved in opposite directions for a while. It does not say why, and there are many innocent reasons.</li>
-          <li>Search readings rest on the share of tracked searches alone until a second form of the measure is available. A share can move when searches on other issues move, so such a reading has had one check fewer than the others.</li>
+          <li>Some search readings rest on the share of tracked searches alone, where a second form of the measure is not available, and the page says so. A share can move when searches on other issues move, so such a reading has had one check fewer than the others.</li>
           <li>A reading of whether the voices move together is a correlation over many years. It says they tended to move together, not that one moved the other, and it can hide a short stretch in which they parted.</li>
           {
             m.gaps.provisional ? (
