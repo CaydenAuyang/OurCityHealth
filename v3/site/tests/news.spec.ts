@@ -342,11 +342,14 @@ test.describe('news that did not pass', () => {
     // News that failed a counted check (too few outlets or stories) failed on a measured result too.
     const failedCount = CITIES.filter((c) => !c.voices.news.published && c.voices.news.gate?.checks.some((k) => !k.passes && k.id !== 'about_city' && k.measured != null));
     for (const c of failedCount.slice(0, 3)) await expect(newsCell(c)).toHaveClass(final ? /st--hidden/ : /st--open/);
-    // A check that has not been run has not failed: where nothing measured failed, the check is still open.
+    // A check that has not been run has not failed: where nothing measured failed, the news is not
+    // shown and the grid says a check has not been run. Never "check still open", which the launch
+    // checklist forbids once the gates are frozen.
     for (const c of NEWS_UNRUN) {
-      await expect(newsCell(c)).toHaveClass(/st--open/);
-      await expect(newsCell(c)).toHaveText('Check still open');
+      await expect(newsCell(c)).toHaveClass(/st--unrun/);
+      await expect(newsCell(c)).toHaveText('Not shown: a check not yet run');
     }
+    if (final) for (const c of CITIES.filter((x) => x.voices.news.issues_with_data.length).slice(0, 40)) await expect(newsCell(c)).not.toHaveText('Check still open');
     // The key holds every mark the grid uses, with the same words, and no mark the grid does not use.
     const marks = (sel: string) => page.locator(sel).evaluateAll((els) => [...new Set(els.map((el) => `${[...el.classList].find((k) => k.startsWith('st--'))}: ${(el.textContent ?? '').trim()}`))].sort());
     expect(await marks('.st-key .st')).toEqual(await marks('.st-table td .st'));

@@ -8,7 +8,7 @@ import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, unsampledOutlets, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
@@ -29,6 +29,7 @@ const lead = findingFor(city);
 // A stave is an issue with a line to draw. The rest are named once, in words, and take no row.
 const staves = city.issues.filter((i) => scoreVoices(i, city.t0, city.t1).length > 0);
 const unstaved = city.issues.filter((i) => !staves.includes(i));
+const unread = unsampledOutlets(city.id);
 const has = {
   news: city.issues.some((i) => i.news?.drawn),
   search: city.issues.some((i) => i.search?.drawn),
@@ -279,7 +280,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
           <dl>
             {/* Each voice has its own entry, whether or not the city has figures from it, so no line about one voice runs on from another's. */}
             <dt><i class="mark" aria-hidden="true" />Official</dt>
-            <dd>{city.areas.official ? <Traced t={city.areas.official} /> : 'No official figures for this city yet.'}</dd>
+            <dd>{city.areas.official && city.issues.some((i) => i.official) ? <Traced t={city.areas.official} /> : city.issues.some((i) => i.officialHidden === 'late') ? (<>Every official series for {city.name} is past its expected update, so none is shown. The <a href={`${base}/status/`}><span class="ul">status page</span></a> lists them.</>) : city.issues.some((i) => i.officialHidden) ? `The official series for ${city.name} did not pass their checks, so none is shown.` : 'No official figures for this city yet.'}</dd>
             <dt><i class="mark mark--news" aria-hidden="true" />News</dt>
             {
               city.newsNotAboutCity ? (
@@ -289,7 +290,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 // News was collected and failed a counted check: the status page marks it hidden, and this says which check.
                 <dd data-news-thin>Not shown. {thinNewsWords(city.name, city.newsThin)} <a href={`${base}/methods/#news-checks`}><span class="ul">How news is checked</span></a>.</dd>
               ) : (
-                <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}</dd>
+                <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}{city.areas.news && has.news && unread.length > 0 && (<span data-unread>{' '}The check that stories are about the city could read none from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))}, so it does not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.</span>)}</dd>
               )
             }
             <dt><i class="mark mark--search" aria-hidden="true" />Search</dt>

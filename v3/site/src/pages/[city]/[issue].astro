@@ -53,6 +53,16 @@ const bareKinds = bare ? kinds.filter((k) => issue[k]) : [];
 // A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
 const title = titleT?.text ?? (alone || bare ? issue.name : lone ? `${issue.name} in ${inVoice(lone.kind)}` : `${issue.name} in the news and in search`);
 // What a search result or a shared link says of the page. A page that draws nothing promises no figures.
+// Why no official figure is drawn: a series that exists but is late or failed a check is said to
+// exist, never "not yet" (number audit F5).
+const noOfficialWords =
+  issue.officialHidden === 'late'
+    ? `The official figures for ${issue.about} in ${city.name} are past their expected update, so they are hidden until the next figure is collected.`
+    : issue.officialHidden === 'failed'
+      ? `The official figures for ${issue.about} in ${city.name} did not pass their checks, so they are not shown.`
+      : `No official figures for ${issue.about} in ${city.name} yet.`;
+// It names only the voices the page draws (number audit B3).
+const shownWords = [o && 'the official figures', issue.news?.drawn && 'local news coverage', issue.search?.drawn && 'search interest'].filter(Boolean) as string[];
 const about = bare
   ? `${issue.name} in ${city.name}: ${bareKinds.length === 1 ? (bareKinds[0] === 'news' ? 'news about it is not shown here' : 'searches about it are not shown here') : bareKinds.length ? 'news and searches about it are not shown here' : 'no figures are shown here yet'}.`
   : noOfficial && !drawnAny
@@ -61,7 +71,11 @@ const about = bare
   ? `${issue.name} in ${city.name}: ${lone.kind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
   : noOfficial
   ? `${issue.name} in ${city.name}: how much of the local news was about it and how much people searched about it, month by month.`
-  : `${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`;
+  : shownWords.length > 1
+  ? `${title} in ${city.name}: ${shownWords.slice(0, -1).join(', ')} and ${shownWords.at(-1)} side by side.`
+  : shownWords.length
+  ? `${title} in ${city.name}: ${shownWords[0]}, with every source.`
+  : `${issue.name} in ${city.name}: no figures are shown here yet.`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
 // Source links as stored. Some carry a note after the address. Each gets a label that tells
 // it apart from the others: the site and the last part of the path.
@@ -232,10 +246,10 @@ const whyNews = `${base}/limits/#about-the-city`;
             </>
           ) : alone || city.attentionOnly ? (
             <p class="say say--none">
-              No official figures for {issue.about} in {city.name} yet. <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
+              {noOfficialWords} <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
             </p>
           ) : issue.measured ? (
-            <p class="say say--none">No official figures for {issue.about} in {city.name} yet.</p>
+            <p class="say say--none">{noOfficialWords}</p>
           ) : (
             <p class="say say--none">No official measure. This issue is followed through attention only.</p>
           )
@@ -432,6 +446,7 @@ const whyNews = `${base}/limits/#about-the-city`;
       search?.terms && (
         <section class="block" aria-labelledby="terms-h" data-reveal>
           <h2 id="terms-h">What the search voice follows</h2>
+          <p class="terms-note" data-drafted>Drafted with a language model and not yet checked by a speaker of the language.</p>
           <ul class="terms">
             {search.terms.map((term) => (
               <li data-trace-exempt="ui">{term}</li>
@@ -1050,6 +1065,13 @@ const whyNews = `${base}/limits/#about-the-city`;
     text-align: left;
     font-weight: 500;
     padding-left: 0;
+  }
+  /* Said once above the terms: they were drafted by a model (brief rule 1, number audit F8). */
+  .terms-note {
+    font-size: calc(var(--read) * 0.8);
+    color: var(--fg-2);
+    margin: 0 0 0.6em;
+    max-width: 40em;
   }
   /* The searches followed, set as one line of text with the search voice's dots between them. */
   .terms {

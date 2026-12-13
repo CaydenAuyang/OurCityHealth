@@ -864,8 +864,12 @@ def build_all() -> dict[str, str]:
         "gates_frozen": bool(ctx.gates["frozen"]),
         "note": (
             "A series is stale when as_of is past the day its next value was expected. "
-            "The gates are the brief's starting values and are not frozen, so `published` "
-            "here is provisional."
+            + (
+                "The gates are frozen, so `published` here is final until the next data version."
+                if ctx.gates["frozen"]
+                else "The gates are the brief's starting values and are not frozen, so "
+                "`published` here is provisional."
+            )
         ),
         "cities": status_cities,
         "provenance": ctx.provenance(),
