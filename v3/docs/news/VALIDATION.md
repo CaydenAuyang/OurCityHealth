@@ -3371,6 +3371,50 @@ Publishers' sections: 147 of 70470 labeled items sit in a section named in `conf
 | Economy | 69 | 0.275362 |
 | Health | 78 | 0.807692 |
 
+## madrid
+
+About the city: 51.5%.
+
+### madrid, language other
+
+Items: 190 (9 with no majority, left out). Overall kappa 0.881094. Only 688 labeled items in this group, too few to sample, so it is reported here and does not decide the city. Coders with each other: coder_a and coder_b 0.697664, coder_a and coder_c 0.793831, coder_b and coder_c 0.672393.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 19 | 0.925431 | 0.809612 to 0.984929 | 0.9375 | 0.926314 | yes |
+| Economy | 10 | 0.858209 | 0.668244 to 1.0 | 0.818182 | 0.907563 | yes |
+| Housing | 10 | 0.621044 | 0.242638 to 1.0 | 0.888889 | 0.484869 | yes |
+| Transport | 19 | 0.924064 | 0.822203 to 1.0 | 0.867581 | 1.0 | yes |
+| Environment | 20 | 0.971454 | 0.901567 to 1.0 | 0.948708 | 1.0 | yes |
+| Health | 21 | 0.698741 | 0.432989 to 0.92896 | 0.842007 | 0.618125 | yes |
+| Education | 6 | 0.761629 | 0.398464 to 1.0 | 0.714286 | 0.820896 | yes |
+| Cost of living | 0 | None |  | None | None | no |
+| Governance | 17 | 0.906422 | 0.76841 to 1.0 | 0.862808 | 0.985669 | yes |
+| culture | 3 | 0.542549 | 0.0 to 0.856299 | 0.375 | 1.0 | no |
+| technology | 0 | None |  | None | None | no |
+| community | 4 | 0.269399 | -0.010613 to 0.798257 | 0.4 | 0.21271 | no |
+| not_civic | 52 | 0.917315 | 0.845093 to 0.96782 | 0.967961 | 0.950851 | yes |
+
+### madrid, language spa
+
+Items: 288 (15 with no majority, left out). Overall kappa 0.787837. Coders with each other: coder_a and coder_b 0.681863, coder_a and coder_c 0.77159, coder_b and coder_c 0.637081.
+
+| Category | Reference items | Kappa | Interval | Precision | Recall | Kept |
+| :-- | --: | --: | :-- | --: | --: | :-- |
+| Safety | 18 | 0.886226 | 0.744515 to 0.970708 | 0.814528 | 0.987398 | yes |
+| Economy | 14 | 0.658623 | 0.421356 to 0.836615 | 0.592117 | 0.762502 | yes |
+| Housing | 14 | 0.846149 | 0.709574 to 0.956788 | 0.736385 | 1.0 | yes |
+| Transport | 16 | 0.893818 | 0.764793 to 0.979705 | 0.844574 | 0.956727 | yes |
+| Environment | 9 | 0.597091 | 0.367033 to 0.816477 | 0.431503 | 1.0 | no |
+| Health | 27 | 0.854972 | 0.707749 to 0.970073 | 0.907466 | 0.83148 | yes |
+| Education | 12 | 0.765471 | 0.550015 to 0.90515 | 0.623278 | 1.0 | yes |
+| Cost of living | 12 | 0.79613 | 0.597206 to 0.930124 | 0.661921 | 1.0 | yes |
+| Governance | 30 | 0.792951 | 0.607062 to 0.926376 | 0.768 | 0.930599 | yes |
+| culture | 17 | 0.470126 | 0.195516 to 0.931182 | 0.840035 | 0.330606 | no |
+| technology | 15 | 0.890454 | 0.757653 to 0.975697 | 0.802895 | 1.0 | yes |
+| community | 8 | 0.562026 | 0.234851 to 0.787335 | 0.419896 | 0.864216 | no |
+| not_civic | 81 | 0.770185 | 0.651794 to 0.879676 | 0.960486 | 0.818572 | yes |
+
 ## manila
 
 About the city: 41.7%.
