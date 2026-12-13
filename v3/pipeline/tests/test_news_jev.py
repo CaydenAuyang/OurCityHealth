@@ -870,7 +870,7 @@ def _select_inputs(tmp_path, monkeypatch, *, unflagged=()):
         "_coded_validation",
         lambda tag, names: [dict(r) for r in val if r["city"] in names],
     )
-    monkeypatch.setattr(R, "_labeled", lambda tag: [dict(r) for r in val + lab])
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: [dict(r) for r in val + lab])
     return val, lab
 
 
@@ -999,7 +999,7 @@ def _report_folder(
         rows += [(c, "none", True) for c in J["cities"] if c not in covered]
         own = [r for r in rows if (r[0] in R.TEST_CITIES) == (tag == "test")]
         _flags_file(tmp_path / f"flags_{tag}.csv.gz", own)
-    monkeypatch.setattr(R, "_labeled", lambda tag: pool)
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: pool)
     return pool
 
 
@@ -1144,7 +1144,7 @@ def test_a_step_run_before_the_selection_says_so(tmp_path, monkeypatch, step):
     monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
     monkeypatch.setattr(run_jev, "REPORT", tmp_path / "jev_pilot.json")
     monkeypatch.setattr(run_jev, "d1_keep", lambda cities, client=None: set())
-    monkeypatch.setattr(R, "_labeled", lambda tag: [])
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: [])
     sent = _provider(monkeypatch)
     with pytest.raises(SystemExit, match="jev-select"):
         run_jev.STEPS[step](types.SimpleNamespace(approved_usd=1.0, cities=None))

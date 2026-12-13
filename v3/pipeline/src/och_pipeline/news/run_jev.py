@@ -174,7 +174,7 @@ def step_jev_select(args) -> None:
     for tag in sorted({_tag(x) for x in cities}):
         names = [x for x in cities if _tag(x) == tag]
         val = _coded_validation(tag, names)
-        labeled = [x for x in R._labeled(tag) if x["city"] in names]
+        labeled = [x for x in R._labeled(tag, names) if x["city"] in names]
         # An item with no flag row would count as "not kept" without a word. The tables hold
         # a row for every sampled item, so a missing one means the files do not belong together.
         unflagged += [x for x in val + labeled if x["item_id"] not in flags]
@@ -692,7 +692,10 @@ def step_jev_report(args) -> None:
     tried = set(pages)
     expected = {"A": {x["item_id"] for x in items["A"]}, "B": readable_b}
     fresh_text = {x["item_id"]: x for x in _with_text("C")}
-    labeled = {tag: R._labeled(tag) for tag in sorted({_tag(x) for x in cities})}
+    labeled = {
+        tag: [x for x in R._labeled(tag, cities) if x["city"] in cities]
+        for tag in sorted({_tag(x) for x in cities})
+    }
     # A validation row is weighted back to the labeled items of its language group, so it
     # has to be one of them (as in `news score`).
     known = {x["item_id"] for rows in labeled.values() for x in rows}

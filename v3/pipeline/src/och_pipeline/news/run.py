@@ -33,6 +33,7 @@ import json
 import math
 import random
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
@@ -68,15 +69,28 @@ def window(c: dict) -> tuple[str, str]:
 
 
 def read_csv_gz(path: Path) -> list[dict]:
+    return list(iter_csv_gz(path))
+
+
+def iter_csv_gz(path: Path):
+    """The rows of a gzipped CSV one at a time (sample_all.csv.gz is about 1.3 GB packed)."""
     with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+        yield from csv.DictReader(fh)
 
 
 def read_jsonl(path: Path) -> list[dict]:
+    return list(iter_jsonl(path))
+
+
+def iter_jsonl(path: Path):
+    """The rows of a JSON-lines file one at a time, so a large file (labels_all.jsonl is
+    about 1.9 GB) is never held whole in memory."""
     if not path.exists():
-        return []
+        return
     with path.open(encoding="utf-8") as fh:
-        return [json.loads(x) for x in fh if x.strip()]
+        for x in fh:
+            if x.strip():
+                yield json.loads(x)
 
 
 def exclude_hosts(c: dict) -> set[str]:
@@ -515,12 +529,17 @@ def step_extract(args) -> None:
     print(f"sample: {n} items for {len(ids)} cities")
 
 
-def _label_items(tag: str) -> list[dict]:
+def _label_items(tag: str, cities: Iterable[str] | None = None) -> list[dict]:
+    """The pulled items of the panels' outlets. ``cities``: only these cities' items (the
+    same rows as filtering the whole list afterwards, without holding every city in memory)."""
     chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
     names = {(k, o["id"]): o["name"] for k, v in chosen.items() for o in v}
     city_names = {x.id: x.name for x in C.load()}
+    only = None if cities is None else set(cities)
     out = []
-    for r in read_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+    for r in iter_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+        if only is not None and r["city"] not in only:
+            continue
         if (r["city"], r["outlet"]) not in names:
             continue  # the outlet left the panel after the pull (panels.json is the record)
         out.append(
@@ -801,10 +820,12 @@ def _log_model_cost(job: str, tag: str, role_cfg: dict, stats: dict) -> None:
         )
 
 
-def _labeled(tag: str) -> list[dict]:
-    items = {it["item_id"]: it for it in _label_items(tag)}
+def _labeled(tag: str, cities: Iterable[str] | None = None) -> list[dict]:
+    """Labeled items with their label. ``cities``: only these cities' items, as
+    ``_label_items`` takes them."""
+    items = {it["item_id"]: it for it in _label_items(tag, cities)}
     out = []
-    for r in read_jsonl(WORK / f"labels_{tag}.jsonl"):
+    for r in iter_jsonl(WORK / f"labels_{tag}.jsonl"):
         if r["item_id"] in items:
             out.append({**items[r["item_id"]], "category": r["category"], "tone": r["tone"]})
     return out
