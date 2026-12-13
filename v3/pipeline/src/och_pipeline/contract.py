@@ -937,6 +937,8 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
             out.append(f"{rel}#/{key}: {len(doc[key])} values for {n} months")
     if len(doc["not_shown"]["share"]) != n:
         out.append(f"{rel}#/not_shown/share: wrong length")
+    if doc["published"] and not doc["gate"]["passes"]:
+        out.append(f"{rel}: published without passing its gate")
     for cat, c in doc["categories"].items():
         for key in (
             "share",
@@ -948,9 +950,13 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
         ):
             if c.get(key) is not None and len(c[key]) != n:
                 out.append(f"{rel}#/categories/{cat}/{key}: {len(c[key])} values for {n} months")
+        # A term set or a news issue is published only when its own checks and the checks of
+        # the whole voice pass. A search file carries both, and they have to agree.
         gate = c.get("gate") or doc["gate"]
-        if c["published"] and not gate["passes"]:
+        if c["published"] and not (gate["passes"] and doc["gate"]["passes"]):
             out.append(f"{rel}#/categories/{cat}: published without passing its gate")
+        if c["published"] and c.get("sparse"):
+            out.append(f"{rel}#/categories/{cat}: published while sparse")
         if c["published"] and "validation" in c and not c["validation"]["passes"]:
             out.append(f"{rel}#/categories/{cat}: published without passing validation")
     for i in range(n):

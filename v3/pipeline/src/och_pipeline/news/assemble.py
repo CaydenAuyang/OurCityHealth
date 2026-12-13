@@ -55,7 +55,8 @@ def build_all(
 ) -> dict:
     """What the main build adds for news.
 
-    with_rows: ids of the cities the pipeline already gave a row (they have official data).
+    with_rows: ids of the cities that have a row whatever their news comes to (official
+    data, or search that is published).
     study_ids: ids of the study's cities, built elsewhere and only counted here.
 
     Returns ``docs`` (files by path), ``voices`` (the ``voices.news`` block for each city with

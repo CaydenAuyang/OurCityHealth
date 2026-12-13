@@ -328,16 +328,26 @@ def test_gaps_follow_the_committed_rule(built):
             for run in t["runs"]:
                 assert run["months"] >= th["min_months"] and run["size"] >= th["min_size"]
                 assert run["start"] <= run["end"] and 0 < run["p"] <= 1
-                up, falling = (
-                    run["mean_official_change_sd"] > 0,
-                    run["mean_attention_change_sd"] < 0,
+                # Every period in a run moved in opposite directions (core.gap_runs). The run's
+                # means need not: with yearly periods a run can alternate (up then down against
+                # down then up; Berlin economy, search, 2021 to 2022). The labels follow the means.
+                assert run["official_direction"] == (
+                    "worsening" if run["mean_official_change_sd"] > 0 else "improving"
                 )
-                assert up == falling  # opposite directions
+                assert run["attention_direction"] == (
+                    "rising" if run["mean_attention_change_sd"] > 0 else "falling"
+                )
             if t["flagged"]:
                 assert t["p_adjusted"] <= th["fdr"]
         for gap in g["gaps"]:
             t = by_pair[(gap["issue"], gap["voice"])]
             assert t["flagged"] and any(r["start"] == gap["start"] for r in t["runs"])
+            # A page says in words which way each line went over a confirmed gap, from these
+            # two labels. They follow the run's means, so a run that alternates could carry
+            # two labels that do not read as moving apart. No such gap may reach a page.
+            assert (gap["official_direction"] == "worsening") == (
+                gap["attention_direction"] == "falling"
+            ), (c["id"], gap["issue"], gap["voice"])
         if not any(t["flagged"] for t in g["tests"]):
             assert g["gaps"] == []
         assert g["method"]["pairs_tested"] == a["method"]["gap_tests"]

@@ -79,7 +79,15 @@ export const SINGLE_FORM_NO_GAP =
 
 /** Small counts in words, so a sentence counted from the data carries no bare digit. */
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-export const inWords = (n: number): string => NUM[n] ?? String(n);
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+/** A count in words, so prose never carries an untraced digit (to 999; larger counts stay digits). */
+export const inWords = (n: number): string => {
+  if (NUM[n] !== undefined) return NUM[n];
+  if (!Number.isInteger(n) || n < 0 || n > 999) return String(n);
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? `-${NUM[n % 10]}` : '');
+  const rest = n % 100;
+  return `${NUM[Math.floor(n / 100)]} hundred${rest ? ` and ${inWords(rest)}` : ''}`;
+};
 
 /** Why a pair is too uncertain to read, as the data file gives it. */
 export const unclearWhy = (p: PairVM): Part[] => (p.band === 'unclear' && p.bandReason ? [' ', { text: p.bandReason.text, from: [p.bandReason.ptr] }] : []);
