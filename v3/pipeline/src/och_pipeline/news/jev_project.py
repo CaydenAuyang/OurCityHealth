@@ -209,6 +209,7 @@ def scale(
     *,
     pages_per_hour: float,
     readable_share: float,
+    pages_per_hour_fast: float = 0.0,
     tokens_per_answer: float,
     price_per_mtok: float,
 ) -> dict:
@@ -222,6 +223,9 @@ def scale(
             "cities": len(pools),
             "pages_to_fetch": int(pages),
             "fetch_days": round(pages / pages_per_hour / 24, 2) if pages_per_hour else None,
+            "fetch_days_at_fast_rate": round(pages / pages_per_hour_fast / 24, 2)
+            if pages_per_hour_fast
+            else None,
             "pages_readable": int(answered),
             "jev_usd": round(answered * tokens_per_answer / 1e6 * price_per_mtok, 2),
         }
@@ -283,3 +287,156 @@ def city_range(
             len(set(hi) & three_voice_cap),
         ],
     }
+
+
+def _pct(x) -> str:
+    return "n/a" if x is None else f"{100 * float(x):.1f}%"
+
+
+def _yn(x) -> str:
+    return "n/a" if x is None else ("pass" if x else "fail")
+
+
+def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
+    """The pilot's summary page (counts and shares only), from the two result files."""
+    cities = list(report["cities"])
+    lines = [
+        "# Jev pilot: results",
+        "",
+        "Report only. Nothing here is published and no gate moved. Method and pass lines: "
+        "DECISIONS.md, News, 2026-12-12 (Jev pilot) and 2026-12-13 (Jev pilot changes from "
+        "Cayden), written before any result. Files: `jev_pilot.json`, `jev_projection.json`.",
+        "",
+        f"Cities passing the pilot's line: {len(report['cities_passing'])} of {len(cities)}"
+        f" ({', '.join(report['cities_passing']) or 'none'}). Pilot passes at 8: "
+        f"{report['pilot_passes']}. Not finished: "
+        f"{', '.join(report['cities_not_finished']) or 'none'}.",
+        "",
+        "## Pass line per city (full text, every coded item; D1-kept figures beside it)",
+        "",
+        "| City | Coded | Readable | Passes | Passes on D1-kept only | Robots refused |",
+        "| :-- | --: | --: | :-- | :-- | --: |",
+    ]
+    for c in cities:
+        r = report["cities"][c]
+        d1 = r.get("d1_comparison") or {}
+        rb = sum((r.get("full_text_skipped_for_robots") or {}).values())
+        lines.append(
+            f"| {c} | {r['validation_items']} | {r['full_text_readable']} | {_yn(r['passes'])} | "
+            f"{_yn(d1.get('passes'))} | {rb} |"
+        )
+    lines += [
+        "",
+        "## Arms D and R: share Jev calls mainly about the city",
+        "",
+        "| City | D (D1 drops): answered | D: mainly about city | R (not geotagged, local "
+        "outlets): drawn | R: answered | R: mainly about city |",
+        "| :-- | --: | --: | --: | --: | --: |",
+    ]
+    for c in cities:
+        p = projection["cities"][c]
+        d, rr = p["arm_d_dropped_by_d1"], p["arm_r_recall"]
+        lines.append(
+            f"| {c} | {d['answered']} | {_pct(d['share_mainly_about_city'])} | "
+            f"{p['arm_r_items_drawn']} | {rr['answered']} | {_pct(rr['share_mainly_about_city'])} |"
+        )
+    lines += [
+        "",
+        "## Two pipelines side by side",
+        "",
+        "Kept share: of the city's labeled pool, among pages Jev could read (and, after the "
+        "slash, of all pages). Checks: `news pilot`'s, on coded items read in full text, with "
+        "the coders' majority (who read about 90 words) as the reference.",
+        "",
+        "| City | Pipeline | Kept share | 85% check | Dropped about-city share | Topic mix "
+        "(TVD, max issue) | Outlets every month | Median items a month | Count checks |",
+        "| :-- | :-- | --: | :-- | --: | :-- | --: | --: | :-- |",
+    ]
+    for c in cities:
+        pr = projection["cities"][c]["projection"]
+        for name in PIPELINES:
+            x = pr[name]
+            cc = x["count_checks"]
+            tv = x["topic_mix_distance"]
+            mi = x["largest_issue_shift"]
+            lines.append(
+                f"| {c} | {name} | {_pct(x['share_of_pool_kept_among_readable'])} / "
+                f"{_pct(x['share_of_pool_kept_and_readable'])} | {_yn(x['check_85'])} "
+                f"({_pct(x['share_about_city_of_kept_coders'])}) | "
+                f"{_pct(x['share_about_city_items_dropped_coders'])} | {_yn(x['topic_mix_check'])}"
+                f" ({'n/a' if tv is None else f'{tv:.3f}'}, "
+                f"{'n/a' if mi is None else f'{mi:.3f}'}) | "
+                f"{cc['fewest_outlets_in_a_month']} | {cc['median_items_a_month']} | "
+                f"{_yn(cc['pass'])} |"
+            )
+    s = projection["scale"]
+    lines += [
+        "",
+        "## Scale: every coded city, once",
+        "",
+        f"Inputs: {s['inputs']['pages_per_hour_cloud']:.0f} pages an hour from the cloud "
+        f"({s['inputs'].get('pages_per_hour_note') or ''}), readable share "
+        f"{_pct(s['inputs']['readable_share_cloud'])}, "
+        f"{s['inputs']['tokens_per_full_text_answer']} input tokens a full-text answer at "
+        f"${s['inputs']['price_per_mtok_input']} a million.",
+        "",
+        "| Pipeline | Cities | Pages to fetch | Fetch days (whole-run rate) | Fetch days (rate "
+        "while many sites were open) | Readable pages | Jev dollars |",
+        "| :-- | --: | --: | --: | --: | --: | --: |",
+    ]
+    for name in PIPELINES:
+        x = s[name]
+        lines.append(
+            f"| {name} | {x['cities']} | {x['pages_to_fetch']:,} | {x['fetch_days']} | "
+            f"{x.get('fetch_days_at_fast_rate')} | {x['pages_readable']:,} | {x['jev_usd']} |"
+        )
+    ra = projection["readability_all"]
+    lines += [
+        "",
+        "## Readable against unreadable pages",
+        "",
+        f"All pilot pages asked for: {ra['pages_asked']:,}, readable {_pct(ra['readable_share'])}. "
+        f"Outlet mix distance between readable and unreadable pages: {ra['outlet_mix_distance']}; "
+        f"topic mix distance (headline labels): {ra['topic_mix_distance']}. "
+        f"Outlets that read nothing (10 or more pages asked): "
+        f"{', '.join(ra['outlets_reading_nothing']) or 'none'}.",
+        "",
+        "| City | Readable share | Outlet mix distance | Topic mix distance |",
+        "| :-- | --: | --: | --: |",
+    ]
+    for c in cities:
+        r = projection["cities"][c]["readability"]
+        lines.append(
+            f"| {c} | {_pct(r['readable_share'])} | {r['outlet_mix_distance']} | "
+            f"{r['topic_mix_distance']} |"
+        )
+    lines += ["", "## How many cities could show news", ""]
+    for name in PIPELINES:
+        g = projection["city_range"].get(name) or {}
+        if not g:
+            continue
+        lines.append(
+            f"- {name}: {g['news_cities_range'][0]} to {g['news_cities_range'][1]} of "
+            f"{g['coded_cities']} coded cities could show news (kept share low/mid/high "
+            f"{g['kept_share_low_mid_high']}; count checks pass at those shares: "
+            f"{g['count_checks_pass_at_low_mid_high']}; low end times the pilot's pass share "
+            f"{g['pilot_pass_share']}). All three voices: {g['three_voices_range'][0]} to "
+            f"{g['three_voices_range'][1]}, capped by {g['three_voice_cap']} cities with "
+            f"official and search figures ({g['three_voice_cap_coded']} of them coded)."
+        )
+    lines += [
+        "",
+        "## Limits",
+        "",
+        "- The coders read about 90 words, so they are a weak reference for whether a whole "
+        "article is about the city. No human labels exist yet.",
+        "- The count checks are projected from keep rates measured on samples, refilled to the "
+        "cap as `news pilot` does; they are an estimate, not a draw. The city range "
+        "approximates the count checks from today's figures.",
+        "- Pages the cloud could not read include sites that refuse cloud addresses; the Mac "
+        "reads some of them, and the Internet Archive cannot be reached from the cloud.",
+        "- Fetch days assume this run's measured rate holds for a larger set of sites; sites "
+        "with long crawl delays bound the time from below whatever the rate.",
+        "",
+    ]
+    return "\n".join(lines)

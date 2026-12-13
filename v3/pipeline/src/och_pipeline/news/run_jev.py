@@ -1051,11 +1051,13 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
         pools,
         pages_per_hour=pph,
         readable_share=readable_share,
+        pages_per_hour_fast=float(timing.get("pages_per_hour_fast") or 0),
         tokens_per_answer=statistics.mean(toks) if toks else 0.0,
         price_per_mtok=price_in,
     )
     scale["inputs"] = {
         "pages_per_hour_cloud": pph,
+        "pages_per_hour_cloud_fast": timing.get("pages_per_hour_fast"),
         "pages_per_hour_note": timing.get("note"),
         "readable_share_cloud": round(readable_share, 6),
         "tokens_per_full_text_answer": round(statistics.mean(toks)) if toks else None,
@@ -1132,7 +1134,10 @@ def step_jev_project(args) -> None:
     tmp = PROJECTION.with_name(PROJECTION.name + ".tmp")
     tmp.write_text(dumps(out), encoding="utf-8")
     tmp.replace(PROJECTION)
-    print(f"wrote {PROJECTION}")
+    from .jev_project import render  # noqa: PLC0415
+
+    (R.DOCS / "JEV_PILOT.md").write_text(render(rep, out), encoding="utf-8")
+    print(f"wrote {PROJECTION} and JEV_PILOT.md")
 
 
 STEPS = {
