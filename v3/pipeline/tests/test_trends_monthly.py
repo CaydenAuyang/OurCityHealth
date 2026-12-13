@@ -230,6 +230,7 @@ RUN_ROUND = """\
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RAW="$HERE/../../inputs/search/raw"
 read -r PULLS RC WAIT <"$OCH_TEST_CTL/round"
+echo "browser profile someone@example.test"  # what a round prints lands in the job's log
 sleep "${WAIT:-0}"
 for i in $(seq 1 "$PULLS"); do
   n="$(( $(cat "$OCH_TEST_CTL/counter") + 1 ))"; echo "$n" >"$OCH_TEST_CTL/counter"
@@ -639,9 +640,23 @@ def test_progress_that_cannot_be_read_builds_nothing_and_opens_an_issue(job):
     job.run()
     assert not job.gh()["prs"], "a pull request was opened without knowing the pulls are in"
     assert job.unmerged() == [], "something was committed without knowing the plan's window"
-    assert [i["title"] for i in job.gh()["issues"]] == [
-        "Monthly refresh: the search job cannot read its pull plan"
-    ]
+    (issue,) = job.gh()["issues"]
+    assert issue["title"] == "Monthly refresh: the search job cannot read its pull plan"
+    assert "the plan could not be read" in issue["body"]  # what the command printed
+
+
+def test_an_issue_quotes_what_the_failed_command_printed_and_not_the_jobs_whole_log(job):
+    """Issues are public, and the job's log also holds what the browser round printed."""
+    job.due(2)
+    job.round(1, 0)
+    job.progress(100, 238)
+    job.run()
+    assert "someone@example.test" in job.log()
+    (job.ctl / "progress_fails").touch()
+    job.run()
+    (issue,) = job.gh()["issues"]
+    assert "someone@example.test" not in issue["body"]
+    assert "the plan could not be read" in issue["body"]
 
 
 def test_an_issue_does_not_carry_the_macs_home_folder(job):
