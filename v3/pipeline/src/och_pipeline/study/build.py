@@ -40,6 +40,21 @@ BASIS_NOTE = (
     "Built from the published data of the fall 2026 study Measuring What Matters. "
     "No new data were pulled and no model was called."
 )
+# A study series whose values were fetched again from the publisher's open copy (Thread 4) is
+# no longer the study's data alone (number audit F12).
+REFETCH_NOTE = (
+    "Built from the published data of the fall 2026 study Measuring What Matters, except the "
+    "values of {which}, which were fetched again from the publisher (each series' "
+    "source.retrieved_between says when). No model was called."
+)
+# cities.json, methods.json and status.json hold every city and voice, so they carry the
+# pipeline's own pulls as well as the study's data (number audit F12).
+COMBINED_NOTE = (
+    "Built by the pipeline from the published data of the fall 2026 study Measuring What "
+    "Matters and from its own work since: official series downloaded from their publishers, "
+    "news labeled by a language model, and Google Trends downloads. Each voice's own file "
+    "says which of these it rests on."
+)
 STEP_MONTHS = {"M": 1, "Q": 3, "A": 12}
 
 
@@ -66,6 +81,10 @@ class Context:
 
     def provenance(self, *files: str) -> dict:
         return {"basis": BASIS, "note": BASIS_NOTE, "inputs": list(files)}
+
+    def combined_provenance(self, *files: str) -> dict:
+        """For the files that hold every city: the study's data and the pipeline's pulls."""
+        return {"basis": "pipeline", "note": COMBINED_NOTE, "inputs": list(files)}
 
 
 # ------------------------------------------------------------------ official
@@ -276,8 +295,24 @@ def build_official(ctx: Context, code: str, issue: str) -> dict:
         "gate": gate,
         **main,
         "backup": backup,
-        "provenance": ctx.provenance("official_series.csv", "official_series_meta.json"),
+        "provenance": _official_provenance(ctx, code, issue),
     }
+
+
+def _official_provenance(ctx: Context, code: str, issue: str) -> dict:
+    out = ctx.provenance("official_series.csv", "official_series_meta.json")
+    again = [
+        sid
+        for sid in (f"{code}_{issue}_main", f"{code}_{issue}_backup")
+        if study_refetch.active(sid)
+    ]
+    if again:
+        which = " and ".join(
+            "the backup series" if sid.endswith("_backup") else "the main series" for sid in again
+        )
+        out["note"] = REFETCH_NOTE.format(which=which)
+        out["inputs"].append("pipeline/inputs/official/study_refetch/")
+    return out
 
 
 # ------------------------------------------------------------------ news
@@ -855,7 +890,7 @@ def build_all() -> dict[str, str]:
         "contract_version": ctx.contract,
         "gates_frozen": bool(ctx.gates["frozen"]),
         "cities": city_rows,
-        "provenance": ctx.provenance("outlets.csv", "search_term_sets.json"),
+        "provenance": ctx.combined_provenance("outlets.csv", "search_term_sets.json"),
     }
     docs["status.json"] = {
         "contract_version": ctx.contract,
@@ -872,7 +907,7 @@ def build_all() -> dict[str, str]:
             )
         ),
         "cities": status_cities,
-        "provenance": ctx.provenance(),
+        "provenance": ctx.combined_provenance(),
     }
     refresh = _refresh_block()
     if refresh is not None:
@@ -968,7 +1003,9 @@ def build_methods(ctx: Context) -> dict:
                 if k in ("thresholds_values_sha256", "draws", "block_reps", "trials", "summary")
             },
         },
-        "provenance": ctx.provenance("yearly_changes.csv", "results.json", "model_versions.json"),
+        "provenance": ctx.combined_provenance(
+            "yearly_changes.csv", "results.json", "model_versions.json"
+        ),
     }
 
 
