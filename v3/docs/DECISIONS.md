@@ -399,7 +399,9 @@ The location-rule pilot (`news pilot`) weighted the coded sample the way the sco
 
 Since the entry above was written, the score fix has been run on the Mac's real files: `news score --tag all` scored 105 cities, Madrid among them (51.5% about the city), and left none out.
 
-The pilot's committed result files still describe the panels as they were before the review. They are rebuilt on the Mac with `news pilot --tag all` and `--tag test` from this code before the pilot is merged.
+The pilot's result files were rebuilt on the Mac from this code on the reviewed panels (`news pilot --tag all` and `--tag test`). 108 cities are scored, Valencia in Venezuela no longer among them because the review left it no outlet. All three checks pass for 8 cities with no filter, 15 under D1 and 22 under D2 (8, 16 and 22 of 109 before the review). The break pass recounted the summary from the result files, found each city's unfiltered share equal to its committed score, and found the count rows equal to the committed counts for all 170 cities with an outlet.
+
+One thing changed after that run. **A city with no labeled item left has no count row.** `pilot_d_counts.csv` is merged by city, so the rerun kept the old rows of Alexandria and Valencia: three outlets and 265 and 459 items a month, for panels that no longer exist. A run now removes the row of a city its pull covers when it has nothing to count for it, and names the city. Rows of cities outside the pull stay, and an all-cities run still leaves the test cities' rows to the test run. The summary never read those two rows, so no figure in it changes.
 
 ## Thread 7: alignment and gaps
 

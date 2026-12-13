@@ -523,6 +523,9 @@ def test_an_all_cities_run_leaves_the_test_cities_count_rows_to_the_test_run(tmp
     _pilot_folder(tmp_path, monkeypatch, cities=("london",), tag="test")
     run.step_pilot(_pilot_args("test"))
     assert list(_counts_rows(docs)) == ["london", "x"]
+    # The all-cities run again, on its own labeled items (the helper above swapped them for
+    # the test run's).
+    _pilot_folder(tmp_path, monkeypatch, cities=("x", "london"), tag="all")
     run.step_pilot(_pilot_args("all"))
     assert list(_counts_rows(docs)) == ["london", "x"]
 

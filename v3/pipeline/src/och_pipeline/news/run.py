@@ -1263,12 +1263,21 @@ def step_pilot(args) -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     (DOCS / f"pilot_d_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
     print(f"pilot: {len(out['cities'])} cities scored")
-    # This run's count rows replace its cities' rows; other cities' rows stay.
+    # This run's count rows replace the rows of the cities its pull covers (the cities with a
+    # cap in the pull's record; an all-cities run leaves the test cities to the test run).
+    # Rows of other cities stay. A city of this pull with no labeled item left, because the
+    # panel review took all its outlets, has nothing to count: its old row would describe a
+    # panel that no longer exists, so it goes and the city is named.
     counts_file = DOCS / "pilot_d_counts.csv"
     counts: dict = {}
     if counts_file.exists():
         with counts_file.open(encoding="utf-8", newline="") as fh:
             counts = {r["city"]: r for r in csv.DictReader(fh)}
+    mine = {city for city in caps if args.tag == "test" or city not in TEST_CITIES}
+    gone = sorted(city for city in counts if city in mine and city not in count_rows)
+    if gone:
+        print(f"count rows removed, no labeled item left: {', '.join(gone)}")
+    counts = {city: row for city, row in counts.items() if city not in gone}
     counts.update(count_rows)
     tmp = counts_file.with_name(counts_file.name + ".part")
     with tmp.open("w", encoding="utf-8", newline="") as fh:
