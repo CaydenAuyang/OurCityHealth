@@ -1851,3 +1851,59 @@ A fresh thread that did none of the build ran the break and security passes on P
 - **No reply text in stored reasons or the report.** A reply the code could not use was stored with up to 80 characters of the reply. A reply can repeat the article, and the report printed 60 characters of each reason. Reasons no longer quote the reply. The report names failure kinds only, using words the code wrote, and also gives requests still open at their worst case.
 
 Checked and left as they are (reported in the pull request): a second run on the same folder is refused by the lock; the draw from today's pilot files is 20 items, 10 cities, 12 groups and 8 languages, and it is stable; a whole trial and report on the real items with a fake transport (no keys, no network) held the line and left no article text outside `trial_items.jsonl`; the request shape and price for Fable 5.2 ($8/$40, `output_config.effort`) match Anthropic's reference.
+
+### 2026-12-13: Proposal only: Gemini reads only where Fable and Astra disagree, plus an audit sample (Cayden 5:34 PM)
+
+Not adopted. Nothing in `news_spec.yml` or the code changes, and nothing is spent. Cayden asked for the panel to be cheaper without losing quality, and for this design to be priced and checked.
+
+**The design.** Fable 5.2 and GPT-6.3 Astra read every panel item at High. Gemini 4 Neon reads an item at Extra in two cases:
+
+- **Triggered:** Fable and Astra do not give the same allowed answer on a reference field. A failed request or a label outside the field's list counts as no answer, so it triggers too.
+- **Audit:** the item was drawn into the audit. Before any model reads anything, every item gets an audit mark with a fixed seed: probability 10% plus a top-up, so that each city-language group has at least 50 items read by Gemini. Audit marks do not depend on any answer.
+
+**Why the reference is the same as with Gemini on every item.** The reference is the answer at least two of the three models give (spec D1; `reference.majority`, `need: 2`). Missing answers do not count. Fewer than two given answers, a top count under two, or a tie at the top means "unclear".
+
+- If Fable and Astra give the same allowed answer, that answer has two votes. Gemini's answer cannot change it: with Gemini it is either 3 votes or 2 against 1, and a tie needs two votes on each side, which three models cannot give.
+- If they differ, or either gave no usable answer, the design asks Gemini, exactly as the full design would have used Gemini's answer. Gemini's request is the same in both designs (same prompt, model and effort).
+- So for every item and field the reference, including "unclear", comes out the same as with Fable High, Astra High and Gemini Extra on everything. That is the plan the High rule picked.
+
+This holds only if the trigger covers every field in `news_spec.yml` reference.fields: about the city, category and tone. A trigger on about the city and category alone would leave a tone tie unclear where Gemini would have broken it. On the trial's answers, the three-field trigger gives references identical to the full design on all 60 item-fields, while the two-field trigger differs on one item's tone. Tone feeds no published figure, so the alternative is to remove tone from the reference fields. That would be a change to the spec.
+
+Model answers vary from run to run at all three companies, so "the same" means the same rule applied to answers from the same requests, not the same text twice.
+
+**What does not stay the same.**
+
+- **D4 (field trusted).** D4 asks for kappa of at least 0.61 for every pair on at least 50 items both answered. The Fable–Astra pair is still measured on every item. The two Gemini pairs are measured only on the items Gemini read, and that sample over-represents disagreements. Their kappas must therefore be weighted by one over each item's chance of being read: 1 for a triggered item, the audit chance for the others. They are estimates with wider intervals than kappas on every item, and a field near 0.61 can come out on the other side.
+- **The 50-item line.** The line was set for a simple random sample. It is met by the top-up, but the effective number of items behind a Gemini-pair kappa is lower than 50.
+- **Three-model agreement.** Krippendorff's alpha (`panel_agreement`, reported unweighted today) and the share of items where all three agree also need the same weights. Their intervals should come from a bootstrap within the triggered and audit strata. That is a code change, not made here.
+- **Gemini against an agreed answer.** How often Gemini rejects an answer Fable and Astra agree on is measured on the audit only. On the trial's 16 such items, Gemini disagreed once on about the city and once on category.
+
+**Cost per item at the batch price, from the trial (2026-12-13).**
+
+- Fable High: 1.46¢.
+- Astra High: 0.80¢.
+- Gemini Extra on items where Fable and Astra differed: 15.0¢. On the rest: 5.5¢. Gemini thinks longest on the hard items, so the saving is smaller than the share of items it skips.
+- How often Fable and Astra at High differ: on any reference field, 5 of 20 trial items (25%; 95% interval 9% to 49%). On about the city or category, 4 of 20 (20%; 6% to 44%).
+
+**Quotes.** At the batch price, for a three-field trigger and audit with top-up. The three figures are for Fable and Astra differing on 10%, 25% or 50% of items. Jev is extra.
+
+| Scenario | Items per group | Anthropic | OpenAI | Google | Total |
+| :-- | --: | --: | --: | --: | --: |
+| Pilot, 14 groups | 150 | $31 | $17 | $59 / $89 / $164 | $106 / $136 / $211 |
+| Pilot, 14 groups | 300 | $61 | $33 | $84 / $175 / $327 | $179 / $270 / $422 |
+| Rebuild, 37 cities, 45 groups | 150 | $99 | $54 | $188 / $285 / $526 | $341 / $437 / $679 |
+| Rebuild, 37 cities, 45 groups | 300 | $197 | $108 | $270 / $563 / $1,052 | $575 / $868 / $1,357 |
+
+With Gemini on every item at Extra, the same scenarios cost $213, $426, $685 and $1,370. With all three at High they cost $78, $157, $252 and $503.
+
+At 50% disagreement the design costs about as much as Gemini on everything. These Gemini figures take the trial's per-item costs, from 5 and 15 items. The trial's bootstrap put the upper bound on per-item cost about 25% above the mean.
+
+**What a methods reviewer could object to.**
+
+1. D4 and three-model agreement become estimates from a weighted sample, not counts over every item. The 50-item line was not set for that.
+2. The reference rests on two readers wherever they agree, and the third reader checks those items only through the audit. That is true of a majority vote in any case: Gemini is outvoted on those items even when it reads them. But the design measures it on 10% instead of on every item.
+3. The site wording "checked by three independent models" should then say that the third model reads disagreements and a random sample.
+4. Fable and Astra run at High on the strength of 20 items. Even 20 of 20 the same leaves room for up to a 14% difference from Extra.
+5. Astra's replies were short (53 and 74 output tokens on average at High and Extra). Before relying on it, its computed $0.65 should be checked against OpenAI's usage page.
+6. Gemini at Extra used up to 27,485 of its 32,000 output tokens. In this design it reads the hard items, where cut-off replies are most likely, and a cut-off reply turns a decidable item into "unclear". Its limit should be raised first.
+7. The audit chance, the top-up and the trigger fields have to be fixed before any panel answer exists, as above. Otherwise the design could be tuned to the answers.
