@@ -157,6 +157,21 @@ class Reply:
     stop: str
 
 
+def key_from_env(key_env: object) -> str:
+    """The key in the first of the named environment variables that is set. ``key_env`` is
+    one name or a list of names, so a key can be stored under a second name where the
+    usual one is not passed to the shell that runs the pipeline."""
+    names = [key_env] if isinstance(key_env, str) or key_env is None else list(key_env)
+    for name in names:
+        value = os.environ.get(str(name or ""), "")
+        if value:
+            return value
+    return ""
+
+
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
 def role(name: str) -> dict:
     roles = config.load("models")["roles"]
     if name not in roles:
@@ -208,6 +223,7 @@ class Client:
         key: str | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        effort: str | None = None,
     ):
         if not cfg.get("model") or not cfg.get("endpoint"):
             raise ModelError(f"role {cfg.get('role')!r} has no model or endpoint in models.yml")
@@ -217,8 +233,12 @@ class Client:
             # The key travels in the request's headers.
             raise ModelError(f"role {cfg.get('role')!r}: the endpoint in models.yml must be https")
         self.cfg = dict(cfg)
+        # How hard a reasoning model thinks: the call's own setting, else the role's.
+        self.effort = effort if effort is not None else cfg.get("effort")
+        if self.effort is not None and self.effort not in EFFORTS:
+            raise ModelError(f"role {cfg.get('role')!r}: unknown effort {self.effort!r}")
         self.transport = transport
-        self.key = key if key is not None else os.environ.get(cfg.get("key_env") or "", "")
+        self.key = key if key is not None else key_from_env(cfg.get("key_env"))
         if not self.key:
             raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
         self.sleep = sleep
@@ -249,6 +269,8 @@ class Client:
             body = messages_body(c, system, user)
             if self._no_temperature:
                 body.pop("temperature", None)
+            if self.effort:
+                body["output_config"] = {"effort": self.effort}
             return (
                 c["endpoint"],
                 {
@@ -259,17 +281,21 @@ class Client:
                 body,
             )
         if api == "generate_content":
+            gen: dict = {"maxOutputTokens": max_out, "responseMimeType": "application/json"}
+            # Temperature 0 unless the role says ``temperature: null`` (reasoning models).
+            if "temperature" not in c:
+                gen["temperature"] = 0
+            elif c["temperature"] is not None:
+                gen["temperature"] = c["temperature"]
+            if self.effort:
+                gen["thinkingConfig"] = {"thinkingLevel": self.effort}
             return (
                 c["endpoint"].format(model=model),
                 {"content-type": "application/json", "x-goog-api-key": self.key},
                 {
                     "systemInstruction": {"parts": [{"text": system}]},
                     "contents": [{"role": "user", "parts": [{"text": user}]}],
-                    "generationConfig": {
-                        "temperature": 0,
-                        "maxOutputTokens": max_out,
-                        "responseMimeType": "application/json",
-                    },
+                    "generationConfig": gen,
                 },
             )
         body = {
@@ -282,6 +308,8 @@ class Client:
         }
         if c.get("temperature") is not None and not self._no_temperature:
             body["temperature"] = c["temperature"]
+        if self.effort:
+            body["reasoning_effort"] = self.effort
         return (
             c["endpoint"],
             {"content-type": "application/json", "authorization": f"Bearer {self.key}"},

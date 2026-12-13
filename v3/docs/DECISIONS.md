@@ -1774,3 +1774,63 @@ A fresh thread that did none of the build ran the break and security passes on P
 - **Draw-size report.** The "Every article" row of `DRAW_SIZE.md` (54,025,227) was not written by the step. The break pass reproduced it as the piles of current panel outlets summed over the 170 cities, and the step now writes it (`cost.every_article`, `run_spec.pile_items`). `DRAW_SIZE.md` says the rows file holds simulation readings, not the site's figures.
 
 Checked and left as they are (reported in the pull request): the interval code matches scipy (incomplete beta to 4e-10, Clopper-Pearson to 1e-12, chi-square to 1e-14); kappa matches scikit-learn and alpha the `krippendorff` package; corrected shares cover the true share 96 to 97% of the time at 95% in simulation, weighted or not; the year-error test raises a false alarm about 5% of the time on sparse errors. The draw-size variance is the plug-in p(1 - p)/n x (K - n)/(K - 1) the rule names, a little under the unbiased (1 - n/K) p(1 - p)/(n - 1); it cannot change the decision, because check (b), which uses no variance, decided it. With the NCHS cap, the 12-month reading's interval covered the kept pile's reading 99 to 100% of the time in simulation, so check (c) is lenient; the change interval covered 97%. Every outlet-month of today's draw is within the 1,000 cap, so two 1,000 draws do differ only in which third is removed, as the report says.
+
+### 2026-12-13: Panel trial at High and Extra, rule fixed before any panel answer (Cayden 4:11 PM)
+
+Cayden approved the 20-item trial (about $3 for one effort at batch prices) with one change: each panel model reads the 20 items twice, once at High and once at Extra. The trial reports each model's real cost per item and how often High and Extra give the same answer. Extra mostly adds thinking, which is billed as output, so if High agrees on nearly every item the panel runs at High. Then come firm quotes for the 10-city pilot and for a rebuild of only the cities with both official and search figures, at 150 and 300 panel items per city-language. Nothing beyond the trial is spent. This entry was committed before any panel model had been asked anything.
+
+**Items.** Two coded items in each of the 10 Jev pilot cities, 20 in all. They are drawn with the seed `och-v3-panel-trial-2026-12-13` from the pilot's coded items (`work/news/jev/items_B.jsonl` in the private bucket) whose full-text page the pilot could read (`fetch.readable`), in language groups that decide the city (not "other"). Every model and effort reads the same 20 items, each article up to 1,000 words as Jev reads it. The draw is stored on first use (`work/news/panel/trial_items.jsonl`), so a restarted run reads the same items.
+
+**Question.** `config/prompts/panel.txt` asks three things and wants one JSON object back. About the city: mainly, partly or not, each defined. Category: the coders' codebook, unchanged, 13 labels. Tone. The article is sent as JSON fields, and any text in it that reads like an instruction counts as part of the article.
+
+**Models and settings.** All three models get a 32,000-token output limit, which covers thinking at all three companies. Requests go one at a time at the standard price, so cost per item is measured directly. All three companies charge half for batch requests, and the quote uses the batch price.
+
+- `ref_a` Fable 5.2: `output_config.effort` set to `high` or `xhigh`, no thinking setting sent. It reads its key from `ANTHROPIC_API_KEY` or `OCH_ANTHROPIC_API_KEY`, because Claude Code does not pass the first name to a cloud session's shell.
+- `ref_b` Gemini 4 Neon: `thinkingConfig.thinkingLevel` set to `high` or `xhigh`, no temperature sent.
+- `ref_c` GPT-6.3 Astra: `reasoning_effort` set to `high` or `xhigh`, no temperature sent.
+
+**Spend.** The trial has one spending line: the smaller of `--approved-usd` and $12 (`news_spec.yml` trial.max_usd).
+
+- Before a request is sent, it holds its worst case against the line until it comes back. The worst case counts every byte sent as an input token, plus the full output limit.
+- A reply without a token count is charged at its worst case.
+- A request that gets no reply (a timeout) is also charged at its worst case, since it may have been billed.
+- A request the API refuses (not a 200) costs nothing.
+
+Both efforts at the standard price are expected to cost $8 to $12. That is more than the $3 approved for one effort at the batch price, because the trial sends twice the requests at twice the price per request. It is paid from existing balances on the three keys.
+
+**What is measured.** For each model and effort: items answered, failures and their reasons, mean input and output tokens, cost per answered item at the price paid and at the batch price, and median seconds. The cost of failed requests that were billed is spread over the answered items. For each model and field: how many items were answered at both efforts, and on how many the two efforts gave the same answer.
+
+**Rule for High.** A model runs the panel at High when two things hold on the items it answered at both efforts. First, High gives Extra's answer on at least 95% of them (19 of 20) for about the city and for category. Second, at least 18 items were answered at both efforts. Otherwise the model runs at Extra.
+
+Tone is reported but does not decide, because no published figure uses it. The rule is about cost, not accuracy: two efforts agreeing does not say either is right, and there is no reference yet. Twenty items can show that High and Extra mostly agree. They cannot show that rare disagreement is harmless: with 20 of 20 the same, the one-sided 95% upper bound on how often they differ is 14%. The full panel's own pair-agreement line (D4) is the check that comes after.
+
+**Quotes.** Panel cost for a set of items is the item count times the sum, over the three models, of each model's measured cost per item at the batch price. Each model is priced at the effort the rule picks; the all-High and all-Extra totals are shown beside it. The upper figure is, for each model, the 95th percentile of a seeded bootstrap of the mean cost per item, summed over models. Both figures are quoted at 150 and 300 items per city-language group.
+
+- **Pilot:** the 14 deciding groups in the 10 pilot cities' scores.
+- **Rebuild:** the 55 cities in `v3/data/cities.json` with both official and search data. The quote covers the 37 of them with at least 3 panel outlets (`gates.yml` news.min_outlets_every_month). The other 18 cannot publish news with today's panels. The all-55 figure is shown beside it.
+- **Groups for a city with no score yet:** the median of scored cities in the same country; otherwise 1 group in an English-speaking country and 2 elsewhere (local language and English).
+- **Jev in the rebuild:** the rebuild also counts Jev reading the draw. That is 1,000 articles a city-month on today's piles, at 2,630 input tokens per item (the mean in the pilot's random arm C) and $0.042 per million, with fetch days at the rates in `DRAW_SIZE.md`.
+
+The trial's 20 items come from 10 cities in 8 languages. Tokens per word differ by language, so cost per item in other cities' languages can differ. That is one reason the quote has an upper figure.
+
+### 2026-12-13: Proposal only: a steady-outlets check that does not pass or fail on noise (Cayden 4:11 PM)
+
+Not adopted. `gates.yml` news.stable_panel and the code that applies it are unchanged. This proposal is for Cayden to accept, change or reject before any rerun.
+
+**The problem.** The draw-size test found that two draws of 1,000 a city-month, differing only in which random third of items is removed, give opposite steady-outlets results on 218 city-issues on average. Today's check is a hard line on two noisy numbers. The first is the correlation of the two series' 12-month rolling means, at 0.8 or more. The second is the sign of the latest year's change in both series, unless both changes are under 10% of the level. Neither number carries its sampling error. A city-issue near either line passes or fails depending on which articles happened to be drawn. The stable series is built from fewer outlets, so it is the noisier of the two.
+
+**Proposed check.**
+
+1. **Redraw the data.** Redraw the city's labels 200 times with a fixed seed. Each outlet-month's label counts are redrawn from a multinomial at that outlet-month's observed shares and item count. Deviations are shrunk by the finite-population factor sqrt((K - n)/(K - 1)), where n is items drawn and K is the outlet-month's pile, matching the variance the draw-size test uses. Both series are rebuilt from every redraw. The items of steady outlets sit in both series, so the redraws keep the two series correlated, as they are in the data.
+2. **Run today's check on each redraw.** The correlation line, the change sign and the small-change allowance all stay as they are.
+3. **Three results per city-issue:**
+   - **Agree** when at least 97.5% of redraws pass.
+   - **Disagree** when at most 2.5% pass.
+   - **Unsettled** otherwise. The data cannot tell whether a change in which outlets report is driving the line.
+4. **What publishes.** Agree publishes as today. Disagree is hidden as today. Unsettled is hidden with its own reason: "the steady-outlets check could not decide". It is not counted as a disagreement.
+
+**Recommendation and its cost.** I recommend this version, with unsettled hidden. It ends pass and fail on noise, uses no new threshold, and keeps today's lines inside. The cost: city-issues that pass today only by luck become unsettled and hidden, so fewer lines may publish than with today's check. Their number is reported when the check runs. Cayden could instead publish unsettled city-issues with a note, but then the check no longer guards them.
+
+**Acceptance test, fixed now.** On pairs of 1,000 draws built exactly as in the draw-size test (same seeds), the proposed check must give opposite agree/disagree results on at most 10 city-issues on average, against 218 today. That is about 1% of the 963 city-issues. An unsettled result does not count as a flip; unsettled counts and moves into and out of unsettled are reported. If the test fails, the proposal does not go forward as written: it comes back to Cayden with the numbers, and the 95% bands are not widened to make it pass.
+
+**Not decided here.** Whether to adopt the proposal, and whether unsettled is hidden or shown with a note. If adopted, it goes into `gates.yml` with the full rerun, with its reason there and here.
