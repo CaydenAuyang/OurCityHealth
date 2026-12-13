@@ -448,8 +448,10 @@ A thread that built none of it tried to break the pilot's steps and the bucket s
 
 - **`jev-report` is for the whole pilot.** With `--cities` it reported "8 of 8 pass" for eight chosen cities and replaced the file. It now refuses `--cities`.
 - **A city is not judged on part of its answers.** A deciding language group with readable full-text items the model has not answered does not pass, and the pilot's verdict is "not decided" (null) while unfinished cities could still decide it. A deciding language group with no validation items left after the location rule fails the city, as the pass line says; it had been skipped.
+- **Steps in the wrong order.** A report run before the full-text fetch had reached every validation item counted the missing pages as unreadable and gave a verdict. A page the fetch tried and could not read is left out and counted, as the design says; a page it has not tried leaves the city not finished. `jev-label` and `jev-report` run before `jev-select` now say so and do nothing.
 - **A reply that could not be used counts as an answer that agrees with nobody.** Leaving those items out would judge the model only on the articles it managed to answer.
 - **Weights.** The validation sample is weighted to the pool by the label each item was drawn under, as in the labeler's validation. The report had weighted by the model's own answer, which changes the figure being checked (0.29 against 0.64 in the test) and crashed when the model used a label the pool lacked. The pool is the items the location rule keeps, since the rule comes first.
+- **A language pruned after the draw.** The report stopped with a division by zero on the case that stopped `news score` on Madrid (entry above): validation rows marked with a language the panel review has since taken below the minimum. Rows are now grouped by the languages of the labeled items as they are, and validation items that are not among the labeled items stop the report and are named.
 - The report records the design it was computed under, and a test pins the cities, the rule, the seed, the sizes and the pass lines, so a change to any of them shows up in a diff.
 
 **Selection.**

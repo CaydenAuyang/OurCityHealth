@@ -250,7 +250,7 @@ def _with_text(arm: str) -> list[dict]:
     items = R.read_jsonl(JEV_DIR / f"items_{arm}.jsonl")
     if arm == "A":
         return items
-    pages = {r["item_id"]: r for r in R.read_jsonl(JEV_DIR / "pages_full.jsonl")}
+    pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
     out = []
     for it in items:
         p = pages.get(it["item_id"])
@@ -379,6 +379,8 @@ def _label(limit: float) -> None:
 
     j = _cfg()
     rcfg, price_in, price_out = _prices()
+    if not any(R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS):
+        raise SystemExit("no pilot items: run `news jev-select` first; nothing sent")
     todo: dict[str, list[dict]] = {}
     for arm in jev.ARMS:
         done = {r["item_id"] for r in _rows(JEV_DIR / f"answers_{arm}.jsonl")}
@@ -573,6 +575,9 @@ def step_jev_report(args) -> None:
             "cities out of all ten. Nothing was written."
         )
     cities = list(j["cities"])
+    items = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
+    if not items["A"]:
+        raise SystemExit("no pilot items: run `news jev-select` first. Nothing was written.")
     keep = d1_keep(cities)
     answers = {
         a: {r["item_id"]: r for r in _rows(JEV_DIR / f"answers_{a}.jsonl")} for a in jev.ARMS
@@ -581,11 +586,23 @@ def step_jev_report(args) -> None:
         a: {r["item_id"] for r in _rows(JEV_DIR / f"failed_{a}.jsonl")} - set(answers[a])
         for a in jev.ARMS
     }
-    items = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
     readable_b = {x["item_id"] for x in _with_text("B")}
+    # A page the fetch tried and could not read is left out and counted. A page it has not
+    # tried yet is neither: the city is not finished.
+    tried = {r["item_id"] for r in _rows(JEV_DIR / "pages_full.jsonl")}
     expected = {"A": {x["item_id"] for x in items["A"]}, "B": readable_b}
     fresh_text = {x["item_id"]: x for x in _with_text("C")}
     labeled = {tag: R._labeled(tag) for tag in sorted({_tag(x) for x in cities})}
+    # A validation row is weighted back to the labeled items of its language group, so it
+    # has to be one of them (as in `news score`).
+    known = {x["item_id"] for rows in labeled.values() for x in rows}
+    stray = Counter(x["city"] for x in items["A"] if x["item_id"] not in known)
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        raise SystemExit(
+            f"the pilot's validation items are not among the labeled items: {which}. The "
+            "selection and the labels must come from the same pull. Nothing was written."
+        )
     out = {}
     for city in cities:
         pool = [x for x in labeled[_tag(city)] if x["city"] == city]
@@ -593,7 +610,14 @@ def step_jev_report(args) -> None:
         lang_n = Counter(groups[x["lang"]] for x in pool)
         # The location rule comes first, so the sample is weighted to the items it keeps.
         kept_pool = [x for x in pool if x["item_id"] in keep]
-        val = [x for x in items["A"] if x["city"] == city]
+        # Rows are grouped by the languages of the labeled items as they are now, not by the
+        # group stored at the draw: a language the panel review took below the minimum folds
+        # into the small-language group, as in `news score` (DECISIONS.md, 2026-12-12).
+        val = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in items["A"]
+            if x["city"] == city
+        ]
         # Every language group that decides the city is listed, with or without validation
         # items: one that has none left after the rule fails the city, it does not vanish.
         deciding = {g for g, n in lang_n.items() if n >= v["min_language_items"]}
@@ -617,18 +641,21 @@ def step_jev_report(args) -> None:
             g["passes"] = jev.group_passes(g)
             by_lang[lang] = g
         fresh = [fresh_text.get(x["item_id"], x) for x in items["C"] if x["city"] == city]
+        not_fetched = sum(x["item_id"] not in tried for x in val)
         out[city] = {
             "validation_items": len(val),
             "full_text_readable": sum(x["item_id"] in readable_b for x in val),
+            "full_text_not_fetched": not_fetched,
             "full_text_unanswered": jev.unfinished(by_lang),
             "by_language": by_lang,
             "fresh": jev.report_fresh(fresh, answers["C"]),
-            "passes": jev.passes(by_lang),
+            "passes": jev.passes(by_lang) and not not_fetched,
         }
     versions = sorted(
         {str(r.get("model_version", ""))[:100] for a in answers.values() for r in a.values()}
     )
     passing = {c: r["passes"] for c, r in out.items()}
+    open_items = {c: r["full_text_unanswered"] + r["full_text_not_fetched"] for c, r in out.items()}
     report = {
         "method": "DECISIONS.md, News, 2026-12-12: Jev pilot",
         "design": {
@@ -647,11 +674,9 @@ def step_jev_report(args) -> None:
         # counted in arms A and B as answers that agree with nobody (jev.NO_ANSWER)
         "replies_that_could_not_be_used": {a: len(ids) for a, ids in unusable.items()},
         "cities_passing": sorted(c for c, ok in passing.items() if ok),
-        "cities_not_finished": sorted(c for c, r in out.items() if r["full_text_unanswered"]),
+        "cities_not_finished": sorted(c for c, n in open_items.items() if n),
         # None while unfinished cities could still decide it either way.
-        "pilot_passes": jev.pilot_verdict(
-            passing, {c: r["full_text_unanswered"] for c, r in out.items()}
-        ),
+        "pilot_passes": jev.pilot_verdict(passing, open_items),
         "cities": out,
     }
     tmp = REPORT.with_name(REPORT.name + ".tmp")
