@@ -885,6 +885,7 @@ def _select_inputs(tmp_path, monkeypatch, *, unflagged=()):
         lambda tag, names: [dict(r) for r in val if r["city"] in names],
     )
     monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: [dict(r) for r in val + lab])
+    monkeypatch.setattr(run_jev, "recall_items", lambda tag, names, j, client=None: [])
     return val, lab
 
 
@@ -1389,3 +1390,16 @@ def test_the_report_counts_pages_skipped_for_robots_and_does_not_wait_for_them(
     assert (total["robots_disallowed"], total["robots_rules_unreadable"]) == (3, 2)
     assert (total["robots_delay_over_limit"], total["not_tried"]) == (1, 0)
     assert rep["design"]["max_crawl_delay_seconds"] == 30
+
+
+def test_no_test_can_reach_bigquery():
+    """The cloud run of 2026-12-13 found a select test sending the real recall query (about
+    $0.23 each time) because the session had Google credentials. Tests get a stand-in."""
+    with pytest.raises(RuntimeError, match="BigQuery"):
+        R.bq_client(R.cfg())
+
+
+def test_selection_tests_draw_no_recall_items(tmp_path, monkeypatch):
+    _select_inputs(tmp_path, monkeypatch)
+    run_jev.step_jev_select(types.SimpleNamespace(cities=["lviv", "tunis"]))
+    assert R.read_jsonl(tmp_path / "items_R.jsonl") == []

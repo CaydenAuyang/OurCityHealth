@@ -17,3 +17,17 @@ def built() -> dict[str, str]:
     from och_pipeline.study import build
 
     return build.build_all()
+
+
+class _NoBigQuery:
+    def __init__(self, *a, **k):
+        raise RuntimeError("tests never reach BigQuery: pass a stand-in client")
+
+
+@pytest.fixture(autouse=True)
+def _no_bigquery(monkeypatch):
+    """A session with Google credentials must not bill a query from a test (2026-12-13: a
+    select test ran the real recall draw, about $0.23 each run)."""
+    from och_pipeline.news import bqclient
+
+    monkeypatch.setattr(bqclient, "BigQuery", _NoBigQuery)
