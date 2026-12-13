@@ -434,8 +434,14 @@ export class ScoreView {
     // On a touch screen the playhead stays where it was left; a tap on the words puts it away.
     system.addEventListener('click', (e) => {
       if (!onLines(e) && this.month !== undefined && !(e.target as Element).closest('a')) this.set(undefined);
-      // A press on a row, without a drag along it, opens the score at that stave.
-      if (onRow(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) this.goTo(staveOf(e));
+      // A press on a row, without a drag along it, opens the score at that stave: the row under the
+      // middle of the press. A row is thinner than a finger, and Chromium moves a touch's target to
+      // the row below (touch adjustment), so a tap on one row opened the next.
+      if (onRow(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) {
+        const under = document.elementFromPoint(pressed.x, pressed.y);
+        const k = under?.closest('.stave__plot') ? this.staves.findIndex((s) => s.el.contains(under)) : -1;
+        this.goTo(k >= 0 ? k : staveOf(e));
+      }
     });
 
     this.staves.forEach((s, i) => {
