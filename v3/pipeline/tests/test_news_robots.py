@@ -164,6 +164,14 @@ def test_a_crawl_delay_that_is_not_a_plain_number_is_not_a_delay(value, want):
     assert rules(EVERYONE + f"Crawl-delay: {value}\n").delay == want
 
 
+@pytest.mark.parametrize(
+    ("value", "want"), [("10s", 10.0), ("5 seconds", 5.0), ("1,5", 1.5), ("2.5sec", 2.5)]
+)
+def test_a_crawl_delay_written_with_a_unit_is_still_kept(value, want):
+    # Dropping "10s" as not a number would mean asking the site as fast as any other.
+    assert rules(EVERYONE + f"Crawl-delay: {value}\n").delay == want
+
+
 def test_the_longest_delay_holds_and_this_fetchers_own_group_decides():
     assert rules(EVERYONE + "Crawl-delay: 2\nCrawl-delay: 9\nCrawl-delay: 4\n").delay == 9
     own = EVERYONE + "Crawl-delay: 60\n\nUser-agent: OurCityHealth-validation\nCrawl-delay: 3\n"
