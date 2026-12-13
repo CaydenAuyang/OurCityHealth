@@ -17,6 +17,7 @@ key in the request's headers to whatever address the reply names.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -82,6 +83,28 @@ def http(method: str, url: str, headers: dict, body: dict | None = None) -> tupl
 
 
 Http = Callable[[str, str, dict, dict | None], tuple[int, bytes]]
+# A batch id names a file in the work folder and a path on the API: letters, digits, '_', '-'.
+_BATCH_ID = re.compile(r"[A-Za-z0-9_-]{1,200}")
+
+
+def _endpoint(cfg: Mapping) -> str:
+    """The role's batch endpoint, which must be https: every request carries the key."""
+    url = str(cfg.get("batch_endpoint") or "")
+    if not url:
+        raise ModelError(f"role {cfg.get('role')!r} has no batch_endpoint in models.yml")
+    if urllib.parse.urlsplit(url).scheme != "https" or not urllib.parse.urlsplit(url).hostname:
+        raise ModelError(f"role {cfg.get('role')!r}: the batch_endpoint must be an https address")
+    return url
+
+
+def _same_origin(url: str, endpoint: str) -> bool:
+    """Whether ``url`` is on the endpoint's own scheme, host and port: the only place the
+    key may go. A results address in a batch's status reply is the API's word, not ours."""
+    a, b = urllib.parse.urlsplit(str(url)), urllib.parse.urlsplit(endpoint)
+    try:
+        return (a.scheme, a.hostname, a.port) == (b.scheme, b.hostname, b.port)
+    except ValueError:  # a port that is not a number
+        return False
 
 
 def batch_effort(cfg: Mapping, effort: str | None = None) -> str | None:
@@ -137,8 +160,7 @@ def submit(
     """Submit the items. Returns the batch ids. Items already in a pending or collected
     batch must be left out by the caller (``pending_item_ids``). ``effort`` as in
     ``requests_for``."""
-    if not cfg.get("batch_endpoint"):
-        raise ModelError(f"role {cfg.get('role')!r} has no batch_endpoint in models.yml")
+    endpoint = _endpoint(cfg)
     # ``key_env`` can name several variables (models.yml ref_a); the first one set is used.
     key = key if key is not None else key_from_env(cfg.get("key_env"))
     if not key:
@@ -153,9 +175,7 @@ def submit(
         # the earlier ones and a rerun leaves their items out.
         for attempt in range(3):
             try:
-                status, body = http_fn(
-                    "POST", cfg["batch_endpoint"], _headers(cfg, key), {"requests": part}
-                )
+                status, body = http_fn("POST", endpoint, _headers(cfg, key), {"requests": part})
                 break
             except (urllib.error.URLError, OSError) as e:
                 if attempt == 2:
@@ -163,6 +183,12 @@ def submit(
         if status != 200:
             raise ModelError(f"batch submit HTTP {status}: {body[:300]!r}")
         b = json.loads(body)
+        if not isinstance(b.get("id"), str) or not _BATCH_ID.fullmatch(b["id"]):
+            # It names a file here: an id like "../x" would write outside the work folder.
+            raise ModelError(
+                f"batch submit: the API returned a batch id that is not letters, digits, '_' "
+                f"or '-' ({str(b.get('id'))[:40]!r}); {len(ids)} batches saved before it"
+            )
         state = {
             "id": b["id"],
             "status": b.get("processing_status"),
@@ -206,6 +232,7 @@ def collect(
     A request whose reply is missing items or failed leaves those items unlabeled; the next
     ``label`` run submits them again.
     """
+    endpoint = _endpoint(cfg)
     key = key if key is not None else key_from_env(cfg.get("key_env"))
     h = _headers(cfg, key)
     summary = {
@@ -220,13 +247,21 @@ def collect(
     for s in states(work):
         if s["collected"]:
             continue
-        status, body = http_fn("GET", f"{cfg['batch_endpoint']}/{s['id']}", h, None)
+        if not _BATCH_ID.fullmatch(str(s.get("id"))):
+            raise ModelError(f"batch state file with an unusable id: {str(s.get('id'))[:40]!r}")
+        status, body = http_fn("GET", f"{endpoint}/{s['id']}", h, None)
         if status != 200:
             raise ModelError(f"batch status HTTP {status}: {body[:300]!r}")
         b = json.loads(body)
         if b.get("processing_status") != "ended":
             summary["in_progress"] += 1
             continue
+        if not _same_origin(b.get("results_url", ""), endpoint):
+            # The key goes with this request: only to the API's own https host.
+            raise ModelError(
+                f"batch {s['id']}: the results address is not on {endpoint}'s https host; "
+                "not fetched"
+            )
         status, body = http_fn("GET", b["results_url"], h, None)
         if status != 200:
             raise ModelError(f"batch results HTTP {status}: {body[:300]!r}")

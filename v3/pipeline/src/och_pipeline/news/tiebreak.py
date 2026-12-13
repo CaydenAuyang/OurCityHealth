@@ -15,7 +15,7 @@ Pure functions: no model call, no file or network access.
   by the seed before any answer existed; each item's chance of being read.
 - ``design_weights``: the weight of each item the third model read.
 - ``agreement``: every pair's kappa, three-model alpha and the share where all three agree,
-  each on its own items and weights, with intervals from a bootstrap within strata.
+  each on its own items and weights, with intervals from a bootstrap within groups.
 - ``check_design``: the rules ``news_spec.yml`` ``tie_break`` must keep.
 """
 
@@ -38,15 +38,20 @@ def triggered(
     second: Mapping[Hashable, Mapping | None],
     fields: Sequence[str],
     allowed: Mapping[str, Iterable] | None = None,
+    items: Iterable[Hashable] = (),
 ) -> set:
     """Items where the two models that read everything do not give the same usable answer on
     any of ``fields``. A missing reply, a missing field, "unclear" or a label outside the
     field's list is not a usable answer, so it triggers: the third model must then decide, as
     it would in the full panel. ``first`` and ``second``: item -> answer row (or None). An
-    item either model lacks entirely triggers too."""
+    item either model lacks entirely triggers too.
+
+    ``items``: every item of the run. Pass it: an item that both models failed on has no row
+    in either answer file, and without the list it would not trigger (break pass,
+    2026-12-13)."""
     allowed = allowed or {}
     out = set()
-    for item in set(first) | set(second):
+    for item in set(first) | set(second) | set(items):
         a, b = first.get(item) or {}, second.get(item) or {}
         for f in fields:
             ok = None if allowed.get(f) is None else set(allowed[f])
@@ -194,7 +199,7 @@ def agreement(
     *,
     read: Iterable[Hashable],
     chance: Mapping[Hashable, float],
-    strata: Mapping[Hashable, Hashable],
+    groups: Mapping[Hashable, Hashable],
     pool: Mapping[Hashable, float] | None = None,
     draws: int = 2000,
     level: float = 0.95,
@@ -208,8 +213,14 @@ def agreement(
     all-agree share use the items it read, weighted by ``design_weights``.
 
     Intervals: percentile bootstrap, ``draws`` times, resampling items with replacement within
-    each stratum (``strata``: item -> stratum, for example its group and whether it was
-    triggered or audited), so every draw keeps the design's mix of triggered and audited items.
+    each group (``groups``: item -> its city-language group, the strata the items were drawn
+    in). Each item keeps whether it was triggered or audited and its weight, so a draw's mix
+    of triggered and audited items varies as it would in another sample.
+
+    Not within group x triggered (break pass, 2026-12-13): an item triggers when the first two
+    models disagree, so splitting by it fixes their number of disagreements in every draw.
+    Simulated (200 samples of 4 groups x 150 items), the first pair's 95% interval then held
+    the true kappa 52% of the time and the other figures 90-93%; within groups, 93-97.5%.
     Item counts are counts; ``kish_n`` gives the effective number behind each weighted figure.
     """
     if len(roles) != 3:
@@ -221,9 +232,9 @@ def agreement(
     point = _stats(answers, roles, ids, w_all, w_read, read)
     by: dict = {}
     for i in ids:
-        if i not in strata:
-            raise ValueError(f"item {i!r} has no stratum")
-        by.setdefault(strata[i], []).append(i)
+        if i not in groups:
+            raise ValueError(f"item {i!r} has no group")
+        by.setdefault(groups[i], []).append(i)
     rng = random.Random(seed)
     boot: dict = {k: [] for k in point}
     for _ in range(draws):
@@ -266,6 +277,8 @@ def check_design(spec: Mapping) -> dict:
       split unclear where the full panel breaks it.
     - The audit rate is a share, and the reads per group are at least D4's 50-item line.
     - Every effort is one the client knows.
+    - The bootstrap resamples within groups, and has draws, a seed, and the reference interval
+      level (``interval.level``).
     """
     from .models import EFFORTS  # noqa: PLC0415
 
@@ -291,4 +304,17 @@ def check_design(spec: Mapping) -> dict:
         raise ValueError("tie_break.audit.min_reads_per_group is under reference.min_pair_items")
     if not str(a.get("seed") or "").strip():
         raise ValueError("tie_break.audit.seed is empty")
+    bs = tb.get("bootstrap") or {}
+    if bs.get("strata") != "group":
+        raise ValueError(
+            "tie_break.bootstrap.strata must be group: split by triggered, every draw would keep "
+            "the first two models' disagreements fixed and the intervals would be too narrow"
+        )
+    draws = bs.get("draws")
+    if isinstance(draws, bool) or not isinstance(draws, int) or draws < 1:
+        raise ValueError("tie_break.bootstrap.draws must be a whole number of draws")
+    if float(bs.get("level", float("nan"))) != float(spec["interval"]["level"]):
+        raise ValueError("tie_break.bootstrap.level must be the reference interval level")
+    if not str(bs.get("seed") or "").strip():
+        raise ValueError("tie_break.bootstrap.seed is empty")
     return tb

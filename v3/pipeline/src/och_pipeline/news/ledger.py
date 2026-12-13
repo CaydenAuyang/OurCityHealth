@@ -13,8 +13,12 @@ low, and when it ends writes what it actually spent, which returns the rest of t
     committed = sum over leases of (spent if the lease is closed, else its whole block)
 
 A new block is granted only while committed + block <= cap. A lease left open by a run that
-died counts at its whole block until it is closed: by the next run on the same folder, from
-that folder's own journal (``close_dead``), or never, which only ever errs high.
+died counts at its whole block, and the next run on the same folder closes it at that block
+(or at its folder journal's figure if that is more; ``run_panel.close_dead_leases``). A run
+never spends past its block without a grow the line granted, so the line only ever errs high.
+
+The line sits under ``<prefix>/spend/`` in the bucket, beside the work files ``news sync``
+carries; the sync never reads or writes that folder (``store.LINES``).
 
 The object is read from the bucket, so everything in it is checked before it is used; an
 object that does not have the expected shape stops the run before anything is sent.
@@ -84,6 +88,12 @@ class BucketStore:
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def up6(usd: float) -> float:
+    """Dollars rounded UP to the line's six decimals, so what the line records is never a
+    fraction less than what a run may spend or has spent (round() can lower it by 5e-7)."""
+    return math.ceil(round(float(usd) * 1e6, 3)) / 1e6
 
 
 def _usd(v, what: str) -> float:
@@ -182,30 +192,42 @@ class SharedLine:
 
     def grow(self, lease_id: str, usd: float) -> bool:
         """Add ``usd`` to this run's block if the line has room for it. False when it has not:
-        nothing is changed then."""
+        nothing is changed then.
+
+        The block is recorded rounded up to six decimals, so the line never holds less than
+        the run may spend. Each call marks the lease with its own id (``op``): the storage
+        library retries a write whose reply was lost, and the retry then fails its
+        precondition because the first try landed; reading the mark back, the call sees its
+        change is already there and does not add the block a second time."""
         usd = float(usd)
         if not math.isfinite(usd) or usd <= 0:
             raise ValueError("a block is a positive number of dollars")
+        usd = up6(usd)
+        op = uuid.uuid4().hex
 
         def fn(doc, _exists):
-            if committed(doc) + usd > self.cap + 1e-12:
-                return None, False
             leases = [dict(x) for x in doc["leases"]]
             mine = next((x for x in leases if x["id"] == lease_id), None)
+            if mine is not None and mine.get("op") == op:
+                return None, True  # this call's write landed; its reply was lost
+            if committed(doc) + usd > self.cap + 1e-12:
+                return None, False
             if mine is None:
                 leases.append(
                     {
                         "id": lease_id,
                         "folder": self.folder,
-                        "usd": round(usd, 6),
+                        "usd": usd,
                         "spent": None,
                         "opened": self.now(),
+                        "op": op,
                     }
                 )
             elif mine.get("spent") is not None:
                 raise LineError(f"lease {lease_id} is already closed. Nothing more sent.")
             else:
-                mine["usd"] = round(float(mine["usd"]) + usd, 6)
+                mine["usd"] = up6(float(mine["usd"]) + usd)
+                mine["op"] = op
             return {**doc, "leases": leases}, True
 
         return self._change(fn)
@@ -215,7 +237,7 @@ class SharedLine:
         never spends more than its block (each request is booked within it first), so a
         larger number is an error in the caller, and is written as it is all the same:
         the line must not lose spend."""
-        spent = _usd(spent_usd, "the spend to close with")
+        spent = up6(_usd(spent_usd, "the spend to close with"))
 
         def fn(doc, _exists):
             leases = [dict(x) for x in doc["leases"]]
@@ -226,7 +248,7 @@ class SharedLine:
                 raise LineError(f"lease {lease_id} is not on line {self.line}")
             if mine.get("spent") is not None:
                 return None, None  # closed already
-            mine["spent"] = round(spent, 6)
+            mine["spent"] = spent
             mine["closed"] = self.now()
             return {**doc, "leases": leases}, None
 

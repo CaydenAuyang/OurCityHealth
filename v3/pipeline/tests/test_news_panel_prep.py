@@ -245,7 +245,7 @@ def test_panel_agreement_now_weights_alpha_as_well_as_the_pairs():
 
 def _design_case(n_groups=2, n=150, seed=11):
     rng = random.Random(seed)
-    ans, strata, groups = {}, {}, {}
+    ans, of, groups = {}, {}, {}
     for g in range(n_groups):
         ids = [f"g{g}-{k}" for k in range(n)]
         groups[g] = ids
@@ -258,19 +258,19 @@ def _design_case(n_groups=2, n=150, seed=11):
     out = T.audit(groups, trig, rate=0.1, min_reads=50, seed="aud")
     for g, ids in groups.items():
         for i in ids:
-            strata[i] = (g, i in trig)
+            of[i] = g
     seen = {i: (dict(r) if i in out["read"] else {**r, "g": None}) for i, r in ans.items()}
-    return seen, out, strata
+    return seen, out, of
 
 
 def test_the_agreement_report_uses_each_pairs_own_items_and_weights():
-    seen, out, strata = _design_case()
+    seen, out, of = _design_case()
     rep = T.agreement(
         seen,
         ["f", "a", "g"],
         read=out["read"],
         chance=out["chance"],
-        strata=strata,
+        groups=of,
         draws=200,
         seed="b",
     )
@@ -296,24 +296,22 @@ def test_the_agreement_report_uses_each_pairs_own_items_and_weights():
         ["f", "a", "g"],
         read=out["read"],
         chance=out["chance"],
-        strata=strata,
+        groups=of,
         draws=200,
         seed="b",
     )
     assert again == rep
 
 
-def test_the_agreement_report_refuses_missing_strata_and_wrong_roles():
-    seen, out, strata = _design_case(n_groups=1)
-    strata.pop(next(iter(strata)))
-    with pytest.raises(ValueError, match="stratum"):
+def test_the_agreement_report_refuses_missing_groups_and_wrong_roles():
+    seen, out, of = _design_case(n_groups=1)
+    of.pop(next(iter(of)))
+    with pytest.raises(ValueError, match="group"):
         T.agreement(
-            seen, ["f", "a", "g"], read=out["read"], chance=out["chance"], strata=strata, draws=10
+            seen, ["f", "a", "g"], read=out["read"], chance=out["chance"], groups=of, draws=10
         )
     with pytest.raises(ValueError):
-        T.agreement(
-            seen, ["f", "a"], read=out["read"], chance=out["chance"], strata=strata, draws=10
-        )
+        T.agreement(seen, ["f", "a"], read=out["read"], chance=out["chance"], groups=of, draws=10)
 
 
 def test_kish_n():
@@ -548,7 +546,9 @@ def test_a_run_sees_spend_from_another_machine_and_sends_nothing_past_the_cap(
     assert L.committed(store.doc) == pytest.approx(1.0)
 
 
-def test_the_next_run_closes_a_dead_runs_lease_from_this_folders_journal(tmp_path, monkeypatch):
+def test_the_next_run_closes_a_dead_runs_lease_at_its_block(tmp_path, monkeypatch):
+    """At its whole block, or the journal's figure if that is more (break pass: the journal
+    can lose rows the line never saw; test_news_panel_prep_break.py)."""
     _folder(tmp_path, monkeypatch)
     store = RP._line_store("x")
     line = L.SharedLine(store, "t-line", 12.0, L.folder_id(RP.PANEL_DIR))
@@ -565,8 +565,13 @@ def test_the_next_run_closes_a_dead_runs_lease_from_this_folders_journal(tmp_pat
     )
     RP.step_panel_trial(_args(role="ref_c"))
     dead = next(x for x in store.doc["leases"] if x["id"] == "dead")
-    assert dead["spent"] == pytest.approx(0.6)
+    assert dead["spent"] == pytest.approx(3.0)  # the journal's 0.6 would be less
     assert all(x["spent"] is not None for x in store.doc["leases"])
+    # A journal that shows more than the block (a reply priced above its worst case) wins.
+    line.grow("dead2", 0.5)
+    rows = [{"id": "b9", "state": "sent", "lease": "dead2", "usd": 0.5}]
+    rows.append({"id": "b9", "state": "settled", "usd": 0.7})
+    assert RP.close_dead_leases(line, rows) == [("dead2", pytest.approx(0.7))]
 
 
 def test_a_run_that_fails_halfway_still_closes_its_lease(tmp_path, monkeypatch):

@@ -13,8 +13,9 @@ of them. A run leases blocks of the line and books each request against its leas
 case in ``trial_spend.jsonl`` before it is sent; the booking is settled to what the request
 cost once its outcome is stored, so a run that dies with requests in flight leaves them
 counted at their worst case. When a run ends it writes what it spent, which gives the rest of
-its lease back; a lease left open by a run that died is closed by the next run on the same
-folder from that folder's journal. A run that stops can be started again: items already
+its lease back; a lease left open by a run that died stays counted at its whole block (the
+next run on the same folder marks it closed at that block). A run stopped halfway (Ctrl-C, an
+error) sends no request that had not started. A run that stops can be started again: items already
 answered, or failed at a cost, are not asked again; a failure that cost nothing (a refused
 request, a rate limit) is. Spend from runs that used no line (before 2026-12-14) is on no
 line: a line starts at zero.
@@ -229,14 +230,26 @@ LEASE_SHARE = 0.05
 
 
 def close_dead_leases(line, spend_rows) -> list[tuple[str, float]]:
-    """Close this folder's leases left open by runs that died, at what this folder's journal
-    says each spent (requests never settled at their worst case). Only safe while this run
-    holds the folder's lock: then no live run on the folder holds a lease."""
+    """Close this folder's leases left open by runs that died, each at its whole block, or at
+    what this folder's journal says it spent if that is more.
+
+    Not at the journal's figure alone (break pass, 2026-12-13): the journal is a local file
+    that can lose rows the line never saw. It can be deleted while the hidden folder id stays
+    (``rm work/news/panel/*``), put back from an older copy by ``news sync --pull``, or belong
+    to a copied folder that kept the same id while the first folder's run is still spending
+    inside its block. Closed from such a journal, a lease would hand back dollars that were
+    spent. A run never spends past its block without a grow the line granted, so the whole
+    block is always at least what it spent. The cost: a run killed outright leaves the unused
+    part of its block counted: at most one step of the line (``LEASE_SHARE`` of the cap) plus
+    the worst cases of about one request per worker."""
+    state = line.state()
     out = []
-    for lease in line.open_leases():
-        usd = P.lease_spend(spend_rows, lease)
-        line.close(lease, usd)
-        out.append((lease, usd))
+    for lease in state["leases"]:
+        if lease["folder"] != line.folder or lease.get("spent") is not None:
+            continue
+        usd = max(float(lease["usd"]), P.lease_spend(spend_rows, lease["id"]))
+        line.close(lease["id"], usd)
+        out.append((lease["id"], usd))
     return out
 
 
@@ -313,10 +326,13 @@ def step_panel_trial(args) -> None:
         out = _Writer()
         flags = {"budget": False}
         stop_lock = threading.Lock()
+        # Set when the run stops halfway (Ctrl-C, or an error in any request): no request that
+        # has not started is sent after it (break pass, 2026-12-13).
+        halt = threading.Event()
 
         def one(r: str, e: str, it: dict) -> None:
             with stop_lock:
-                if r in stopped or flags["budget"]:
+                if r in stopped or flags["budget"] or halt.is_set():
                     return
             client = clients[(r, e)]
             user = P.user_message(it)
@@ -324,6 +340,9 @@ def step_panel_trial(args) -> None:
             if not budget.reserve(worst):
                 with stop_lock:
                     flags["budget"] = True
+                return
+            if halt.is_set():
+                budget.settle(worst, 0.0)
                 return
             base = {
                 "item_id": it["item_id"],
@@ -427,10 +446,18 @@ def step_panel_trial(args) -> None:
                     out.add(SPEND, {"id": booking, "state": "settled", "usd": round(cost, 6)})
                 budget.settle(worst, cost)
 
+        pool = cf.ThreadPoolExecutor(max_workers=int(t.get("workers") or 6))
         try:
-            with cf.ThreadPoolExecutor(max_workers=int(t.get("workers") or 6)) as pool:
+            try:
                 for f in cf.as_completed([pool.submit(one, *task) for task in todo]):
                     f.result()
+            except BaseException:
+                # Stopped halfway: requests not started are dropped; those already sent finish
+                # and are booked. Leaving the pool without this would send every queued one.
+                halt.set()
+                pool.shutdown(wait=True, cancel_futures=True)
+                raise
+            pool.shutdown(wait=True)
         finally:
             # Gives the unused part of this run's lease back to the line. If this write fails
             # the lease stays open at its whole block until the next run on this folder.

@@ -200,9 +200,14 @@ tie_break:
     # The audit takes the first items in the order sha256("<seed>|<item_id>"): fixed by the
     # seed and the item ids alone, before any answer.
     seed: "och-v3-panel-audit-2026-12-13"
-  # Intervals for the pairs with the tie-breaker, alpha and the all-agree share: percentile
-  # bootstrap within strata (group x triggered or audited), at reference interval level.
+  # Intervals for every pair, alpha and the all-agree share: percentile bootstrap at the
+  # reference interval level, resampling items within their city-language group (the strata
+  # they were drawn in), each keeping whether it triggered or was audited and its weight.
+  # Not within group x triggered, as first written: an item triggers when Fable and Astra
+  # disagree, so that split fixes their disagreements in every draw and the intervals come
+  # out too narrow (break pass, 2026-12-13; DECISIONS.md). Fixed before any panel answer.
   bootstrap:
+    strata: group
     draws: 2000
     level: 0.95
     seed: "och-v3-panel-bootstrap-2026-12-13"
