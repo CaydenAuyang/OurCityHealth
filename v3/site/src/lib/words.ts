@@ -7,7 +7,7 @@ export const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slic
  * (the front door's story). `all` holds every city's count, this city's own included.
  */
 export const stavesElsewhere = (mine: number, all: number[]): string =>
-  all.filter((n) => n < mine).length * 2 > all.length ? 'Most cities have fewer' : 'Other cities have as many or fewer';
+  all.filter((n) => n < mine).length * 2 > all.length ? 'Most cities have fewer' : all.some((n) => n > mine) ? 'Other cities have more or fewer' : 'Other cities have as many or fewer';
 /** "a, b and c", or with another joining word: "a or b". */
 export const listOf = (items: string[], join = 'and'): string => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${join} ${items[items.length - 1]}`);
 

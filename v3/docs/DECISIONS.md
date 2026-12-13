@@ -1584,3 +1584,20 @@ Still open:
 - "Every official series for the city is past its expected update" is said when any hidden series is late. No city today has a late series and a failed one with none shown. If a refresh makes one, the sentence is wrong for the failed series.
 - London's city page lists "Search: Google searches in England" under what each voice covers, while its search is not shown. These fixes did not touch it.
 - Whether takungpao.com.hk's pages could be read was not measured here; the pages no longer say.
+
+### 2026-12-13: The design rescore's fixes, and what the break pass changed in them
+
+The design rescore of the launch fixes found the longer last step of the front door's story pushing "Choose a city" onto the small score's year labels, and asked for six smaller things. The fixes: the last step is two short sentences ("Nine staves like this one make New York's score. Most cities have fewer, each with only the voices that passed."), an issue page where both voices are hidden gives both causes in one paragraph with one link, a city page's key names searches where search is drawn, a plain issue page keeps the first screen to itself, a page voiced by one voice says why the other is not shown where it was collected, a city whose search was collected and hidden says why once the gates are frozen (London for its area, Riga because every set read zero too often), and the alignment page lists its cities A to Z.
+
+The break pass read every sentence the fixes add or remove, in both gate states, against the data. Riga's nine search sets all read zero in 43% to 78% of months, so "every set" holds; 124 of 131 cities draw fewer staves than New York with the gates open and 80 of 125 once frozen, so "most" holds. Two things changed.
+
+- **The story's fallback sentence.** Where not most cities have fewer staves, the step said "Other cities have as many or fewer". That is false whenever a city has more, and once the gates are frozen five cities draw nine staves to New York's eight. It is not said today, and a refresh that changes which city the story shows could reach it. The choice is now `stavesElsewhere` in `lib/words.ts`, with a third answer ("Other cities have more or fewer"), and a test counts the staves on every city page and checks the front door's sentence against them. The front door is the same page, byte for byte.
+- **The type check.** CI stopped on the new both-hidden test (a paragraph the compiler could not see was there). The test reads it safely.
+
+Measured, both gate states: "Choose a city" clears the year labels by 27, 37, 47, 55 and 63 px at 390x660, 1100x600, 1366x657, 390x745 and 1280x720. The five one-voice card backs that gained a paragraph fit one screen at 320x568, 390x660 and 1100x600 (the tallest, Saint Petersburg's transport, is 369 px at 320 wide). The full-height head is now on 413 issue pages (507 once frozen); the longest, Saint Petersburg's safety, ends at 504 of 568 px on a 320 px phone with the footer off the first screen.
+
+Still open:
+
+- **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
+- The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
+- No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
