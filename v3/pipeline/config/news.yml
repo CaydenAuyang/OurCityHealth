@@ -138,7 +138,9 @@ jev_pilot:
   # A local outlet places at least this share of its GDELT-located items in the city.
   recall_items_per_city: 500
   recall_min_home_share: 0.5
-  recall_cap_usd: 0.3
+  # One amount for every recall draw of the pilot together, read back from the cost log
+  # (DECISIONS.md, News, 2026-12-13: "capped at $0.50 list price for both").
+  recall_cap_usd: 0.5
   # Full text is cut at this many words (two CJK characters count as one word).
   full_text_words: 1000
   # The full-text fetch asks each site's robots.txt first and keeps the crawl delay it

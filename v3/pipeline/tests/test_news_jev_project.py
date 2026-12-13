@@ -76,13 +76,13 @@ def test_scale_counts_pages_days_and_dollars():
 
 
 def test_city_range_is_capped_by_three_voice_cities():
-    counts = {
-        "a": {"outlets_min_now": "5", "median_items_now": "1000"},
-        "b": {"outlets_min_now": "5", "median_items_now": "400"},
-        "c": {"outlets_min_now": "2", "median_items_now": "1000"},
-    }
+    today = {"a": (5, 1000.0), "b": (5, 400.0), "c": (2, 1000.0)}
+
+    def measure(city, share):  # "d" has no monthly counts
+        return None if city not in today else (today[city][0], today[city][1] * share)
+
     got = P.city_range(
-        counts,
+        measure,
         ["a", "b", "c", "d"],
         [0.5, 0.8, 0.9],
         0.5,
@@ -94,6 +94,7 @@ def test_city_range_is_capped_by_three_voice_cities():
     assert got["news_cities_range"] == [0, 2]
     assert got["three_voice_cap"] == 2 and got["three_voice_cap_coded"] == 1
     assert got["three_voices_range"] == [0, 1]
+    assert got["cities_with_monthly_counts"] == 3
 
 
 def test_recall_query_cleans_addresses_as_the_city_filter_does():

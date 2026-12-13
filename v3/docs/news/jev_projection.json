@@ -1083,7 +1083,10 @@
    "pages_per_hour_cloud": 8400.0,
    "pages_per_hour_cloud_fast": 44100,
    "pages_per_hour_note": "measured on this run, 96 workers, one request a second per site plus robots.txt crawl delays: 30,825 pages requested in about 3.7 hours of fetching (whole run, slow sites at the end included); 44,100 an hour over 9.5 minutes while about 300 sites were open. The Mac's validation fetch, without robots.txt, ran about 11,800 an hour.",
+   "pages_per_hour_source": "typed by hand in fetch_timing.json; no stored record",
    "readable_share_cloud": 0.681994,
+   "readable_share_cloud_note": "of pages whose robots.txt could be read",
+   "readable_share_cloud_all_asked": 0.651496,
    "tokens_per_full_text_answer": 2596,
    "price_per_mtok_input": 0.042
   }
@@ -1091,23 +1094,27 @@
  "city_range": {
   "jev_alone": {
    "coded_cities": 107,
+   "cities_with_monthly_counts": 107,
    "kept_share_low_mid_high": [0.112, 0.3855, 0.6303],
-   "count_checks_pass_at_low_mid_high": [0, 41, 93],
+   "count_checks_pass_at_low_mid_high": [50, 93, 101],
+   "count_rule": "refilled to the cap per outlet-month, same share for every outlet",
    "pilot_pass_share": 0.0,
-   "news_cities_range": [0, 93],
+   "news_cities_range": [0, 101],
    "three_voice_cap": 40,
    "three_voice_cap_coded": 22,
-   "three_voices_range": [0, 17]
+   "three_voices_range": [0, 20]
   },
   "d1_then_jev": {
    "coded_cities": 107,
+   "cities_with_monthly_counts": 107,
    "kept_share_low_mid_high": [0.0922, 0.2948, 0.5732],
-   "count_checks_pass_at_low_mid_high": [0, 0, 88],
+   "count_checks_pass_at_low_mid_high": [39, 84, 100],
+   "count_rule": "refilled to the cap per outlet-month, same share for every outlet",
    "pilot_pass_share": 0.0,
-   "news_cities_range": [0, 88],
+   "news_cities_range": [0, 100],
    "three_voice_cap": 40,
    "three_voice_cap_coded": 22,
-   "three_voices_range": [0, 14]
+   "three_voices_range": [0, 20]
   }
  },
  "readability_all": {
@@ -1238,6 +1245,30 @@
    "wenweipo-com": 0.9747,
    "workercn-cn": 0.6933,
    "zaxid-net": 0.9982
+  }
+ },
+ "fetch_comparison": {
+  "cloud": {
+   "pages_asked": 34080,
+   "readable": 22203,
+   "robots_disallowed": 1731,
+   "robots_unreachable": 1524,
+   "readable_share_all_asked": 0.651496,
+   "readable_share_robots_answered": 0.681994,
+   "readable_share_requested": 0.720292
+  },
+  "mac": {
+   "pages_asked": 91872,
+   "readable": 59191,
+   "readable_archive": 5917,
+   "readable_share": 0.644277,
+   "readable_share_live_only": 0.579872
+  },
+  "same_items": {
+   "items": 4719,
+   "mac_readable_share": 0.971604,
+   "mac_readable_share_live_only": 0.808434,
+   "cloud_readable_share": 0.784276
   }
  }
 }

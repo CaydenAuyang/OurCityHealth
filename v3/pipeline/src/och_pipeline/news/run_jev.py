@@ -34,6 +34,9 @@ JEV_DIR = R.WORK / "jev"
 REPORT = R.DOCS / "jev_pilot.json"
 LOCK = "label.lock"
 FETCH_LOCK = "fetch.lock"
+# One line per jev-fetch run: when it started and ended and how many page rows it wrote, so
+# the fetch rate behind the projection's days is a record, not a number typed in afterwards.
+FETCH_RUNS = "fetch_runs.jsonl"
 SPEND = "spend.jsonl"
 # Requests in flight at once, and requests between two looks at the budget. The first request
 # of a run goes alone: a reply shape the client cannot read, or a reply with no token count,
@@ -172,11 +175,37 @@ def local_outlets(city: str, panels: dict, min_home_share: float) -> list[str]:
     )
 
 
+RECALL_LABEL = "jev pilot: recall draw ("
+
+
+def _billed_usd(c: dict, label_prefix: str) -> float:
+    """List-price dollars billed so far for queries whose cost-log label starts with
+    ``label_prefix`` (refused and dry-run rows bill nothing)."""
+    from .. import bq  # noqa: PLC0415
+
+    b = c["bigquery"]
+    log = R.V3.parent / b["cost_log"]
+    if not log.exists():
+        return 0.0
+    with log.open(encoding="utf-8", newline="") as fh:
+        n = sum(
+            int(r.get("billed_bytes") or 0)
+            for r in csv.DictReader(fh)
+            if str(r.get("label", "")).startswith(label_prefix)
+        )
+    return bq.usd(n, b["usd_per_tib"])
+
+
 def recall_items(tag: str, cities: list[str], j: dict, client=None) -> list[dict]:
     """Arm R: up to ``recall_items_per_city`` articles a city from its local outlets that
     the city filter did not keep (GDELT never placed them in the city). One guarded query
-    per tag, kept in work/news/jev as a file and downloaded again only when it does not
-    cover these cities. DECISIONS.md, News, 2026-12-13."""
+    per tag, kept in work/news/jev as a file. DECISIONS.md, News, 2026-12-13.
+
+    Money (break pass, 2026-12-13: the 40 GB draw was bought ten times). ``recall_cap_usd``
+    is one amount for every recall draw of the pilot, read back from the cost log, so a
+    rerun can never buy it again past the approval. A draw already paid for left its table
+    in BigQuery: when the local file is missing or does not cover the cities, that table is
+    read back first (reading a table is not billed), and a new query is the last resort."""
     from . import sql as S  # noqa: PLC0415
     from .textprep import headline_words  # noqa: PLC0415
 
@@ -187,30 +216,49 @@ def recall_items(tag: str, cities: list[str], j: dict, client=None) -> list[dict
     panels = json.loads((R.WORK / "panels.json").read_text(encoding="utf-8"))
     pilot = sorted(x for x in j["cities"] if _tag(x) == tag)
     local = {x: local_outlets(x, panels, float(j["recall_min_home_share"])) for x in pilot}
+    need = {x for x in pilot if local[x]}
     path = JEV_DIR / f"recall_{tag}.csv.gz"
     rows = _flag_rows(path)
-    if rows is None or not {x for x in pilot if local[x]} <= {r["city"] for r in rows}:
+    if rows is None or not need <= {r["city"] for r in rows}:
         client = client or R.bq_client(c)
         dest = R.table(c, f"jev_recall_{tag}")
-        q = S.recall_sql(
-            extract_table=R.table(c, f"extract_{tag}"),
-            articles_table=R.table(c, f"articles_{tag}"),
-            local=local,
-            per_city=n,
-            seed=str(j["seed"]),
-        )
-        R.guarded(
-            client,
-            f"CREATE OR REPLACE TABLE `{dest}` AS {q}",
-            f"jev pilot: recall draw ({tag})",
-            c,
-            cap_usd=float(j["recall_cap_usd"]),
-        )
         tmp = path.with_name(path.name + ".tmp")
         tmp.parent.mkdir(parents=True, exist_ok=True)
-        client.download(dest, tmp)
-        tmp.replace(path)
-        rows = _flag_rows(path) or []
+        label = f"{RECALL_LABEL}{tag})"
+        if _billed_usd(c, label) > 0:
+            try:
+                client.download(dest, tmp)
+                tmp.replace(path)
+                rows = _flag_rows(path)
+            except Exception as e:  # any failure (table gone, no access): no usable paid table
+                print(f"the recall table of the paid draw could not be read back ({e!s:.200})")
+                rows = None
+        if rows is None or not need <= {r["city"] for r in rows}:
+            cap = float(j["recall_cap_usd"])
+            spent = _billed_usd(c, RECALL_LABEL)
+            if spent >= cap:
+                raise SystemExit(
+                    f"the recall draw's approved ${cap:.2f} (every recall query of the pilot "
+                    f"together) is spent: ${spent:.4f} billed so far at list price. A new draw "
+                    "needs a new approval from Cayden. Nothing was selected."
+                )
+            q = S.recall_sql(
+                extract_table=R.table(c, f"extract_{tag}"),
+                articles_table=R.table(c, f"articles_{tag}"),
+                local=local,
+                per_city=n,
+                seed=str(j["seed"]),
+            )
+            R.guarded(
+                client,
+                f"CREATE OR REPLACE TABLE `{dest}` AS {q}",
+                label,
+                c,
+                cap_usd=cap - spent,
+            )
+            client.download(dest, tmp)
+            tmp.replace(path)
+            rows = _flag_rows(path) or []
     names = {(k, o["id"]): o["name"] for k, v in panels.items() for o in v}
     city_names = {x.id: x.name for x in R.C.load()}
     out = []
@@ -370,13 +418,33 @@ def step_jev_fetch(args) -> None:
     if not items:
         raise SystemExit("no pilot items: run `news jev-select` first")
     with _one_run(FETCH_LOCK, "jev-fetch", "Nothing was fetched."):
-        n = fetch_all(
-            items,
-            JEV_DIR / "pages_full.jsonl",
-            workers=args.workers,
-            words=int(j["full_text_words"]),
-            robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
-        )
+        start = dt.datetime.now(dt.UTC)
+        n = 0
+        try:
+            n = fetch_all(
+                items,
+                JEV_DIR / "pages_full.jsonl",
+                workers=args.workers,
+                words=int(j["full_text_words"]),
+                robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+            )
+        finally:
+            # A run that stops halfway still recorded its rows; its time counts too. (A run
+            # killed outright writes no line, so the rate can only come out low, never high.)
+            end = dt.datetime.now(dt.UTC)
+            with (JEV_DIR / FETCH_RUNS).open("a", encoding="utf-8") as fh:
+                fh.write(
+                    json.dumps(
+                        {
+                            "started_utc": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "ended_utc": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "seconds": round((end - start).total_seconds(), 1),
+                            "pages": int(n or 0),
+                            "workers": int(args.workers),
+                        }
+                    )
+                    + "\n"
+                )
     print(f"fetched {n} pages of {len(items)}; run again to resume")
     print(dumps(fetch_counts([x["item_id"] for x in items])))
 
@@ -912,19 +980,41 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
     v = R.cfg()["validation"]
     g = R.config.load("gates")["news"]
     limits = {"min_share": g["min_share_about_city"], "max_tvd": 0.10, "max_issue_diff": 0.05}
+    all_pages = list(pages.values())
+    mac_pages = [r for t in ("all", "test") for r in R.iter_jsonl(R.WORK / f"pages_{t}.jsonl")]
     is_readable = {
         i: readable(p) for i, p in pages.items() if not p.get("skipped") == "robots_unreachable"
     }
     readable_by_city = {}
     per_city: dict[str, dict] = {}
     meta, available, caps, months = {}, {}, {}, {}
-    for tag in sorted({_tag(x) for x in cities}):
+    # Every coded city's monthly counts, for the city range (each city from its own pull).
+    coded = set()
+    for tag in ("all", "test"):
+        path = R.WORK / f"scores_{tag}.json"
+        if path.exists():
+            coded |= set(json.loads(path.read_text(encoding="utf-8")))
+    panel_outlets = {
+        cc: {o["id"] for o in outs}
+        for cc, outs in json.loads((R.WORK / "panels.json").read_text(encoding="utf-8")).items()
+    }
+    city_avail: dict[str, dict[tuple[str, str], int]] = defaultdict(dict)
+    city_cap: dict[str, int] = {}
+    for tag in sorted({_tag(x) for x in cities} | {_tag(x) for x in coded}):
         meta = json.loads((R.WORK / f"sample_{tag}.json").read_text(encoding="utf-8"))
         rows = R.read_csv_gz(R.WORK / f"monthly_{tag}.csv.gz")
         for r in rows:
+            if _tag(r["city"]) != tag:
+                continue
             if r["city"] in cities:
                 available[(r["city"], r["outlet"], r["month"])] = int(r["n_after_filter"])
-        caps.update(meta.get("caps", {}))
+            # an outlet that left the panel after the pull has no labeled items (as today)
+            if r["outlet"] in panel_outlets.get(r["city"], ()):
+                city_avail[r["city"]][(r["outlet"], r["month"])] = int(r["n_after_filter"])
+        for cc, cap in meta.get("caps", {}).items():
+            if _tag(cc) == tag:
+                caps[cc] = cap
+                city_cap[cc] = int(cap)
         first, last = meta.get("window") or (
             min(r["month"] for r in rows),
             max(r["month"] for r in rows),
@@ -979,10 +1069,14 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
         shares = P.kept_shares(d1_share, rate_c[0], rate_d[0])
         pipelines = {}
         for name in P.PIPELINES:
-            cnt = counts[name]
+            cnt = counts[name] or {"fewest_outlets_in_a_month": None, "median_items_a_month": None}
             ok_counts = (
-                cnt["fewest_outlets_in_a_month"] >= g["min_outlets_every_month"]
-                and cnt["median_items_a_month"] >= g["min_median_items_per_month"]
+                None
+                if counts[name] is None
+                else (
+                    cnt["fewest_outlets_in_a_month"] >= g["min_outlets_every_month"]
+                    and cnt["median_items_a_month"] >= g["min_median_items_per_month"]
+                )
             )
             k = ck.get(name, {})
             pipelines[name] = {
@@ -1031,15 +1125,19 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
     ]
     timing_path = JEV_DIR / "fetch_timing.json"
     timing = json.loads(timing_path.read_text("utf-8")) if timing_path.exists() else {}
-    pph = float(timing.get("pages_per_hour") or 0)
+    runs = R.read_jsonl(JEV_DIR / FETCH_RUNS)
+    measured = P.fetch_rate(runs)
+    if measured:
+        pph = measured
+        pph_source = f"{FETCH_RUNS}, {len(runs)} recorded run(s)"
+    else:
+        pph = float(timing.get("pages_per_hour") or 0)
+        pph_source = (
+            "typed by hand in fetch_timing.json; no stored record" if pph else "not recorded"
+        )
     counts_csv = {
         r["city"]: r for r in csv.DictReader((R.DOCS / "pilot_d_counts.csv").open(encoding="utf-8"))
     }
-    coded = set()
-    for tag in ("all", "test"):
-        path = R.WORK / f"scores_{tag}.json"
-        if path.exists():
-            coded |= set(json.loads(path.read_text(encoding="utf-8")))
     pools = {
         cc: {"all": int(counts_csv[cc]["items_now"]), "d1": int(counts_csv[cc]["items_d1_sample"])}
         for cc in sorted(coded)
@@ -1047,19 +1145,24 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
     }
     all_read = [k for k in is_readable.values()]
     readable_share = sum(all_read) / len(all_read) if all_read else 0.0
+    n_read = sum(readable(p) for p in all_pages)
+    readable_share_all = n_read / len(all_pages) if all_pages else 0.0
     scale = P.scale(
         pools,
         pages_per_hour=pph,
         readable_share=readable_share,
-        pages_per_hour_fast=float(timing.get("pages_per_hour_fast") or 0),
+        pages_per_hour_fast=0.0 if measured else float(timing.get("pages_per_hour_fast") or 0),
         tokens_per_answer=statistics.mean(toks) if toks else 0.0,
         price_per_mtok=price_in,
     )
     scale["inputs"] = {
         "pages_per_hour_cloud": pph,
-        "pages_per_hour_cloud_fast": timing.get("pages_per_hour_fast"),
-        "pages_per_hour_note": timing.get("note"),
+        "pages_per_hour_cloud_fast": None if measured else timing.get("pages_per_hour_fast"),
+        "pages_per_hour_note": None if measured else timing.get("note"),
+        "pages_per_hour_source": pph_source,
         "readable_share_cloud": round(readable_share, 6),
+        "readable_share_cloud_note": "of pages whose robots.txt could be read",
+        "readable_share_cloud_all_asked": round(readable_share_all, 6),
         "tokens_per_full_text_answer": round(statistics.mean(toks)) if toks else None,
         "price_per_mtok_input": price_in,
     }
@@ -1080,9 +1183,17 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
         if per_city[cc]["projection"]["d1_then_jev"]["share_of_pool_kept_and_readable"] is not None
     ]
     pass_share = sum(bool(x) for x in passing.values()) / len(passing) if passing else None
+
+    def measure(city: str, share: float):
+        if city not in city_avail or city not in city_cap:
+            return None
+        return P.uniform_counts(
+            city_avail[city], city_cap[city], months[_tag(city)], g["outlets_since"], share
+        )
+
     rng = {
         name: P.city_range(
-            counts_csv,
+            measure,
             coded,
             sh,
             pass_share,
@@ -1099,6 +1210,8 @@ def _projection(cities, items, answers, pages, labeled, keep, passing) -> dict:
         "readability_all": P.readability(
             [x for a in ("B", "C", "D") for x in items[a]], is_readable
         ),
+        # The Mac's validation fetch (work/news/pages_{tag}.jsonl), when this folder has it.
+        "fetch_comparison": P.fetch_comparison(mac_pages, all_pages) if mac_pages else None,
     }
 
 
@@ -1112,6 +1225,8 @@ def step_jev_project(args) -> None:
         raise SystemExit("jev-project covers the whole pilot and takes no --cities.")
     if not REPORT.exists():
         raise SystemExit("run `news jev-report` first: the projection uses its verdicts.")
+    from .fetch import readable  # noqa: PLC0415
+
     rep = json.loads(REPORT.read_text(encoding="utf-8"))
     cities = list(_cfg()["cities"])
     items = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
@@ -1119,6 +1234,25 @@ def step_jev_project(args) -> None:
         a: {r["item_id"]: r for r in _rows(JEV_DIR / f"answers_{a}.jsonl")} for a in jev.ARMS
     }
     pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    # The projection reads keep rates from arms C and D and the checks from arm B. On a pilot
+    # whose labeling is not finished (arm C goes last) a missing answer would read as "not
+    # about the city" (break pass, 2026-12-13). An unusable reply was asked and is not waited
+    # for; a page not fetched yet is the fetch's business, and jev-report says so.
+    failed = {a: {r["item_id"] for r in _rows(JEV_DIR / f"failed_{a}.jsonl")} for a in jev.ARMS}
+    for a in ("B", "C", "D", "R"):
+        open_n = sum(
+            1
+            for x in items[a]
+            if x["item_id"] in pages
+            and readable(pages[x["item_id"]])
+            and x["item_id"] not in answers[a]
+            and x["item_id"] not in failed[a]
+        )
+        if open_n:
+            raise SystemExit(
+                f"arm {a} has {open_n} readable page(s) with no answer yet: run "
+                "`news jev-label` until it finishes, then `news jev-report`. Nothing was written."
+            )
     labeled = {
         tag: [x for x in R._labeled(tag, cities) if x["city"] in cities]
         for tag in sorted({_tag(x) for x in cities})
@@ -1131,12 +1265,15 @@ def step_jev_project(args) -> None:
         "pilot_report_cities_not_finished": rep.get("cities_not_finished"),
         **out,
     }
-    tmp = PROJECTION.with_name(PROJECTION.name + ".tmp")
-    tmp.write_text(dumps(out), encoding="utf-8")
-    tmp.replace(PROJECTION)
-    from .jev_project import render  # noqa: PLC0415
+    from . import jev_project  # noqa: PLC0415
 
-    (R.DOCS / "JEV_PILOT.md").write_text(render(rep, out), encoding="utf-8")
+    # The page is made before either file is replaced, so a failure leaves both as they were.
+    page = jev_project.render(rep, out)
+    summary = R.DOCS / "JEV_PILOT.md"
+    for path, text in ((PROJECTION, dumps(out)), (summary, page)):
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
     print(f"wrote {PROJECTION} and JEV_PILOT.md")
 
 

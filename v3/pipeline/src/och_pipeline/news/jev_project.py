@@ -136,10 +136,20 @@ def count_checks(
 
     def rate(arm: str, outlet: str) -> float:
         city, by = rates[arm]
-        return by.get(outlet, city or 0.0)
+        return by.get(outlet, city)
 
+    # A pipeline whose keep rate is not measured (an arm with no answers) has unknown counts,
+    # not zero ones: zero would read as a failed check (break pass, 2026-12-13).
+    dropped_any = any(nd for _, nd in per.values())
+    unknown = {
+        "d1_then_jev": rates["C"][0] is None,
+        "jev_alone": rates["C"][0] is None or (dropped_any and rates["D"][0] is None),
+    }
     out = {}
     for name in ("now", *PIPELINES):
+        if unknown.get(name):
+            out[name] = None
+            continue
         series = {}
         for (outlet, month), (nk, nd) in per.items():
             n0 = nk + nd
@@ -148,7 +158,7 @@ def count_checks(
                 kept = n0
             else:
                 kept_k = nk * rate("C", outlet)
-                kept_d = nd * rate("D", outlet) if name == "jev_alone" else 0.0
+                kept_d = nd * rate("D", outlet) if name == "jev_alone" and nd else 0.0
                 kept = math.floor((kept_k + kept_d) * r_read + 0.5)
                 kept = pilot.refill(available.get((outlet, month), n0), n0, kept, cap)
             series[(outlet, month)] = kept
@@ -232,8 +242,32 @@ def scale(
     return out
 
 
+def uniform_counts(
+    available: Mapping[tuple[str, str], int],
+    cap: int,
+    months: Sequence[str],
+    since: str,
+    share: float,
+) -> tuple[int, float]:
+    """The gate's two count measures (fewest outlets in a month, median items a month) for a
+    city whose pipeline keeps ``share`` of every outlet's sampled items, refilled to the cap
+    as ``count_checks`` and ``news pilot`` do. ``available``: (outlet, month) -> articles
+    after today's filter; the sample took the smaller of the cap and what was available (with
+    ``share`` 1 this gives today's counts)."""
+    from . import build as B  # noqa: PLC0415
+
+    series = {}
+    for key, n_avail in available.items():
+        n0 = min(int(cap), int(n_avail))
+        kept = math.floor(n0 * share + 0.5)
+        series[key] = pilot.refill(int(n_avail), n0, kept, int(cap))
+    per_month = B.monthly_panel({k: {"n": v} for k, v in series.items()}, [], months)
+    m = B.gate_measures(per_month, since, 0)
+    return m["min_outlets"] or 0, m["median_items"] or 0.0
+
+
 def city_range(
-    counts: Mapping[str, Mapping[str, str]],
+    measure,
     coded: Iterable[str],
     keep_shares: Sequence[float],
     pilot_pass_share: float | None,
@@ -243,12 +277,17 @@ def city_range(
     min_median: int,
 ) -> dict:
     """A range for how many coded cities could show news under a pipeline whose kept share of
-    the labeled pool falls within ``keep_shares`` (the pilot cities' spread). The count checks
-    are approximated from today's figures: the median scales with the kept share and the
-    fewest outlets in a month is taken as unchanged (an outlet-month keeps at least one item
-    in all but the thinnest months). The low end also applies the share of pilot cities that
-    passed the pilot's own line. All three voices is capped by the cities with both official
-    and search figures."""
+    the labeled pool falls within ``keep_shares`` (the pilot cities' spread).
+
+    ``measure(city, share)`` gives the count measures (fewest outlets in a month, median items
+    a month) at that kept share, or None for a city without the figures: ``uniform_counts``
+    on the city's monthly counts, so a rerun refills each outlet-month to the cap exactly as
+    the pilot cities' own projection does (break pass, 2026-12-13: scaling today's median
+    by the share left out the refill and contradicted that projection). The same share is
+    applied to every outlet; whole outlets the cloud cannot read (New York's case) can only
+    lower it. The low end also applies the share of pilot cities that passed the pilot's
+    own line. All three voices is capped by the cities with both official and search
+    figures."""
     coded = sorted(set(coded))
     if not keep_shares:
         return {}
@@ -256,11 +295,10 @@ def city_range(
     def passing(share: float) -> list[str]:
         out = []
         for c in coded:
-            row = counts.get(c)
-            if not row:
+            got = measure(c, share)
+            if got is None:
                 continue
-            o = float(row["outlets_min_now"])
-            m = float(row["median_items_now"]) * share
+            o, m = got
             if o >= min_outlets and m >= min_median:
                 out.append(c)
         return out
@@ -276,8 +314,10 @@ def city_range(
     factor = pilot_pass_share if pilot_pass_share is not None else 1.0
     return {
         "coded_cities": len(coded),
+        "cities_with_monthly_counts": sum(measure(c, 1.0) is not None for c in coded),
         "kept_share_low_mid_high": [round(lo_share, 4), round(mid_share, 4), round(hi_share, 4)],
         "count_checks_pass_at_low_mid_high": [len(lo), len(mid), len(hi)],
+        "count_rule": "refilled to the cap per outlet-month, same share for every outlet",
         "pilot_pass_share": factor,
         "news_cities_range": [int(len(lo) * factor), len(hi)],
         "three_voice_cap": len(three_voice_cap),
@@ -289,8 +329,65 @@ def city_range(
     }
 
 
+def fetch_rate(runs: Sequence[Mapping]) -> float | None:
+    """Pages an hour over the fetch runs ``jev-fetch`` recorded (rows written, skipped pages
+    included, per hour of wall clock)."""
+    secs = sum(float(r.get("seconds") or 0) for r in runs)
+    pages = sum(int(r.get("pages") or 0) for r in runs)
+    return round(pages / secs * 3600, 1) if secs > 0 else None
+
+
+def fetch_comparison(mac_pages: Iterable[Mapping], cloud_pages: Iterable[Mapping]) -> dict:
+    """The cloud's pilot fetch against the Mac's validation fetch, with each share's
+    denominator named. The Mac read without robots.txt and took Internet Archive copies; the
+    cloud honored robots.txt and cannot reach the Archive. On the items both fetched, the
+    Mac's share is also given on live pages only, so the Archive's part of the gap shows."""
+    from .fetch import readable  # noqa: PLC0415
+
+    def share(a: int, b: int) -> float | None:
+        return round(a / b, 6) if b else None
+
+    mac = {r["item_id"]: r for r in mac_pages}
+    cloud = {r["item_id"]: r for r in cloud_pages}
+    c_read = {i for i, p in cloud.items() if readable(p)}
+    c_dis = sum(p.get("skipped") == "robots" for p in cloud.values())
+    c_unr = sum(p.get("skipped") == "robots_unreachable" for p in cloud.values())
+    c_skip = sum(bool(p.get("skipped")) for p in cloud.values())
+    m_read = {i for i, p in mac.items() if readable(p)}
+    m_live = {i for i in m_read if mac[i].get("source") == "live"}
+    both = set(mac) & set(cloud)
+    return {
+        "cloud": {
+            "pages_asked": len(cloud),
+            "readable": len(c_read),
+            "robots_disallowed": c_dis,
+            "robots_unreachable": c_unr,
+            "readable_share_all_asked": share(len(c_read), len(cloud)),
+            "readable_share_robots_answered": share(len(c_read), len(cloud) - c_unr),
+            "readable_share_requested": share(len(c_read), len(cloud) - c_skip),
+        },
+        "mac": {
+            "pages_asked": len(mac),
+            "readable": len(m_read),
+            "readable_archive": len(m_read) - len(m_live),
+            "readable_share": share(len(m_read), len(mac)),
+            "readable_share_live_only": share(len(m_live), len(mac)),
+        },
+        "same_items": {
+            "items": len(both),
+            "mac_readable_share": share(len(both & m_read), len(both)),
+            "mac_readable_share_live_only": share(len(both & m_live), len(both)),
+            "cloud_readable_share": share(len(both & c_read), len(both)),
+        },
+    }
+
+
 def _pct(x) -> str:
     return "n/a" if x is None else f"{100 * float(x):.1f}%"
+
+
+def _na(x) -> str:
+    return "n/a" if x is None else str(x)
 
 
 def _yn(x) -> str:
@@ -366,19 +463,22 @@ def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
                 f"{_pct(x['share_about_city_items_dropped_coders'])} | {_yn(x['topic_mix_check'])}"
                 f" ({'n/a' if tv is None else f'{tv:.3f}'}, "
                 f"{'n/a' if mi is None else f'{mi:.3f}'}) | "
-                f"{cc['fewest_outlets_in_a_month']} | {cc['median_items_a_month']} | "
+                f"{_na(cc['fewest_outlets_in_a_month'])} | {_na(cc['median_items_a_month'])} | "
                 f"{_yn(cc['pass'])} |"
             )
     s = projection["scale"]
+    inp = s["inputs"]
     lines += [
         "",
         "## Scale: every coded city, once",
         "",
-        f"Inputs: {s['inputs']['pages_per_hour_cloud']:.0f} pages an hour from the cloud "
-        f"({s['inputs'].get('pages_per_hour_note') or ''}), readable share "
-        f"{_pct(s['inputs']['readable_share_cloud'])}, "
-        f"{s['inputs']['tokens_per_full_text_answer']} input tokens a full-text answer at "
-        f"${s['inputs']['price_per_mtok_input']} a million.",
+        f"Inputs: {inp['pages_per_hour_cloud']:.0f} pages an hour from the cloud (source: "
+        f"{inp.get('pages_per_hour_source') or 'not recorded'}; "
+        f"{inp.get('pages_per_hour_note') or ''}), readable share "
+        f"{_pct(inp['readable_share_cloud'])} of pages whose robots.txt could be read "
+        f"({_pct(inp.get('readable_share_cloud_all_asked'))} of all pages asked), "
+        f"{inp['tokens_per_full_text_answer']} input tokens a full-text answer at "
+        f"${inp['price_per_mtok_input']} a million.",
         "",
         "| Pipeline | Cities | Pages to fetch | Fetch days (whole-run rate) | Fetch days (rate "
         "while many sites were open) | Readable pages | Jev dollars |",
@@ -395,13 +495,16 @@ def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
         "",
         "## Readable against unreadable pages",
         "",
-        f"All pilot pages asked for: {ra['pages_asked']:,}, readable {_pct(ra['readable_share'])}. "
+        "Pages of arms B, C and D whose site's robots.txt could be read (pages refused by "
+        f"robots.txt count as unreadable): {ra['pages_asked']:,}, readable "
+        f"{_pct(ra['readable_share'])}. "
         f"Outlet mix distance between readable and unreadable pages: {ra['outlet_mix_distance']}; "
         f"topic mix distance (headline labels): {ra['topic_mix_distance']}. "
         f"Outlets that read nothing (10 or more pages asked): "
         f"{', '.join(ra['outlets_reading_nothing']) or 'none'}.",
         "",
-        "| City | Readable share | Outlet mix distance | Topic mix distance |",
+        "| City | Readable share (robots.txt could be read) | Outlet mix distance | Topic mix "
+        "distance |",
         "| :-- | --: | --: | --: |",
     ]
     for c in cities:
@@ -410,6 +513,30 @@ def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
             f"| {c} | {_pct(r['readable_share'])} | {r['outlet_mix_distance']} | "
             f"{r['topic_mix_distance']} |"
         )
+    fc = projection.get("fetch_comparison")
+    if fc:
+        cl, mc, sm = fc["cloud"], fc["mac"], fc["same_items"]
+        lines += [
+            "",
+            "## Cloud fetch against the Mac's",
+            "",
+            f"Cloud (robots.txt honored, no Internet Archive): {cl['pages_asked']:,} pages "
+            f"asked, {_pct(cl['readable_share_all_asked'])} readable; "
+            f"{_pct(cl['readable_share_robots_answered'])} of the pages whose robots.txt could "
+            f"be read; {_pct(cl['readable_share_requested'])} of the pages actually requested "
+            f"({cl['robots_disallowed']:,} refused by robots.txt, {cl['robots_unreachable']:,} "
+            "with robots.txt unreachable).",
+            "",
+            f"Mac (validation fetch, no robots.txt, Internet Archive copies): "
+            f"{mc['pages_asked']:,} pages, {_pct(mc['readable_share'])} readable, "
+            f"{_pct(mc['readable_share_live_only'])} from the live site "
+            f"({mc['readable_archive']:,} Archive copies). Different pages from the cloud's.",
+            "",
+            f"Same items, fetched by both: {sm['items']:,}. Mac {_pct(sm['mac_readable_share'])}"
+            f" ({_pct(sm['mac_readable_share_live_only'])} live only), cloud "
+            f"{_pct(sm['cloud_readable_share'])}. These items were drawn from pages the Mac "
+            "had read, so the Mac's share here is high by construction.",
+        ]
     lines += ["", "## How many cities could show news", ""]
     for name in PIPELINES:
         g = projection["city_range"].get(name) or {}
@@ -419,7 +546,8 @@ def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
             f"- {name}: {g['news_cities_range'][0]} to {g['news_cities_range'][1]} of "
             f"{g['coded_cities']} coded cities could show news (kept share low/mid/high "
             f"{g['kept_share_low_mid_high']}; count checks pass at those shares: "
-            f"{g['count_checks_pass_at_low_mid_high']}; low end times the pilot's pass share "
+            f"{g['count_checks_pass_at_low_mid_high']}, refilled to the cap per outlet-month "
+            f"as in the city projection; low end times the pilot's pass share "
             f"{g['pilot_pass_share']}). All three voices: {g['three_voices_range'][0]} to "
             f"{g['three_voices_range'][1]}, capped by {g['three_voice_cap']} cities with "
             f"official and search figures ({g['three_voice_cap_coded']} of them coded)."
@@ -431,8 +559,10 @@ def render(report: Mapping, projection: Mapping) -> str:  # noqa: PLR0915
         "- The coders read about 90 words, so they are a weak reference for whether a whole "
         "article is about the city. No human labels exist yet.",
         "- The count checks are projected from keep rates measured on samples, refilled to the "
-        "cap as `news pilot` does; they are an estimate, not a draw. The city range "
-        "approximates the count checks from today's figures.",
+        "cap as `news pilot` does; they are an estimate, not a draw. The city range applies "
+        "one kept share to every outlet of a city, so outlets the cloud cannot read at all "
+        "(New York's main outlet) make it optimistic; the city table above does not have "
+        "that problem.",
         "- Pages the cloud could not read include sites that refuse cloud addresses; the Mac "
         "reads some of them, and the Internet Archive cannot be reached from the cloud.",
         "- Fetch days assume this run's measured rate holds for a larger set of sites; sites "

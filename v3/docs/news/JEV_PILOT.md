@@ -63,7 +63,7 @@ Kept share: of the city's labeled pool, among pages Jev could read (and, after t
 
 ## Scale: every coded city, once
 
-Inputs: 8400 pages an hour from the cloud (measured on this run, 96 workers, one request a second per site plus robots.txt crawl delays: 30,825 pages requested in about 3.7 hours of fetching (whole run, slow sites at the end included); 44,100 an hour over 9.5 minutes while about 300 sites were open. The Mac's validation fetch, without robots.txt, ran about 11,800 an hour.), readable share 68.2%, 2596 input tokens a full-text answer at $0.042 a million.
+Inputs: 8400 pages an hour from the cloud (source: typed by hand in fetch_timing.json; no stored record; measured on this run, 96 workers, one request a second per site plus robots.txt crawl delays: 30,825 pages requested in about 3.7 hours of fetching (whole run, slow sites at the end included); 44,100 an hour over 9.5 minutes while about 300 sites were open. The Mac's validation fetch, without robots.txt, ran about 11,800 an hour.), readable share 68.2% of pages whose robots.txt could be read (65.1% of all pages asked), 2596 input tokens a full-text answer at $0.042 a million.
 
 | Pipeline | Cities | Pages to fetch | Fetch days (whole-run rate) | Fetch days (rate while many sites were open) | Readable pages | Jev dollars |
 | :-- | --: | --: | --: | --: | --: | --: |
@@ -72,9 +72,9 @@ Inputs: 8400 pages an hour from the cloud (measured on this run, 96 workers, one
 
 ## Readable against unreadable pages
 
-All pilot pages asked for: 28,556, readable 68.2%. Outlet mix distance between readable and unreadable pages: 0.811916; topic mix distance (headline labels): 0.079338. Outlets that read nothing (10 or more pages asked): 032-ua, agara-co-jp, baidu-com, brooklyneagle-com, cityam-com, diario-mx, galinfo-com-ua, hket-com, inmediahk-net, mingpao-com, nytimes-nyregion, silive-com, sohu-com, takungpao-com-hk.
+Pages of arms B, C and D whose site's robots.txt could be read (pages refused by robots.txt count as unreadable): 28,556, readable 68.2%. Outlet mix distance between readable and unreadable pages: 0.811916; topic mix distance (headline labels): 0.079338. Outlets that read nothing (10 or more pages asked): 032-ua, agara-co-jp, baidu-com, brooklyneagle-com, cityam-com, diario-mx, galinfo-com-ua, hket-com, inmediahk-net, mingpao-com, nytimes-nyregion, silive-com, sohu-com, takungpao-com-hk.
 
-| City | Readable share | Outlet mix distance | Topic mix distance |
+| City | Readable share (robots.txt could be read) | Outlet mix distance | Topic mix distance |
 | :-- | --: | --: | --: |
 | new-york | 48.0% | 0.918688 | 0.089357 |
 | london | 89.0% | 0.92284 | 0.246648 |
@@ -87,14 +87,22 @@ All pilot pages asked for: 28,556, readable 68.2%. Outlet mix distance between r
 | sao-paulo | 89.8% | 0.682412 | 0.127464 |
 | tokyo | 60.2% | 0.696706 | 0.11971 |
 
+## Cloud fetch against the Mac's
+
+Cloud (robots.txt honored, no Internet Archive): 34,080 pages asked, 65.1% readable; 68.2% of the pages whose robots.txt could be read; 72.0% of the pages actually requested (1,731 refused by robots.txt, 1,524 with robots.txt unreachable).
+
+Mac (validation fetch, no robots.txt, Internet Archive copies): 91,872 pages, 64.4% readable, 58.0% from the live site (5,917 Archive copies). Different pages from the cloud's.
+
+Same items, fetched by both: 4,719. Mac 97.2% (80.8% live only), cloud 78.4%. These items were drawn from pages the Mac had read, so the Mac's share here is high by construction.
+
 ## How many cities could show news
 
-- jev_alone: 0 to 93 of 107 coded cities could show news (kept share low/mid/high [0.112, 0.3855, 0.6303]; count checks pass at those shares: [0, 41, 93]; low end times the pilot's pass share 0.0). All three voices: 0 to 17, capped by 40 cities with official and search figures (22 of them coded).
-- d1_then_jev: 0 to 88 of 107 coded cities could show news (kept share low/mid/high [0.0922, 0.2948, 0.5732]; count checks pass at those shares: [0, 0, 88]; low end times the pilot's pass share 0.0). All three voices: 0 to 14, capped by 40 cities with official and search figures (22 of them coded).
+- jev_alone: 0 to 101 of 107 coded cities could show news (kept share low/mid/high [0.112, 0.3855, 0.6303]; count checks pass at those shares: [50, 93, 101], refilled to the cap per outlet-month as in the city projection; low end times the pilot's pass share 0.0). All three voices: 0 to 20, capped by 40 cities with official and search figures (22 of them coded).
+- d1_then_jev: 0 to 100 of 107 coded cities could show news (kept share low/mid/high [0.0922, 0.2948, 0.5732]; count checks pass at those shares: [39, 84, 100], refilled to the cap per outlet-month as in the city projection; low end times the pilot's pass share 0.0). All three voices: 0 to 20, capped by 40 cities with official and search figures (22 of them coded).
 
 ## Limits
 
 - The coders read about 90 words, so they are a weak reference for whether a whole article is about the city. No human labels exist yet.
-- The count checks are projected from keep rates measured on samples, refilled to the cap as `news pilot` does; they are an estimate, not a draw. The city range approximates the count checks from today's figures.
+- The count checks are projected from keep rates measured on samples, refilled to the cap as `news pilot` does; they are an estimate, not a draw. The city range applies one kept share to every outlet of a city, so outlets the cloud cannot read at all (New York's main outlet) make it optimistic; the city table above does not have that problem.
 - Pages the cloud could not read include sites that refuse cloud addresses; the Mac reads some of them, and the Internet Archive cannot be reached from the cloud.
 - Fetch days assume this run's measured rate holds for a larger set of sites; sites with long crawl delays bound the time from below whatever the rate.
