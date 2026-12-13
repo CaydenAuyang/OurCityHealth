@@ -7,6 +7,7 @@ import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
 import { loadMethods, loadStatus, type StatusCell } from '../../lib/data';
 import { periodLabel } from '../../lib/format';
+import { listOf } from '../../lib/words';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const s = loadStatus();
@@ -15,7 +16,6 @@ const full = (c: (typeof s.cities)[number]) => c.city.issues.some((i) => i.news?
 s.cities.sort((a, b) => Number(full(b)) - Number(full(a)) || a.city.name.localeCompare(b.city.name));
 const issues = s.cities[0]?.city.issues.map((i) => ({ id: i.id, name: i.name })) ?? [];
 const stale = [...s.cities.map((c) => ({ c, page: true })), ...s.unlisted.map((c) => ({ c, page: false }))].flatMap(({ c, page }) => c.official.filter((x) => x.stale).map((x) => ({ c, x, page })));
-const listFmt = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 const day = (t: { text: string }) => {
   const [y, mo, d] = t.text.split('-').map(Number);
   return d ? `${Number(d)} ${periodLabel(`${y}-${String(mo).padStart(2, '0')}`)}` : periodLabel(t.text);
@@ -78,7 +78,7 @@ const keyed = ['shown', 'open', 'unrun', 'hidden', 'stale', 'none'].filter((k) =
       </figure>
       {s.unlisted.length > 0 && (
         <p class="pg-note" data-unlisted>
-          Not on the site: {listFmt.format(s.unlisted.map((c) => c.city.name))}. Figures were collected for {s.unlisted.length === 1 ? 'this city' : 'these cities'}, but no voice there both passes its checks and is up to date, so {s.unlisted.length === 1 ? 'it has' : 'they have'} no page. Any late official series {s.unlisted.length === 1 ? 'it has is' : 'they have are'} listed below.
+          Not on the site: {listOf(s.unlisted.map((c) => c.city.name))}. Figures were collected for {s.unlisted.length === 1 ? 'this city' : 'these cities'}, but no voice there both passes its checks and is up to date, so {s.unlisted.length === 1 ? 'it has' : 'they have'} no page. Any late official series {s.unlisted.length === 1 ? 'it has is' : 'they have are'} listed below.
         </p>
       )}
     </section>

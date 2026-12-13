@@ -135,3 +135,49 @@ test('the alignment page gives its key first and lists every city it holds, each
   const firstCity = await page.locator(`#${hrefs[0]}`).evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
   expect(keyTop).toBeLessThan(firstCity);
 });
+
+// The launch wording check of the number audit (2026-12-13): every sentence true with today's data.
+test.describe('launch wording', () => {
+  test('Status never calls a news check that has not run "still open", and gives it a key of its own', async ({ page }) => {
+    await page.goto('/status/');
+    const unrun = CITIES.filter((c) => {
+      const n = voice('news', c.id);
+      return n && !n.published && n.gate?.checks?.some((k: { passes: boolean }) => !k.passes) && !n.gate.checks.some((k: { passes: boolean; measured?: unknown }) => !k.passes && k.measured != null);
+    });
+    const newsCell = (id: string) => page.locator('.st-table tbody tr', { has: page.locator(`th a[href$="/${id}/"]`) }).locator('td').nth(-2).locator('.st');
+    for (const c of unrun) await expect(newsCell(c.id)).toHaveText('Not shown: a check not yet run');
+    if (unrun.length) await expect(page.locator('.st-key .st--unrun')).toHaveText('Not shown: a check not yet run');
+  });
+
+  test('a city whose checked sample left out some outlets names them where the check is described', async ({ request }) => {
+    const left = CITIES.filter((c) => {
+      const n = voice('news', c.id);
+      const by = has(`validation/${c.id}.json`) ? read(`validation/${c.id}.json`).sample?.by_outlet : undefined;
+      return n?.published && by && n.panel.outlets.some((o: { id: string }) => !(by[o.id] > 0));
+    });
+    for (const c of left) {
+      const n = voice('news', c.id);
+      const by = read(`validation/${c.id}.json`).sample.by_outlet;
+      const missing = n.panel.outlets.filter((o: { id: string }) => !(by[o.id] > 0)).map((o: { name: string }) => o.name);
+      const page = text(await (await request.get(`/${c.id}/`)).text());
+      for (const name of missing) expect(page, c.id).toContain(name);
+      expect(page, c.id).toContain('could read none from');
+    }
+  });
+
+  test('an issue page describes only the voices it draws, and the limits page says the terms were drafted by a model', async ({ request }) => {
+    for (const c of CITIES.slice(0, 40)) {
+      for (const i of ISSUES) {
+        const res = await request.get(`/${c.id}/${i.id}/`);
+        if (!res.ok()) continue;
+        const desc = (await res.text()).match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+        if (!drawn('news', c.id, i.id)) expect(desc, `${c.id}/${i.id}`).not.toContain('local news coverage');
+        if (!drawn('search', c.id, i.id)) expect(desc, `${c.id}/${i.id}`).not.toContain('search interest');
+      }
+    }
+    const limits = text(await (await request.get('/limits/')).text());
+    expect(limits).toContain('drafted with a language model');
+    expect(limits).not.toContain('averages several downloads');
+    for (const p of ['/methods/', '/about/']) expect(text(await (await request.get(p)).text())).not.toContain('before any city was scored');
+  });
+});

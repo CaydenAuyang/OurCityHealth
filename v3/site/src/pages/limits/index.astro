@@ -50,9 +50,9 @@ const pull = m.newsPull;
             ) : (
               'News is shown for a city only where its stories are mostly about the city itself, estimated from a checked sample weighted to the city’s mix of outlets.'
             )}{' '}
-            The check reads only stories whose pages could be fetched, so an outlet whose pages could not be read is not covered by it; the city’s pages name any such outlet.{' '}
             A story is collected for a city when the news record places any location from the story inside the city, so a passing mention is enough and many of the stories collected are about something else. It is worst in capitals and business centres, where most of the stories collected come from outlets that cover the whole country.
           </li>
+          <li>The about-the-city check reads only stories whose pages could be fetched, so it does not cover an outlet none of whose pages could be read. The city’s pages name any such outlet.</li>
         </ul>
       </div>
     </section>

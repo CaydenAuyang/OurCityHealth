@@ -56,7 +56,9 @@ const view = (issue: IssueVM) => {
   const loneReading = lone && attentionReading(lone, issue.about);
   // Named for the issue, as its page is: with one voice on every stave, "In the news" alone would give every stave's link the same words.
   const loneTitle = lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : undefined;
-  return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone: loneReading ? lone : undefined, loneReading, loneTitle, play: JSON.stringify(voices.map((v) => v.play)) };
+  // Elsewhere a stave with no official figure is named for the voices it draws, and no others (number audit F5).
+  const attTitle = drawnAtt.length === 2 ? 'In the news and in search' : drawnAtt[0]?.kind === 'news' ? 'In the news' : drawnAtt[0] ? 'In search' : 'No figures shown';
+  return { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone: loneReading ? lone : undefined, loneReading, loneTitle, attTitle, play: JSON.stringify(voices.map((v) => v.play)) };
 };
 // The issue list's own order in every city. An issue with nothing to draw takes no row: the
 // key above the staves names it in words (pages/[city]/index.astro).
@@ -78,7 +80,7 @@ const rows = issues.map(view);
     </div>
     {
       rows.map((row, n) => {
-        const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone, loneReading, loneTitle, play } = row;
+        const { issue, voices, closed, gaps, latestGap, o, unchecked, heard, lone, loneReading, loneTitle, attTitle, play } = row;
         return (
           <div class="stave" data-stave={issue.id} data-voices={play} data-reveal style={`--k:${n + 1}`}>
             <div class="stave__back" aria-hidden="true" />
@@ -106,7 +108,7 @@ const rows = issues.map(view);
               <p class="stave__issue">{issue.name}</p>
               <div class="stave__body">
               <h3 class="stave__title">
-                <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : (loneTitle ?? 'In the news and in search')}</a>
+                <a href={`${base}/${city.id}/${issue.id}/`}>{o ? <Traced t={o.titleT} /> : issue.officialMissing ? <Traced t={issue.officialMissing.title} /> : (loneTitle ?? attTitle)}</a>
               </h3>
               <div class="stave__open" data-open>
                 <p class="stave__scale" aria-hidden="true">

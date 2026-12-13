@@ -446,7 +446,7 @@ test.describe('/limits/ on news that is not about the city', () => {
     const words = await item.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
     const pull = METHODS.news_pull;
     const line = Math.round(METHODS.gates.news.min_share_about_city * 100);
-    expect(words.startsWith(`News is shown for a city only where at least ${line}% of a checked sample of its stories is about the city itself, and ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached that. `)).toBe(true);
+    expect(words.startsWith(`News is shown for a city only where at least ${line}% of its stories are about the city itself, estimated from a checked sample weighted to the city’s mix of outlets, and ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached that. `)).toBe(true);
     expect(words).toMatch(/a passing mention is enough/);
     // Cayden asked for the cause in two or three sentences.
     expect(words.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(3);
