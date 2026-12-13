@@ -195,7 +195,7 @@ for (const path of PAGES) {
 
 for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
   test.describe(`${path} score`, () => {
-    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }) => {
+    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }, info) => {
       await page.goto(path);
       const score = page.locator('.score--open');
       await expect(score).toHaveCount(1);
@@ -206,9 +206,26 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
       await expect(page.getByText('No figures here yet')).toHaveCount(0);
       await expect(page.locator('.key__rest a')).toHaveCount(9 - staves);
       await expect(page.locator('.card, [data-flip]')).toHaveCount(0);
-      // Every stave's field starts and ends at the same x: one shared axis.
-      const edges = await score.locator('.stave__field').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
-      expect(new Set(edges.map((e) => e.join())).size).toBe(1);
+      // Every row's field starts and ends at the same x: one shared axis. The open staves share one
+      // axis too. On a desktop it is the rows' own; on a phone the open chart runs from the gutter to
+      // the rows' right edge, so it carries its own first and last year.
+      const edges = (sel: string) => score.locator(sel).evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
+      const rows = await edges('.stave__plot .stave__field');
+      const open = await edges('.stave__open .stave__field');
+      expect(rows).toHaveLength(staves);
+      expect(open).toHaveLength(staves);
+      expect(new Set(rows.map((e) => e.join())).size).toBe(1);
+      expect(new Set(open.map((e) => e.join())).size).toBe(1);
+      if (info.project.name === 'phone') {
+        expect(open[0]![1]).toBe(rows[0]![1]);
+        expect(open[0]![0]).toBeLessThan(rows[0]![0]);
+        const years = score.locator('.stave__years').first();
+        await expect(years.locator('span')).toHaveCount(2);
+        expect(await years.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+      } else {
+        expect(open[0]!.join()).toBe(rows[0]!.join());
+        expect(await score.locator('.stave__years').first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
+      }
     });
 
     test('no WebGL on a plain load', async ({ page }) => {
@@ -331,6 +348,27 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
     }
   });
 }
+
+// On a phone the open stave is wider than the rows (it runs from the gutter), so a finger on it is
+// read against its own width: its middle is the middle of the time axis, not a third of the way.
+test('/new-york/ on a phone: a finger on the open stave reads the month under it on that stave', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'the open stave is wider than the rows on a phone');
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const stave = page.locator('.score--open .stave').nth(1);
+  await stave.evaluate(async (el) => {
+    el.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  const open = (await stave.locator('.stave__open .stave__field').boundingBox())!;
+  const row = (await stave.locator('.stave__plot .stave__field').boundingBox())!;
+  expect(open.x).toBeLessThan(row.x - 20);
+  const play = () => page.locator('[style*="--play"]').first().evaluate((el) => Number((el as HTMLElement).style.getPropertyValue('--play')));
+  for (const at of [0.5, 0.1, 0.9]) {
+    await page.touchscreen.tap(open.x + open.width * at, open.y + open.height / 2);
+    expect(Math.abs((await play()) - at), `a finger ${at * 100}% along the open stave`).toBeLessThan(0.02);
+  }
+});
 
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
@@ -1454,6 +1492,12 @@ test.describe('shell', () => {
       await page.goto(from, { waitUntil: 'load' });
       await page.waitForTimeout(1200);
       const a = page.locator(link).first();
+      // On a phone the footer's city list is folded under "Show every city".
+      if (link.startsWith('footer') && !(await a.isVisible())) {
+        const all = page.locator('[data-cities-all]');
+        await all.scrollIntoViewIfNeeded();
+        await all.click();
+      }
       await a.scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);
       await a.click();
@@ -1480,6 +1524,92 @@ test.describe('shell', () => {
     expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
     await page.keyboard.press('Escape');
     await expect(folded ? menu : opener).toBeFocused();
+  });
+
+  // On a phone the footer's city index is folded under a find field: 131 rows in the large serif
+  // were six screens at the foot of every page.
+  test('on a phone the footer folds the city index under a find field, and unfolds it in place', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    await page.goto('/new-york/housing/');
+    const foot = page.locator('#cities');
+    const list = page.locator('#cities-list');
+    const all = page.locator('[data-cities-all]');
+    await all.scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-cities-q]')).toBeVisible();
+    await expect(list).toBeHidden();
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    // Folded, the whole footer is under two screens.
+    const tall = await page.locator('footer').evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    expect(tall).toBeLessThan(2);
+    await all.click();
+    await expect(all).toHaveAttribute('aria-expanded', 'true');
+    await expect(all).toHaveText('Fold the list');
+    await expect(list).toBeVisible();
+    const rows = await list.locator('a').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [Math.round(r.left), r.height]));
+    expect(rows.length).toBeGreaterThanOrEqual(CITY_COUNT);
+    // Two columns of finger-height rows, inside the window.
+    expect(new Set(rows.map((r) => r[0])).size).toBe(2);
+    for (const r of rows) expect(r[1]).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await all.click();
+    await expect(list).toBeHidden();
+    await expect(foot).toBeVisible();
+  });
+
+  test('on a phone the find field narrows the list as you type, says when nothing matches, and Enter opens the first city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/rankings/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    // Two letters find names with a word that starts with them, never a match inside a country.
+    await q.fill('yo');
+    const two = await shown();
+    expect(two).toContain('/new-york/');
+    const names = await page.locator('#cities-list li:not([hidden]) .cities__name').allInnerTexts();
+    for (const n of names) expect(n.toLowerCase().split(/[\s,.()'’-]+/).some((w) => w.startsWith('yo')), n).toBe(true);
+    await expect(page.locator('#cities-list')).toBeVisible();
+    // Accents and case do not matter.
+    await q.fill('NEW Y');
+    expect(await shown()).toContain('/new-york/');
+    await q.fill('zzzq');
+    expect(await shown()).toEqual([]);
+    const none = page.locator('[data-cities-none]');
+    await expect(none).toBeVisible();
+    await expect(none.locator('a')).toHaveAttribute('href', '/find/');
+    await q.fill('');
+    await expect(none).toBeHidden();
+    expect((await shown()).length).toBeGreaterThanOrEqual(CITY_COUNT);
+    await q.fill('new york');
+    await q.press('Enter');
+    await page.waitForURL('**/new-york/');
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('on a phone without script the find field is hidden and the link unfolds the whole index', async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 660 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/about/');
+    await expect(page.locator('[data-cities-q]')).toBeHidden();
+    await expect(page.locator('#cities-list')).toBeHidden();
+    await page.locator('[data-cities-all]').click();
+    await expect(page.locator('#cities-list')).toBeVisible();
+    expect(await page.locator('#cities-list a:visible').count()).toBeGreaterThanOrEqual(CITY_COUNT);
+    // The masthead's links stay inside the window at the narrowest phone.
+    await page.setViewportSize({ width: 320, height: 568 });
+    const right = await page.locator('.mast__nav a').evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().right)));
+    expect(right).toBeLessThanOrEqual(320);
+    await context.close();
+  });
+
+  test('on a desktop the city index is not folded and has no find field', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a desktop width');
+    await page.goto('/about/');
+    await expect(page.locator('[data-cities-q]')).toBeHidden();
+    await expect(page.locator('[data-cities-all]')).toBeHidden();
+    await page.locator('#cities-list').scrollIntoViewIfNeeded();
+    await expect(page.locator('#cities-list')).toBeVisible();
   });
 
   // Both states: in preview every city has a page; once the gates are frozen a city with nothing

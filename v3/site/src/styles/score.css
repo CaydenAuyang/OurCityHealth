@@ -652,12 +652,15 @@ html:has(.score--open) {
     bottom: 0;
     padding-inline: 0.3rem;
   }
-  /* The measure's name opens its issue page: its target reaches into the space above and below it,
-     so a finger finds it, and nothing moves. */
+  /* The measure's name opens its issue page: its target reaches into the held name's own padding
+     above and below it (44 px in all), so a finger finds it, and the link's box does not move. */
   .stave__title a {
-    display: inline-block;
-    padding-block: 0.8rem;
-    margin-block: -0.8rem;
+    position: relative;
+  }
+  .stave__title a::before {
+    content: '';
+    position: absolute;
+    inset: -1rem 0 -0.6rem;
   }
   /* Each stave's words are followed by the next stave at once. Held to the window's height, an
      opening left a third of a screen empty under shorter words, and the key above the first stave
