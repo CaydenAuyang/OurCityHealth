@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { stavesElsewhere } from '../src/lib/words';
 
 // The design review of the search build (2026-12-13, art-direction/search-pages/REVIEW.md): each
 // "done when" of the fixes that went in, read against the data, never against a list of cities.
@@ -219,6 +220,28 @@ test.describe('launch wording, break pass', () => {
     expect(WORDS.indexOf(said![1].toLowerCase()), `${city!.name}'s page draws ${staves} staves`).toBe(staves);
     // The small score beside the words has a row for each stave, the open one included, and no empty row.
     expect((front.match(/class="story__row[ "]/g) ?? []).length + 1).toBe(staves);
+  });
+
+  test('the story compares its city with the others only as far as the stave counts go', async ({ request }) => {
+    // "Most cities have fewer" when more than half do. Otherwise "as many or fewer" only while no city has more.
+    expect(stavesElsewhere(8, [1, 2, 3, 8, 9])).toBe('Most cities have fewer');
+    expect(stavesElsewhere(4, [1, 2, 4, 4, 4])).toBe('Other cities have as many or fewer');
+    expect(stavesElsewhere(4, [1, 2, 4, 8, 9])).toBe('Other cities have more or fewer');
+    // And the front door says what the city pages draw: the staves are counted on every city page that is there.
+    const counts: number[] = [];
+    let mine = -1;
+    const front = text(await (await request.get('/')).text()).replace(/&#39;/g, "'");
+    const named = front.match(/staves like this one make (.+?)'s score\. ([^,.]+), each with only the voices that passed\./);
+    expect(named, 'the story sets its city beside the others').not.toBeNull();
+    for (const c of CITIES) {
+      const res = await request.get(`/${c.id}/`);
+      if (res.status() !== 200) continue;
+      const n = new Set((await res.text()).match(/data-stave="[^"]+"/g) ?? []).size;
+      counts.push(n);
+      if (c.name === named![1]) mine = n;
+    }
+    expect(mine, named![1]).toBeGreaterThan(0);
+    expect(named![2]).toBe(stavesElsewhere(mine, counts));
   });
 
   test('a page for an issue with no official measure never says official figures are yet to come', async ({ request }) => {
