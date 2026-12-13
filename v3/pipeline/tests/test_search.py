@@ -390,3 +390,177 @@ def test_the_validator_catches_search_published_past_its_gate(data_dir, tmp_path
     assert any(
         f"search/{path.name}#/categories/{cat}: published while sparse" in p for p in problems
     )
+
+
+# ---------------------------------------------------------------- monthly pulls (option B)
+LATER = MONTHS + ["2007-01"]
+
+
+def _add_pulls(raw, job, label, months, whens, value=lambda ji, ci, mi, pull: "50"):
+    rows = []
+    for pull, when in enumerate(whens):
+        rel = f"{job['id']}/{when[:10]}-{len(months)}.csv"
+        data = [
+            (m, [value(0, ci, mi, pull) for ci in range(len(job["items"]))])
+            for mi, m in enumerate(months)
+        ]
+        (raw / rel).parent.mkdir(parents=True, exist_ok=True)
+        (raw / rel).write_text(_csv(job["items"], label, data), encoding="utf-8")
+        rows.append([job["id"], rel, when, "x", label, "ok", ""])
+    with (raw / "manifest.csv").open("a", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerows(rows)
+
+
+def test_pulls_of_two_windows_are_never_averaged(tokyo_raw):
+    """Each month every request is pulled again over a range one month longer. A city is built
+    from the newest window in which all its shared requests have enough pulls, and never from
+    a mix: before, two windows in one request stopped the build ("pulls cover different
+    months"), and averaging them would mix two scalings of the index."""
+    area, jobs, raw = tokyo_raw
+    before = json.loads(B.build_all(raw)["tokyo"])
+    a, b = sorted(jobs, key=lambda j: j["request"])
+    _add_pulls(raw, a, "Tokyo", LATER, ["2027-02-04T10:00:00Z", "2027-02-05T11:00:00Z"], _value)
+    # only request A has the new window: the city stays on the old one, unchanged
+    assert json.loads(B.build_all(raw)["tokyo"]) == before
+    # one pull of B in the new window is not enough either
+    _add_pulls(raw, b, "Tokyo", LATER, ["2027-02-04T12:00:00Z"], _value)
+    assert json.loads(B.build_all(raw)["tokyo"]) == before
+    _add_pulls(raw, b, "Tokyo", LATER, ["2027-02-05T13:00:00Z"], _value)
+    after = json.loads(B.build_all(raw)["tokyo"])
+    assert after["months"] == LATER
+    assert after["method"]["date_range"] == "2004-01-01 2007-01-31"
+    assert before["method"]["date_range"] == "2004-01-01 2006-12-31"
+    assert after["method"]["retrieved_between"] == ["2027-02-04", "2027-02-05"]
+    assert all("2027-02-0" in p for p in after["provenance"]["inputs"])
+
+
+def test_a_sets_own_request_counts_only_in_the_citys_window(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    solo = next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == "S-safety"
+    )
+    # the set's own request has two pulls, but only in a newer window than the shared ones
+    _add_pulls(raw, solo, "Tokyo", LATER, ["2027-02-04T10:00:00Z", "2027-02-05T11:00:00Z"])
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert doc["months"] == MONTHS
+    assert doc["categories"]["safety"]["index_request"] == "A"
+
+
+def test_roll_moves_the_range_forward_and_only_forward(tmp_path, monkeypatch):
+    import datetime as dt
+
+    folder = tmp_path / "search"
+    shutil.copytree(C.SEARCH_DIR, folder)
+    pulls = folder / "pulls.yml"
+    monkeypatch.setattr(C, "SEARCH_DIR", folder)
+    monkeypatch.setattr(cli, "PULLS", pulls)
+    monkeypatch.setattr(cli, "PLAN", tmp_path / "plan.json")
+    C.pulls.cache_clear()
+    before = pulls.read_text(encoding="utf-8")
+    try:
+        assert cli.roll("2026-12", today=dt.date(2027, 1, 3)) == "2004-01-01 2026-12-31"
+        text = pulls.read_text(encoding="utf-8")
+        assert 'date_range: "2004-01-01 2026-12-31"' in text
+        # every other line, comments included, is left as it was
+        assert text.replace("2026-12-31", "2026-11-30") == before
+        plan = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
+        assert plan["date_range"] == "2004-01-01 2026-12-31"
+        assert all("2026-12-31" in j["url"] for j in plan["jobs"])
+        # job ids hang on the terms alone, so a request keeps its id from month to month
+        assert {j["id"] for j in plan["jobs"]} == {
+            j["id"]
+            for j in json.loads((C.INPUTS_DIR / "plan.json").read_text(encoding="utf-8"))["jobs"]
+        }
+        with pytest.raises(ValueError, match="has not ended"):
+            cli.roll("2027-01", today=dt.date(2027, 1, 31))
+        with pytest.raises(ValueError, match="does not move back"):
+            cli.roll("2026-10", today=dt.date(2027, 1, 3))
+        with pytest.raises(ValueError, match="YYYY-MM"):
+            cli.roll("2026-13", today=dt.date(2027, 1, 3))
+        with pytest.raises(ValueError, match="YYYY-MM"):
+            cli.roll("", today=dt.date(2027, 1, 3))
+        assert cli.roll("2026-12", today=dt.date(2027, 1, 3)) == "2004-01-01 2026-12-31"
+    finally:
+        C.pulls.cache_clear()
+
+
+def test_due_jobs_counts_only_pulls_of_the_plans_window(tmp_path):
+    import subprocess
+    import sys
+
+    job = {"id": "XX_A_1", "phase": "share", "priority": 1}
+    plan = {
+        "date_range": "2004-01-01 2026-10-31",
+        "pulls_target": 3,
+        "pulls_min": 2,
+        "min_hours_between_pulls": 20,
+        "jobs": [job],
+    }
+    root = tmp_path / "pipeline"
+    raw = root / "inputs/search/raw"
+    (raw / "XX_A_1").mkdir(parents=True)
+    (root / "inputs/search/plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    rows = []
+    for i, (last, when) in enumerate(
+        [
+            ("2026-09", "2026-10-07T00:00:00Z"),
+            ("2026-09", "2026-10-08T00:00:00Z"),
+            ("2026-10", "2026-11-03T00:00:00Z"),
+            (None, "2026-11-04T00:00:00Z"),
+        ]
+    ):
+        rel = f"XX_A_1/{i}.csv"
+        body = "Month,a: (X)\n2004-01,5\n" + (f"{last},7\n" if last else "")
+        (raw / rel).write_text("Category: All categories\n\n" + body, encoding="utf-8")
+        rows.append(["XX_A_1", rel, when, "x", "X", "ok", ""])
+    with (raw / "manifest.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(B.MANIFEST_FIELDS)
+        w.writerows(rows)
+    tool = Path(__file__).resolve().parents[1] / "tools/trends/due_jobs.py"
+    shutil.copy(tool, tmp_path / "due_jobs.py")
+
+    def due(min_only):
+        env = {"OCH_PULLS_MIN_ONLY": "1"} if min_only else {}
+        return subprocess.run(
+            [sys.executable, "-I", str(tmp_path / "due_jobs.py"), str(root), "0"],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
+        ).stdout.split()
+
+    # two old-window pulls do not count; one of this window does, and the last pull is days old
+    assert due(min_only=True) == ["XX_A_1"]
+    with (raw / "manifest.csv").open("a", newline="", encoding="utf-8") as fh:
+        (raw / "XX_A_1/9.csv").write_text("Month,a: (X)\n2026-10,7\n", encoding="utf-8")
+        csv.writer(fh).writerow(
+            ["XX_A_1", "XX_A_1/9.csv", "2026-11-05T00:00:00Z", "x", "X", "ok", ""]
+        )
+    # two pulls in the window: done for the monthly job, still due for a third otherwise
+    assert due(min_only=True) == []
+    assert due(min_only=False) == ["XX_A_1"]
+
+
+def test_an_empty_staged_folder_stops_the_build(staged_copy):
+    """With nothing staged the build went on and dropped search from every page, silently."""
+    for f in staged_copy.glob("*.json"):
+        f.unlink()
+    with pytest.raises(ValueError, match="holds no files"):
+        _assemble()
+
+
+def test_methods_states_the_search_pull():
+    data = Path(__file__).resolve().parents[2] / "data"
+    m = json.loads((data / "methods.json").read_text(encoding="utf-8"))
+    sp = m["search_pull"]
+    staged = {
+        p.stem: json.loads(p.read_text(encoding="utf-8")) for p in C.STAGED_DIR.glob("*.json")
+    }
+    assert sp["cities_matched"] == len(staged)
+    assert sp["published"] == sorted(c for c, d in staged.items() if d["published"])
+    assert sp["cities_published"] == len(sp["published"])
+    assert sp["window"] == [
+        min(d["months"][0] for d in staged.values()),
+        max(d["months"][-1] for d in staged.values()),
+    ]

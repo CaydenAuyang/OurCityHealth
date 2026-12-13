@@ -876,6 +876,8 @@ def build_all() -> dict[str, str]:
     docs["methods.json"] = build_methods(ctx)
     if pulled_news["summary"] is not None:
         docs["methods.json"]["news_pull"] = pulled_news["summary"]
+    if pulled_search["summary"] is not None:
+        docs["methods.json"]["search_pull"] = pulled_search["summary"]
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()
     manifest = {

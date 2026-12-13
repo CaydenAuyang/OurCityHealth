@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The monthly Google Trends job for v3 search. install_monthly.sh fills in @HOME@ and
+     @SCRIPT@ and loads it into the signed-in user's session (Ego Lite needs that session). It
+     runs every hour; a run that finds nothing to do ends at once. launchd runs a missed hour
+     when the Mac wakes. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ourcityhealth.search-monthly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>@SCRIPT@</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:@HOME@/.local/bin</string>
+    <key>HOME</key>
+    <string>@HOME@</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>@HOME@/Library/Logs/och-search-monthly.out</string>
+  <key>StandardErrorPath</key>
+  <string>@HOME@/Library/Logs/och-search-monthly.out</string>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>

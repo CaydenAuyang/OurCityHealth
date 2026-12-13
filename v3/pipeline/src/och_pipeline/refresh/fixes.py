@@ -171,6 +171,22 @@ CATALOGUE: tuple[Fix, ...] = (
         claude=True,
     ),
     Fix(
+        "search",
+        r"search pulls have not reached v3",
+        "Last month's Google Trends pulls have not reached v3. They run on your Mac (an hourly "
+        "background job, `tools/trends/monthly.sh`), so either the Mac was off or asleep most "
+        "of the month, or Google blocked it every time it tried.",
+        "Search still shows its last figures, and hides itself at the next monthly refresh "
+        "unless new pulls arrive before then.",
+        (
+            "Leave the Mac on and awake, signed in, for two days: the job pulls by itself when "
+            "it can, and it needs two pulls of each request at least 20 hours apart.",
+            "If the issue is still open after that, open the OurCityHealth project and ask "
+            "Claude to check the Mac's search job and its log.",
+        ),
+        claude=True,
+    ),
+    Fix(
         "publish",
         r"not permitted to create or approve pull requests",
         "GitHub would not let the run open its data pull request.",

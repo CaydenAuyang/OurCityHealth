@@ -545,3 +545,29 @@ def test_a_rerun_pushes_to_a_branch_of_its_own():
     """Re-run all jobs keeps the run id, so the data branch also carries the attempt number."""
     wf = (runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text()
     assert 'branch="refresh/data-$version-run${{ github.run_id }}-${{ github.run_attempt }}"' in wf
+
+
+# ------------------------------------------------------------------ search on the Mac
+def _staged_search(tmp_path, last):
+    folder = tmp_path / "staged"
+    folder.mkdir(parents=True)
+    (folder / "tokyo.json").write_text(json.dumps({"months": ["2004-01", last]}))
+    return folder
+
+
+def test_search_catching_up_is_not_a_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, "0 of 3 jobs have 3 pulls in 2026-12\n"))
+    # On 3 January the Mac is pulling December: search is a month behind and that is normal.
+    s = runner.run_search("2027-01-03", _staged_search(tmp_path, "2026-11"))
+    assert s["outcome"] == "skipped" and "2026-11" in s["summary"]
+    # On 3 February it is still November: last month's pulls never came, open an issue
+    s = runner.run_search("2027-02-03", _staged_search(tmp_path / "b", "2026-11"))
+    assert s["outcome"] == "failed"
+    fix = fixes.lookup("search", s["log"])
+    assert "Mac" in fix.broke and fix.claude
+
+
+def test_no_staged_search_fails_the_search_step(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, ""))
+    (tmp_path / "staged").mkdir()
+    assert runner.run_search("2027-01-03", tmp_path / "staged")["outcome"] == "failed"

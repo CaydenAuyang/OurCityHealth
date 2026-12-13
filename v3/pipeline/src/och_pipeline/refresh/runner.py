@@ -222,16 +222,50 @@ def run_news(as_of: str) -> dict:
     )
 
 
-def run_search() -> dict:
-    # Google Trends refuses cloud addresses, so pulls run on Cayden's Mac (Thread 6). The
-    # search voice keeps its last figures and hides itself once past its expected update.
+def search_latest(staged: Path | None = None) -> str | None:
+    """The newest month any staged search file covers, or None when nothing is staged."""
+    from ..search import config as search_config
+
+    folder = staged or search_config.STAGED_DIR
+    last = [json.loads(f.read_text(encoding="utf-8"))["months"][-1] for f in folder.glob("*.json")]
+    return max(last) if last else None
+
+
+def _month_no(month: str) -> int:
+    y, m = (int(x) for x in month[:7].split("-"))
+    return y * 12 + m - 1
+
+
+# The Mac job pulls the month before the run's month from the 3rd on, so on a refresh day
+# search is normally one month behind and catching up. Two months behind means last month's
+# pulls never reached v3 (the Mac was off or Google blocked it all month): search still shows,
+# and hides at the next refresh unless new pulls arrive.
+SEARCH_BEHIND_MONTHS = 2
+
+
+def run_search(as_of: str, staged: Path | None = None) -> dict:
+    # Google Trends refuses cloud addresses, so pulls run on Cayden's Mac: an hourly launchd job
+    # (tools/trends/monthly.sh) pulls, rebuilds and merges its own data pull request. This step
+    # only checks that its pulls are arriving.
+    latest = search_latest(staged)
     code, log = sh("search", "status")
-    first = log.strip().splitlines()[0] if log.strip() else ""
+    plan = log.strip().splitlines()[0] if log.strip() else ""
+    if latest is None:
+        return step("search", "failed", "no search is staged in v3/pipeline/staged/search/", log)
+    behind = _month_no(as_of) - _month_no(latest)
+    if behind > SEARCH_BEHIND_MONTHS:
+        return step(
+            "search",
+            "failed",
+            f"search ends in {latest}, {behind} months before this run: the Mac job's pulls "
+            "have not reached v3",
+            f"search pulls have not reached v3; newest month {latest}; plan: {plan}\n{log}",
+        )
     return step(
         "search",
         "skipped",
-        "not run in GitHub Actions: Google Trends refuses cloud addresses; pulls run on the "
-        f"Mac and reach v3 through the search branch. Pull plan: {first}",
+        f"not run in GitHub Actions (Google Trends refuses cloud addresses); the Mac job pulls "
+        f"and merges its own pull request. Newest month {latest}. Pull plan: {plan}",
     )
 
 
@@ -264,7 +298,7 @@ def run(today: dt.date) -> dict:
     steps = [step("release", "updated", f"as_of {as_of}, data version {version}")]
     steps.append(run_official())
     steps.append(run_news(as_of))
-    steps.append(run_search())
+    steps.append(run_search(as_of))
 
     state = load_state()
     state["last_run"] = as_of
