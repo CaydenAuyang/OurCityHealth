@@ -561,6 +561,35 @@ Still open:
 - Not exercised: a real site (the pass asked only `archive.org/robots.txt`, once), https on the direct path (the local servers spoke http), the Mac's working files. Why addresses stored with escapes were readable less often in the news thread's count (53.7% against 64.7%) is not explained by anything found here: such an address is sent exactly as stored.
 - As before this change, and left: `jev-fetch` stops with a raw error on a pages file row that is not JSON or has no `item_id`, and on an item with no publication date.
 
+### 2026-12-13: Jev pilot changes from Cayden, written before any result
+
+Cayden changed the running Jev pilot on 2026-12-13 (1:18, 1:22 and 1:24 PM ET). This entry is written before any pilot result has been computed or looked at. At the time of writing, arm A (headline, summary and opening) had been answered for the 3,707 coded items D1 keeps and a few hundred full-text answers had come back; none had been compared with the coders. Spend stays inside the $4.50 he approved (the code's $10 cap stays). Nothing is published and no gate moves.
+
+**D1 is a comparison, not a filter.** The location pilot found D1 drops about 13% of the articles the coders call about the city, and an article can be about the city when another place is named first (a comparison, an example). So:
+
+- Arms A and B now hold every coded validation item of the ten cities, including those D1 drops. Each item carries whether D1 keeps it.
+- The pass line for a city (kappa 0.61 per category with at least 10 reference items, in every deciding language group, on full text; about-city agreement with the coders' majority at least the coders' pairwise agreement) is judged on all coded items, weighted to the city's whole labeled pool. The same figures on the D1-kept items, weighted to the D1-kept pool (the design of 2026-12-12), are reported beside it as a comparison. The pilot still passes at 8 of 10 cities.
+- Arm C is unchanged: 2,000 items a city drawn from the labeled items D1 keeps, seed 20261212.
+
+**Arm D (new): what D1 drops.** Up to 500 items a city, a seeded draw (same seed, salted "D") from the labeled items D1 drops, excluding coded items, read in full text. Reported: how many Jev calls mainly about the city, per city and language group.
+
+**Arm R (new): recall, articles GDELT never placed in the city.** Up to 500 items a city from the city's local outlets: articles in the panel pull (BigQuery table `extract_{tag}`, every article of a panel outlet in the window) that the city filter did not keep (not in `articles_{tag}`), with an article-shaped address, one per cleaned address, a seeded draw (FARM_FINGERPRINT of seed, city and address). A local outlet is one with at least half of its GDELT-located items in the city, counted from the discovery table (`pair` rows against `any` rows over the whole window). The draw is one guarded query per tag, dry run first, capped at $0.50 list price for both; its cost goes in the cost log. Reported: how many Jev calls mainly about the city, per city. These articles have no headline label, so arm R answers only the recall question.
+
+**Projection (reported, not a gate).** For each pilot city, two pipelines side by side:
+
+1. Jev alone on the whole pull: an article builds the news line when Jev calls it mainly about the city.
+2. D1 first, then Jev: the same, among the articles D1 keeps.
+
+For each: the share of the labeled pool kept (from arm C for D1-kept items and arm D for D1-dropped items, weighted by D1's kept share of the pool); the 85% check, the dropped-items check and the topic-mix check (0.10 total, 0.05 per issue), computed with `news pilot`'s own functions on the coded items read in full text, with the coders' majority as the reference; the two count checks (outlets every month, median items a month) on the kept items, projected per outlet and month from the labeled pool with each outlet's measured keep rate (the city's rate where an outlet has fewer than 20 answered items), refilled to the outlet-month cap as `news pilot` does; and fetch days and Jev dollars to run that pipeline on the labeled pools of all coded cities, from the cloud fetch's measured rate, the measured readable share, and measured tokens per answer. D1 stays in the method only if it saves real cost without dropping real city coverage; that call is Cayden's, from these figures.
+
+**Readability bias.** For every page the pilot asked for, readable against not readable, compared by outlet and by the headline labeler's category (total variation distance per city), with outlets that read nothing listed.
+
+**City range.** An honest range for how many coded cities could show news under each pipeline, and how many could show all three voices, capped by the cities that already have both official and search figures in `v3/data`.
+
+**Limits stated now.** The coders read about 90 words, not the article, so they are a weak reference for whether a full article is about the city (Cayden's methods spec, finding 2). The about-city question stays as it was asked in arm A (mainly about the city, somewhere else, unclear); the three-way mainly/partly/not question of the methods spec is for the next run, so the pilot's answers are comparable across arms. Human gold labels do not exist yet; nothing here is scored against them.
+
+**Code.** `jev-select` writes arms D and R and the D1 mark; `jev-fetch` reads arms B, C, D and R with the same robots.txt and crawl-delay rules; `jev-label` answers arms A and B first, then D and R, then C; `jev-report` adds the comparison, the projection, the readability comparison and the range. The streaming readers (a cloud session ran out of memory reading every city's labels) change no row.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
