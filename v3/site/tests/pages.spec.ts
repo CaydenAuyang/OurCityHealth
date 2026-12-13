@@ -14,7 +14,8 @@ const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-
 // City pages where news or search is drawn, so the playhead has their figures to read.
 const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
 // A city with official figures only and nothing recent enough to draw.
-const NO_LINE = '/ankara/';
+// Ankara gained search (2026-12-12), so it has a line; Gaziantep is official-only with none.
+const NO_LINE = '/gaziantep/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
@@ -340,7 +341,7 @@ test.describe('official figures only', () => {
     expect(await sofar.locator('.sofar__item').count()).toBeGreaterThanOrEqual(1);
     // Every figure listed goes to its issue page and is traced.
     for (const item of await sofar.locator('.sofar__item').all()) {
-      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/ankara\/[a-z_]+\/$/);
+      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/gaziantep\/[a-z_]+\/$/);
       expect(await item.locator('.reading [data-trace]').count()).toBeGreaterThanOrEqual(1);
     }
     await page.locator('.cityhead__down').click();
@@ -385,7 +386,7 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
-    await page.goto('/ankara/safety/', { waitUntil: 'networkidle' });
+    await page.goto('/gaziantep/safety/', { waitUntil: 'networkidle' });
     await expect(page.locator('#chart-h')).toHaveText('Every figure collected');
     await expect(page.locator('.chart')).toHaveCount(0);
     await expect(page.locator('.ihead__line')).toHaveCount(0);
@@ -1343,7 +1344,7 @@ test.describe('shell', () => {
     ['/new-york/housing/', 'nav.crumbs a', '/new-york/'],
     ['/new-york/', 'a.mast__home', '/'],
     ['/paris/', '.key__rest a', /^\/paris\/[a-z_]+\/$/],
-    ['/ankara/', '.sofar__title a', /^\/ankara\/[a-z_]+\/$/],
+    ['/gaziantep/', '.sofar__title a', /^\/gaziantep\/[a-z_]+\/$/],
   ] as const) {
     test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
       const errors: string[] = [];
