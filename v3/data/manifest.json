@@ -34,16 +34,16 @@
  },
  "files": {
   "alignment.json": {
-   "sha256": "45a65e6d11735c3be1ad04c59d67749f6197ae84080396e4908e28f44665e393",
-   "bytes": 739742
+   "sha256": "0bfde9425afd4e2ba17886ad859107b803c13e4cd19b5e89d2eb2d52f321c654",
+   "bytes": 739752
   },
   "baseline.json": {
    "sha256": "0f26bb27b8c72d48b860b28c582517f9ec08c7c60da99415aa3e333ecda59f75",
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "1cf09e53381e2b149f83a74fbadba946f4db3038b7ddb3e308d1c9f8d38f224b",
-   "bytes": 198763
+   "sha256": "b6462e44288e0c9891d6107692956014c05a5fcb0d4418c02376581d63bc680d",
+   "bytes": 198753
   },
   "gaps/adana.json": {
    "sha256": "cfed2d27ff6b71cb1ce1a98cce498f625f671379dee7aa872e11924a42c9ef90",
@@ -330,8 +330,8 @@
    "bytes": 2219
   },
   "gaps/sofia.json": {
-   "sha256": "2554d04bfee71415fed7df21ad9edbc4d5ef0395b6a81b751865e979b2b1b58a",
-   "bytes": 6869
+   "sha256": "017337fb1fa6019bf32cf841d38971b5af82b425634aa674915e87ad23cde113",
+   "bytes": 6875
   },
   "gaps/tokyo.json": {
    "sha256": "80b4120d8fa11c610fd53843eed9ed792b452e94cee3f19591e25c1cfa0ebe04",
@@ -1806,8 +1806,8 @@
    "bytes": 180579
   },
   "official/new-york/education.json": {
-   "sha256": "93e0023b3b52c88ff621fb6f7a56e6921e8c1fa709e8273ba62cfe46838d7938",
-   "bytes": 15111
+   "sha256": "b40c5ef5b30a7b0b3a594f2f93506ebed3c2e6084b1729cf4bda67512825243a",
+   "bytes": 15113
   },
   "official/new-york/environment.json": {
    "sha256": "9780b8ab6718f44c10535cf48065ff2bfbba8c490bd30654350091d3e316d28e",
@@ -2282,8 +2282,8 @@
    "bytes": 4689
   },
   "official/sofia/safety.json": {
-   "sha256": "f17e82ed9ce47993a22c0b78d256ff8803ae692a53dc55ad9714912ceb09a4b5",
-   "bytes": 6533
+   "sha256": "5c1801eeb53d018c44cd1c94345dd1373684318cb36d79d9a262aa06c1d63b31",
+   "bytes": 4365
   },
   "official/sofia/transport.json": {
    "sha256": "cf94c676d73882dce11dc80dbc351e487a994f7a1a79234e99004d90ec6c800e",
@@ -2834,8 +2834,8 @@
    "bytes": 86194
   },
   "status.json": {
-   "sha256": "db693df03a217c2ff853299adac036ec114f36c4634ee7ba959cdab8bbc12672",
-   "bytes": 186795
+   "sha256": "a9d4f996b55e8d341e837d7ea22b68d7c39d0f890319424b2efca38c0c91b005",
+   "bytes": 186802
   },
   "validation/hong-kong.json": {
    "sha256": "9290cf95f52e9ef119e2ad2bea7cc129b63f7e0a7d2847c550160d460c340352",

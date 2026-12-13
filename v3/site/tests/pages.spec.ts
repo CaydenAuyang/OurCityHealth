@@ -2181,3 +2181,30 @@ test.describe('sitemap and share pictures', () => {
     for (const c of cards) expect(`${c.title} ${c.sub ?? ''}`, c.name).not.toMatch(/\d/);
   });
 });
+
+test.describe('count words', () => {
+  // Second break pass on PR 67 (2026-12-13), from the design reviewer's launch rescore: two murder
+  // question pages said "it was 1 deaths". A count of exactly 1 takes the singular unit on every page.
+  const PLURAL = 'deaths|offenses|offences|accidents|casualties|complaints|crimes|days|households|incidents|notifications|people|weeks|years';
+  const ONE = new RegExp(`(?<![\\d.,])1 (${PLURAL})\\b`);
+  const pages = (dir: URL): URL[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+      d.isDirectory() ? pages(new URL(`${d.name}/`, dir)) : d.name === 'index.html' ? [new URL(d.name, dir)] : [],
+    );
+  const visible = (html: string) =>
+    html
+      .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .replace(/\s+/g, ' ');
+
+  test('a count of 1 takes the singular unit on every page', () => {
+    const all = pages(new URL('../dist/', import.meta.url));
+    expect(all.length).toBeGreaterThan(1000);
+    const hits = all.flatMap((u) => {
+      const m = visible(readFileSync(u, 'utf8')).match(new RegExp(`.{0,40}${ONE.source}.{0,20}`));
+      return m ? [`${u.pathname.split('/dist/')[1]}: ${m[0]}`] : [];
+    });
+    expect(hits).toEqual([]);
+  });
+});

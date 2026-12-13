@@ -132,6 +132,9 @@ const split = (parts: Part[]): { fig?: Part; rest: Part[] } => (typeof parts[0] 
 const attention = [issue.news, issue.search].filter((a) => !!a);
 // Something to draw since the score begins. Without it there is no chart, and the figures collected are listed as they are.
 const drawable = drawnVoices.length > 0;
+// A line is also not drawn when the figures since the score begins never change (it would have no
+// shape). Then the page says so, rather than that there are no recent figures.
+const level = !drawable && !!o && o.components.some((k) => k.trend.filter((p) => p.t >= win.t0 && p.t <= win.t1).length >= 2);
 // Table rows: one for each period that has a stored value, newest first. Where a line is drawn
 // the table covers the same months as the chart; where none can be, it lists every figure collected.
 const periods = new Set<number>();
@@ -323,7 +326,7 @@ const whyNews = `${base}/limits/#about-the-city`;
       (drawable || o) && (
     <section class="block" aria-labelledby="chart-h" data-reveal>
       <h2 id="chart-h">{!drawable ? 'Every figure collected' : alone ? 'The figure over time' : lone ? (lone.kind === 'news' ? 'Coverage over time' : 'Searches over time') : 'The voices over time'}</h2>
-      {drawable ? <IssueChart issue={issue} t0={win.t0} t1={win.t1} /> : <p class="block__lede">A line needs at least two figures since the score begins. There are none that recent here yet, so nothing is drawn.</p>}
+      {drawable ? <IssueChart issue={issue} t0={win.t0} t1={win.t1} /> : <p class="block__lede">{level ? 'The figures since the score begins are all the same, so there is no line to draw.' : 'A line needs at least two figures since the score begins. There are none that recent here yet, so nothing is drawn.'}</p>}
       <details class="table" open={!drawable}>
         <summary><span class="ul">{drawable ? 'Show the numbers as a table' : 'The numbers'}</span></summary>
         {/* A long table scrolls inside this box, and a box that scrolls has to be reachable with the keyboard: Safari gives it no focus by itself, so the arrow keys could not move it there (the audit's second run, 2026-12-10). */}

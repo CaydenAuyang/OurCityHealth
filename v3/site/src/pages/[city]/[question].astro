@@ -17,6 +17,7 @@ import { ownWindow } from '../../lib/score';
 import { decimalsOf, type NumPart } from '../../lib/sentence';
 import { periodPtr } from '../../lib/series';
 import { questionCard } from '../../lib/share';
+import { countUnit } from '../../lib/words';
 
 export function getStaticPaths() {
   return loadQuestions().map((q) => ({ params: { city: q.city.id, question: q.slug }, props: { q } }));
@@ -94,7 +95,7 @@ const num = (d: { v: number; from: string[]; derive: NumPart['derive'] }, k: (ty
                     Five years earlier, in{' '}
                     <span data-trace={periodPtr(p.fiveYears.then)}>{fiveWhen(p.fiveYears.then.period)}</span>, {p.k.nameT && (<><Traced t={p.k.nameT} />{' '}</>)}it was{' '}
                     <strong><Num n={num(p.fiveYears.then, p.k)} /></strong>
-                    {!suffix && (<>{' '}<Traced t={o.unitShortT} /></>)}, against <strong><Num n={num(p.fiveYears.now, p.k)} /></strong> now.
+                    {!suffix && (<>{' '}<Traced t={{ ...o.unitShortT, text: countUnit(o.unitShort, p.fiveYears.then.v, decimalsOf(o, p.k)) }} /></>)}, against <strong><Num n={num(p.fiveYears.now, p.k)} /></strong> now.
                   </p>
                 ),
             )}
