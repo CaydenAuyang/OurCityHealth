@@ -1,9 +1,9 @@
 {
- "run_utc": "2026-12-08T21:28:32Z",
- "late": 235,
+ "run_utc": "2026-12-13T05:01:35Z",
+ "late": 236,
  "by_verdict": {
   "source_delay": 208,
-  "left_out": 19,
+  "left_out": 20,
   "study": 8
  },
  "series": [
@@ -31,7 +31,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -87,7 +87,7 @@
    "expected_next_by": "2025-12-31",
    "source_newest": "2022",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -129,7 +129,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -157,7 +157,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -213,7 +213,7 @@
    "expected_next_by": "2016-12-31",
    "source_newest": "2013",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -325,7 +325,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -493,7 +493,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -577,7 +577,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -605,7 +605,7 @@
    "expected_next_by": "2015-12-31",
    "source_newest": "2012",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -633,7 +633,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -773,7 +773,7 @@
    "expected_next_by": "2014-12-31",
    "source_newest": "2011",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -857,7 +857,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -997,7 +997,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1067,7 +1067,7 @@
    "expected_next_by": "2020-12-31",
    "source_newest": "2017",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1151,7 +1151,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1436,7 +1436,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1464,7 +1464,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1492,7 +1492,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1576,7 +1576,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1632,7 +1632,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1688,7 +1688,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1828,7 +1828,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -1898,7 +1898,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2006,7 +2006,7 @@
    "expected_next_by": "2023-12-31",
    "source_newest": "2020",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2104,7 +2104,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2146,7 +2146,7 @@
    "expected_next_by": "2023-12-31",
    "source_newest": "2020",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2339,7 +2339,7 @@
    "expected_next_by": "2011-12-31",
    "source_newest": "2008",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2395,7 +2395,7 @@
    "expected_next_by": "2023-12-31",
    "source_newest": "2020",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2465,7 +2465,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2535,7 +2535,7 @@
    "expected_next_by": "2020-12-31",
    "source_newest": "2017",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2675,7 +2675,7 @@
    "expected_next_by": "2025-12-31",
    "source_newest": "2022",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2759,7 +2759,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2848,6 +2848,20 @@
    "verdict": "source_delay"
   },
   {
+   "file": "official/sofia/safety.json",
+   "role": "main",
+   "city": "sofia",
+   "issue": "safety",
+   "series": "eu_sa3005v_bg001c",
+   "ours": "2008",
+   "expected_next_by": "2011-12-31",
+   "source_newest": "2025",
+   "left_out": true,
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "source_updated": "2026-11-12T23:00:00+0100",
+   "verdict": "left_out"
+  },
+  {
    "file": "official/stockholm/education.json",
    "role": "main",
    "city": "stockholm",
@@ -2871,7 +2885,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -2997,7 +3011,7 @@
    "expected_next_by": "2007-12-31",
    "source_newest": "2004",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -3067,7 +3081,7 @@
    "expected_next_by": "2012-12-31",
    "source_newest": "2009",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -3165,7 +3179,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },
@@ -3221,7 +3235,7 @@
    "expected_next_by": "2021-12-31",
    "source_newest": "2018",
    "left_out": false,
-   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
+   "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
   },

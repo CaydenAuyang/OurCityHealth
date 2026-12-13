@@ -17,11 +17,27 @@ rule:
   # figure with one and five years earlier; older flags are listed in docs/feasibility/jumps.md
   # but do not hide today's figure.
   review_from: 2015
+  # Flat counts (added 2026-12-13): a count repeating one value above zero for 5 periods or
+  # more, when chance would give that run less than 1 time in 1,000, is flagged. Reason:
+  # Eurostat gives Sofia exactly 1 murder a year from 2010 to 2025 (80 in 2001); the jump screen
+  # saw the fall in 2010, before review_from, so nothing held the series back.
+  flat_min_run: 5
+  flat_chance: 0.001
 
 # Verdicts. series and periods are shell patterns. Each verdict names what was checked.
 # verdict: real | definition | method | series | drop
 reviewed:
   # --- Values left out (drop) ---
+  - series: eu_sa3005v_bg*
+    periods: ["201*", "202*"]
+    verdict: drop
+    note: >-
+      Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to
+      2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is
+      52 to 113 a year over 2010 to 2022. Every other Bulgarian city in the table also shows
+      only 0, 1 or 2 from 2010, so the values are not counts on the series' own scale (checked
+      at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to
+      2025 are left out.
   - series: eu_sa1049v_de*
     periods: ["2022"]
     verdict: drop

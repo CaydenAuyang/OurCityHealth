@@ -34,16 +34,16 @@
  },
  "files": {
   "alignment.json": {
-   "sha256": "45a65e6d11735c3be1ad04c59d67749f6197ae84080396e4908e28f44665e393",
-   "bytes": 739742
+   "sha256": "0bfde9425afd4e2ba17886ad859107b803c13e4cd19b5e89d2eb2d52f321c654",
+   "bytes": 739752
   },
   "baseline.json": {
    "sha256": "0f26bb27b8c72d48b860b28c582517f9ec08c7c60da99415aa3e333ecda59f75",
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "1cf09e53381e2b149f83a74fbadba946f4db3038b7ddb3e308d1c9f8d38f224b",
-   "bytes": 198763
+   "sha256": "b6462e44288e0c9891d6107692956014c05a5fcb0d4418c02376581d63bc680d",
+   "bytes": 198753
   },
   "gaps/adana.json": {
    "sha256": "cfed2d27ff6b71cb1ce1a98cce498f625f671379dee7aa872e11924a42c9ef90",
@@ -330,8 +330,8 @@
    "bytes": 2219
   },
   "gaps/sofia.json": {
-   "sha256": "2554d04bfee71415fed7df21ad9edbc4d5ef0395b6a81b751865e979b2b1b58a",
-   "bytes": 6869
+   "sha256": "017337fb1fa6019bf32cf841d38971b5af82b425634aa674915e87ad23cde113",
+   "bytes": 6875
   },
   "gaps/tokyo.json": {
    "sha256": "80b4120d8fa11c610fd53843eed9ed792b452e94cee3f19591e25c1cfa0ebe04",
@@ -2282,8 +2282,8 @@
    "bytes": 4689
   },
   "official/sofia/safety.json": {
-   "sha256": "f17e82ed9ce47993a22c0b78d256ff8803ae692a53dc55ad9714912ceb09a4b5",
-   "bytes": 6533
+   "sha256": "26ad5630796380eb65c2ed6283d2d80e95dc56b2d50e5aea4bb71261367d7eff",
+   "bytes": 4364
   },
   "official/sofia/transport.json": {
    "sha256": "cf94c676d73882dce11dc80dbc351e487a994f7a1a79234e99004d90ec6c800e",
@@ -2834,8 +2834,8 @@
    "bytes": 86194
   },
   "status.json": {
-   "sha256": "de357a4e153f8188e42ac8f68140199a2588c07c6dc4cbd494644e86f32034e5",
-   "bytes": 186795
+   "sha256": "15937e78e619faa05e6efb0e7b664cb268ddea35889f7148208336518aeb775b",
+   "bytes": 186802
   },
   "validation/hong-kong.json": {
    "sha256": "9290cf95f52e9ef119e2ad2bea7cc129b63f7e0a7d2847c550160d460c340352",

@@ -4,13 +4,13 @@
  "issue": "safety",
  "issue_name": "Safety",
  "voice": "official",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 24.0, "required": 5, "rule": "5 or more years of history."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
+   {"id": "history", "passes": true, "measured": 7.0, "required": 5, "rule": "5 or more years of history."},
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
    {"id": "breaks", "passes": true, "measured": true, "required": true, "rule": "Breaks in the series have been looked for and marked."}
@@ -29,7 +29,7 @@
   "window_months": 12,
   "status": "ok",
   "construction": "Eurostat dataset urb_clivcon, indicator SA3005V, city BG001C, used as published.",
-  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs."
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs. Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to 2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is 52 to 113 a year over 2010 to 2022. Every other Bulgarian city in the table also shows only 0, 1 or 2 from 2010, so the values are not counts on the series' own scale (checked at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to 2025 are left out."
  },
  "area": {
   "name": "Sofia (city, Eurostat BG001C)",
@@ -55,12 +55,12 @@
  ],
  "breaks": [],
  "release_lag_months": 24.0,
- "history_years": 24.0,
+ "history_years": 7.0,
  "freshness": {
-  "last_period_end": "2025-12-31",
-  "expected_next_by": "2028-12-31",
+  "last_period_end": "2008-12-31",
+  "expected_next_by": "2011-12-31",
   "as_of": "2026-12-07",
-  "stale": false
+  "stale": true
  },
  "components": [
   {
@@ -68,82 +68,39 @@
    "name": null,
    "values": [
     {"period": "2001", "period_end": "2001-12-31", "value": 80.0, "provisional": false, "break": false},
-    {"period": "2008", "period_end": "2008-12-31", "value": 24.0, "provisional": false, "break": false},
-    {"period": "2010", "period_end": "2010-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2011", "period_end": "2011-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2012", "period_end": "2012-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2013", "period_end": "2013-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2014", "period_end": "2014-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2015", "period_end": "2015-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2016", "period_end": "2016-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2017", "period_end": "2017-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2018", "period_end": "2018-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2019", "period_end": "2019-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2020", "period_end": "2020-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2021", "period_end": "2021-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2022", "period_end": "2022-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2023", "period_end": "2023-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2024", "period_end": "2024-12-31", "value": 1.0, "provisional": false, "break": false},
-    {"period": "2025", "period_end": "2025-12-31", "value": 1.0, "provisional": false, "break": false}
+    {"period": "2008", "period_end": "2008-12-31", "value": 24.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2025",
-     "value": 1.0
+     "period": "2008",
+     "value": 24.0
     },
-    "year_ago": {
-     "period": "2024",
-     "value": 1.0
-    },
-    "five_years_ago": {
-     "period": "2020",
-     "value": 1.0
-    },
-    "change_1y": 0.0,
-    "change_1y_pct": 0.0,
-    "change_5y": 0.0,
-    "change_5y_pct": 0.0,
-    "rate_12m": 0.0,
-    "rate_12m_year_ago": 0.0,
+    "year_ago": null,
+    "five_years_ago": null,
+    "change_1y": null,
+    "change_1y_pct": null,
+    "change_5y": null,
+    "change_5y_pct": null,
+    "rate_12m": null,
+    "rate_12m_year_ago": null,
     "highest": {
      "period": "2001",
      "value": 80.0
     },
     "lowest": {
-     "period": "2025",
-     "value": 1.0
+     "period": "2008",
+     "value": 24.0
     },
     "first": {
      "period": "2001",
      "value": 80.0
     },
-    "n_values": 18
+    "n_values": 2
    }
   }
  ],
- "yearly_change": [
-  {"month": "2011-12", "value": 0.0, "break": false},
-  {"month": "2012-12", "value": 0.0, "break": false},
-  {"month": "2013-12", "value": 0.0, "break": false},
-  {"month": "2014-12", "value": 0.0, "break": false},
-  {"month": "2015-12", "value": 0.0, "break": false},
-  {"month": "2016-12", "value": 0.0, "break": false},
-  {"month": "2017-12", "value": 0.0, "break": false},
-  {"month": "2018-12", "value": 0.0, "break": false},
-  {"month": "2019-12", "value": 0.0, "break": false},
-  {"month": "2020-12", "value": 0.0, "break": false},
-  {"month": "2021-12", "value": 0.0, "break": false},
-  {"month": "2022-12", "value": 0.0, "break": false},
-  {"month": "2023-12", "value": 0.0, "break": false},
-  {"month": "2024-12", "value": 0.0, "break": false},
-  {"month": "2025-12", "value": 0.0, "break": false}
- ],
- "latest_yearly_change": {
-  "month": "2025-12",
-  "value": 0.0,
-  "break": false,
-  "direction": "same"
- },
+ "yearly_change": [],
+ "latest_yearly_change": null,
  "backup": null,
  "provenance": {
   "basis": "pipeline",

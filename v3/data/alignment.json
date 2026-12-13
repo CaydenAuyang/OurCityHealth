@@ -24066,21 +24066,21 @@
     "search": {
      "published": false,
      "gate": {
-      "passes": true,
+      "passes": false,
       "checks": [
-       {"id": "matched_months", "passes": true, "measured": 180, "required": 48, "rule": "The matched periods cover 48 or more months."},
-       {"id": "matched_periods", "passes": true, "measured": 15, "required": 8, "rule": "8 or more matched periods."}
+       {"id": "matched_months", "passes": false, "measured": null, "required": 48, "rule": "The matched periods cover 48 or more months."},
+       {"id": "matched_periods", "passes": false, "measured": null, "required": 8, "rule": "8 or more matched periods."}
       ]
      },
-     "excluded": "no variation",
+     "excluded": "no official series",
      "indicator": "Number of murders and violent deaths, Sofia",
      "indicator_id": "eu_sa3005v_bg001c",
      "frequency": "A",
-     "n": 15,
+     "n": null,
      "n_eff": null,
      "n_eff_years": null,
-     "first": "2011-12",
-     "last": "2025-12",
+     "first": null,
+     "last": null,
      "r": null,
      "r_ci_low": null,
      "r_ci_high": null,
@@ -24098,7 +24098,7 @@
      "rank": null,
      "gap_test": {
       "tested": false,
-      "why_not": "Not computed: no variation.",
+      "why_not": "Not computed: no official series.",
       "forms": null,
       "p": null,
       "p_adjusted": null,

@@ -31,6 +31,11 @@ The tests, with the thresholds in ``config/official/jumps.yml`` (``rule``):
    flagged: Genoa's murders going from 1 to 8 is noise, Amsterdam's going from 12 to 305 is not.
 3. Whole years. For a monthly or quarterly series, the totals of complete calendar years are
    compared by test 1, so a level shift spread over a year is seen too.
+4. Flat counts. A count that repeats the same value, above zero, for ``flat_min_run`` periods
+   or more, where chance would give such a run less than ``flat_chance`` of the time (a count
+   of v repeating k times: P(v)^k for a Poisson count with mean v), is flagged from the run's
+   first period to its last. Sofia's murders, exactly 1 in each of 16 years in a city that
+   reported 80 in 2001, are a placeholder or another measure, not a count that held still.
 """
 
 from __future__ import annotations
@@ -58,13 +63,15 @@ def cfg() -> dict:
 class Flag:
     series: str
     component: str
-    test: str  # "neighbours" or "years"
+    test: str  # "neighbours", "years" or "flat"
     before_period: str
     period: str
     before: float
     value: float
 
     def text(self) -> str:
+        if self.test == "flat":
+            return f"{self.value:g} every period from {self.before_period} to {self.period}"
         return f"{self.before:g} in {self.before_period}, then {self.value:g} in {self.period}"
 
 
@@ -111,6 +118,26 @@ def _pairs(points: list[tuple[str, float]], rule: str, unit: str) -> list[tuple[
     return out
 
 
+def _flat(points: list[tuple[str, float]], unit: str) -> list[tuple[int, int]]:
+    """(first, last) indices of runs of one repeated count too long to be chance."""
+    if not _is_count(unit):
+        return []
+    r = cfg()["rule"]
+    out, i = [], 0
+    while i < len(points):
+        j = i
+        while j + 1 < len(points) and points[j + 1][1] == points[i][1]:
+            j += 1
+        v, k = points[i][1], j - i + 1
+        if v > 0 and k >= r["flat_min_run"]:
+            # log of the Poisson probability of exactly v when v is expected
+            lp = -v + v * math.log(v) - math.lgamma(v + 1)
+            if k * lp < math.log(r["flat_chance"]):
+                out.append((i, j))
+        i = j + 1
+    return out
+
+
 def _years(points: list[tuple[str, float]], frequency: str) -> list[list[tuple[str, float]]]:
     """Means of complete calendar years, in runs of consecutive years."""
     per = {"M": 12, "Q": 4}.get(frequency)
@@ -140,6 +167,8 @@ def screen(
             flags.append(
                 Flag(series, comp, test, pts[i - 1][0], pts[i][0], pts[i - 1][1], pts[i][1])
             )
+        for i, j in _flat(pts, unit):
+            flags.append(Flag(series, comp, "flat", pts[i][0], pts[j][0], pts[i][1], pts[j][1]))
         for yrs in _years(pts, frequency):
             for i, _ in _pairs(yrs, rule, ""):
                 a, b = yrs[i - 1], yrs[i]
@@ -196,7 +225,7 @@ def review(
     hits = []
     for f in first:
         v = verdict(f)
-        if v and v["verdict"] == "drop" and f.test == "neighbours" and v not in hits:
+        if v and v["verdict"] == "drop" and f.test in ("neighbours", "flat") and v not in hits:
             hits.append(v)
     drop = {
         (c, p)

@@ -309,6 +309,33 @@ def test_jump_screen_flags_a_scale_change_and_not_small_count_noise():
     ] == ["2019"]
 
 
+def test_jump_screen_flags_a_count_that_never_moves():
+    from och_pipeline.official import jumps
+
+    # Sofia: Eurostat gives exactly 1 murder every year from 2010 to 2025 (80 in 2001)
+    sofia = [("2001", 80.0), ("2008", 24.0)] + [(str(y), 1.0) for y in range(2010, 2026)]
+    flat = [
+        f
+        for f in jumps.screen("t", "number a year", "pct_log", "A", {"value": sofia})
+        if f.test == "flat"
+    ]
+    assert [(f.before_period, f.period) for f in flat] == [("2010", "2025")]
+    # zeros in a small town, a rate that holds and a short run are not flagged
+    zeros = [(str(y), 0.0) for y in range(2010, 2025)]
+    assert not jumps.screen("t", "number a year", "pct_log", "A", {"value": zeros})
+    rate = [(f"2020-{m:02d}", 4.7) for m in range(1, 10)]
+    assert not jumps.screen("t", "% of the labour force", "points", "M", {"value": rate})
+    short = [(str(y), 1.0) for y in range(2020, 2024)]
+    assert not jumps.screen("t", "number a year", "pct_log", "A", {"value": short})
+
+
+def test_sofia_murders_are_not_shown_as_one_a_year():
+    doc = json.loads((check.DATA / "official" / "sofia" / "safety.json").read_text())
+    vals = {v["period"]: v["value"] for v in doc["components"][0]["values"]}
+    assert not any(p >= "2010" for p in vals), vals  # Eurostat's 1 a year is left out
+    assert not doc["published"]
+
+
 def test_no_shown_series_has_a_jump_without_a_verdict():
     from och_pipeline.official import jumps
 

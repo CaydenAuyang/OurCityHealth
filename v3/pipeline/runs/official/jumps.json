@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-08T21:24:08Z",
+ "run_utc": "2026-12-13T05:01:30Z",
  "rule": {
   "ratio": 3,
   "min_ratio": 1.5,
@@ -7,7 +7,9 @@
   "points": 25,
   "min_points": 2,
   "poisson_z": 3,
-  "review_from": 2015
+  "review_from": 2015,
+  "flat_min_run": 5,
+  "flat_chance": 0.001
  },
  "flags": [
   {
@@ -2061,20 +2063,7 @@
    "verdict": null,
    "holds_back": false,
    "note": null,
-   "shown": true,
-   "fails_only_breaks": false
-  },
-  {
-   "file": "official/sofia/safety.json",
-   "role": "main",
-   "series": "eu_sa3005v_bg001c",
-   "component": "value",
-   "test": "neighbours",
-   "move": "24 in 2008, then 1 in 2010",
-   "verdict": null,
-   "holds_back": false,
-   "note": null,
-   "shown": true,
+   "shown": false,
    "fails_only_breaks": false
   },
   {
@@ -2169,9 +2158,17 @@
    "fails_only_breaks": false
   }
  ],
- "unreviewed": 45,
+ "unreviewed": 44,
  "holding_back": 10,
  "dropped": [
+  {
+   "series": "eu_sa3005v_bg*",
+   "periods": [
+    "201*",
+    "202*"
+   ],
+   "note": "Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to 2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is 52 to 113 a year over 2010 to 2022. Every other Bulgarian city in the table also shows only 0, 1 or 2 from 2010, so the values are not counts on the series' own scale (checked at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to 2025 are left out."
+  },
   {
    "series": "eu_sa1049v_de*",
    "periods": [

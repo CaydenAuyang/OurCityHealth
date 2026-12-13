@@ -4753,7 +4753,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["safety", "transport"],
+     "issues_published": ["transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
      "area": "Official statistics for Sofia. Each indicator states the exact area it covers."
     },
