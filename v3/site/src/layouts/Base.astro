@@ -10,6 +10,7 @@ import display from '../fonts/och-display-latin.woff2?url';
 import wordmark from '../fonts/och-wordmark.woff2?url';
 import { site } from '../config/site';
 import { listedCities } from '../lib/data';
+import { fold } from '../lib/fold';
 import Mark from '../components/Mark.astro';
 import { SITE_CARD } from '../lib/share';
 
@@ -42,13 +43,9 @@ const fullTitle = `${title} · ${site.name}`;
 const cities = listedCities();
 const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn || i.search?.drawn);
 const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
-// What the city filter matches, without accents: the name, then the name in its own language and the country.
-const findKey = (c: (typeof cities)[number]) =>
-  [c.name, c.nameLocal?.text ?? '', c.country]
-    .join('|')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+// What the city filter matches, folded as a visitor types it (lib/fold.ts): the name, then the name
+// in its own language and the country.
+const findKey = (c: (typeof cities)[number]) => [c.name, c.nameLocal?.text ?? '', c.country].map(fold).join('|');
 const voicesOf = (c: (typeof cities)[number]) => ({
   official: c.issues.some((i) => i.official),
   news: c.issues.some((i) => i.news?.drawn),

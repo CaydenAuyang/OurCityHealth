@@ -439,8 +439,10 @@ button:focus-visible > .ul {
   .foot__cities.is-finding .foot__all {
     display: none;
   }
-  /* Folded: the list shows once it is asked for, by the link, by the field, or by its address. */
-  .foot__cities:not(:target, .is-open, .is-unfolded, .is-finding) .cities {
+  /* Folded: the list shows once it is asked for, by the link, by the field, or by its address. Folded
+     again by the link (script), it stays folded at that address too. */
+  .foot__cities:not(:target, .is-open, .is-unfolded, .is-finding) .cities,
+  .foot__cities.is-folded:not(.is-open, .is-finding) .cities {
     display: none;
   }
   .foot__cities.is-unfolded .foot__all {

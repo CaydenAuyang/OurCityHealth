@@ -2,6 +2,7 @@
 // sound switch. Every page works with this file missing.
 import { sound } from './audio';
 import { emit } from './core';
+import { fold } from '../lib/fold';
 
 const root = document.documentElement;
 (window as unknown as { ochUp?: boolean }).ochUp = true;
@@ -105,12 +106,6 @@ function cityIndex(): void {
 }
 
 /* ---------- On a phone: the city list folds under a field that finds a city by name ---------- */
-const plain = (s: string): string =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
 function cityFind(): void {
   const panel = document.querySelector<HTMLElement>('[data-cities]');
   const find = panel?.querySelector<HTMLElement>('[data-cities-find]');
@@ -118,13 +113,16 @@ function cityFind(): void {
   if (!panel || !find || !q) return;
   find.hidden = false;
   const none = panel.querySelector<HTMLElement>('[data-cities-none]');
-  // Each city's key is its name, then its name in its own language and its country, set apart by "|".
+  // Each city's key is its name, then its name in its own language and its country, set apart by "|",
+  // folded the same way as what is typed (lib/fold.ts). A name in its own language can be two
+  // characters (香港), so its words count for the short rule too.
   const items = [...panel.querySelectorAll<HTMLLIElement>('.cities li')].map((li) => {
     const k = li.dataset.k ?? '';
-    return { li, k, words: k.split('|')[0].split(/[\s,.()'’-]+/) };
+    const [name = '', local = ''] = k.split('|');
+    return { li, k, words: `${name} ${local}`.split(/[\s,.()'’-]+/).filter(Boolean) };
   });
   const run = (): void => {
-    const t = plain(q.value);
+    const t = fold(q.value);
     panel.classList.toggle('is-finding', t !== '');
     let shown = 0;
     for (const it of items) {
@@ -137,9 +135,20 @@ function cityFind(): void {
     if (none) none.hidden = !t || shown > 0;
   };
   q.addEventListener('input', run);
-  // Go: the first city found opens.
+  q.addEventListener('search', run);
   q.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !plain(q.value)) return;
+    // Escape empties a field that has words in it, and only then (the index's own handler) closes
+    // the index over the page. Left to the browser, Chromium emptied the field without an input
+    // event and the list stayed narrowed to what had been typed.
+    if (e.key === 'Escape' && q.value) {
+      e.preventDefault();
+      e.stopPropagation();
+      q.value = '';
+      run();
+      return;
+    }
+    // Go: the first city found opens. Not the Enter that finishes a word in an input method.
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || !fold(q.value)) return;
     const first = items.find((it) => !it.li.hidden)?.li.querySelector('a');
     if (!first) return;
     e.preventDefault();
@@ -149,13 +158,20 @@ function cityFind(): void {
   const all = panel.querySelector<HTMLAnchorElement>('[data-cities-all]');
   const word = all?.querySelector<HTMLElement>('[data-cities-all-word]');
   if (!all) return;
-  all.setAttribute('aria-expanded', 'false');
-  all.addEventListener('click', (e) => {
-    e.preventDefault();
-    const open = !panel.classList.contains('is-unfolded');
+  const unfold = (open: boolean): void => {
     panel.classList.toggle('is-unfolded', open);
+    // Folded by the link, the list stays folded even on a page opened at #cities (styles/shell.css).
+    panel.classList.toggle('is-folded', !open);
     all.setAttribute('aria-expanded', String(open));
     if (word) word.textContent = open ? 'Fold the list' : 'Show every city';
+  };
+  // A page opened at #cities (a shared address, or the link pressed before this script ran) shows
+  // the list unfolded: the link says so and folds it.
+  // Read from the address: the browser may not have matched :target yet when this runs.
+  unfold(location.hash === `#${panel.id}`);
+  all.addEventListener('click', (e) => {
+    e.preventDefault();
+    unfold(!panel.classList.contains('is-unfolded'));
   });
 }
 
