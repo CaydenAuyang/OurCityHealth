@@ -19,13 +19,15 @@ An independent check of the numbers, gates and wording of v3, done by a thread t
 
 No published figure was found to differ from a value recomputed from the raw inputs in the repository. That covers the official values and trends, the news shares and count gates, the search shares and gates, the correlations, the bands, the counts written in words and the figures in the sentences on the issue, question and ranking pages. What could not be recomputed is listed near the end.
 
+Matching the source is not the same as being believable. One published figure matches its source and cannot be right: Sofia's count of murders and violent deaths reads 1 for every year since 2010 (F11). The first version of this report missed it, because it compared figures with their sources and ran no screen for values that cannot be true. The thread that builds the official data found it. A screen was then added to this audit and found no second case of that kind among the 341 published official series.
+
 The findings are about three other things: what the launch freeze leaves on the Status page, sentences that are not true with today's data, and a few published news readings that hinge on one or two stories.
 
 | | Count |
 | :-- | :-- |
 | Blocks launch | 5 |
-| Fix before launch | 10 |
-| Note | 14 |
+| Fix before launch | 11 |
+| Note | 15 |
 
 The five that block launch, each a change of wording except the first, which may need one more checking run:
 
@@ -88,6 +90,14 @@ The Playwright and Lighthouse suites were not run here. CI runs them.
 The values the adapters leave out (German rents for 2022, Lisbon 2022 to 2024, Madrid, Málaga and Zaragoza 2018, one part-year EPA figure, 62 FBI months) are the ones `DECISIONS.md` says they leave out. The copy of the study's data under `inputs/study/` is byte for byte the study repository's `data/public/`. The study repository was read and not changed.
 
 Facts, yearly changes (9,181), history length, expected dates, stale flags and gate results were recomputed for all 623 indicator documents, main and backup: 0 differences. The study results carried in `methods.json` match the study's `results.json` (news 0.07, search 0.26, 7 of 40).
+
+A screen for values that cannot be true was run on the 341 published official series, added after the first version of this report:
+
+| Screen | Found | Judged |
+| :-- | :-- | :-- |
+| The same value in 3 or more yearly figures in a row, or 6 or more monthly ones | 21 series | Sofia's murder count, 1 for 16 years, cannot be right (F11). Zagreb's unemployment rate repeats 11.88 for 2013 to 2016 (N15). The other 19 are whole-number air quality medians, smoothed unemployment rates, and counts or rates of rare events, where a repeat is ordinary. |
+| Neighbouring figures 5 times or more apart with no break marked | 15 pairs in 9 series | Sofia again (24 in 2008, 1 in 2010). Twelve are murder counts under 50 in Bremen, Dresden, Düsseldorf, Genoa, Palermo and Zaragoza, where a few cases move a year. Two are in 2020 (Boston unemployment, UK inflation). |
+| A murder count of exactly 1 in a city whose other years have a median of 4 or more | Sofia (16 of 18 years), Genoa (4 of 12), Zaragoza (4 of 21), Palermo (1 of 13) | Only Sofia's is a pattern. In the other three the 1s are scattered years among small counts. |
 
 ### Search (second route, from the raw Trends downloads)
 
@@ -274,6 +284,14 @@ The answer is worked out from the two figures as rounded on the page; the senten
 
 The figures themselves match the data on all six.
 
+### F11. Sofia's murder count reads 1 for every year since 2010
+
+- **Pages.** `/sofia/are-murders-and-violent-deaths-going-up/`: "No change. 1 murders and violent deaths in 2025, the same as a year earlier." `/sofia/safety/` carries the same figure.
+- **The data.** `official/sofia/safety.json` holds 80 for 2001, 24 for 2008 and 1.0 for each of the 16 years from 2010 to 2025. The file matches the stored Eurostat download, so the earlier checks passed it.
+- **Why it cannot be right.** A city of more than a million people does not record exactly one violent death a year for sixteen years after recording 80 and 24. In the same stored download, Bulgaria's national figure is 52 to 113 a year for 2010 to 2022, while its 18 cities together report 5 to 17 a year and none reports more than 3.
+- **Who found it.** That thread, not this audit. It is fixing it in pull request 67, which leaves those years out, so the series hides as out of date. Not merged at the time of writing; to be checked here after it merges.
+- **Wording.** The sentence also reads "1 murders".
+
 ## Notes
 
 - **N1. Agreement figures rest on few stories for some issues.** The published agreement for New York Economy is 0.65 with a stored range of 0.32 to 0.93, on 17 reference stories; Lviv Housing 0.64 (0.28 to 0.93); Melbourne Cost of living 0.63 (0.30 to 0.87) on 8 reference stories; Tunis Governance 0.63. The gate reads the point value against 0.61. Tunis Safety misses at 0.609959 and is not shown.
@@ -289,6 +307,7 @@ The figures themselves match the data on all six.
 - **N11. `/ankara/environment/`** reads "0.3% of tracked searches were about the environment in the year to November 2026, down from 0.3% the year before." The two figures round to the same value and the direction word is kept.
 - **N12. "Score" has two senses on the site.** The front door says nine staves "make a city's score", in the musical sense, and the methods page says "No overall score."
 - **N13. Small wording points.** `/methods/`: "Start with what the city's statistics office publishes" (New York's unemployment rate is from a federal office). The technical page's table gives the alignment check as "Matched periods at least 8" and leaves out the 48 months. The same page says a line "whose largest deviation would pass 2.7 is scaled down"; the city score uses 2.7 and the issue page's stave uses 3.3. `/report/` says "every report is read", which one maintainer will have to keep.
+- **N15. Zagreb's unemployment rate repeats 11.88 for 2013 to 2016.** Four yearly figures identical to two decimals, with no flag in the source. The series is published. The years its page compares are 2024, 2023 and 2019, which the repeat does not touch.
 - **N14. Text that goes away at the freeze.** As committed, "Check still open: Updated within its expected lag." is on 129 issue pages, "Checks still open: …" on 52, and a "Preview" paragraph on 133 pages (127 city pages, three rankings and the limits, methods and technical pages), one of which says the thresholds "are not frozen" though every block of `gates.yml` is. None of it is in the rehearsal build.
 
 ## The known items, judged
@@ -339,7 +358,7 @@ The top-level `frozen` flag is still `false`. Setting it is launch-checklist ste
 - **Anything at the level of single news stories.** Which stories were collected for a city, the city filter, the labels. Those files are not in the repository. The audit starts from the monthly counts per outlet.
 - **The gap test's p-values**, beyond rerunning the pipeline's own seeded run. The intervals had a second opinion; the p-values did not.
 - **Three Hong Kong series collected again from DATA.GOV.HK** were not compared with their raw downloads. Two of them (Safety, Education) are hidden as late in the rehearsal build.
-- **No figure was compared with a publisher's live website.** Official values were compared with the downloads stored in the repository.
+- **No figure was compared with a publisher's live website.** Official values were compared with the downloads stored in the repository. The screen for values that cannot be true covers repeats and large jumps in the official series only. A figure that is wrong at its source and looks ordinary would pass every check here.
 - **The lines drawn on charts and the month-by-month tables.** The trace test ties each number to a data file; this audit did not check them a second way.
 - **City pages** were read for six cities. Their sentences come from the same code as the issue pages, which were checked in full.
 - **Share cards, the search index (`find.json`), the design page.**
@@ -360,4 +379,6 @@ The rehearsal: set `frozen: true` at the top of `v3/pipeline/config/gates.yml` i
 | 2026-12-13 | `4648ea29` | `git diff` of `v3/data` and `v3/site` against `b885f5d1`; pipeline build, validate and tests; the freeze rehearsal's data build | `v3/data` and `v3/site` are unchanged, and the site is built from those two folders only, so every page check above carries over. The build reproduces the committed data files exactly and they match the contract. The rehearsal's data is file for file the same as at `b885f5d1`. 579 tests pass. |
 | 2026-12-13 | `c27b076e` | Madrid's rescore changed `cities.json`, `methods.json`, `manifest.json` and the news scores. Run again: pipeline build, validate, tests, both site builds and both traces; the news recomputation, count gates, published set and about-the-city sample; the Status grid; all 833 issue-page sentences; question pages, rankings, titles, "where the lines parted" sentences, counts in words; every quote in this report | The build reproduces the committed data. 579 tests pass. Trace: 1,688 pages and 93,520 numbers as committed, 1,617 pages and 90,571 numbers frozen, 0 problems in each. Three things changed and are written into the report above: Madrid's news reads "Hidden: a check failed" (51.5%), so B1 is down from four cities to three; `news_pull` counts 108 cities checked; the limits page says "9 of the 108". Nothing else in the findings moved. Official, search and alignment data files are unchanged since `b885f5d1` and were not recomputed again. |
 
-Changes still expected before launch: the search thread's wording and template fixes, and the open pull requests for the pilot, the fetcher and the search refresh job. The page checks (sentences, titles, Status, counts in words) and the rehearsal have to be run again after they merge, and this table extended.
+| 2026-12-13 | `99523a92` | Not a full rerun. `v3/data` differs from `c27b076e` only in the name of two outlet panels. Recounted that name from the monthly counts; ran the screen for values that cannot be true (official data files are unchanged since `b885f5d1`) | The panel name now reads "14 local outlets, 7 of which rarely cover any of the nine issues" for Melbourne and "13 local outlets, 1 of which rarely covers any of the nine issues" for London. The recount agrees with both, and no other published city has such an outlet. F3's quote above is the wording at `c27b076e`. The screen's results are in F11, N15 and the table under "Official figures". |
+
+Changes still expected before launch: the search thread's wording and template fixes, pull request 67 for Sofia, and the open pull request for the search refresh job. The page checks (sentences, titles, Status, counts in words) and the rehearsal have to be run again after they merge, and this table extended.
