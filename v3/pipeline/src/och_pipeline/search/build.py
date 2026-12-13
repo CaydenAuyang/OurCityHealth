@@ -216,7 +216,12 @@ def build_city(
         "categories": categories,
         "not_shown": {
             "labels": [],
-            "note": "Every term set pulled is shown, so the shares sum to one.",
+            # Every set pulled is one of the issues, so nothing is left over; a set that is not
+            # published is still in the sum (number audit F12: "is shown" was not true).
+            "note": (
+                "Every term set pulled is one of the issues above, so the shares sum to one "
+                "across them, including any set that is not published."
+            ),
             "share": [0.0 if all(sh[c][m] is not None for c in issues) else None for m in months],
         },
         "provenance": {

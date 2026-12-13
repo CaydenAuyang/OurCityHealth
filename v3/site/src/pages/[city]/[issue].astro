@@ -31,7 +31,9 @@ const { city, issue } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const o = issue.official;
 // The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
-const titleT = o ? o.titleT : issue.officialMissing?.title;
+// A series that could not be collected names the page only beside a voice that is drawn; with nothing drawn the
+// page is the plain page, named for the issue.
+const titleT = o ? o.titleT : issue.officialMissing && (issue.news?.drawn || issue.search?.drawn) ? issue.officialMissing.title : undefined;
 const kinds = ['news', 'search'] as const;
 const drawnKinds = kinds.filter((k) => issue[k]?.drawn);
 const drawnAny = drawnKinds.length > 0;
@@ -50,6 +52,13 @@ const otherHidden = loneKind ? issue[loneKind === 'news' ? 'search' : 'news'] : 
 // A page that draws nothing and has no official figure is its head alone, like a bare page: it keeps the first
 // screen to itself, so the site's footer does not crowd its one sentence (rescore, 2026-12-13).
 const plain = alone && noOfficial;
+// The official series could not be collected and no voice is drawn: the plain page too, one paragraph with
+// each voice's cause and one link, as every other page with nothing shown (design rescore for launch,
+// 2026-12-13: /london/health/ kept the full head, "Attention" and two pairs, over five blocks on a phone).
+const uncollected = !o && !!issue.officialMissing && !drawnAny;
+const hiddenKinds = uncollected ? kinds.filter((k) => issue[k]) : [];
+// A search hidden because its figures cover a wider area names that area, as the city's other pages do.
+const wideArea = uncollected ? issue.search?.wideArea : undefined;
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const inVoice = (k: 'news' | 'search') => (k === 'news' ? 'the news' : 'search');
 // In a city with no official figures, a page that draws nothing is its head alone: one sentence for each
@@ -57,7 +66,7 @@ const inVoice = (k: 'news' | 'search') => (k === 'news' ? 'the news' : 'search')
 const bare = city.attentionOnly && noOfficial && !drawnAny;
 const bareKinds = bare ? kinds.filter((k) => issue[k]) : [];
 // A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
-const title = titleT?.text ?? (alone || bare ? issue.name : lone ? `${issue.name} in ${inVoice(lone.kind)}` : `${issue.name} in the news and in search`);
+const title = titleT?.text ?? (alone || bare || uncollected ? issue.name : lone ? `${issue.name} in ${inVoice(lone.kind)}` : `${issue.name} in the news and in search`);
 // What a search result or a shared link says of the page. A page that draws nothing promises no figures.
 // Why no official figure is drawn: a series that exists but is late or failed a check is said to
 // exist, never "not yet" (number audit F5).
@@ -158,7 +167,7 @@ const whyNews = `${base}/limits/#about-the-city`;
 
 <Base title={`${title}, ${city.name}`} description={about} opened="opened" share={cityCard(city.id)}>
   <div class="issue">
-    <header class:list={['ihead', { 'ihead--bare': bare || plain }]} data-ihead>
+    <header class:list={['ihead', { 'ihead--bare': bare || plain || uncollected }]} data-ihead>
       <nav class="crumbs" aria-label="Where you are">
         <a href={`${base}/${city.id}/`}><span class="ul">{city.name}</span></a>
         <span class="crumbs__sep" aria-hidden="true">/</span>
@@ -210,6 +219,22 @@ const whyNews = `${base}/limits/#about-the-city`;
                 </div>
               </div>
             </Turn>
+          ) : uncollected ? (
+            // One paragraph: why there is no official figure, then why each attention voice is not shown, and one link.
+            <p class="say say--none" data-uncollected>
+              No official figure for {issue.about} in {city.name}: the source could not be collected.{' '}
+              {hiddenKinds.length === 2 ? (
+                <>Neither news nor searches about it are shown. For news, {lowerFirst(issue.news?.why ?? '')} For searches, {wideArea ? <>the search figures available here cover <Traced t={wideArea} />, which is wider than the city.</> : lowerFirst(issue.search?.why ?? '')}{' '}</>
+              ) : hiddenKinds.length === 1 ? (
+                <>{hiddenKinds[0] === 'news' ? 'News about it is' : 'Searches about it are'} not shown. {hiddenKinds[0] === 'search' && wideArea ? <>The search figures available here cover <Traced t={wideArea} />, which is wider than the city.</> : issue[hiddenKinds[0]]?.why}{' '}</>
+              ) : null}
+              {hiddenKinds.length ? (
+                <a href={`${base}/methods/#${hiddenKinds.length === 2 ? 'gates-h' : `${hiddenKinds[0]}-checks`}`}><span class="ul">{hiddenKinds.length === 2 ? 'How the voices are checked' : hiddenKinds[0] === 'news' ? 'How news is checked' : 'How searches are checked'}</span></a>
+              ) : (
+                <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
+              )}
+              {hiddenKinds.length ? '.' : ''}
+            </p>
           ) : issue.officialMissing ? (
             <Turn id="official">
               <p class="say say--none">
@@ -284,7 +309,7 @@ const whyNews = `${base}/limits/#about-the-city`;
     </header>
 
     {
-      attention.length > 0 && !alone && !lone && !bare && (
+      attention.length > 0 && !alone && !lone && !bare && !uncollected && (
         <section class="block block--first" aria-labelledby="att-h">
           <h2 id="att-h">Attention</h2>
           <div class="atts">
@@ -493,7 +518,7 @@ const whyNews = `${base}/limits/#about-the-city`;
     }
 
     {
-      (o || !alone) && !bare && (
+      (o || !alone) && !bare && !uncollected && (
     <section class="block" aria-labelledby="src-h" data-reveal>
       <h2 id="src-h">Sources</h2>
       <div class="sources">

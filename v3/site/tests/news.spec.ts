@@ -603,4 +603,14 @@ test.describe('the checks on news are final', () => {
     expect(await text(page, '#gates-h + div, section[aria-labelledby="gates-h"]')).toMatch(/outlets present in at least \d+% of months/);
     if (!METHODS.gates_frozen && METHODS.gates.news.frozen) expect(await text(page, 'main')).toMatch(/The news thresholds are frozen already/);
   });
+
+  // Number audit, final rerun (F13): the technical page's table of checks called the 85% a plain
+  // share of the checked sample. It is estimated from the sample weighted to the city's mix of
+  // outlets, as Methods and Limits say; on a plain count San Antonio's sample is 81.9%.
+  test('the technical page says the about-the-city share is weighted to the mix of outlets', async ({ page }) => {
+    await page.goto('/methods/technical/');
+    const row = await text(page, 'tr:has(th:text-is("News")):has(td:has-text("about the city"))');
+    expect(row).toMatch(/weighted to the city.s mix of outlets/);
+    expect(row).not.toMatch(/Share of a checked sample about the city/);
+  });
 });

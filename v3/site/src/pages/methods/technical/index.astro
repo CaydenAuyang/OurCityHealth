@@ -66,7 +66,7 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
               <tr><th scope="row">Official</th><td>Source link, terms of use and marked breaks recorded</td><td class="num">required</td></tr>
               {m.news.outlets && <tr><th scope="row">News</th><td>Outlets present every month{m.news.since && <> since <Traced t={m.news.since} /></>}</td><td class="num">at least <Num n={n(m.news.outlets)} /></td></tr>}
               {m.news.items && <tr><th scope="row">News</th><td>Median labelled stories a month</td><td class="num">at least <Num n={n(m.news.items)} /></td></tr>}
-              {m.news.aboutCity && <tr><th scope="row">News</th><td>Share of a checked sample about the city</td><td class="num">at least <Num n={pct(m.news.aboutCity)} /></td></tr>}
+              {m.news.aboutCity && <tr><th scope="row">News</th><td>Share of stories about the city, estimated from a checked sample weighted to the city’s mix of outlets</td><td class="num">at least <Num n={pct(m.news.aboutCity)} /></td></tr>}
               {m.news.kappa && <tr><th scope="row">News</th><td>Agreement with three independent models on an issue (Cohen's kappa)</td><td class="num">at least <Num n={n(m.news.kappa, 2)} /></td></tr>}
               {m.news.stableMonths && m.news.stableCorr && <tr><th scope="row">News</th><td>An issue's line against the same line from outlets present in at least <Num n={pct(m.news.stableMonths)} /> of months: correlation of their twelve-month averages, and the same direction over the latest year</td><td class="num">at least <Num n={n(m.news.stableCorr, 1)} /></td></tr>}
               <tr><th scope="row">Search</th><td>Search area</td><td class="num">{m.search.scopes.map((s, i) => <>{i > 0 && ' or '}<Traced t={s} /></>)}</td></tr>

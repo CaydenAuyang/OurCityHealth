@@ -1678,6 +1678,26 @@ What changed: the 16 px words and the 36svh row now apply on any phone up to 30r
 
 Not checked: a real phone, Safari's own engine (svh with its bars hidden and shown), and Lighthouse on the front door.
 
+### 2026-12-13: A page whose official series could not be collected, with nothing drawn, is the plain page
+
+The design rescore for launch (`art-direction/launch/RESCORE.md`) found `/london/health/` over the first-screen limit: ten blocks at 390 by 660 by the page tests' count, five allowed. Its official series could not be collected (NHS England's pages answer scripted requests with a browser challenge), and news and search are both hidden by a check, so it drew nothing. It still had the full head, an Attention section with two label-and-sentence pairs, and a Sources section. Every other page with nothing shown is the plain page.
+
+Such a page is now the plain page: named for the issue ("Health", not the series that was never built), one paragraph that says there is no official figure because the source could not be collected and gives each hidden voice's cause, and one link, to how the voices are checked (to Back to the city when the city has no attention voice for the issue). No Attention or Sources section. Five blocks at 390 by 660 and at 320 by 568, gates open and frozen. A page whose series could not be collected but which draws a voice is unchanged: it keeps the series' name and its "How we know".
+
+The pages come from the data: any official file whose series holds no figure. Today that is London's health alone, in both gate states; no other page changes.
+
+What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause names the area, as the city's other pages do: "the search figures available here cover England, which is wider than the city" (the design reviewer's point: a named area can be checked).
+
+### 2026-12-13: Two notes in the data files and the technical page's 85% (number audit F12, F13)
+
+The audit's final rerun found two notes in the public data files that were not true, and one line on the technical methods page. No page shows either note, and no figure changes.
+
+- **"No new data were pulled and no model was called."** `cities.json`, `methods.json` and `status.json` hold every city and voice, so they carry official downloads, news labeled by a language model and Google Trends downloads as well as the study's data. Their provenance is now `basis: "pipeline"` with a note that says so and points to each voice's own file. The three official files whose series were fetched again from the publisher (Hong Kong safety and education, New York economy) keep `basis: "study"`, which the official coverage report reads, and their note now names the series fetched again. Files built from the study's data alone keep the old note, which is true of them.
+- **"Every term set pulled is shown, so the shares sum to one."** In 67 of the 72 search files at least one set is not published. The note now says every set pulled is one of the issues, so the shares sum to one across them, including any set that is not published. The staged search files were rebuilt from the committed downloads with `och_pipeline search build`; only this note changed in them.
+- **The technical page's table of checks** called the 85% a "share of a checked sample about the city". It now says "share of stories about the city, estimated from a checked sample weighted to the city's mix of outlets", as Methods and Limits do.
+
+Each has a test that failed first.
+
 ## News method spec (2026-12-13)
 
 Cayden reviewed the news method on 2026-12-13 and wrote a spec for an outside methods reviewer (1:24 PM ET), then changed it three times the same afternoon (1:31, 1:37 and 1:40 PM). Every entry in this section was written and committed before any result of the new method or of the draw-size test existed. Launch work comes first and is not touched: no file under `v3/site/` or `v3/data/` changes, the launch pages describe today's method, and no gate in `gates.yml` moves.

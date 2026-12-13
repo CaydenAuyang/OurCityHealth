@@ -451,3 +451,46 @@ def test_no_number_is_typed_into_the_display_config():
 @pytest.mark.parametrize("name", ["news/hong-kong.json", "search/new-york.json"])
 def test_canonical_text_round_trips(built, name):
     assert jsonio.dumps(json.loads(built[name])) == built[name]
+
+
+# Number audit, final rerun (F12): two notes in the public data files were not true.
+STUDY_ONLY = "No new data were pulled"
+
+
+def test_files_holding_the_pipelines_own_pulls_do_not_say_nothing_was_pulled(built):
+    """cities.json, methods.json and status.json carry official downloads, news labeled by
+    language models and Trends downloads; an official file whose series was fetched again
+    from its publisher holds values the study did not have. None may say that no new data
+    were pulled. A file built from the study's data alone still says so."""
+    for name in ("cities.json", "methods.json", "status.json"):
+        p = doc(built, name)["provenance"]
+        assert STUDY_ONLY not in p["note"], name
+        assert p["basis"] == "pipeline", name
+    refetched = 0
+    for cid, code in CODES.items():
+        for name in [n for n in built if n.startswith(f"official/{cid}/")]:
+            issue = name.rsplit("/", 1)[1].removesuffix(".json")
+            ids = [f"{code}_{issue}_main", f"{code}_{issue}_backup"]
+            p = doc(built, name)["provenance"]
+            if any(study_refetch.active(i) for i in ids):
+                refetched += 1
+                assert STUDY_ONLY not in p["note"], name
+                assert "fetched again" in p["note"], name
+            else:
+                assert STUDY_ONLY in p["note"], name
+    assert refetched >= 3
+
+
+def test_search_note_does_not_say_every_set_is_shown_when_one_is_hidden(built):
+    """not_shown.note said "Every term set pulled is shown" in files where a term set is not
+    published. The shares sum to one across every set pulled, published or not."""
+    hidden = 0
+    for name in [n for n in built if n.startswith("search/") and n.count("/") == 1]:
+        d = doc(built, name)
+        if d["not_shown"]["labels"]:
+            continue  # the study's files list the sets v3 does not show
+        if any(not c["published"] for c in d["categories"].values()):
+            hidden += 1
+            assert "is shown" not in d["not_shown"]["note"], name
+        assert "sum to one" in d["not_shown"]["note"], name
+    assert hidden
