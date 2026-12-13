@@ -1,0 +1,131 @@
+# Lines and settings for the news method in v3/docs/news/METHOD_SPEC.md (Cayden, 2026-12-13,
+# changed at 1:31 PM ET: the reference comes from a three-company model panel, not people).
+#
+# Fixed on 2026-12-13, before any result of that method existed: no panel label had been
+# asked for, no Jev answer had been scored against a panel, and no corrected share had been
+# computed. Every line has its reason beside it; the longer reasons are in
+# v3/docs/DECISIONS.md, "News method spec (2026-12-13)".
+#
+# Nothing here decides what publishes today. The `news` section of gates.yml does, until the
+# new method has been run for every city and Cayden says so; these lines then move into
+# gates.yml with that rerun. They sit in their own file for now because the data build copies
+# gates.yml into the published methods.json, and the launch data must not change.
+#
+# Changing a line after a result exists: write the reason here and in DECISIONS.md, then rerun
+# every city. No line is ever moved to let a city pass.
+version: 1
+committed: "2026-12-13"
+
+# D: the reference panel. One model from each of three companies, each reading the full
+# article (up to jev_pilot.full_text_words in news.yml) and answering the three fields below.
+reference:
+  # Roles in models.yml. Each is the strongest model its company offers on our keys, checked
+  # 2026-12-13 (DECISIONS.md).
+  roles: [ref_a, ref_b, ref_c]
+  fields: [about_city, category, tone]
+  # About the city, three levels (spec C). Only "mainly" builds a line; "partly" is a
+  # sensitivity check.
+  about_city_levels: [mainly, partly, not]
+  # D1: the reference for a field is the answer at least two of the three models give. An item
+  # where all three differ gets "unclear": it is reported and counted, never forced to a label.
+  # An item a model could not answer (no reply, refused, unreadable reply) counts as that model
+  # giving no answer, so the other two must agree.
+  majority: 2
+  # D4: a field is trusted in a city-language only when EVERY pair of panel models agrees on it
+  # at least this well (Cohen's kappa, weighted to the city's pool like the sample). 0.61 is the
+  # line the news gate already uses for agreement (gates.yml news.min_kappa; "substantial" in
+  # Landis and Koch 1977), so "disagree often" means the same thing everywhere on the site.
+  # Every pair is from two different companies, since the panel has one model per company.
+  min_pair_kappa: 0.61
+  # A pair with fewer items answered by both cannot show agreement either way, so the field is
+  # not trusted there. 50 items puts the kappa's standard error at about 0.1 or less for the
+  # agreement levels seen so far, enough to tell 0.61 from chance agreement.
+  min_pair_items: 50
+
+# A (Cayden, 1:37 PM): Jev reads a draw, not every article. A seeded random draw of up to
+# items_per_city_month articles per city per month, split evenly across the outlets present
+# that month; the panel's sample is drawn from it. The size is chosen by the draw-size test
+# whose rule was fixed before it ran (DECISIONS.md); null until then.
+draw:
+  items_per_city_month: null
+  candidates: [1000, 800, 600, 400]
+
+# F: the checks, per city and language group (groups as in news.yml validation).
+checks:
+  # The volume line restated (Cayden, 1:37 PM): about the city's coverage, not the size of the
+  # draw. Per month since gates.yml news.outlets_since: estimated kept articles = for each
+  # outlet present, its articles after the city filter that month times Jev's share of
+  # "mainly about the city" in its draw that month (the outlet's whole-window share when that
+  # month's draw has fewer than 20 answered items). The median over months must be at least
+  # this. 300 is today's line (gates.yml news.min_median_items_per_month), now counted in the
+  # pile.
+  volume:
+    min_median_kept_articles: 300
+  # Jev's "mainly about the city" against the panel's, weighted to the city's pool. Both from
+  # the spec. Items the panel marked unclear on this field are left out and counted.
+  about_city:
+    min_precision: 0.85
+    min_recall: 0.85
+  # Category agreement of Jev with the panel's reference, per category with at least this many
+  # reference items, in every language group that decides the city. Both numbers as in the news
+  # gate and the Jev pilot (gates.yml news.min_kappa; jev.MIN_REFERENCE_ITEMS).
+  category:
+    min_kappa: 0.61
+    min_reference_items: 10
+  # Dropped items and topic mix, as fixed on 2026-12-12 for any filter (DECISIONS.md, "Rules A
+  # and B withdrawn ... a second check for any city filter"): the mix of kept items mainly about
+  # the city against the mix of all items mainly about the city.
+  topic_mix:
+    max_total_variation: 0.10
+    max_issue_points: 0.05
+  # Unreadable pages. Readable items are reweighted within each outlet-month to stand for the
+  # whole outlet-month (spec F). The city publishes nothing when that moves its issue mix by
+  # more than the topic-mix lines above. Same lines on purpose: both ask whether a step that
+  # loses items changes what the line says, and a reader cannot tell one loss from the other.
+  unreadable_shift:
+    max_total_variation: 0.10
+    max_issue_points: 0.05
+
+# E: corrected shares and when a line is drawn.
+interval:
+  level: 0.95
+  # Prediction-powered inference with the panel's reference sample as the labeled set and Jev's
+  # answers on the city's pool as the unlabeled set, both weighted to the pool (Angelopoulos et
+  # al. 2023). With the tuning weight at 1, as here, it is the design-based estimator of Egami
+  # et al. 2023 for a mean. A share is a ratio (items on an issue over items mainly about the
+  # city), so its interval comes from the two corrected means by the delta method.
+  method: ppi
+  # Jev's error is measured on the reference sample over the whole window and applied to every
+  # month, which assumes the error does not change from year to year. Checked, not assumed: an
+  # issue's line is not drawn in a city-language when the reference sample shows Jev's error on
+  # that issue differing across calendar years beyond chance (a test of equal mean error across
+  # years, Holm-corrected across the issues of the city-language, at this level).
+  stable_error_alpha: 0.05
+  # Which points are drawn: NCHS Data Presentation Standards for Proportions (Parker et al.
+  # 2017, Vital and Health Statistics 2(175)), applied to every point a chart draws (the
+  # 12-month average share, DESIGN.md). A published standard for when an estimated proportion is
+  # reliable enough to show, chosen over a number of our own so a reader can look it up. A point
+  # is hidden when any of these holds:
+  #   - fewer than min_items Jev-answered items mainly about the city behind it, or an effective
+  #     sample size (share x (1 - share) / variance) under min_effective_items;
+  #   - the interval is at least max_width wide;
+  #   - the interval is wider than present_width and wider than max_relative_width times the
+  #     share.
+  # A point inside present_width is drawn whatever its relative width.
+  min_items: 30
+  min_effective_items: 30
+  present_width: 0.05
+  max_width: 0.30
+  max_relative_width: 1.30
+
+# D3: publishers' own sections, the one check that is not a model. Report only, per
+# city-language: how often the panel and Jev agree with the section.
+sections:
+  # Category sections are the existing list (news_sections.yml `sections`), unchanged.
+  category_file: config/news_sections.yml
+  # Sections that file an article as local news. Whole path segments, lower case, "-" and "_"
+  # alike, as in news_sections.yml. A segment equal to the city's own id (new-york, hong-kong,
+  # london) also counts, since outlets file their city's news under its name.
+  local: [local, metro, nyregion, local-news, news-local, metro-news, city-news, citynews,
+          city-hall, cityhall, borough, boroughs, neighborhoods, neighbourhoods]
+  city_id_counts_as_local: true

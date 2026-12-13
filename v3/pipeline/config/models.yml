@@ -69,3 +69,46 @@ roles:
     key_env: TYPESAFE_API_KEY
     price_per_mtok: {input: 0.042, output: 0.0, checked: "2026-12-12"}
     requests_per_minute: 120
+
+  # The reference panel of the news method spec (v3/docs/news/METHOD_SPEC.md, section D;
+  # config/news_spec.yml). One model from each of three companies, each the strongest its
+  # company offers on our keys (listed 2026-12-13, no call made; DECISIONS.md, News method
+  # spec). Each reads the full article and answers the three questions. NOT RUN: nothing is
+  # sent until Cayden approves the amount, and the runner that sends `effort` is not built yet.
+  # Prices are list prices per million tokens; output includes thinking tokens at all three.
+  # The batch endpoints of all three charge half.
+  ref_a:
+    family: family-a
+    api: messages
+    endpoint: https://api.anthropic.com/v1/messages
+    batch_endpoint: https://api.anthropic.com/v1/messages/batches
+    batch_discount: 0.5
+    model: claude-fable-5-2
+    key_env: ANTHROPIC_API_KEY
+    effort: xhigh
+    price_per_mtok: {input: 8.00, output: 40.00, checked: "2026-12-13"}
+    max_output_tokens: 32000
+    requests_per_minute: 50
+  ref_b:
+    family: family-b
+    api: generate_content
+    endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+    batch_discount: 0.5
+    model: gemini-4-neon
+    key_env: GEMINI_API_KEY
+    effort: xhigh
+    price_per_mtok: {input: 3.00, output: 15.00, checked: "2026-12-13"}
+    max_output_tokens: 32000
+    requests_per_minute: 60
+  ref_c:
+    family: family-c
+    api: chat_completions
+    endpoint: https://api.openai.com/v1/chat/completions
+    batch_discount: 0.5
+    model: gpt-6.3-astra
+    key_env: OPENAI_API_KEY
+    effort: xhigh
+    price_per_mtok: {input: 8.00, output: 40.00, checked: "2026-12-13"}
+    max_output_tokens: 32000
+    temperature: null
+    requests_per_minute: 30
