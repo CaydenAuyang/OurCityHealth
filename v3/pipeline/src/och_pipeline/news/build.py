@@ -292,6 +292,8 @@ def category_validation(city_val: Mapping | None, issue: str, threshold: float) 
 # panel's description, so "local outlets" does not oversell a panel that is half music, arts
 # or sports media (number audit F3, 2026-12-13). Wording only: no share or gate uses it.
 ISSUE_POOR_SHARE = 0.9
+# Small counts in words, worked out and never typed, as the site writes its own.
+_COUNT_WORDS = "no one two three four five six seven eight nine ten eleven twelve".split()
 
 
 def panel_area_name(panel: Sequence[Mapping], counts: Counts, issue_ids: Sequence[str]) -> str:
@@ -307,6 +309,7 @@ def panel_area_name(panel: Sequence[Mapping], counts: Counts, issue_ids: Sequenc
     for (outlet, _month), c in counts.items():
         totals[outlet].update(c)
     issues = set(issue_ids)
+    n_issues = _COUNT_WORDS[len(issues)] if len(issues) < len(_COUNT_WORDS) else str(len(issues))
     poor = 0
     for o in panel:
         c = totals.get(o["id"])
@@ -314,9 +317,9 @@ def panel_area_name(panel: Sequence[Mapping], counts: Counts, issue_ids: Sequenc
         if total and sum(v for k, v in c.items() if k not in issues) / total >= ISSUE_POOR_SHARE:
             poor += 1
     if poor == 1:
-        area += ", 1 of which rarely covers any of the nine issues"
+        area += f", 1 of which rarely covers any of the {n_issues} issues"
     elif poor > 1:
-        area += f", {poor} of which rarely cover any of the nine issues"
+        area += f", {poor} of which rarely cover any of the {n_issues} issues"
     return area
 
 

@@ -2377,10 +2377,33 @@ def test_area_name_says_how_many_outlets_rarely_cover_the_issues():
     )
 
 
-def test_melbourne_area_names_its_issue_poor_outlets():
-    path = Path(__file__).resolve().parents[2] / "data" / "news" / "melbourne.json"
-    doc = json.loads(path.read_text())
-    assert doc["area"]["name"] == "14 local outlets, 7 of which rarely cover any of the nine issues"
+def test_committed_area_names_follow_from_the_kept_counts():
+    """Every committed news file names its panel as the kept counts say, worked out here a second
+    way. No figure is typed in: a refresh that changes a city's counts changes its name with
+    them, and this still holds. (It read Melbourne's "14 ... 7" as typed before the break pass.)"""
+    import re  # noqa: PLC0415
+
+    root = Path(__file__).resolve().parents[2]
+    issue_ids = {i["id"] for i in config.issues() if "news" in i["voices"]}
+    totals: dict[tuple[str, str], Counter] = {}
+    kept = root / "pipeline" / "inputs" / "news" / "counts.csv.gz"
+    with _gzip.open(kept, "rt", encoding="utf-8") as fh:
+        for r in _csv.DictReader(fh):
+            totals.setdefault((r["city"], r["outlet"]), Counter())[r["category"]] += int(r["n"])
+    files = sorted((root / "data" / "news").glob("*.json"))
+    assert files
+    for path in files:
+        doc = json.loads(path.read_text())
+        poor = 0
+        for o in doc["panel"]["outlets"]:
+            c = totals.get((path.stem, o["id"]), Counter())
+            total = sum(c.values())
+            outside = sum(n for label, n in c.items() if label not in issue_ids)
+            poor += bool(total) and outside / total >= B.ISSUE_POOR_SHARE
+        name = doc["area"]["name"]
+        said = re.search(r", (\d+) of which rarely covers? any of the (\w+) issues$", name)
+        assert (int(said.group(1)) if said else 0) == poor, path.stem
+        assert name.startswith(f"{len(doc['panel']['outlets'])} local outlets"), path.stem
 
 
 # -- break pass on the panel's name ------------------------------------------------------------
