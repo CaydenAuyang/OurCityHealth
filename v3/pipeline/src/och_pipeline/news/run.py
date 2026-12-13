@@ -1025,16 +1025,38 @@ def step_score(args) -> None:
         print(f"left out, coding is unfinished: {waiting}")
         sample = [x for x in sample if x["city"] not in missing]
     labeled = _labeled(args.tag)
+    # A sample row is weighted back to the labeled items of its language group, so it has to
+    # be one of them. A row that is not (the sample and the labels are not from the same
+    # pull, or a label was lost) would be scored against items it was not drawn from.
+    known = {x["item_id"] for x in labeled}
+    stray = Counter(x["city"] for x in sample if x["item_id"] not in known)
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        if named:
+            raise SystemExit(
+                f"not scored, the sample holds items that are not among the labeled items: {which}"
+            )
+        print(f"left out, the sample holds items that are not among the labeled items: {which}")
+        sample = [x for x in sample if x["city"] not in stray]
     out = {}
     for city in sorted({x["city"] for x in sample}):
         pool = [x for x in labeled if x["city"] == city]
         groups = validation.language_groups(pool, v["min_language_items"])
         lang_n = Counter(groups[x["lang"]] for x in pool)
+        # Group the sample by the languages of the pool being scored, not the group stored
+        # at the draw. A prune can take a language below min_language_items after the draw
+        # (Madrid lost its English outlets); its items then fold into "other", as they would
+        # in a fresh draw, instead of forming a group with no pool to weight against.
+        rows = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in sample
+            if x["city"] == city
+        ]
         by_lang = {}
-        for lang in sorted({x["lang_group"] for x in sample if x["city"] == city}):
+        for lang in sorted({x["lang_group"] for x in rows}):
             lp = [x for x in pool if groups[x["lang"]] == lang]
             by_lang[lang] = validation.score(
-                [x for x in sample if x["city"] == city and x["lang_group"] == lang],
+                [x for x in rows if x["lang_group"] == lang],
                 pool_category_counts=Counter(x["category"] for x in lp),
                 pool_outlet_counts=Counter(x["outlet"] for x in lp),
                 min_kappa=min_kappa,

@@ -434,8 +434,12 @@ def build_validation(
     stability: Mapping | None = None,
 ) -> dict:
     langs = city_val["by_language"]
-    main = max(langs, key=lambda k: langs[k]["n_items"])
+    # The headline figures are those of the largest sample among the language groups that
+    # decide. The small-language group does not decide, and it can hold the most rows once a
+    # pruned language's rows are counted in it (DECISIONS.md, News, 2026-12-12).
+    main = max(langs, key=lambda k: (bool(langs[k].get("decides", True)), langs[k]["n_items"]))
     m = langs[main]
+    main_is_largest = m["n_items"] == max(v["n_items"] for v in langs.values())
     by_outlet: dict[str, list] = defaultdict(list)
     for r in sample_rows:
         by_outlet[r["outlet"]].append(r.get("not_about_city", False))
@@ -466,8 +470,9 @@ def build_validation(
                 "a section of its publisher, so the labels could not be checked against "
                 "publishers' own sections. "
             )
-            + f"Figures above are for the largest language sample ({main}); "
-            "consistency.by_language has every language."
+            + "Figures above are for the largest language sample"
+            + ("" if main_is_largest else " among the languages that decide")
+            + f" ({main}); consistency.by_language has every language."
         ),
         "threshold": threshold,
         "coders": list(coders),
