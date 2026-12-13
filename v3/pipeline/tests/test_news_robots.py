@@ -13,6 +13,7 @@ import json
 import socket
 import threading
 import time
+import types
 
 import pytest
 
@@ -847,3 +848,181 @@ def test_a_huge_robots_file_is_read_up_to_the_limit_and_still_decides(monkeypatc
         base = f"http://{name}:{s.port}"
         rows = _run(tmp_path, {"a": f"{base}/members/1", "b": f"{base}/open/1"})
     assert rows["a"] == _skipped("a", "robots") and rows["b"]["source"] == "live"
+
+
+# -- break pass (2026-12-13) ------------------------------------------------------------------
+def _guarded(web):
+    """The made-up web behind the fetcher's own address check, as ``http_step`` has it: an
+    address the fetcher may not ask is not asked."""
+    return lambda url: web.step(url) if F.allowed(url) else (0, "", None)
+
+
+def test_a_name_that_did_not_resolve_for_a_moment_does_not_cost_the_site_its_rules(
+    monkeypatch, tmp_path
+):
+    """The first two lookups of a site's name fail (a resolver that is down for a second),
+    then it resolves. The site was remembered as one the fetcher does not ask at all, so no
+    robots.txt was in question for the rest of the run, and its pages were asked for once the
+    name resolved. Its rules are read before any page is."""
+    lookups = {"n": 0}
+
+    def addresses(host):
+        if host != "flaky.example":
+            return ["93.184.216.34"]
+        lookups["n"] += 1
+        return [] if lookups["n"] <= 2 else ["93.184.216.34"]
+
+    monkeypatch.setattr(F, "_addresses", addresses)
+    web = Web(
+        {
+            "https://flaky.example/robots.txt": (200, EVERYONE + "Disallow: /members/\n", None),
+            "https://flaky.example/members/1": (200, PAGE, None),
+            "https://flaky.example/open/1": (200, PAGE, None),
+        }
+    )
+    out = tmp_path / "pages.jsonl"
+    F.fetch_all(
+        [
+            {"item_id": "m", "url": "https://flaky.example/members/1", "pdate": "2026-01-01"},
+            {"item_id": "o", "url": "https://flaky.example/open/1", "pdate": "2026-01-01"},
+        ],
+        out,
+        workers=1,
+        per_host_gap=0,
+        get=_never,
+        robots=RB.Robots(),
+        step=_guarded(web),
+    )
+    rows = {r["item_id"]: r for r in map(json.loads, out.read_text().splitlines())}
+    assert "https://flaky.example/members/1" not in web.urls()
+    assert rows["m"] == _skipped("m", RB.DISALLOWED)
+    assert rows["o"]["source"] == "live"
+    asked = [u for u in web.urls() if "flaky" in u]
+    assert asked.index("https://flaky.example/robots.txt") < asked.index(
+        "https://flaky.example/open/1"
+    )
+
+
+def test_a_page_in_flight_when_the_run_stops_keeps_its_row(tmp_path):
+    """One site's request code faults while another site's page is being read. The run
+    stops, the page in flight is finished, and its row is in the file: it was asked for, so
+    the next run must not ask for it again. The file was closed before the workers ended."""
+    release = threading.Event()
+
+    def slow():
+        release.wait(5)
+        return 200, PAGE, None
+
+    def broken():
+        time.sleep(0.1)  # the slow page is in flight by now
+        raise RuntimeError("the request code has a fault")
+
+    web = Web(
+        {
+            "https://slow.example/robots.txt": NO_RULES,
+            "https://bad.example/robots.txt": NO_RULES,
+            "https://slow.example/1": slow,
+            "https://bad.example/1": broken,
+        }
+    )
+    timer = threading.Timer(0.6, release.set)
+    timer.start()
+    out = tmp_path / "pages.jsonl"
+    try:
+        with pytest.raises(RuntimeError, match="has a fault"):
+            F.fetch_all(
+                [
+                    {"item_id": "slow", "url": "https://slow.example/1", "pdate": "2026-01-01"},
+                    {"item_id": "bad", "url": "https://bad.example/1", "pdate": "2026-01-01"},
+                ],
+                out,
+                workers=2,
+                per_host_gap=0,
+                get=_never,
+                robots=RB.Robots(),
+                step=web.step,
+            )
+    finally:
+        release.set()
+        timer.cancel()
+    assert "https://slow.example/1" in web.urls()
+    assert [json.loads(x)["item_id"] for x in out.read_text().splitlines()] == ["slow"]
+
+
+@pytest.mark.parametrize("host", ["straße.example", "βόλος.example", "a‍b.example", "a‌b.example"])
+def test_a_host_name_the_two_idna_standards_read_differently_is_not_asked(
+    host, monkeypatch, tmp_path
+):
+    """Four characters (ß, final sigma and the two joiners) come out of Python's name
+    encoding as another name than the one today's registries use: straße as strasse, a
+    joiner as nothing. The request then goes to whoever holds that other name. Such an
+    address is refused, by the same check as any address the fetcher may not ask."""
+    monkeypatch.setattr(F, "_addresses", lambda h: ["93.184.216.34"])  # whatever it is read as
+    url = f"https://{host}/a"
+    assert F.ascii_url(url) == url  # not rewritten into the other name
+    assert F.plain_parts(url) is None and not F.allowed(url)
+    web = Web({})
+    _, rows = _fetch(tmp_path, types.SimpleNamespace(step=_guarded(web)), {"x": url})
+    assert rows["x"]["source"] == "none"
+    assert all(u.startswith("https://archive.org/") for u in web.urls())  # no site was asked
+
+
+def test_a_robots_file_is_read_as_utf8_whatever_its_server_calls_it(monkeypatch, tmp_path):
+    """A robots.txt is UTF-8 by its standard. A server that labels every text file with an
+    older charset (common on Russian hosts) turned a Cyrillic rule into other letters, and
+    the page it disallows was asked for. A file that is not UTF-8 is still read as its
+    server says."""
+    name, _ = _name_is_public(monkeypatch)
+    rule = "User-agent: *\nDisallow: /новости\n"
+
+    def respond(h):
+        if h.path == "/robots.txt":
+            _send(h, 200, rule.encode("utf-8"), [("content-type", "text/plain; charset=cp1251")])
+        else:
+            _send(h, 200, PAGE.encode(), [("content-type", "text/html")])
+
+    with _Serve(respond) as s:
+        base = f"http://{name}:{s.port}"
+        rows = _run(tmp_path, {"a": f"{base}/новости/1", "b": f"{base}/sport/1"})
+        assert rows["a"] == _skipped("a", RB.DISALLOWED) and rows["b"]["source"] == "live"
+        assert sorted(s.requests) == ["/robots.txt", "/sport/1"]
+
+    def respond_old(h):
+        if h.path == "/robots.txt":
+            _send(h, 200, rule.encode("cp1251"), [("content-type", "text/plain; charset=cp1251")])
+        else:
+            _send(h, 200, PAGE.encode(), [("content-type", "text/html")])
+
+    with _Serve(respond_old) as s:
+        base = f"http://{name}:{s.port}"
+        (tmp_path / "old").mkdir()
+        rows = _run(tmp_path / "old", {"a": f"{base}/новости/1"})
+        assert rows["a"] == _skipped("a", RB.DISALLOWED)
+
+
+def test_a_path_a_server_reads_as_a_disallowed_one_is_not_asked():
+    """Servers take ``.`` and ``..`` steps and read a run of slashes as one before they look
+    for the page, and the fetcher sends an address as it is written. Some (nginx among them)
+    read an escaped slash as a slash first. A path that arrives at a disallowed page that way
+    is not asked for; one that only looks like it is."""
+    r = rules(EVERYONE + "Disallow: /private\nAllow: /private/open\n")
+    for path in (
+        "/a/../private/x",
+        "/./private/x",
+        "//private/x",
+        "/a/%2E%2E/private/x",
+        "/a/%2e%2e//private",
+        "/private/open/../x",
+        "/a/..%2Fprivate/x",
+        "/%2fprivate/x",
+    ):
+        assert not r.allows(path), path
+    for path in (
+        "/a/../public/x",
+        "/private/open/x",
+        "/private/open/./x",
+        "/x?next=/../private",
+        "/privat/e/../x",
+        "/a/private/../x",
+    ):
+        assert r.allows(path), path
