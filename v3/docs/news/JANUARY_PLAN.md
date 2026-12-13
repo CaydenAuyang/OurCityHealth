@@ -15,13 +15,13 @@ Standing rule (Cayden, 2026-12-12): every method change is piloted on about 10 c
 - The median D1 city keeps 79% of items and 87% of its about-city items.
 - Topic-mix distance has a median of 0.038. Only Changsha fails the second check.
 - Kappa and the stable-panel check were not measured. A rerun measures both on its own draw.
-- After the wrong-place panel fix (PR 54), 6 of the 16 still stand on clean panels: Lviv, London, New York, San Diego, Tunis, Tyumen. 9 wait for the rescore (Melbourne among them, after afl.com.au came out) and Valencia is out.
+- Regenerated on the reviewed panels after the rescore (PR 52, 2026-12-13): 15 of 108 coded cities pass all three checks under D1 (was 16 of 109). They are Boston, Chicago, Dallas, London, Lviv, Melbourne, New York, Phoenix, Saint Petersburg, San Antonio, San Diego, Sarajevo, Singapore, Tunis, Tyumen. Ciudad Juárez now fails the outlet count (2 confirmed-metro outlets in some months), and Valencia (Venezuela) has no outlets left. Indianapolis and Portland pass the first two checks but miss the item count. Boston, Chicago, Dallas, Sarajevo and Singapore have not had their panels reviewed by hand yet. Median topic-mix distance under D1 is now 0.041.
 
 **Before the pilot.**
 1. Panels for every pilot city are reviewed under Cayden's rule. An outlet stays only if its newsroom is confirmed inside the city's metro area. Only the 16 cities that publish or passed D1 have been reviewed by hand so far.
 2. The pass line goes into DECISIONS.md: the same three checks as the stored-data pilot, plus kappa of 0.61 in every deciding language and the stable-panel check, on the rerun's own draw.
 
-**Pilot: 10 cities.** These are the 6 clean D1 cities plus Melbourne, Saint Petersburg, San Antonio and Ciudad Juárez, once the Mac rescore settles their panels.
+**Pilot: 10 cities.** Lviv, London, New York, San Diego, Tunis and Tyumen (the cities that stood on clean panels first), plus Melbourne, Saint Petersburg, San Antonio and Dallas. Dallas replaces Ciudad Juárez, which fails the outlet count on its reviewed panel, so D1 cannot change its result. Dallas's panel needs the hand review in step 1 before it runs.
 - BigQuery: the D1 filter reads the stored `extract_all` table, which still has the full location field. No new GDELT scan is needed. The cost is a share of the ~$2.53 all-cities estimate, under $1, inside January's free tier.
 - Relabeling: the draw has to be refilled where D1 drops items below the per-outlet cap. That is roughly a tenth of the all-cities estimate, about $4 of Ultra credit.
 - Coders: new validation items only, about $0.30 to $0.50 across the three coders.
