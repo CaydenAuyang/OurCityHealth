@@ -46,8 +46,10 @@ const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn 
 const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
 // What the city filter matches, folded as a visitor types it (lib/fold.ts): the name, then the name
 // in its own language and the country.
-// The country's field also holds the words people type for it (config/country-words.ts).
-const findKey = (c: (typeof cities)[number]) => [c.name, c.nameLocal?.text ?? '', [c.country, ...(COUNTRY_WORDS[c.country] ?? [])].join(' ')].map(fold).join('|');
+// The country's field also holds the words people type for it (config/country-words.ts), each a
+// whole entry set apart by ";", so the short rule can match an entry (UK, US) and not a word in one.
+const findKey = (c: (typeof cities)[number]) =>
+  [fold(c.name), fold(c.nameLocal?.text ?? ''), [c.country, ...(COUNTRY_WORDS[c.country] ?? [])].map(fold).join(';')].join('|');
 // The list runs A to Z twice: the cities with news or search first, then those with official
 // figures alone. On a phone each run is named (styles/shell.css).
 const firstPlain = cities.some(full) ? sorted.findIndex((c) => !full(c)) : -1;

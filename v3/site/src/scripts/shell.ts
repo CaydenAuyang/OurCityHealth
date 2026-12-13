@@ -127,7 +127,8 @@ function cityFind(): void {
   const items = [...panel.querySelectorAll<HTMLLIElement>('.cities li[data-k]')].map((li) => {
     const k = li.dataset.k ?? '';
     const [name = '', local = '', country = ''] = k.split('|');
-    return { li, k, words: `${name} ${local}`.split(/[\s,.()'’-]+/).filter(Boolean), country: country.split(/[\s,.()'’-]+/) };
+    // The country's entries (its name, then the words people type for it) are set apart by ";".
+    return { li, k, words: `${name} ${local}`.split(/[\s,.()'’-]+/).filter(Boolean), country: country.split(';') };
   });
   const run = (): void => {
     const t = fold(q.value);
@@ -135,7 +136,8 @@ function cityFind(): void {
     let shown = 0;
     for (const it of items) {
       // One or two letters find the names with a word that starts with them, or a country by a short
-      // word of its own (UK, US); more find them anywhere in the name, its local form or its country.
+      // name of its own (UK, US), never a small word inside a longer one ("of" in "united states of
+      // america"); more find them anywhere in the name, its local form or its country.
       const hit = !t || (t.length < 3 ? it.words.some((w) => w.startsWith(t)) || it.country.includes(t) : it.k.includes(t));
       it.li.hidden = !hit;
       if (hit) shown += 1;
