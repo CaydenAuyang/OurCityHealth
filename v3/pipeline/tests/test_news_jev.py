@@ -551,6 +551,41 @@ def test_a_request_with_no_reply_is_counted_at_the_most_it_can_cost_and_asked_ag
     assert len(R.read_jsonl(tmp_path / "answers_A.jsonl")) == 20
 
 
+class _Killed(BaseException):
+    """Stands in for a run stopped from outside while a batch is in flight."""
+
+
+def test_a_run_stopped_in_the_middle_of_a_batch_keeps_its_answers_and_its_count(
+    tmp_path, monkeypatch
+):
+    items, _ = _pilot_folder(tmp_path, monkeypatch, n=60)
+    state = {"stop": True}
+
+    def reply(body):
+        if state["stop"] and body["state"]["headline"] == "Headline number 20":
+            raise _Killed()
+        return _good(body)
+
+    sent = _provider(monkeypatch, reply, price=1.0)
+    with pytest.raises(_Killed):
+        _label()
+    answered = {r["item_id"] for r in R.read_jsonl(tmp_path / "answers_A.jsonl")}
+    asked = {f"a{int(b['state']['headline'].split()[-1]):03d}" for b in sent}
+    assert answered == asked - {"a020"}  # every answer the provider gave is on disk
+    paid = sum(len(json.dumps(b)) // 4 for b in sent if b["state"]["headline"][-3:] != " 20")
+    # the count is never below what was paid: the batch was booked before it was sent
+    assert run_jev.spent_so_far(1.0, 0.0) >= paid / 1e6
+    state["stop"] = False
+    n = len(sent)
+    _label()
+    assert len(sent) - n == 60 - len(answered)  # only what is missing is asked
+    assert len(R.read_jsonl(tmp_path / "answers_A.jsonl")) == 60
+    # a batch that finished is counted at what it cost, not at what was booked for it
+    total = sum(len(json.dumps(b)) // 4 for b in sent[n:]) / 1e6
+    done = [r for r in R.read_jsonl(tmp_path / "spend.jsonl") if r.get("state") == "done"]
+    assert sum(r["usd"] for r in done[-2:]) == pytest.approx(total, rel=1e-6)
+
+
 def test_requests_that_keep_getting_no_reply_stop_the_run(tmp_path, monkeypatch):
     _pilot_folder(tmp_path, monkeypatch, n=100)
 
