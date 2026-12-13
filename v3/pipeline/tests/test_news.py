@@ -648,12 +648,14 @@ def test_extract_page():
 
 
 def test_fetch_falls_back_to_archive():
+    copy = "http://web.archive.org/web/20210102000000/https://x/y"  # only the archive's own
+
     def get(url):
         if "wayback/available" in url:
             return 200, json.dumps(
-                {"archived_snapshots": {"closest": {"available": True, "url": "https://a/x"}}}
+                {"archived_snapshots": {"closest": {"available": True, "url": copy}}}
             )
-        if url == "https://a/x":
+        if url == copy:
             return 200, "<title>Old headline here</title><p>One two three four five six seven</p>"
         return 404, ""
 

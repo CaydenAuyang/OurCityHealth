@@ -3204,7 +3204,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 648.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.515323, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
