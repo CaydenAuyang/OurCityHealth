@@ -374,6 +374,26 @@ for (const c of BOTH_NO_OFFICIAL) {
   });
 }
 
+// Each of those pages is named for the voices it draws, and its description promises no other: where
+// search is not shown for an issue the page is "Transport in the news", as a page voiced by one voice is.
+for (const c of BOTH_NO_OFFICIAL) {
+  test(`/${c.id}/ names each issue page for the voices it draws there`, async ({ page }) => {
+    for (const { id } of ISSUES) {
+      const res = await page.goto(`/${c.id}/${id}/`);
+      if (!res || res.status() === 404) continue;
+      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none)`).count()) > 0;
+      const news = await drawn('news');
+      const search = await drawn('search');
+      const h1 = (await text(page, 'h1')).toLowerCase();
+      const about = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(h1.includes('in the news'), `${id}: title names news`).toBe(news);
+      expect(h1.includes('in search'), `${id}: title names search`).toBe(search);
+      expect(about.includes('how much of the local news was about it'), `${id}: description promises news`).toBe(news);
+      expect(about.includes('how much people searched about it'), `${id}: description promises search`).toBe(search);
+    }
+  });
+}
+
 test.describe('a reading does not move when its control appears', () => {
   const lone = NEWS_ONLY[0];
   const three = CITIES.find((c) => c.voices.official.issues_with_data.length && c.voices.news.published)!;
