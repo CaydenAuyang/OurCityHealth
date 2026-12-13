@@ -289,7 +289,7 @@ test.describe('rescore of the launch fixes', () => {
       if (!html.includes('Neither news nor searches about')) continue;
       const paras = html.match(/<p[^>]*\sdata-bare(?=[\s>])[^>]*>[\s\S]*?<\/p>/g) ?? [];
       expect(paras.length, `${c.id}/${i.id}`).toBe(1);
-      expect((paras[0].match(/<a\s/g) ?? []).length, `${c.id}/${i.id}`).toBe(1);
+      expect(((paras[0] ?? '').match(/<a\s/g) ?? []).length, `${c.id}/${i.id}`).toBe(1);
     }
   });
 
