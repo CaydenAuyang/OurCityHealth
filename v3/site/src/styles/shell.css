@@ -371,6 +371,138 @@ button:focus-visible > .ul {
   }
 }
 
+/* ---------- The city index on a phone ----------
+   A hundred names in the display serif ran to six screens at the foot of every page. On a phone the
+   list is folded under a field that finds a city by name and a link that opens the whole list, and
+   the list itself is set small, in two columns, a finger's height a row. Opened from the masthead,
+   over the page, it is the same short list with the field at the top. */
+.foot__find,
+.foot__all,
+.cities__none {
+  display: none;
+}
+@media (max-width: 44rem) {
+  .foot__cities-head {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--s-4);
+    padding-bottom: var(--s-4);
+  }
+  .foot__close {
+    min-height: 2.75rem;
+  }
+  .js .foot__find:not([hidden]) {
+    display: block;
+    flex: 1 0 100%;
+    margin-top: var(--s-3);
+  }
+  .foot__q {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    /* 16 px and up: a phone's browser zooms into a smaller field and leaves the page zoomed. */
+    font-size: 1.0625rem;
+    color: var(--fg);
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .foot__q::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+  .foot__q:focus-visible {
+    outline: 1.5px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  .foot__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--t-small);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .foot__all .ul {
+    background-size: 100% 1px;
+  }
+  .foot__cities.is-open .foot__all,
+  .foot__cities.is-finding .foot__all {
+    display: none;
+  }
+  /* Folded: the list shows once it is asked for, by the link, by the field, or by its address. */
+  .foot__cities:not(:target, .is-open, .is-unfolded, .is-finding) .cities {
+    display: none;
+  }
+  .foot__cities.is-unfolded .foot__all {
+    margin-bottom: var(--s-3);
+  }
+  .cities__none:not([hidden]) {
+    display: block;
+    padding-block: var(--s-3) var(--s-4);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+  .cities__none a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .cities,
+  .cities:has(li:nth-child(13)) {
+    columns: 2;
+    column-gap: var(--s-5);
+    contain-intrinsic-size: auto 2990px;
+  }
+  .cities a {
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.75rem;
+    padding: 0.45rem 0;
+  }
+  .cities .cities__name,
+  .cities:has(li:nth-child(13)) .cities__name {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-stretch: 100%;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .cities__voices {
+    gap: 3px;
+  }
+  .cities__voices .mark,
+  .cities a:hover .cities__voices .mark,
+  .cities a:focus-visible .cities__voices .mark {
+    width: 0.875rem;
+    border-top-width: 1.5px;
+  }
+  .cities__voices .mark--search {
+    border-top-width: 2px;
+  }
+  .js .foot__cities.is-open .foot__cities-head {
+    padding-bottom: var(--s-3);
+  }
+  /* The footer's own rhythm on a phone: a screen's worth of space was spread between its parts. */
+  .foot {
+    padding-top: var(--s-8);
+  }
+  .foot__site {
+    padding-bottom: var(--s-5);
+    margin-bottom: var(--s-6);
+  }
+  .foot__close-line {
+    margin-top: var(--s-8);
+  }
+}
+
 /* The city index, opened from the masthead: the same list, over the page. */
 .js .foot__cities.is-open {
   position: fixed;

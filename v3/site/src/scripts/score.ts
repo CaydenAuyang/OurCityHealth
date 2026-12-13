@@ -217,9 +217,11 @@ export class ScoreView {
     if (this.month !== undefined) this.place();
   }
 
-  /** The month under a horizontal position in the window. */
-  monthAt(clientX: number): number {
-    const r = this.field()?.getBoundingClientRect();
+  /** The month under a horizontal position in the window, read on the lines the pointer is on: on a
+   *  phone the open stave is wider than the rows. */
+  monthAt(clientX: number, on?: EventTarget | null): number {
+    const lines = (on as Element | null)?.closest?.('.stave__open, .stave__plot');
+    const r = (lines?.querySelector<HTMLElement>('.stave__field') ?? this.field())?.getBoundingClientRect();
     if (!r || !r.width) return this.t1;
     return Math.round(this.t0 + clamp((clientX - r.left) / r.width, 0, 1) * (this.t1 - this.t0));
   }
@@ -390,12 +392,12 @@ export class ScoreView {
         if (e.pointerType === 'mouse') this.set(undefined);
         return;
       }
-      this.set(this.monthAt(e.clientX));
+      this.set(this.monthAt(e.clientX, e.target));
     });
     system.addEventListener('pointerdown', (e) => {
       if (!onLines(e)) return;
       pressed = { x: e.clientX, y: e.clientY };
-      this.set(this.monthAt(e.clientX));
+      this.set(this.monthAt(e.clientX, e.target));
     });
     system.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse') this.set(undefined);

@@ -394,6 +394,10 @@ html:has(.score--open) {
   color: var(--fg-2);
   white-space: nowrap;
 }
+/* The open stave's own years: only on a phone, where it is wider than the rows (below). */
+.stave__years {
+  display: none;
+}
 /* A gap, on the open stave: a plain wash over the months it lasted. */
 .stave__open .gapband {
   top: 24%;
@@ -620,6 +624,43 @@ html:has(.score--open) {
   .stave__scale,
   .stave__open .end {
     display: none;
+  }
+  /* The stave being read is drawn across the whole width, from one edge of the text to the other.
+     The rows keep the column their names need, so the open stave names its own first and last
+     years, at its foot under the lowest staff line. */
+  .stave__open .stave__field,
+  .stave__years {
+    left: var(--gutter);
+  }
+  .stave__years {
+    display: block;
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+    height: 1em;
+    margin: 0;
+    font-size: var(--t-micro);
+    font-stretch: 104%;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--fg-3);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .stave__years span {
+    position: absolute;
+    bottom: 0;
+    padding-inline: 0.3rem;
+  }
+  /* Each stave's words are followed by the next stave at once. Held to the window's height, an
+     opening left a third of a screen empty under shorter words, and the key above the first stave
+     did the same. A landed stave is still whole between the rows (tests/pages.spec.ts). */
+  .stave__reading {
+    min-height: 0;
+    padding-bottom: calc(var(--lip) + var(--s-7));
+  }
+  .score__intro {
+    min-height: 0;
   }
   .stave__now,
   .stave__then {
