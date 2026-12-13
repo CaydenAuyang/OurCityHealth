@@ -2157,3 +2157,197 @@ def test_hold_lists_a_city_with_no_outlet_left_as_the_build_would(news_work):
     _write_panels(news_work.work, {**news_work.all_panel, "lviv": []})
     publish.step_build(_args("all"))
     assert _kept(news_work.inputs)["meta"]["cities_labeled"] == held["meta"]["cities_labeled"]
+
+
+def test_score_groups_the_sample_by_the_pruned_pool_languages(news_work):
+    """A prune can take a language out of a city's pool after the draw (Madrid lost its
+    English outlets on 2026-12-12). The sample's stored group then has no pool to weight
+    against; its items fold into the group their language has in the pool now, instead of
+    crashing the run."""
+    path = news_work.work / "scores_all.json"
+    before = json.loads(path.read_text())
+    cands_path = news_work.work / "validation_candidates_all.json"
+    cands = json.loads(cands_path.read_text())
+    moved = 0
+    for x in cands:
+        if x["city"] == "lviv" and moved < 5:
+            x["lang_group"] = "eng-gone"  # a group the pool no longer has
+            moved += 1
+    cands_path.write_text(json.dumps(cands))
+    run.step_score(_args("all"))
+    after = json.loads(path.read_text())
+    assert "eng-gone" not in after["lviv"]["by_language"]
+    assert after == before
+
+
+# -- break pass on the score fix: language groups after the draw ------------------------------
+_BY_LANGUAGE = {
+    ("o1", "spa"): 30,
+    ("o2", "spa"): 25,
+    ("o2", "eng"): 3,
+    ("o3", "eng"): 40,
+    ("o1", "cat"): 2,
+}
+
+
+def _language_pull(tmp_path, monkeypatch, per_month, *, drawn_on, panel, unlabeled=()):
+    """One city's all-cities pull in several languages, with 40 items as a language's minimum.
+    ``per_month``: (outlet, language) -> items a month. The candidates are drawn the way
+    ``news draw`` draws them, from the outlets in ``drawn_on``; the working panel is
+    ``panel``. Items in a language listed in ``unlabeled`` have no label, so they are not
+    among the labeled items. Returns the working folder."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    real = run.cfg()
+    small = {**real, "validation": {**real["validation"], "min_language_items": 40}}
+    monkeypatch.setattr(run, "cfg", lambda: small)
+    sample, labels, items = [], [], []
+    for (o, lang), per in per_month.items():
+        for m in _MONTHS:
+            for k in range(per):
+                akey = f"{o}.example/lviv-{lang}-{m}-{k}"
+                url = f"https://{o}.example/news/lviv-{lang}-story-{m}-{k}-about-things"
+                it = {
+                    "item_id": _item_id(f"lviv|{akey}"),
+                    "city": "lviv",
+                    "city_name": "Lviv",
+                    "outlet": o,
+                    "outlet_name": o.upper(),
+                    "month": m,
+                    "url": url,
+                    "lang": lang,
+                    "category": LABELS[(k + len(m)) % len(LABELS)],
+                }
+                items.append(it)
+                sample.append(["lviv", o, akey, m, f"{m}-15", url, lang, ""])
+                if lang not in unlabeled:
+                    labels.append(
+                        {
+                            "item_id": it["item_id"],
+                            "category": it["category"],
+                            "tone": "neutral",
+                            "model_version": "l-1",
+                        }
+                    )
+    then = [it for it in items if it["outlet"] in drawn_on]
+    groups = validation.language_groups(then, 40)
+    cands = []
+    for group in sorted(set(groups.values())):
+        pool = [it for it in then if groups[it["lang"]] == group]
+        for c in validation.draw(pool, total=60, floor=2, oversample=3, seed=7):
+            cands.append({**c, "lang_group": group})
+    _write_gz(
+        work / "sample_all.csv.gz",
+        ["city", "outlet", "akey", "month", "pdate", "url", "lang", "themes40"],
+        sample,
+    )
+    _write_jsonl(work / "labels_all.jsonl", labels)
+    (work / "validation_candidates_all.json").write_text(json.dumps(cands), encoding="utf-8")
+    _write_jsonl(
+        work / "pages_all.jsonl",
+        [
+            {"item_id": c["item_id"], "title": "A readable title", "summary": "", "opening": "x"}
+            for c in cands
+        ],
+    )
+    for role in ("coder_a", "coder_b", "coder_c"):
+        _write_jsonl(
+            work / f"coder_{role}_all.jsonl",
+            [
+                {"item_id": c["item_id"], "category": c["category"], "about_city": "yes"}
+                for c in cands
+            ],
+        )
+    _write_panels(work, {"lviv": sorted(panel)})
+    return work
+
+
+def test_score_counts_a_pruned_language_in_the_small_group_with_every_row_kept(
+    tmp_path, monkeypatch
+):
+    """Madrid as it was on 2026-12-12: the English outlet left the panel, a few English items
+    of a Spanish outlet stay, under a language's minimum. Their sample rows are scored in the
+    small-language group, which does not decide, and no sample row is lost."""
+    work = _language_pull(
+        tmp_path, monkeypatch, _BY_LANGUAGE, drawn_on={"o1", "o2", "o3"}, panel={"o1", "o2"}
+    )
+    run.step_score(_args("all"))
+    got = json.loads((work / "scores_all.json").read_text())["lviv"]
+    sample = run._validation_sample("all")
+    small = [x for x in sample if x["lang"] != "spa"]
+    assert {x["lang_group"] for x in small} == {"eng", validation.OTHER_LANGUAGE}  # as drawn
+    assert set(got["by_language"]) == {"spa", validation.OTHER_LANGUAGE}
+    other = got["by_language"][validation.OTHER_LANGUAGE]
+    assert other["n_items"] == len(small) and other["pool_items"] == 10
+    assert not other["decides"] and got["by_language"]["spa"]["decides"]
+    assert sum(g["n_items"] for g in got["by_language"].values()) == len(sample)
+
+
+def test_a_language_that_grew_into_its_own_group_decides_on_the_rows_it_has(tmp_path, monkeypatch):
+    """The other way round: a language drawn in the small group has enough labeled items now
+    to be its own group. It decides, and an issue it has no sample row for does not pass, so
+    the city cannot publish on a language nobody sampled."""
+    work = _language_pull(
+        tmp_path,
+        monkeypatch,
+        {k: n for k, n in _BY_LANGUAGE.items() if k[1] != "cat"},
+        drawn_on={"o1", "o2"},
+        panel={"o1", "o2", "o3"},
+    )
+    run.step_score(_args("all"))
+    got = json.loads((work / "scores_all.json").read_text())["lviv"]
+    eng = [x for x in run._validation_sample("all") if x["lang"] == "eng"]
+    assert got["by_language"]["eng"]["decides"] and got["by_language"]["eng"]["n_items"] == len(eng)
+    seen = {x["category"] for x in eng}
+    assert seen and all(not ok for k, ok in got["decision"].items() if k not in seen)
+
+
+@pytest.mark.parametrize("small_language", [True, False])
+def test_score_leaves_out_a_city_whose_sample_is_not_among_the_labeled_items(
+    tmp_path, monkeypatch, capsys, small_language
+):
+    """Sample rows whose items are not among the labeled items have no pool to be weighted
+    against. With a small-language group in the pool they were scored in it (10 rows against
+    4 labeled items); without one the run divided by zero. The city is left out and named;
+    named with --cities, the run stops."""
+    per_month = {k: n for k, n in _BY_LANGUAGE.items() if small_language or k[1] != "cat"}
+    work = _language_pull(
+        tmp_path,
+        monkeypatch,
+        per_month,
+        drawn_on={"o1", "o2", "o3"},
+        panel={"o1", "o2"},
+        unlabeled={"eng"},
+    )
+    run.step_score(_args("all"))
+    assert "lviv" not in json.loads((work / "scores_all.json").read_text())
+    assert "lviv (6 items)" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="not among the labeled items: lviv"):
+        run.step_score(_args("all", ["lviv"]))
+
+
+@pytest.mark.parametrize("small_group_rows", [320, 300])
+def test_validation_headline_figures_come_from_a_language_group_that_decides(small_group_rows):
+    """The small-language group can hold the most sample rows once a pruned language's rows
+    are counted in it (Riga's has 287 against 301). It does not decide, so the file's headline
+    figures are not its figures."""
+    cv = _city_val()
+    spa = {**cv["by_language"]["eng"], "decides": True}
+    other = {**spa, "n_items": small_group_rows, "overall_kappa": 0.2, "decides": False}
+    cv["by_language"] = {validation.OTHER_LANGUAGE: other, "spa": spa}
+    val = B.build_validation(
+        city_id="madrid",
+        contract_version="1.6",
+        threshold=0.61,
+        city_val=cv,
+        coders=[{"role": "coder_a", "model": "m", "model_details": None, "reads": "r"}],
+        sample_rows=[{"outlet": "a", "period": "2020", "not_about_city": False}],
+        sections=None,
+        audit=None,
+        issues=[i["id"] for i in config.issues() if "news" in i["voices"]],
+    )
+    assert val["overall"]["kappa"] == 0.8 and "(spa)" in val["note"]
+    # The note says so only when a group that does not decide is the larger one.
+    assert ("among the languages that decide" in val["note"]) == (small_group_rows > 300)
+    assert val["sample"]["by_language"] == {validation.OTHER_LANGUAGE: small_group_rows, "spa": 300}

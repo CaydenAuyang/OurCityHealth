@@ -34,44 +34,56 @@
  },
  "files": {
   "alignment.json": {
-   "sha256": "b5fbd5f2c0503156087a7671ec81fba46b62b654f7fcb6db75d9d974d928de7f",
-   "bytes": 145726
+   "sha256": "522b44dc93025d0ee0c9e9f775e09733c68a6ceb5776ae55cd06d71a64d9375f",
+   "bytes": 155140
   },
   "baseline.json": {
    "sha256": "0f26bb27b8c72d48b860b28c582517f9ec08c7c60da99415aa3e333ecda59f75",
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "d4123673bc16c86309561e8a8c54fa04e0a3906a389940c4841808c86d213742",
-   "bytes": 154373
+   "sha256": "1046cff82ccb343da8f0aa8319981b8fbf21cf9a385b8c837d1357f7c03ad600",
+   "bytes": 158041
   },
   "gaps/hong-kong.json": {
-   "sha256": "6845d9baf296aebd33cb12c1475b0dd6e41fe5f1e3c459a07664fd2ff531b745",
+   "sha256": "fc35bee8721ea0b910dd7462e9c1afa6fb15271977eb480cc6bc04e8c0d2b06c",
    "bytes": 14017
   },
   "gaps/london.json": {
-   "sha256": "39f97b81e052e3d2aba77a085e69ef1abc6dbe357349216772bfbaa7fdda3398",
+   "sha256": "f49d8a3d097f299188b5d5fe66922d7a886fc33640ef0afd3cc90202413817c2",
    "bytes": 11011
   },
   "gaps/lviv.json": {
-   "sha256": "1b14d435c98e5169bfdf7ad238583717495d8662fc23b0ec642ede270127f656",
+   "sha256": "65798d6554141dfe5f4e18ae128d50d1a6a3ca58d776e29b217df82d1d81c736",
    "bytes": 2214
   },
+  "gaps/melbourne.json": {
+   "sha256": "6ed881a76888b0ab109dce4df4f8fd6f15cc831176d7153f42183c22a31a9f4e",
+   "bytes": 2219
+  },
   "gaps/new-york.json": {
-   "sha256": "c2179d1e97b7b4dd943c1235e829182392de6e2c063b5929d79b8e15eb9452d1",
+   "sha256": "d96d05f238d2c699c1884850b0ac51fc9ba1467fc190a145b13becb6bbe4b0cb",
    "bytes": 9694
   },
+  "gaps/saint-petersburg.json": {
+   "sha256": "47e0be8b40dbe103cad441700d95348a77526d900bbe85de6d4987360a52e019",
+   "bytes": 2226
+  },
+  "gaps/san-antonio.json": {
+   "sha256": "b2aecae54d0ae7a51737bff2eaeb78c78231ff74483f7ec32af17cf285f4d992",
+   "bytes": 4518
+  },
   "gaps/tunis.json": {
-   "sha256": "a8cf360658aaca48d91d2143ca95db1ac0e451d06eaadd83b2b7c39204dd80d8",
+   "sha256": "e67721e0a838082007d2a2d7bf55fc2b944d4a3319c290d47f84e40a861dfe98",
    "bytes": 2215
   },
   "gaps/tyumen.json": {
-   "sha256": "d1199e9fde1fb038d2b12d19ee607719ea23849841f6bd6fd682099be2bcbec6",
+   "sha256": "4814e74a09095472a0a07ec27f4cede1481ac6006ba56f3b5f0c992797c0bfa4",
    "bytes": 2216
   },
   "methods.json": {
-   "sha256": "45da14ae0baca016261d2b8ac536b2eb02d84d2ba00cccb815a9bdb99338c03e",
-   "bytes": 9784
+   "sha256": "559a687de7ccdc39465a62b1483d00a69ffd25cb968d18e38f9431a00ad980fd",
+   "bytes": 9833
   },
   "news/hong-kong.json": {
    "sha256": "e3555fd3c6e7ccd611a9bc82ba86befd07fbeeb41dc3febc4d2f28875d6eea12",
@@ -85,9 +97,21 @@
    "sha256": "249083ad8071badbc8edf7a353993c50510ab6d394635176c1423ee535cf4c07",
    "bytes": 42856
   },
+  "news/melbourne.json": {
+   "sha256": "4e4a21b0ffb0a20a15d7ad771bd288586e0d6f119c8cd919f0dcf559868b16f3",
+   "bytes": 47010
+  },
   "news/new-york.json": {
    "sha256": "2c4a6c7d0ed96fb948ec942ffc1eed9858e0303026d2f80dc804959dc5d5712c",
    "bytes": 47084
+  },
+  "news/saint-petersburg.json": {
+   "sha256": "9423e2ffbb139c4d3c101cbde0641ac5c30d18be23969d41b7bedb5b62dfe51e",
+   "bytes": 41035
+  },
+  "news/san-antonio.json": {
+   "sha256": "aa2573b233ffd53d77b2cce4a0467740ec1235dce21d51db08ec6d9eadb6d207",
+   "bytes": 41951
   },
   "news/tunis.json": {
    "sha256": "9f45a3065cb099a86d0558b8707e9f075f62ebf2848b6961bd2badedaca9cced",
@@ -2242,8 +2266,8 @@
    "bytes": 108880
   },
   "status.json": {
-   "sha256": "6fd3b26cb67724da7a47aabcebfec1973da9328ae51e938b7bd8e20aa7b76144",
-   "bytes": 166798
+   "sha256": "0e18cbf5fcf7a112aed1e937c1b94ec8fc792c8fcd1c72ad70fa3b0fecaa1514",
+   "bytes": 167290
   },
   "validation/hong-kong.json": {
    "sha256": "9290cf95f52e9ef119e2ad2bea7cc129b63f7e0a7d2847c550160d460c340352",
@@ -2257,9 +2281,21 @@
    "sha256": "4c6ae67ca0447286b6c3bf5c69b651eadd6497ceffa18e6060d42f2f2ccadc37",
    "bytes": 15629
   },
+  "validation/melbourne.json": {
+   "sha256": "d83a0e26f0fecd8bf6d0e14a2230dc57039e49923d3b81e74fc9ba64c5cbf047",
+   "bytes": 12913
+  },
   "validation/new-york.json": {
    "sha256": "8fb0308c58cc7bf529b30458e006d5cf8c3c844bc8d48c3a77d355164a107f61",
    "bytes": 12964
+  },
+  "validation/saint-petersburg.json": {
+   "sha256": "e30381f973a577f35157489578e495356771999d11d186918b0016f0ff7fee5c",
+   "bytes": 12559
+  },
+  "validation/san-antonio.json": {
+   "sha256": "461f94a2a515efd3b46694e71ee1d4f78cb237f0bba1000298e10dee0065b1f3",
+   "bytes": 15704
   },
   "validation/tunis.json": {
    "sha256": "92a09494e1857edc4f8d54ae811c00cecb78974d81b8a74c7fc85c168bd3b166",
