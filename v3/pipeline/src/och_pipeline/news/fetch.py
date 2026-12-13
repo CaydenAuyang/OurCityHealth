@@ -9,6 +9,10 @@ The addresses come from outside (GDELT's index of the web), and a page can send 
 on to another address, so every hop is checked before it is asked: http or https only, and
 every address the name resolves to must be a public one. A request has a size limit and a
 wall-clock limit. Fetched HTML is parsed as text and nothing in it is run.
+
+With ``robots`` (the pilot's full-text fetch), a site's robots.txt is asked before the site
+is asked for anything else, on every redirect too, and the crawl delay it names is kept
+(``robots.py``; DECISIONS.md, News, 2026-12-13).
 """
 
 from __future__ import annotations
@@ -18,8 +22,10 @@ import concurrent.futures as cf
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
+import string
 import threading
 import time
 import urllib.error
@@ -42,6 +48,7 @@ OPENING_WORDS = 90
 MAX_BYTES = 2_000_000
 TOTAL_SECONDS = 60.0
 MAX_REDIRECTS = 5
+REDIRECTS = frozenset({301, 302, 303, 307, 308})
 # Where the Internet Archive serves its copies. A lookup answer naming any other host is
 # not a copy.
 ARCHIVE_HOST = "web.archive.org"
@@ -63,6 +70,11 @@ NOT_PAGE_ENCODINGS = frozenset(
 # Chinese, Japanese and Korean text has no spaces between words. Two characters count as
 # one word, so an opening is about 180 characters and a paragraph needs 12 or more.
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+# Characters that Python's host-name encoding (the IDNA standard of 2003) turns into another
+# name than the one registries use today (the standard of 2008): sharp s becomes "ss", a final
+# sigma becomes a plain one, and the two joiners vanish. A request for such a name would go to
+# whoever holds the other name, so it is not made.
+NAME_READ_TWO_WAYS = frozenset("\u00df\u03c2\u200c\u200d")
 
 
 def units(text: str) -> float:
@@ -182,27 +194,40 @@ def _addresses(host: str) -> list[str]:
     return sorted({str(x[4][0]) for x in found})
 
 
-def allowed(url: str) -> bool:
-    """Whether the fetcher may ask ``url``: http or https, to a name whose every address is a
-    public one. This machine, private networks, link-local addresses (cloud metadata) and
-    local files are refused, however the address is written."""
+def plain_parts(url: str) -> urllib.parse.SplitResult | None:
+    """``url`` split into its parts when it is written as a plain http or https address;
+    None otherwise. Everything that decides where a request goes (the address check here,
+    the robots.txt of the site) reads the address through this one function."""
     # A control character or a space is in no address. Two readers of a URL can disagree
     # about one (one drops a tab, the other keeps it), so it is refused before it is read.
     if not isinstance(url, str) or any(ord(ch) < 33 or ord(ch) == 127 for ch in url):
-        return False
+        return None
     try:
         parts = urllib.parse.urlsplit(url)
         host, _ = parts.hostname, parts.port  # a port that is not a number raises here
     except (ValueError, AttributeError, TypeError):
-        return False
+        return None
     if parts.scheme not in ("http", "https") or not host:
-        return False
+        return None
     # The name that is checked must be the name that is connected to. urllib unescapes a
     # host before it connects ("intern%61l" is fetched as "internal") and reads user@host
     # its own way, so a host written with either is refused, like anything else in the
     # host part that is not a plain name.
     if any(ch in "%@\\" or ch.isspace() for ch in parts.netloc):
+        return None
+    if any(ch in NAME_READ_TWO_WAYS for ch in host):
+        return None
+    return parts
+
+
+def allowed(url: str) -> bool:
+    """Whether the fetcher may ask ``url``: http or https, to a name whose every address is a
+    public one. This machine, private networks, link-local addresses (cloud metadata) and
+    local files are refused, however the address is written."""
+    parts = plain_parts(url)
+    if parts is None:
         return False
+    host = parts.hostname
     found = _addresses(host)
     if not found:
         return False
@@ -268,41 +293,139 @@ class _Guard(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+class _Stay(urllib.request.HTTPRedirectHandler):
+    """Follow no redirect: the 3xx is the answer, and the caller decides what to ask next."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 _OPENER = urllib.request.build_opener(_Guard, _DirectHTTP)
+_STEP_OPENER = urllib.request.build_opener(_Stay, _DirectHTTP)
 
 
-def _get(url: str, timeout: float) -> tuple[int, str]:
+def _get(url: str, timeout: float, opener=_OPENER) -> tuple[int, str, str | None]:
+    """Status, text and, for a redirect that was not followed, the address it points to."""
     if not allowed(url):
-        return 0, ""
+        return 0, "", None
     end = time.monotonic() + TOTAL_SECONDS
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with _OPENER.open(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             raw = bytearray()
             while len(raw) < MAX_BYTES:
                 if time.monotonic() > end:
-                    return 0, ""  # a page that never finishes is not a page
+                    return 0, "", None  # a page that never finishes is not a page
                 chunk = r.read1(min(65536, MAX_BYTES - len(raw)))
                 if not chunk:
                     break
                 raw += chunk
-            return r.status, decode(bytes(raw), r.headers.get_content_charset())
+            return r.status, _text(url, bytes(raw), r.headers.get_content_charset()), None
     except urllib.error.HTTPError as e:
-        return e.code, ""
+        return e.code, "", _points_to(url, e)
     except Exception:
-        return 0, ""
+        return 0, "", None
+
+
+def _text(url: str, raw: bytes, header_charset: str | None) -> str:
+    """The text of an answer. A robots.txt is UTF-8 by its standard (RFC 9309), so it is read
+    as UTF-8 when it is UTF-8, whatever its server or a line in it calls it: a server that
+    labels every text file with an older charset would turn a rule written in letters outside
+    ASCII into other letters. A file that is not UTF-8 is read like any page."""
+    if urllib.parse.urlsplit(url).path == "/robots.txt":
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError as e:
+            if len(raw) >= MAX_BYTES and e.start >= len(raw) - 3:
+                return raw[: e.start].decode("utf-8")  # the size limit cut a character in two
+    return decode(raw, header_charset)
+
+
+def _points_to(url: str, answer: urllib.error.HTTPError) -> str | None:
+    """Where a redirect answer points, as an absolute address; None when it names nowhere."""
+    try:
+        if answer.code not in REDIRECTS:
+            return None
+        to = answer.headers.get("location") or answer.headers.get("uri")
+        if not to:
+            return None
+        # As urllib does when it follows one itself: relative to the page, and bytes
+        # outside ASCII (sent raw by some servers) written as escapes.
+        to = urllib.parse.urljoin(url, to)
+        return urllib.parse.quote(to, encoding="iso-8859-1", safe=string.punctuation)
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def _on_the_clock(url: str, timeout: float, opener) -> tuple[int, str, str | None]:
+    """One call of ``_get`` on its own thread, so the clock also bounds a server that is slow
+    before its first byte of page: when the time is up the answer is "not fetched" and the
+    thread is left to end with its connection."""
+    got: list[tuple[int, str, str | None]] = []
+    t = threading.Thread(target=lambda: got.append(_get(url, timeout, opener)), daemon=True)
+    t.start()
+    t.join(TOTAL_SECONDS + timeout)
+    return got[0] if got else (0, "", None)
 
 
 def http_get(url: str, timeout: float = 25) -> tuple[int, str]:
     """Status and text of ``url``; ``(0, "")`` for an address the fetcher may not ask, or a
-    request that failed or ran out of time. The request runs on its own thread so the clock
-    also bounds a server that is slow before its first byte of page: when the time is up the
-    answer is "not fetched" and the thread is left to end with its connection."""
-    got: list[tuple[int, str]] = []
-    t = threading.Thread(target=lambda: got.append(_get(url, timeout)), daemon=True)
-    t.start()
-    t.join(TOTAL_SECONDS + timeout)
-    return got[0] if got else (0, "")
+    request that failed or ran out of time. Redirects are followed, each to a public
+    address only."""
+    status, text, _ = _on_the_clock(url, timeout, _OPENER)
+    return status, text
+
+
+def http_step(url: str, timeout: float = 25) -> tuple[int, str, str | None]:
+    """One request and no more: status, text and, when the answer is a redirect, the address
+    it points to. Nothing is followed, so the caller can ask the next site's robots.txt and
+    wait its turn before it goes on (``follow``)."""
+    return _on_the_clock(url, timeout, _STEP_OPENER)
+
+
+def ascii_url(url: str) -> str:
+    """``url`` as it can be sent: characters outside ASCII in the path and the query as UTF-8
+    escapes, and a host name outside ASCII in its ASCII (IDNA) form. An address this cannot
+    rewrite is returned as it is and fails as it did."""
+    if not isinstance(url, str) or url.isascii():
+        return url
+    if any(ord(ch) < 33 or ord(ch) == 127 for ch in url):
+        return url  # refused as written (``plain_parts``)
+    try:
+        parts = urllib.parse.urlsplit(url)
+        netloc = parts.netloc
+        if not netloc.isascii():
+            name = parts.hostname or ""
+            if any(ch in NAME_READ_TWO_WAYS for ch in name):
+                return url  # refused as written (``plain_parts``), not sent to another name
+            host = name.encode("idna").decode("ascii")
+            if not host or "@" in netloc:
+                return url
+            netloc = host + (f":{parts.port}" if parts.port is not None else "")
+        path = urllib.parse.quote(parts.path, safe=string.punctuation)
+        query = urllib.parse.quote(parts.query, safe=string.punctuation)
+        return urllib.parse.urlunsplit((parts.scheme, netloc, path, query, ""))
+    except (ValueError, UnicodeError, AttributeError, TypeError):
+        return url
+
+
+def follow(
+    url: str, step: Callable[[str], tuple[int, str, str | None]] = http_step, robots=None
+) -> tuple[int, str, str | None]:
+    """Ask for ``url`` one request at a time, following its redirects by hand: status, text,
+    and the reason it was not asked for when a robots.txt stood in the way (else None).
+    With ``robots``, every address on the way is put to its own site's robots.txt before it
+    is asked. More redirects than the limit is "not fetched"."""
+    for _ in range(MAX_REDIRECTS + 1):
+        url = ascii_url(url)
+        why = robots.refusal(url, step) if robots is not None else None
+        if why:
+            return 0, "", why
+        status, text, to = step(url)
+        if status not in REDIRECTS or not to:
+            return status, text, None
+        url = to
+    return 0, "", None
 
 
 def readable(page: Mapping) -> bool:
@@ -347,6 +470,63 @@ def fetch_one(
     return {"item_id": item["item_id"], "source": "none", "title": "", "summary": "", "opening": ""}
 
 
+def fetch_checked(
+    item: Mapping,
+    step: Callable[[str], tuple[int, str, str | None]],
+    robots,
+    words: int = OPENING_WORDS,
+) -> dict:
+    """``fetch_one`` for a run that honors robots.txt. A page its own site does not let this
+    fetcher read is not asked for and is not read from the Internet Archive either: the
+    publisher's rule covers the page, whoever holds a copy. The row says why under
+    ``skipped``. The Archive's own robots.txt covers its lookups and copies like any site's."""
+    nothing = {
+        "item_id": item["item_id"],
+        "source": "none",
+        "title": "",
+        "summary": "",
+        "opening": "",
+    }
+    status, html, why = follow(item["url"], step, robots)
+    if why:
+        return {**nothing, "skipped": why}
+    if status == 200 and html:
+        page = extract(html, words)
+        if readable(page):
+            return {"item_id": item["item_id"], "source": "live", **page}
+
+    def get(url: str) -> tuple[int, str]:
+        return follow(url, step, robots)[:2]
+
+    arch = archive_url(item["url"], item["pdate"], get)
+    if arch:
+        status, html = get(arch)
+        if status == 200 and html:
+            page = extract(html, words)
+            if readable(page):
+                return {"item_id": item["item_id"], "source": "archive", **page}
+    return nothing
+
+
+def _row_reasons(out: Path) -> dict[str, str | None]:
+    """Every item with a row in ``out``, and why it was skipped (None when it was not)."""
+    with out.open(encoding="utf-8") as fh:
+        rows = (json.loads(x) for x in fh if x.strip())
+        return {r["item_id"]: r.get("skipped") for r in rows}
+
+
+def _try_again(out: Path, reason: str) -> None:
+    """Take the rows skipped for ``reason`` out of ``out``, so this run asks for them again."""
+    tmp = out.with_suffix(out.suffix + ".tmp")
+    with out.open(encoding="utf-8") as src, tmp.open("w", encoding="utf-8") as dst:
+        for line in src:
+            if line.strip() and json.loads(line).get("skipped") != reason:
+                dst.write(line)
+        dst.flush()
+        os.fsync(dst.fileno())
+    tmp.replace(out)
+
+
 def fetch_all(
     items: Sequence[Mapping],
     out: Path,
@@ -355,21 +535,34 @@ def fetch_all(
     per_host_gap: float = 1.0,
     get: Callable[[str], tuple[int, str]] = http_get,
     words: int = OPENING_WORDS,
+    robots=None,
+    step: Callable[[str], tuple[int, str, str | None]] = http_step,
 ) -> int:
     """Fetch every item not already in ``out`` (jsonl). Polite: one request per site per
     ``per_host_gap`` seconds, and that counts every request, the Internet Archive's lookups
     and copies included (they all go to one site, whatever page is asked for). A row is
     written as soon as its page is done, so a run that is stopped keeps what it fetched.
-    Returns the number fetched in this run."""
+    Returns the number fetched in this run.
+
+    With ``robots`` (a ``robots.Robots``) the run honors robots.txt: requests are made one
+    at a time with ``step`` (``get`` is not used), each address and each redirect is put to
+    its site's robots.txt first, and a site that names a crawl delay longer than
+    ``per_host_gap`` is asked that much more slowly, robots.txt and redirects included. A
+    page that was not asked for carries the reason under ``skipped``. One whose site's rules
+    could not be read is asked for again on the next run; the others are settled."""
     from .coding import drop_half_line  # noqa: PLC0415
 
     have = set()
     if out.exists():
         drop_half_line(out)  # a run killed while writing leaves half a line at the end
-        have = {json.loads(x)["item_id"] for x in out.open(encoding="utf-8") if x.strip()}
+        rows = _row_reasons(out)
+        if robots is not None and "robots_unreachable" in rows.values():
+            _try_again(out, "robots_unreachable")
+            rows = _row_reasons(out)
+        have = set(rows)
     todo = [it for it in items if it["item_id"] not in have]
     lock = threading.Lock()
-    next_slot: dict[str, float] = {}
+    asked_at: dict[str, float] = {}
 
     def site(url: str) -> str:
         try:
@@ -378,19 +571,69 @@ def fetch_all(
             return ""
         return "archive.org" if host == "archive.org" or host.endswith(".archive.org") else host
 
-    def paced(url: str) -> tuple[int, str]:
+    def wait(url: str) -> None:
+        """Take the site's next turn and sleep until it. The gap is read when the turn is
+        taken, so a crawl delay learned from a robots.txt holds from the next request on."""
         key = site(url)
+        gap = per_host_gap if robots is None else max(per_host_gap, robots.delay(url))
         with lock:
-            slot = max(time.monotonic(), next_slot.get(key, 0.0))
-            next_slot[key] = slot + per_host_gap
+            now = time.monotonic()
+            slot = max(now, asked_at[key] + gap) if key in asked_at else now
+            asked_at[key] = slot
         time.sleep(max(0.0, slot - time.monotonic()))
+
+    def paced(url: str) -> tuple[int, str]:
+        wait(url)
         return get(url)
+
+    def paced_step(url: str) -> tuple[int, str, str | None]:
+        wait(url)
+        return step(url)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     n = 0
-    with cf.ThreadPoolExecutor(max_workers=workers) as ex, out.open("a", encoding="utf-8") as fh:
-        for done in cf.as_completed([ex.submit(fetch_one, it, paced, words) for it in todo]):
-            fh.write(json.dumps(done.result(), ensure_ascii=False) + "\n")
-            fh.flush()
-            n += 1
+    if robots is None:
+        with (
+            cf.ThreadPoolExecutor(max_workers=workers) as ex,
+            out.open("a", encoding="utf-8") as fh,
+        ):
+            for done in cf.as_completed([ex.submit(fetch_one, it, paced, words) for it in todo]):
+                fh.write(json.dumps(done.result(), ensure_ascii=False) + "\n")
+                fh.flush()
+                n += 1
+        return n
+
+    # One worker takes one site's pages, in order. A site that asks for ten seconds between
+    # requests then keeps one worker waiting, not all of them, and the other sites go on.
+    queues: dict[str, list[Mapping]] = {}
+    for it in todo:
+        queues.setdefault(site(it["url"]), []).append(it)
+    writing, stop = threading.Lock(), threading.Event()
+
+    def drain(queue: list[Mapping], fh) -> int:
+        done = 0
+        try:
+            for it in queue:
+                if stop.is_set():
+                    break
+                row = fetch_checked(it, paced_step, robots, words)
+                with writing:
+                    fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    fh.flush()
+                done += 1
+        except BaseException:
+            stop.set()  # a fault ends the run after the pages in flight, not after all
+            raise
+        return done
+
+    # The file is opened before the workers start and closed after they end. When a run stops,
+    # each worker finishes the page it has in flight, and that row is still written: the page
+    # was asked for, so the next run must not ask for it again.
+    with out.open("a", encoding="utf-8") as fh, cf.ThreadPoolExecutor(max_workers=workers) as ex:
+        try:
+            for part in cf.as_completed([ex.submit(drain, q, fh) for q in queues.values()]):
+                n += part.result()
+        except BaseException:
+            stop.set()  # and so does a run that is stopped by hand
+            raise
     return n
