@@ -122,6 +122,12 @@ button:focus-visible > .ul {
 .sound[hidden] {
   display: none;
 }
+/* The sound switch in the footer is a finger's height, like the links above it. */
+.foot .sound {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
 /* A phone's masthead: the mark, the name, and one menu that holds the links. */
 @media (max-width: 40rem) {
   .mast__home .ring {
