@@ -31,6 +31,11 @@ Standing rule (Cayden, 2026-12-12): every method change is piloted on about 10 c
 
 **Timing.** The Ultra grant renews around January 11. The current grant's ~$8.43 expires that day and covers the pilot. BigQuery's free tier resets January 1. The pilot can run in the first week of January, and the full run after the renewal.
 
+**Also tested in the same 10-city pilot (from the number audit, 2026-12-13).** Each is a method change, so each gets its rule written in DECISIONS.md before any result, and none touches the launch.
+- *Floor on stories per outlet-month.* Today a month's share averages outlets equally with no minimum, so an outlet with one story can count as 100% (New York Economy, November 2026: 15.1%, about 2.9% without that one story). Test a floor (for example 10 stories) and pooling, and report which published direction words change. At launch three sentences would change their word under one alternative or both (New York Economy, Lviv Safety, Lviv Housing).
+- *Sample coverage per outlet.* The about-the-city weighting drops any outlet with no sampled story and reweights over the rest. San Antonio's sample has none from kens5.com (25% of its stories) and Melbourne's none from four outlets (24%). Test a rule that every outlet above a set share of stories has sampled stories, topping up the sample where pages can be read and reporting the uncovered share where they cannot.
+- *Outlets with almost no issue stories.* Seven of Melbourne's 14 outlets are music, arts and sports media with 94% to 99% of stories labeled none of the nine issues. Report how each city's shares move with and without such outlets before deciding whether they stay in panels.
+
 ## Part 2. Pilot of labeling with Jev on article text
 
 **Why.** Today's labeler (claude-haiku-5-5) never sees the article. It reads the headline words in the web address plus GDELT's theme tags. The three coders read the real headline and opening lines. Cayden wants the labels built from the article itself, in any language. Jev (TypeSafe's decision model, through AI/ML API as `typesafe/jev`) returns typed answers with probabilities. One request can carry several questions about the same text, so the article is sent once per item.
