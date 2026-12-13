@@ -134,6 +134,10 @@ jev_pilot:
   fresh_items_per_city: 2000
   # Full text is cut at this many words (two CJK characters count as one word).
   full_text_words: 1000
+  # The full-text fetch asks each site's robots.txt first and keeps the crawl delay it
+  # names. A site that asks for a longer gap between requests than this is not asked for
+  # pages at all; its pages are counted in the report under robots_delay_over_limit.
+  max_crawl_delay_seconds: 30
   # The whole pilot's model spend may not pass this, whatever --approved-usd says.
   cap_usd: 10
   # Token estimate before any call: characters / chars_per_token, plus the questions.

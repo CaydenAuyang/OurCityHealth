@@ -32,6 +32,7 @@ from .textprep import item_id
 JEV_DIR = R.WORK / "jev"
 REPORT = R.DOCS / "jev_pilot.json"
 LOCK = "label.lock"
+FETCH_LOCK = "fetch.lock"
 SPEND = "spend.jsonl"
 # Requests in flight at once, and requests between two looks at the budget. The first request
 # of a run goes alone: a reply shape the client cannot read, or a reply with no token count,
@@ -223,37 +224,74 @@ def step_jev_select(args) -> None:
 
 # -- fetch ------------------------------------------------------------------------------------
 # The pilot's pages are read only by a fetcher that asks each site's robots.txt first and
-# keeps the crawl delay it names (DECISIONS.md, News, 2026-12-13). The fetcher does not do
-# that yet. The change that teaches it sets this to True, after its own break and security
-# pass; until then the step stops before any page is asked for.
-FETCH_READS_ROBOTS = False
+# keeps the crawl delay it names (DECISIONS.md, News, 2026-12-13).
+FETCH_STATES = (
+    "readable_live",
+    "readable_archive",
+    "not_readable",
+    "robots_disallowed",
+    "robots_rules_unreadable",
+    "robots_delay_over_limit",
+    "not_tried",
+)
 
 
-def step_jev_fetch(args) -> None:
-    from .fetch import fetch_all  # noqa: PLC0415
+def fetch_counts(ids, pages: dict | None = None) -> dict:
+    """Where the full-text fetch stands for the items ``ids``: how many pages were read (live
+    or from the Internet Archive), how many were asked for and could not be read, how many
+    were not asked for because of a robots.txt (three reasons, each counted alone), and how
+    many the fetch has not come to yet. ``pages``: the pages file's rows by item, read from
+    the folder when not given."""
+    from . import robots as RB  # noqa: PLC0415
+    from .fetch import readable  # noqa: PLC0415
 
-    if not FETCH_READS_ROBOTS:
-        raise SystemExit(
-            "jev-fetch does not run yet: the page fetcher does not read robots.txt, and the "
-            "pilot's pages wait until it does (DECISIONS.md, News, 2026-12-13). "
-            "Nothing was fetched."
-        )
-    j = _cfg()
+    skipped = {
+        RB.DISALLOWED: "robots_disallowed",
+        RB.UNREADABLE: "robots_rules_unreadable",
+        RB.TOO_SLOW: "robots_delay_over_limit",
+    }
+    if pages is None:
+        pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    n: Counter = Counter()
+    for i in ids:
+        p = pages.get(i)
+        if p is None:
+            n["not_tried"] += 1
+        elif readable(p):
+            n["readable_archive" if p.get("source") == "archive" else "readable_live"] += 1
+        else:
+            n[skipped.get(p.get("skipped"), "not_readable")] += 1
+    return {"items": len(ids), **{k: n[k] for k in FETCH_STATES}}
+
+
+def _fetch_items() -> list[dict]:
     seen, items = set(), []
     for a in ("B", "C"):
         for it in R.read_jsonl(JEV_DIR / f"items_{a}.jsonl"):
             if it["item_id"] not in seen and it.get("url"):
                 seen.add(it["item_id"])
                 items.append({"item_id": it["item_id"], "url": it["url"], "pdate": it["pdate"]})
+    return items
+
+
+def step_jev_fetch(args) -> None:
+    from .fetch import fetch_all  # noqa: PLC0415
+    from .robots import Robots  # noqa: PLC0415
+
+    j = _cfg()
+    items = _fetch_items()
     if not items:
         raise SystemExit("no pilot items: run `news jev-select` first")
-    n = fetch_all(
-        items,
-        JEV_DIR / "pages_full.jsonl",
-        workers=args.workers,
-        words=int(j["full_text_words"]),
-    )
+    with _one_run(FETCH_LOCK, "jev-fetch", "Nothing was fetched."):
+        n = fetch_all(
+            items,
+            JEV_DIR / "pages_full.jsonl",
+            workers=args.workers,
+            words=int(j["full_text_words"]),
+            robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+        )
     print(f"fetched {n} pages of {len(items)}; run again to resume")
+    print(dumps(fetch_counts([x["item_id"] for x in items])))
 
 
 def _with_text(arm: str) -> list[dict]:
@@ -346,19 +384,20 @@ def spent_so_far(price_in: float, price_out: float) -> float:
 
 
 @contextlib.contextmanager
-def _one_run():
-    """Hold the pilot folder's lock for a labeling run. A second run on the same folder would
-    start its own count of the spend and send the same items again; it is refused. The lock
-    is the operating system's, so it goes when the run does, however the run ends. It does
-    not reach another machine working on its own copy of the folder."""
+def _one_run(lock: str = LOCK, step: str = "jev-label", nothing: str = "Nothing sent."):
+    """Hold one of the pilot folder's locks for a run. A second labeling run on the same
+    folder would start its own count of the spend and send the same items again; a second
+    fetch would ask every site twice as often as the first one promised. It is refused. The
+    lock is the operating system's, so it goes when the run does, however the run ends. It
+    does not reach another machine working on its own copy of the folder."""
     JEV_DIR.mkdir(parents=True, exist_ok=True)
-    with (JEV_DIR / LOCK).open("w") as fh:
+    with (JEV_DIR / lock).open("w") as fh:
         try:
             fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             raise SystemExit(
-                "jev-label is already running on this folder (work/news/jev/label.lock is "
-                "held). Nothing sent."
+                f"{step} is already running on this folder (work/news/jev/{lock} is "
+                f"held). {nothing}"
             ) from None
         yield
 
@@ -649,7 +688,8 @@ def step_jev_report(args) -> None:
     readable_b = {x["item_id"] for x in _with_text("B")}
     # A page the fetch tried and could not read is left out and counted. A page it has not
     # tried yet is neither: the city is not finished.
-    tried = {r["item_id"] for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    tried = set(pages)
     expected = {"A": {x["item_id"] for x in items["A"]}, "B": readable_b}
     fresh_text = {x["item_id"]: x for x in _with_text("C")}
     labeled = {tag: R._labeled(tag) for tag in sorted({_tag(x) for x in cities})}
@@ -702,10 +742,16 @@ def step_jev_report(args) -> None:
             by_lang[lang] = g
         fresh = [fresh_text.get(x["item_id"], x) for x in items["C"] if x["city"] == city]
         not_fetched = sum(x["item_id"] not in tried for x in val)
+        fetched = fetch_counts([x["item_id"] for x in val], pages)
         out[city] = {
             "validation_items": len(val),
             "full_text_readable": sum(x["item_id"] in readable_b for x in val),
             "full_text_not_fetched": not_fetched,
+            # pages not asked for because of a robots.txt: left out like any page that could
+            # not be read, and counted on their own
+            "full_text_skipped_for_robots": {
+                k: fetched[k] for k in FETCH_STATES if k.startswith("robots_")
+            },
             "full_text_unanswered": jev.unfinished(by_lang),
             "by_language": by_lang,
             "fresh": jev.report_fresh(fresh, answers["C"]),
@@ -728,7 +774,10 @@ def step_jev_report(args) -> None:
             "min_reference_items": jev.MIN_REFERENCE_ITEMS,
             "min_language_items": v["min_language_items"],
             "min_cities_passing": jev.MIN_CITIES_PASSING,
+            "max_crawl_delay_seconds": j["max_crawl_delay_seconds"],
         },
+        # every item of arms B and C, validation and fresh
+        "full_text_fetch": fetch_counts([x["item_id"] for x in _fetch_items()], pages),
         "model_versions": versions,
         "location_rule": j["location_rule"],
         # counted in arms A and B as answers that agree with nobody (jev.NO_ANSWER)
