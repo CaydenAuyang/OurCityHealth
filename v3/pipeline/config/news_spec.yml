@@ -129,3 +129,47 @@ sections:
   local: [local, metro, nyregion, local-news, news-local, metro-news, city-news, citynews,
           city-hall, cityhall, borough, boroughs, neighborhoods, neighbourhoods]
   city_id_counts_as_local: true
+
+# The panel's trial (Cayden, 2026-12-13 4:11 PM ET; DECISIONS.md, "Panel trial at High and
+# Extra"). Fixed before any panel answer existed. Each panel model reads the same items once
+# at each effort; the report gives the cost per item and how often the lower effort gives the
+# higher effort's answer. `news panel-trial`, `news panel-trial-report`.
+trial:
+  # Two coded items in each of the 10 Jev pilot cities, drawn with this seed from those whose
+  # full text the pilot could read, in language groups that decide the city.
+  items_per_city: 2
+  seed: "och-v3-panel-trial-2026-12-13"
+  # Lower effort first. "xhigh" is the API's name for Extra.
+  efforts: [high, xhigh]
+  # The most the trial may spend, whatever --approved-usd says. Cayden approved the trial at
+  # about $3 for one effort at batch prices; two efforts at the standard price come to about
+  # $8 to $12 on the token counts assumed so far.
+  max_usd: 12
+  timeout_s: 900
+  workers: 6
+  # The rule (DECISIONS.md): a model runs the panel at the lower effort when, on items it
+  # answered at both efforts, the lower effort gives the higher effort's answer on at least
+  # this share of items for each field listed (19 of 20), and at least min_items_both items
+  # were answered at both. Tone is reported but does not decide: no published figure uses it.
+  decide_fields: [about_city, category]
+  same_answer_share: 0.95
+  min_items_both: 18
+
+# Panel quotes from the trial's measured cost per item (DECISIONS.md, "Panel trial at High
+# and Extra"). Items per city-language group as Cayden asked (4:11 PM ET).
+quote:
+  items_per_group: [150, 300]
+  # Batch price (all three panel companies charge half for batch requests). The bound is the
+  # bootstrap quantile of the mean cost per item, per model, summed over models.
+  upper_level: 0.95
+  bootstrap_draws: 4000
+  # Groups for a city that has no score yet: the median of scored cities in its country, else
+  # 1 in these countries and 2 elsewhere (local language and English).
+  english_countries: [US, GB, AU, CA, IE, NZ]
+  # The rebuild's Jev reading: the draw size the draw-size test kept (DRAW_SIZE.md), Jev's
+  # input tokens per full-text item as the pilot measured them (mean over the 10,889 answers
+  # of its random arm C stored by 2026-12-13 21:20 UTC; output is free), and the fetch rates
+  # of DRAW_SIZE.md.
+  draw_items_per_city_month: 1000
+  jev_tokens_per_item: 2630
+  fetch_pages_per_hour: {mac: 11800, cloud: 27000}

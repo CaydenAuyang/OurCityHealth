@@ -1775,6 +1775,139 @@ A fresh thread that did none of the build ran the break and security passes on P
 
 Checked and left as they are (reported in the pull request): the interval code matches scipy (incomplete beta to 4e-10, Clopper-Pearson to 1e-12, chi-square to 1e-14); kappa matches scikit-learn and alpha the `krippendorff` package; corrected shares cover the true share 96 to 97% of the time at 95% in simulation, weighted or not; the year-error test raises a false alarm about 5% of the time on sparse errors. The draw-size variance is the plug-in p(1 - p)/n x (K - n)/(K - 1) the rule names, a little under the unbiased (1 - n/K) p(1 - p)/(n - 1); it cannot change the decision, because check (b), which uses no variance, decided it. With the NCHS cap, the 12-month reading's interval covered the kept pile's reading 99 to 100% of the time in simulation, so check (c) is lenient; the change interval covered 97%. Every outlet-month of today's draw is within the 1,000 cap, so two 1,000 draws do differ only in which third is removed, as the report says.
 
+### 2026-12-13: Panel trial at High and Extra, rule fixed before any panel answer (Cayden 4:11 PM)
+
+Cayden approved the 20-item trial (about $3 for one effort at batch prices) with one change: each panel model reads the 20 items twice, once at High and once at Extra. The trial reports each model's real cost per item and how often High and Extra give the same answer. Extra mostly adds thinking, which is billed as output, so if High agrees on nearly every item the panel runs at High. Then come firm quotes for the 10-city pilot and for a rebuild of only the cities with both official and search figures, at 150 and 300 panel items per city-language. Nothing beyond the trial is spent. This entry was committed before any panel model had been asked anything.
+
+**Items.** Two coded items in each of the 10 Jev pilot cities, 20 in all. They are drawn with the seed `och-v3-panel-trial-2026-12-13` from the pilot's coded items (`work/news/jev/items_B.jsonl` in the private bucket) whose full-text page the pilot could read (`fetch.readable`), in language groups that decide the city (not "other"). Every model and effort reads the same 20 items, each article up to 1,000 words as Jev reads it. The draw is stored on first use (`work/news/panel/trial_items.jsonl`), so a restarted run reads the same items.
+
+**Question.** `config/prompts/panel.txt` asks three things and wants one JSON object back. About the city: mainly, partly or not, each defined. Category: the coders' codebook, unchanged, 13 labels. Tone. The article is sent as JSON fields, and any text in it that reads like an instruction counts as part of the article.
+
+**Models and settings.** All three models get a 32,000-token output limit, which covers thinking at all three companies. Requests go one at a time at the standard price, so cost per item is measured directly. All three companies charge half for batch requests, and the quote uses the batch price.
+
+- `ref_a` Fable 5.2: `output_config.effort` set to `high` or `xhigh`, no thinking setting sent. It reads its key from `ANTHROPIC_API_KEY` or `OCH_ANTHROPIC_API_KEY`, because Claude Code does not pass the first name to a cloud session's shell.
+- `ref_b` Gemini 4 Neon: `thinkingConfig.thinkingLevel` set to `high` or `xhigh`, no temperature sent.
+- `ref_c` GPT-6.3 Astra: `reasoning_effort` set to `high` or `xhigh`, no temperature sent.
+
+**Spend.** The trial has one spending line: the smaller of `--approved-usd` and $12 (`news_spec.yml` trial.max_usd).
+
+- Before a request is sent, it holds its worst case against the line until it comes back. The worst case counts every byte sent as an input token, plus the full output limit.
+- A reply without a token count is charged at its worst case.
+- A request that gets no reply (a timeout) is also charged at its worst case, since it may have been billed.
+- A request the API refuses (not a 200) costs nothing.
+
+Both efforts at the standard price are expected to cost $8 to $12. That is more than the $3 approved for one effort at the batch price, because the trial sends twice the requests at twice the price per request. It is paid from existing balances on the three keys.
+
+**What is measured.** For each model and effort: items answered, failures and their reasons, mean input and output tokens, cost per answered item at the price paid and at the batch price, and median seconds. The cost of failed requests that were billed is spread over the answered items. For each model and field: how many items were answered at both efforts, and on how many the two efforts gave the same answer.
+
+**Rule for High.** A model runs the panel at High when two things hold on the items it answered at both efforts. First, High gives Extra's answer on at least 95% of them (19 of 20) for about the city and for category. Second, at least 18 items were answered at both efforts. Otherwise the model runs at Extra.
+
+Tone is reported but does not decide, because no published figure uses it. The rule is about cost, not accuracy: two efforts agreeing does not say either is right, and there is no reference yet. Twenty items can show that High and Extra mostly agree. They cannot show that rare disagreement is harmless: with 20 of 20 the same, the one-sided 95% upper bound on how often they differ is 14%. The full panel's own pair-agreement line (D4) is the check that comes after.
+
+**Quotes.** Panel cost for a set of items is the item count times the sum, over the three models, of each model's measured cost per item at the batch price. Each model is priced at the effort the rule picks; the all-High and all-Extra totals are shown beside it. The upper figure is, for each model, the 95th percentile of a seeded bootstrap of the mean cost per item, summed over models. Both figures are quoted at 150 and 300 items per city-language group.
+
+- **Pilot:** the 14 deciding groups in the 10 pilot cities' scores.
+- **Rebuild:** the 55 cities in `v3/data/cities.json` with both official and search data. The quote covers the 37 of them with at least 3 panel outlets (`gates.yml` news.min_outlets_every_month). The other 18 cannot publish news with today's panels. The all-55 figure is shown beside it.
+- **Groups for a city with no score yet:** the median of scored cities in the same country; otherwise 1 group in an English-speaking country and 2 elsewhere (local language and English).
+- **Jev in the rebuild:** the rebuild also counts Jev reading the draw. That is 1,000 articles a city-month on today's piles, at 2,630 input tokens per item (the mean in the pilot's random arm C) and $0.042 per million, with fetch days at the rates in `DRAW_SIZE.md`.
+
+The trial's 20 items come from 10 cities in 8 languages. Tokens per word differ by language, so cost per item in other cities' languages can differ. That is one reason the quote has an upper figure.
+
+### 2026-12-13: Proposal only: a steady-outlets check that does not pass or fail on noise (Cayden 4:11 PM)
+
+Not adopted. `gates.yml` news.stable_panel and the code that applies it are unchanged. This proposal is for Cayden to accept, change or reject before any rerun.
+
+**The problem.** The draw-size test found that two draws of 1,000 a city-month, differing only in which random third of items is removed, give opposite steady-outlets results on 218 city-issues on average. Today's check is a hard line on two noisy numbers. The first is the correlation of the two series' 12-month rolling means, at 0.8 or more. The second is the sign of the latest year's change in both series, unless both changes are under 10% of the level. Neither number carries its sampling error. A city-issue near either line passes or fails depending on which articles happened to be drawn. The stable series is built from fewer outlets, so it is the noisier of the two.
+
+**Proposed check.**
+
+1. **Redraw the data.** Redraw the city's labels 200 times with a fixed seed. Each outlet-month's label counts are redrawn from a multinomial at that outlet-month's observed shares and item count. Deviations are shrunk by the finite-population factor sqrt((K - n)/(K - 1)), where n is items drawn and K is the outlet-month's pile, matching the variance the draw-size test uses. Both series are rebuilt from every redraw. The items of steady outlets sit in both series, so the redraws keep the two series correlated, as they are in the data.
+2. **Run today's check on each redraw.** The correlation line, the change sign and the small-change allowance all stay as they are.
+3. **Three results per city-issue:**
+   - **Agree** when at least 97.5% of redraws pass.
+   - **Disagree** when at most 2.5% pass.
+   - **Unsettled** otherwise. The data cannot tell whether a change in which outlets report is driving the line.
+4. **What publishes.** Agree publishes as today. Disagree is hidden as today. Unsettled is hidden with its own reason: "the steady-outlets check could not decide". It is not counted as a disagreement.
+
+**Recommendation and its cost.** I recommend this version, with unsettled hidden. It ends pass and fail on noise, uses no new threshold, and keeps today's lines inside. The cost: city-issues that pass today only by luck become unsettled and hidden, so fewer lines may publish than with today's check. Their number is reported when the check runs. Cayden could instead publish unsettled city-issues with a note, but then the check no longer guards them.
+
+**Acceptance test, fixed now.** On pairs of 1,000 draws built exactly as in the draw-size test (same seeds), the proposed check must give opposite agree/disagree results on at most 10 city-issues on average, against 218 today. That is about 1% of the 963 city-issues. An unsettled result does not count as a flip; unsettled counts and moves into and out of unsettled are reported. If the test fails, the proposal does not go forward as written: it comes back to Cayden with the numbers, and the 95% bands are not widened to make it pass.
+
+**Not decided here.** Whether to adopt the proposal, and whether unsettled is hidden or shown with a note. If adopted, it goes into `gates.yml` with the full rerun, with its reason there and here.
+
+### 2026-12-13: What the break pass changed in the panel trial runner
+
+A fresh thread that did none of the build ran the break and security passes on PR 74 (`news panel-trial`, `panel-trial-report`, effort per call in `news/models.py`). Each change below came with a test that failed first (`tests/test_news_panel_break.py`). Both reports are in the pull request. The paid trial ran while the passes were under way: the Gemini and OpenAI requests on the code before these changes, Fable's on the code after them. No request failed, so none of the failure paths below came into play.
+
+- **A run that dies keeps its spend.** Before a request is sent, it is booked at its worst case in `work/news/panel/trial_spend.jsonl`. Once its outcome is stored, the booking is settled to what it cost. A run that dies with requests in flight leaves their bookings, and the next run counts them at the worst case. Before, those requests were simply forgotten, and the next run had their share of the line to spend again.
+- **No reply means the worst case, whatever the error.** A body cut off halfway (`http.client.IncompleteRead`) used to crash the run and leave the request uncounted. Any error after sending is now stored as "no reply" at the worst case, and only the error's name is kept.
+- **Gateway timeouts (504, 524) count.** They were retried as rate limits at no cost. The model behind the gateway may have finished the request and billed it, so they are now stored at the worst case and not sent again.
+- **Token counts are trusted only when whole.** A reply was priced from its counts whenever the input count was above zero. A negative, true/false, text or missing output count could lower the spend, and a negative one could make it go down. Now both counts must be whole numbers, zero or more, with output above zero. Otherwise the request counts at its worst case.
+- **The approved amount must be a finite positive number.** `--approved-usd nan` made the line hold nothing and the run wait forever. `inf` was taken as $12.
+- **Failures that cost nothing are asked again.** A setting one company refuses (HTTP 400) used to fail every item at that effort for good. Failures stored at $0 are now sent again on the next run.
+- **A cut-off last line no longer blocks the next run.** It is removed before the run appends, and its request stays booked.
+- **coder_b sends the same bytes as before.** Its request had the same values with `generationConfig` keys in a new order. The order is back to what v3 sent before PR 74. A test pins the exact bytes of labeler, coder_a, coder_b and coder_c.
+- **Keys.** Spaces and line ends around a key are dropped. A key with any other character outside printable ASCII is refused with a message that names only its variable. Before, a key ending in a newline went into the header, and the HTTP library's error printed the whole header, key included. `news/batches.py` now reads `key_env` as one name or several. With ref_a's two names, it used to stop with a TypeError.
+- **No reply text in stored reasons or the report.** A reply the code could not use was stored with up to 80 characters of the reply. A reply can repeat the article, and the report printed 60 characters of each reason. Reasons no longer quote the reply. The report names failure kinds only, using words the code wrote, and also gives requests still open at their worst case.
+
+Checked and left as they are (reported in the pull request): a second run on the same folder is refused by the lock; the draw from today's pilot files is 20 items, 10 cities, 12 groups and 8 languages, and it is stable; a whole trial and report on the real items with a fake transport (no keys, no network) held the line and left no article text outside `trial_items.jsonl`; the request shape and price for Fable 5.2 ($8/$40, `output_config.effort`) match Anthropic's reference.
+
+### 2026-12-13: Proposal only: Gemini reads only where Fable and Astra disagree, plus an audit sample (Cayden 5:34 PM)
+
+Not adopted. Nothing in `news_spec.yml` or the code changes, and nothing is spent. Cayden asked for the panel to be cheaper without losing quality, and for this design to be priced and checked.
+
+**The design.** Fable 5.2 and GPT-6.3 Astra read every panel item at High. Gemini 4 Neon reads an item at Extra in two cases:
+
+- **Triggered:** Fable and Astra do not give the same allowed answer on a reference field. A failed request or a label outside the field's list counts as no answer, so it triggers too.
+- **Audit:** the item was drawn into the audit. Before any model reads anything, every item gets an audit mark with a fixed seed: probability 10% plus a top-up, so that each city-language group has at least 50 items read by Gemini. Audit marks do not depend on any answer.
+
+**Why the reference is the same as with Gemini on every item.** The reference is the answer at least two of the three models give (spec D1; `reference.majority`, `need: 2`). Missing answers do not count. Fewer than two given answers, a top count under two, or a tie at the top means "unclear".
+
+- If Fable and Astra give the same allowed answer, that answer has two votes. Gemini's answer cannot change it: with Gemini it is either 3 votes or 2 against 1, and a tie needs two votes on each side, which three models cannot give.
+- If they differ, or either gave no usable answer, the design asks Gemini, exactly as the full design would have used Gemini's answer. Gemini's request is the same in both designs (same prompt, model and effort).
+- So for every item and field the reference, including "unclear", comes out the same as with Fable High, Astra High and Gemini Extra on everything. That is the plan the High rule picked.
+
+This holds only if the trigger covers every field in `news_spec.yml` reference.fields: about the city, category and tone. A trigger on about the city and category alone would leave a tone tie unclear where Gemini would have broken it. On the trial's answers, the three-field trigger gives references identical to the full design on all 60 item-fields, while the two-field trigger differs on one item's tone. Tone feeds no published figure, so the alternative is to remove tone from the reference fields. That would be a change to the spec.
+
+Model answers vary from run to run at all three companies, so "the same" means the same rule applied to answers from the same requests, not the same text twice.
+
+**What does not stay the same.**
+
+- **D4 (field trusted).** D4 asks for kappa of at least 0.61 for every pair on at least 50 items both answered. The Fable–Astra pair is still measured on every item. The two Gemini pairs are measured only on the items Gemini read, and that sample over-represents disagreements. Their kappas must therefore be weighted by one over each item's chance of being read: 1 for a triggered item, the audit chance for the others. They are estimates with wider intervals than kappas on every item, and a field near 0.61 can come out on the other side.
+- **The 50-item line.** The line was set for a simple random sample. It is met by the top-up, but the effective number of items behind a Gemini-pair kappa is lower than 50.
+- **Three-model agreement.** Krippendorff's alpha (`panel_agreement`, reported unweighted today) and the share of items where all three agree also need the same weights. Their intervals should come from a bootstrap within the triggered and audit strata. That is a code change, not made here.
+- **Gemini against an agreed answer.** How often Gemini rejects an answer Fable and Astra agree on is measured on the audit only. On the trial's 16 such items, Gemini disagreed once on about the city and once on category.
+
+**Cost per item at the batch price, from the trial (2026-12-13).**
+
+- Fable High: 1.46¢.
+- Astra High: 0.80¢.
+- Gemini Extra on items where Fable and Astra differed: 15.0¢. On the rest: 5.5¢. Gemini thinks longest on the hard items, so the saving is smaller than the share of items it skips.
+- How often Fable and Astra at High differ: on any reference field, 5 of 20 trial items (25%; 95% interval 9% to 49%). On about the city or category, 4 of 20 (20%; 6% to 44%).
+
+**Quotes.** At the batch price, for a three-field trigger and audit with top-up. The three figures are for Fable and Astra differing on 10%, 25% or 50% of items. Jev is extra.
+
+| Scenario | Items per group | Anthropic | OpenAI | Google | Total |
+| :-- | --: | --: | --: | --: | --: |
+| Pilot, 14 groups | 150 | $31 | $17 | $59 / $89 / $164 | $106 / $136 / $211 |
+| Pilot, 14 groups | 300 | $61 | $33 | $84 / $175 / $327 | $179 / $270 / $422 |
+| Rebuild, 37 cities, 45 groups | 150 | $99 | $54 | $188 / $285 / $526 | $341 / $437 / $679 |
+| Rebuild, 37 cities, 45 groups | 300 | $197 | $108 | $270 / $563 / $1,052 | $575 / $868 / $1,357 |
+
+With Gemini on every item at Extra, the same scenarios cost $213, $426, $685 and $1,370. With all three at High they cost $78, $157, $252 and $503.
+
+At 50% disagreement the design costs about as much as Gemini on everything. These Gemini figures take the trial's per-item costs, from 5 and 15 items. The trial's bootstrap put the upper bound on per-item cost about 25% above the mean.
+
+**What a methods reviewer could object to.**
+
+1. D4 and three-model agreement become estimates from a weighted sample, not counts over every item. The 50-item line was not set for that.
+2. The reference rests on two readers wherever they agree, and the third reader checks those items only through the audit. That is true of a majority vote in any case: Gemini is outvoted on those items even when it reads them. But the design measures it on 10% instead of on every item.
+3. The site wording "checked by three independent models" should then say that the third model reads disagreements and a random sample.
+4. Fable and Astra run at High on the strength of 20 items. Even 20 of 20 the same leaves room for up to a 14% difference from Extra.
+5. Astra's replies were short (53 and 74 output tokens on average at High and Extra). Before relying on it, its computed $0.65 should be checked against OpenAI's usage page.
+6. Gemini at Extra used up to 27,485 of its 32,000 output tokens. In this design it reads the hard items, where cut-off replies are most likely, and a cut-off reply turns a decidable item into "unclear". Its limit should be raised first.
+7. The audit chance, the top-up and the trigger fields have to be fixed before any panel answer exists, as above. Otherwise the design could be tuned to the answers.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
