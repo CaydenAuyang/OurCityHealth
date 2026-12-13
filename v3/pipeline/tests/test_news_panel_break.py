@@ -255,3 +255,23 @@ def test_reply_text_never_reaches_the_report_or_the_failed_file(tmp_path, monkey
     assert "Quartermaine" not in report
     # Nor the article itself (the fake pages' text is "text <item id>").
     assert not any(f"text {r['item_id']}" in report for r in R.read_jsonl(RP.ITEMS))
+
+
+def test_a_booking_that_cannot_be_written_stops_the_run_instead_of_hanging(tmp_path, monkeypatch):
+    # Nothing is sent without its booking; the reservation it held must not keep the other
+    # requests waiting.
+    sent = _folder(tmp_path, monkeypatch)
+    monkeypatch.setattr(RP, "SPEND", tmp_path / "missing" / "trial_spend.jsonl")
+    out: dict = {}
+
+    def go():
+        try:
+            RP.step_panel_trial(_args(role="ref_b"))
+        except OSError as e:
+            out["error"] = type(e).__name__
+
+    th = threading.Thread(target=go, daemon=True)
+    th.start()
+    th.join(30)
+    assert not th.is_alive(), "panel-trial hung"
+    assert out.get("error") == "FileNotFoundError" and sent == []

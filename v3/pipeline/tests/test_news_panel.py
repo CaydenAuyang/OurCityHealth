@@ -323,6 +323,7 @@ def _folder(tmp_path, monkeypatch, behave=None, cities=("a", "b", "c")):
     monkeypatch.setattr(RP, "ANSWERS", panel_dir / "trial_answers.jsonl")
     monkeypatch.setattr(RP, "FAILED", panel_dir / "trial_failed.jsonl")
     monkeypatch.setattr(RP, "LOCK", panel_dir / "trial.lock")
+    monkeypatch.setattr(RP, "SPEND", panel_dir / "trial_spend.jsonl")
     for k in ("ANTHROPIC_API_KEY", "OCH_ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.setenv(k, "k")
     sent = []

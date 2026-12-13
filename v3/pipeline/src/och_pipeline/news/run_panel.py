@@ -8,9 +8,15 @@ whose full text the Jev pilot could read (``work/news/jev/items_B.jsonl`` and
 ``pages_full.jsonl``, pulled from the private bucket). Spend: one line for the whole trial,
 the smaller of ``--approved-usd`` and ``trial.max_usd``, read back from what earlier runs
 stored before anything is sent. Each request holds its worst case against the line while it
-is in flight. A run that stops can be started again: items already answered or already
-failed are not asked again. Answers and failures go to ``work/news/panel/`` (git-ignored);
-they hold labels and token counts, never article text.
+is in flight, and is booked at that worst case in ``trial_spend.jsonl`` before it is sent; the
+booking is settled to what the request cost once its outcome is stored, so a run that dies
+with requests in flight leaves them counted at their worst case. A run that stops can be
+started again: items already answered, or failed at a cost, are not asked again; a failure
+that cost nothing (a refused request, a rate limit) is. The line counts runs in this folder
+only: a second machine running other roles needs its own share of the approved amount.
+Answers and failures go to ``work/news/panel/`` (git-ignored); they hold labels, token counts
+and failure reasons, never article or reply text. ``trial_items.jsonl`` there holds the
+articles sent.
 
 ``news panel-trial-report``: aggregates only, no model call. Cost per item for each model
 and effort (paid and at batch price), how often High gives Extra's answer, which effort the
@@ -24,8 +30,10 @@ import concurrent.futures as cf
 import contextlib
 import fcntl
 import json
+import math
 import threading
 import time
+import uuid
 from collections import Counter
 
 from .. import config
@@ -33,6 +41,7 @@ from ..jsonio import dumps
 from . import panel as P
 from . import run as R
 from .models import (
+    GATEWAY_TIMEOUTS,
     Client,
     DailyLimit,
     ModelError,
@@ -48,6 +57,7 @@ ITEMS = PANEL_DIR / "trial_items.jsonl"
 ANSWERS = PANEL_DIR / "trial_answers.jsonl"
 FAILED = PANEL_DIR / "trial_failed.jsonl"
 LOCK = PANEL_DIR / "trial.lock"
+SPEND = PANEL_DIR / "trial_spend.jsonl"
 PROMPT = R.PIPELINE / "config" / "prompts" / "panel.txt"
 REPORT = R.DOCS / "panel_trial.json"
 # A rate-limited request is tried again this many times before it counts as failed.
@@ -130,6 +140,68 @@ def _spent(rows) -> float:
     return sum(float(r.get("cost_usd") or 0) for r in rows)
 
 
+def _rows(path) -> list[dict]:
+    """A jsonl file of this step. A last line cut off by a run that died while writing it is
+    left out (``_repair`` removes it before the next run appends); any other bad line stops."""
+    if not path.exists():
+        return []
+    text = path.read_text("utf-8")
+    lines = text.split("\n")
+    cut = lines.pop() if not text.endswith("\n") else ""
+    rows = [json.loads(x) for x in lines if x.strip()]
+    if cut.strip():
+        try:
+            rows.append(json.loads(cut))
+        except ValueError:
+            pass
+    return rows
+
+
+def _repair(path) -> None:
+    """Remove a last line cut off by a run that died while writing it, so the next line
+    appended starts on a line of its own. Its request is still booked (``open_bookings``)."""
+    if not path.exists():
+        return
+    data = path.read_bytes()
+    if not data or data.endswith(b"\n"):
+        return
+    keep = data[: data.rfind(b"\n") + 1]
+    print(f"panel-trial: {path.name} ended in a cut-off line (a run died writing it); removed it")
+    path.write_bytes(keep)
+
+
+def open_bookings(rows) -> tuple[int, float]:
+    """Requests booked before they were sent whose outcome was never stored: the run died
+    with them in flight. Each may have been answered and billed, so it counts at the worst
+    case it was booked at."""
+    sent: dict[str, float] = {}
+    for r in rows:
+        if r.get("state") == "sent":
+            sent[str(r.get("id"))] = float(r.get("usd") or 0)
+        elif r.get("state") == "settled":
+            sent.pop(str(r.get("id")), None)
+    return len(sent), sum(sent.values())
+
+
+def _amount(value) -> float:
+    """The approved amount as a number of dollars. ``nan`` compares false with everything, so
+    as a line it would hold nothing back (the run would wait forever); ``inf`` is no amount."""
+    if value is None or isinstance(value, bool):
+        raise SystemExit(
+            "panel-trial needs --approved-usd (dollars Cayden approved). Nothing sent."
+        )
+    try:
+        usd = float(value)
+    except (TypeError, ValueError):
+        usd = float("nan")
+    if not math.isfinite(usd) or usd <= 0:
+        raise SystemExit(
+            f"--approved-usd must be a positive number of dollars, not {value!r}: the amount "
+            "Cayden approved. Nothing sent."
+        )
+    return usd
+
+
 class _Writer:
     def __init__(self):
         self.lock = threading.Lock()
@@ -142,20 +214,29 @@ class _Writer:
 
 def step_panel_trial(args) -> None:
     t = trial_cfg()
-    if args.approved_usd is None or args.approved_usd <= 0:
-        raise SystemExit(
-            "panel-trial needs --approved-usd (dollars Cayden approved). Nothing sent."
-        )
-    cap = min(float(args.approved_usd), float(t["max_usd"]))
+    approved = _amount(args.approved_usd)
+    max_usd = float(t["max_usd"])
+    if not math.isfinite(max_usd) or max_usd <= 0:
+        raise SystemExit("news_spec.yml trial.max_usd must be a positive number. Nothing sent.")
+    cap = min(approved, max_usd)
     roles = _roles(args)
     efforts = [str(e) for e in t["efforts"]]
     system = PROMPT.read_text("utf-8")
     timeout = float(t.get("timeout_s") or 600)
     with _one_run():
+        for path in (ANSWERS, FAILED, SPEND):
+            _repair(path)
         items = trial_items(t)
-        answers, failed = R.read_jsonl(ANSWERS), R.read_jsonl(FAILED)
-        done = {(r["role"], r["effort"], r["item_id"]) for r in answers + failed}
-        budget = P.Budget(cap, _spent(answers + failed))
+        answers, failed = _rows(ANSWERS), _rows(FAILED)
+        # A failure that cost nothing (refused before it was answered) is asked again.
+        done = {(r["role"], r["effort"], r["item_id"]) for r in answers}
+        done |= {
+            (r["role"], r["effort"], r["item_id"])
+            for r in failed
+            if float(r.get("cost_usd") or 0) > 0
+        }
+        lost_n, lost_usd = open_bookings(_rows(SPEND))
+        budget = P.Budget(cap, _spent(answers + failed) + lost_usd)
         clients: dict[tuple, Client] = {}
         stopped: dict[str, str] = {}
         for r in roles:
@@ -175,8 +256,13 @@ def step_panel_trial(args) -> None:
         print(
             f"panel-trial: {len(items)} items, roles {', '.join(roles)}, efforts "
             f"{', '.join(efforts)}; {len(todo)} requests to send; spent so far "
-            f"${budget.spent:.4f} of ${cap:.2f}"
+            f"${budget.spent:.4f} of ${cap:.2f} (this folder's runs only)"
         )
+        if lost_n:
+            print(
+                f"  {lost_n} request(s) from a run that died in flight are counted at their "
+                f"worst case, ${lost_usd:.4f}"
+            )
         for r, why in stopped.items():
             print(f"  {r}: not run ({why})")
         out = _Writer()
@@ -201,7 +287,21 @@ def step_panel_trial(args) -> None:
                 "role": r,
                 "effort": e,
             }
-            cost = 0.0
+            # Booked at its worst case before it is sent. Until its outcome is stored the
+            # request counts at that worst case, here and in any later run.
+            booking = uuid.uuid4().hex
+            try:
+                out.add(SPEND, {"id": booking, "state": "sent", **base, "usd": round(worst, 6)})
+            except BaseException:
+                # Not booked, so not sent: give the reservation back, or the other requests
+                # would wait for it forever.
+                budget.settle(worst, 0.0)
+                raise
+            cost, stored = worst, False
+
+            def failed_row(cost_usd: float, reason: str) -> None:
+                out.add(FAILED, {**base, "cost_usd": round(cost_usd, 6), "reason": reason[:200]})
+
             try:
                 for attempt in range(RATE_LIMIT_TRIES):
                     t0 = time.monotonic()
@@ -209,12 +309,14 @@ def step_panel_trial(args) -> None:
                         reply = client.complete(system, user, timeout=timeout)
                         break
                     except RateLimited as rl:
-                        if attempt == RATE_LIMIT_TRIES - 1:
+                        # A gateway timeout may have been answered and billed: not sent again.
+                        if rl.status in GATEWAY_TIMEOUTS or attempt == RATE_LIMIT_TRIES - 1:
                             raise
                         time.sleep(rl.retry_after)
                 secs = round(time.monotonic() - t0, 2)
-                metered = reply.input_tokens > 0
-                # No token count: the request is counted at its worst case so the line holds.
+                # Priced from its token counts only when they are whole numbers and both are
+                # there (an answer has output); otherwise at its worst case, so the line holds.
+                metered = bool(reply.metered and reply.input_tokens > 0 and reply.output_tokens > 0)
                 cost = (
                     P.cost_usd(client.cfg, reply.input_tokens, reply.output_tokens)
                     if metered
@@ -231,35 +333,49 @@ def step_panel_trial(args) -> None:
                     "stop": str(reply.stop)[:40],
                 }
                 try:
-                    out.add(ANSWERS, {**row, **P.parse(reply.text)})
+                    parsed = P.parse(reply.text)
                 except ValueError as bad:
                     out.add(FAILED, {**row, "reason": str(bad)[:200]})
+                else:
+                    out.add(ANSWERS, {**row, **parsed})
+                stored = True
             except STOPS_ROLE as err:
+                # Refused before it was answered: costs nothing, and the item is asked again
+                # on a later run.
+                cost, stored = 0.0, True
                 with stop_lock:
                     stopped.setdefault(r, f"{type(err).__name__}: {str(err)[:200]}")
+            except RateLimited as err:
+                if err.status in GATEWAY_TIMEOUTS:
+                    cost = worst
+                    failed_row(cost, f"no reply: HTTP {err.status}")
+                else:
+                    cost = 0.0
+                    failed_row(cost, "rate limited")
+                stored = True
             except ModelError as err:
                 # A 200 whose body could not be read was billed; anything else was refused
                 # before it was answered and costs nothing.
                 cost = worst if str(err).startswith("HTTP 200") else 0.0
-                out.add(FAILED, {**base, "cost_usd": round(cost, 6), "reason": str(err)[:200]})
-            except OSError as err:
-                # No reply (timeout, connection reset): it may have been answered and billed.
+                failed_row(cost, str(err))
+                stored = True
+            except Exception as err:  # noqa: BLE001
+                # Sent and no reply read: a timeout, a dropped connection, a body cut off
+                # halfway. It may have been answered and billed, so it counts at its worst
+                # case. Only the error's name is kept: its text can hold the request.
                 cost = worst
-                out.add(
-                    FAILED,
-                    {
-                        **base,
-                        "cost_usd": round(cost, 6),
-                        "reason": f"no reply: {type(err).__name__}",
-                    },
-                )
+                failed_row(cost, f"no reply: {type(err).__name__}")
+                stored = True
             finally:
+                # A run that dies here (a kill) leaves the booking open at its worst case.
+                if stored:
+                    out.add(SPEND, {"id": booking, "state": "settled", "usd": round(cost, 6)})
                 budget.settle(worst, cost)
 
         with cf.ThreadPoolExecutor(max_workers=int(t.get("workers") or 6)) as pool:
             for f in cf.as_completed([pool.submit(one, *task) for task in todo]):
                 f.result()
-        answers, failed = R.read_jsonl(ANSWERS), R.read_jsonl(FAILED)
+        answers, failed = _rows(ANSWERS), _rows(FAILED)
         got = Counter((r["role"], r["effort"]) for r in answers)
         bad = Counter((r["role"], r["effort"]) for r in failed)
         for r in roles:
@@ -267,7 +383,8 @@ def step_panel_trial(args) -> None:
                 print(f"  {r} {e}: {got[(r, e)]} answered, {bad[(r, e)]} failed")
         for r, why in stopped.items():
             print(f"  {r}: stopped ({why})")
-        print(f"spent ${_spent(answers + failed):.4f} of ${cap:.2f}")
+        lost_n, lost_usd = open_bookings(_rows(SPEND))
+        print(f"spent ${_spent(answers + failed) + lost_usd:.4f} of ${cap:.2f}")
         if flags["budget"]:
             print("stopped: budget reached. A larger amount is Cayden's to approve.")
 
@@ -347,7 +464,7 @@ def step_panel_trial_report(args) -> None:
     q = config.load("news_spec")["quote"]
     roles = list(config.load("news_spec")["reference"]["roles"])
     cfgs = {r: role(r) for r in roles}
-    answers, failed = R.read_jsonl(ANSWERS), R.read_jsonl(FAILED)
+    answers, failed = _rows(ANSWERS), _rows(FAILED)
     if not answers:
         raise SystemExit(
             "panel-trial-report: no trial answers in work/news/panel. Run panel-trial first."
@@ -418,7 +535,7 @@ def step_panel_trial_report(args) -> None:
     versions = sorted({(r["role"], r["effort"], r.get("model_version", "")) for r in answers})
     report = {
         "trial": {
-            "items": len(R.read_jsonl(ITEMS)),
+            "items": len(_rows(ITEMS)),
             "items_per_city": t["items_per_city"],
             "seed": seed,
             "efforts": [low, high],
@@ -430,12 +547,16 @@ def step_panel_trial_report(args) -> None:
             "model_versions": [
                 {"role": a, "effort": b, "model_version": c} for a, b, c in versions
             ],
+            # Kinds only, in words this code wrote: a stored reason can hold provider text.
             "failed_reasons": [
                 {"role": a, "effort": b, "reason": c, "n": n}
                 for (a, b, c), n in Counter(
-                    (r["role"], r["effort"], str(r.get("reason", ""))[:60]) for r in failed
+                    (r["role"], r["effort"], P.reason_kind(r.get("reason"))) for r in failed
                 ).most_common(20)
             ],
+            "unsettled_requests": dict(
+                zip(("n", "usd_at_worst_case"), open_bookings(_rows(SPEND)), strict=True)
+            ),
         },
         "cost": {
             r: {e: {k: v for k, v in c.items() if k != "item_costs"} for e, c in by.items()}

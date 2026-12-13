@@ -120,9 +120,19 @@ def retry_delay(payload: object) -> float | None:
 
 
 class RateLimited(ModelError):
-    def __init__(self, retry_after: float):
+    """A reply that asks the run to wait and try again. ``status`` is the reply's HTTP status
+    (None when not known): a gateway timeout (504, 524) means the model behind the gateway may
+    still have answered, and billed, the request."""
+
+    def __init__(self, retry_after: float, status: int | None = None):
         super().__init__(f"rate limited, retry after {retry_after}s")
         self.retry_after = retry_after
+        self.status = status
+
+
+# Statuses where a gateway stopped waiting while the model behind it may have finished the
+# request: the provider can have billed it although no answer came back.
+GATEWAY_TIMEOUTS = (504, 524)
 
 
 @dataclass
@@ -148,13 +158,40 @@ def _token_count(usage: object, key: str) -> int | None:
     return int(v)
 
 
+def _metered(usage: object, keys: tuple[str, ...]) -> bool:
+    """Whether every one of ``keys`` is a token count a run can price a request with."""
+    return all(_token_count(usage, k) is not None for k in keys)
+
+
 @dataclass
 class Reply:
+    """A text model's reply. ``metered`` is False when the reply's token counts are missing or
+    are not whole numbers, zero or more: a caller that holds a spending line must then count
+    the request at the most it can have cost, not at the numbers here."""
+
     text: str
     input_tokens: int
     output_tokens: int
     model_version: str
     stop: str
+    metered: bool = True
+
+
+_KEY_CHARS = re.compile(r"[\x21-\x7e]+")
+
+
+def checked_key(key: str, where: str) -> str:
+    """A key as it goes into a request header: spaces and line ends around it (a pasted key
+    often ends in a newline) are dropped, and a key with any other character outside printable
+    ASCII is refused. The HTTP library would refuse it too, but its error prints the whole
+    header, key and all; this error names only where the key came from."""
+    key = (key or "").strip()
+    if key and not _KEY_CHARS.fullmatch(key):
+        raise ModelError(
+            f"the key in {where} has a space, line break or other character no key has; "
+            "store it again"
+        )
+    return key
 
 
 def key_from_env(key_env: object) -> str:
@@ -164,8 +201,8 @@ def key_from_env(key_env: object) -> str:
     names = [key_env] if isinstance(key_env, str) or key_env is None else list(key_env)
     for name in names:
         value = os.environ.get(str(name or ""), "")
-        if value:
-            return value
+        if value.strip():
+            return checked_key(value, str(name))
     return ""
 
 
@@ -238,9 +275,14 @@ class Client:
         if self.effort is not None and self.effort not in EFFORTS:
             raise ModelError(f"role {cfg.get('role')!r}: unknown effort {self.effort!r}")
         self.transport = transport
-        self.key = key if key is not None else key_from_env(cfg.get("key_env"))
+        if key is not None:
+            self.key = checked_key(key, "the key passed in")
+        else:
+            self.key = key_from_env(cfg.get("key_env"))
         if not self.key:
-            raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
+            names = cfg.get("key_env")
+            names = " or ".join(map(str, names)) if isinstance(names, list | tuple) else names
+            raise ModelError(f"no key: set {names} in the environment")
         self.sleep = sleep
         self.clock = clock
         self._lock = threading.Lock()
@@ -281,12 +323,16 @@ class Client:
                 body,
             )
         if api == "generate_content":
-            gen: dict = {"maxOutputTokens": max_out, "responseMimeType": "application/json"}
-            # Temperature 0 unless the role says ``temperature: null`` (reasoning models).
+            # Temperature 0 unless the role says ``temperature: null`` (reasoning models). The
+            # keys keep the order they had before effort existed, so a role without effort
+            # sends the same bytes as before.
+            gen: dict = {}
             if "temperature" not in c:
                 gen["temperature"] = 0
             elif c["temperature"] is not None:
                 gen["temperature"] = c["temperature"]
+            gen["maxOutputTokens"] = max_out
+            gen["responseMimeType"] = "application/json"
             if self.effort:
                 gen["thinkingConfig"] = {"thinkingLevel": self.effort}
             return (
@@ -317,6 +363,8 @@ class Client:
         )
 
     def _parse(self, payload: dict) -> Reply:
+        # The token fields read as before (``int``); ``metered`` says whether they can be
+        # trusted to price the request (see ``Reply``).
         api = self.cfg["api"]
         if api == "messages":
             text = "".join(b.get("text", "") for b in payload.get("content", []))
@@ -327,18 +375,22 @@ class Client:
                 int(u.get("output_tokens", 0)),
                 payload.get("model", ""),
                 payload.get("stop_reason", ""),
+                _metered(u, ("input_tokens", "output_tokens")),
             )
         if api == "generate_content":
             cand = (payload.get("candidates") or [{}])[0]
             parts = cand.get("content", {}).get("parts", [])
             u = payload.get("usageMetadata", {})
             out_tokens = int(u.get("candidatesTokenCount", 0)) + int(u.get("thoughtsTokenCount", 0))
+            # Either output count can be left out (no visible text, or no thinking), not both.
+            outs = [k for k in ("candidatesTokenCount", "thoughtsTokenCount") if k in u]
             return Reply(
                 "".join(p.get("text", "") for p in parts),
                 int(u.get("promptTokenCount", 0)),
                 out_tokens,
                 payload.get("modelVersion", ""),
                 cand.get("finishReason", ""),
+                bool(outs) and _metered(u, ("promptTokenCount", *outs)),
             )
         choice = (payload.get("choices") or [{}])[0]
         u = payload.get("usage", {})
@@ -348,6 +400,7 @@ class Client:
             int(u.get("completion_tokens", 0)),
             payload.get("model", ""),
             choice.get("finish_reason", ""),
+            _metered(u, ("prompt_tokens", "completion_tokens")),
         )
 
     def _raise_for_status(self, status: int, payload: dict, resp_headers: dict) -> str:
@@ -378,7 +431,7 @@ class Client:
                 if asked and max(asked) > DAILY_LIMIT_AFTER_S:
                     raise DailyLimit(max(asked))
             wait = in_header if in_header is not None else (20.0 if status == 429 else 30.0)
-            raise RateLimited(min(wait, MAX_WAIT_S))
+            raise RateLimited(min(wait, MAX_WAIT_S), status=status)
         return text
 
     def decide(self, state: object, questions: Mapping, *, timeout: float = 120) -> Decision:

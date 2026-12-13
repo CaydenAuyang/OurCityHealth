@@ -12,14 +12,13 @@ items each request carries, so collecting can be resumed and nothing is labeled 
 from __future__ import annotations
 
 import json
-import os
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from .coding import parse_array
-from .models import ModelError, messages_body
+from .models import ModelError, key_from_env, messages_body
 
 MAX_REQUESTS_PER_BATCH = 50_000  # below the API's limit of 100,000 requests
 # The API refuses a batch body over 256 MB; stay well under it. The all-cities run's first
@@ -108,7 +107,8 @@ def submit(
     batch must be left out by the caller (``pending_item_ids``)."""
     if not cfg.get("batch_endpoint"):
         raise ModelError(f"role {cfg.get('role')!r} has no batch_endpoint in models.yml")
-    key = key if key is not None else os.environ.get(cfg.get("key_env") or "", "")
+    # ``key_env`` can name several variables (models.yml ref_a); the first one set is used.
+    key = key if key is not None else key_from_env(cfg.get("key_env"))
     if not key:
         raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
     reqs, owners = requests_for(items, cfg=cfg, system=system, fmt=fmt, per_request=per_request)
@@ -169,7 +169,7 @@ def collect(
     A request whose reply is missing items or failed leaves those items unlabeled; the next
     ``label`` run submits them again.
     """
-    key = key if key is not None else os.environ.get(cfg.get("key_env") or "", "")
+    key = key if key is not None else key_from_env(cfg.get("key_env"))
     h = _headers(cfg, key)
     summary = {
         "ended": 0,

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import statistics
 import threading
 from collections import defaultdict
@@ -85,16 +86,17 @@ def user_message(item: Mapping) -> str:
 def parse(text: str) -> dict:
     """The three answers from a reply: one JSON object with ``about_city``, ``category`` and
     ``tone``, each one of the allowed labels (case and spaces ignored). Anything else is a
-    reply that cannot be used and raises ``ValueError``."""
+    reply that cannot be used and raises ``ValueError``. The error never quotes the reply: a
+    reply can repeat the article, and the reason is stored and counted in the report."""
     if not isinstance(text, str):
         raise ValueError("reply has no text")
     a, b = text.find("{"), text.rfind("}")
     if a < 0 or b <= a:
-        raise ValueError(f"no JSON object in reply: {text[:80]!r}")
+        raise ValueError("no JSON object in reply")
     try:
         obj = json.loads(text[a : b + 1])
     except (ValueError, RecursionError) as e:
-        raise ValueError(f"reply is not JSON: {text[:80]!r}") from e
+        raise ValueError("reply is not JSON") from e
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
     out = {}
@@ -104,9 +106,39 @@ def parse(text: str) -> dict:
         if field != "category" and isinstance(v, str):
             v = v.replace("_", " ")
         if v not in CHOICES[field]:
-            raise ValueError(f"{field}: {str(v)[:40]!r} is not one of the allowed answers")
+            raise ValueError(f"{field}: not one of the allowed answers")
         out[field] = v
     return out
+
+
+# The kinds of failure the report may name. A stored reason can hold a provider's error text;
+# the public report gets only one of these words, written by this code.
+_PARSE_KINDS = (
+    "reply has no text",
+    "no JSON object in reply",
+    "reply is not JSON",
+    "reply is not a JSON object",
+    *(f"{f}: not one of the allowed answers" for f in FIELDS),
+)
+
+
+def reason_kind(reason: object) -> str:
+    """The kind of a stored failure reason, safe for the public report."""
+    r = str(reason or "")
+    if r.startswith("HTTP 200"):
+        return "reply could not be read"
+    m = re.match(r"(?:no reply: )?HTTP (\d{3})\b", r)
+    if m:
+        return ("no reply: HTTP " if r.startswith("no reply") else "HTTP ") + m.group(1)
+    m = re.fullmatch(r"no reply: ([A-Za-z][A-Za-z0-9_]{0,40})", r)
+    if m:
+        return f"no reply: {m.group(1)}"
+    if r.startswith("rate limited"):
+        return "rate limited"
+    for kind in _PARSE_KINDS:
+        if r == kind:
+            return kind
+    return "other"
 
 
 # -- money ----------
