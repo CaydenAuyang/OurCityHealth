@@ -1359,6 +1359,7 @@ STEP_NAMES = [
     "jev-estimate",
     "jev-label",
     "jev-report",
+    "draw-size",
 ]
 
 
@@ -1426,6 +1427,9 @@ def main(args: argparse.Namespace) -> int:
     from .run_jev import STEPS as JEV_STEPS  # noqa: PLC0415
 
     steps.update(JEV_STEPS)
+    from .run_spec import STEPS as SPEC_STEPS  # noqa: PLC0415
+
+    steps.update(SPEC_STEPS)
     steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
