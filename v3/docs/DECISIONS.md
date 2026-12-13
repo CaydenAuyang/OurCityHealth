@@ -1829,3 +1829,10 @@ A fresh reviewer walked every page type at the four phone sizes with real finger
 - **The sound switch stays hidden without script.** The rule that made it 44 px tall had overridden `hidden`.
 
 Left as they are, from the review's "should do" list: the front door on short windows (375x548, 320x460), the bare "not shown" issue pages, the 320 px score's axis, and 44 px targets for the ranking pages' "In ..." links and Alignment's issue links.
+
+### 2026-12-13: Break and security passes on the design review's fixes
+
+The same checking thread ran both passes on the fixes above (`f77812dd` to `3e244471`) and changed two things, each after a test that failed first:
+
+- **Two letters find a country only by a whole short name of its own.** "of" listed all 33 US cities, because the short rule matched any word of the country field and "united states of america" is one of its entries. The key's country field now holds its entries set apart by ";" (the name, then the words people type), and the short rule matches a whole entry: "uk" and "us" still find their cities.
+- **A tap on a score row opens that row.** A row is 13 px tall, less than a finger, and Chromium moves a touch's target to the row below (touch adjustment): on New York a tap on Environment opened Health, 6 of 9 rows. `v3` did the same before this revision. The row under the middle of the press is now the one opened. The swipe test's last check had passed with the gates open only while the page was still scrolling past the tapped stave, and failed with them frozen.
