@@ -822,7 +822,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 639.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.785521, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -922,7 +922,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 744.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.589529, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -1181,7 +1181,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 469.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.848005, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -1358,7 +1358,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 513.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.832059, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -1417,7 +1417,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 504.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.655773, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -2345,7 +2345,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 720.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.720222, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -3922,7 +3922,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 722.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.404031, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -3981,7 +3981,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 814.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.734732, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -4040,7 +4040,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 601.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.828992, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -4399,12 +4399,12 @@
      "area": "Official statistics for San Antonio. Each indicator states the exact area it covers."
     },
     "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null,
+     "published": true,
+     "issues_published": ["economy", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "6 local outlets",
      "gate": {
-      "passes": false,
+      "passes": true,
       "checks": [
        {
         "id": "outlets",
@@ -4417,7 +4417,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 473.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": true, "measured": 0.866381, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -4429,7 +4429,7 @@
      "area": null
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4535,7 +4535,7 @@
         "rule": "3 or more outlets present every month since 2020-01."
        },
        {"id": "items", "passes": true, "measured": 681.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "about_city", "passes": false, "measured": 0.681689, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
@@ -5477,6 +5477,124 @@
        },
        {"id": "items", "passes": true, "measured": 838.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
        {"id": "about_city", "passes": true, "measured": 0.858046, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "melbourne",
+   "name": "Melbourne",
+   "name_long": "Melbourne",
+   "name_local": null,
+   "country": {
+    "code": "AU",
+    "name": "Australia"
+   },
+   "coordinates": {
+    "lat": -37.814,
+    "lon": 144.96332,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "14 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 575.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.862524, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "saint-petersburg",
+   "name": "Saint Petersburg",
+   "name_long": "Saint Petersburg",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 59.93863,
+    "lon": 30.31413,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "7 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 700.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.92763, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
        {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
       ]
      }
