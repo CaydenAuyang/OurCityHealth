@@ -74,7 +74,7 @@ const steps = [
         </ol>
         <div class="story__stave" aria-hidden="true">
           <div class="story__axis label" data-trace-exempt="axis-tick">
-            {yearTicks(pick.c.t0, pick.c.t1).map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+            {yearTicks(pick.c.t0, pick.c.t1).map((t, i) => <span class:list={{ alt: i % 2 === 1, far: i % 4 !== 0 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
           </div>
           <div class="story__area" style={`--n:${rows.length};--k:${mine}`}>
           {rows.filter((r) => r.row !== mine).map((r) => (

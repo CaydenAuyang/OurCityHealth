@@ -167,7 +167,9 @@ def _lab(city, n):
     return [{"city": city, "item_id": f"{city}-l{i}", "category": "housing"} for i in range(n)]
 
 
-def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
+def test_select_marks_the_location_rule_and_keeps_arms_apart():
+    # D1 is a comparison, not a filter (DECISIONS.md, News, 2026-12-13): every coded item is in
+    # arms A and B with its mark; arm C draws from what D1 keeps, arm D from what it drops.
     val = _val("lviv", 10) + _val("tunis", 4)
     lab = _lab("lviv", 50) + _lab("tunis", 50) + val  # validation items are also labeled
     keep = {x["item_id"] for x in val[:8] + lab[:30] + lab[50:60]} | {"tunis-v0"}
@@ -178,13 +180,19 @@ def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
         d1_keep=keep,
         fresh_per_city=20,
         seed=1,
+        dropped_per_city=15,
     )
-    assert [x["item_id"] for x in arms["A"]] == [f"lviv-v{i}" for i in range(8)] + ["tunis-v0"]
+    assert [x["item_id"] for x in arms["A"]] == [x["item_id"] for x in val]
+    assert [x["d1_kept"] for x in arms["A"]] == [x["item_id"] in keep for x in val]
     assert arms["B"] == arms["A"] and arms["B"] is not arms["A"]
     c_ids = [x["item_id"] for x in arms["C"]]
     assert all(i in keep for i in c_ids)
     assert not set(c_ids) & {x["item_id"] for x in val}
     assert Counter(x["city"] for x in arms["C"]) == {"lviv": 20, "tunis": 10}
+    d_ids = [x["item_id"] for x in arms["D"]]
+    assert not set(d_ids) & keep and not set(d_ids) & {x["item_id"] for x in val}
+    assert Counter(x["city"] for x in arms["D"]) == {"lviv": 15, "tunis": 15}
+    assert not any(x["d1_kept"] for x in arms["D"])
     again = jev.select(
         cities=["lviv", "tunis"],
         validation_rows=val,
@@ -192,8 +200,14 @@ def test_select_applies_the_location_rule_first_and_keeps_arms_apart():
         d1_keep=keep,
         fresh_per_city=20,
         seed=1,
+        dropped_per_city=15,
     )
     assert [x["item_id"] for x in again["C"]] == c_ids  # same draw whatever the input order
+    assert [x["item_id"] for x in again["D"]] == d_ids
+    none = jev.select(
+        cities=["lviv"], validation_rows=val, labeled=lab, d1_keep=keep, fresh_per_city=5, seed=1
+    )
+    assert none["D"] == []  # no arm D unless asked for
 
 
 # -- money ----------------------------------------------------------------------------------
@@ -870,7 +884,8 @@ def _select_inputs(tmp_path, monkeypatch, *, unflagged=()):
         "_coded_validation",
         lambda tag, names: [dict(r) for r in val if r["city"] in names],
     )
-    monkeypatch.setattr(R, "_labeled", lambda tag: [dict(r) for r in val + lab])
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: [dict(r) for r in val + lab])
+    monkeypatch.setattr(run_jev, "recall_items", lambda tag, names, j, client=None: [])
     return val, lab
 
 
@@ -999,7 +1014,7 @@ def _report_folder(
         rows += [(c, "none", True) for c in J["cities"] if c not in covered]
         own = [r for r in rows if (r[0] in R.TEST_CITIES) == (tag == "test")]
         _flags_file(tmp_path / f"flags_{tag}.csv.gz", own)
-    monkeypatch.setattr(R, "_labeled", lambda tag: pool)
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: pool)
     return pool
 
 
@@ -1144,7 +1159,7 @@ def test_a_step_run_before_the_selection_says_so(tmp_path, monkeypatch, step):
     monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
     monkeypatch.setattr(run_jev, "REPORT", tmp_path / "jev_pilot.json")
     monkeypatch.setattr(run_jev, "d1_keep", lambda cities, client=None: set())
-    monkeypatch.setattr(R, "_labeled", lambda tag: [])
+    monkeypatch.setattr(R, "_labeled", lambda tag, cities=None: [])
     sent = _provider(monkeypatch)
     with pytest.raises(SystemExit, match="jev-select"):
         run_jev.STEPS[step](types.SimpleNamespace(approved_usd=1.0, cities=None))
@@ -1194,7 +1209,9 @@ def test_weights_come_from_the_label_an_item_was_drawn_under_not_the_models_answ
     assert g["B"]["overall_kappa"] == round(float(want), 6)
 
 
-def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monkeypatch):
+def test_the_report_weights_to_the_whole_pool_and_the_d1_comparison_to_what_d1_keeps(
+    tmp_path, monkeypatch
+):
     # the rule drops every transport item in the labeled pool
     _report_folder(tmp_path, monkeypatch, cities=J["cities"], kept=lambda c: c == "housing")
     seen = []
@@ -1206,9 +1223,12 @@ def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monke
 
     monkeypatch.setattr(jev, "report_group", spy)
     _report()
-    # what is left of each city's pool: 1,500 housing items, the 60 validation items (kept,
-    # half of each label) and the 4 fresh ones
-    assert seen and all(k == {"housing": 1534, "transport": 30} for k in seen)
+    # D1 is a comparison (2026-12-13): the pass line weights to the whole labeled pool, and
+    # the comparison to what D1 keeps of it (1,500 housing items, the 60 validation items,
+    # half of each label, and the 4 fresh ones).
+    whole, kept = {"housing": 1534, "transport": 1530}, {"housing": 1534, "transport": 30}
+    assert seen and all(k in (whole, kept) for k in seen)
+    assert seen.count(whole) == seen.count(kept) == len(J["cities"])
 
 
 def test_the_pilot_design_is_the_one_written_down_before_any_result():
@@ -1370,3 +1390,16 @@ def test_the_report_counts_pages_skipped_for_robots_and_does_not_wait_for_them(
     assert (total["robots_disallowed"], total["robots_rules_unreadable"]) == (3, 2)
     assert (total["robots_delay_over_limit"], total["not_tried"]) == (1, 0)
     assert rep["design"]["max_crawl_delay_seconds"] == 30
+
+
+def test_no_test_can_reach_bigquery():
+    """The cloud run of 2026-12-13 found a select test sending the real recall query (about
+    $0.23 each time) because the session had Google credentials. Tests get a stand-in."""
+    with pytest.raises(RuntimeError, match="BigQuery"):
+        R.bq_client(R.cfg())
+
+
+def test_selection_tests_draw_no_recall_items(tmp_path, monkeypatch):
+    _select_inputs(tmp_path, monkeypatch)
+    run_jev.step_jev_select(types.SimpleNamespace(cities=["lviv", "tunis"]))
+    assert R.read_jsonl(tmp_path / "items_R.jsonl") == []

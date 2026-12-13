@@ -584,6 +584,55 @@ Still open:
 - Not exercised: a real site (the pass asked only `archive.org/robots.txt`, once), https on the direct path (the local servers spoke http), the Mac's working files. Why addresses stored with escapes were readable less often in the news thread's count (53.7% against 64.7%) is not explained by anything found here: such an address is sent exactly as stored.
 - As before this change, and left: `jev-fetch` stops with a raw error on a pages file row that is not JSON or has no `item_id`, and on an item with no publication date.
 
+### 2026-12-13: Jev pilot changes from Cayden, written before any result
+
+Cayden changed the running Jev pilot on 2026-12-13 (1:18, 1:22 and 1:24 PM ET). This entry is written before any pilot result has been computed or looked at. At the time of writing, arm A (headline, summary and opening) had been answered for the 3,707 coded items D1 keeps and a few hundred full-text answers had come back; none had been compared with the coders. Spend stays inside the $4.50 he approved (the code's $10 cap stays). Nothing is published and no gate moves.
+
+**D1 is a comparison, not a filter.** The location pilot found D1 drops about 13% of the articles the coders call about the city, and an article can be about the city when another place is named first (a comparison, an example). So:
+
+- Arms A and B now hold every coded validation item of the ten cities, including those D1 drops. Each item carries whether D1 keeps it.
+- The pass line for a city (kappa 0.61 per category with at least 10 reference items, in every deciding language group, on full text; about-city agreement with the coders' majority at least the coders' pairwise agreement) is judged on all coded items, weighted to the city's whole labeled pool. The same figures on the D1-kept items, weighted to the D1-kept pool (the design of 2026-12-12), are reported beside it as a comparison. The pilot still passes at 8 of 10 cities.
+- Arm C is unchanged: 2,000 items a city drawn from the labeled items D1 keeps, seed 20261212.
+
+**Arm D (new): what D1 drops.** Up to 500 items a city, a seeded draw (same seed, salted "D") from the labeled items D1 drops, excluding coded items, read in full text. Reported: how many Jev calls mainly about the city, per city and language group.
+
+**Arm R (new): recall, articles GDELT never placed in the city.** Up to 500 items a city from the city's local outlets: articles in the panel pull (BigQuery table `extract_{tag}`, every article of a panel outlet in the window) that the city filter did not keep (not in `articles_{tag}`), with an article-shaped address, one per cleaned address, a seeded draw (FARM_FINGERPRINT of seed, city and address). A local outlet is one with at least half of its GDELT-located items in the city, counted from the discovery table (`pair` rows against `any` rows over the whole window). The draw is one guarded query per tag, dry run first, capped at $0.50 list price for both; its cost goes in the cost log. Reported: how many Jev calls mainly about the city, per city. These articles have no headline label, so arm R answers only the recall question.
+
+**Projection (reported, not a gate).** For each pilot city, two pipelines side by side:
+
+1. Jev alone on the whole pull: an article builds the news line when Jev calls it mainly about the city.
+2. D1 first, then Jev: the same, among the articles D1 keeps.
+
+For each: the share of the labeled pool kept (from arm C for D1-kept items and arm D for D1-dropped items, weighted by D1's kept share of the pool); the 85% check, the dropped-items check and the topic-mix check (0.10 total, 0.05 per issue), computed with `news pilot`'s own functions on the coded items read in full text, with the coders' majority as the reference; the two count checks (outlets every month, median items a month) on the kept items, projected per outlet and month from the labeled pool with each outlet's measured keep rate (the city's rate where an outlet has fewer than 20 answered items), refilled to the outlet-month cap as `news pilot` does; and fetch days and Jev dollars to run that pipeline on the labeled pools of all coded cities, from the cloud fetch's measured rate, the measured readable share, and measured tokens per answer. D1 stays in the method only if it saves real cost without dropping real city coverage; that call is Cayden's, from these figures.
+
+**Readability bias.** For every page the pilot asked for, readable against not readable, compared by outlet and by the headline labeler's category (total variation distance per city), with outlets that read nothing listed.
+
+**City range.** An honest range for how many coded cities could show news under each pipeline, and how many could show all three voices, capped by the cities that already have both official and search figures in `v3/data`.
+
+**Limits stated now.** The coders read about 90 words, not the article, so they are a weak reference for whether a full article is about the city (Cayden's methods spec, finding 2). The about-city question stays as it was asked in arm A (mainly about the city, somewhere else, unclear); the three-way mainly/partly/not question of the methods spec is for the next run, so the pilot's answers are comparable across arms. Human gold labels do not exist yet; nothing here is scored against them.
+
+**Code.** `jev-select` writes arms D and R and the D1 mark; `jev-fetch` reads arms B, C, D and R with the same robots.txt and crawl-delay rules; `jev-label` answers arms A and B first, then D and R, then C; `jev-report` adds the comparison, the projection, the readability comparison and the range. The streaming readers (a cloud session ran out of memory reading every city's labels) change no row.
+
+### 2026-12-13: What the break pass changed in the cloud Jev pilot (PR 69)
+
+A fresh thread that did none of the build checked PR 69. It pulled the work folder from the private bucket read only, made no paid call and ran no `news sync --push`. Re-running `jev-report` and `jev-project` on the pulled files reproduced `jev_pilot.json`, `jev_projection.json` and `JEV_PILOT.md` byte for byte. An independent recount (its own kappa and raking) gave the same pass or fail for every category, language group and city, and the same arm D and arm R shares. No verdict changed: 0 of 10 cities pass.
+
+Changed:
+
+- **Recall draw money.** The 40 GB recall query ran ten times on 2026-12-13, $2.28 at list price against the $0.50 written above for both draws (a test bought it; the builder fixed the test). The step now treats `recall_cap_usd` ($0.50) as one amount for every recall query of the pilot, read back from the cost log, so it is spent and a new draw needs a new approval from Cayden. A draw already paid for left its table in BigQuery: when the local file is missing or does not cover the cities, the step reads that table back first (not billed) and queries only as a last resort.
+- **City range.** The range scaled each city's median by the kept share, which leaves out the refill to the outlet-month cap that the per-city projection and `news pilot` apply. Tokyo, for one, passed the count checks in its own projection at an 11.2% kept share while the range counted every city as failing at that share. The range now uses the same refill rule on each coded city's monthly counts (with share 1 it reproduces today's counts for all 107 cities). Count checks pass at the low, middle and high kept shares for 50, 93 and 101 cities under Jev alone (was 0, 41, 93) and 39, 84 and 100 under D1 then Jev (was 0, 0, 88). The range is 0 to 101 and 0 to 100; the low end stays 0 because no pilot city passed. All three voices: 0 to 20 either way.
+- **Unknown is not zero.** Count checks for a pipeline whose keep rate has no answers are null, not "0 outlets, fail". `jev-project` refuses to run while any readable page of arms B, C, D or R has no answer (arm C is answered last), and replaces its two files only after the summary page is made.
+- **Readable share named by its denominator.** 68.2% is of pages whose robots.txt could be read; of all 34,080 pages asked it is 65.1%, and of pages actually requested 72.0%. The projection keeps the 68.2% for its dollar figures (an upper bound on what Jev would be paid) and now records both.
+- **Mac comparison in code.** `jev_projection.json` has a `fetch_comparison` block. The Mac's 64.4% includes 5,917 Internet Archive copies (58.0% from live sites); on the 4,719 items both fetched, Mac 97.2% (80.8% live only) against the cloud's 78.4%. Most of that gap is the Archive, which the cloud cannot reach, and robots.txt (429 of those items skipped), not sites refusing cloud addresses.
+- **Fetch rate on record.** The 8,400 and 44,100 pages an hour behind the fetch days were typed into `fetch_timing.json`; the pages file has no times, so they cannot be checked. `jev-fetch` now appends each run's start, end and rows to `fetch_runs.jsonl`, and `jev-project` uses it when present and otherwise says the rate was typed by hand.
+- **Tests and the network.** Besides the builder's stand-in for BigQuery, every test now refuses any connection off the machine (proxy variables cleared, the proxy's port refused).
+
+Corrections to what PR 69 said: New York fails the count checks under both pipelines (median 263 and 195 items a month, under 300), so only London loses them because of D1; 26,783 answers, not 26,826; the $2.791 spend is the ledger's conservative count (the answers' token counts give $2.777).
+
+Not changed, noted: raking cannot always meet both margins (New York English misses the category margin by 6.8 points), so a kappa near the line can move by up to 0.03 with the order of the raking steps. This is the shared validation code, not new here, and moves no pilot verdict.
+
+Open: the fetch rate of this run stays unverified. The city range applies one kept share to every outlet, so whole outlets the cloud cannot read (New York's main outlet) make its high end optimistic.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
@@ -1955,3 +2004,65 @@ Free prep that any panel run needs. No model was called and nothing was spent. A
   - Limit: a block held by a folder that is gone (an ended cloud session) stays counted in full. This only ever errs high, by at most one block.
 - **Weighted agreement.** `krippendorff_alpha` takes item weights, scaled to average 1 so equal weights give the unweighted alpha exactly. `panel_agreement` now weights alpha as well as the pairs when given weights; until now alpha was unweighted, and no published figure used it. `tiebreak.agreement` gives each pair's kappa on its own items and weights, alpha, the all-agree share, Kish's effective item count and stratified bootstrap intervals.
 - **Astra's cost against OpenAI's records: not checked yet.** OpenAI's usage and cost endpoints refuse our key: it lacks the usage-read permission. The usage page needs a sign-in on Cayden's Mac. Until then, Astra's $0.65 and its short replies (53 and 74 output tokens on average) rest on the token counts its replies reported.
+
+## Phones: the revision before launch (2026-12-13)
+
+Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
+
+### 2026-12-13: On a phone the city index is folded under a find field
+
+The index listed all 131 cities in the large serif, one per row, 6,445 px at 393 px wide, at the foot of every page (64% of the front door's height). Under 44rem it is now folded: the footer shows a "Find a city" field and a "Show every city" link. Typing filters the list as you type (under three letters, names that start with them; from three letters, any part of the name, its local name or its country), Enter opens the first match, and a line links to search when nothing matches. "Show every city" unfolds the list as two columns of 16 px sans names, each a 44 px row; "Fold the list" closes it again. The masthead's Cities link still opens the whole index over the page, with the field at its head. Without script the field is hidden and the link is a plain `#cities` anchor, so the list unfolds through `:target`. The footer is 979 px at 393 instead of 7,449; New York's page is 7,698 px instead of 14,729 and the front door 4,579 instead of 11,049. Desktop is unchanged.
+
+### 2026-12-13: On a phone the score runs on with no empty openings
+
+The open stave kept a minimum height for the opening between the pinned rows, so on a phone a short reading left up to 330 px of empty paper before the next row (Tunis), 277 px on New York. Under 44rem a reading and the intro now take only their own height, plus room for the bottom rows' lip. The fit rule is unchanged: when a stave lands, its title, chart and words sit whole between the rows. The longest blank on a city page while scrolling is now about 130 px, at the score's end.
+
+### 2026-12-13: On a phone the open stave is drawn across the full width, with its own years
+
+The rows keep their 5.75rem name column, but the open stave's chart no longer sits in it: it runs from the gutter to the edge, so the line has about a third more room. The year axis at the top of the score still lines up with the rows, not with the wider chart, so the open chart now carries its first and last year at its foot (axis ticks, exempt from the trace as `axis-tick`). Scrubbing reads the month from the chart under the finger, not from the rows, since the two now differ in width.
+
+### 2026-12-13: Tap targets on a phone
+
+Links that stand on their own are at least 44 px tall: the stave titles, the footer's links and sound switch, the city page's colophon links, the alignment page's city list, the skip link, and every row of a page list (the row's first link covers the row; a second link in the row stays its own target). Left smaller on purpose: the score's pinned rows (13 to 21 px, a scrubbing and overview surface whose names are also reachable from the opened staves), the links inside text, and the dense reference tables on Status (one link per cell), Find's directory of questions and the alignment page's issue tables. Making those 44 px would double the length of pages that are read by scanning.
+
+### 2026-12-13: Smaller ones
+
+- The front door story's last step at short windows (375x548): every second year label hides under 44rem and the issue names shrink to fit their rows, which had run together and cut "2025" at the edge.
+- With script off at 320 px the masthead's links ran 32 px past the window. Under 23rem without script they are set in the small label size with tighter gaps, and end at 304 px.
+- The bottom padding of every page, the city colophon and the footer's top are shorter on phones, which took about 60 px of blank from the end of every page.
+- The Methods page's last step had a 40svh minimum on phones and left 242 px of blank before "When a voice is shown". It now takes its own height; the stave still finishes drawing before it lets go.
+
+Not checked: a real phone, Safari's own engine, Firefox on Android, a screen reader with the folded index.
+
+### 2026-12-13: Break and security passes on the phone revision
+
+A fresh thread that did none of the build ran both passes on PR 73 and changed five things, each after a test that failed first:
+
+- **One fold for every name search** (`src/lib/fold.ts`, used by the footer's find field, its keys in `Base.astro`, and the front door's search through `find.ts`). Accents and case went before; now spaces are collapsed and the Latin letters NFD leaves whole are written as the plain letters people type for them (ł, ı, ø, đ, ð, ß, æ, œ, þ). Before, "Lodz", "Wroclaw" and "Diyarbakir" found nothing in the footer (it said "No city by that name here yet") or on the front door. The site search on /find/ already found them through its one-slip rule and is unchanged in what it finds.
+- **The short rule reads a city's name in its own language too.** Hong Kong's own name, 香港, is two characters, so it fell under the under-three-letters rule, which read only the English name.
+- **Enter that finishes a word in an input method does nothing.** It opened the first match.
+- **Escape in a field with words in it empties the field and the list comes back whole**; a second Escape closes the index over the page. In Chromium the browser emptied the field without an input event, so the footer stayed narrowed to one city with an empty field. A `search` event also reruns the filter.
+- **A page opened at `#cities` with script starts unfolded, and the link says so and folds it** (`is-folded`). Before, the list showed through `:target`, the link said "Show every city" and could never fold it. The state is read from the address, not `:target`, which Chromium had not matched yet when the script ran.
+
+
+### 2026-12-13: What the phone design review changed
+
+A fresh reviewer walked every page type at the four phone sizes with real finger scrolling and put eight of sixteen under the bar of 8 (`/mnt/project-files/phone/review/REVIEW.md`, shared project files). Each change below has a test that failed first where a test could tell.
+
+- **A finger on the score picks a month only on purpose.** `pointerdown` set the month at once, the browser then took the gesture as a scroll and cancelled the pointer, and nothing undid it: 12 of 27 ordinary swipes on New York left a month picked, and a tap on a row's name also set January 2015. On touch the month is now set only once the finger moves sideways more than 8 px (vertical pans belong to the browser), or by a tap on the open stave; a cancelled press puts back the month that was there before. A tap on a row opens its stave with no month. Mouse and pen are unchanged.
+- **The city page's short answers are one block each.** The phone rule made each link a flex box, which set "Unemployment rate" and ": Paris beside other greater cities in Europe" in two columns. It is now a block with the same 44 px height.
+- **The held stave name fades what passes under it over at least 1.25rem** on a phone; a share of the short open stave was 3 to 7 px, a flat cut through a line of words.
+- **Status keeps its column names in view.** The header's first cell stays with the city column while the grid pans. Under 40rem the column names come back every fifteen cities as a row for the eye only (`aria-hidden`; a screen reader has the table's own header), and each city's row is a finger's height (44 px). The grid is longer on a phone for it.
+- **Find starts its countries under the field on a phone.** The full-height head left about 350 px empty under the field. Under 40rem the head ends at the field, its lede goes (the field's placeholder says what to type) and the heading "Cities" is kept for a screen reader only, so the first screen stays at five blocks. A folded country's cities are `display: none`, since a closed `details` still laid them out in Chromium.
+- **Alignment: each city's table ends with "Back to the cities"** on a phone, a 44 px link to the list at the top.
+- **The footer's find field.** On a phone, focus unfolds the list and the field rises to the top of what the keyboard leaves, so the cities found show above the keys. In the index over the page each name's entry follows its row on the screen, so both columns come in together (the second column waited for the whole first one, up to 3 s). The list runs A to Z twice (cities with news or search first, then official figures alone): on a phone each run is named, in a row as tall as a city's so the columns stay level, and the names go while finding. The words people type for a country find its cities (`src/config/country-words.ts`: Turkey, UK, USA, Russia, Czech Republic and a few more), in the key's country field; a one or two letter word (UK, US) matches only whole.
+- **The sound switch stays hidden without script.** The rule that made it 44 px tall had overridden `hidden`.
+
+Left as they are, from the review's "should do" list: the front door on short windows (375x548, 320x460), the bare "not shown" issue pages, the 320 px score's axis, and 44 px targets for the ranking pages' "In ..." links and Alignment's issue links.
+
+### 2026-12-13: Break and security passes on the design review's fixes
+
+The same checking thread ran both passes on the fixes above (`f77812dd` to `3e244471`) and changed two things, each after a test that failed first:
+
+- **Two letters find a country only by a whole short name of its own.** "of" listed all 33 US cities, because the short rule matched any word of the country field and "united states of america" is one of its entries. The key's country field now holds its entries set apart by ";" (the name, then the words people type), and the short rule matches a whole entry: "uk" and "us" still find their cities.
+- **A tap on a score row opens that row.** A row is 13 px tall, less than a finger, and Chromium moves a touch's target to the row below (touch adjustment): on New York a tap on Environment opened Health, 6 of 9 rows. `v3` did the same before this revision. The row under the middle of the press is now the one opened. The swipe test's last check had passed with the gates open only while the page was still scrolling past the tapped stave, and failed with them frozen.

@@ -132,6 +132,15 @@ jev_pilot:
   seed: 20261212
   # Arm C: a fresh random draw of labeled items a city, read in full text.
   fresh_items_per_city: 2000
+  # Arm D: a seeded draw of labeled items D1 drops, a city (DECISIONS.md, News, 2026-12-13).
+  dropped_items_per_city: 500
+  # Arm R (recall): articles of the city's local outlets that the city filter did not keep.
+  # A local outlet places at least this share of its GDELT-located items in the city.
+  recall_items_per_city: 500
+  recall_min_home_share: 0.5
+  # One amount for every recall draw of the pilot together, read back from the cost log
+  # (DECISIONS.md, News, 2026-12-13: "capped at $0.50 list price for both").
+  recall_cap_usd: 0.5
   # Full text is cut at this many words (two CJK characters count as one word).
   full_text_words: 1000
   # The full-text fetch asks each site's robots.txt first and keeps the crawl delay it
