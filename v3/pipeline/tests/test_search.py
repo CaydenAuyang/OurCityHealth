@@ -3,13 +3,14 @@
 import csv
 import json
 import math
+import shutil
 import statistics
 from pathlib import Path
 
 import pytest
 
 from och_pipeline import config as base_config
-from och_pipeline import contract, gazetteer
+from och_pipeline import contract, gazetteer, jsonio
 from och_pipeline.search import areas as A
 from och_pipeline.search import build as B
 from och_pipeline.search import cli
@@ -263,3 +264,129 @@ def test_share_jobs_kept_their_ids_and_come_first(tmp_path):
     n_share = sum(1 for p in phase.values() if p == "share")
     assert {phase[j] for j in out[:n_share]} == {"share"}
     assert out[n_share].startswith(("HK_S-", "US-NY-501_S-"))
+
+
+def test_assemble_keeps_only_passing_search_and_adds_rows_for_new_cities():
+    from och_pipeline import config as base_config
+    from och_pipeline.search import assemble
+
+    gates_cfg = base_config.load("gates")
+    files = assemble.staged()
+    some_rows = {c for c, d in files.items() if not d["published"]} | {"tokyo-not-a-city"}
+    out = assemble.build_all(
+        contract_version=str(base_config.load("release")["contract_version"]),
+        gates_cfg=gates_cfg,
+        as_of="2026-12-12",
+        with_rows=some_rows,
+        study_ids=set(),
+    )
+    kept = {p.split("/")[1][:-5] for p in out["docs"]}
+    assert kept == {c for c, d in files.items() if d["published"]}
+    assert all(out["docs"][f"search/{c}.json"]["published"] for c in kept)
+    # a passing city without a row gets one; a failing city with a row keeps an empty voice
+    assert {c.id for c in out["new_cities"]} == kept - some_rows
+    for c in some_rows & set(files):
+        assert out["voices"][c]["published"] is False and out["voices"][c]["area"] is None
+        assert out["status"][c]["failed_checks"], c
+    assert gates_cfg["search"]["frozen"] is True
+
+
+# ---------------------------------------------------------------- break pass on the staging step
+@pytest.fixture
+def staged_copy(tmp_path, monkeypatch):
+    """A copy of the staged folder the build reads, free to damage."""
+    folder = tmp_path / "staged"
+    shutil.copytree(C.STAGED_DIR, folder)
+    monkeypatch.setattr(C, "STAGED_DIR", folder)
+    return folder
+
+
+def _passing(folder):
+    """A staged file that is published, as (path, document)."""
+    for f in sorted(folder.glob("*.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        if doc["published"]:
+            return f, doc
+    raise AssertionError("no staged city passes")
+
+
+def _assemble():
+    from och_pipeline.search import assemble
+
+    return assemble.build_all(
+        contract_version=str(base_config.load("release")["contract_version"]),
+        gates_cfg=base_config.load("gates"),
+        as_of="2026-12-12",
+        with_rows=set(),
+        study_ids=set(),
+    )
+
+
+def test_two_staged_files_for_one_city_stop_the_build(staged_copy):
+    """The staged files are read by the city each names, so a second file for a city (a copy
+    left behind, a file saved under another name) silently replaced the first: an old copy
+    that passes could publish over a file that fails, or the other way round."""
+    f, doc = _passing(staged_copy)
+    doc["published"] = False
+    for c in doc["categories"].values():
+        c["published"] = False
+    (staged_copy / "zz-copy.json").write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="zz-copy.json"):
+        _assemble()
+
+
+def test_a_staged_file_under_another_citys_name_stops_the_build(staged_copy):
+    f, doc = _passing(staged_copy)
+    other = next(g for g in sorted(staged_copy.glob("*.json")) if g != f)
+    other.write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match=other.name):
+        _assemble()
+
+
+@pytest.mark.parametrize("keep", [0, 5000])
+def test_a_half_written_staged_file_stops_the_build_and_is_named(staged_copy, keep):
+    f, _ = _passing(staged_copy)
+    f.write_text(f.read_text(encoding="utf-8")[:keep], encoding="utf-8")
+    with pytest.raises(ValueError, match=f"{f.name}.*search build"):
+        _assemble()
+
+
+def test_a_staged_city_the_gazetteer_does_not_have_stops_the_build_and_is_named(staged_copy):
+    f, doc = _passing(staged_copy)
+    doc["city"] = "atlantis"
+    f.unlink()
+    (staged_copy / "atlantis.json").write_text(json.dumps(doc), encoding="utf-8")
+    with pytest.raises(ValueError, match="atlantis.json.*not a city"):
+        _assemble()
+
+
+def test_the_validator_catches_search_published_past_its_gate(data_dir, tmp_path):
+    """Nothing is published from a city or a term set that fails a search check. The build
+    copies a staged file as it stands, so the validator is what stands between a file that
+    says "published" beside a failed check and the site."""
+    folder = tmp_path / "data"
+    shutil.copytree(data_dir, folder)
+    study = {c["id"] for c in base_config.load("cities")["cities"]}
+    path = next(
+        p
+        for p in sorted((folder / "search").glob("*.json"))
+        if p.stem not in study and jsonio.read(p)["published"]
+    )
+    was = jsonio.read(path)
+    # The city-level check fails while the file and its term sets still say published.
+    doc = json.loads(json.dumps(was))
+    doc["gate"]["passes"] = False
+    doc["gate"]["checks"][0]["passes"] = False
+    jsonio.write(path, doc)
+    problems = contract.validate_dir(folder)
+    assert any(f"search/{path.name}: published without passing its gate" in p for p in problems)
+    assert any(f"search/{path.name}#/categories/" in p and "gate" in p for p in problems)
+    # A term set marked sparse while it says published.
+    doc = json.loads(json.dumps(was))
+    cat = next(k for k, c in doc["categories"].items() if c["published"])
+    doc["categories"][cat]["sparse"] = True
+    jsonio.write(path, doc)
+    problems = contract.validate_dir(folder)
+    assert any(
+        f"search/{path.name}#/categories/{cat}: published while sparse" in p for p in problems
+    )
