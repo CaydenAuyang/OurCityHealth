@@ -201,6 +201,20 @@ Still open:
 - An empty staged folder builds without search for the 72 cities and without a stop. In CI the comparison of the staged folder with what the pulls build fails first.
 - 34 of the 450 published term sets lie within one point of the 10% zero-month line; the frozen value decides them as written.
 
+### 2026-12-13: Search refreshes itself monthly on the Mac (option B)
+
+Chosen by the coordinator on 2026-12-12 from three options: (A) leave search to hide when stale, (B) a monthly job on the Mac that falls back to the stale rule, (C) the Trends API, parked until Google grants it and then piloted on ten cities. Google Trends still refuses cloud addresses (429 from the container and from a cloud browser, tested again on 2026-12-12).
+
+- **Pulls of different ranges are never averaged.** Each month the plan's range ends one month later, so every request is pulled again. A Trends value is scaled to the highest point in its range, so a set's index from two ranges would mix two scales, and the build stopped outright on pulls covering different months. A pull's window is the last month its download covers. A city is built from the newest window in which every one of its shared requests has `pulls_min` pulls at least 20 hours apart, and a set's own request counts only in that same window. Until the new window is complete the city keeps the old one, unchanged. Rebuilt on today's pulls, every staged file is identical apart from its contract version (all pulls share one window), which is the check that the rule changes nothing it should not.
+- **`search roll --through YYYY-MM`** moves the range. It refuses a month that has not ended (Trends shows a month in progress as partial) and never moves back. Job ids hang on the terms alone, so a request keeps its id and its history from month to month.
+- **The Mac job pulls from the 3rd**, the same day the Actions refresh runs, which leaves two days after the month closes before it is asked for. It pulls to `pulls_min` (two), not `pulls_target`: two is what the gate needs, and the third pull doubled the time a month takes. Shared requests go first (shares need both), then each set's own request, ranked as before.
+- **It merges its own data pull request** when the checks pass and only data, pulls and the plan change, as the Actions refresh does; into `main` only under `auto_merge_main`. The data branch is `main` once `main` has `v3/`, so launch needs no change here. At most one merge a day.
+- **The Actions refresh watches it.** A Mac that is off all month cannot report, so the search step fails, and opens an issue, when search is more than two months behind the run date. One month behind is normal on the 3rd. Two months behind leaves a month before the stale rule hides search.
+- **`methods.json` gains `search_pull`** (contract 1.7), the summary the build already made and dropped: the window, the retrieval dates, cities matched and published.
+- **An empty staged folder now stops the build** (open item above).
+
+Not covered: Hong Kong and New York take their shares from the study's own pulls, which end in October 2026, so their search hides from 2027-02-01. Keeping them needs the study's requests in the monthly plan, which changes how two study cities are built. That is a follow-up with its own ten-city-style pilot (both cities, old window against new), not part of this change.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

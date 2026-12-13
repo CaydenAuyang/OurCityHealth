@@ -25,7 +25,7 @@
 # OCH_SEARCH_REPO (the main checkout it is made from, default ~/Code/OurCityHealth),
 # OCH_SEARCH_STATE (logs and state, default ~/Library/Application Support/och-search).
 set -u
-export LC_ALL=en_US.UTF-8
+export PYTHONUTF8=1
 
 REPO="${OCH_SEARCH_REPO:-$HOME/Code/OurCityHealth}"
 WT="${OCH_SEARCH_WT:-$HOME/Code/och-search}"
@@ -65,8 +65,11 @@ if [ -f "$STATE/backoff_until" ] && [ "$now" -lt "$(cat "$STATE/backoff_until")"
 fi
 
 # ------------------------------------------------------------------ helpers
-issue() { # issue <title> <body>: open it once; a repeat while it is open adds a comment
-  local title="$1" body="$2" n
+issue() { # issue <title> <body>: open it once; a repeat while it is open adds a comment, at most daily
+  local title="$1" body="$2" n mark
+  mark="$STATE/issued-$(printf '%s' "$title" | shasum | cut -c1-12)"
+  if [ -n "$(find "$mark" -mmin -1440 2>/dev/null)" ]; then return 0; fi
+  touch "$mark"
   n="$(gh issue list --repo CaydenAuyang/OurCityHealth --label refresh --state open \
         --search "in:title \"$title\"" --json number,title \
         --jq ".[] | select(.title == \"$title\") | .number" 2>/dev/null | head -n 1)"
