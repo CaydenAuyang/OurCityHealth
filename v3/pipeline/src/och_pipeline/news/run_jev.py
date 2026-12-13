@@ -222,9 +222,22 @@ def step_jev_select(args) -> None:
 
 
 # -- fetch ------------------------------------------------------------------------------------
+# The pilot's pages are read only by a fetcher that asks each site's robots.txt first and
+# keeps the crawl delay it names (DECISIONS.md, News, 2026-12-13). The fetcher does not do
+# that yet. The change that teaches it sets this to True, after its own break and security
+# pass; until then the step stops before any page is asked for.
+FETCH_READS_ROBOTS = False
+
+
 def step_jev_fetch(args) -> None:
     from .fetch import fetch_all  # noqa: PLC0415
 
+    if not FETCH_READS_ROBOTS:
+        raise SystemExit(
+            "jev-fetch does not run yet: the page fetcher does not read robots.txt, and the "
+            "pilot's pages wait until it does (DECISIONS.md, News, 2026-12-13). "
+            "Nothing was fetched."
+        )
     j = _cfg()
     seen, items = set(), []
     for a in ("B", "C"):
