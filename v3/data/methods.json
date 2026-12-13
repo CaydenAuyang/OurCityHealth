@@ -25,6 +25,7 @@
    "release_lag_months": 1
   },
   "search": {
+   "frozen": true,
    "area_scopes_that_match": ["city", "metro"],
    "max_zero_month_share": 0.1,
    "release_lag_months": 1
