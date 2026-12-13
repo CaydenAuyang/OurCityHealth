@@ -2419,3 +2419,14 @@ def test_area_name_counts_the_issues_it_is_given():
     assert B.panel_area_name(panel, counts, eight) == (
         "5 local outlets, 1 of which rarely covers any of the eight issues"
     )
+
+
+def test_area_name_says_nothing_about_issues_when_it_is_given_none():
+    """With no issue to compare against, every outlet's stories are outside the issues. The
+    name then stays the plain one instead of ending "any of the no issues"."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    assert B.panel_area_name(panel, counts, []) == "5 local outlets"
