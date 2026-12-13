@@ -393,6 +393,14 @@ Still open:
 - The location-rule pilot (`news pilot`, on its own branch) groups the sample the old way and stops on Madrid the same way. It is fixed on that branch before the pilot is run again.
 - The fix has not been run on the Mac's real files here. The made-up pulls stand in for them.
 
+### 2026-12-13: The pilot groups the sample as the score does
+
+The location-rule pilot (`news pilot`) weighted the coded sample the way the score did before its fix: by the language group stored at the draw. On Madrid, whose English outlets the panel review removed, the step divided by zero, so an all-cities run stopped there. It now puts each row in the group its language has among the labeled items being scored, as `news score` does, and leaves out and names a city whose sample holds rows that are not among its labeled items. A city whose labeled items did not change is scored exactly as before. No limit of the pilot changed (85% about the city, 0.10 on the mix, 0.05 on one issue).
+
+Since the entry above was written, the score fix has been run on the Mac's real files: `news score --tag all` scored 105 cities, Madrid among them (51.5% about the city), and left none out.
+
+The pilot's committed result files still describe the panels as they were before the review. They are rebuilt on the Mac with `news pilot --tag all` and `--tag test` from this code before the pilot is merged.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).

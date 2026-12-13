@@ -1224,7 +1224,17 @@ def step_pilot(args) -> None:
         panels.months_between(first, last),
         g["outlets_since"],
     )
-    coded = {x["city"] for x in sample} - set(unfinished)
+    # As in step_score: a sample row is weighted back to the labeled items of its language
+    # group, so it has to be one of them. A city whose sample holds other rows is left out
+    # and named.
+    known = {x["item_id"] for x in labeled}
+    stray = Counter(
+        x["city"] for x in sample if x["city"] not in unfinished and x["item_id"] not in known
+    )
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        print(f"left out, the sample holds items that are not among the labeled items: {which}")
+    coded = {x["city"] for x in sample} - set(unfinished) - set(stray)
     limits = {
         "min_share": g["min_share_about_city"],
         "max_tvd": 0.10,  # fixed before any result (DECISIONS.md, News, 2026-12-12)
@@ -1234,7 +1244,14 @@ def step_pilot(args) -> None:
     for city in sorted(coded):
         pool = [x for x in labeled if x["city"] == city]
         groups = validation.language_groups(pool, v["min_language_items"])
-        sub = [x for x in sample if x["city"] == city]
+        # As in step_score: each row in the group its language has among the labeled items
+        # now, not the group stored at the draw. A language a prune took below
+        # min_language_items after the draw (Madrid's English) counts in "other".
+        sub = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in sample
+            if x["city"] == city
+        ]
         rows, w = pilot.city_rows(sub, pool, groups, v["roles"])
         missing = sum(1 for r in rows if (city, r["item_id"]) not in flags)
         res = {"n_without_flags": missing}
