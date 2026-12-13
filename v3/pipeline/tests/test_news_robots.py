@@ -762,7 +762,8 @@ def test_an_address_on_this_machine_is_no_robots_matter_and_is_not_asked(tmp_pat
 
 
 def test_a_page_whose_address_has_letters_outside_ascii_is_asked_for(monkeypatch, tmp_path):
-    # Such an address was never sent at all: the request line could not be written.
+    # An address with raw letters cannot be written on a request line as it is, so the
+    # request that takes no robots file answers "not fetched" for one.
     name, _ = _name_is_public(monkeypatch)
 
     def respond(h):
@@ -784,8 +785,51 @@ def test_a_page_whose_address_has_letters_outside_ascii_is_asked_for(monkeypatch
         assert sorted(s.requests) == sorted(
             ["/robots.txt", f"{news}/1?q=%E5%8C%97%E4%BA%AC", "/old", f"{news}/2"]
         )
+        s.requests.clear()
+        assert F.http_get(f"{base}/новости/1", timeout=5) == (0, "")
+        # a redirect written in raw bytes was always followed: urllib escapes it itself
+        assert F.http_get(f"{base}/old", timeout=5)[0] == 200
+        assert s.requests == ["/old", f"{news}/2"]
     assert rows["a"]["source"] == "live" and rows["c"]["source"] == "live"
     assert rows["b"] == _skipped("b", "robots")
+
+
+def test_an_address_stored_with_escapes_is_asked_for_exactly_as_stored(monkeypatch, tmp_path):
+    # The addresses in the working files come from GDELT with their escapes already written.
+    # Nothing on the way may escape them a second time or respell them.
+    name, _ = _name_is_public(monkeypatch)
+
+    def respond(h):
+        if h.path == "/robots.txt":
+            body = "User-agent: *\nDisallow: /會員/\n".encode()
+            _send(h, 200, body, [("content-type", "text/plain; charset=utf-8")])
+        else:
+            _send(h, 200, PAGE.encode(), [("content-type", "text/html")])
+
+    stored = {
+        "upper": "/%E6%96%B0%E8%81%9E/1?q=%E5%8C%97%E4%BA%AC",
+        "lower": "/%e6%96%b0%e8%81%9e/2",
+        "percent": "/100%25/3?a=1+2&b=%20x",
+        "mixed": "/caf%C3%A9/%7Euser/4",
+    }
+    with _Serve(respond) as s:
+        base = f"http://{name}:{s.port}"
+        for path in stored.values():
+            assert F.ascii_url(base + path) == base + path
+        rows = _run(
+            tmp_path,
+            {k: base + path for k, path in stored.items()}
+            | {"closed": f"{base}/%E6%9C%83%E5%93%A1/5"},
+        )
+        assert sorted(s.requests) == sorted(["/robots.txt", *stored.values()])
+        # and the request that takes no robots file sends the same bytes
+        s.requests.clear()
+        for path in stored.values():
+            assert F.http_get(base + path, timeout=5)[0] == 200
+        assert s.requests == list(stored.values())
+    assert all(rows[k]["source"] == "live" for k in stored)
+    # a rule written in raw letters still covers the address stored with escapes
+    assert rows["closed"] == _skipped("closed", "robots")
 
 
 def test_a_huge_robots_file_is_read_up_to_the_limit_and_still_decides(monkeypatch, tmp_path):
