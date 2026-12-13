@@ -154,12 +154,17 @@ def score(
     coders: Sequence[str] = ("coder_a", "coder_b", "coder_c"),
     labels: Sequence[str] = LABELS,
     seed: int = 0,
+    label_key: str = "category",
 ) -> dict:
     """Score one city and language.
 
     sample rows: item_id, outlet, category (the labeler's), and for each coder role
     ``{role}_category`` and ``{role}_about_city``. Rows where a coder has no label are
     dropped.
+
+    ``label_key`` names the label being checked against the coders. It is the labeler's own
+    ``category`` unless another model is being checked on the labeler's sample: the weights
+    always come from ``category``, the label each item was drawn under.
     """
     rows = [r for r in sample if all(r.get(f"{c}_category") for c in coders)]
     n_all = len(rows)
@@ -167,7 +172,7 @@ def score(
     keep = [i for i, ref in enumerate(refs) if ref is not None]
     rows_k = [rows[i] for i in keep]
     ref = np.array([refs[i] for i in keep])
-    c1 = np.array([r["category"] for r in rows_k])
+    c1 = np.array([r[label_key] for r in rows_k])
     out: dict = {
         "n_items": n_all,
         "n_with_reference": len(rows_k),
@@ -177,7 +182,7 @@ def score(
         out.update({"overall_kappa": None, "categories": {}, "share_about_city": None})
         return out
     w = rake_weights(
-        c1.tolist(),
+        [r["category"] for r in rows_k],
         pool_category_counts,
         [r["outlet"] for r in rows_k],
         pool_outlet_counts,

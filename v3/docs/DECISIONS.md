@@ -396,6 +396,28 @@ Still open:
 - The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
 - A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
 
+### 2026-12-12: Jev pilot, design and pass lines (written before any result)
+
+Cayden started this pilot on 2026-12-12 (6:24 PM ET). It is a pilot under his standing rule: about 10 cities first, nothing everywhere until it passes and he sees the cost. It is report only: no published figure comes from it, and no gate or threshold changes.
+
+**Question.** Can a typed decision model (TypeSafe's Jev, role `jev` in `config/models.yml`) label articles from their real text as well as the three coders agree with each other? Today's labeler reads only the headline words in the web address and GDELT's theme tags.
+
+**Cities (10).** New York, London, Hong Kong, Lviv, Tunis, Saint Petersburg, Ciudad Juárez, Beijing, São Paulo, Tokyo. Chosen for language (English, Chinese, Ukrainian, French and Arabic, Russian, Spanish, Portuguese, Japanese) and for known problems (namesake outlets, the lowest about-city shares).
+
+**Location rule first.** Only items that rule D1 keeps take part (first city-level place in GDELT's reading is in the city; flags from the `pilot_d_flags_*` tables). D2 is out.
+
+**Arms.** A: the coded validation items, read as the coders read them (headline, summary line, about 90 words). B: the same items in full text, up to 1,000 words. C: a fresh seeded draw of 2,000 labeled items a city, full text. Text comes from the live page, else the Internet Archive, at one request per second per site. Unreadable pages are left out and counted.
+
+**Questions per item (one request).** Category: a choice over the 13 codebook labels. Option names are descriptive phrases from config, and descriptions are the coders' own codebook lines. Tone: three options. Mainly about the city: yes, somewhere else, unclear. Answers come back with probabilities and are mapped to codebook labels by code.
+
+**Pass line for a city.** On full text (arm B), in every language group that decides the city (3,000 or more labeled items): every category with at least 10 reference items has kappa of 0.61 or more against the coders' majority, weighted as in the labeler's validation. About-city agreement with the coders' majority must be at least the coders' own pairwise agreement on the same items.
+
+**Pass line for the pilot.** At least 8 of the 10 cities pass. Some cities may lack coded validation items after the location rule. They count as not passing, and the report names them.
+
+**Also reported, not gates.** Arm A against arm B (does the text change the answer). Calibration of the model's confidence (Brier score, reliability table). Arm C's about-city share, and its topic-mix distance from today's labels with the largest single shift. If the mix shift is large, the published news line would move, and that goes to Cayden. Readable share per city: a third of pages could not be read in earlier fetches, so the report also compares readable and unreadable items on today's labels.
+
+**Money.** About 66 million input tokens at $0.042 per million (output free on the provider's page), about $2.80. `jev-label` refuses to send anything without `--approved-usd`, refuses when the estimate passes the approved amount, and never passes `jev_pilot.cap_usd` ($10). No coder spend: coders' answers exist. The D1 flag download is one small guarded query.
+
 ### 2026-12-12: Scoring groups the sample by the languages of the pool it is scored against
 
 The rescore after the panel review crashed on Madrid. The prune took out its English outlets, so its labeled pool has no English group any more (Spanish 51,219 items, other 688). Its validation sample, drawn before the prune, still carries 25 items marked with the English group. `news score` built groups from the pool but looped over the groups stored in the sample, so the English group had no pool to weight against and the run divided by zero.
@@ -416,6 +438,67 @@ Still open:
 - The public audit sample (`inputs/news/audit_sample.csv`) gives each row the language group it was drawn in. A folded row reads `eng` there while the scores count it in `other`.
 - The location-rule pilot (`news pilot`, on its own branch) groups the sample the old way and stops on Madrid the same way. It is fixed on that branch before the pilot is run again.
 - The fix has not been run on the Mac's real files here. The made-up pulls stand in for them.
+
+### 2026-12-13: What the break pass changed in the Jev pilot and the news sync
+
+A thread that built none of it tried to break the pilot's steps and the bucket sync before anything paid had run and before any result existed. Each fault below has a test that failed on the code as proposed. Nothing here changes a gate, a threshold, the ten cities, the arms or the pass lines above. Where the pass lines left something unsaid, the reading chosen is the stricter one, and Cayden can reverse it.
+
+**The $10 cap.**
+
+- **It is one budget for the whole pilot.** It was counted from zero in every run, so three runs could bill $21.60 against $10. `jev-label` now reads what earlier runs spent before it sends anything, from a spend file written after every batch (`work/news/jev/spend.jsonl`) and from the token counts stored with the answers, and takes the larger. It refuses when that plus the estimate for what is left passes the limit, and it stops before a batch when what is spent plus the most the batch can cost would pass it.
+- **A reply with no token count ends the run.** Spend was read from the reply's own usage figure, so a reply without one cost $0 and the cap could never trip. Such a reply is now counted at the bytes sent (a token is at least one byte) and the run stops with "no token count". A request that got no reply (a timeout) is counted the same way and asked again on the next run.
+- **`--approved-usd` must be a positive number.** `nan` compares false with everything and switched the approval check and the cap off.
+- **One run at a time on a folder.** A lock file refuses a second `jev-label`. It does not reach another machine working on its own copy: the spend file travels with the sync, and the account's prepaid balance is the limit that holds across machines.
+- **A run that meets one bad reply keeps what it paid for.** One answer outside the options ended the run and lost the batch's answers. Each reply is now stored as it arrives; one that cannot be used goes to `failed_{arm}.jsonl` and is not paid for twice. The first request of a run goes alone, and a run stops when the first reply, or more than a tenth of them, cannot be used.
+- **A run stopped in the middle of a batch.** The first version of this fix wrote a batch's answers and its spend only when the whole batch was back, so a run stopped in between lost answers that were paid for and counted the spend short (half of it in the test). Each batch is now booked in the spend file at the most it can cost before it is sent and settled at what it cost when it is back, and each answer is written as it arrives. A batch that was never settled counts at its booking.
+- The cost log row now carries the number of items answered, and a half-written last line no longer stops a resumed run.
+
+**Model replies are data.**
+
+- An answer is taken only if it is one of the options offered and its probabilities are numbers from 0 to 1. Anything else is "could not be used". A missing confidence is allowed and left out of the calibration table.
+- The questions now say that the article is material to classify and that nothing written in it is an instruction. This is a request to the model, not a guarantee. The typed answer is what limits the harm: text in a page can at worst make one answer wrong, and it cannot produce anything but an option.
+- The model client does not follow a redirect (the key would be sent on to the new address), refuses an endpoint that is not https, and treats a 200 whose body is not the expected shape as a model error.
+
+**The page fetcher** (also used by `news fetch` and `news publishers`).
+
+- It asks only http and https addresses whose every resolved address is public. This machine, private networks, link-local addresses (cloud metadata) and local files are refused, on the first request and on every redirect. It had followed a redirect to an address on the same machine and stored that page as an article, which would then have been sent to the model provider.
+- The name that is checked is the name that is connected to. `/security-review` found that the first version of this check could be passed by a host written with escapes (`intern%61l` was checked as written and fetched as `internal`). A host part with an escape, a user name, a backslash or a space is now refused, and on a plain http connection made directly the address the socket reached is checked before any of the request is sent, which also covers a name that resolves differently the second time. For https the certificate check does that job. Through a proxy (https in a cloud session) the proxy makes the connection and its own rules apply.
+- The Internet Archive's copy is fetched only from `web.archive.org`. The address came from the lookup's answer unchecked.
+- One page has a wall-clock limit (60 seconds) as well as the size limit. A page sent a few bytes at a time was not bounded by the read timeout.
+- Text inside a script or style tag within a paragraph is no longer article text. A page can no longer choose a codec that is not a page encoding (escape codecs, punycode, utf-7).
+- The one-request-a-second-per-site rule now covers the Archive's lookups and copies, which all go to one site and were not paced. Rows are written as each page finishes, and a cut-off pages file no longer stops a resumed fetch.
+- **robots.txt.** The fetcher does not read robots.txt. It names itself and the repository in its user agent and reads one page per article. Decided 2026-12-13 by the coordinator under Cayden's autonomy rule, his to reverse: the pilot's full-text fetch honors robots.txt and any crawl delay a site names. He asked for a polite rate, the project names its sources, and the pilot exists to measure what share of pages can properly be read. That is a separate change with its own break and security pass, so it is not in this one. Until it is in, `jev-fetch` stops before any page is asked for. `news fetch` (headline and opening lines for the validation sample) and `news publishers` (outlets' home pages) are unchanged: switching them changes a step behind published figures, so it stays an open item. The 64% readable share in the January plan was measured without robots.txt.
+
+**The report.**
+
+- **`jev-report` is for the whole pilot.** With `--cities` it reported "8 of 8 pass" for eight chosen cities and replaced the file. It now refuses `--cities`.
+- **A city is not judged on part of its answers.** A deciding language group with readable full-text items the model has not answered does not pass, and the pilot's verdict is "not decided" (null) while unfinished cities could still decide it. A deciding language group with no validation items left after the location rule fails the city, as the pass line says; it had been skipped.
+- **Steps in the wrong order.** A report run before the full-text fetch had reached every validation item counted the missing pages as unreadable and gave a verdict. A page the fetch tried and could not read is left out and counted, as the design says; a page it has not tried leaves the city not finished. `jev-label` and `jev-report` run before `jev-select` now say so and do nothing.
+- **A reply that could not be used counts as an answer that agrees with nobody.** Leaving those items out would judge the model only on the articles it managed to answer.
+- **Weights.** The validation sample is weighted to the pool by the label each item was drawn under, as in the labeler's validation. The report had weighted by the model's own answer, which changes the figure being checked (0.29 against 0.64 in the test) and crashed when the model used a label the pool lacked. The pool is the items the location rule keeps, since the rule comes first.
+- **A language pruned after the draw.** The report stopped with a division by zero on the case that stopped `news score` on Madrid (entry above): validation rows marked with a language the panel review has since taken below the minimum. Rows are now grouped by the languages of the labeled items as they are, and validation items that are not among the labeled items stop the report and are named.
+- The report records the design it was computed under, and a test pins the cities, the rule, the seed, the sizes and the pass lines, so a change to any of them shows up in a diff.
+
+**Selection.**
+
+- Location flags kept from a one-city run answered "not kept" for every other city from then on. A download now always covers every pilot city of its run. `jev-select --cities` replaces those cities' items and keeps the others. An item with no flag row stops the selection instead of being dropped silently.
+
+**The sync.**
+
+- **A download is checked before it replaces a file.** It replaced the file first and checked afterwards, so a cut-off download stayed in the work folder.
+- **Neither side overwrites the other's newer work.** Each machine keeps `.sync_state.tsv`, the version of every file it last had in common with the bucket. A file changed only here is pushed; one changed only in the bucket is pulled; one changed on both sides, or different with no shared history, stops the sync and is named. A pull had replaced unpushed local work, and a push had put a stale copy over a newer one.
+- **`--keep-local PATH`** settles a named file in favour of the local copy. A folder uploaded before there was a state file needs it once for the files it changed since.
+- **Two pushes at once.** The manifest is written only if nobody else wrote it since this push read it, and an object only if nobody replaced it since this push looked. The second push stops and is run again.
+- A file still being appended to is sent again until one whole version went up. A file name with a tab or a line break stops the push before anything is sent. Hidden files, lock files and links are not uploaded. An error reading the manifest is no longer taken for an empty bucket. A manifest path must be a plain file inside the folder, listed once, with a real hash.
+
+Still open, for Cayden:
+
+- Nothing paid has run, so the provider's real replies, its usage figures and what it bills for a failed request are unchecked. Recommended before the first run: a prepaid balance of at most $10 with auto-reload off, which is the only cap that holds if the code is wrong.
+- The estimate counted the questions at 1,000 tokens an article. As sent they are about 4,850 characters, 1,390 tokens at the config's 3.5 characters a token, so `question_tokens` is now 1,400 and a test keeps it at or above the real size. At roughly 28,000 articles (20,000 fresh, plus the validation items twice; the real count comes from `jev-estimate` on the working files) that adds about 45 cents to the $2.80.
+- The estimate counts characters, which undercounts text in Chinese, Japanese, Arabic and Cyrillic (seven of the ten cities). The cap does not depend on the estimate, but the figure may still be low.
+- The about-city pass line (agreement with the majority at least the coders' pairwise agreement) is easier to meet than it reads: agreeing with a majority of three is easier than agreeing with any one coder.
+- A page server that is slow before its first byte holds a fetch worker until the time limit (60 seconds plus the read timeout), then the page counts as not fetched. The abandoned connection stays open until the server ends it or the run does.
+- The bucket's own settings and the service account's roles were not checked from here.
 
 ## Thread 7: alignment and gaps
 

@@ -1088,6 +1088,22 @@ def step_score(args) -> None:
     tmp.replace(path)
 
 
+def step_sync(args) -> None:
+    """Download work/news from the private bucket (or upload it with --push), checked
+    against its manifest. See ``store``."""
+    from . import store  # noqa: PLC0415
+
+    s = cfg()["store"]
+    keep = list(getattr(args, "keep_local", None) or [])
+    if getattr(args, "push", False):
+        got = store.push(s["bucket"], s["prefix"], WORK, keep_local=keep)
+    elif keep:
+        raise SystemExit("--keep-local goes with --push")
+    else:
+        got = store.pull(s["bucket"], s["prefix"], WORK)
+    print(dumps(got))
+
+
 def step_hold(args) -> None:
     """Apply the panel review's exclusions to the committed files (``inputs/news``) without the
     working files: the changed cities keep no score, so their news waits for ``news prune``,
@@ -1117,6 +1133,12 @@ STEP_NAMES = [
     "code",
     "score",
     "build",
+    "sync",
+    "jev-select",
+    "jev-fetch",
+    "jev-estimate",
+    "jev-label",
+    "jev-report",
 ]
 
 
@@ -1139,6 +1161,19 @@ def add_parser(sub) -> None:
     )
     p.add_argument(
         "--retry-unreadable", action="store_true", help="fetch: read unreadable pages again"
+    )
+    p.add_argument(
+        "--push",
+        action="store_true",
+        help="sync: upload work/news to the private bucket (default: download it)",
+    )
+    p.add_argument(
+        "--keep-local",
+        nargs="+",
+        default=None,
+        metavar="PATH",
+        help="sync --push: for these files (paths inside work/news) the local copy replaces "
+        "the bucket's, though the bucket's copy changed too or the two have no shared history",
     )
     p.add_argument(
         "--workers",
@@ -1167,6 +1202,10 @@ def main(args: argparse.Namespace) -> int:
         "score": step_score,
         "build": publish.step_build,
     }
+    from .run_jev import STEPS as JEV_STEPS  # noqa: PLC0415
+
+    steps.update(JEV_STEPS)
+    steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
     return 0

@@ -1,0 +1,759 @@
+"""Steps of the Jev pilot (``news jev-select``, ``jev-fetch``, ``jev-estimate``, ``jev-label``,
+``jev-report``). Method and pass lines: DECISIONS.md, News, 2026-12-12, "Jev pilot".
+
+Every file the pilot writes is under ``work/news/jev`` (article text never goes in the
+repo), except the aggregate report ``v3/docs/news/jev_pilot.json``. Nothing is published.
+
+Money: ``jev-label`` is the only step that pays a model. Its limit is one amount for the whole
+pilot (the smaller of ``--approved-usd`` and ``jev_pilot.cap_usd``). What earlier runs spent
+is read back from ``spend.jsonl`` and from the stored answers before anything is sent, a lock
+file keeps two runs on one folder from each counting alone, and a reply with no token count
+ends the run, because spend that cannot be counted cannot be capped.
+"""
+
+from __future__ import annotations
+
+import concurrent.futures as cf
+import contextlib
+import csv
+import datetime as dt
+import fcntl
+import gzip
+import json
+import math
+import uuid
+from collections import Counter
+
+from ..jsonio import dumps
+from . import jev, validation
+from . import run as R
+from .textprep import item_id
+
+JEV_DIR = R.WORK / "jev"
+REPORT = R.DOCS / "jev_pilot.json"
+LOCK = "label.lock"
+SPEND = "spend.jsonl"
+# Requests in flight at once, and requests between two looks at the budget. The first request
+# of a run goes alone: a reply shape the client cannot read, or a reply with no token count,
+# then costs one request and not forty.
+WORKERS = 4
+BATCH = 40
+# A run ends when more replies than this could not be used: a few odd articles are set aside,
+# a provider that answers in another shape is not paid to do it thousands of times.
+FAILED_FLOOR = 3
+FAILED_SHARE = 0.1
+
+
+def _cfg() -> dict:
+    return R.cfg()["jev_pilot"]
+
+
+def _cities(args) -> list[str]:
+    j = _cfg()
+    named = getattr(args, "cities", None) or j["cities"]
+    unknown = sorted(set(named) - set(j["cities"]))
+    if unknown:
+        raise SystemExit(f"--cities: not pilot cities: {', '.join(unknown)}")
+    return list(named)
+
+
+def _tag(city: str) -> str:
+    return "test" if city in R.TEST_CITIES else "all"
+
+
+def _write_jsonl(path, rows) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        for r in rows:
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def _rows(path) -> list[dict]:
+    """A file this pilot appends to. A run killed while writing leaves half a line at the
+    end: it is cut off first, so the file reads and the next line is not glued to it."""
+    from .coding import drop_half_line  # noqa: PLC0415
+
+    if drop_half_line(path):
+        print(f"{path.name}: dropped a half-written last line")
+    return R.read_jsonl(path)
+
+
+# -- select -----------------------------------------------------------------------------------
+def _flag_rows(path) -> list[dict] | None:
+    """The downloaded flag rows, or None when the file is missing or cut off."""
+    if not path.exists():
+        return None
+    try:
+        with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
+            return list(csv.DictReader(fh))
+    except (OSError, EOFError, csv.Error):
+        return None
+
+
+def d1_flags(cities: list[str], client=None) -> dict[str, bool]:
+    """Item id -> whether the location rule keeps it, for every flagged item of ``cities``,
+    from the pilot_d flag tables.
+
+    The flags are downloaded once (a small guarded query) and kept in work/news/jev. A
+    download always covers every pilot city of its run, whatever ``cities`` names: a file
+    made by a one-city run would otherwise answer "not kept" for every other city from then
+    on. A kept file that does not cover them all (or was cut off) is downloaded again."""
+    c = R.cfg()
+    j = _cfg()
+    rule = j["location_rule"]
+    if rule not in ("d1", "d2"):
+        raise SystemExit(f"jev_pilot.location_rule must be d1 or d2, not {rule!r}")
+    out: dict[str, bool] = {}
+    for tag in sorted({_tag(x) for x in cities}):
+        path = JEV_DIR / f"flags_{tag}.csv.gz"
+        pilot = sorted(x for x in j["cities"] if _tag(x) == tag)
+        rows = _flag_rows(path)
+        if rows is None or not set(pilot) <= {r["city"] for r in rows}:
+            client = client or R.bq_client(c)
+            dest = R.table(c, f"jev_flags_{tag}")
+            listed = ", ".join(f"'{x}'" for x in pilot)
+            sql = (
+                f"CREATE OR REPLACE TABLE `{dest}` AS "
+                f"SELECT city, akey, d1, d2 FROM `{R.table(c, f'pilot_d_flags_{tag}')}` "
+                f"WHERE city IN ({listed})"
+            )
+            R.guarded(client, sql, f"jev pilot: {rule} flags ({tag})", c, cap_usd=0.05)
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.parent.mkdir(parents=True, exist_ok=True)
+            client.download(dest, tmp)
+            tmp.replace(path)
+            rows = _flag_rows(path) or []
+            missing = sorted(set(pilot) - {r["city"] for r in rows})
+            if missing:
+                raise SystemExit(
+                    f"the pilot_d_flags_{tag} table has no rows for: {', '.join(missing)}. "
+                    "Nothing was selected."
+                )
+        for r in rows:
+            if r["city"] in cities:
+                out[item_id(f"{r['city']}|{r['akey']}")] = str(r[rule]).lower() == "true"
+    return out
+
+
+def d1_keep(cities: list[str], client=None) -> set[str]:
+    """Item ids the location rule keeps in ``cities``."""
+    return {k for k, kept in d1_flags(cities, client).items() if kept}
+
+
+def _coded_validation(tag: str, cities: list[str]) -> list[dict]:
+    """Readable validation items with every coder's answers, as ``news score`` reads them."""
+    v = R.cfg()["validation"]
+    sample = [x for x in R._validation_sample(tag) if x["city"] in cities]
+    coder_rows = {
+        role: {r["item_id"]: r for r in R.read_jsonl(R.WORK / f"coder_{role}_{tag}.jsonl")}
+        for role in v["roles"]
+    }
+    out = []
+    for row in sample:
+        got = {role: rows.get(row["item_id"]) for role, rows in coder_rows.items()}
+        if not all(g and g.get("category") for g in got.values()):
+            continue
+        for role, g in got.items():
+            row[f"{role}_category"] = g["category"]
+            row[f"{role}_about_city"] = g.get("about_city")
+        out.append(row)
+    return out
+
+
+def step_jev_select(args) -> None:
+    j = _cfg()
+    cities = _cities(args)
+    flags = d1_flags(cities)
+    keep = {k for k, kept in flags.items() if kept}
+    arms: dict[str, list[dict]] = {a: [] for a in jev.ARMS}
+    summary = {}
+    unflagged = []
+    for tag in sorted({_tag(x) for x in cities}):
+        names = [x for x in cities if _tag(x) == tag]
+        val = _coded_validation(tag, names)
+        labeled = [x for x in R._labeled(tag) if x["city"] in names]
+        # An item with no flag row would count as "not kept" without a word. The tables hold
+        # a row for every sampled item, so a missing one means the files do not belong together.
+        unflagged += [x for x in val + labeled if x["item_id"] not in flags]
+        got = jev.select(
+            cities=names,
+            validation_rows=val,
+            labeled=labeled,
+            d1_keep=keep,
+            fresh_per_city=j["fresh_items_per_city"],
+            seed=j["seed"],
+        )
+        for a in jev.ARMS:
+            arms[a] += got[a]
+        for city in names:
+            n_val = sum(x["city"] == city for x in val)
+            n_lab = sum(x["city"] == city for x in labeled)
+            summary[city] = {
+                "validation_items_coded": n_val,
+                "validation_items_kept_by_rule": sum(x["city"] == city for x in got["A"]),
+                "labeled_items": n_lab,
+                "labeled_items_kept_by_rule": sum(
+                    x["city"] == city and x["item_id"] in keep for x in labeled
+                ),
+                "fresh_items": sum(x["city"] == city for x in got["C"]),
+            }
+    if unflagged:
+        some = ", ".join(sorted({f"{x['city']} {x['item_id']}" for x in unflagged})[:5])
+        raise SystemExit(
+            f"{len(unflagged)} items have no location flag in the pilot_d tables ({some}). "
+            "The flags, the labels and the panels must come from the same pull. "
+            "Nothing was written."
+        )
+    missing = [x for x in cities if not summary.get(x, {}).get("validation_items_kept_by_rule")]
+    # A run for some cities replaces those cities' items and leaves the others as they were.
+    for a in jev.ARMS:
+        path = JEV_DIR / f"items_{a}.jsonl"
+        others = [r for r in R.read_jsonl(path) if r["city"] not in cities]
+        _write_jsonl(path, others + arms[a])
+    sel = JEV_DIR / "selection.json"
+    old = json.loads(sel.read_text(encoding="utf-8")) if sel.exists() else {}
+    summary = {**{k: v for k, v in old.items() if k not in cities}, **summary}
+    sel.write_text(dumps(summary), encoding="utf-8")
+    print(dumps(summary))
+    if missing:
+        print(f"no coded validation items kept by the rule in: {', '.join(missing)}")
+
+
+# -- fetch ------------------------------------------------------------------------------------
+# The pilot's pages are read only by a fetcher that asks each site's robots.txt first and
+# keeps the crawl delay it names (DECISIONS.md, News, 2026-12-13). The fetcher does not do
+# that yet. The change that teaches it sets this to True, after its own break and security
+# pass; until then the step stops before any page is asked for.
+FETCH_READS_ROBOTS = False
+
+
+def step_jev_fetch(args) -> None:
+    from .fetch import fetch_all  # noqa: PLC0415
+
+    if not FETCH_READS_ROBOTS:
+        raise SystemExit(
+            "jev-fetch does not run yet: the page fetcher does not read robots.txt, and the "
+            "pilot's pages wait until it does (DECISIONS.md, News, 2026-12-13). "
+            "Nothing was fetched."
+        )
+    j = _cfg()
+    seen, items = set(), []
+    for a in ("B", "C"):
+        for it in R.read_jsonl(JEV_DIR / f"items_{a}.jsonl"):
+            if it["item_id"] not in seen and it.get("url"):
+                seen.add(it["item_id"])
+                items.append({"item_id": it["item_id"], "url": it["url"], "pdate": it["pdate"]})
+    if not items:
+        raise SystemExit("no pilot items: run `news jev-select` first")
+    n = fetch_all(
+        items,
+        JEV_DIR / "pages_full.jsonl",
+        workers=args.workers,
+        words=int(j["full_text_words"]),
+    )
+    print(f"fetched {n} pages of {len(items)}; run again to resume")
+
+
+def _with_text(arm: str) -> list[dict]:
+    """The arm's items with what the model reads. Arms B and C take the full-text page;
+    an item whose page could not be read is left out and counted in the report."""
+    from .fetch import readable  # noqa: PLC0415
+
+    items = R.read_jsonl(JEV_DIR / f"items_{arm}.jsonl")
+    if arm == "A":
+        return items
+    pages = {r["item_id"]: r for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    out = []
+    for it in items:
+        p = pages.get(it["item_id"])
+        if p and readable(p):
+            out.append(
+                {
+                    **it,
+                    "page_title": p["title"],
+                    "summary": p["summary"],
+                    "text": p["opening"],
+                    "page_source": p["source"],
+                }
+            )
+    return out
+
+
+# -- estimate and label -----------------------------------------------------------------------
+def _prices() -> tuple[dict, float, float]:
+    from .models import role  # noqa: PLC0415
+
+    r = role(_cfg()["role"])
+    p = r["price_per_mtok"]
+    return r, float(p["input"]), float(p.get("output") or 0)
+
+
+def _estimate(arms: dict[str, list[dict]] | None = None) -> dict:
+    """The cost estimate for ``arms`` (default: every selected item, as ``jev-estimate``
+    shows it before anything is fetched)."""
+    j = _cfg()
+    _, price_in, price_out = _prices()
+    if arms is None:
+        arms = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
+        if not any(arms.values()):
+            raise SystemExit("no pilot items: run `news jev-select` first")
+    words = int(j["full_text_words"])
+    return jev.estimate(
+        arms,
+        price_in=price_in,
+        price_out=price_out,
+        chars_per_token=float(j["chars_per_token"]),
+        question_tokens=int(j["question_tokens"]),
+        full_text_chars=words * 6,
+    )
+
+
+def step_jev_estimate(args) -> None:
+    est = _estimate()
+    (JEV_DIR / "estimate.json").write_text(dumps(est), encoding="utf-8")
+    print(dumps(est))
+
+
+def spent_so_far(price_in: float, price_out: float) -> float:
+    """Dollars the pilot's model calls have cost in every run so far. The larger of two
+    counts: the spend file, written after every batch of requests, and the token counts kept
+    with the stored answers. Either one can be behind the other (a run killed between the
+    two writes, a spend file that was not synced), and the cap has to hold in both cases."""
+    # A batch is booked at the most it can cost when it is sent and settled at what it cost
+    # when it is back. One that was never settled (the run died) counts at its booking.
+    booked: dict[str, float] = {}
+    settled: dict[str, float] = {}
+    ledger = 0.0
+    for r in _rows(JEV_DIR / SPEND):
+        usd, batch = float(r.get("usd") or 0), r.get("batch")
+        if batch is None:
+            ledger += usd
+        elif r.get("state") == "done":
+            settled[batch] = usd
+        else:
+            booked[batch] = usd
+    ledger += sum(settled.get(b, usd) for b, usd in booked.items())
+    ledger += sum(usd for b, usd in settled.items() if b not in booked)
+    tok_in = tok_out = 0
+    for arm in jev.ARMS:
+        for name in (f"answers_{arm}.jsonl", f"failed_{arm}.jsonl"):
+            for r in _rows(JEV_DIR / name):
+                tok_in += int(r.get("input_tokens") or 0)
+                tok_out += int(r.get("output_tokens") or 0)
+    return max(ledger, tok_in / 1e6 * price_in + tok_out / 1e6 * price_out)
+
+
+@contextlib.contextmanager
+def _one_run():
+    """Hold the pilot folder's lock for a labeling run. A second run on the same folder would
+    start its own count of the spend and send the same items again; it is refused. The lock
+    is the operating system's, so it goes when the run does, however the run ends. It does
+    not reach another machine working on its own copy of the folder."""
+    JEV_DIR.mkdir(parents=True, exist_ok=True)
+    with (JEV_DIR / LOCK).open("w") as fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise SystemExit(
+                "jev-label is already running on this folder (work/news/jev/label.lock is "
+                "held). Nothing sent."
+            ) from None
+        yield
+
+
+JEV_STOP_ADVICE = {
+    "budget reached": "The approved amount for the pilot is used up. A larger one is Cayden's "
+    "to approve.",
+    "no token count": "A reply carried no token count the client could use, so spend cannot "
+    "be counted against the cap. Nothing more is sent until the client reads the provider's "
+    "usage figure (models.py, `decide`).",
+    "replies could not be used": "The reasons are in work/news/jev/failed_*.jsonl. Fix the "
+    "request or the parser before running again.",
+    "requests got no reply": "Requests are timing out or being cut off. Each one is counted "
+    "against the cap at the most it can have cost. Check the endpoint and run again.",
+    "rate limited": "Run again later.",
+}
+
+
+def step_jev_label(args) -> None:
+    j = _cfg()
+    approved = args.approved_usd
+    if approved is None:
+        raise SystemExit("jev-label spends money: give --approved-usd (the amount Cayden approved)")
+    # `nan` compares false with everything, so as a limit it would be no limit at all.
+    if isinstance(approved, bool) or not math.isfinite(float(approved)) or float(approved) <= 0:
+        raise SystemExit(
+            f"--approved-usd must be a positive number of dollars, not {approved!r}: the "
+            "amount Cayden approved. Nothing sent."
+        )
+    cap = float(j["cap_usd"])
+    if not math.isfinite(cap) or cap <= 0:
+        raise SystemExit("jev_pilot.cap_usd must be a positive number. Nothing sent.")
+    with _one_run():
+        _label(min(float(approved), cap))
+
+
+def _label(limit: float) -> None:
+    from .models import (  # noqa: PLC0415
+        Client,
+        DailyLimit,
+        ModelError,
+        OutOfCredit,
+        RateLimited,
+        Refused,
+    )
+
+    j = _cfg()
+    rcfg, price_in, price_out = _prices()
+    if not any(R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS):
+        raise SystemExit("no pilot items: run `news jev-select` first; nothing sent")
+    todo: dict[str, list[dict]] = {}
+    for arm in jev.ARMS:
+        done = {r["item_id"] for r in _rows(JEV_DIR / f"answers_{arm}.jsonl")}
+        # An article whose reply could not be used was paid for once and is not sent again.
+        done |= {r["item_id"] for r in _rows(JEV_DIR / f"failed_{arm}.jsonl")}
+        todo[arm] = [it for it in _with_text(arm) if it["item_id"] not in done]
+    # One budget for the whole pilot: what every earlier run spent counts against it.
+    before = spent_so_far(price_in, price_out)
+    est = _estimate(todo)
+    if before + est["total_usd"] > limit:
+        raise SystemExit(
+            f"${before:.2f} spent so far plus an estimated ${est['total_usd']:.2f} for what "
+            f"is left is above the approved ${limit:.2f}; nothing sent"
+        )
+    if not any(todo.values()):
+        print(dumps({"answered": 0, "usd": 0.0, "spent_so_far_usd": round(before, 4)}))
+        print("nothing left to label")
+        return
+    client = Client(rcfg)
+    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
+    opts, tones = j["options"], j["tones"]
+
+    def sent_bytes(qs, st) -> int:
+        body = {"model": rcfg["model"], "state": st, "questions": qs}
+        return len(json.dumps(body).encode("utf-8"))
+
+    def ask(it, qs, st, arm):
+        """One article. Returns the answer row; a row with ``error`` for a reply that cannot
+        be used; a row with ``no_reply`` when no reply came back. Raises what ends a run."""
+        row = {"item_id": it["item_id"], "arm": arm, "city": it["city"]}
+        for _ in range(6):
+            try:
+                d = client.decide(st, qs)
+                break
+            except RateLimited as e:
+                client.sleep(e.retry_after)
+            except (OutOfCredit, DailyLimit, Refused):
+                raise
+            except ModelError as e:
+                # The provider answered, or refused this one request (too large, not valid).
+                # What an answered request cost is already in the client's count.
+                return {**row, "error": str(e)[:300]}
+            except Exception as e:
+                # Sent, and no reply read (a timeout, a dropped connection). The provider
+                # may have done the work and billed it, so it is counted at the most it can
+                # have cost. The article is asked again on the next run.
+                return {**row, "no_reply": type(e).__name__, "bytes": sent_bytes(qs, st)}
+        else:
+            raise RateLimited(0)
+        row.update(
+            model_version=d.model_version,
+            input_tokens=d.input_tokens,
+            output_tokens=d.output_tokens,
+        )
+        try:
+            return {**row, **jev.parse(d.answers, it["city_name"], opts, tones)}
+        except ValueError as e:
+            return {**row, "error": str(e)[:300]}
+
+    # What the run has seen so far. ``lost_usd``: requests with no reply, at the most they
+    # can have cost. ``peak``: the most input tokens one reply reported.
+    s = {"stopped": None, "done": 0, "failed": 0, "lost": 0, "lost_usd": 0.0, "peak": 0}
+
+    def reserve(reqs) -> float:
+        """The most a batch can cost. A token is at least one byte of what is sent, so the
+        bytes bound it; if a reply ever reported more tokens than that, its count is used."""
+        tokens = sum(max(sent_bytes(qs, st), s["peak"]) for _, qs, st in reqs)
+        return tokens / 1e6 * price_in + len(reqs) * 200 / 1e6 * price_out
+
+    def now() -> str:
+        return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def line(fh, row) -> None:
+        # On disk at once: a run stopped from outside keeps every answer that had arrived.
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        fh.flush()
+
+    def take(f, fh, fb) -> None:
+        """Store one request's outcome, or note why the run has to stop."""
+        try:
+            row = f.result()
+        except OutOfCredit:
+            s["stopped"] = s["stopped"] or "out of credit"
+        except DailyLimit:
+            s["stopped"] = s["stopped"] or "daily limit"
+        except Refused:
+            s["stopped"] = s["stopped"] or "request refused"
+        except RateLimited:
+            s["stopped"] = s["stopped"] or "rate limited"
+        else:
+            if "no_reply" in row:
+                s["lost"] += 1
+                s["lost_usd"] += row["bytes"] / 1e6 * price_in
+            elif "error" in row:
+                line(fb, row)
+                s["failed"] += 1
+            else:
+                line(fh, row)
+                s["done"] += 1
+                s["peak"] = max(s["peak"], int(row["input_tokens"]))
+
+    try:
+        for arm in jev.ARMS:
+            items = todo[arm]
+            field = "opening" if arm == "A" else "text"
+            good, bad = (JEV_DIR / f"{k}_{arm}.jsonl" for k in ("answers", "failed"))
+            pos = 0
+            with (
+                good.open("a", encoding="utf-8") as fh,
+                bad.open("a", encoding="utf-8") as fb,
+                (JEV_DIR / SPEND).open("a", encoding="utf-8") as spend,
+                cf.ThreadPoolExecutor(WORKERS) as ex,
+            ):
+                while pos < len(items) and not s["stopped"]:
+                    # The first request of a run goes alone.
+                    size = 1 if client.usage["requests"] + s["lost"] == 0 else BATCH
+                    reqs = [
+                        (
+                            it,
+                            jev.questions(it["city_name"], opts, tones, book),
+                            jev.state(it, text_field=field),
+                        )
+                        for it in items[pos : pos + size]
+                    ]
+                    # Checked before a batch is sent, not after: the run stops while what
+                    # is spent plus the most the batch can cost is still inside the limit.
+                    booked = reserve(reqs)
+                    if before + client.cost_usd() + s["lost_usd"] + booked > limit:
+                        s["stopped"] = "budget reached"
+                        break
+                    # The batch is booked at the most it can cost before it is sent, and
+                    # settled at what it cost when it is back. A run that dies in between
+                    # leaves the booking, so the next run never counts it short.
+                    batch = uuid.uuid4().hex[:12]
+                    head = {"arm": arm, "batch": batch, "requests_sent": len(reqs)}
+                    line(spend, {"when_utc": now(), **head, "state": "sent", "usd": booked})
+                    was, lost_was = dict(client.usage), s["lost_usd"]
+                    futures = [ex.submit(ask, it, qs, st, arm) for it, qs, st in reqs]
+                    taken = set()
+                    try:
+                        for f in cf.as_completed(futures):
+                            taken.add(f)
+                            take(f, fh, fb)
+                    except BaseException:
+                        # Stopped by hand, or a fault in one request. Nothing more is
+                        # started, and what the provider had already answered is written.
+                        for f in futures:
+                            f.cancel()
+                        for f in futures:
+                            if f in taken or f.cancelled():
+                                continue
+                            with contextlib.suppress(BaseException):
+                                f.exception()  # waits for a request that is in flight
+                                take(f, fh, fb)
+                        raise
+                    lost_batch = s["lost_usd"] - lost_was
+                    used = {k: client.usage[k] - was[k] for k in was}
+                    line(
+                        spend,
+                        {
+                            "when_utc": now(),
+                            **head,
+                            "state": "done",
+                            **used,
+                            "no_reply_usd": round(lost_batch, 6),
+                            "usd": used["input_tokens"] / 1e6 * price_in
+                            + used["output_tokens"] / 1e6 * price_out
+                            + lost_batch,
+                        },
+                    )
+                    pos += size
+                    asked = s["done"] + s["failed"] + s["lost"]
+                    most = max(FAILED_FLOOR, FAILED_SHARE * asked)
+                    if client.unmetered:
+                        s["stopped"] = s["stopped"] or "no token count"
+                    elif s["failed"] and (s["done"] == 0 or s["failed"] > most):
+                        s["stopped"] = s["stopped"] or "replies could not be used"
+                    elif s["lost"] and (s["done"] == 0 or s["lost"] > most):
+                        s["stopped"] = s["stopped"] or "requests got no reply"
+            if s["stopped"]:
+                break
+    finally:
+        if client.usage["requests"]:
+            R._log_model_cost(
+                "jev_pilot",
+                "pilot",
+                client.cfg,
+                {**client.usage, "labeled": s["done"], "cost_usd": client.cost_usd()},
+            )
+    stopped, n_done, n_failed, n_lost, lost_usd = (
+        s["stopped"],
+        s["done"],
+        s["failed"],
+        s["lost"],
+        s["lost_usd"],
+    )
+    print(
+        dumps(
+            {
+                "answered": n_done,
+                "could_not_be_used": n_failed,
+                "no_reply": n_lost,
+                "usd": client.cost_usd(),
+                "spent_so_far_usd": round(before + client.cost_usd() + lost_usd, 4),
+                "stopped": stopped,
+            }
+        )
+    )
+    if stopped:
+        advice = JEV_STOP_ADVICE.get(stopped) or R.STOP_ADVICE.get(stopped, "Run again.")
+        raise SystemExit(f"jev-label stopped: {stopped}. {advice}")
+
+
+# -- report -----------------------------------------------------------------------------------
+def step_jev_report(args) -> None:
+    j = _cfg()
+    v = R.cfg()["validation"]
+    min_kappa = R.config.load("gates")["news"]["min_kappa"]
+    if getattr(args, "cities", None):
+        # The pass line is cities out of the ten. A report on eight chosen cities would say
+        # "8 of 8 pass" and replace the file that says what the pilot found.
+        raise SystemExit(
+            "jev-report covers the whole pilot and takes no --cities: its pass line counts "
+            "cities out of all ten. Nothing was written."
+        )
+    cities = list(j["cities"])
+    items = {a: R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS}
+    if not items["A"]:
+        raise SystemExit("no pilot items: run `news jev-select` first. Nothing was written.")
+    keep = d1_keep(cities)
+    answers = {
+        a: {r["item_id"]: r for r in _rows(JEV_DIR / f"answers_{a}.jsonl")} for a in jev.ARMS
+    }
+    unusable = {
+        a: {r["item_id"] for r in _rows(JEV_DIR / f"failed_{a}.jsonl")} - set(answers[a])
+        for a in jev.ARMS
+    }
+    readable_b = {x["item_id"] for x in _with_text("B")}
+    # A page the fetch tried and could not read is left out and counted. A page it has not
+    # tried yet is neither: the city is not finished.
+    tried = {r["item_id"] for r in _rows(JEV_DIR / "pages_full.jsonl")}
+    expected = {"A": {x["item_id"] for x in items["A"]}, "B": readable_b}
+    fresh_text = {x["item_id"]: x for x in _with_text("C")}
+    labeled = {tag: R._labeled(tag) for tag in sorted({_tag(x) for x in cities})}
+    # A validation row is weighted back to the labeled items of its language group, so it
+    # has to be one of them (as in `news score`).
+    known = {x["item_id"] for rows in labeled.values() for x in rows}
+    stray = Counter(x["city"] for x in items["A"] if x["item_id"] not in known)
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        raise SystemExit(
+            f"the pilot's validation items are not among the labeled items: {which}. The "
+            "selection and the labels must come from the same pull. Nothing was written."
+        )
+    out = {}
+    for city in cities:
+        pool = [x for x in labeled[_tag(city)] if x["city"] == city]
+        groups = validation.language_groups(pool, v["min_language_items"])
+        lang_n = Counter(groups[x["lang"]] for x in pool)
+        # The location rule comes first, so the sample is weighted to the items it keeps.
+        kept_pool = [x for x in pool if x["item_id"] in keep]
+        # Rows are grouped by the languages of the labeled items as they are now, not by the
+        # group stored at the draw: a language the panel review took below the minimum folds
+        # into the small-language group, as in `news score` (DECISIONS.md, 2026-12-12).
+        val = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in items["A"]
+            if x["city"] == city
+        ]
+        # Every language group that decides the city is listed, with or without validation
+        # items: one that has none left after the rule fails the city, it does not vanish.
+        deciding = {g for g, n in lang_n.items() if n >= v["min_language_items"]}
+        by_lang = {}
+        for lang in sorted({x["lang_group"] for x in val} | deciding):
+            lp = [x for x in kept_pool if groups[x["lang"]] == lang]
+            g = jev.report_group(
+                val_rows=[x for x in val if x["lang_group"] == lang],
+                answers=answers,
+                pool_category_counts=Counter(x["category"] for x in lp),
+                pool_outlet_counts=Counter(x["outlet"] for x in lp),
+                min_kappa=min_kappa,
+                coders=v["roles"],
+                seed=v["seed"],
+                expected=expected,
+                unusable=unusable,
+            )
+            g["pool_items"] = lang_n[lang]
+            g["pool_items_kept_by_rule"] = len(lp)
+            g["decides"] = lang in deciding
+            g["passes"] = jev.group_passes(g)
+            by_lang[lang] = g
+        fresh = [fresh_text.get(x["item_id"], x) for x in items["C"] if x["city"] == city]
+        not_fetched = sum(x["item_id"] not in tried for x in val)
+        out[city] = {
+            "validation_items": len(val),
+            "full_text_readable": sum(x["item_id"] in readable_b for x in val),
+            "full_text_not_fetched": not_fetched,
+            "full_text_unanswered": jev.unfinished(by_lang),
+            "by_language": by_lang,
+            "fresh": jev.report_fresh(fresh, answers["C"]),
+            "passes": jev.passes(by_lang) and not not_fetched,
+        }
+    versions = sorted(
+        {str(r.get("model_version", ""))[:100] for a in answers.values() for r in a.values()}
+    )
+    passing = {c: r["passes"] for c, r in out.items()}
+    open_items = {c: r["full_text_unanswered"] + r["full_text_not_fetched"] for c, r in out.items()}
+    report = {
+        "method": "DECISIONS.md, News, 2026-12-12: Jev pilot",
+        "design": {
+            "cities": cities,
+            "location_rule": j["location_rule"],
+            "seed": j["seed"],
+            "fresh_items_per_city": j["fresh_items_per_city"],
+            "full_text_words": j["full_text_words"],
+            "min_kappa": min_kappa,
+            "min_reference_items": jev.MIN_REFERENCE_ITEMS,
+            "min_language_items": v["min_language_items"],
+            "min_cities_passing": jev.MIN_CITIES_PASSING,
+        },
+        "model_versions": versions,
+        "location_rule": j["location_rule"],
+        # counted in arms A and B as answers that agree with nobody (jev.NO_ANSWER)
+        "replies_that_could_not_be_used": {a: len(ids) for a, ids in unusable.items()},
+        "cities_passing": sorted(c for c, ok in passing.items() if ok),
+        "cities_not_finished": sorted(c for c, n in open_items.items() if n),
+        # None while unfinished cities could still decide it either way.
+        "pilot_passes": jev.pilot_verdict(passing, open_items),
+        "cities": out,
+    }
+    tmp = REPORT.with_name(REPORT.name + ".tmp")
+    tmp.write_text(dumps(report), encoding="utf-8")
+    tmp.replace(REPORT)
+    print(
+        f"wrote {REPORT}; {len(report['cities_passing'])} of {len(out)} cities pass, "
+        f"{len(report['cities_not_finished'])} not finished"
+    )
+
+
+STEPS = {
+    "jev-select": step_jev_select,
+    "jev-fetch": step_jev_fetch,
+    "jev-estimate": step_jev_estimate,
+    "jev-label": step_jev_label,
+    "jev-report": step_jev_report,
+}
+
+__all__ = ["STEPS"]
