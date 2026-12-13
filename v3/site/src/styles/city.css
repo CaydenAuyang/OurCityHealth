@@ -396,11 +396,12 @@
   .colophon__links li {
     border-bottom: 1px solid var(--line);
   }
+  /* One block, not a flex box: a link's words are several pieces (the measure, then ": Austin
+     beside..."), and flex set each piece in a column of its own. */
   .colophon__links a {
-    display: flex;
-    align-items: center;
+    display: block;
     min-height: 2.75rem;
-    padding-block: 0.45rem;
+    padding-block: 0.6rem;
   }
 }
 

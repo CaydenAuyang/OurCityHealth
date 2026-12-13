@@ -35,7 +35,9 @@ const countries = [...cities.reduce((m, c) => m.set(c.country, [...(m.get(c.coun
         <h2 id="find-cities-h">Cities</h2>
         {/* By country. Every country is open as built, so the page without script is the whole
             directory; on a phone the script folds them, so the list is a screen of countries. */}
+        <div class="dir__groups" role="list">
         {countries.map(([country, cs]) => (
+          <div role="listitem">
           <details class="dir__group" open data-dir-group>
             <summary class="dir__h"><span class="ul">{country}</span></summary>
             <ul class="dir">
@@ -56,7 +58,9 @@ const countries = [...cities.reduce((m, c) => m.set(c.country, [...(m.get(c.coun
               })}
             </ul>
           </details>
+          </div>
         ))}
+        </div>
       </section>
       <section class="pg-block" aria-labelledby="rank-h">
         <h2 id="rank-h">Rankings</h2>
@@ -109,10 +113,41 @@ const countries = [...cities.reduce((m, c) => m.set(c.country, [...(m.get(c.coun
   .find__count {
     margin-block: var(--s-3);
   }
-  /* Columns that fill top to bottom, so a city with no questions leaves no hole beside a long one. */
-  .dir__group + .dir__group {
+  /* On a phone the head ends at the field, and the countries start under it: a full-height head
+     left a third of the screen empty there. The field's placeholder says what to type, so the lede
+     goes, and the first screen stays at five blocks. */
+  @media (max-width: 40rem) {
+    :global(.pg-head--fill:has([data-find])) {
+      min-height: 0;
+      padding-bottom: 0;
+    }
+    :global(.pg-head:has([data-find]) > .pg-lines--none),
+    :global(.pg-head:has([data-find]) > .pg-lede) {
+      display: none;
+    }
+    .find {
+      margin-bottom: var(--s-6);
+    }
+    /* The countries are the list's own heading on a phone; the word "Cities" stays for a screen
+       reader, and the first screen stays at five blocks. */
+    #find-cities-h {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  /* A folded country's cities take no room (a closed details still lays out its contents in some
+     browsers). */
+  .dir__group:not([open]) > .dir {
+    display: none;
+  }
+  .dir__groups > * + * {
     margin-top: var(--s-4);
   }
+  /* Columns that fill top to bottom, so a city with no questions leaves no hole beside a long one. */
   .dir__h {
     cursor: pointer;
     min-height: 2.75rem;

@@ -1,7 +1,7 @@
 // The shell's behaviour: when a page begins, fetching ahead, the city index and the
 // sound switch. Every page works with this file missing.
 import { sound } from './audio';
-import { emit } from './core';
+import { emit, reduced } from './core';
 import { fold } from '../lib/fold';
 
 const root = document.documentElement;
@@ -58,7 +58,14 @@ function cityIndex(): void {
   const openers = [...document.querySelectorAll<HTMLElement>('[data-cities-open]')];
   const close = panel?.querySelector<HTMLElement>('[data-cities-close]');
   if (!panel || !openers.length) return;
-  panel.querySelectorAll<HTMLElement>('.cities li').forEach((li, n) => li.style.setProperty('--n', String(Math.min(n, 14))));
+  // The rows come in from the top, both columns at once: each name waits by its row on the screen,
+  // not by its place in the list (the second column's names waited for the whole first column).
+  const rows = (): void => {
+    const lis = [...panel.querySelectorAll<HTMLElement>('.cities li')].filter((li) => li.getClientRects().length > 0);
+    const top = lis[0]?.getBoundingClientRect().top ?? 0;
+    const tall = lis[0]?.getBoundingClientRect().height || 1;
+    for (const li of lis) li.style.setProperty('--n', String(Math.min(Math.max(Math.round((li.getBoundingClientRect().top - top) / tall), 0), 14)));
+  };
   let from: HTMLElement | null = null;
   const set = (open: boolean): void => {
     panel.classList.toggle('is-open', open);
@@ -66,6 +73,7 @@ function cityIndex(): void {
     openers.forEach((o) => o.setAttribute('aria-expanded', String(open)));
     if (close) close.hidden = !open;
     if (open) {
+      rows();
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-modal', 'true');
       panel.scrollTop = 0;
@@ -116,19 +124,19 @@ function cityFind(): void {
   // Each city's key is its name, then its name in its own language and its country, set apart by "|",
   // folded the same way as what is typed (lib/fold.ts). A name in its own language can be two
   // characters (香港), so its words count for the short rule too.
-  const items = [...panel.querySelectorAll<HTMLLIElement>('.cities li')].map((li) => {
+  const items = [...panel.querySelectorAll<HTMLLIElement>('.cities li[data-k]')].map((li) => {
     const k = li.dataset.k ?? '';
-    const [name = '', local = ''] = k.split('|');
-    return { li, k, words: `${name} ${local}`.split(/[\s,.()'’-]+/).filter(Boolean) };
+    const [name = '', local = '', country = ''] = k.split('|');
+    return { li, k, words: `${name} ${local}`.split(/[\s,.()'’-]+/).filter(Boolean), country: country.split(/[\s,.()'’-]+/) };
   });
   const run = (): void => {
     const t = fold(q.value);
     panel.classList.toggle('is-finding', t !== '');
     let shown = 0;
     for (const it of items) {
-      // One or two letters find the names with a word that starts with them; more find them anywhere
-      // in the name, its local form or its country.
-      const hit = !t || (t.length < 3 ? it.words.some((w) => w.startsWith(t)) : it.k.includes(t));
+      // One or two letters find the names with a word that starts with them, or a country by a short
+      // word of its own (UK, US); more find them anywhere in the name, its local form or its country.
+      const hit = !t || (t.length < 3 ? it.words.some((w) => w.startsWith(t)) || it.country.includes(t) : it.k.includes(t));
       it.li.hidden = !hit;
       if (hit) shown += 1;
     }
@@ -173,6 +181,32 @@ function cityFind(): void {
     e.preventDefault();
     unfold(!panel.classList.contains('is-unfolded'));
   });
+  // On a phone the keyboard covers the lower half of the screen, where the footer's field sits: the
+  // field rises to the top of what is left, so the cities found show above the keys.
+  const lift = (): void => {
+    if (panel.classList.contains('is-open') || !matchMedia('(max-width: 44rem)').matches) return;
+    const vv = window.visualViewport;
+    const room = vv?.height ?? innerHeight;
+    if (q.getBoundingClientRect().top < room * 0.3) return;
+    q.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+  };
+  q.addEventListener('focus', () => {
+    // The list opens under the field, so there are cities to read and room for the field to rise.
+    if (!panel.classList.contains('is-open') && !panel.classList.contains('is-unfolded')) unfold(true);
+    const vv = window.visualViewport;
+    if (!vv) return lift();
+    // Wait for the keyboard: the visible area shrinks when it opens, or not at all on some phones.
+    let done = false;
+    const once = (): void => {
+      if (done) return;
+      done = true;
+      vv.removeEventListener('resize', once);
+      lift();
+    };
+    vv.addEventListener('resize', once);
+    setTimeout(once, 400);
+  });
+  q.addEventListener('input', lift);
 }
 
 /* ---------- A phone's menu: one button that opens the masthead's links ---------- */

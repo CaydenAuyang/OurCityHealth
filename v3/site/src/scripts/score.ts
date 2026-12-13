@@ -387,7 +387,19 @@ export class ScoreView {
     const onLines = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot, .stave__open')) && staveOf(e) >= 0;
     const onRow = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot')) && staveOf(e) >= 0;
 
+    // A finger on the lines is most often a scroll on its way past. It picks a month only once it
+    // moves sideways (the lines leave vertical pans to the browser, which then cancels the pointer),
+    // or with a tap on the open stave. A cancelled press puts back the month that was there before.
+    let finger: { id: number; x: number; y: number; before: number | undefined; scrub: boolean } | undefined;
+    const touch = (e: PointerEvent): boolean => e.pointerType === 'touch';
     system.addEventListener('pointermove', (e) => {
+      if (touch(e)) {
+        if (!finger || finger.id !== e.pointerId) return;
+        const dx = Math.abs(e.clientX - finger.x);
+        if (!finger.scrub && dx > 8 && dx > Math.abs(e.clientY - finger.y)) finger.scrub = true;
+        if (finger.scrub) this.set(this.monthAt(e.clientX, e.target));
+        return;
+      }
       if (!onLines(e)) {
         if (e.pointerType === 'mouse') this.set(undefined);
         return;
@@ -397,7 +409,24 @@ export class ScoreView {
     system.addEventListener('pointerdown', (e) => {
       if (!onLines(e)) return;
       pressed = { x: e.clientX, y: e.clientY };
+      if (touch(e)) {
+        finger = { id: e.pointerId, x: e.clientX, y: e.clientY, before: this.month, scrub: false };
+        return;
+      }
       this.set(this.monthAt(e.clientX, e.target));
+    });
+    system.addEventListener('pointerup', (e) => {
+      if (!finger || finger.id !== e.pointerId) return;
+      const tap = !finger.scrub && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 8;
+      finger = undefined;
+      if (tap && (e.target as Element).closest?.('.stave__open')) this.set(this.monthAt(e.clientX, e.target));
+    });
+    system.addEventListener('pointercancel', (e) => {
+      if (!finger || finger.id !== e.pointerId) return;
+      const { before } = finger;
+      finger = undefined;
+      pressed = undefined;
+      if (this.month !== before) this.set(before);
     });
     system.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse') this.set(undefined);

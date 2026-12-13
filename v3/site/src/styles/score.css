@@ -662,6 +662,11 @@ html:has(.score--open) {
     position: absolute;
     inset: -1rem 0 -0.6rem;
   }
+  /* The open stave is short on a phone, so a fade of a share of its height was a few pixels: the
+     words passing under the held name were cut flat through a line. */
+  .stave__title::after {
+    height: max(1.25rem, calc(var(--open-h) * 0.04));
+  }
   /* Each stave's words are followed by the next stave at once. Held to the window's height, an
      opening left a third of a screen empty under shorter words, and the key above the first stave
      did the same. A landed stave is still whole between the rows (tests/pages.spec.ts). */

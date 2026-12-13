@@ -61,7 +61,7 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     </PageHead>
 
     {/* With forty cities the page is long, so it lists them first and each name jumps to its table (review, 2026-12-13). */}
-    <nav class="al-jump" aria-label="Cities on this page">
+    <nav class="al-jump" id="cities-here" aria-label="Cities on this page">
       <ul>
         {[...cities].sort((x, y) => x.c.name.localeCompare(y.c.name)).map(({ c }) => (
           <li><a href={`#${c.id}`}><span class="ul">{c.name}</span></a></li>
@@ -136,6 +136,7 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
                 </table>
               </div>
             </figure>
+            <p class="al-back"><a href="#cities-here"><span class="ul">Back to the cities</span></a></p>
           </div>
         </section>
       ))
@@ -261,6 +262,9 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
     padding: 0;
     list-style: none;
   }
+  .al-back {
+    display: none;
+  }
   /* A phone: each name is a finger's height. */
   @media (max-width: 44rem) {
     .al-jump ul {
@@ -270,6 +274,18 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
       display: inline-flex;
       align-items: center;
       min-height: 2.75rem;
+    }
+    /* Forty cities make a long page: each city's table ends with the way back to the list. */
+    .al-back {
+      display: block;
+      margin-top: var(--s-2);
+      font-size: var(--t-small);
+    }
+    .al-back a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      color: var(--fg);
     }
   }
 </style>

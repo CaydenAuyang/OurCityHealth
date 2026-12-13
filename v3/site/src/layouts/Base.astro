@@ -11,6 +11,7 @@ import wordmark from '../fonts/och-wordmark.woff2?url';
 import { site } from '../config/site';
 import { listedCities } from '../lib/data';
 import { fold } from '../lib/fold';
+import { COUNTRY_WORDS } from '../config/country-words';
 import Mark from '../components/Mark.astro';
 import { SITE_CARD } from '../lib/share';
 
@@ -45,7 +46,11 @@ const full = (c: (typeof cities)[number]) => c.issues.some((i) => i.news?.drawn 
 const sorted = [...cities].sort((a, b) => Number(full(b)) - Number(full(a)) || a.name.localeCompare(b.name));
 // What the city filter matches, folded as a visitor types it (lib/fold.ts): the name, then the name
 // in its own language and the country.
-const findKey = (c: (typeof cities)[number]) => [c.name, c.nameLocal?.text ?? '', c.country].map(fold).join('|');
+// The country's field also holds the words people type for it (config/country-words.ts).
+const findKey = (c: (typeof cities)[number]) => [c.name, c.nameLocal?.text ?? '', [c.country, ...(COUNTRY_WORDS[c.country] ?? [])].join(' ')].map(fold).join('|');
+// The list runs A to Z twice: the cities with news or search first, then those with official
+// figures alone. On a phone each run is named (styles/shell.css).
+const firstPlain = cities.some(full) ? sorted.findIndex((c) => !full(c)) : -1;
 const voicesOf = (c: (typeof cities)[number]) => ({
   official: c.issues.some((i) => i.official),
   news: c.issues.some((i) => i.news?.drawn),
@@ -181,9 +186,13 @@ const voicesOf = (c: (typeof cities)[number]) => ({
         <a class="foot__all label" href="#cities" aria-controls="cities-list" data-cities-all><span class="ul" data-cities-all-word>Show every city</span></a>
         <ul class="cities" id="cities-list" data-cities-list>
           {
-            sorted.map((c) => {
+            sorted.map((c, n) => {
               const v = voicesOf(c);
               return (
+                <>
+                {firstPlain > 0 && (n === 0 || n === firstPlain) && (
+                  <li class="cities__group label" data-cities-group>{n === 0 ? 'With news or search' : 'Official figures only'}</li>
+                )}
                 <li data-k={findKey(c)}>
                   <a href={`${base}/${c.id}/`} data-city={c.id}>
                     <span class="cities__name display">{c.name}</span>
@@ -200,6 +209,7 @@ const voicesOf = (c: (typeof cities)[number]) => ({
                     </span>
                   </a>
                 </li>
+                </>
               );
             })
           }

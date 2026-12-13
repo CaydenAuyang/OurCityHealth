@@ -122,8 +122,12 @@ button:focus-visible > .ul {
 .sound[hidden] {
   display: none;
 }
+/* The names of the list's two runs are for a phone, where the list is two narrow columns. */
+.cities__group {
+  display: none;
+}
 /* The sound switch in the footer is a finger's height, like the links above it. */
-.foot .sound {
+.foot .sound:not([hidden]) {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -443,6 +447,20 @@ button:focus-visible > .ul {
      again by the link (script), it stays folded at that address too. */
   .foot__cities:not(:target, .is-open, .is-unfolded, .is-finding) .cities,
   .foot__cities.is-folded:not(.is-open, .is-finding) .cities {
+    display: none;
+  }
+  /* The list runs A to Z twice, so each run is named. Not while finding: the matches are one list. */
+  /* One row tall, so the rows of the two columns stay level. */
+  .cities .cities__group {
+    display: flex;
+    align-items: flex-end;
+    height: calc(2.75rem + 1px);
+    break-after: avoid;
+    border-bottom: 0;
+    padding: 0 0 var(--s-2);
+    color: var(--fg-3);
+  }
+  .foot__cities.is-finding .cities__group {
     display: none;
   }
   .foot__cities.is-unfolded .foot__all {

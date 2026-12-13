@@ -370,6 +370,69 @@ test('/new-york/ on a phone: a finger on the open stave reads the month under it
   }
 });
 
+// A finger on the score is most often a scroll on its way past. A swipe that scrolls picks no month,
+// a tap on a row opens its stave with no month, and only a sideways drag (or a tap on the open stave)
+// picks one. Real swipes come through Chromium's own touch events.
+test('/new-york/ on a phone: a swipe that scrolls picks no month; a sideways drag on the open stave does', async ({ page, browserName }, info) => {
+  test.skip(info.project.name !== 'phone' || browserName !== 'chromium', 'real touch swipes come through Chromium only');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const cdp = await page.context().newCDPSession(page);
+  const picked = () => page.evaluate(() => { const c = document.querySelector<HTMLElement>('.score__chip'); return c && !c.hidden ? c.textContent!.trim() : ''; });
+  const land = async () => {
+    await page.evaluate(() => { const r = document.querySelectorAll('.stave__reading')[2]; r.scrollIntoView({ behavior: 'instant', block: 'start' }); });
+    await page.waitForTimeout(500);
+  };
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: y! }] });
+  const tried: string[] = [];
+  for (const fy of [0.95, 0.85, 0.7, 0.55, 0.4]) {
+    for (const fx of [0.2, 0.8]) {
+      await land();
+      const x = Math.round(393 * fx);
+      const y = Math.round(659 * fy);
+      const on = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el?.closest('.stave__plot') ? 'row' : el?.closest('.stave__open') ? 'open' : ''; }, [x, y]);
+      if (!on) continue;
+      tried.push(on);
+      const top = await page.evaluate(() => scrollY);
+      await touch('touchStart', x, y);
+      for (let k = 1; k <= 10; k++) {
+        await touch('touchMove', x + k * 0.4, Math.max(1, y - 20 * k));
+        await page.waitForTimeout(16);
+      }
+      await touch('touchEnd');
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => scrollY), `the swipe from ${fx},${fy} scrolled`).toBeGreaterThan(top);
+      expect(await picked(), `a swipe from ${fx},${fy} on the ${on} picked a month`).toBe('');
+    }
+  }
+  expect(tried).toContain('row');
+  expect(tried).toContain('open');
+  // A sideways drag along the open stave reads the months under the finger.
+  await land();
+  await page.waitForTimeout(500);
+  const open = (await page.locator('.score--open .stave').nth(2).locator('.stave__open .stave__field').boundingBox())!;
+  const cy = open.y + open.height / 2;
+  const x0 = open.x + open.width * 0.3;
+  expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.stave__open')), [x0, cy])).toBe(true);
+  await touch('touchStart', x0, cy);
+  for (let k = 1; k <= 8; k++) {
+    await touch('touchMove', x0 + open.width * k * 0.05, cy);
+    await page.waitForTimeout(16);
+  }
+  expect(await picked()).not.toBe('');
+  await touch('touchEnd');
+  expect(await picked()).not.toBe('');
+  // A tap on a row opens its stave, and picks no month.
+  await page.reload({ waitUntil: 'networkidle' });
+  await land();
+  const row = page.locator('.score--open .stave').nth(6).locator('.stave__plot');
+  const box = (await row.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width * 0.5, box.y + box.height / 2);
+  await expect(page.locator('.score--open .stave').nth(6)).toHaveClass(/is-active/);
+  expect(await picked()).toBe('');
+});
+
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
 test.describe('official figures only', () => {
@@ -1683,11 +1746,11 @@ test.describe('shell', () => {
     await expect(panel).toHaveClass(/is-open/);
     const q = page.locator('[data-cities-q]');
     await q.fill('par');
-    await expect(page.locator('#cities-list li:not([hidden])')).not.toHaveCount(CITY_COUNT);
+    await expect(page.locator('#cities-list li[data-k]:not([hidden])')).not.toHaveCount(CITY_COUNT);
     await q.press('Escape');
     await expect(q).toHaveValue('');
     await expect(panel).toHaveClass(/is-open/);
-    await expect(page.locator('#cities-list li:not([hidden])')).toHaveCount(CITY_COUNT);
+    await expect(page.locator('#cities-list li[data-k]:not([hidden])')).toHaveCount(CITY_COUNT);
     await q.press('Escape');
     await expect(panel).not.toHaveClass(/is-open/);
     await expect(panel).not.toHaveClass(/is-finding/);
@@ -1702,6 +1765,132 @@ test.describe('shell', () => {
     await expect(page.locator('[data-cities-all]')).toBeHidden();
     await page.locator('#cities-list').scrollIntoViewIfNeeded();
     await expect(page.locator('#cities-list')).toBeVisible();
+  });
+
+  // The words people type for a country find its cities (config/country-words.ts), and the list's
+  // two A to Z runs are named on a phone.
+  test('on a phone the find field knows a country by the words people type, and the list names its two runs', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    const of = (name: string) => (CITIES as unknown as { id: string; country: { name: string } }[]).filter((c) => c.country.name === name && listed(c as never)).map((c) => `/${c.id}/`);
+    await page.goto('/limits/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li[data-k]:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')).sort());
+    for (const [typed, country] of [['turkey', 'Turkiye'], ['uk', 'United Kingdom'], ['usa', 'United States'], ['russia', 'Russian Federation']] as const) {
+      const want = of(country);
+      if (!want.length) continue;
+      await q.fill(typed);
+      const got = await shown();
+      for (const w of want) expect(got, `"${typed}" finds ${w}`).toContain(w);
+    }
+    // While finding, the matches are one list with no run names.
+    await expect(page.locator('#cities-list .cities__group:visible')).toHaveCount(0);
+    await q.fill('');
+    // Focus on the field has already unfolded the list.
+    await expect(page.locator('[data-cities-all]')).toHaveAttribute('aria-expanded', 'true');
+    const groups = page.locator('#cities-list .cities__group');
+    if ((await groups.count()) > 0) {
+      await expect(groups).toHaveCount(2);
+      await expect(groups.first()).toBeVisible();
+      await expect(groups.first()).toHaveText('With news or search');
+      await expect(groups.nth(1)).toHaveText('Official figures only');
+    }
+  });
+
+  test('on a phone the footer field rises above where the keyboard opens, and the index over the page brings both columns in together', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    // The field near the foot of the screen, where a keyboard would cover what it finds.
+    await q.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 20));
+    await q.focus();
+    await page.waitForTimeout(1200);
+    const top = await q.evaluate((el) => el.getBoundingClientRect().top / innerHeight);
+    expect(top).toBeLessThan(0.3);
+    await q.blur();
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-cities-open]').first().click();
+    await expect(page.locator('#cities')).toHaveClass(/is-open/);
+    // Names side by side wait about the same time: their delay follows the row on the screen, not the
+    // place in the list (the second column's names waited for the whole first column).
+    const rows = await page.locator('#cities-list li').evaluateAll((els) => els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().top < innerHeight).map((el) => ({ left: el.getBoundingClientRect().left, wait: parseFloat(getComputedStyle(el).animationDelay) })));
+    const left = Math.min(...rows.map((r) => r.left));
+    const right = rows.filter((r) => r.left > left + 50);
+    expect(right.length).toBeGreaterThan(0);
+    expect(Math.min(...right.map((r) => r.wait))).toBeLessThan(0.3);
+    expect(Math.max(...right.map((r) => r.wait))).toBeLessThanOrEqual(Math.max(...rows.filter((r) => r.left <= left + 50).map((r) => r.wait)) + 0.05);
+  });
+
+  test('on a phone Status keeps its column names in view and its first column in place, with finger-height rows', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/status/');
+    const again = page.locator('.st-table .st-again');
+    expect(await again.count()).toBeGreaterThan(0);
+    await expect(again.first()).toBeVisible();
+    await expect(again.first()).toHaveAttribute('aria-hidden', 'true');
+    // The repeated names are the header's own.
+    const head = await page.locator('.st-table thead th').allInnerTexts();
+    const rep = await again.first().locator('td').allInnerTexts();
+    expect(rep.slice(1)).toEqual(head.slice(1));
+    const corner = page.locator('.st-table thead th').first();
+    const before = (await corner.boundingBox())!.x;
+    await page.locator('.st-scroll').evaluate((el) => (el.scrollLeft = 200));
+    expect(Math.abs((await corner.boundingBox())!.x - before)).toBeLessThan(1);
+    const tall = await page.locator('.st-table tbody th[scope="row"] a').evaluateAll((els) => els.slice(0, 20).map((el) => el.getBoundingClientRect().height));
+    for (const h of tall) expect(h).toBeGreaterThanOrEqual(44);
+  });
+
+  test('on a phone Find starts its list of countries just under the field', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    for (const [w, h] of [[320, 460], [393, 659], [430, 739]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/find/', { waitUntil: 'networkidle' });
+      const gap = await page.evaluate(() => document.querySelector('.dir__h')!.getBoundingClientRect().top - document.querySelector('[data-find-q]')!.getBoundingClientRect().bottom);
+      expect(gap, `${w} by ${h}`).toBeLessThan(120);
+    }
+  });
+
+  test('on a phone each city on Alignment ends with the way back to the list of cities', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/alignment/');
+    const back = page.locator('.al-back a');
+    expect(await back.count()).toBe(await page.locator('section.pg-block[id] .al-table').count());
+    await expect(back.first()).toHaveAttribute('href', '#cities-here');
+    await expect(page.locator('#cities-here')).toHaveCount(1);
+    await back.nth(3).scrollIntoViewIfNeeded();
+    expect((await back.nth(3).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await back.nth(3).click();
+    await expect(page.locator('#cities-here')).toBeInViewport();
+  });
+
+  test('on a phone a city page\'s short answers read as one line of words each, and the held name fades what passes under it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    for (const path of ['/paris/', '/new-york/']) {
+      await page.goto(path);
+      // Every wrapped line of a link starts at the link's own left edge: the words are not split
+      // into columns.
+      const split = await page.locator('.colophon__links a').evaluateAll((els) =>
+        els.flatMap((a) => {
+          const left = a.getBoundingClientRect().left;
+          const r = document.createRange();
+          r.selectNodeContents(a);
+          const lines = new Map<number, number>();
+          for (const b of r.getClientRects()) lines.set(Math.round(b.top), Math.min(lines.get(Math.round(b.top)) ?? Infinity, b.left));
+          return [...lines.values()].filter((x) => x - left > 2).length ? [a.textContent!.trim().slice(0, 40)] : [];
+        }),
+      );
+      expect(split, path).toEqual([]);
+    }
+    const fade = await page.locator('.score--open .stave__title').first().evaluate((el) => parseFloat(getComputedStyle(el, '::after').height));
+    expect(fade).toBeGreaterThanOrEqual(19.5);
+  });
+
+  test('without script the sound switch is not shown', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/new-york/');
+    await expect(page.locator('.foot .sound')).toBeHidden();
+    await context.close();
   });
 
   // Both states: in preview every city has a page; once the gates are frozen a city with nothing
