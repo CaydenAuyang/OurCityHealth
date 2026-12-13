@@ -1239,3 +1239,19 @@ def test_the_estimate_counts_the_questions_at_their_real_size():
     for name in ("Lviv", "Saint Petersburg", "Ciudad Juárez"):
         sent = json.dumps(jev.questions(name, J["options"], J["tones"], book), ensure_ascii=False)
         assert J["question_tokens"] >= len(sent) / J["chars_per_token"]
+
+
+def test_the_pilot_fetch_does_not_run_until_the_fetcher_reads_robots(tmp_path, monkeypatch):
+    # Decided 2026-12-13: the pilot's pages are read only by a fetcher that asks each site's
+    # robots.txt first. That check is a separate change with its own break and security
+    # pass. Until it is in, the step stops before any page is asked for.
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    item = {"item_id": "a", "city": "lviv", "url": "https://news.example/a", "pdate": "2026-01-01"}
+    _jsonl(tmp_path / "items_B.jsonl", [item])
+    _jsonl(tmp_path / "items_C.jsonl", [])
+    asked = []
+    monkeypatch.setattr(F, "fetch_all", lambda *a, **k: asked.append(a) or 0)
+    with pytest.raises(SystemExit, match=r"robots\.txt.*[Nn]othing was fetched"):
+        run_jev.step_jev_fetch(types.SimpleNamespace(workers=1))
+    assert asked == []
+    assert not (tmp_path / "pages_full.jsonl").exists()
