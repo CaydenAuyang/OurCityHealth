@@ -66,6 +66,26 @@ def _norm(text: str) -> str:
     return "".join(out)
 
 
+def _as_served(path: str) -> str:
+    """``path`` (a path and query in the one spelling of ``_norm``) as most servers read it
+    before they look for the page: an escaped slash as a slash (nginx does; a server that
+    does not finds no page there), a run of slashes as one slash, and every ``.`` and ``..``
+    step taken. The query is left as it is."""
+    path, mark, query = path.partition("?")
+    path = path.replace("%2F", "/")
+    steps: list[str] = []
+    for step in path.split("/"):
+        if step == "..":
+            if steps:
+                steps.pop()
+        elif step and step != ".":
+            steps.append(step)
+    served = "/" + "/".join(steps)
+    if served != "/" and path.endswith(("/", "/.", "/..")):
+        served += "/"
+    return served + mark + query
+
+
 def target(url: str) -> str:
     """The part of ``url`` a robots.txt rule is matched against: the path and the query."""
     parts = urllib.parse.urlsplit(url)
@@ -164,8 +184,16 @@ class Rules:
         self.delay: float = max(delays) if delays else 0.0
 
     def allows(self, path: str) -> bool:
-        """Whether the rules let this crawler read ``path`` (path and query of an address)."""
+        """Whether the rules let this crawler read ``path`` (path and query of an address).
+        The fetcher sends an address as it is written, and a server takes its ``.`` and ``..``
+        steps and reads a run of slashes as one before it looks for the page. So the path has
+        to be allowed both as written and as a server reads it: ``/a/../private/x`` is not
+        asked for where ``/private`` is disallowed."""
         path = _norm(path)
+        served = _as_served(path)
+        return self._allows(path) and (served == path or self._allows(served))
+
+    def _allows(self, path: str) -> bool:
         allow = disallow = -1
         for is_allow, pattern in self.rules:
             if len(pattern) > (allow if is_allow else disallow) and _matches(path, pattern):
@@ -243,6 +271,16 @@ class Robots:
         if found is None:
             return None  # not an address the fetcher asks at all; its own check says so
         rules = self._for(found, step)
+        if rules == _OFF_LIMITS and fetch.allowed(url):
+            # The site could not be asked at all when its robots.txt was tried, and this
+            # address can be asked now: the name did not resolve for a moment. Its rules were
+            # never read, so they are read now, before the page.
+            with self._lock:
+                if self._rules.get(found) == _OFF_LIMITS:
+                    del self._rules[found]
+            rules = self._for(found, step)
+            if rules == _OFF_LIMITS:
+                return UNREADABLE  # gone again while they were read: unknown, so do not ask
         if rules == _OFF_LIMITS:
             return None
         if rules == _UNKNOWN:

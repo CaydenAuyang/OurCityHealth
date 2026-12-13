@@ -532,6 +532,25 @@ Decided on 2026-12-13 by the coordinator under Cayden's autonomy rule, his to re
 - Whether `news fetch` and `news publishers` should honor robots.txt too.
 - The 30-second limit. A lower one skips more sites and ends sooner.
 
+### 2026-12-13: What the break pass changed in the robots.txt fetch
+
+A thread that built none of it ran the fetch against made-up sites: the matcher against a second implementation on 300,000 random cases and the RFC's own examples, files written to be slow, redirects to private and odd addresses on real local servers, a run stopped halfway and run again, and 20,000 items on 2,500 sites. The full list is in the pull request. Five things changed, each with a test that failed first.
+
+- **A name that did not resolve for a moment does not cost a site its rules.** When a site's name could not be looked up at the moment its robots.txt was tried, the site was remembered for the whole run as one the fetcher does not ask, and its pages were left to the fetcher's own check. A moment later the name resolved, and the pages were read without any rules. Now, when a page of such a site can be asked after all, its robots.txt is read first. If the rules still cannot be read the page is skipped as `robots_unreachable` and tried on the next run.
+- **A page in flight when a run stops keeps its row.** The pages file was closed before the workers had ended, so a worker that finished its page after Ctrl-C or a fault could not write the row. The page had been asked for, and the next run asked for it again. The file is now closed after the workers end.
+- **A host name the two IDNA standards read differently is not asked.** Python writes a name outside ASCII by the 2003 standard, and registries use the 2008 one. For names with a sharp s, a final sigma or one of the two joiner characters the two give different names (`straße.example` becomes `strasse.example`, which can be somebody else's site), so the robots.txt and the page would be asked of the wrong site. Such an address is not asked at all. This check sits in the fetcher's own address check, so it also holds for `news fetch` and `news publishers`; no outlet in the committed panels has such a name, or any name outside ASCII.
+- **A robots.txt is read as UTF-8.** The file was decoded as its server labeled it. A server that labels every text file with an older charset turned a rule written in Cyrillic or Chinese into other letters, the rule matched nothing, and the disallowed page was asked for. The standard says the file is UTF-8, so it is read as UTF-8 whenever it is valid UTF-8, and like any page only when it is not.
+- **A path a server reads as a disallowed one is not asked.** The fetcher sends an address as it is written, and a server takes `.` and `..` steps, reads a run of slashes as one, and (nginx) reads an escaped slash as a slash before it looks for the page. `/a/../private/x` was asked for where `/private` is disallowed. A path now has to be allowed both as written and as a server reads it. This is stricter than the RFC in one place, on purpose: the RFC treats `%2F` and `/` as different, so `/a%2Fb` is allowed by a rule against `/a/b`, and here it is not asked. It can only mean fewer pages asked, never more.
+
+Still open:
+
+- The first fix leaves one lookup's width: a name that fails when the rules are checked and resolves an instant later, at the page's own check, is still read without rules.
+- The Internet Archive's copies are served from `web.archive.org`, which this project's cloud environment cannot reach (the connection is reset). In a cloud run the Archive's rules are therefore unreadable and no Archive copy is read, so a page its own site does not serve is settled as not readable. The Mac reads those copies. The pilot's readable share will be lower from the cloud for this reason too, and the report's counts do not show it apart from other unreadable pages.
+- `jev-report` counts a page skipped as `robots_unreachable` as tried, although the next `jev-fetch` asks for it again. A report written between two fetches undercounts what can still be read.
+- A robots.txt that redirects to another path is decoded like a page, by its server's label. Path parameters (`;`) and backslashes are matched as written.
+- Not exercised: a real site (the pass asked only `archive.org/robots.txt`, once), https on the direct path (the local servers spoke http), the Mac's working files. Why addresses stored with escapes were readable less often in the news thread's count (53.7% against 64.7%) is not explained by anything found here: such an address is sent exactly as stored.
+- As before this change, and left: `jev-fetch` stops with a raw error on a pages file row that is not JSON or has no `item_id`, and on an item with no publication date.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).

@@ -70,6 +70,11 @@ NOT_PAGE_ENCODINGS = frozenset(
 # Chinese, Japanese and Korean text has no spaces between words. Two characters count as
 # one word, so an opening is about 180 characters and a paragraph needs 12 or more.
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
+# Characters that Python's host-name encoding (the IDNA standard of 2003) turns into another
+# name than the one registries use today (the standard of 2008): sharp s becomes "ss", a final
+# sigma becomes a plain one, and the two joiners vanish. A request for such a name would go to
+# whoever holds the other name, so it is not made.
+NAME_READ_TWO_WAYS = frozenset("\u00df\u03c2\u200c\u200d")
 
 
 def units(text: str) -> float:
@@ -210,6 +215,8 @@ def plain_parts(url: str) -> urllib.parse.SplitResult | None:
     # host part that is not a plain name.
     if any(ch in "%@\\" or ch.isspace() for ch in parts.netloc):
         return None
+    if any(ch in NAME_READ_TWO_WAYS for ch in host):
+        return None
     return parts
 
 
@@ -313,11 +320,25 @@ def _get(url: str, timeout: float, opener=_OPENER) -> tuple[int, str, str | None
                 if not chunk:
                     break
                 raw += chunk
-            return r.status, decode(bytes(raw), r.headers.get_content_charset()), None
+            return r.status, _text(url, bytes(raw), r.headers.get_content_charset()), None
     except urllib.error.HTTPError as e:
         return e.code, "", _points_to(url, e)
     except Exception:
         return 0, "", None
+
+
+def _text(url: str, raw: bytes, header_charset: str | None) -> str:
+    """The text of an answer. A robots.txt is UTF-8 by its standard (RFC 9309), so it is read
+    as UTF-8 when it is UTF-8, whatever its server or a line in it calls it: a server that
+    labels every text file with an older charset would turn a rule written in letters outside
+    ASCII into other letters. A file that is not UTF-8 is read like any page."""
+    if urllib.parse.urlsplit(url).path == "/robots.txt":
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError as e:
+            if len(raw) >= MAX_BYTES and e.start >= len(raw) - 3:
+                return raw[: e.start].decode("utf-8")  # the size limit cut a character in two
+    return decode(raw, header_charset)
 
 
 def _points_to(url: str, answer: urllib.error.HTTPError) -> str | None:
@@ -374,7 +395,10 @@ def ascii_url(url: str) -> str:
         parts = urllib.parse.urlsplit(url)
         netloc = parts.netloc
         if not netloc.isascii():
-            host = (parts.hostname or "").encode("idna").decode("ascii")
+            name = parts.hostname or ""
+            if any(ch in NAME_READ_TWO_WAYS for ch in name):
+                return url  # refused as written (``plain_parts``), not sent to another name
+            host = name.encode("idna").decode("ascii")
             if not host or "@" in netloc:
                 return url
             netloc = host + (f":{parts.port}" if parts.port is not None else "")
@@ -602,7 +626,10 @@ def fetch_all(
             raise
         return done
 
-    with cf.ThreadPoolExecutor(max_workers=workers) as ex, out.open("a", encoding="utf-8") as fh:
+    # The file is opened before the workers start and closed after they end. When a run stops,
+    # each worker finishes the page it has in flight, and that row is still written: the page
+    # was asked for, so the next run must not ask for it again.
+    with out.open("a", encoding="utf-8") as fh, cf.ThreadPoolExecutor(max_workers=workers) as ex:
         try:
             for part in cf.as_completed([ex.submit(drain, q, fh) for q in queues.values()]):
                 n += part.result()
