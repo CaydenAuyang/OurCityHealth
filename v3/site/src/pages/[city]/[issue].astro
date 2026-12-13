@@ -655,6 +655,11 @@ const whyNews = `${base}/limits/#about-the-city`;
     padding: 0 var(--gutter) var(--s-9);
     --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
   }
+  @media (max-width: 44rem) {
+    .issue {
+      padding-bottom: var(--s-7);
+    }
+  }
   /* The first screen: where you are, what is measured, its line, and what the line reads now. */
   .ihead {
     display: grid;
