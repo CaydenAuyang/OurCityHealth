@@ -2381,3 +2381,18 @@ def test_melbourne_area_names_its_issue_poor_outlets():
     path = Path(__file__).resolve().parents[2] / "data" / "news" / "melbourne.json"
     doc = json.loads(path.read_text())
     assert doc["area"]["name"] == "14 local outlets, 7 of which rarely cover any of the nine issues"
+
+
+# -- break pass on the panel's name ------------------------------------------------------------
+def test_area_name_counts_the_issues_it_is_given():
+    """The number of issues in the name is worked out from the issues the build tracks for news,
+    not typed: with eight issues it says eight."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    eight = [i["id"] for i in config.issues()][:8]
+    assert B.panel_area_name(panel, counts, eight) == (
+        "5 local outlets, 1 of which rarely covers any of the eight issues"
+    )
