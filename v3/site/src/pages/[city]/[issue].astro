@@ -32,33 +32,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const o = issue.official;
 // The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
 const titleT = o ? o.titleT : issue.officialMissing?.title;
-// A city with official figures only has no news or search voice to speak of, so its pages do not speak of them.
-const alone = !issue.news && !issue.search;
-// In a city shown for its news alone, a page is voiced by that one voice: it gives the head its
-// reading (the same measure as the line), and the page is named for it.
-const loneKind = city.attentionOnly && !!issue.news !== !!issue.search ? (issue.news ? 'news' : 'search') : undefined;
-const lone = loneKind && issue[loneKind]?.drawn ? issue[loneKind] : undefined;
-const loneReading = lone && attentionReading(lone, issue.about);
-// A city with no official figures that has both news and search (Saint Petersburg, 2026-12-13): its pages
-// set the two voices side by side, as any city's page does where the official figure is missing, each
-// saying for itself whether it is shown and why not.
-const both = city.attentionOnly && !!issue.news && !!issue.search;
-const drawnKinds = (['news', 'search'] as const).filter((k) => issue[k]?.drawn);
+const kinds = ['news', 'search'] as const;
+const drawnKinds = kinds.filter((k) => issue[k]?.drawn);
 const drawnAny = drawnKinds.length > 0;
-// Such a page is named for the voices it draws and promises no other, as a page voiced by one voice is.
-const oneOfBoth = both && drawnKinds.length === 1 ? drawnKinds[0] : undefined;
+const noOfficial = !o && !issue.officialMissing;
+// A city with official figures only has no news or search voice to speak of, so its pages do not speak of them.
+// Nor does a page with no official figure that draws no voice in a city that has official figures: it is
+// the plain page "No official figures for … yet", as it was before search was staged (review, 2026-12-13).
+const alone = (!issue.news && !issue.search) || (noOfficial && !city.attentionOnly && !drawnAny);
+// With no official figure, a page that draws one voice is voiced by it, in every city: it gives the head its
+// reading (the same measure as the line), and the page is named for it and promises no other voice.
+const loneKind = noOfficial && drawnKinds.length === 1 ? drawnKinds[0] : undefined;
+const lone = loneKind ? issue[loneKind] : undefined;
+const loneReading = lone && attentionReading(lone, issue.about);
 const inVoice = (k: 'news' | 'search') => (k === 'news' ? 'the news' : 'search');
-// Nothing to show for this issue in such a city: the page is its head alone, as an issue with no figures is in any city.
-const bare = city.attentionOnly && !lone && !both;
+// In a city with no official figures, a page that draws nothing is its head alone: one sentence for each
+// voice that is not shown, with its cause, as an issue with no figures is in any city.
+const bare = city.attentionOnly && noOfficial && !drawnAny;
+const bareKinds = bare ? kinds.filter((k) => issue[k]) : [];
 // A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
-const title = titleT?.text ?? (alone || bare || (both && !drawnAny) ? issue.name : lone ? `${issue.name} in ${inVoice(lone.kind)}` : oneOfBoth ? `${issue.name} in ${inVoice(oneOfBoth)}` : `${issue.name} in the news and in search`);
+const title = titleT?.text ?? (alone || bare ? issue.name : lone ? `${issue.name} in ${inVoice(lone.kind)}` : `${issue.name} in the news and in search`);
 // What a search result or a shared link says of the page. A page that draws nothing promises no figures.
 const about = bare
-  ? `${issue.name} in ${city.name}: ${loneKind === 'news' ? 'news about it is not shown here' : loneKind === 'search' ? 'searches about it are not shown here' : 'no figures are shown here yet'}.`
-  : both
-  ? `${issue.name} in ${city.name}: ${oneOfBoth === 'news' ? 'how much of the local news was about it, month by month; searches about it are not shown here' : oneOfBoth === 'search' ? 'how much people searched about it, month by month; news about it is not shown here' : drawnAny ? 'how much of the local news was about it and how much people searched about it, month by month' : 'news and searches about it are not shown here'}.`
-  : city.attentionOnly
-  ? `${issue.name} in ${city.name}: ${loneKind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
+  ? `${issue.name} in ${city.name}: ${bareKinds.length === 1 ? (bareKinds[0] === 'news' ? 'news about it is not shown here' : 'searches about it are not shown here') : bareKinds.length ? 'news and searches about it are not shown here' : 'no figures are shown here yet'}.`
+  : noOfficial && !drawnAny
+  ? `${issue.name} in ${city.name}: no figures are shown here yet.`
+  : lone
+  ? `${issue.name} in ${city.name}: ${lone.kind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
+  : noOfficial
+  ? `${issue.name} in ${city.name}: how much of the local news was about it and how much people searched about it, month by month.`
   : `${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`;
 const host = (link: string) => new URL(link).hostname.replace(/^www\./, '');
 // Source links as stored. Some carry a note after the address. Each gets a label that tells
@@ -211,23 +213,29 @@ const whyNews = `${base}/limits/#about-the-city`;
                 </div>
                 <div class="how__rest">
                   <p class="how__more">
-                    <a href="#src-h"><span class="ul">The outlets counted</span></a>{' '}
+                    <a href="#src-h"><span class="ul">{lone.kind === 'news' ? 'The outlets counted' : 'Where the searches come from'}</span></a>{' '}
                     <button type="button" class="turn__go" data-turn-go hidden><span class="ul">Back to the figure</span></button>
                   </p>
                 </div>
               </div>
             </Turn>
-          ) : bare && loneKind ? (
-            // The city is shown for one voice and this issue's line did not pass a check: the page is this one sentence, with the cause
-            // and a way to where the check is described. The way back to the city is the crumb above the title.
-            <p class="say say--none" data-bare>
-              {loneKind === 'news' ? 'News about' : 'Searches about'} {issue.about} {loneKind === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[loneKind]?.why}{' '}
-              <a href={`${base}/methods/#${loneKind}-checks`} data-bare-check><span class="ul">How {loneKind === 'news' ? 'news is' : 'searches are'} checked</span></a>.
-            </p>
+          ) : bare && bareKinds.length > 0 ? (
+            // The city has no official figures and this issue's lines did not pass a check: the page is a sentence for
+            // each voice, with the cause and a way to where the check is described. The way back is the crumb above the title.
+            <>
+              {bareKinds.map((k) => (
+                <p class="say say--none" data-bare>
+                  {k === 'news' ? 'News about' : 'Searches about'} {issue.about} {k === 'news' ? 'is' : 'are'} not shown for {city.name}. {issue[k]?.why}{' '}
+                  <a href={`${base}/methods/#${k}-checks`} data-bare-check><span class="ul">How {k === 'news' ? 'news is' : 'searches are'} checked</span></a>.
+                </p>
+              ))}
+            </>
           ) : alone || city.attentionOnly ? (
             <p class="say say--none">
               No official figures for {issue.about} in {city.name} yet. <a href={`${base}/${city.id}/`}><span class="ul">Back to {city.name}</span></a>
             </p>
+          ) : issue.measured ? (
+            <p class="say say--none">No official figures for {issue.about} in {city.name} yet.</p>
           ) : (
             <p class="say say--none">No official measure. This issue is followed through attention only.</p>
           )
@@ -238,7 +246,7 @@ const whyNews = `${base}/limits/#about-the-city`;
     </header>
 
     {
-      attention.length > 0 && !lone && !bare && (
+      attention.length > 0 && !alone && !lone && !bare && (
         <section class="block block--first" aria-labelledby="att-h">
           <h2 id="att-h">Attention</h2>
           <div class="atts">

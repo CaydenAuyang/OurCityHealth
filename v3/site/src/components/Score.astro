@@ -181,7 +181,7 @@ const rows = issues.map(view);
                       </p>
                     ) : (
                       <p class="reading reading--none">
-                        <span class="reading__rest">{heard ? 'No official measure. This issue is followed through attention only.' : 'No figures for this issue here yet.'}</span>
+                        <span class="reading__rest">{heard ? (issue.measured ? 'No official figure for this issue here yet.' : 'No official measure. This issue is followed through attention only.') : 'No figures for this issue here yet.'}</span>
                       </p>
                     )
                   }

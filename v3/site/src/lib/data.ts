@@ -195,6 +195,8 @@ export interface IssueVM {
   official?: OfficialVM;
   /** The official indicator exists in the plan but has no values. */
   officialMissing?: { title: Text; why: Text };
+  /** The issue has an official measure in the plan (every issue but governance), here or in other cities. */
+  measured: boolean;
   news?: AttentionVM;
   search?: AttentionVM;
   gaps: GapVM[];
@@ -449,7 +451,7 @@ interface RawCities {
   cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null; gate?: { passes: boolean; checks: { id: string; passes: boolean; rule: string; measured?: unknown }[] } }> }[];
 }
 interface RawMethods {
-  issues: { id: string; name: string }[];
+  issues: { id: string; name: string; voices?: string[] }[];
   gates?: { news?: { frozen?: boolean } };
 }
 /** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month, and whether any story could be matched to a section of its publisher. */
@@ -632,7 +634,7 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     steady: 'The line does not read the same when only the outlets present in nearly every month are counted.',
     checks: 'This voice has not passed the publishing checks for this city.',
     labels: 'The labels for this issue did not pass our agreement check here.',
-    sparse: 'Too few searches for these terms in this area.',
+    sparse: 'These terms read zero in more than one month in ten over the whole Google Trends record, so no line is drawn.',
   };
   const why = whyKind && WHY[whyKind];
   const gates = 'methods.json';
@@ -757,6 +759,7 @@ export function loadCities(): CityVM[] {
         about: issueAbout[iss.id] ?? iss.name.toLowerCase(),
         official: shownOfficial,
         officialMissing: o.missing,
+        measured: (iss.voices ?? ['official']).includes('official'),
         news,
         search,
         gaps: issueGaps,

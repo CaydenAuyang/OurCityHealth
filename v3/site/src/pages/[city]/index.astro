@@ -37,6 +37,7 @@ const heard = [has.news && 'what local news covers', has.search && 'what people 
 // A city shown for its news alone has no official line anywhere: its page speaks of the voice it has.
 const told = [!city.attentionOnly && 'what official statistics say', ...heard].filter(Boolean) as string[];
 // What a stave is made of here, for the key: each voice with its own mark.
+const everyStaveBoth = staves.every((i) => i.news?.drawn && i.search?.drawn);
 const attentionVoices = [has.news && { id: 'news', words: 'local news' }, has.search && { id: 'search', words: 'what people search for' }].filter(Boolean) as { id: string; words: string }[];
 const freqs = new Set(staves.flatMap((i) => (i.official ? [i.official.frequency] : [])));
 const yearly = freqs.has('A');
@@ -72,7 +73,7 @@ const causeWords = (kind: string | undefined, many: boolean): string =>
     : kind === 'labels'
       ? `the labels for ${many ? 'them' : 'it'} did not pass our agreement check`
       : kind === 'sparse'
-        ? `too few people searched about ${many ? 'them' : 'it'} in this area`
+        ? `${many ? 'their' : 'its'} searches read zero in more than one month in ten over the whole Google Trends record`
         : `${loneVoice} about ${many ? 'them' : 'it'} did not pass a check in ${city.name}`;
 const NAMED = ['steady', 'labels', 'sparse'];
 const byCause: { kind?: string; issues: IssueVM[] }[] = [];
@@ -152,8 +153,18 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 {city.attentionOnly ? (
                   // No official figure here: a stave is the voice the city has, closed and open alike.
                   <>
-                    {staves.length === 1 ? 'It' : 'Each'} is {attentionVoices.length === 1 ? 'one line' : 'two lines'}:{' '}
-                    {attentionVoices.map((v, i) => (<>{i > 0 && ' and '}<i class={`mark mark--${v.id}`} aria-hidden="true" /> {v.words}</>))}.
+                    {attentionVoices.length === 1 || everyStaveBoth ? (
+                      <>
+                        {staves.length === 1 ? 'It' : 'Each'} is {attentionVoices.length === 1 ? 'one line' : 'two lines'}:{' '}
+                        {attentionVoices.map((v, i) => (<>{i > 0 && ' and '}<i class={`mark mark--${v.id}`} aria-hidden="true" /> {v.words}</>))}.
+                      </>
+                    ) : (
+                      // Saint Petersburg (review, 2026-12-13): its staves draw news, search or both, so the key says so.
+                      <>
+                        Each draws the voices that passed their checks here:{' '}
+                        {attentionVoices.map((v, i) => (<>{i > 0 && ', '}<i class={`mark mark--${v.id}`} aria-hidden="true" /> {v.words}</>))}, or both.
+                      </>
+                    )}
                   </>
                 ) : (
                   <>

@@ -357,19 +357,28 @@ test.describe('news that did not pass', () => {
 // then, the sentence would wrap again and jump a moment after the page loads (Lighthouse measured
 // it on a news-only issue page at 412 px). Its place is kept from the first layout.
 // A city with no official figures that has both news and search (Saint Petersburg after search was
-// staged, 2026-12-13) draws both on every issue page, side by side, and each says for itself whether it
-// is shown. Before the fix its pages showed neither: the page that speaks for one voice took the city as
-// having none.
+// staged, 2026-12-13) draws on each issue page the voices that passed there: both side by side, or one
+// in the one-voice head as in any city (design review, 2026-12-13). Before the first fix its pages
+// showed neither: the page that speaks for one voice took the city as having none.
 const BOTH_NO_OFFICIAL = CITIES.filter((c) => !c.voices.official.issues_with_data.length && c.voices.news.issues_with_data.length && c.voices.search.issues_with_data.length);
 for (const c of BOTH_NO_OFFICIAL) {
   test(`/${c.id}/ with news and search but no official figures draws both on its issue pages`, async ({ page }) => {
     for (const id of new Set([...c.voices.news.issues_published, ...c.voices.search.issues_published])) {
       await page.goto(`/${c.id}/${id}/`);
       await expect(page.locator('.ihead--bare'), id).toHaveCount(0);
-      await expect(page.locator('.att .mark--news'), id).toHaveCount(1);
-      await expect(page.locator('.att .mark--search'), id).toHaveCount(1);
-      await expect(page.locator('#news-how'), id).toHaveCount(1);
-      await expect(page.locator('#search-how'), id).toHaveCount(1);
+      const news = c.voices.news.issues_published.includes(id);
+      const search = c.voices.search.issues_published.includes(id);
+      if (news && search) {
+        await expect(page.locator('.att .mark--news'), id).toHaveCount(1);
+        await expect(page.locator('.att .mark--search'), id).toHaveCount(1);
+        await expect(page.locator('#news-how'), id).toHaveCount(1);
+        await expect(page.locator('#search-how'), id).toHaveCount(1);
+      } else {
+        const kind = news ? 'news' : 'search';
+        await expect(page.locator(`.ihead__says [data-lone="${kind}"]`), id).toHaveCount(1);
+        await expect(page.locator(`#${kind}-how`), id).toHaveCount(1);
+        await expect(page.locator('.att'), id).toHaveCount(0);
+      }
     }
   });
 }
@@ -381,7 +390,7 @@ for (const c of BOTH_NO_OFFICIAL) {
     for (const { id } of ISSUES) {
       const res = await page.goto(`/${c.id}/${id}/`);
       if (!res || res.status() === 404) continue;
-      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none)`).count()) > 0;
+      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none), .ihead__says [data-lone="${kind}"]`).count()) > 0;
       const news = await drawn('news');
       const search = await drawn('search');
       const h1 = (await text(page, 'h1')).toLowerCase();
@@ -473,7 +482,8 @@ test.describe('the checks on news are final', () => {
     const min: number = METHODS.gates.news.stable_panel.min_rolling_corr;
     const share: number = METHODS.gates.news.stable_panel.min_months_share;
     const cases = CITIES.filter((c) => c.voices.news.published && c.voices.official.issues_with_data.length).flatMap((c) =>
-      c.voices.news.issues_with_data.filter((id) => !c.voices.news.issues_published.includes(id) && cause(c, id) === 'steady' && typeof steadyOf(c, id)?.rolling_corr === 'number').map((id) => ({ c, id, st: steadyOf(c, id)! })),
+      // Pages with an official figure set the news row under it; a page without one that draws only search is voiced by search alone.
+      c.voices.news.issues_with_data.filter((id) => c.voices.official.issues_with_data.includes(id) && !c.voices.news.issues_published.includes(id) && cause(c, id) === 'steady' && typeof steadyOf(c, id)?.rolling_corr === 'number').map((id) => ({ c, id, st: steadyOf(c, id)! })),
     );
     expect(cases.length).toBeGreaterThan(0);
     // One page for each way the check can fail, as far as the data has them.
@@ -521,7 +531,9 @@ test.describe('the checks on news are final', () => {
 
       const id = c.voices.news.issues_published[0];
       await page.goto(`/${c.id}/${id}/`, { waitUntil: 'networkidle' });
-      const front = NEWS_ONLY.includes(c) ? page.locator('.ihead__says .say') : page.locator('.att', { has: page.locator('.mark--news') }).locator('.say');
+      // A page with no official figure that draws news alone is voiced by news, in any city.
+      const lone = !c.voices.official.issues_with_data.includes(id) && !c.voices.search.issues_published.includes(id);
+      const front = lone ? page.locator('.ihead__says .say') : page.locator('.att', { has: page.locator('.mark--news') }).locator('.say');
       await front.locator('[data-turn-go]').click();
       const how = await text(page, '#news-how');
       const total = formatNumber(v.sample.n_items, 0);
