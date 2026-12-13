@@ -13,7 +13,7 @@ python -m och_pipeline trace --site ../site/dist   # check the built site
 
 ## What is in v3/data/ today
 
-Hong Kong, New York and London, built from the published data of the fall 2026 study "Measuring What Matters" ([CaydenAuyang/measuring-what-matters](https://github.com/CaydenAuyang/measuring-what-matters)). No new data were pulled and no model was called. Every file says so in `provenance.basis: "study"`. Later threads replace these with fresh pulls and set `basis: "pipeline"`.
+Hong Kong, New York and London's official and search files are built from the published data of the fall 2026 study "Measuring What Matters" ([CaydenAuyang/measuring-what-matters](https://github.com/CaydenAuyang/measuring-what-matters)), and say so in `provenance.basis: "study"`. Three of those official files hold a series fetched again from its publisher (Hong Kong safety and education, New York economy); their note names it. Every other file's provenance says `basis: "pipeline"`: news and validation for every city, the other cities' official and search files, `alignment.json`, the gaps files, `baseline.json`, and `cities.json`, `methods.json` and `status.json`, which hold every city.
 
 Thread 4 added official data for 107 more cities (`basis: "pipeline"`): US series from BLS and EPA, UK series from ONS (through Nomis) and OHID, and Eurostat's city statistics for European and Turkish cities. These cities have official files and no news or search files yet. Every city in the gazetteer also has country values in `baseline.json` from the World Bank. Raw downloads are stored in `v3/pipeline/inputs/official/` with a hash of each; the method and what is still missing are in `v3/docs/feasibility/`.
 
