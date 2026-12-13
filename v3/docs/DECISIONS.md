@@ -1506,3 +1506,21 @@ The about-the-city sample has no story from kens5.com (San Antonio) or from the 
 - An official series that exists but is late (or fails a check once frozen) is said to exist: issue pages, the score's coda and the city page's "What each voice covers" no longer say "no official figures yet" or "Official statistics for …" when none is drawn.
 - Status lists the cities that have no page once the gates are frozen, with their late series, and `status.json`'s note no longer says the gates are not frozen once they are.
 - "Slightly" in a sentence is read off the figures as rounded on the page, the same as the question page's answer.
+
+### 2026-12-13: What the break pass changed in the launch fixes
+
+The fixes were built with the gates open and in a freeze rehearsal (top-level `frozen: true`, data and site rebuilt). Every issue page's title and description was compared with the voices the data files say are shown (1,179 pages with the gates open, 1,125 frozen; none differed), and every sentence the fixes add or change was read against the data in both states. Four things changed, each with a failing test first.
+
+- **The front door's story counts the staves its city's page draws.** The last step said "Nine staves like this one ... make New York's score", counted from the issue list. Once the gates are frozen New York's Education series fails its check and no voice draws that issue, so New York's page has eight staves. The story still said nine and drew an empty ninth row. It now builds its rows as the city page does: an issue with no line takes no row.
+- **A Governance page promises no official figure.** 47 Governance pages already said "No official figures for governance in ... yet", and the fixes added London's. Governance has no official measure in any city (`config/issues.yml`). Those pages now say "No official measure. This issue is followed through attention only, and neither news nor searches about it are shown for" the city.
+- **Outlets with no story in the checked sample are named for that, with no cause.** The pages said none of the outlet's pages "could be read". The validation file holds each outlet's count in the sample and not the reason for a zero, and the draw takes candidates in a seeded order, so a zero does not prove that every page was unreadable. The news thread measured the cause for kens5.com and the four Melbourne outlets. Nobody measured it for takungpao.com.hk, and the same sentence was printed on Hong Kong's pages. The pages now say "That sample holds no story from ...", and Limits says the check reads only pages that could be fetched, so the sample can hold no story from an outlet. On the two city pages the sentence ran on from "6 local outlets" with no full stop; it is now a sentence of its own.
+- **Two of the fixes' own tests held only with the gates open.** They chose their page by whether an official file exists. After the freeze Adana's series are all late, so its issue page is the one-sentence page of a city with no official figures, and Hong Kong's Safety page is the plain page, which does not speak of searches. Both tests would have failed on the commit that freezes the gates. They now read `status.json` and pass in both states.
+
+The longer "How we know" was measured on a 320 by 568 phone: Melbourne's is 14 lines and fits one screen with its two links (the same length as Tunis's, the known limit for a page voiced by news alone), San Antonio's is 16 lines and Hong Kong's 17 inside the Attention block, each on one screen.
+
+Still open:
+
+- An issue page that draws one voice, or none in a city with no official figures, does not mention an official series that exists and is late. The city page and Status do. After the freeze that is ten one-sentence pages (Antalya's Safety is one) and the search-only pages of cities such as Chicago.
+- "Every official series for the city is past its expected update" is said when any hidden series is late. No city today has a late series and a failed one with none shown. If a refresh makes one, the sentence is wrong for the failed series.
+- London's city page lists "Search: Google searches in England" under what each voice covers, while its search is not shown. These fixes did not touch it.
+- Whether takungpao.com.hk's pages could be read was not measured here; the pages no longer say.

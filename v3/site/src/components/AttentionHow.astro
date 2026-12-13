@@ -32,7 +32,8 @@ const aside = groups.filter((g) => !g.decides);
 // A retest of one issue replaces the first figure and is not the lowest of the language groups.
 const firstTest = !!a.kappa && a.kappa.ptr.endsWith('/kappa');
 const kappaN = a.kappa && { v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity' as const, decimals: 2 };
-// Outlets with no story in that sample: neither check covers them, and the page says so (DECISIONS.md, 2026-12-13).
+// Outlets with no story in that sample: neither check covers them, and the page says so. It says what the
+// validation file holds, the count, and gives no cause: the file has none (DECISIONS.md, 2026-12-13).
 const unread = a.kind === 'news' ? unsampledOutlets(city.id) : [];
 ---
 
@@ -62,7 +63,7 @@ const unread = a.kind === 'news' ? unsampledOutlets(city.id) : [];
       )}
       {unread.length > 0 && (
         <span data-unread>
-          {' '}No story from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))} could be read for that sample, so its checks, including whether the stories are about the city, do not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.
+          {' '}That sample holds no story from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))}, so its checks, including whether the stories are about the city, do not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.
         </span>
       )}
       {kappaN && (

@@ -22,11 +22,14 @@ const gaps = pick ? pick.i.gaps.filter((g) => pick.i[g.voice]?.drawn) : [];
 const pct = (t: number) => (pick ? ((t - pick.c.t0) / (pick.c.t1 - pick.c.t0)) * 100 : 0);
 // The last step sets this stave back among the city's others: the whole score, one row each.
 // A closed stave draws one line: the official figure, or the first voice where there is none.
+// An issue with no line to draw takes no row here, as on the city's own page, so the count in the
+// last step is the number of staves that page draws (break pass, 2026-12-13: once the gates are
+// frozen New York's Education has no line).
 const rows = pick
-  ? pick.c.issues.map((i, row) => {
-      const vs = scoreVoices(i, pick.c.t0, pick.c.t1);
-      return { i, row, line: vs.find((v) => v.id === 'official') ?? vs[0] };
-    })
+  ? pick.c.issues
+      .map((i) => ({ i, vs: scoreVoices(i, pick.c.t0, pick.c.t1) }))
+      .filter((r) => r.vs.length > 0)
+      .map((r, row) => ({ i: r.i, row, line: r.vs.find((v) => v.id === 'official') ?? r.vs[0] }))
   : [];
 const mine = rows.find((r) => r.i === pick?.i)?.row ?? 0;
 const steps = [

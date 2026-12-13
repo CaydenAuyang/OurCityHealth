@@ -290,7 +290,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                 // News was collected and failed a counted check: the status page marks it hidden, and this says which check.
                 <dd data-news-thin>Not shown. {thinNewsWords(city.name, city.newsThin)} <a href={`${base}/methods/#news-checks`}><span class="ul">How news is checked</span></a>.</dd>
               ) : (
-                <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}{city.areas.news && has.news && unread.length > 0 && (<span data-unread>{' '}The check that stories are about the city could read none from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))}, so it does not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.</span>)}</dd>
+                <dd>{city.areas.news ? <Traced t={city.areas.news} /> : 'No news figures for this city yet.'}{city.areas.news && has.news && unread.length > 0 && (<span data-unread>. The sample checked for whether stories are about the city holds none from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))}, so that check does not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.</span>)}</dd>
               )
             }
             <dt><i class="mark mark--search" aria-hidden="true" />Search</dt>

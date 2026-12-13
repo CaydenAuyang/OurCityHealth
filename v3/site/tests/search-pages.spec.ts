@@ -72,7 +72,7 @@ test('"followed through attention only" is said of issues with no official measu
 });
 
 test('an issue page with nothing to draw in a city with official figures is the plain page', async ({ page }) => {
-  const plain = PAGES.find(({ c, i }) => hasOfficialAnywhere(c.id) && i.voices.includes('official') && voice('search', c.id)?.categories?.[i.id] && !drawn('search', c.id, i.id) && !drawn('news', c.id, i.id));
+  const plain = PAGES.find(({ c, i }) => showsOfficial(c.id) && i.voices.includes('official') && voice('search', c.id)?.categories?.[i.id] && !drawn('search', c.id, i.id) && !drawn('news', c.id, i.id));
   expect(plain, 'a city with official figures and a hidden search set').toBeTruthy();
   const { c, i } = plain!;
   await page.goto(`/${c.id}/${i.id}/`);
@@ -80,8 +80,13 @@ test('an issue page with nothing to draw in a city with official figures is the 
   await expect(page.locator('.ihead__says')).toContainText(`No official figures for`);
   await expect(page.locator('#att-h')).toHaveCount(0);
 });
-function hasOfficialAnywhere(city: string) {
-  return ISSUES.some((i) => official(city, i.id));
+// The city shows an official figure on some issue. With the gates open a series that fails a check is
+// still drawn, with a note. Once they are frozen it is hidden, and a city whose every series is late
+// has no official figure to show (break pass, 2026-12-13: Adana after the freeze).
+function showsOfficial(city: string) {
+  const status = read('status.json');
+  const rows = Object.values((status.cities[city]?.official ?? {}) as Record<string, { published: boolean; freshness: unknown }>);
+  return rows.some((o) => (status.gates_frozen ? o.published : o.freshness != null));
 }
 
 test('no page says too few people searched: the hidden sets state the rule that hid them', async ({ request }) => {
@@ -95,10 +100,24 @@ test('no page says too few people searched: the hidden sets state the rule that 
     expect(t, c.id).not.toContain('too few people searched');
     expect(t, c.id).not.toContain('Too few searches');
   }
-  const s = voice('search', sparse[0].id);
-  const hidden = Object.entries(s.categories as Record<string, { sparse: boolean }>).find(([, x]) => x.sparse)![0];
-  const t = text(await (await request.get(`/${sparse[0].id}/${hidden}/`)).text());
-  expect(t).toContain('read zero in more than one month in ten over the whole Google Trends record');
+  // An issue page that says its searches are not shown gives the rule. The plain page, with nothing
+  // drawn in a city that shows official figures, does not speak of searches, so which pages say it
+  // changes when the gates are frozen and late official series hide (break pass, 2026-12-13).
+  // Where search as a whole is not shown for the city (London: its figures cover England), the page gives that cause instead.
+  let stated = 0;
+  for (const c of sparse.filter((x) => voice('search', x.id).published).slice(0, 12)) {
+    const s = voice('search', c.id);
+    for (const [issue, x] of Object.entries(s.categories as Record<string, { sparse: boolean }>)) {
+      if (!x.sparse) continue;
+      const res = await request.get(`/${c.id}/${issue}/`);
+      if (res.status() !== 200) continue;
+      const t = text(await res.text());
+      const rule = t.includes('read zero in more than one month in ten over the whole Google Trends record');
+      if (/Searches about [^.]* are not shown|Search Not shown/.test(t)) expect(rule, `${c.id}/${issue}`).toBe(true);
+      stated += Number(rule);
+    }
+  }
+  expect(stated).toBeGreaterThan(0);
 });
 
 test('the Status page dates searches by their newest download', async ({ page }) => {
@@ -161,7 +180,7 @@ test.describe('launch wording', () => {
       const missing = n.panel.outlets.filter((o: { id: string }) => !(by[o.id] > 0)).map((o: { name: string }) => o.name);
       const page = text(await (await request.get(`/${c.id}/`)).text());
       for (const name of missing) expect(page, c.id).toContain(name);
-      expect(page, c.id).toContain('could read none from');
+      expect(page, c.id).toContain('. The sample checked for whether stories are about the city holds none from');
     }
   });
 

@@ -60,7 +60,10 @@ const noOfficialWords =
     ? `The official figures for ${issue.about} in ${city.name} are past their expected update, so they are hidden until the next figure is collected.`
     : issue.officialHidden === 'failed'
       ? `The official figures for ${issue.about} in ${city.name} did not pass their checks, so they are not shown.`
-      : `No official figures for ${issue.about} in ${city.name} yet.`;
+      : !issue.measured
+        ? // Governance has no official measure in any city, so its page promises none (break pass, 2026-12-13).
+          `No official measure. This issue is followed through attention only${drawnAny ? '.' : `, and neither news nor searches about it are shown for ${city.name}.`}`
+        : `No official figures for ${issue.about} in ${city.name} yet.`;
 // It names only the voices the page draws (number audit B3).
 const shownWords = [o && 'the official figures', issue.news?.drawn && 'local news coverage', issue.search?.drawn && 'search interest'].filter(Boolean) as string[];
 const about = bare

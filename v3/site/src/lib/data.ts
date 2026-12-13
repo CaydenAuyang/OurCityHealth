@@ -832,7 +832,9 @@ export function loadCities(): CityVM[] {
  * The panel's outlets with no story in the checked sample (validation file sample.by_outlet), by
  * name with its pointer. The about-the-city check and the label check read only sampled stories,
  * so they do not cover these outlets; the city's pages say so (number audit F2: no page from
- * kens5.com or four Melbourne outlets could be read). Empty where the file does not list outlets.
+ * kens5.com or four Melbourne outlets could be read). The file holds each outlet's count and not
+ * the reason an outlet has none, so the pages give the count's meaning and no cause. Empty where
+ * the file does not list outlets.
  */
 export function unsampledOutlets(city: string): Text[] {
   const file = `news/${city}.json`;
