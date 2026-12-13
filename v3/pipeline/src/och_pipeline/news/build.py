@@ -309,6 +309,8 @@ def panel_area_name(panel: Sequence[Mapping], counts: Counts, issue_ids: Sequenc
     for (outlet, _month), c in counts.items():
         totals[outlet].update(c)
     issues = set(issue_ids)
+    if not issues:
+        return area  # nothing to compare an outlet's stories against
     n_issues = _COUNT_WORDS[len(issues)] if len(issues) < len(_COUNT_WORDS) else str(len(issues))
     poor = 0
     for o in panel:

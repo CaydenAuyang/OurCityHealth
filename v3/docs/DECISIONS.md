@@ -1527,14 +1527,16 @@ Three changes after the reviewer's rescore (`RESCORE.md` in the project files: t
 
 ### 2026-12-13: What the break pass changed in the panel's name
 
-The count in the name was worked out a second way from `inputs/news/counts.csv.gz` for the nine committed news files: Melbourne 7 of 14 (beat.com.au, sen.com.au, rrr.org.au, rsn.net.au, themusic.com.au, noise11.com, artshub.com.au, 93.9% to 99.2%), London 1 of 13 (londonist.com, 91.5%), no other city. Nearest outlets below the line: joy.org.au in Melbourne at 85.1% and theirishworld.com in London at 81.2%. No panel outlet in those files has fewer than 200 labeled stories. Two things changed.
+The count in the name was worked out a second way from `inputs/news/counts.csv.gz` for the nine committed news files: Melbourne 7 of 14 (beat.com.au, sen.com.au, rrr.org.au, rsn.net.au, themusic.com.au, noise11.com, artshub.com.au, 93.9% to 99.2%), London 1 of 13 (londonist.com, 91.5%), no other city. Nearest outlets below the line: joy.org.au in Melbourne at 85.1% and theirishworld.com in London at 81.2%. No panel outlet in those files has fewer than 200 labeled stories. Three things changed.
 
 - **The number of issues in the name is worked out.** The name ended "any of the nine issues" whatever issues the build was given. It now writes the number of issues the build tracks for news, in words, as the site writes its own small counts. Today's files are unchanged.
 - **The test on the committed files recomputes.** It read Melbourne's name as typed, "14 ... 7", so a refresh that changed Melbourne's counts would have failed it. It now works the count out from the kept counts for every committed news file.
+- **A name given no issues says nothing about them.** The function was then run on made-up panels: an empty panel, a panel with no counts, an outlet with no stories, an outlet that is not on the panel, a share of exactly 90% (named) and of 89.9% (not named), an outlet that is off the issues in one month and not overall (not named), thirteen issues ("13 issues"), and no issues at all. With no issues the name ended "rarely covers any of the no issues", wording the break pass's own change had made possible. It is now the plain name. The build always passes the issues it tracks for news, so no file changes.
 
 The site test that matches the stave's side line failed on the longer name for Melbourne; the news thread widened it. On a 320 px phone the name wraps to three lines inside the stave and nothing overflows.
 
 Still open:
 
 - An outlet counts as rarely covering the issues at 90% of its labeled stories, with no minimum number of stories. Every outlet in today's files has thousands. A panel outlet with a handful of labeled stories would be named on very little.
-- "1 local outlets" is what a one-outlet panel would be called. No committed file has one.
+- "1 local outlets" is what a one-outlet panel would be called, and "1 local outlets, 1 of which rarely covers ..." if that outlet is off the issues. The wording is older than this change. No committed file has such a panel, and news cannot publish with fewer than three outlets in every month.
+- An empty panel is named "0 local outlets". No committed file has one.
