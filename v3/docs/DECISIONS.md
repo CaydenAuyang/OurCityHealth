@@ -372,6 +372,27 @@ Still open:
 - The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
 - A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
 
+### 2026-12-12: Scoring groups the sample by the languages of the pool it is scored against
+
+The rescore after the panel review crashed on Madrid. The prune took out its English outlets, so its labeled pool has no English group any more (Spanish 51,219 items, other 688). Its validation sample, drawn before the prune, still carries 25 items marked with the English group. `news score` built groups from the pool but looped over the groups stored in the sample, so the English group had no pool to weight against and the run divided by zero.
+
+`news score` now groups each sample row by the group its language has in the pool being scored. Rows whose language fell below `min_language_items` fold into "other", as they would in a fresh draw. A city whose pool did not change scores exactly as before, which the new test checks. No gate or threshold changed. For the launch data Madrid was left unscored instead (it had no score after the first rescore, and it failed the about-city check before the prune); it is scored once this change is merged.
+
+### 2026-12-12: What the break pass changed in the score fix
+
+The fix was run against the code before it on nine made-up pulls (a pool nobody touched, Madrid's case with and without other small languages, a language that grew after the draw, sample rows missing from the labels, a city scored by name). A pool nobody touched scores the same to the last digit. Two things changed.
+
+- **A sample row has to be one of the labeled items.** The fix sends a row whose language is not in the pool at all to the small-language group. Such a row is not one of the city's labeled items (the sample and the labels are not from the same pull, or a label was lost). With a small-language group in the pool it was scored there, in one made-up pull 10 rows against 4 labeled items; with none the run still divided by zero. `news score` now leaves such a city out and names it, as it does a city whose coding is unfinished, and stops when the city was named with `--cities`. A city left out has no score, so its news cannot publish.
+- **The validation file's headline figures come from a group that decides.** `validation/<city>.json` takes its overall agreement and its per-issue counts from the language group with the most sample rows. The small-language group never decides, and it can hold the most rows once a pruned language's rows are counted in it: Riga's holds 287 rows against 301 for each of its two languages, so about 15 folded rows would do it. The file now takes the largest group among those that decide, and its note says "among the languages that decide" when a group that does not decide is the larger one. The technical methods page prints that overall agreement and the note for every city with a validation file, so a group that does not decide would have supplied a published figure. None of the 87 scored cities changes: in every one the largest group already decides.
+
+Two checks were added that pass on the fix as written: a pruned language's rows are all scored in the small-language group, and a language that has grown into its own group since the draw decides on the rows it has, so an issue it has no row for does not pass and the city cannot publish on a language nobody sampled.
+
+Still open:
+
+- The public audit sample (`inputs/news/audit_sample.csv`) gives each row the language group it was drawn in. A folded row reads `eng` there while the scores count it in `other`.
+- The location-rule pilot (`news pilot`, on its own branch) groups the sample the old way and stops on Madrid the same way. It is fixed on that branch before the pilot is run again.
+- The fix has not been run on the Mac's real files here. The made-up pulls stand in for them.
+
 ## Thread 7: alignment and gaps
 
 The method, with the made-up-series results, is in `ALIGNMENT.md` and `alignment/calibration.md`. This is the list. Every decision here was made before any alignment figure or gap flag was computed on v3 data, and the thresholds were committed first (`v3/pipeline/config/thresholds.yml`).
