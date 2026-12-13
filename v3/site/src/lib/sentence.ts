@@ -134,7 +134,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (before) {
       if (roundHalfAway(d.v, dec) === roundHalfAway(before.v, dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
       else {
-        const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
+        // Read off the figures as the page rounds them, as the question page's answer is (number audit F10).
+        const slight = direction(roundHalfAway(d.v, dec), roundHalfAway(before.v, dec)) === 'same' ? ' slightly' : '';
         // Where no rise or fall is called, the two figures stand side by side with no direction word.
         if (neutral) rest.push(', against ', avg(before), ' the year before', unpublished(before));
         else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before', unpublished(before));
@@ -158,7 +159,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   if (k.yearAgo && !cut) {
     if (roundHalfAway(k.latest.v, dec) === roundHalfAway(k.yearAgo.v, dec) && !neutral) rest.push(`, the same as${earlier}`);
     else {
-      const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
+      // Read off the figures as the page rounds them, as the question page's answer is (number audit F10).
+      const slight = direction(roundHalfAway(k.latest.v, dec), roundHalfAway(k.yearAgo.v, dec)) === 'same' ? ' slightly' : '';
       if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);
       else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), earlier);
     }

@@ -195,6 +195,13 @@ export interface IssueVM {
   official?: OfficialVM;
   /** The official indicator exists in the plan but has no values. */
   officialMissing?: { title: Text; why: Text };
+  /**
+   * The city has an official series for this issue that is not shown: past its expected update
+   * (`late`), or failing another check once the gates are frozen (`failed`) (number audit F5).
+   */
+  officialHidden?: 'late' | 'failed';
+  /** The issue has an official measure in the plan (every issue but governance), here or in other cities. */
+  measured: boolean;
   news?: AttentionVM;
   search?: AttentionVM;
   gaps: GapVM[];
@@ -348,7 +355,7 @@ interface RawFacts {
 }
 interface RawNews {
   gate: RawGate;
-  panel: { outlets: { name: string; domain: string }[]; note?: string };
+  panel: { outlets: { id?: string; name: string; domain: string }[]; note?: string };
   months: string[];
   n_outlets?: number[];
   categories: Record<string, { published: boolean; validation: { passes: boolean; kappa: number | null; kappa_retest?: number | null }; share: (number | null)[]; facts?: RawFacts }>;
@@ -449,12 +456,12 @@ interface RawCities {
   cities: { id: string; name: string; name_local?: string | null; country: { name: string }; coordinates: { lat: number; lon: number }; voices: Record<'official' | 'news' | 'search', { area: string | null; gate?: { passes: boolean; checks: { id: string; passes: boolean; rule: string; measured?: unknown }[] } }> }[];
 }
 interface RawMethods {
-  issues: { id: string; name: string }[];
+  issues: { id: string; name: string; voices?: string[] }[];
   gates?: { news?: { frozen?: boolean } };
 }
 /** validation/<city>.json, as far as the pages read it: whether each issue's line holds up on the outlets present in nearly every month, and whether any story could be matched to a section of its publisher. */
 interface RawValidation {
-  sample?: { n_items?: number } | null;
+  sample?: { n_items?: number; by_outlet?: Record<string, number> | null } | null;
   consistency?: {
     by_language?: Record<string, { n_items?: number; decides?: boolean }> | null;
     stable_panel?: { issues?: Record<string, { agrees?: boolean; rolling_corr?: number | null; same_direction?: boolean | null }> } | null;
@@ -632,7 +639,7 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     steady: 'The line does not read the same when only the outlets present in nearly every month are counted.',
     checks: 'This voice has not passed the publishing checks for this city.',
     labels: 'The labels for this issue did not pass our agreement check here.',
-    sparse: 'Too few searches for these terms in this area.',
+    sparse: 'These terms read zero in more than one month in ten over the whole Google Trends record, so no line is drawn.',
   };
   const why = whyKind && WHY[whyKind];
   const gates = 'methods.json';
@@ -757,6 +764,8 @@ export function loadCities(): CityVM[] {
         about: issueAbout[iss.id] ?? iss.name.toLowerCase(),
         official: shownOfficial,
         officialMissing: o.missing,
+        officialHidden: o.vm && !shownOfficial ? (o.vm.stale ? 'late' : 'failed') : undefined,
+        measured: (iss.voices ?? ['official']).includes('official'),
         news,
         search,
         gaps: issueGaps,
@@ -817,6 +826,35 @@ export function loadCities(): CityVM[] {
     };
   });
   return cache;
+}
+
+/**
+ * The panel's outlets with no story in the checked sample (validation file sample.by_outlet), by
+ * name with its pointer. The about-the-city check and the label check read only sampled stories,
+ * so they do not cover these outlets; the city's pages say so (number audit F2: no page from
+ * kens5.com or four Melbourne outlets could be read). The file holds each outlet's count and not
+ * the reason an outlet has none, so the pages give the count's meaning and no cause. Empty where
+ * the file does not list outlets.
+ */
+export function unsampledOutlets(city: string): Text[] {
+  const file = `news/${city}.json`;
+  const raw = readJson<RawNews>(file);
+  const byOutlet = readJson<RawValidation>(`validation/${city}.json`)?.sample?.by_outlet;
+  if (!raw || !byOutlet) return [];
+  return raw.panel.outlets.flatMap((o, i) => (o.id && !(byOutlet[o.id] > 0) ? [{ text: o.name, ptr: `${file}#/panel/outlets/${i}/name` }] : []));
+}
+
+let statusCache: { cities: Record<string, { search?: { published: boolean; failed_checks: string[] } }> } | undefined;
+/**
+ * Why a city's search voice is not shown, where status.json says it was collected and failed a
+ * check: `area` (the only figures cover a wider area) or `sparse` (every set read zero too often).
+ * The city page says so instead of "No search figures yet" (rescore of PR 64, 2026-12-13).
+ */
+export function searchHiddenBy(city: string): 'area' | 'sparse' | 'other' | undefined {
+  statusCache ??= readJson('status.json');
+  const s = statusCache?.cities?.[city]?.search;
+  if (!s || s.published) return undefined;
+  return s.failed_checks.includes('area') ? 'area' : s.failed_checks.includes('sparse') ? 'sparse' : s.failed_checks.length ? 'other' : undefined;
 }
 
 /** The cities that get pages (see `CityVM.listed`). Every page, list and file that names cities reads this. */
@@ -965,6 +1003,12 @@ export interface StatusVM {
   dataVersion?: Text;
   gatesFrozen: boolean;
   cities: { city: CityVM; official: StatusCell[]; news?: StatusCell; search?: StatusCell }[];
+  /**
+   * Cities in cities.json with no page: once the gates are frozen, a city whose every voice is
+   * hidden or past its expected update has none. Status still names them and lists their late
+   * series (number audit F7, 2026-12-13).
+   */
+  unlisted: { city: CityVM; official: StatusCell[]; news?: StatusCell; search?: StatusCell }[];
   /** The monthly refresh (contract 1.4): its last run, and when each voice was last brought up to date. */
   refresh?: { lastRun?: Text; voices: { voice: string; lastUpdated?: Text }[] };
 }
@@ -996,6 +1040,16 @@ export function loadStatus(): StatusVM {
       expected: textAt(f, `${base}/freshness/expected_next_by`),
     };
   };
+  const row = (city: CityVM) => {
+    const s = raw?.cities[city.id];
+    const b = `/cities/${city.id}`;
+    return {
+      city,
+      official: Object.entries(s?.official ?? {}).map(([issue, r]) => cell(r, issue, `${b}/official/${issue}`)),
+      news: s?.news && cell(s.news, 'news', `${b}/news`),
+      search: s?.search && cell(s.search, 'search', `${b}/search`),
+    };
+  };
   return {
     asOf: textAt(f, '/as_of'),
     dataVersion: textAt(f, '/data_version'),
@@ -1008,16 +1062,10 @@ export function loadStatus(): StatusVM {
             .map((voice) => ({ voice, lastUpdated: textAt(f, `/refresh/voices/${voice}/last_updated`) })),
         }
       : undefined,
-    cities: listedCities().map((city) => {
-      const s = raw?.cities[city.id];
-      const b = `/cities/${city.id}`;
-      return {
-        city,
-        official: Object.entries(s?.official ?? {}).map(([issue, r]) => cell(r, issue, `${b}/official/${issue}`)),
-        news: s?.news && cell(s.news, 'news', `${b}/news`),
-        search: s?.search && cell(s.search, 'search', `${b}/search`),
-      };
-    }),
+    cities: listedCities().map(row),
+    unlisted: loadCities()
+      .filter((c) => !c.listed)
+      .map(row),
   };
 }
 

@@ -60,9 +60,38 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
       For each city with news or searches, how attention moved with the official figure, issue by issue. Each reading is taken from the likely range of a correlation, so it says how sure the measure is as well as which way. It says what moved with what. It never says why.
     </PageHead>
 
+    {/* With forty cities the page is long, so it lists them first and each name jumps to its table (review, 2026-12-13). */}
+    <nav class="al-jump" aria-label="Cities on this page">
+      <ul>
+        {[...cities].sort((x, y) => x.c.name.localeCompare(y.c.name)).map(({ c }) => (
+          <li><a href={`#${c.id}`}><span class="ul">{c.name}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <section class="pg-block pg-block--first" aria-labelledby="key-h">
+      <h2 id="key-h">What each reading means</h2>
+      <dl class="al-key">
+        {used.map((b) => (
+          <div>
+            <dt><span class={`al-band al-band--${b}`}>{BAND_NAME[b]}</span></dt>
+            <dd>{BAND_MEANS[b]}</dd>
+          </div>
+        ))}
+      </dl>
+      {singleSearch > 0 && (
+        <p class="pg-note">
+          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
+        </p>
+      )}
+      <p class="pg-note">
+        "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
+      </p>
+    </section>
+
     {
-      cities.map(({ c, rows, cols }, k) => (
-        <section class:list={['pg-block', { 'pg-block--first': k === 0 }]} aria-labelledby={`${c.id}-h`} id={c.id}>
+      cities.map(({ c, rows, cols }) => (
+        <section class="pg-block" aria-labelledby={`${c.id}-h`} id={c.id}>
           <h2 id={`${c.id}-h`}><a href={`${base}/${c.id}/`}><span class="ul">{c.name}</span></a></h2>
           <div class="al-body">
             {c.cityLevel.map((l) => (
@@ -111,26 +140,6 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
         </section>
       ))
     }
-
-    <section class="pg-block" aria-labelledby="key-h">
-      <h2 id="key-h">What each reading means</h2>
-      <dl class="al-key">
-        {used.map((b) => (
-          <div>
-            <dt><span class={`al-band al-band--${b}`}>{BAND_NAME[b]}</span></dt>
-            <dd>{BAND_MEANS[b]}</dd>
-          </div>
-        ))}
-      </dl>
-      {singleSearch > 0 && (
-        <p class="pg-note">
-          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
-        </p>
-      )}
-      <p class="pg-note">
-        "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
-      </p>
-    </section>
 
     <section class="pg-block" aria-labelledby="parted-h">
       <h2 id="parted-h">Stretches where they parted</h2>
@@ -243,5 +252,13 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
   .al-key dd {
     margin: var(--s-1) 0 0;
     color: var(--fg-2);
+  }
+  .al-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 </style>

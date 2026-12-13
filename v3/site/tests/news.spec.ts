@@ -342,11 +342,14 @@ test.describe('news that did not pass', () => {
     // News that failed a counted check (too few outlets or stories) failed on a measured result too.
     const failedCount = CITIES.filter((c) => !c.voices.news.published && c.voices.news.gate?.checks.some((k) => !k.passes && k.id !== 'about_city' && k.measured != null));
     for (const c of failedCount.slice(0, 3)) await expect(newsCell(c)).toHaveClass(final ? /st--hidden/ : /st--open/);
-    // A check that has not been run has not failed: where nothing measured failed, the check is still open.
+    // A check that has not been run has not failed: where nothing measured failed, the news is not
+    // shown and the grid says a check has not been run. Never "check still open", which the launch
+    // checklist forbids once the gates are frozen.
     for (const c of NEWS_UNRUN) {
-      await expect(newsCell(c)).toHaveClass(/st--open/);
-      await expect(newsCell(c)).toHaveText('Check still open');
+      await expect(newsCell(c)).toHaveClass(/st--unrun/);
+      await expect(newsCell(c)).toHaveText('Not shown: a check not yet run');
     }
+    if (final) for (const c of CITIES.filter((x) => x.voices.news.issues_with_data.length).slice(0, 40)) await expect(newsCell(c)).not.toHaveText('Check still open');
     // The key holds every mark the grid uses, with the same words, and no mark the grid does not use.
     const marks = (sel: string) => page.locator(sel).evaluateAll((els) => [...new Set(els.map((el) => `${[...el.classList].find((k) => k.startsWith('st--'))}: ${(el.textContent ?? '').trim()}`))].sort());
     expect(await marks('.st-key .st')).toEqual(await marks('.st-table td .st'));
@@ -357,19 +360,28 @@ test.describe('news that did not pass', () => {
 // then, the sentence would wrap again and jump a moment after the page loads (Lighthouse measured
 // it on a news-only issue page at 412 px). Its place is kept from the first layout.
 // A city with no official figures that has both news and search (Saint Petersburg after search was
-// staged, 2026-12-13) draws both on every issue page, side by side, and each says for itself whether it
-// is shown. Before the fix its pages showed neither: the page that speaks for one voice took the city as
-// having none.
+// staged, 2026-12-13) draws on each issue page the voices that passed there: both side by side, or one
+// in the one-voice head as in any city (design review, 2026-12-13). Before the first fix its pages
+// showed neither: the page that speaks for one voice took the city as having none.
 const BOTH_NO_OFFICIAL = CITIES.filter((c) => !c.voices.official.issues_with_data.length && c.voices.news.issues_with_data.length && c.voices.search.issues_with_data.length);
 for (const c of BOTH_NO_OFFICIAL) {
   test(`/${c.id}/ with news and search but no official figures draws both on its issue pages`, async ({ page }) => {
     for (const id of new Set([...c.voices.news.issues_published, ...c.voices.search.issues_published])) {
       await page.goto(`/${c.id}/${id}/`);
       await expect(page.locator('.ihead--bare'), id).toHaveCount(0);
-      await expect(page.locator('.att .mark--news'), id).toHaveCount(1);
-      await expect(page.locator('.att .mark--search'), id).toHaveCount(1);
-      await expect(page.locator('#news-how'), id).toHaveCount(1);
-      await expect(page.locator('#search-how'), id).toHaveCount(1);
+      const news = c.voices.news.issues_published.includes(id);
+      const search = c.voices.search.issues_published.includes(id);
+      if (news && search) {
+        await expect(page.locator('.att .mark--news'), id).toHaveCount(1);
+        await expect(page.locator('.att .mark--search'), id).toHaveCount(1);
+        await expect(page.locator('#news-how'), id).toHaveCount(1);
+        await expect(page.locator('#search-how'), id).toHaveCount(1);
+      } else {
+        const kind = news ? 'news' : 'search';
+        await expect(page.locator(`.ihead__says [data-lone="${kind}"]`), id).toHaveCount(1);
+        await expect(page.locator(`#${kind}-how`), id).toHaveCount(1);
+        await expect(page.locator('.att'), id).toHaveCount(0);
+      }
     }
   });
 }
@@ -381,7 +393,7 @@ for (const c of BOTH_NO_OFFICIAL) {
     for (const { id } of ISSUES) {
       const res = await page.goto(`/${c.id}/${id}/`);
       if (!res || res.status() === 404) continue;
-      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none)`).count()) > 0;
+      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none), .ihead__says [data-lone="${kind}"]`).count()) > 0;
       const news = await drawn('news');
       const search = await drawn('search');
       const h1 = (await text(page, 'h1')).toLowerCase();
@@ -434,7 +446,7 @@ test.describe('/limits/ on news that is not about the city', () => {
     const words = await item.evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
     const pull = METHODS.news_pull;
     const line = Math.round(METHODS.gates.news.min_share_about_city * 100);
-    expect(words.startsWith(`News is shown for a city only where at least ${line}% of a checked sample of its stories is about the city itself, and ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached that. `)).toBe(true);
+    expect(words.startsWith(`News is shown for a city only where at least ${line}% of its stories are about the city itself, estimated from a checked sample weighted to the city’s mix of outlets, and ${pull.cities_passing_about_city} of the ${pull.cities_checked} cities checked so far reached that. `)).toBe(true);
     expect(words).toMatch(/a passing mention is enough/);
     // Cayden asked for the cause in two or three sentences.
     expect(words.split(/(?<=\.)\s+/).length).toBeLessThanOrEqual(3);
@@ -473,7 +485,8 @@ test.describe('the checks on news are final', () => {
     const min: number = METHODS.gates.news.stable_panel.min_rolling_corr;
     const share: number = METHODS.gates.news.stable_panel.min_months_share;
     const cases = CITIES.filter((c) => c.voices.news.published && c.voices.official.issues_with_data.length).flatMap((c) =>
-      c.voices.news.issues_with_data.filter((id) => !c.voices.news.issues_published.includes(id) && cause(c, id) === 'steady' && typeof steadyOf(c, id)?.rolling_corr === 'number').map((id) => ({ c, id, st: steadyOf(c, id)! })),
+      // Pages with an official figure set the news row under it; a page without one that draws only search is voiced by search alone.
+      c.voices.news.issues_with_data.filter((id) => c.voices.official.issues_with_data.includes(id) && !c.voices.news.issues_published.includes(id) && cause(c, id) === 'steady' && typeof steadyOf(c, id)?.rolling_corr === 'number').map((id) => ({ c, id, st: steadyOf(c, id)! })),
     );
     expect(cases.length).toBeGreaterThan(0);
     // One page for each way the check can fail, as far as the data has them.
@@ -521,7 +534,9 @@ test.describe('the checks on news are final', () => {
 
       const id = c.voices.news.issues_published[0];
       await page.goto(`/${c.id}/${id}/`, { waitUntil: 'networkidle' });
-      const front = NEWS_ONLY.includes(c) ? page.locator('.ihead__says .say') : page.locator('.att', { has: page.locator('.mark--news') }).locator('.say');
+      // A page with no official figure that draws news alone is voiced by news, in any city.
+      const lone = !c.voices.official.issues_with_data.includes(id) && !c.voices.search.issues_published.includes(id);
+      const front = lone ? page.locator('.ihead__says .say') : page.locator('.att', { has: page.locator('.mark--news') }).locator('.say');
       await front.locator('[data-turn-go]').click();
       const how = await text(page, '#news-how');
       const total = formatNumber(v.sample.n_items, 0);
