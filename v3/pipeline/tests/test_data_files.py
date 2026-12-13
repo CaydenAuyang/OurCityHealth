@@ -342,6 +342,12 @@ def test_gaps_follow_the_committed_rule(built):
         for gap in g["gaps"]:
             t = by_pair[(gap["issue"], gap["voice"])]
             assert t["flagged"] and any(r["start"] == gap["start"] for r in t["runs"])
+            # A page says in words which way each line went over a confirmed gap, from these
+            # two labels. They follow the run's means, so a run that alternates could carry
+            # two labels that do not read as moving apart. No such gap may reach a page.
+            assert (gap["official_direction"] == "worsening") == (
+                gap["attention_direction"] == "falling"
+            ), (c["id"], gap["issue"], gap["voice"])
         if not any(t["flagged"] for t in g["tests"]):
             assert g["gaps"] == []
         assert g["method"]["pairs_tested"] == a["method"]["gap_tests"]

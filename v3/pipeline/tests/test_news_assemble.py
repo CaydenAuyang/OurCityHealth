@@ -137,6 +137,25 @@ def test_status_lists_every_city_whose_news_was_pulled(built):
         assert entry["freshness"]["last_month"], cid
 
 
+def test_a_row_made_for_search_alone_still_says_what_its_news_came_to(built):
+    """A city can have a row for its searches alone (search/assemble.py). If its news was
+    pulled, the row carries the news gate as measured and the status page lists it, exactly
+    as for a city with official data: news that was collected and failed a check reads as
+    hidden with its reason, not as a city with no news figures."""
+    status = doc(built, "status.json")["cities"]
+    all_rows = rows(built)
+    pulled = (set(publish.labeled_cities()) - STUDY) & set(all_rows)
+    for_search_alone = {
+        cid
+        for cid in pulled
+        if not has_official(built, cid) and not all_rows[cid]["voices"]["news"]["published"]
+    }
+    assert for_search_alone, "the kept pull has cities with a page for search and failed news"
+    for cid in sorted(pulled):
+        assert all_rows[cid]["voices"]["news"].get("gate") is not None, cid
+        assert "news" in status[cid], cid
+
+
 def test_the_pull_summary_counts_what_the_gates_say(built):
     pull = doc(built, "methods.json")["news_pull"]
     labeled = sorted(publish.labeled_cities())
