@@ -1697,3 +1697,32 @@ The audit's final rerun found two notes in the public data files that were not t
 - **The technical page's table of checks** called the 85% a "share of a checked sample about the city". It now says "share of stories about the city, estimated from a checked sample weighted to the city's mix of outlets", as Methods and Limits do.
 
 Each has a test that failed first.
+
+## Phones: the revision before launch (2026-12-13)
+
+Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
+
+### 2026-12-13: On a phone the city index is folded under a find field
+
+The index listed all 131 cities in the large serif, one per row, 6,445 px at 393 px wide, at the foot of every page (64% of the front door's height). Under 44rem it is now folded: the footer shows a "Find a city" field and a "Show every city" link. Typing filters the list as you type (under three letters, names that start with them; from three letters, any part of the name, its local name or its country), Enter opens the first match, and a line links to search when nothing matches. "Show every city" unfolds the list as two columns of 16 px sans names, each a 44 px row; "Fold the list" closes it again. The masthead's Cities link still opens the whole index over the page, with the field at its head. Without script the field is hidden and the link is a plain `#cities` anchor, so the list unfolds through `:target`. The footer is 979 px at 393 instead of 7,449; New York's page is 7,698 px instead of 14,729 and the front door 4,579 instead of 11,049. Desktop is unchanged.
+
+### 2026-12-13: On a phone the score runs on with no empty openings
+
+The open stave kept a minimum height for the opening between the pinned rows, so on a phone a short reading left up to 330 px of empty paper before the next row (Tunis), 277 px on New York. Under 44rem a reading and the intro now take only their own height, plus room for the bottom rows' lip. The fit rule is unchanged: when a stave lands, its title, chart and words sit whole between the rows. The longest blank on a city page while scrolling is now about 130 px, at the score's end.
+
+### 2026-12-13: On a phone the open stave is drawn across the full width, with its own years
+
+The rows keep their 5.75rem name column, but the open stave's chart no longer sits in it: it runs from the gutter to the edge, so the line has about a third more room. The year axis at the top of the score still lines up with the rows, not with the wider chart, so the open chart now carries its first and last year at its foot (axis ticks, exempt from the trace as `axis-tick`). Scrubbing reads the month from the chart under the finger, not from the rows, since the two now differ in width.
+
+### 2026-12-13: Tap targets on a phone
+
+Links that stand on their own are at least 44 px tall: the stave titles, the footer's links and sound switch, the city page's colophon links, the alignment page's city list, the skip link, and every row of a page list (the row's first link covers the row; a second link in the row stays its own target). Left smaller on purpose: the score's pinned rows (13 to 21 px, a scrubbing and overview surface whose names are also reachable from the opened staves), the links inside text, and the dense reference tables on Status (one link per cell), Find's directory of questions and the alignment page's issue tables. Making those 44 px would double the length of pages that are read by scanning.
+
+### 2026-12-13: Smaller ones
+
+- The front door story's last step at short windows (375x548): every second year label hides under 44rem and the issue names shrink to fit their rows, which had run together and cut "2025" at the edge.
+- With script off at 320 px the masthead's links ran 32 px past the window. Under 23rem without script they are set in the small label size with tighter gaps, and end at 304 px.
+- The bottom padding of every page, the city colophon and the footer's top are shorter on phones, which took about 60 px of blank from the end of every page.
+- The Methods page's last step had a 40svh minimum on phones and left 242 px of blank before "When a voice is shown". It now takes its own height; the stave still finishes drawing before it lets go.
+
+Not checked: a real phone, Safari's own engine, Firefox on Android, a screen reader with the folded index.
