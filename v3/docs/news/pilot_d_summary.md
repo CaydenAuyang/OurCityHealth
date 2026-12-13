@@ -1,27 +1,27 @@
 | Of the coded cities | No filter | D1 | D2 |
 | :-- | --: | --: | --: |
-| Cities scored | 109 | 109 | 109 |
-| First check: 85% or more of kept items about the city | 8 | 19 | 46 |
-| Second check: topic mix kept (distance 0.10 or less, no issue over 5 points) | 109 | 98 | 43 |
+| Cities scored | 108 | 108 | 108 |
+| First check: 85% or more of kept items about the city | 9 | 19 | 49 |
+| Second check: topic mix kept (distance 0.10 or less, no issue over 5 points) | 108 | 97 | 40 |
 | Second check failed only on small categories (under 10 items) | 0 | 1 | 0 |
-| Count checks on a rerun's draw (estimate) | 109 | 105 | 97 |
-| All three | 8 | 16 | 22 |
+| Count checks on a rerun's draw (estimate) | 106 | 102 | 94 |
+| All three | 8 | 15 | 22 |
 
 | Median over cities | No filter | D1 | D2 |
 | :-- | --: | --: | --: |
-| Share of items kept | 1.0 | 0.791 | 0.424 |
-| Kept items about the city | 0.662 | 0.723 | 0.825 |
-| Dropped items about the city | None | 0.433 | 0.546 |
-| About-city items kept | 1.0 | 0.866 | 0.54 |
-| Topic-mix distance | 0.0 | 0.038 | 0.105 |
-| Largest issue shift | 0.0 | 0.02 | 0.054 |
+| Share of items kept | 1.0 | 0.783 | 0.424 |
+| Kept items about the city | 0.664 | 0.725 | 0.837 |
+| Dropped items about the city | None | 0.436 | 0.563 |
+| About-city items kept | 1.0 | 0.865 | 0.541 |
+| Topic-mix distance | 0.0 | 0.041 | 0.108 |
+| Largest issue shift | 0.0 | 0.021 | 0.055 |
 
 | Pooled over the coded cities | No filter | D1 | D2 |
 | :-- | --: | --: | --: |
-| Share of items kept | 1.0 | 0.787 | 0.447 |
-| Kept items about the city | 0.632 | 0.692 | 0.795 |
-| Dropped items about the city | None | 0.411 | 0.5 |
-| About-city items kept | 1.0 | 0.861 | 0.562 |
+| Share of items kept | 1.0 | 0.785 | 0.444 |
+| Kept items about the city | 0.633 | 0.693 | 0.797 |
+| Dropped items about the city | None | 0.415 | 0.502 |
+| About-city items kept | 1.0 | 0.859 | 0.559 |
 | Topic-mix distance | 0.0 | 0.007 | 0.032 |
 | Largest issue shift | 0.0 | 0.003 | 0.013 |
 | Issue that shifts most | none | environment | governance |
