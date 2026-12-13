@@ -39,13 +39,20 @@ const alone = !issue.news && !issue.search;
 const loneKind = city.attentionOnly && !!issue.news !== !!issue.search ? (issue.news ? 'news' : 'search') : undefined;
 const lone = loneKind && issue[loneKind]?.drawn ? issue[loneKind] : undefined;
 const loneReading = lone && attentionReading(lone, issue.about);
+// A city with no official figures that has both news and search (Saint Petersburg, 2026-12-13): its pages
+// set the two voices side by side, as any city's page does where the official figure is missing, each
+// saying for itself whether it is shown and why not.
+const both = city.attentionOnly && !!issue.news && !!issue.search;
+const drawnAny = !!issue.news?.drawn || !!issue.search?.drawn;
 // Nothing to show for this issue in such a city: the page is its head alone, as an issue with no figures is in any city.
-const bare = city.attentionOnly && !lone;
+const bare = city.attentionOnly && !lone && !both;
 // A page with nothing to show is named for the issue alone: it does not promise news it does not draw.
-const title = titleT?.text ?? (alone || (city.attentionOnly && !lone) ? issue.name : lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : `${issue.name} in the news and in search`);
+const title = titleT?.text ?? (alone || bare || (both && !drawnAny) ? issue.name : lone ? `${issue.name} in ${lone.kind === 'news' ? 'the news' : 'search'}` : `${issue.name} in the news and in search`);
 // What a search result or a shared link says of the page. A page that draws nothing promises no figures.
 const about = bare
   ? `${issue.name} in ${city.name}: ${loneKind === 'news' ? 'news about it is not shown here' : loneKind === 'search' ? 'searches about it are not shown here' : 'no figures are shown here yet'}.`
+  : both
+  ? `${issue.name} in ${city.name}: ${drawnAny ? 'how much of the local news was about it and how much people searched about it, month by month' : 'news and searches about it are not shown here'}.`
   : city.attentionOnly
   ? `${issue.name} in ${city.name}: ${loneKind === 'search' ? 'how much people searched about it' : 'how much of the local news was about it'}, month by month.`
   : `${title} in ${city.name}: the official figures, local news coverage and search interest side by side.`;
