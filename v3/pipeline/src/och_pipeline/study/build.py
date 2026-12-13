@@ -805,43 +805,38 @@ def build_all() -> dict[str, str]:
     docs.update(extra["docs"])
     city_rows.extend(extra["rows"])
     status_cities.update(extra["status"])
-    # News beyond the study's cities: the files of every city whose news passes the gate, a
-    # row for a passing city that has no official data, and the gate as measured for a city
-    # with a row whose news did not pass (news/assemble.py).
+    # News and search beyond the study's cities (news/assemble.py, search/assemble.py): the
+    # files of every city whose news or search passes its gate, a row for a passing city that
+    # has no row yet, and the gate as measured for a city with a row whose voice did not pass.
+    # A row can come from either voice, so each step is told about the rows of the other
+    # before the voices and status entries are filled in: a city with a row for its searches
+    # alone still says what its news came to, and the other way round.
+    official_ids = {row["id"] for row in extra["rows"]}
+    beyond = {
+        "contract_version": ctx.contract,
+        "gates_cfg": ctx.gates,
+        "as_of": ctx.as_of,
+        "study_ids": {c["id"] for c in ctx.cities},
+    }
     pulled_news = news_assemble.build_all(
-        contract_version=ctx.contract,
-        gates_cfg=ctx.gates,
-        as_of=ctx.as_of,
-        with_rows={row["id"] for row in extra["rows"]},
-        study_ids={c["id"] for c in ctx.cities},
+        with_rows=official_ids | search_assemble.published_ids(**beyond), **beyond
+    )
+    pulled_search = search_assemble.build_all(
+        with_rows=official_ids | {city.id for city in pulled_news["new_cities"]}, **beyond
     )
     docs.update(pulled_news["docs"])
+    docs.update(pulled_search["docs"])
     country_names = official_build.country_names()
-    for city in pulled_news["new_cities"]:
+    for city in [*pulled_news["new_cities"], *pulled_search["new_cities"]]:
         city_rows.append(official_build.city_row(city, country_names, {}))
         status_cities[city.id] = {"official": {}}
     for row in city_rows:
         if row["id"] in pulled_news["voices"]:
             row["voices"]["news"] = pulled_news["voices"][row["id"]]
-    for cid, entry in pulled_news["status"].items():
-        status_cities[cid]["news"] = entry
-    # Search beyond the study's cities: the staged file of every city whose search passes the
-    # gate, a row for a passing city that has no row yet, and the gate as measured for a city
-    # with a row whose search did not pass (search/assemble.py).
-    pulled_search = search_assemble.build_all(
-        contract_version=ctx.contract,
-        gates_cfg=ctx.gates,
-        as_of=ctx.as_of,
-        with_rows={row["id"] for row in city_rows},
-        study_ids={c["id"] for c in ctx.cities},
-    )
-    docs.update(pulled_search["docs"])
-    for city in pulled_search["new_cities"]:
-        city_rows.append(official_build.city_row(city, country_names, {}))
-        status_cities[city.id] = {"official": {}}
-    for row in city_rows:
         if row["id"] in pulled_search["voices"]:
             row["voices"]["search"] = pulled_search["voices"][row["id"]]
+    for cid, entry in pulled_news["status"].items():
+        status_cities[cid]["news"] = entry
     for cid, entry in pulled_search["status"].items():
         status_cities[cid]["search"] = entry
     # Alignment and gaps (Thread 7) are computed from the voice files built above, whatever

@@ -7487,29 +7487,6 @@
     }
    }
   },
-  "saint-petersburg": {
-   "official": {},
-   "news": {
-    "published": true,
-    "failed_checks": [],
-    "freshness": {
-     "last_month": "2026-11",
-     "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
-     "stale": false
-    }
-   },
-   "search": {
-    "published": true,
-    "failed_checks": [],
-    "freshness": {
-     "last_month": "2026-11",
-     "expected_next_by": "2027-01-31",
-     "as_of": "2026-12-07",
-     "stale": false
-    }
-   }
-  },
   "tunis": {
    "official": {},
    "news": {
@@ -7551,6 +7528,16 @@
   },
   "bangkok": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["outlets", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7577,6 +7564,16 @@
   },
   "cairo": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7603,6 +7600,16 @@
   },
   "delhi": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7629,6 +7636,16 @@
   },
   "hanoi": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7642,6 +7659,16 @@
   },
   "islamabad": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7655,6 +7682,16 @@
   },
   "jakarta": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7668,6 +7705,16 @@
   },
   "kuala-lumpur": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7681,6 +7728,16 @@
   },
   "kyiv": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7707,6 +7764,16 @@
   },
   "mexico-city": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["outlets", "items", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7733,6 +7800,39 @@
   },
   "moscow": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "saint-petersburg": {
+   "official": {},
+   "news": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7759,6 +7859,16 @@
   },
   "singapore": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7772,6 +7882,16 @@
   },
   "tokyo": {
    "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
    "search": {
     "published": true,
     "failed_checks": [],

@@ -27,11 +27,30 @@ from . import config
 
 
 def staged() -> dict[str, dict]:
-    """city id -> staged search file."""
+    """city id -> staged search file.
+
+    A staged file is named for its city, so no city has two. A file that is not whole, that
+    holds another city's search or that names no city of the gazetteer stops the build: read
+    by the city it names, a second file for a city would silently replace the first.
+    """
+    known = gazetteer.by_id()
+    again = "run `python -m och_pipeline search build`"
     out = {}
     for f in sorted(config.STAGED_DIR.glob("*.json")):
-        doc = json.loads(f.read_text(encoding="utf-8"))
-        out[doc["city"]] = doc
+        where = f"staged/search/{f.name}"
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            raise ValueError(f"{where} is not a whole file ({e}): {again}") from e
+        city = doc.get("city") if isinstance(doc, dict) else None
+        if city != f.stem:
+            raise ValueError(
+                f"{where} holds the search of {city!r}, and a staged file is named for its "
+                f"city: {again}"
+            )
+        if city not in known:
+            raise ValueError(f"{where}: {city} is not a city in the gazetteer")
+        out[city] = doc
     return out
 
 
@@ -59,6 +78,53 @@ def failed_checks(search: Mapping) -> list[str]:
     return out
 
 
+def _checked(
+    files: Mapping[str, dict],
+    *,
+    contract_version: str,
+    gates_cfg: Mapping,
+    as_of: str,
+    study_ids: Collection[str],
+) -> dict[str, tuple[dict, dict]]:
+    """city id -> (its staged file once the stale-data rule is applied, its freshness), for
+    every staged city outside the study's."""
+    lag = int(gates_cfg["search"]["release_lag_months"])
+    grace = int(gates_cfg["official"]["stale_grace_months"])
+    out = {}
+    for cid, search in files.items():
+        if cid in study_ids:
+            continue
+        if search["contract_version"] != contract_version:
+            raise ValueError(
+                f"staged/search/{cid}.json is contract {search['contract_version']}, the build "
+                f"is {contract_version}: run `python -m och_pipeline search build`"
+            )
+        fresh = freshness.monthly(as_of, search["months"][-1], lag, grace)
+        freshness.apply(search, fresh)
+        out[cid] = (search, fresh)
+    return out
+
+
+def published_ids(
+    *,
+    contract_version: str,
+    gates_cfg: Mapping,
+    as_of: str,
+    study_ids: Collection[str],
+) -> set[str]:
+    """Ids of the cities whose search this build publishes. Each of them has a row in
+    ``cities.json``, with official data or without. The news step is told about them before
+    it runs, so a city with a row for its searches alone still says what its news came to."""
+    checked = _checked(
+        staged(),
+        contract_version=contract_version,
+        gates_cfg=gates_cfg,
+        as_of=as_of,
+        study_ids=study_ids,
+    )
+    return {cid for cid, (search, _) in checked.items() if search["published"]}
+
+
 def build_all(
     *,
     contract_version: str,
@@ -77,19 +143,15 @@ def build_all(
     if not files:
         return out
     by_id = gazetteer.by_id()
-    lag = int(gates_cfg["search"]["release_lag_months"])
-    grace = int(gates_cfg["official"]["stale_grace_months"])
+    checked = _checked(
+        files,
+        contract_version=contract_version,
+        gates_cfg=gates_cfg,
+        as_of=as_of,
+        study_ids=study_ids,
+    )
     published: list[str] = []
-    for cid, search in files.items():
-        if cid in study_ids:
-            continue
-        if search["contract_version"] != contract_version:
-            raise ValueError(
-                f"staged/search/{cid}.json is contract {search['contract_version']}, the build "
-                f"is {contract_version}: run `python -m och_pipeline search build`"
-            )
-        fresh = freshness.monthly(as_of, search["months"][-1], lag, grace)
-        freshness.apply(search, fresh)
+    for cid, (search, fresh) in checked.items():
         kept = bool(search["published"])
         if kept:
             published.append(cid)

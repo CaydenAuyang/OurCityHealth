@@ -5552,65 +5552,6 @@
    }
   },
   {
-   "id": "saint-petersburg",
-   "name": "Saint Petersburg",
-   "name_long": "Saint Petersburg",
-   "name_local": null,
-   "country": {
-    "code": "RU",
-    "name": "Russian Federation"
-   },
-   "coordinates": {
-    "lat": 59.93863,
-    "lon": 30.31413,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "news": {
-     "published": true,
-     "issues_published": ["transport", "health"],
-     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "7 local outlets",
-     "gate": {
-      "passes": true,
-      "checks": [
-       {
-        "id": "outlets",
-        "passes": true,
-        "measured": {
-         "fewest_outlets_in_a_month": 5,
-         "months_below": 0
-        },
-        "required": 3,
-        "rule": "3 or more outlets present every month since 2020-01."
-       },
-       {"id": "items", "passes": true, "measured": 700.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
-       {"id": "about_city", "passes": true, "measured": 0.92763, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
-       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
-      ]
-     }
-    },
-    "search": {
-     "published": true,
-     "issues_published": ["economy", "housing", "health"],
-     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in Saint Petersburg"
-    },
-    "alignment": {
-     "published": true
-    }
-   }
-  },
-  {
    "id": "tunis",
    "name": "Tunis",
    "name_long": "Tunis",
@@ -5797,7 +5738,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 8
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 429.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -5879,7 +5838,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 9,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 737.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.468897, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -5961,7 +5938,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 823.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.319326, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6043,7 +6038,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.582764, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6084,7 +6097,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 618.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6125,7 +6156,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.484596, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6166,7 +6215,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 668.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.688014, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6207,7 +6274,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 871.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.4588, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6289,7 +6374,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 26
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 150.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6371,7 +6474,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.35611, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6381,6 +6502,65 @@
     },
     "alignment": {
      "published": false
+    }
+   }
+  },
+  {
+   "id": "saint-petersburg",
+   "name": "Saint Petersburg",
+   "name_long": "Saint Petersburg",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 59.93863,
+    "lon": 30.31413,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "7 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 700.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.92763, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Saint Petersburg"
+    },
+    "alignment": {
+     "published": true
     }
    }
   },
@@ -6453,7 +6633,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 710.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.828591, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -6494,7 +6692,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 951.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.451595, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,

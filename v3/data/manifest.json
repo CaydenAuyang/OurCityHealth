@@ -42,8 +42,8 @@
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "037546951e0d892eb6849a40c0a69785be22b04a5a35cd80dda7bc797945fdbc",
-   "bytes": 189691
+   "sha256": "0d656ebdc18401665eaa20a4a2643bc56a12c5eaf97fa5af8ce66d0fa775d443",
+   "bytes": 198662
   },
   "gaps/adana.json": {
    "sha256": "cfed2d27ff6b71cb1ce1a98cce498f625f671379dee7aa872e11924a42c9ef90",
@@ -2834,8 +2834,8 @@
    "bytes": 86194
   },
   "status.json": {
-   "sha256": "218dfdd2073172fc88856a8f09460976e9bccf388f01c82fc30588a07257826b",
-   "bytes": 184100
+   "sha256": "de357a4e153f8188e42ac8f68140199a2588c07c6dc4cbd494644e86f32034e5",
+   "bytes": 186795
   },
   "validation/hong-kong.json": {
    "sha256": "9290cf95f52e9ef119e2ad2bea7cc129b63f7e0a7d2847c550160d460c340352",
