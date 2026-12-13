@@ -1072,8 +1072,14 @@ def step_sync(args) -> None:
     from . import store  # noqa: PLC0415
 
     s = cfg()["store"]
-    fn = store.push if getattr(args, "push", False) else store.pull
-    print(dumps(fn(s["bucket"], s["prefix"], WORK)))
+    keep = list(getattr(args, "keep_local", None) or [])
+    if getattr(args, "push", False):
+        got = store.push(s["bucket"], s["prefix"], WORK, keep_local=keep)
+    elif keep:
+        raise SystemExit("--keep-local goes with --push")
+    else:
+        got = store.pull(s["bucket"], s["prefix"], WORK)
+    print(dumps(got))
 
 
 def step_hold(args) -> None:
@@ -1138,6 +1144,14 @@ def add_parser(sub) -> None:
         "--push",
         action="store_true",
         help="sync: upload work/news to the private bucket (default: download it)",
+    )
+    p.add_argument(
+        "--keep-local",
+        nargs="+",
+        default=None,
+        metavar="PATH",
+        help="sync --push: for these files (paths inside work/news) the local copy replaces "
+        "the bucket's, though the bucket's copy changed too or the two have no shared history",
     )
     p.add_argument(
         "--workers",

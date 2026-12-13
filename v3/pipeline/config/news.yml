@@ -137,8 +137,10 @@ jev_pilot:
   # The whole pilot's model spend may not pass this, whatever --approved-usd says.
   cap_usd: 10
   # Token estimate before any call: characters / chars_per_token, plus the questions.
+  # The questions as sent are about 4,850 characters (codebook lines included), which is
+  # 1,390 tokens at 3.5 characters a token. A test keeps this figure at or above that.
   chars_per_token: 3.5
-  question_tokens: 1000
+  question_tokens: 1400
   # Option names the model reads, one per codebook label. Descriptive phrases, not codes:
   # typed decision models follow an option's name more than its description.
   options:
@@ -163,7 +165,9 @@ jev_pilot:
 # The private copy of work/news (labels, samples, coder answers, fetched pages, panels,
 # logs) so news steps run in a cloud session with the Mac off. Uniform access, public
 # access prevention enforced; only the project's owners and the och-news-cloud service
-# account can read it. `news sync` pulls it, `news sync --push` uploads changes.
+# account can read it. `news sync` pulls it, `news sync --push` uploads changes. A file
+# changed on both sides stops the sync and is named (`--keep-local PATH` with --push keeps
+# the local copy). Nothing is ever deleted in the bucket.
 store:
   bucket: ourcityhealth-news-private
   prefix: work/news

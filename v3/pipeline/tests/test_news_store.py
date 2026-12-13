@@ -92,12 +92,14 @@ def test_push_then_pull_round_trips_and_checks_every_file(tmp_path):
     assert store.pull("b", "work/news", dst, bucket=b)["downloaded"] == 0
 
 
-def test_pull_replaces_a_local_file_that_differs(tmp_path):
+def test_pull_takes_the_buckets_newer_copy_of_a_file_unchanged_here(tmp_path):
     src, dst, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
-    _tree(src, {"scores_all.json": "{}"})
+    _tree(src, {"scores_all.json": '{"old": 1}'})
     store.push("b", "p", src, bucket=b)
-    _tree(dst, {"scores_all.json": '{"stale": 1}'})
-    assert store.pull("b", "p", dst, bucket=b)["downloaded"] == 1
+    store.pull("b", "p", dst, bucket=b)
+    (src / "scores_all.json").write_text("{}")  # the Mac rescored and pushed
+    store.push("b", "p", src, bucket=b)
+    assert store.pull("b", "p", dst, bucket=b) == {"files": 1, "downloaded": 1}
     assert (dst / "scores_all.json").read_text() == "{}"
 
 
@@ -305,11 +307,73 @@ def test_files_that_are_not_work_are_not_uploaded(tmp_path):
 
 @pytest.mark.parametrize(
     "path",
-    ["", ".", "./", "a/./b/../../..", "~/x", "a\\..\\b", "MANIFEST.tsv", ".sync_state.tsv", "a/"],
+    ["", ".", "./", "a/./b/../../..", "~/x", "a\\..\\b", "MANIFEST.tsv", "jev/MANIFEST.tsv", "a/"],
 )
 def test_a_manifest_path_that_is_not_a_plain_file_in_the_folder_is_refused(path):
     with pytest.raises(ValueError):
         store.read_manifest(f"{path}\t1\t{'0' * 64}\n")
+
+
+def test_a_manifest_line_for_a_file_the_sync_does_not_carry_is_never_downloaded(tmp_path):
+    # The first upload was made before hidden files were skipped, so the bucket's list can
+    # name some. They are not an error, and they never reach the folder: a pulled
+    # .sync_state.tsv would replace this machine's own record of what it has synced.
+    dst, b = tmp_path / "cloud", FakeBucket()
+    names = [".DS_Store", "jev/.DS_Store", ".sync_state.tsv", "jev/.env", "x.tmp", "jev/label.lock"]
+    rows = {n: (3, _sha("bad")) for n in names} | {"a": (1, _sha("1"))}
+    for n in rows:
+        b.data[f"p/{n}"] = b"1" if n == "a" else b"bad"
+    b.data["p/MANIFEST.tsv"] = store.write_manifest(rows).encode()
+    b.gen["p/MANIFEST.tsv"] = b.counter = 1
+    assert set(store.read_manifest(b.data["p/MANIFEST.tsv"].decode())) == {"a"}
+    assert store.pull("b", "p", dst, bucket=b) == {"files": 1, "downloaded": 1}
+    assert sorted(x.name for x in dst.rglob("*") if x.is_file()) == [".sync_state.tsv", "a"]
+    assert ".DS_Store" not in (dst / ".sync_state.tsv").read_text()
+
+
+def test_a_named_file_can_be_pushed_over_the_buckets_copy(tmp_path):
+    # A folder that was uploaded before there was a state file has no history to show its
+    # copy is the newer one. The push stops and names the file; naming it back sends it.
+    mac, b = tmp_path / "mac", FakeBucket()
+    _tree(mac, {"scores_all.json": "old", "panels.json": "{}"})
+    store.push("b", "p", mac, bucket=b)
+    (mac / ".sync_state.tsv").unlink()  # as after an upload by the earlier version
+    (mac / "scores_all.json").write_text("rescored")
+    with pytest.raises(SystemExit, match="keep-local"):
+        store.push("b", "p", mac, bucket=b)
+    assert b.data["p/scores_all.json"] == b"old"
+    got = store.push("b", "p", mac, bucket=b, keep_local=["scores_all.json"])
+    assert got == {"files": 2, "uploaded": 1, "replaced_in_bucket": ["scores_all.json"]}
+    assert b.data["p/scores_all.json"] == b"rescored"
+    assert store.push("b", "p", mac, bucket=b) == {"files": 2, "uploaded": 0}
+
+
+def test_keep_local_must_name_a_file_that_is_here(tmp_path):
+    mac, b = tmp_path / "mac", FakeBucket()
+    _tree(mac, {"a": "1"})
+    with pytest.raises(SystemExit, match="keep-local"):
+        store.push("b", "p", mac, bucket=b, keep_local=["../a", "nope"])
+    assert b.data == {}
+
+
+def test_a_link_in_the_folder_is_not_followed(tmp_path):
+    src, dst, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    secret = tmp_path / "id_rsa"
+    secret.write_text("PRIVATE KEY")
+    _tree(src, {"a": "1"})
+    (src / "link_to_key").symlink_to(secret)
+    assert store.push("b", "p", src, bucket=b)["files"] == 1
+    assert "p/link_to_key" not in b.data
+    # and a pull does not write through a link to somewhere outside the folder
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    dst.mkdir()
+    (dst / "jev").symlink_to(outside, target_is_directory=True)
+    b.data["p/jev/x"] = b"1"
+    b.data["p/MANIFEST.tsv"] = store.write_manifest({"jev/x": (1, _sha("1"))}).encode()
+    with pytest.raises(SystemExit, match="outside"):
+        store.pull("b", "p", dst, bucket=b)
+    assert not list(outside.iterdir())
 
 
 def test_a_manifest_that_names_a_file_twice_is_refused():

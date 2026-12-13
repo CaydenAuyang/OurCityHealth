@@ -225,13 +225,24 @@ def test_label_step_sends_nothing_without_an_approved_amount(monkeypatch, tmp_pa
 
 def test_label_step_refuses_when_the_estimate_passes_the_approval(monkeypatch, tmp_path):
     monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
-    item = {"page_title": "t", "summary": "", "opening": "o" * 500, "city": "lviv"}
-    (tmp_path / "items_A.jsonl").write_text(json.dumps(item) + "\n", encoding="utf-8")
-    (tmp_path / "items_B.jsonl").write_text((json.dumps(item) + "\n") * 5000, encoding="utf-8")
+    # What is left to send is what the approval is checked against: items the model can be
+    # asked about (arm A needs no fetched page), each with the id its answer is stored under.
+    item = {
+        "page_title": "t",
+        "summary": "",
+        "opening": "o" * 500,
+        "city": "lviv",
+        "city_name": "Lviv",
+    }
+    rows = [json.dumps({**item, "item_id": f"a{i:04d}"}) for i in range(5000)]
+    (tmp_path / "items_A.jsonl").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (tmp_path / "items_B.jsonl").write_text("", encoding="utf-8")
     (tmp_path / "items_C.jsonl").write_text("", encoding="utf-8")
     monkeypatch.setenv("TYPESAFE_API_KEY", "k")
+    sent = _provider(monkeypatch)
     with pytest.raises(SystemExit, match="nothing sent"):
         run_jev.step_jev_label(types.SimpleNamespace(approved_usd=0.01, cities=None))
+    assert sent == []
 
 
 def test_the_pilot_cap_bounds_any_approval():
@@ -415,7 +426,6 @@ def _provider(monkeypatch, reply=_good, price=None):
         "Client",
         lambda cfg, **kw: real_client(cfg, transport=transport, key="k", sleep=lambda s: None),
     )
-    monkeypatch.setattr(run_jev.time, "sleep", lambda s: None)
     return sent
 
 
@@ -510,6 +520,62 @@ def test_a_provider_whose_replies_cannot_be_used_costs_a_few_requests_not_a_batc
     with pytest.raises(SystemExit, match="could not be used"):
         _label()
     assert len(sent) <= 5
+
+
+def test_a_request_with_no_reply_is_counted_at_the_most_it_can_cost_and_asked_again(
+    tmp_path, monkeypatch
+):
+    items, _ = _pilot_folder(tmp_path, monkeypatch, n=20)
+    down = {"Headline number 3"}
+
+    def reply(body):
+        if body["state"]["headline"] in down:
+            raise TimeoutError("timed out")  # sent; the provider may have done the work
+        return _good(body)
+
+    sent = _provider(monkeypatch, reply, price=1.0)
+    _label()
+    answered = sorted(r["item_id"] for r in R.read_jsonl(tmp_path / "answers_A.jsonl"))
+    assert answered == [x["item_id"] for x in items if x["item_id"] != "a003"]  # the rest kept
+    assert not R.read_jsonl(tmp_path / "failed_A.jsonl")
+    ledger = R.read_jsonl(tmp_path / "spend.jsonl")
+    lost = sum(r["no_reply_usd"] for r in ledger)
+    asked = [b for b in sent if b["state"]["headline"] == "Headline number 3"]
+    assert lost == pytest.approx(len(json.dumps(asked[0]).encode()) / 1e6 * 1.0, rel=1e-3)
+    counted = sum(r["input_tokens"] for r in ledger) / 1e6 * 1.0
+    assert run_jev.spent_so_far(1.0, 0.0) == pytest.approx(counted + lost)
+    down.clear()
+    n = len(sent)
+    _label()  # the article is asked again, and only that one
+    assert len(sent) == n + 1
+    assert len(R.read_jsonl(tmp_path / "answers_A.jsonl")) == 20
+
+
+def test_requests_that_keep_getting_no_reply_stop_the_run(tmp_path, monkeypatch):
+    _pilot_folder(tmp_path, monkeypatch, n=100)
+
+    def reply(body):
+        raise ConnectionResetError("reset")
+
+    sent = _provider(monkeypatch, reply)
+    with pytest.raises(SystemExit, match="no reply"):
+        _label()
+    assert len(sent) <= 5
+
+
+def test_the_spend_file_alone_holds_the_cap_when_the_answers_are_gone(tmp_path, monkeypatch):
+    # The answers were moved away (a sync that did not bring them, a folder tidied up). The
+    # money was still spent: the spend file keeps the next run inside the same budget.
+    _pilot_folder(tmp_path, monkeypatch, n=150)
+    sent = _provider(monkeypatch, lambda b: _good(b, tokens=4000), price=36.0)
+    for _ in range(4):
+        try:
+            _label(approved=10.0)
+        except SystemExit:
+            pass
+        for name in ("answers_A.jsonl", "failed_A.jsonl"):
+            (tmp_path / name).unlink(missing_ok=True)
+    assert len(sent) * 4000 / 1e6 * 36.0 <= J["cap_usd"]
 
 
 def test_a_run_after_a_cut_off_answers_file_carries_on(tmp_path, monkeypatch):
@@ -947,6 +1013,31 @@ def test_a_city_is_not_passed_on_part_of_its_full_text_answers(tmp_path, monkeyp
     assert rep["cities"]["lviv"]["by_language"]["en"]["B"]["unanswered"] == 40
 
 
+def test_a_reply_that_could_not_be_used_counts_against_the_model_not_as_unfinished(
+    tmp_path, monkeypatch
+):
+    # Arm B: the model's reply for every transport article (30 of 60 a city) could not be
+    # used. Those articles are not asked again, so the cities are finished; leaving them out
+    # would judge the model on the housing articles alone, where it matches the coders.
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"], answered_b=lambda i: i % 2 == 1)
+    items = R.read_jsonl(tmp_path / "items_A.jsonl")
+    answered = {r["item_id"] for r in R.read_jsonl(tmp_path / "answers_B.jsonl")}
+    failed = [x for x in items if x["item_id"] not in answered]
+    _jsonl(
+        tmp_path / "failed_B.jsonl",
+        [{"item_id": x["item_id"], "arm": "B", "city": x["city"], "error": "e"} for x in failed],
+    )
+    rep = _report()
+    b = rep["cities"]["lviv"]["by_language"]["en"]["B"]
+    assert (b["unanswered"], b["unusable_replies"], b["items"]) == (0, 30, 60)
+    assert b["categories"]["transport"]["passes"] is False
+    assert b["about_city_agreement_with_coders"] == 0.5
+    assert b["share_about_city_model"] == 1.0  # of the answers that could be used
+    assert rep["replies_that_could_not_be_used"]["B"] == 30 * len(J["cities"])
+    assert rep["cities_passing"] == [] and rep["cities_not_finished"] == []
+    assert rep["pilot_passes"] is False
+
+
 def test_the_report_is_written_when_a_city_has_no_fresh_answers(tmp_path, monkeypatch):
     _report_folder(tmp_path, monkeypatch, cities=J["cities"], fresh=0)
     rep = _report()
@@ -1005,3 +1096,33 @@ def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monke
     # what is left of each city's pool: 1,500 housing items, the 60 validation items (kept,
     # half of each label) and the 4 fresh ones
     assert seen and all(k == {"housing": 1534, "transport": 30} for k in seen)
+
+
+def test_the_pilot_design_is_the_one_written_down_before_any_result():
+    """DECISIONS.md, News, 2026-12-12, "Jev pilot". A change to any of these after results
+    exist is a change to the pass line: it has to show up here, in a diff."""
+    assert J["cities"] == [
+        "new-york",
+        "london",
+        "hong-kong",
+        "lviv",
+        "tunis",
+        "saint-petersburg",
+        "ciudad-juarez",
+        "beijing",
+        "sao-paulo",
+        "tokyo",
+    ]
+    assert (J["location_rule"], J["seed"]) == ("d1", 20261212)
+    assert (J["fresh_items_per_city"], J["full_text_words"], J["cap_usd"]) == (2000, 1000, 10)
+    assert (jev.MIN_CITIES_PASSING, jev.MIN_REFERENCE_ITEMS) == (8, 10)
+    assert config.load("gates")["news"]["min_kappa"] == 0.61
+    assert config.load("news")["validation"]["min_language_items"] == 3000
+
+
+def test_the_estimate_counts_the_questions_at_their_real_size():
+    # The questions go out with every article, so the estimate must not count them short.
+    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
+    for name in ("Lviv", "Saint Petersburg", "Ciudad Juárez"):
+        sent = json.dumps(jev.questions(name, J["options"], J["tones"], book), ensure_ascii=False)
+        assert J["question_tokens"] >= len(sent) / J["chars_per_token"]

@@ -115,6 +115,31 @@ def test_private_addresses_and_other_schemes_are_refused_before_any_request(url)
     assert F.http_get(url, timeout=2) == (0, "")
 
 
+@pytest.mark.parametrize(
+    "address",
+    [
+        "::ffff:127.0.0.1",  # this machine, written as IPv6
+        "::ffff:10.0.0.5",
+        "64:ff9b::a00:5",  # 10.0.0.5 behind an IPv6-to-IPv4 gateway
+        "2002:7f00:1::1",  # 127.0.0.1 in a 6to4 address
+        "fe80::1%eth0",
+        "100.64.0.1",  # carrier-grade private space
+        "not an address",
+    ],
+)
+def test_an_address_that_wraps_a_private_one_is_not_public(monkeypatch, address):
+    monkeypatch.setattr(F, "_addresses", lambda host: ["93.184.216.34", address])
+    assert not F.allowed("http://news.example.test/story")  # one bad address is enough
+
+
+def test_a_public_address_is_allowed(monkeypatch):
+    monkeypatch.setattr(F, "_addresses", lambda host: ["93.184.216.34", "2606:4700::6810:179a"])
+    assert F.allowed("https://news.example.test/story")
+    assert not F.allowed("https://news.example.test:port/story")
+    monkeypatch.setattr(F, "_addresses", lambda host: [])  # a name that does not resolve
+    assert not F.allowed("https://news.example.test/story")
+
+
 def test_a_local_file_is_never_read(tmp_path):
     f = tmp_path / "secret.html"
     f.write_bytes(ARTICLE)

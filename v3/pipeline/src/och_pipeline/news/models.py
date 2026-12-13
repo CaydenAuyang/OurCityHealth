@@ -127,12 +127,25 @@ class RateLimited(ModelError):
 
 @dataclass
 class Decision:
-    """A decision model's typed answers, keyed by question id, as the API returned them."""
+    """A decision model's typed answers, keyed by question id, as the API returned them.
+    ``metered`` is False when the reply carried no token count the client could use; its
+    ``input_tokens`` is then the most the request can have been (the bytes sent)."""
 
     answers: dict
     input_tokens: int
     output_tokens: int
     model_version: str
+    metered: bool = True
+
+
+def _token_count(usage: object, key: str) -> int | None:
+    """A token count from a reply's ``usage``. None unless it is a whole, finite number, zero
+    or more: a reply is the provider's text, and a count that is missing, negative or not a
+    number must not lower what a run thinks it has spent."""
+    v = usage.get(key) if isinstance(usage, dict) else None
+    if isinstance(v, bool) or not isinstance(v, int | float) or not math.isfinite(v) or v < 0:
+        return None
+    return int(v)
 
 
 @dataclass
@@ -153,13 +166,29 @@ def role(name: str) -> dict:
     return r
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A model endpoint does not redirect. Following one would send the request again, key
+    and all, to whatever address the reply names, so a redirect is returned as the error it
+    is."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
 def http_transport(url: str, headers: dict, body: dict, timeout: float) -> tuple[int, dict, dict]:
     req = urllib.request.Request(
         url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST"
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8")), dict(resp.headers)
+        with _OPENER.open(req, timeout=timeout) as resp:
+            try:
+                payload = json.loads(resp.read().decode("utf-8"))
+            except ValueError:  # a 200 whose body is not JSON (an error page, a cut-off reply)
+                payload = None
+            return resp.status, payload, dict(resp.headers)
     except urllib.error.HTTPError as e:
         try:
             payload = json.loads(e.read().decode("utf-8"))
@@ -184,6 +213,9 @@ class Client:
             raise ModelError(f"role {cfg.get('role')!r} has no model or endpoint in models.yml")
         if cfg["api"] not in ("messages", "generate_content", "chat_completions", "decisions"):
             raise ModelError(f"unknown api shape {cfg['api']!r}")
+        if not str(cfg["endpoint"]).lower().startswith("https://"):
+            # The key travels in the request's headers.
+            raise ModelError(f"role {cfg.get('role')!r}: the endpoint in models.yml must be https")
         self.cfg = dict(cfg)
         self.transport = transport
         self.key = key if key is not None else os.environ.get(cfg.get("key_env") or "", "")
@@ -194,6 +226,8 @@ class Client:
         self._lock = threading.Lock()
         self._next = 0.0
         self.usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+        # Decision replies that carried no usable token count (see ``decide``).
+        self.unmetered = 0
         self._no_temperature = False
 
     # -- pacing -------------------------------------------------------------------------------
@@ -305,7 +339,7 @@ class Client:
         if status in (401, 403, 404):
             # A wrong key, a missing permission or an unknown model: the same for every item.
             raise Refused(f"HTTP {status}: {text[:300]}")
-        if status in (429, 500, 502, 503, 529):
+        if status in (408, 429, 500, 502, 503, 504, 524, 529):
             # The wait can come in the body or in a header. A 429 that asks for a long one
             # is a daily limit; anything else is a rate limit or a "high demand" overload
             # that passes, so wait (never longer than MAX_WAIT_S at a time) and try again.
@@ -331,24 +365,28 @@ class Client:
         self._raise_for_status(status, payload, resp_headers)
         if status != 200:
             raise ModelError(f"HTTP {status}: {json.dumps(payload)[:300]}")
+        # A 200 is a request the provider answered, so it is counted before anything else in
+        # the reply is trusted: a run's spend must not depend on the answers being usable.
+        # With no usable token count the request is counted at the bytes sent, which is the
+        # most it can have been (a token is at least one byte), and ``unmetered`` says so.
+        usage = payload.get("usage") if isinstance(payload, dict) else None
+        tok_in, tok_out = _token_count(usage, "input_tokens"), _token_count(usage, "output_tokens")
+        metered = bool(tok_in)
+        if not metered:
+            tok_in = len(json.dumps(body).encode("utf-8"))
+        with self._lock:
+            self.usage["requests"] += 1
+            self.usage["input_tokens"] += tok_in
+            self.usage["output_tokens"] += tok_out or 0
+            self.unmetered += 0 if metered else 1
         try:
             answers = payload["answers"]
             if not isinstance(answers, dict) or set(answers) != set(questions):
                 raise ValueError(f"answers for {sorted(answers or {})}, asked {sorted(questions)}")
-            u = payload.get("usage") or {}
-            reply = Decision(
-                answers,
-                int(u.get("input_tokens", 0)),
-                int(u.get("output_tokens", 0)),
-                str(payload.get("model", "")),
-            )
+            version = str(payload.get("model", ""))[:100]
         except (AttributeError, TypeError, ValueError, KeyError) as e:
             raise ModelError(f"HTTP 200 with a reply that cannot be read: {e!r}"[:300]) from e
-        with self._lock:
-            self.usage["requests"] += 1
-            self.usage["input_tokens"] += reply.input_tokens
-            self.usage["output_tokens"] += reply.output_tokens
-        return reply
+        return Decision(answers, tok_in, tok_out or 0, version, metered)
 
     def complete(self, system: str, user: str, *, timeout: float = 180) -> Reply:
         if self.cfg["api"] == "decisions":
