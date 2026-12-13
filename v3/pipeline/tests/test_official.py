@@ -330,10 +330,19 @@ def test_jump_screen_flags_a_count_that_never_moves():
 
 
 def test_sofia_murders_are_not_shown_as_one_a_year():
+    """Read from what is stored, not from which years are there, so it still passes on the day
+    Eurostat replaces its 1 a year with counts and the series comes back."""
+    from och_pipeline.official import jumps
+
     doc = json.loads((check.DATA / "official" / "sofia" / "safety.json").read_text())
-    vals = {v["period"]: v["value"] for v in doc["components"][0]["values"]}
-    assert not any(p >= "2010" for p in vals), vals  # Eurostat's 1 a year is left out
-    assert not doc["published"]
+    i = doc["indicator"]
+    pts = [(v["period"], v["value"]) for v in doc["components"][0]["values"]]
+    flags = jumps.screen(i["id"], i["unit"], i["change_rule"], i["frequency"], {"value": pts})
+    assert not [f.text() for f in flags if f.test == "flat"]
+    since_2010 = [v for p, v in pts if p >= "2010"]
+    assert set(since_2010) != {1.0}, pts  # Eurostat's 1 a year is left out
+    if not since_2010:
+        assert not doc["published"]  # nothing newer than 2008 is too old to show
 
 
 # -- break pass on the flat-count test ---------------------------------------------------------

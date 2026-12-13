@@ -29,7 +29,7 @@
   "window_months": 12,
   "status": "ok",
   "construction": "Eurostat dataset urb_clivcon, indicator SA3005V, city BG001C, used as published.",
-  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs. Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to 2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is 52 to 113 a year over 2010 to 2022. Every other Bulgarian city in the table also shows only 0, 1 or 2 from 2010, so the values are not counts on the series' own scale (checked at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to 2025 are left out."
+  "caveats": "Cities report in different years and some years are missing. Definitions are harmonized across countries but collection differs. Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to 2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is 52 to 113 a year over 2010 to 2022. No other Bulgarian city in the table shows more than 3 in any year from 2010, so the values are not counts on the series' own scale (checked at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to 2025 are left out."
  },
  "area": {
   "name": "Sofia (city, Eurostat BG001C)",

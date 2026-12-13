@@ -32,10 +32,16 @@ The tests, with the thresholds in ``config/official/jumps.yml`` (``rule``):
 3. Whole years. For a monthly or quarterly series, the totals of complete calendar years are
    compared by test 1, so a level shift spread over a year is seen too.
 4. Flat counts. A count that repeats the same value, above zero, for ``flat_min_run`` periods
-   or more, where chance would give such a run less than ``flat_chance`` of the time (a count
-   of v repeating k times: P(v)^k for a Poisson count with mean v), is flagged from the run's
-   first period to its last. Sofia's murders, exactly 1 in each of 16 years in a city that
-   reported 80 in 2001, are a placeholder or another measure, not a count that held still.
+   or more is flagged from the run's first period to its last, where a chance count would
+   show such a run anywhere in a series this long less than ``flat_chance`` of the time: v
+   repeating k times among n figures has at most (n - k + 1) x P(v)^k of chance, P(v) being a
+   Poisson count's chance of exactly v at its likeliest (a mean of v). Sofia's murders,
+   exactly 1 in each of 16 years in a city that reported 80 in 2001, are a placeholder or
+   another measure, not a count that held still. Five 3s in a row somewhere in 300 months of
+   deaths are what chance gives, and are not flagged.
+
+A unit that says "per" or "percent" is a rate whatever it counts ("percent of student days"):
+tests 2 and 4 do not apply to it.
 """
 
 from __future__ import annotations
@@ -77,7 +83,7 @@ class Flag:
 
 def _is_count(unit: str) -> bool:
     u = (unit or "").lower()
-    return any(w in u for w in COUNT_WORDS) and "per " not in u and "%" not in u
+    return any(w in u for w in COUNT_WORDS) and not any(w in u for w in ("per ", "%", "percent"))
 
 
 def _moves(values: list[float], rule: str) -> list[float]:
@@ -130,9 +136,10 @@ def _flat(points: list[tuple[str, float]], unit: str) -> list[tuple[int, int]]:
             j += 1
         v, k = points[i][1], j - i + 1
         if v > 0 and k >= r["flat_min_run"]:
-            # log of the Poisson probability of exactly v when v is expected
+            # log of the Poisson probability of exactly v when v is expected, the mean that
+            # makes v likeliest; the run could have started at any of n - k + 1 places
             lp = -v + v * math.log(v) - math.lgamma(v + 1)
-            if k * lp < math.log(r["flat_chance"]):
+            if k * lp + math.log(len(points) - k + 1) < math.log(r["flat_chance"]):
                 out.append((i, j))
         i = j + 1
     return out

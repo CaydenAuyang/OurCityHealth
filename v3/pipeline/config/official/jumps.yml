@@ -18,9 +18,13 @@ rule:
   # but do not hide today's figure.
   review_from: 2015
   # Flat counts (added 2026-12-13): a count repeating one value above zero for 5 periods or
-  # more, when chance would give that run less than 1 time in 1,000, is flagged. Reason:
-  # Eurostat gives Sofia exactly 1 murder a year from 2010 to 2025 (80 in 2001); the jump screen
-  # saw the fall in 2010, before review_from, so nothing held the series back.
+  # more is flagged, when a chance count would show such a run anywhere in a series that long
+  # less than 1 time in 1,000. Reason: Eurostat gives Sofia exactly 1 murder a year from 2010
+  # to 2025 (80 in 2001); the jump screen saw the fall in 2010, before review_from, so nothing
+  # held the series back. A flat flag is matched to a verdict by the last period of its run,
+  # which moves each time the run grows. A drop verdict names the years its note names and no
+  # more: a year the source adds after them is kept, and if it is wrong again its own flag
+  # holds the series back until someone checks it, rather than being left out unseen.
   flat_min_run: 5
   flat_chance: 0.001
 
@@ -29,13 +33,16 @@ rule:
 reviewed:
   # --- Values left out (drop) ---
   - series: eu_sa3005v_bg*
-    periods: ["201*", "202*"]
+    # The years the note names, one by one: "202*" would also leave out a real figure for
+    # 2026 to 2029 without a word (second break pass on PR 67, 2026-12-13).
+    periods: ["2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017",
+              "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"]
     verdict: drop
     note: >-
       Eurostat's murders and violent deaths for Sofia are exactly 1 in every year from 2010 to
       2025, after 80 in 2001 and 24 in 2008, while Eurostat's figure for Bulgaria as a whole is
-      52 to 113 a year over 2010 to 2022. Every other Bulgarian city in the table also shows
-      only 0, 1 or 2 from 2010, so the values are not counts on the series' own scale (checked
+      52 to 113 a year over 2010 to 2022. No other Bulgarian city in the table shows more than
+      3 in any year from 2010, so the values are not counts on the series' own scale (checked
       at Eurostat's urb_clivcon, 2026-12-13; what they measure could not be confirmed). 2010 to
       2025 are left out.
   - series: eu_sa1049v_de*

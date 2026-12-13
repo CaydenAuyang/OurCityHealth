@@ -1806,8 +1806,8 @@
    "bytes": 180579
   },
   "official/new-york/education.json": {
-   "sha256": "93e0023b3b52c88ff621fb6f7a56e6921e8c1fa709e8273ba62cfe46838d7938",
-   "bytes": 15111
+   "sha256": "b40c5ef5b30a7b0b3a594f2f93506ebed3c2e6084b1729cf4bda67512825243a",
+   "bytes": 15113
   },
   "official/new-york/environment.json": {
    "sha256": "9780b8ab6718f44c10535cf48065ff2bfbba8c490bd30654350091d3e316d28e",
@@ -2282,8 +2282,8 @@
    "bytes": 4689
   },
   "official/sofia/safety.json": {
-   "sha256": "26ad5630796380eb65c2ed6283d2d80e95dc56b2d50e5aea4bb71261367d7eff",
-   "bytes": 4364
+   "sha256": "5c1801eeb53d018c44cd1c94345dd1373684318cb36d79d9a262aa06c1d63b31",
+   "bytes": 4365
   },
   "official/sofia/transport.json": {
    "sha256": "cf94c676d73882dce11dc80dbc351e487a994f7a1a79234e99004d90ec6c800e",
