@@ -2351,3 +2351,33 @@ def test_validation_headline_figures_come_from_a_language_group_that_decides(sma
     # The note says so only when a group that does not decide is the larger one.
     assert ("among the languages that decide" in val["note"]) == (small_group_rows > 300)
     assert val["sample"]["by_language"] == {validation.OTHER_LANGUAGE: small_group_rows, "spa": 300}
+
+
+def test_area_name_says_how_many_outlets_rarely_cover_the_issues():
+    # Two of five outlets carry almost only stories outside the nine issues (audit F3).
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"economy": 80, "culture": 20},
+        ("c", "2025-01"): {"transport": 60, "community": 40},
+        ("d", "2025-01"): {"culture": 95, "health": 5},
+        ("e", "2025-01"): {"not_civic": 97, "technology": 2, "housing": 1},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    issue_ids = [i["id"] for i in config.issues()]
+    assert (
+        B.panel_area_name(panel, counts, issue_ids)
+        == "5 local outlets, 2 of which rarely cover any of the nine issues"
+    )
+    plain = {k: v for k, v in counts.items() if k[0] in "abc"}
+    assert B.panel_area_name(panel[:3], plain, issue_ids) == "3 local outlets: a, b and c"
+    assert B.panel_area_name(panel, {}, issue_ids) == "5 local outlets"
+    one = {**plain, ("d", "2025-01"): {"culture": 95, "health": 5}}
+    assert B.panel_area_name(panel[:4], one, issue_ids) == (
+        "4 local outlets: a, b, c and d, 1 of which rarely covers any of the nine issues"
+    )
+
+
+def test_melbourne_area_names_its_issue_poor_outlets():
+    path = Path(__file__).resolve().parents[2] / "data" / "news" / "melbourne.json"
+    doc = json.loads(path.read_text())
+    assert doc["area"]["name"] == "14 local outlets, 7 of which rarely cover any of the nine issues"
