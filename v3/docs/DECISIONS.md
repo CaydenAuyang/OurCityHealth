@@ -1803,3 +1803,14 @@ Links that stand on their own are at least 44 px tall: the stave titles, the foo
 - The Methods page's last step had a 40svh minimum on phones and left 242 px of blank before "When a voice is shown". It now takes its own height; the stave still finishes drawing before it lets go.
 
 Not checked: a real phone, Safari's own engine, Firefox on Android, a screen reader with the folded index.
+
+### 2026-12-13: Break and security passes on the phone revision
+
+A fresh thread that did none of the build ran both passes on PR 73 and changed five things, each after a test that failed first:
+
+- **One fold for every name search** (`src/lib/fold.ts`, used by the footer's find field, its keys in `Base.astro`, and the front door's search through `find.ts`). Accents and case went before; now spaces are collapsed and the Latin letters NFD leaves whole are written as the plain letters people type for them (ł, ı, ø, đ, ð, ß, æ, œ, þ). Before, "Lodz", "Wroclaw" and "Diyarbakir" found nothing in the footer (it said "No city by that name here yet") or on the front door. The site search on /find/ already found them through its one-slip rule and is unchanged in what it finds.
+- **The short rule reads a city's name in its own language too.** Hong Kong's own name, 香港, is two characters, so it fell under the under-three-letters rule, which read only the English name.
+- **Enter that finishes a word in an input method does nothing.** It opened the first match.
+- **Escape in a field with words in it empties the field and the list comes back whole**; a second Escape closes the index over the page. In Chromium the browser emptied the field without an input event, so the footer stayed narrowed to one city with an empty field. A `search` event also reruns the filter.
+- **A page opened at `#cities` with script starts unfolded, and the link says so and folds it** (`is-folded`). Before, the list showed through `:target`, the link said "Show every city" and could never fold it. The state is read from the address, not `:target`, which Chromium had not matched yet when the script ran.
+
