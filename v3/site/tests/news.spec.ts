@@ -356,6 +356,44 @@ test.describe('news that did not pass', () => {
 // The control that turns a reading over is shown by script. If it took its place in the line only
 // then, the sentence would wrap again and jump a moment after the page loads (Lighthouse measured
 // it on a news-only issue page at 412 px). Its place is kept from the first layout.
+// A city with no official figures that has both news and search (Saint Petersburg after search was
+// staged, 2026-12-13) draws both on every issue page, side by side, and each says for itself whether it
+// is shown. Before the fix its pages showed neither: the page that speaks for one voice took the city as
+// having none.
+const BOTH_NO_OFFICIAL = CITIES.filter((c) => !c.voices.official.issues_with_data.length && c.voices.news.issues_with_data.length && c.voices.search.issues_with_data.length);
+for (const c of BOTH_NO_OFFICIAL) {
+  test(`/${c.id}/ with news and search but no official figures draws both on its issue pages`, async ({ page }) => {
+    for (const id of new Set([...c.voices.news.issues_published, ...c.voices.search.issues_published])) {
+      await page.goto(`/${c.id}/${id}/`);
+      await expect(page.locator('.ihead--bare'), id).toHaveCount(0);
+      await expect(page.locator('.att .mark--news'), id).toHaveCount(1);
+      await expect(page.locator('.att .mark--search'), id).toHaveCount(1);
+      await expect(page.locator('#news-how'), id).toHaveCount(1);
+      await expect(page.locator('#search-how'), id).toHaveCount(1);
+    }
+  });
+}
+
+// Each of those pages is named for the voices it draws, and its description promises no other: where
+// search is not shown for an issue the page is "Transport in the news", as a page voiced by one voice is.
+for (const c of BOTH_NO_OFFICIAL) {
+  test(`/${c.id}/ names each issue page for the voices it draws there`, async ({ page }) => {
+    for (const { id } of ISSUES) {
+      const res = await page.goto(`/${c.id}/${id}/`);
+      if (!res || res.status() === 404) continue;
+      const drawn = async (kind: 'news' | 'search') => (await page.locator(`.att:has(.mark--${kind}) .say--att:not(.say--none)`).count()) > 0;
+      const news = await drawn('news');
+      const search = await drawn('search');
+      const h1 = (await text(page, 'h1')).toLowerCase();
+      const about = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(h1.includes('in the news'), `${id}: title names news`).toBe(news);
+      expect(h1.includes('in search'), `${id}: title names search`).toBe(search);
+      expect(about.includes('how much of the local news was about it'), `${id}: description promises news`).toBe(news);
+      expect(about.includes('how much people searched about it'), `${id}: description promises search`).toBe(search);
+    }
+  });
+}
+
 test.describe('a reading does not move when its control appears', () => {
   const lone = NEWS_ONLY[0];
   const three = CITIES.find((c) => c.voices.official.issues_with_data.length && c.voices.news.published)!;
