@@ -1215,6 +1215,12 @@ test.describe('an issue page whose official series could not be collected', () =
       expect(text, u.path).toMatch(/could not be collected/);
       if (u.attention.includes('news')) expect(text, u.path).toMatch(/\bnews\b/i);
       if (u.attention.includes('search')) expect(text, u.path).toMatch(/\bsearch/i);
+      // A search hidden because its figures cover a wider area names that area, as the city's
+      // other pages do ("cover England, which is wider than the city"): a named area can be checked.
+      if (u.attention.includes('search')) {
+        const s = JSON.parse(readFileSync(new URL(`../../data/search/${u.path.split('/')[1]}.json`, import.meta.url), 'utf8')) as { area?: { name: string }; gate: { checks: { id: string; passes: boolean }[] } };
+        if (s.gate.checks.some((k) => k.id === 'area' && !k.passes)) expect(says.replace(/<\/?span[^>]*>/g, ''), u.path).toContain(`cover ${s.area!.name}, which is wider than the city`);
+      }
       expect(html, u.path).not.toContain('id="att-h"');
       expect(html, u.path).not.toContain('id="src-h"');
     }

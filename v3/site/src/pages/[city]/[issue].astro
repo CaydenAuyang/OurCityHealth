@@ -57,6 +57,8 @@ const plain = alone && noOfficial;
 // 2026-12-13: /london/health/ kept the full head, "Attention" and two pairs, over five blocks on a phone).
 const uncollected = !o && !!issue.officialMissing && !drawnAny;
 const hiddenKinds = uncollected ? kinds.filter((k) => issue[k]) : [];
+// A search hidden because its figures cover a wider area names that area, as the city's other pages do.
+const wideArea = uncollected ? issue.search?.wideArea : undefined;
 const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 const inVoice = (k: 'news' | 'search') => (k === 'news' ? 'the news' : 'search');
 // In a city with no official figures, a page that draws nothing is its head alone: one sentence for each
@@ -222,9 +224,9 @@ const whyNews = `${base}/limits/#about-the-city`;
             <p class="say say--none" data-uncollected>
               No official figure for {issue.about} in {city.name}: the source could not be collected.{' '}
               {hiddenKinds.length === 2 ? (
-                <>Neither news nor searches about it are shown. For news, {lowerFirst(issue.news?.why ?? '')} For searches, {lowerFirst(issue.search?.why ?? '')}{' '}</>
+                <>Neither news nor searches about it are shown. For news, {lowerFirst(issue.news?.why ?? '')} For searches, {wideArea ? <>the search figures available here cover <Traced t={wideArea} />, which is wider than the city.</> : lowerFirst(issue.search?.why ?? '')}{' '}</>
               ) : hiddenKinds.length === 1 ? (
-                <>{hiddenKinds[0] === 'news' ? 'News about it is' : 'Searches about it are'} not shown. {issue[hiddenKinds[0]]?.why}{' '}</>
+                <>{hiddenKinds[0] === 'news' ? 'News about it is' : 'Searches about it are'} not shown. {hiddenKinds[0] === 'search' && wideArea ? <>The search figures available here cover <Traced t={wideArea} />, which is wider than the city.</> : issue[hiddenKinds[0]]?.why}{' '}</>
               ) : null}
               {hiddenKinds.length ? (
                 <a href={`${base}/methods/#${hiddenKinds.length === 2 ? 'gates-h' : `${hiddenKinds[0]}-checks`}`}><span class="ul">{hiddenKinds.length === 2 ? 'How the voices are checked' : hiddenKinds[0] === 'news' ? 'How news is checked' : 'How searches are checked'}</span></a>

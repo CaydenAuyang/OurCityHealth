@@ -1676,4 +1676,4 @@ Such a page is now the plain page: named for the issue ("Health", not the series
 
 The pages come from the data: any official file whose series holds no figure. Today that is London's health alone, in both gate states; no other page changes.
 
-What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause is the general one ("cover a wider area than the city"); the hidden attention sentence named England.
+What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause names the area, as the city's other pages do: "the search figures available here cover England, which is wider than the city" (the design reviewer's point: a named area can be checked).
