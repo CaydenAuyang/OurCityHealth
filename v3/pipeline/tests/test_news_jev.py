@@ -4,17 +4,23 @@ inputs, no network, no model."""
 
 from __future__ import annotations
 
+import csv
+import fcntl
+import gzip
+import http.server
 import json
+import threading
 import types
 from collections import Counter
 
 import pytest
 
-from och_pipeline import config
-from och_pipeline.news import coding, jev, run_jev
+from och_pipeline import agreement, config
+from och_pipeline.news import coding, jev, models, run_jev
 from och_pipeline.news import fetch as F
 from och_pipeline.news import run as R
 from och_pipeline.news.models import Client, ModelError, OutOfCredit, role
+from och_pipeline.news.textprep import item_id
 
 J = config.load("news")["jev_pilot"]
 BOOK = jev.codebook((R.PIPELINE / config.load("news")["validation"]["prompt"]).read_text("utf-8"))
@@ -337,3 +343,665 @@ def test_jev_steps_are_on_the_command_line():
         R.STEP_NAMES
     )
     assert set(run_jev.STEPS) <= set(R.STEP_NAMES)
+
+
+# -- break pass (2026-12-12): the cap, the provider's replies, the report's pass lines ---------
+# Each test below failed on the code as it was first proposed.
+def _jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _pilot_folder(tmp_path, monkeypatch, n=60):
+    """A made-up pilot folder: ``n`` arm A items in Lviv, nothing in arms B and C. The cost
+    log is caught, so no test writes to the repo's own log."""
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    items = [
+        {
+            "item_id": f"a{i:03d}",
+            "city": "lviv",
+            "city_name": "Lviv",
+            "outlet": "o1",
+            "outlet_name": "Outlet",
+            "page_title": f"Headline number {i}",
+            "summary": "",
+            "opening": "word " * 80,
+        }
+        for i in range(n)
+    ]
+    _jsonl(tmp_path / "items_A.jsonl", items)
+    (tmp_path / "items_B.jsonl").write_text("")
+    (tmp_path / "items_C.jsonl").write_text("")
+    logged = []
+    monkeypatch.setattr(R, "_log_model_cost", lambda *a: logged.append(a))
+    return items, logged
+
+
+def _good(body, tokens=None):
+    """What the provider sends back for a request it can answer."""
+    n = len(json.dumps(body)) // 4 if tokens is None else tokens
+    return (
+        200,
+        {
+            "model": "jev-1.14.0",
+            "answers": _answers(body["state"]["city"]),
+            "usage": {"input_tokens": n, "output_tokens": 70},
+        },
+        {},
+    )
+
+
+def _provider(monkeypatch, reply=_good, price=None):
+    """Stand in for the provider: every request the label step sends goes to ``reply(body)``.
+    Returns the list of request bodies sent. ``price`` sets dollars per million input tokens
+    for both the estimate and the client."""
+    sent, lock = [], threading.Lock()
+
+    def transport(url, headers, body, timeout):
+        with lock:
+            sent.append(body)
+        return reply(body)
+
+    real_client, real_role = models.Client, models.role
+
+    def priced(name):
+        r = real_role(name)
+        if price is not None:
+            r["price_per_mtok"] = {"input": price, "output": 0.0}
+        return r
+
+    monkeypatch.setattr(models, "role", priced)
+    monkeypatch.setattr(
+        models,
+        "Client",
+        lambda cfg, **kw: real_client(cfg, transport=transport, key="k", sleep=lambda s: None),
+    )
+    monkeypatch.setattr(run_jev.time, "sleep", lambda s: None)
+    return sent
+
+
+def _label(approved=1.0):
+    run_jev.step_jev_label(types.SimpleNamespace(approved_usd=approved, cities=None))
+
+
+def test_the_cap_is_one_budget_for_the_whole_pilot_not_one_for_each_run(tmp_path, monkeypatch):
+    _pilot_folder(tmp_path, monkeypatch, n=150)
+    # The provider counts about three times the tokens the estimate expects, at a price that
+    # makes a request cost 14 cents: the estimate is under the cap and the bill is not.
+    sent = _provider(monkeypatch, lambda b: _good(b, tokens=4000), price=36.0)
+    for _ in range(3):  # a run that stops, then the same command again, and again
+        try:
+            _label(approved=10.0)
+        except SystemExit:
+            pass
+    billed = len(sent) * 4000 / 1e6 * 36.0
+    assert billed <= J["cap_usd"]
+
+
+def test_two_label_runs_at_once_are_refused(tmp_path, monkeypatch):
+    _pilot_folder(tmp_path, monkeypatch, n=5)
+    sent = _provider(monkeypatch)
+    with (tmp_path / "label.lock").open("w") as other:  # another run holds the pilot's lock
+        fcntl.flock(other, fcntl.LOCK_EX)
+        with pytest.raises(SystemExit, match="already running"):
+            _label()
+    assert sent == []
+
+
+@pytest.mark.parametrize("amount", [float("nan"), float("-inf"), 0.0, -3.0])
+def test_the_approved_amount_must_be_a_positive_number(tmp_path, monkeypatch, amount):
+    _pilot_folder(tmp_path, monkeypatch, n=5)
+    sent = _provider(monkeypatch)
+    with pytest.raises(SystemExit, match="approved"):
+        _label(approved=amount)
+    assert sent == []
+
+
+@pytest.mark.parametrize(
+    "usage", ["absent", None, {}, {"input_tokens": 0}, {"input_tokens": -500}, [1200]]
+)
+def test_a_reply_without_a_token_count_stops_the_run(tmp_path, monkeypatch, usage):
+    items, _ = _pilot_folder(tmp_path, monkeypatch, n=100)
+
+    def reply(body):
+        status, payload, headers = _good(body)
+        payload["usage"] = usage
+        if usage == "absent":
+            del payload["usage"]
+        return status, payload, headers
+
+    sent = _provider(monkeypatch, reply)
+    with pytest.raises(SystemExit, match="token count"):
+        _label()
+    assert len(sent) < len(items)  # it did not go on sending requests it cannot price
+
+
+def test_a_reply_that_cannot_be_used_is_set_aside_and_the_paid_answers_are_kept(
+    tmp_path, monkeypatch
+):
+    items, _ = _pilot_folder(tmp_path, monkeypatch, n=60)
+
+    def reply(body):
+        status, payload, headers = _good(body)
+        if body["state"]["headline"] == "Headline number 7":
+            payload["answers"]["category"]["choice"] = "sports"  # not an option it was given
+        return status, payload, headers
+
+    sent = _provider(monkeypatch, reply)
+    _label()
+    answered = sorted(r["item_id"] for r in R.read_jsonl(tmp_path / "answers_A.jsonl"))
+    assert answered == [x["item_id"] for x in items if x["item_id"] != "a007"]
+    assert [r["item_id"] for r in R.read_jsonl(tmp_path / "failed_A.jsonl")] == ["a007"]
+    n = len(sent)
+    _label()  # the same command again does not pay for that article a second time
+    assert len(sent) == n
+
+
+def test_a_provider_whose_replies_cannot_be_used_costs_a_few_requests_not_a_batch(
+    tmp_path, monkeypatch
+):
+    _pilot_folder(tmp_path, monkeypatch, n=100)
+
+    def reply(body):
+        status, payload, headers = _good(body)
+        payload["answers"]["category"] = {"type": "choice", "choice": "sports"}
+        return status, payload, headers
+
+    sent = _provider(monkeypatch, reply)
+    with pytest.raises(SystemExit, match="could not be used"):
+        _label()
+    assert len(sent) <= 5
+
+
+def test_a_run_after_a_cut_off_answers_file_carries_on(tmp_path, monkeypatch):
+    items, _ = _pilot_folder(tmp_path, monkeypatch, n=6)
+    sent = _provider(monkeypatch)
+    whole = {
+        "item_id": "a000",
+        "arm": "A",
+        "city": "lviv",
+        "model_version": "jev-1.14.0",
+        "input_tokens": 1200,
+        "category": "housing",
+        "tone": "negative",
+        "about_city": "yes",
+    }
+    # the run before this one was killed while writing its second line
+    (tmp_path / "answers_A.jsonl").write_text(
+        json.dumps(whole) + "\n" + '{"item_id": "a001", "arm": "A", "cat', encoding="utf-8"
+    )
+    _label()
+    rows = R.read_jsonl(tmp_path / "answers_A.jsonl")
+    assert sorted(r["item_id"] for r in rows) == [x["item_id"] for x in items]
+    assert len(sent) == 5
+
+
+def test_the_cost_log_row_counts_the_items_answered(tmp_path, monkeypatch):
+    _, logged = _pilot_folder(tmp_path, monkeypatch, n=7)
+    _provider(monkeypatch)
+    _label()
+    ((job, _tag, _cfg, stats),) = logged
+    assert job == "jev_pilot"
+    assert stats.get("labeled") == 7  # the column `_log_model_cost` writes as items
+
+
+def _set(path, value):
+    def change(a):
+        d = a
+        for k in path[:-1]:
+            d = d[k]
+        d[path[-1]] = value
+
+    return change
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _set(("category", "confidence"), 1.7),
+        _set(("category", "confidence"), -0.1),
+        _set(("category", "confidence"), "high"),
+        _set(("category", "confidence"), float("nan")),
+        _set(("category", "confidence"), True),
+        _set(("category", "probabilities"), {J["options"]["housing"]: 1.7}),
+        _set(("category", "probabilities"), {"sports": 0.5}),
+        _set(("category", "probabilities"), [0.9]),
+        _set(("about_city", "probabilities"), {"mainly about Tunis": 2}),
+        _set(("about_city", "probabilities"), {"mainly about Paris": 0.5}),
+        _set(("category", "choice"), ["housing"]),
+        _set(("tone",), None),
+        _set(("category",), J["options"]["housing"]),
+    ],
+)
+def test_parse_refuses_an_answer_that_is_not_what_was_asked_for(change):
+    a = _answers("Tunis")
+    change(a)
+    with pytest.raises(ValueError):
+        jev.parse(a, "Tunis", **_ot())
+
+
+def test_parse_takes_an_answer_with_no_confidence():
+    a = _answers("Tunis")
+    del a["category"]["confidence"], a["category"]["probabilities"]
+    got = jev.parse(a, "Tunis", **_ot())
+    assert got["category"] == "housing" and got["category_confidence"] is None
+
+
+def test_calibration_leaves_out_answers_that_gave_no_confidence():
+    rows = _coded(60)
+    ans = {r["item_id"]: {"category": r["category"], "about_city": "yes"} for r in rows}
+    g = _run_group(rows, {"B": ans})
+    assert g["B"]["calibration"]["n"] == 0  # not sixty answers at a confidence of zero
+
+
+# -- break pass: the client -------------------------------------------------------------------
+def test_decide_counts_what_a_reply_cost_even_when_it_cannot_be_read():
+    q = jev.questions("Lviv", J["options"], J["tones"], BOOK)
+    a = _answers("Lviv")
+    a.pop("tone")
+    usage = {"input_tokens": 1200, "output_tokens": 70}
+    cl, _ = _client(payload={"model": "m", "answers": a, "usage": usage})
+    with pytest.raises(ModelError, match="cannot be read"):
+        cl.decide({"text": "x"}, q)
+    assert cl.usage == {"requests": 1, "input_tokens": 1200, "output_tokens": 70}
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        "absent",
+        None,
+        {},
+        {"input_tokens": 0},
+        {"input_tokens": -500, "output_tokens": -70},
+        {"input_tokens": "many"},
+        {"input_tokens": True},
+        {"input_tokens": float("inf")},
+        [1200],
+    ],
+)
+def test_decide_prices_a_reply_with_no_usable_token_count_at_what_was_sent(usage):
+    q = jev.questions("Lviv", J["options"], J["tones"], BOOK)
+    payload = {"model": "m", "answers": _answers("Lviv"), "usage": usage}
+    if usage == "absent":
+        del payload["usage"]
+    cl, seen = _client(payload=payload)
+    cl.decide({"text": "x"}, q)
+    # A token is at least one byte, so the bytes sent are the most the request can have cost.
+    assert cl.usage["input_tokens"] == len(json.dumps(seen[0][2]).encode("utf-8"))
+    assert cl.usage["output_tokens"] >= 0
+    assert getattr(cl, "unmetered", 0) == 1
+
+
+def test_a_reply_that_is_not_an_object_is_a_model_error_not_a_crash():
+    q = jev.questions("Lviv", J["options"], J["tones"], BOOK)
+    for payload in (None, [], "ok", 7):
+        cl, _ = _client(payload=payload)
+        with pytest.raises(ModelError, match="cannot be read"):
+            cl.decide({"text": "x"}, q)
+        assert cl.usage["requests"] == 1 and cl.usage["input_tokens"] > 0
+
+
+def test_a_client_refuses_an_endpoint_that_is_not_https():
+    with pytest.raises(ModelError, match="https"):
+        Client({**role("jev"), "endpoint": "http://api.example.com/v1"}, key="k")
+
+
+class _Serve:
+    """A throwaway web server on this machine for one test."""
+
+    def __init__(self, respond):
+        outer = self
+        self.requests = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def _any(self):
+                outer.requests.append(
+                    {"method": self.command, "path": self.path, "headers": dict(self.headers)}
+                )
+                respond(self)
+
+            do_GET = do_POST = _any
+
+            def log_message(self, *a):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.port = self.server.server_port
+
+    def __enter__(self):
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        return self
+
+    def __exit__(self, *a):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def _send(h, status, body=b"", headers=()):
+    h.send_response(status)
+    for k, v in headers:
+        h.send_header(k, v)
+    h.send_header("content-length", str(len(body)))
+    h.end_headers()
+    h.wfile.write(body)
+
+
+def test_a_model_call_is_never_sent_on_to_another_address_with_its_key():
+    with _Serve(lambda h: _send(h, 200, b"{}", [("content-type", "application/json")])) as other:
+        there = f"http://127.0.0.1:{other.port}/elsewhere"
+        with _Serve(lambda h: _send(h, 302, headers=[("location", there)])) as api:
+            status, _payload, _headers = models.http_transport(
+                f"http://127.0.0.1:{api.port}/v1",
+                {"authorization": "Bearer SECRET", "content-type": "application/json"},
+                {"state": "x"},
+                5,
+            )
+    assert other.requests == []  # the key went nowhere but the endpoint in config
+    assert status == 302
+
+
+def test_a_reply_body_that_is_not_json_does_not_crash_the_transport():
+    with _Serve(lambda h: _send(h, 200, b"<html>busy</html>")) as api:
+        status, payload, _ = models.http_transport(
+            f"http://127.0.0.1:{api.port}/v1", {"content-type": "application/json"}, {}, 5
+        )
+    assert status == 200 and not isinstance(payload, dict)
+
+
+# -- break pass: selection ---------------------------------------------------------------------
+ALL_TAG = [c for c in J["cities"] if c not in R.TEST_CITIES]
+
+
+def _flags_file(path, rows):
+    """rows: (city, akey, d1) as the flag tables' download writes them."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["city", "akey", "n_city_level", "n_in_city", "d1", "d2", "no_match"])
+        for city, akey, d1 in rows:
+            w.writerow([city, akey, 1, 1, d1, d1, False])
+
+
+class _FlagTables:
+    """Stands in for BigQuery: the download holds the cities the query named."""
+
+    def __init__(self, keys):
+        self.keys, self.sql, self.downloads = keys, "", 0
+
+    def download(self, table, out):
+        self.downloads += 1
+        _flags_file(
+            out,
+            [
+                (c, k, True)
+                for c, ks in sorted(self.keys.items())
+                if f"'{c}'" in self.sql
+                for k in ks
+            ],
+        )
+
+
+def test_flags_kept_from_a_one_city_run_do_not_empty_the_other_cities(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    monkeypatch.setattr(R, "guarded", lambda client, sql, *a, **k: setattr(client, "sql", sql))
+    tables = _FlagTables({c: [f"k-{c}"] for c in ALL_TAG})
+    assert run_jev.d1_keep(["lviv"], client=tables) == {item_id("lviv|k-lviv")}
+    both = run_jev.d1_keep(["lviv", "tunis"], client=tables)
+    assert both == {item_id("lviv|k-lviv"), item_id("tunis|k-tunis")}
+
+
+def _select_inputs(tmp_path, monkeypatch, *, unflagged=()):
+    """Two cities, each with 4 coded validation items and 30 more labeled items, all kept by
+    the location rule; ``unflagged`` item keys have no row in the flag table."""
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    val, lab, flags = [], [], []
+    for city in ("lviv", "tunis"):
+        for i in range(34):
+            key = f"{city}-k{i}"
+            row = {"city": city, "item_id": item_id(f"{city}|{key}"), "category": "housing"}
+            (val if i < 4 else lab).append(row)
+            if key not in unflagged:
+                flags.append((city, key, True))
+    flags += [(c, f"{c}-other", True) for c in ALL_TAG]  # the file covers every pilot city
+    _flags_file(tmp_path / "flags_all.csv.gz", flags)
+    monkeypatch.setattr(
+        run_jev,
+        "_coded_validation",
+        lambda tag, names: [dict(r) for r in val if r["city"] in names],
+    )
+    monkeypatch.setattr(R, "_labeled", lambda tag: [dict(r) for r in val + lab])
+    return val, lab
+
+
+def test_selecting_one_city_again_keeps_the_other_cities_items(tmp_path, monkeypatch):
+    _select_inputs(tmp_path, monkeypatch)
+    run_jev.step_jev_select(types.SimpleNamespace(cities=["lviv", "tunis"]))
+    before = {a: R.read_jsonl(tmp_path / f"items_{a}.jsonl") for a in jev.ARMS}
+    assert Counter(x["city"] for x in before["A"]) == {"lviv": 4, "tunis": 4}
+    run_jev.step_jev_select(types.SimpleNamespace(cities=["lviv"]))
+    for a in jev.ARMS:
+        after = R.read_jsonl(tmp_path / f"items_{a}.jsonl")
+        assert sorted(x["item_id"] for x in after) == sorted(x["item_id"] for x in before[a])
+    assert set(json.loads((tmp_path / "selection.json").read_text())) == {"lviv", "tunis"}
+
+
+def test_an_item_with_no_location_flag_stops_the_selection(tmp_path, monkeypatch):
+    _select_inputs(tmp_path, monkeypatch, unflagged={"tunis-k20"})
+    with pytest.raises(SystemExit, match="no location flag"):
+        run_jev.step_jev_select(types.SimpleNamespace(cities=["lviv", "tunis"]))
+    assert not (tmp_path / "items_A.jsonl").exists()
+
+
+# -- break pass: the report --------------------------------------------------------------------
+CODERS = ("coder_a", "coder_b", "coder_c")
+
+
+def _page(iid):
+    return {
+        "item_id": iid,
+        "source": "live",
+        "title": "A long enough title",
+        "summary": "",
+        "opening": "text",
+    }
+
+
+def _report_folder(
+    tmp_path,
+    monkeypatch,
+    *,
+    cities,
+    langs=("en",),
+    val_langs=None,
+    n=60,
+    fresh=4,
+    answered_b=lambda i: True,
+    right=lambda city, i: True,
+    kept=lambda category: True,
+):
+    """A made-up finished pilot. Each city has 3,000 labeled items a language (so every
+    language decides), ``n`` coded validation items a language, half housing and half
+    transport, all readable, and a model that answers as ``right`` says. ``kept`` is the
+    location rule on the labeled pool by today's label."""
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    monkeypatch.setattr(run_jev, "REPORT", tmp_path / "jev_pilot.json")
+    pool, items_a, items_c, pages, flags = [], [], [], [], {"test": [], "all": []}
+    answers = {a: [] for a in jev.ARMS}
+
+    def cat(i):
+        return "housing" if i % 2 else "transport"
+
+    for city in cities:
+        tag = "test" if city in R.TEST_CITIES else "all"
+        for lang in langs:
+            for i in range(3000):
+                key = f"p-{lang}-{i}"
+                iid = item_id(f"{city}|{key}")
+                pool.append(
+                    {"item_id": iid, "city": city, "lang": lang, "outlet": "o1", "category": cat(i)}
+                )
+                flags[tag].append((city, key, kept(cat(i))))
+            if lang not in (val_langs or langs):
+                continue
+            for i in range(n):
+                key = f"v-{lang}-{i}"
+                iid = item_id(f"{city}|{key}")
+                flags[tag].append((city, key, True))
+                pool.append(
+                    {"item_id": iid, "city": city, "lang": lang, "outlet": "o1", "category": cat(i)}
+                )
+                items_a.append(
+                    {
+                        "item_id": iid,
+                        "city": city,
+                        "city_name": city,
+                        "lang": lang,
+                        "lang_group": lang,
+                        "outlet": "o1",
+                        "category": cat(i),
+                        **{f"{c}_category": cat(i) for c in CODERS},
+                        **{f"{c}_about_city": "yes" for c in CODERS},
+                    }
+                )
+                ans = {
+                    "item_id": iid,
+                    "city": city,
+                    "model_version": "jev-1.14.0",
+                    "category": cat(i) if right(city, i) else "not_civic",
+                    "category_confidence": 0.9,
+                    "about_city": "yes",
+                    "tone": "neutral",
+                }
+                answers["A"].append({**ans, "arm": "A"})
+                if answered_b(i):
+                    answers["B"].append({**ans, "arm": "B"})
+                pages.append(_page(iid))
+        for i in range(fresh):
+            key = f"f-{i}"
+            iid = item_id(f"{city}|{key}")
+            flags[tag].append((city, key, True))
+            row = {"item_id": iid, "city": city, "lang": langs[0], "category": "housing"}
+            items_c.append(row)
+            pool.append({**row, "outlet": "o1"})
+            ans = {"item_id": iid, "arm": "C", "city": city, "model_version": "jev-1.14.0"}
+            answers["C"].append({**ans, "category": "housing", "about_city": "yes"})
+            pages.append(_page(iid))
+    _jsonl(tmp_path / "items_A.jsonl", items_a)
+    _jsonl(tmp_path / "items_B.jsonl", items_a)
+    _jsonl(tmp_path / "items_C.jsonl", items_c)
+    _jsonl(tmp_path / "pages_full.jsonl", pages)
+    for a in jev.ARMS:
+        _jsonl(tmp_path / f"answers_{a}.jsonl", answers[a])
+    for tag, rows in flags.items():
+        covered = {c for c, _, _ in rows}
+        rows += [(c, "none", True) for c in J["cities"] if c not in covered]
+        own = [r for r in rows if (r[0] in R.TEST_CITIES) == (tag == "test")]
+        _flags_file(tmp_path / f"flags_{tag}.csv.gz", own)
+    monkeypatch.setattr(R, "_labeled", lambda tag: pool)
+    return pool
+
+
+def _report(cities=None):
+    run_jev.step_jev_report(types.SimpleNamespace(cities=cities))
+    return json.loads((run_jev.REPORT).read_text(encoding="utf-8"))
+
+
+def test_a_finished_pilot_where_the_model_matches_the_coders_passes(tmp_path, monkeypatch):
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"])
+    rep = _report()
+    assert rep["cities_passing"] == sorted(J["cities"])
+    assert rep["pilot_passes"] is True
+
+
+def test_seven_cities_passing_is_not_a_pass(tmp_path, monkeypatch):
+    wrong = set(J["cities"][:3])
+    _report_folder(
+        tmp_path, monkeypatch, cities=J["cities"], right=lambda city, i: city not in wrong
+    )
+    rep = _report()
+    assert len(rep["cities_passing"]) == 7
+    assert rep["pilot_passes"] is False
+
+
+def test_the_report_gives_its_verdict_on_the_whole_pilot_only(tmp_path, monkeypatch):
+    eight = J["cities"][:8]
+    _report_folder(tmp_path, monkeypatch, cities=eight)
+    with pytest.raises(SystemExit, match="whole pilot"):
+        run_jev.step_jev_report(types.SimpleNamespace(cities=eight))
+    assert not run_jev.REPORT.exists()  # no file that says 8 of 8 pass
+
+
+def test_a_deciding_language_with_no_validation_items_fails_the_city(tmp_path, monkeypatch):
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"], langs=("en", "zh"), val_langs=("en",))
+    rep = _report()
+    assert rep["cities_passing"] == []
+    assert rep["cities"]["lviv"]["by_language"]["zh"]["decides"] is True
+
+
+def test_a_city_is_not_passed_on_part_of_its_full_text_answers(tmp_path, monkeypatch):
+    # a run that stopped a third of the way through arm B: 20 of 60 readable items answered
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"], answered_b=lambda i: i < 20)
+    rep = _report()
+    assert rep["cities_passing"] == []
+    assert rep["pilot_passes"] is None  # not decided yet, which is not the same as failed
+    assert rep["cities"]["lviv"]["by_language"]["en"]["B"]["unanswered"] == 40
+
+
+def test_the_report_is_written_when_a_city_has_no_fresh_answers(tmp_path, monkeypatch):
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"], fresh=0)
+    rep = _report()
+    assert rep["cities"]["lviv"]["fresh"]["items"] == 0
+    assert rep["cities"]["lviv"]["fresh"]["topic_mix_distance_vs_labeler"] is None
+
+
+def test_weights_come_from_the_label_an_item_was_drawn_under_not_the_models_answer():
+    # 30 items drawn as housing and 30 as transport, from a pool that is 90% housing. The
+    # coders agree with the draw. The model calls half of the transport items housing.
+    rows = []
+    for i in range(60):
+        drawn = "housing" if i < 30 else "transport"
+        rows.append(
+            {
+                "item_id": f"i{i}",
+                "outlet": "o1",
+                "category": drawn,
+                **{f"{c}_category": drawn for c in CODERS},
+                **{f"{c}_about_city": "yes" for c in CODERS},
+            }
+        )
+    said = ["housing" if i < 45 else "transport" for i in range(60)]
+    ans = {
+        r["item_id"]: {"category": s, "about_city": "yes", "category_confidence": 0.9}
+        for r, s in zip(rows, said, strict=True)
+    }
+    pool = {"housing": 900, "transport": 100}
+    g = jev.report_group(
+        val_rows=rows,
+        answers={"B": ans},
+        pool_category_counts=pool,
+        pool_outlet_counts={"o1": 1000},
+        min_kappa=0.61,
+        coders=CODERS,
+        seed=0,
+    )
+    drawn = [r["category"] for r in rows]
+    w = agreement.rake_weights(drawn, pool, ["o1"] * 60, {"o1": 1000})
+    want = agreement.weighted_kappa(said, drawn, w, coding.LABELS)
+    assert g["B"]["overall_kappa"] == round(float(want), 6)
+
+
+def test_the_report_weights_to_the_items_the_location_rule_keeps(tmp_path, monkeypatch):
+    # the rule drops every transport item in the labeled pool
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"], kept=lambda c: c == "housing")
+    seen = []
+    real = jev.report_group
+
+    def spy(**kw):
+        seen.append(dict(kw["pool_category_counts"]))
+        return real(**kw)
+
+    monkeypatch.setattr(jev, "report_group", spy)
+    _report()
+    # what is left of each city's pool: 1,500 housing items, the 60 validation items (kept,
+    # half of each label) and the 4 fresh ones
+    assert seen and all(k == {"housing": 1534, "transport": 30} for k in seen)

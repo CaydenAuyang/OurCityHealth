@@ -3,36 +3,75 @@ deletes. A fake bucket stands in for Cloud Storage; no network."""
 
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 
 from och_pipeline.news import store
+
+
+class NotFound(Exception):
+    code = 404
+
+
+class PreconditionFailed(Exception):
+    code = 412
 
 
 class FakeBlob:
     def __init__(self, bucket, name):
         self.b, self.name = bucket, name
 
+    @property
+    def generation(self):
+        return self.b.gen.get(self.name)
+
     def download_as_text(self):
+        self.b.check_read(self.name)
         if self.name not in self.b.data:
-            raise RuntimeError("404 No such object")
+            raise NotFound(f"404 No such object: {self.name}")
         return self.b.data[self.name].decode()
 
     def download_to_filename(self, path):
-        open(path, "wb").write(self.b.data[self.name])
+        with open(path, "wb") as fh:
+            fh.write(self.b.data[self.name])
 
-    def upload_from_filename(self, path):
-        self.b.data[self.name] = open(path, "rb").read()
+    def _put(self, payload, if_generation_match):
+        if if_generation_match is not None and if_generation_match != self.b.gen.get(self.name, 0):
+            raise PreconditionFailed("412 conditionNotMet")
+        self.b.counter += 1
+        self.b.data[self.name] = payload
+        self.b.gen[self.name] = self.b.counter
 
-    def upload_from_string(self, text, content_type=None):
-        self.b.data[self.name] = text.encode()
+    def upload_from_filename(self, path, if_generation_match=None):
+        for hook in list(self.b.before_upload):
+            hook(self.name, path)
+        with open(path, "rb") as fh:
+            self._put(fh.read(), if_generation_match)
+        self.b.uploads.append(self.name)
+
+    def upload_from_string(self, text, content_type=None, if_generation_match=None):
+        self._put(text.encode(), if_generation_match)
 
 
 class FakeBucket:
+    """Cloud Storage as the sync uses it: objects with a generation that changes on every
+    write, and a write that can be made to depend on the generation it replaces."""
+
     def __init__(self):
-        self.data = {}
+        self.data, self.gen, self.counter = {}, {}, 0
+        self.uploads, self.before_upload, self.read_error = [], [], None
+
+    def check_read(self, name):
+        if self.read_error and name.endswith(store.MANIFEST):
+            raise self.read_error
 
     def blob(self, name):
         return FakeBlob(self, name)
+
+    def get_blob(self, name):
+        self.check_read(name)
+        return FakeBlob(self, name) if name in self.data else None
 
 
 def _tree(root, files):
@@ -102,3 +141,196 @@ def test_sync_is_on_the_command_line():
     from och_pipeline.news import run
 
     assert "sync" in run.STEP_NAMES
+
+
+# -- break pass (2026-12-12) -------------------------------------------------------------------
+# Each test below failed on the sync as it was first proposed.
+def _sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _manifest(b, prefix="p"):
+    return store.read_manifest(b.data[f"{prefix}/{store.MANIFEST}"].decode())
+
+
+def test_a_download_that_fails_its_check_is_not_left_in_the_work_folder(tmp_path):
+    src, dst, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(src, {"a": "1", "ok": "2"})
+    store.push("b", "p", src, bucket=b)
+    b.data["p/a"] = b"cut off"  # the object is not what the manifest says
+    with pytest.raises(SystemExit, match="do not match"):
+        store.pull("b", "p", dst, bucket=b)
+    assert not (dst / "a").exists()  # a step run next must not read it as the real file
+    assert (dst / "ok").read_text() == "2"  # the good file still arrived
+    assert not list(dst.rglob("*.tmp"))
+
+
+def test_pull_does_not_overwrite_local_work_the_bucket_has_not_seen(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"jev/answers_B.jsonl": "1\n"})
+    store.push("b", "p", mac, bucket=b)
+    store.pull("b", "p", cloud, bucket=b)
+    (cloud / "jev/answers_B.jsonl").write_text("1\n2\n")  # paid for in the cloud, not pushed
+    (mac / "jev/answers_B.jsonl").write_text("1\nmac\n")
+    store.push("b", "p", mac, bucket=b)
+    with pytest.raises(SystemExit, match="answers_B.jsonl"):
+        store.pull("b", "p", cloud, bucket=b)
+    assert (cloud / "jev/answers_B.jsonl").read_text() == "1\n2\n"
+
+
+def test_pull_leaves_a_local_file_alone_when_only_the_local_copy_changed(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"a": "1", "b": "1"})
+    store.push("b", "p", mac, bucket=b)
+    store.pull("b", "p", cloud, bucket=b)
+    (cloud / "a").write_text("1 and more")  # newer here; the bucket has not moved
+    got = store.pull("b", "p", cloud, bucket=b)
+    assert (cloud / "a").read_text() == "1 and more"
+    assert got["downloaded"] == 0 and got["ahead"] == ["a"]
+
+
+def test_a_local_file_with_no_sync_history_is_not_replaced(tmp_path):
+    src, dst, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(src, {"scores_all.json": "{}"})
+    store.push("b", "p", src, bucket=b)
+    _tree(dst, {"scores_all.json": '{"whose": "unknown"}'})  # never pulled, never pushed
+    with pytest.raises(SystemExit, match="scores_all.json"):
+        store.pull("b", "p", dst, bucket=b)
+    assert (dst / "scores_all.json").read_text() == '{"whose": "unknown"}'
+
+
+def test_push_does_not_put_an_old_copy_over_a_newer_one_in_the_bucket(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"answers.jsonl": "1\n", "panels.json": "{}"})
+    store.push("b", "p", mac, bucket=b)
+    store.pull("b", "p", cloud, bucket=b)
+    (cloud / "answers.jsonl").write_text("1\n2\n")
+    store.push("b", "p", cloud, bucket=b)
+    (mac / "panels.json").write_text('{"x": 1}')  # the Mac changed another file, never pulled
+    got = store.push("b", "p", mac, bucket=b)
+    assert b.data["p/answers.jsonl"] == b"1\n2\n"
+    assert _manifest(b)["answers.jsonl"][1] == _sha("1\n2\n")
+    assert got["uploaded"] == 1 and got["behind"] == ["answers.jsonl"]
+
+
+def test_push_stops_when_a_file_changed_on_both_sides(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"answers.jsonl": "1\n", "panels.json": "{}"})
+    store.push("b", "p", mac, bucket=b)
+    store.pull("b", "p", cloud, bucket=b)
+    (cloud / "answers.jsonl").write_text("1\n2\n")
+    store.push("b", "p", cloud, bucket=b)
+    (mac / "answers.jsonl").write_text("1\nmac\n")
+    (mac / "panels.json").write_text('{"x": 1}')
+    before = dict(b.data)
+    with pytest.raises(SystemExit, match="answers.jsonl"):
+        store.push("b", "p", mac, bucket=b)
+    assert b.data == before  # nothing uploaded, not even the file with no conflict
+
+
+def test_two_pushes_at_once_do_not_lose_one_machines_files(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"shared": "0"})
+    store.push("b", "p", mac, bucket=b)
+    store.pull("b", "p", cloud, bucket=b)
+    _tree(mac, {"from_mac": "m"})
+    _tree(cloud, {"from_cloud": "c"})
+
+    def cloud_pushes_meanwhile(name, path):
+        b.before_upload.clear()
+        store.push("b", "p", cloud, bucket=b)
+
+    b.before_upload.append(cloud_pushes_meanwhile)  # after the Mac's push has read the manifest
+    with pytest.raises(SystemExit, match="changed while"):
+        store.push("b", "p", mac, bucket=b)
+    assert "from_cloud" in _manifest(b)
+    # the same command again, with nobody else pushing, finishes the job
+    store.push("b", "p", mac, bucket=b)
+    assert {"shared", "from_mac", "from_cloud"} <= set(_manifest(b))
+
+
+def test_a_file_still_being_written_is_pushed_as_one_whole_version(tmp_path):
+    src, b = tmp_path / "mac", FakeBucket()
+    _tree(src, {"coder_b_all.jsonl": "1\n"})
+
+    def a_job_appends(name, path):
+        b.before_upload.clear()
+        with open(path, "a") as fh:
+            fh.write("2\n")
+
+    b.before_upload.append(a_job_appends)  # after the file was hashed, before it is read
+    store.push("b", "p", src, bucket=b)
+    size, digest = _manifest(b)["coder_b_all.jsonl"]
+    assert hashlib.sha256(b.data["p/coder_b_all.jsonl"]).hexdigest() == digest
+    assert size == len(b.data["p/coder_b_all.jsonl"])
+
+
+def test_an_error_reading_the_manifest_is_not_taken_for_an_empty_bucket(tmp_path):
+    mac, cloud, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(mac, {"only_on_the_mac": "1"})
+    store.push("b", "p", mac, bucket=b)
+    _tree(cloud, {"new_in_cloud": "2"})
+    before = dict(b.data)
+    b.read_error = RuntimeError("503 backend error, request 4040-17")  # says 404 somewhere
+    with pytest.raises(RuntimeError):
+        store.push("b", "p", cloud, bucket=b)
+    assert b.data == before  # the manifest still lists the Mac's file
+
+
+def test_pull_from_a_bucket_nothing_was_pushed_to_says_so(tmp_path):
+    with pytest.raises(SystemExit, match="nothing has been pushed"):
+        store.pull("b", "p", tmp_path / "cloud", bucket=FakeBucket())
+
+
+@pytest.mark.parametrize("name", ["tab\tname", "line\nbreak", "cr\rname"])
+def test_a_file_name_the_manifest_cannot_hold_stops_the_push(tmp_path, name):
+    src, b = tmp_path / "mac", FakeBucket()
+    _tree(src, {"a": "1"})
+    store.push("b", "p", src, bucket=b)
+    _tree(src, {name: "x"})
+    before = dict(b.data)
+    with pytest.raises(SystemExit, match="name"):
+        store.push("b", "p", src, bucket=b)
+    assert b.data == before
+    _manifest(b)  # and the manifest every later sync depends on still reads
+
+
+def test_files_that_are_not_work_are_not_uploaded(tmp_path):
+    src, b = tmp_path / "mac", FakeBucket()
+    _tree(src, {"a": "1", ".DS_Store": "finder", "jev/.DS_Store": "finder", "jev/label.lock": ""})
+    _tree(src, {".sync_state.tsv": "", "half.tmp": "x", "jev/.env": "KEY=1"})
+    assert store.push("b", "p", src, bucket=b)["files"] == 1
+    assert set(b.data) == {"p/a", "p/MANIFEST.tsv"}
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["", ".", "./", "a/./b/../../..", "~/x", "a\\..\\b", "MANIFEST.tsv", ".sync_state.tsv", "a/"],
+)
+def test_a_manifest_path_that_is_not_a_plain_file_in_the_folder_is_refused(path):
+    with pytest.raises(ValueError):
+        store.read_manifest(f"{path}\t1\t{'0' * 64}\n")
+
+
+def test_a_manifest_that_names_a_file_twice_is_refused():
+    line = f"a\t1\t{'0' * 64}\n"
+    with pytest.raises(ValueError, match="twice"):
+        store.read_manifest(line + line)
+
+
+def test_a_manifest_hash_must_be_a_hash():
+    with pytest.raises(ValueError):
+        store.read_manifest(f"a\t1\t{'z' * 64}\n")
+
+
+def test_running_a_push_or_a_pull_twice_changes_nothing(tmp_path):
+    src, dst, b = tmp_path / "mac", tmp_path / "cloud", FakeBucket()
+    _tree(src, {"a": "1", "jev/pages_full.jsonl": "text\n"})
+    store.push("b", "p", src, bucket=b)
+    before = dict(b.gen)
+    assert store.push("b", "p", src, bucket=b)["uploaded"] == 0
+    assert {k: v for k, v in b.gen.items() if not k.endswith(store.MANIFEST)} == {
+        k: v for k, v in before.items() if not k.endswith(store.MANIFEST)
+    }
+    store.pull("b", "p", dst, bucket=b)
+    assert store.pull("b", "p", dst, bucket=b)["downloaded"] == 0
