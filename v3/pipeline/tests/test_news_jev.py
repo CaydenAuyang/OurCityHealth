@@ -1068,6 +1068,54 @@ def test_validation_items_that_are_not_among_the_labeled_items_stop_the_report(
     assert not run_jev.REPORT.exists()
 
 
+def test_a_report_before_the_pages_are_fetched_is_not_a_verdict(tmp_path, monkeypatch):
+    # Steps in the wrong order: the report is run while the full-text fetch has not reached
+    # every validation item. A page that was tried and could not be read is left out and
+    # counted; a page that was never tried is not "unreadable", and the city is not finished.
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"])
+    val = {x["item_id"] for x in R.read_jsonl(tmp_path / "items_A.jsonl")}
+    pages = [r for r in R.read_jsonl(tmp_path / "pages_full.jsonl") if r["item_id"] not in val]
+    _jsonl(tmp_path / "pages_full.jsonl", pages)  # the fetch has done arm C only
+    (tmp_path / "answers_B.jsonl").write_text("")
+    rep = _report()
+    assert rep["cities"]["lviv"]["full_text_not_fetched"] == 60
+    assert rep["cities_passing"] == [] and rep["cities_not_finished"] == sorted(J["cities"])
+    assert rep["pilot_passes"] is None
+
+
+def test_pages_that_were_tried_and_could_not_be_read_do_not_hold_the_report_open(
+    tmp_path, monkeypatch
+):
+    _report_folder(tmp_path, monkeypatch, cities=J["cities"])
+    lviv = [x["item_id"] for x in R.read_jsonl(tmp_path / "items_A.jsonl") if x["city"] == "lviv"]
+    gone = set(lviv)
+    pages = [
+        {**r, "source": "none", "title": "", "opening": ""} if r["item_id"] in gone else r
+        for r in R.read_jsonl(tmp_path / "pages_full.jsonl")
+    ]
+    _jsonl(tmp_path / "pages_full.jsonl", pages)
+    answers = [r for r in R.read_jsonl(tmp_path / "answers_B.jsonl") if r["item_id"] not in gone]
+    _jsonl(tmp_path / "answers_B.jsonl", answers)
+    rep = _report()
+    city = rep["cities"]["lviv"]
+    assert (city["full_text_readable"], city["full_text_not_fetched"]) == (0, 0)
+    assert city["passes"] is False  # no readable page: it counts as not passing, as written
+    assert rep["cities_not_finished"] == []
+    assert rep["pilot_passes"] is True  # nine of ten
+
+
+@pytest.mark.parametrize("step", ["jev-label", "jev-report"])
+def test_a_step_run_before_the_selection_says_so(tmp_path, monkeypatch, step):
+    monkeypatch.setattr(run_jev, "JEV_DIR", tmp_path)
+    monkeypatch.setattr(run_jev, "REPORT", tmp_path / "jev_pilot.json")
+    monkeypatch.setattr(run_jev, "d1_keep", lambda cities, client=None: set())
+    monkeypatch.setattr(R, "_labeled", lambda tag: [])
+    sent = _provider(monkeypatch)
+    with pytest.raises(SystemExit, match="jev-select"):
+        run_jev.STEPS[step](types.SimpleNamespace(approved_usd=1.0, cities=None))
+    assert sent == [] and not (tmp_path / "jev_pilot.json").exists()
+
+
 def test_the_report_is_written_when_a_city_has_no_fresh_answers(tmp_path, monkeypatch):
     _report_folder(tmp_path, monkeypatch, cities=J["cities"], fresh=0)
     rep = _report()
