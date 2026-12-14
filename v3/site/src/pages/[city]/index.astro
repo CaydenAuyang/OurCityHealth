@@ -75,7 +75,7 @@ const causeWords = (kind: string | undefined, many: boolean): string =>
     : kind === 'labels'
       ? `the labels for ${many ? 'them' : 'it'} did not pass our agreement check`
       : kind === 'sparse'
-        ? `${many ? 'their' : 'its'} searches read zero in more than one month in ten over the whole Google Trends record`
+        ? `${many ? 'their' : 'its'} searches read zero in more than one month in ten, counted from the month Google’s data for the area starts`
         : `${loneVoice} about ${many ? 'them' : 'it'} did not pass a check in ${city.name}`;
 const NAMED = ['steady', 'labels', 'sparse'];
 const byCause: { kind?: string; issues: IssueVM[] }[] = [];
@@ -303,14 +303,14 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                   {searchHidden === 'area' ? (
                     <>Google's figures cover only a wider area{city.areas.search && <> (<Traced t={city.areas.search} />)</>}, and search is shown only for the city or its named metro area.</>
                   ) : searchHidden === 'sparse' ? (
-                    'Every set of searches read zero in more than one month in ten over the whole Google Trends record.'
+                    'Every set of searches read zero in more than one month in ten, counted from the month Google’s data for this area starts.'
                   ) : (
                     'Searches here did not pass their checks.'
                   )}{' '}
                   <a href={`${base}/methods/#search-checks`}><span class="ul">How searches are checked</span></a>.
                 </dd>
               ) : (
-                <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}</dd>
+                <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}{city.areas.search && has.search && city.searchStart && (<span data-search-start>. The search line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</span>)}</dd>
               )
             }
           </dl>

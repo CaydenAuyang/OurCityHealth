@@ -113,7 +113,7 @@ test('no page says too few people searched: the hidden sets state the rule that 
       const res = await request.get(`/${c.id}/${issue}/`);
       if (res.status() !== 200) continue;
       const t = text(await res.text());
-      const rule = t.includes('read zero in more than one month in ten over the whole Google Trends record');
+      const rule = t.includes('read zero in more than one month in ten, counted from the month Google’s data for this area starts');
       if (/Searches about [^.]* are not shown|Search Not shown/.test(t)) expect(rule, `${c.id}/${issue}`).toBe(true);
       stated += Number(rule);
     }
@@ -340,6 +340,85 @@ test.describe('rescore of the launch fixes', () => {
       const page = text(await res.text());
       expect(page, c.id).not.toContain('No search figures for this city yet');
       expect(page, c.id).toMatch(/Search Not shown\./);
+    }
+  });
+});
+
+// Cayden, 2026-12-14 (DECISIONS.md, "The search line starts where Google's data for the area
+// starts"): the city page, the methods page and the limits page say where a search line starts.
+test.describe('a search line starts where Google\'s data for the area starts', () => {
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const words = (month: string) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
+  const shown = CITIES.filter((c) => voice('search', c.id)?.published);
+
+  test('every city page with a search line names the month it starts, from the search file', async ({ request }) => {
+    expect(shown.length).toBeGreaterThan(50);
+    const late = shown.filter((c) => voice('search', c.id).method.start.months_left_out > 0);
+    expect(late.length).toBeGreaterThan(0);
+    for (const c of shown) {
+      const s = voice('search', c.id);
+      // The file begins at its start month: no month before it is on the page's line.
+      expect(s.months[0], c.id).toBe(s.method.start.month);
+      const res = await request.get(`/${c.id}/`);
+      if (!res.ok()) continue;
+      const html = await res.text();
+      expect(text(html), c.id).toContain(`The search line starts in ${words(s.method.start.month)} , where Google’s data for this area starts.`);
+      expect(html, c.id).toContain(`data-trace="search/${c.id}.json#/method/start/month"`);
+    }
+  });
+
+  test('an issue page that draws a search line says where the line starts, and one that draws none does not', async ({ request }) => {
+    let said = 0;
+    let silent = 0;
+    for (const c of shown.slice(0, 40)) {
+      const s = voice('search', c.id);
+      for (const i of ISSUES) {
+        const res = await request.get(`/${c.id}/${i.id}/`);
+        if (!res.ok()) continue;
+        const t = text(await res.text());
+        const says = t.includes(`The line starts in ${words(s.method.start.month)} , where Google’s data for this area starts.`);
+        if (drawn('search', c.id, i.id)) {
+          expect(says, `${c.id}/${i.id}`).toBe(true);
+          said++;
+        } else {
+          expect(t, `${c.id}/${i.id}`).not.toContain('where Google’s data for this area starts.');
+          silent++;
+        }
+      }
+    }
+    expect(said).toBeGreaterThan(50);
+    expect(silent).toBeGreaterThan(0);
+  });
+
+  test('the methods, technical and limits pages state the rule, with the months a city needs from the data', async ({ page }) => {
+    const need = read('methods.json').gates.search.min_months_from_start;
+    await page.goto('/methods/');
+    const rule = page.locator('[data-search-start]');
+    await expect(rule).toContainText('A search line starts where Google’s data for the area starts');
+    await expect(rule).toContainText('The months before it are left out');
+    await expect(rule).toContainText(`at least ${need} months of search data`);
+    await expect(rule.locator('[data-trace*="min_months_from_start"]')).toHaveText(String(need));
+    await page.goto('/methods/technical/');
+    await expect(page.locator('tr', { hasText: 'Months of search data' })).toContainText(`at least ${need}`);
+    await page.goto('/limits/');
+    await expect(page.locator('[data-search-start]')).toContainText('A search line starts where Google’s data for the area starts');
+  });
+
+  test('no page still says the zero months are counted over the whole Google Trends record', async ({ request }) => {
+    const status = read('status.json');
+    const paths = ['/methods/', '/methods/technical/', '/limits/', '/status/'];
+    for (const c of CITIES) {
+      const s = status.cities[c.id]?.search;
+      if (s && !s.published) paths.push(`/${c.id}/`);
+      const file = voice('search', c.id);
+      if (!file) continue;
+      for (const [issue, x] of Object.entries(file.categories as Record<string, { sparse: boolean }>)) if (x.sparse) paths.push(`/${c.id}/${issue}/`);
+    }
+    expect(paths.length).toBeGreaterThan(50);
+    for (const path of paths) {
+      const res = await request.get(path);
+      if (!res.ok()) continue;
+      expect(text(await res.text()), path).not.toContain('whole Google Trends record');
     }
   });
 });

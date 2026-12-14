@@ -1,6 +1,6 @@
 # Data contract
 
-Contract version 1.6. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
+Contract version 1.7. This is what the pipeline writes to `v3/data/` and what the site reads. It fills in section 4 of `BRIEF.md`.
 
 The pipeline is the only writer. Nothing under `v3/data/` is edited by hand, and a test fails if a file on disk differs from what the pipeline builds. The machine-readable form of this contract is the JSON Schemas in `v3/data/schemas/`, which the pipeline writes from `v3/pipeline/src/och_pipeline/contract.py`.
 
@@ -113,12 +113,13 @@ Monthly search interest, in the same column layout.
 | :-- | :-- |
 | `area` | `{name, scope, must_be_named, trends_geo, trends_label}`. Scope is `city`, `metro`, `region` or `country`. The city and a metro area pass the area check. A region or a country does not. When `must_be_named` is true, a page that shows this voice has to name the area. |
 | `method` | Source, retrieval dates, date range, `pulls_averaged`, the reference term set, and how a share is computed. |
+| `method.start` | (1.7) Where the series begins. `month` is the first month in which any of the area's term sets reads above zero in any download of its shared requests (null when no month does, and then nothing is published). `first_month_pulled` is the first month the downloads cover, `months_left_out` the months before the start month, `months_from_start` the months from it to the last month pulled, and `rule` the rule in words. `months` begins at `month`: the months before it are not in the file. |
 | `categories.{issue}.terms` | The search terms, one string each, for search pills. |
 | `categories.{issue}.share` | The term set's share of search interest across all the term sets pulled. |
 | `categories.{issue}.ratio_to_reference` | The set's Trends value over the reference set's value in the same request, averaged across pulls. |
 | `categories.{issue}.index`, `.index_pull_sd` | Optional. The set's own Trends value on the 0 to 100 scale of its request (a "<1" cell is 0.5), averaged across pulls and not divided by any other set, and the sample standard deviation of that value across pulls (null with one pull). A second form of the series for alignment. A set carries them only when its median monthly index is at least `index_min_median` in `v3/pipeline/config/search/pulls.yml` (10). Trends reports whole numbers, so below that the index moves mostly by rounding, and the pair stays single-form. For the study cities the index comes from the study's raw downloads in `v3/pipeline/inputs/study_trends/` (two pulls), and Economy's comes from request A. |
-| `categories.{issue}.sparse`, `.zero_month_share` | Whether the set reads zero in too many months, and the share of months in which it read zero in at least one pull. |
-| `categories.{issue}.gate`, `.facts`, `.request` | The area and sparseness checks, the same facts as news, and which request the set came from. |
+| `categories.{issue}.sparse`, `.zero_month_share` | Whether the set reads zero in too many months, and the share of months in which it read zero in at least one pull. Counted over the months in the file, so from the start month on (1.7). |
+| `categories.{issue}.gate`, `.facts`, `.request` | The area, history and sparseness checks, the same facts as news, and which request the set came from. The `history` check (1.7) is the city's: enough months from the start month. It is in the file's own `gate` and repeated in every term set's. |
 
 ### `validation/{city}.json`
 
@@ -274,5 +275,6 @@ CI runs it on the built site after `npm run build`.
 | 1.4 | `status.json` gains the optional `refresh` block (the monthly refresh, Thread 9). News and search gates gain a `fresh` check: a voice past its expected update, plus the official grace, is unpublished with every category (the brief's stale rule, applied to every voice). Search and news `freshness.expected_next_by` is unchanged; `stale` now allows the grace, as official series always did. |
 | 1.5 | Gaps files gain `observations` and `method.observations` (Thread 8, 2026-12-09): the stretches in which the drawn lines part, which a page may describe in words. A description, not a test. Nothing was renamed or removed. |
 | 1.6 | News for every city that passes the news gate, not only the three test cities (2026-12-12). `cities.json`: `voices.news` gains the optional `gate`, and a city whose only voice is published news gets a row. `methods.json` gains the optional `news_pull`. `status.json` lists news for every city with a row whose news was pulled. The validator checks four more things: a city's `voices.news.gate` equals the gate in its news file, no city outside the test cities keeps a news file that is not published, every row has at least one voice with data, and no city has two rows. Nothing was renamed or removed. |
+| 1.7 | The search series starts where Google's data for the area starts (2026-12-14, Cayden's decision; `DECISIONS.md`). Search files gain `method.start`; `months` and every series in the file begin at the start month, no longer always in January 2004; `zero_month_share` is counted from there; the file's gate and each term set's gate gain a `history` check (at least 60 months from the start month). `methods.json` carries the two new values under `gates.search`. The validator checks that a file begins at its start month, that the counts in `method.start` agree with the file, and that every gate carries the one `history` check. Nothing was renamed or removed. |
 
 Adding a field is a minor version: bump `contract_version` in `v3/pipeline/config/release.yml` and `VERSION` in `contract.py`, add a row to the table above, add the field to the schema and to this document, and rebuild. Renaming or removing a field, or changing what one means, is a major version and needs the site changed in the same pull request.

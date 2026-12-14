@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.6"
+VERSION = "1.7"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -397,6 +397,17 @@ SEARCH = obj(
                 "source": {"type": "string"},
                 "retrieved_between": DATE_PAIR,
                 "date_range": {"type": "string"},
+                # (1.7) Where the area's series begins: the first month in which Google has
+                # any reading for it. `month` is null when no month has one.
+                "start": obj(
+                    {
+                        "month": {"anyOf": [MONTH, {"type": "null"}]},
+                        "first_month_pulled": MONTH,
+                        "months_left_out": {"type": "integer", "minimum": 0},
+                        "months_from_start": {"type": ["integer", "null"], "minimum": 1},
+                        "rule": {"type": "string"},
+                    }
+                ),
                 "pulls_averaged": {"type": "integer", "minimum": 1},
                 "reference_set": {"type": "string"},
                 "share": {"type": "string"},
@@ -939,6 +950,8 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
         out.append(f"{rel}#/not_shown/share: wrong length")
     if doc["published"] and not doc["gate"]["passes"]:
         out.append(f"{rel}: published without passing its gate")
+    if doc["voice"] == "search":
+        out += _start_problems(rel, doc)
     for cat, c in doc["categories"].items():
         for key in (
             "share",
@@ -965,6 +978,38 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
         if rest is not None and all(c["share"][i] is not None for c in doc["categories"].values()):
             if abs(total + rest - 1) > 1e-6:
                 out.append(f"{rel}: shares in {months[i]} sum to {total + rest:.6f}, not 1")
+    return out
+
+
+def _start_problems(rel: str, doc: dict) -> list[str]:
+    """A search file begins at its start month, says what it left out, and carries the
+    five-year check on the city and on every term set."""
+    out = []
+    start = doc["method"]["start"]
+    months = doc["months"]
+    first, left, n = start["month"], start["months_left_out"], start["months_from_start"]
+    where = f"{rel}#/method/start"
+    if first is None:
+        if n is not None or left != 0 or months[0] != start["first_month_pulled"]:
+            out.append(f"{where}: no start month, yet months are counted or left out")
+        if doc["published"]:
+            out.append(f"{rel}: published with no start month")
+    else:
+        if months[0] != first:
+            out.append(f"{where}: the series begins in {months[0]}, not the start month {first}")
+        if n != len(months):
+            out.append(f"{where}: {n} months from the start, {len(months)} in the file")
+        if month_index(first) - month_index(start["first_month_pulled"]) != left:
+            out.append(f"{where}: months_left_out does not match the months before the start")
+    gates = [("", doc["gate"])] + [
+        (f"/categories/{cat}", c["gate"]) for cat, c in doc["categories"].items()
+    ]
+    for at, gate in gates:
+        checks = [c for c in gate["checks"] if c["id"] == "history"]
+        if len(checks) != 1:
+            out.append(f"{rel}#{at}/gate: {len(checks)} history checks, one expected")
+        elif checks[0]["measured"] != n:
+            out.append(f"{rel}#{at}/gate: the history check measures another count of months")
     return out
 
 

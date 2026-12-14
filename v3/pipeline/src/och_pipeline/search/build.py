@@ -29,10 +29,13 @@ from .. import contract, facts, gates
 from ..jsonio import dumps, num
 from ..periods import month_index
 from ..search_shares import (
+    from_month,
     index_across_pulls,
     index_fine_enough,
+    months_between,
     ratios_to_reference,
     shares,
+    start_month,
     zero_month_share,
 )
 from . import areas as A
@@ -173,12 +176,33 @@ def own_index(
     shared_request: str,
     solo: list[Pull] | None,
     issue: str,
+    start: str | None = None,
 ) -> tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]:
     """(request the index comes from, (mean, sd) by month): the set's own request when it has
-    enough pulls, else the shared request."""
+    enough pulls, else the shared request. Months before ``start`` are left out."""
     if solo:
-        return P.index_request(issue), index_across_pulls([x.download.values for x in solo], issue)
-    return shared_request, index_across_pulls(shared, issue)
+        own = [from_month(x.download.values, start) for x in solo]
+        return P.index_request(issue), index_across_pulls(own, issue)
+    return shared_request, index_across_pulls([from_month(d, start) for d in shared], issue)
+
+
+START_RULE = (
+    "The start month is the first month in which any of the area's term sets reads above zero "
+    "in any download of its shared requests. Months before it are left out: Google has no "
+    "numbers for the area there. Zero months are counted from the start month on."
+)
+
+
+def start_block(start: str | None, pulled: list[str]) -> dict:
+    """``method.start`` of a search file: where the area's series begins and what was left
+    out. ``pulled`` is every month the downloads cover."""
+    return {
+        "month": start,
+        "first_month_pulled": pulled[0],
+        "months_left_out": sum(1 for m in pulled if start is not None and m < start),
+        "months_from_start": None if start is None else months_between(start, pulled[-1]),
+        "rule": START_RULE,
+    }
 
 
 def _rank(values: dict[str, float | None]) -> dict[str, int | None]:
@@ -204,29 +228,38 @@ def build_city(
     zero: dict[str, float] = {}
     request_of: dict[str, str] = {}
     index: dict[str, tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]] = {}
-    months: list[str] | None = None
+    pulled: list[str] | None = None
     labels = set()
-    for req, cats in p["requests"].items():
-        downloads = [x.download for x in pulls[req]]
-        for d in downloads:
-            labels.add(d.label)
-            if months is None:
-                months = sorted(d.values)
-            elif sorted(d.values) != months:
+    for req in p["requests"]:
+        for x in pulls[req]:
+            labels.add(x.download.label)
+            if pulled is None:
+                pulled = sorted(x.download.values)
+            elif sorted(x.download.values) != pulled:
                 raise ValueError(f"{area.city} request {req}: pulls cover different months")
-        r = ratios_to_reference([d.values for d in downloads], ref)
+    if len(labels) != 1:
+        raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
+    assert pulled is not None
+    # One start month for the city, from every download of both shared requests (gates.yml,
+    # search.start_month_rule). Everything below reads the months from it on.
+    gates.search_start_rule(gate_cfg)
+    names = sorted({c for cats in p["requests"].values() for c in cats})
+    start = start_month([x.download.values for req in p["requests"] for x in pulls[req]], names)
+    months = [m for m in pulled if start is None or m >= start]
+    for req, cats in p["requests"].items():
+        downloads = [from_month(x.download.values, start) for x in pulls[req]]
+        r = ratios_to_reference(downloads, ref)
         for c in cats:
             if c == ref and ref in ratios:
                 continue
             ratios[c] = r[c]
-            zero[c] = zero_month_share([d.values for d in downloads], c)
+            zero[c] = zero_month_share(downloads, c)
             request_of[c] = req
-            index[c] = own_index([d.values for d in downloads], req, solo.get(c), c)
-    if len(labels) != 1:
-        raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
-    assert months is not None
+            index[c] = own_index(downloads, req, solo.get(c), c, start)
     sh = shares({c: ratios[c] for c in issues})
     area_check = gates.search_area_check(area.scope, gate_cfg)
+    begin = start_block(start, pulled)
+    history = gates.search_history_check(begin["months_from_start"], gate_cfg)
     series = {c: {month_index(m): v for m, v in sh[c].items() if v is not None} for c in issues}
     fct = {c: facts.share_facts(series[c]) for c in issues}
     ranks = _rank({c: (fct[c] or {}).get("mean_latest_12m") for c in issues})
@@ -235,7 +268,7 @@ def build_city(
     for c in issues:
         zshare = num(zero[c], 6)
         sparse = gates.search_sparse_check(zshare, gate_cfg)
-        g = gates.gate([area_check, sparse])
+        g = gates.gate([area_check, history, sparse])
         f = fct[c]
         if f is not None:
             f["rank_latest_12m"] = ranks[c]
@@ -266,7 +299,7 @@ def build_city(
         "city": area.city,
         "voice": "search",
         "published": any(c["published"] for c in categories.values()),
-        "gate": gates.gate([area_check]),
+        "gate": gates.gate([area_check, history]),
         "area": {
             "name": area.area,
             "scope": area.scope,
@@ -278,6 +311,7 @@ def build_city(
             "source": p["source"],
             "retrieved_between": [dates[0], dates[-1]],
             "date_range": p["date_range"],
+            "start": begin,
             "pulls_averaged": n_pulls,
             "reference_set": ref,
             "share": (

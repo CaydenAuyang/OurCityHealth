@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.6"
+   "const": "1.7"
   },
   "city": {
    "type": "string",
@@ -108,6 +108,48 @@
     "date_range": {
      "type": "string"
     },
+    "start": {
+     "type": "object",
+     "properties": {
+      "month": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "first_month_pulled": {
+       "type": "string",
+       "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      "months_left_out": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "months_from_start": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 1
+      },
+      "rule": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "month",
+      "first_month_pulled",
+      "months_left_out",
+      "months_from_start",
+      "rule"
+     ],
+     "additionalProperties": false
+    },
     "pulls_averaged": {
      "type": "integer",
      "minimum": 1
@@ -148,6 +190,7 @@
     "source",
     "retrieved_between",
     "date_range",
+    "start",
     "pulls_averaged",
     "reference_set",
     "share",

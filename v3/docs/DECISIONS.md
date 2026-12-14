@@ -274,6 +274,55 @@ Cayden's decision (2026-12-14, 10:54 AM ET), with his two conditions. This entry
 
 Nothing else moves: the area rule, the 10% value, the staging point and every other gate are as they were. Every city is rebuilt.
 
+### 2026-12-14: The start-month rule, built: 18 cities gain search and none loses it
+
+Counted after the rule above was committed (`ebc00f1c`), on the downloads up to the staging point (2026-12-12T18:05:55Z), with the gates frozen and no other value changed.
+
+**The count.** Search is shown for 92 cities, up from 74. 18 cities gain it and no city loses it. Term sets shown: 549, up from 464 (85 more). 142 cities have a page, up from 125: 17 of the 18 had no voice shown before, and their page is the search-only city page. Riga already had a page.
+
+| City | Search starts | Months left out | Term sets shown |
+| :-- | :-- | --: | --: |
+| Seoul | July 2016 | 150 | 9 |
+| Kaohsiung | July 2016 | 150 | 9 |
+| Taichung | July 2016 | 150 | 9 |
+| Incheon | July 2016 | 150 | 8 |
+| Gwangju | July 2016 | 150 | 7 |
+| Ulsan | July 2016 | 150 | 4 |
+| Ashgabat | July 2016 | 150 | 2 |
+| Riga | November 2013 | 118 | 8 |
+| Tbilisi | September 2013 | 116 | 7 |
+| Port Said | January 2011 | 84 | 5 |
+| Bamako | December 2013 | 119 | 4 |
+| Callao | December 2011 | 95 | 2 |
+| Bangui | July 2014 | 126 | 1 |
+| Brazzaville | February 2011 | 85 | 1 |
+| Malatya | May 2007 | 40 | 1 |
+| Ulaanbaatar | February 2006 | 25 | 1 |
+| Macau | June 2004 | 5 | 1 |
+| Mersin | June 2004 | 5 | 1 |
+
+Three cities that already showed search show more term sets: Antalya and Bursa one more each (Housing), Diyarbakir three more (Cost of living, Education, Safety).
+
+**What a reader should know about the 18.**
+
+- Six show a single term set. Macau and Mersin gain theirs by five months: January to May 2004 read zero for every set, and without those months one set comes in under the 10% line (8.9% and 9.3%). That is the rule working as written, on a thin margin.
+- The rule does what was expected for Taipei: one reading in September 2006 starts its series there, the empty years that follow count as zeros (48.6% for every set), and it stays hidden. Busan, Daegu, Daejeon and Tainan stay hidden the same way: each starts at a first reading in 2011 or 2012, and from there every set reads zero in more than 10% of months. 31 matched cities are still hidden (49 before), every one because all nine sets are sparse.
+- The five-year check fails no city today. The shortest series is 125 months (the seven cities that start in July 2016). No area is without a reading.
+- 56 of the 121 matched cities start after January 2004; 65 start in January 2004 and their files hold the same months as before.
+- A start month can move earlier and never later. Downloads are samples, so a later download can show a first reading in a month that read zero before. The series then starts at that month and the months between count as zeros, which can hide a city this entry shows. It is the cautious direction and it is the rule; `search stage` applies it each time new downloads are staged.
+
+**Alignment and gaps.** Riga is the only one of the 18 with official figures: four new search pairs (Safety, Economy, Housing, Transport), all in the unclear band, and a first city-level search reading. Two more pairs are gap-tested (93 in all, from 91) and none is flagged. For every other city no correlation, band or gap result changes. Two things move because Riga's pairs join the count: the adjusted p-value of 271 pairs, by 0.006 at most (308 pairs are computed, from 304), and the "of how many" in the rank of 10 pairs. In the staged files 312 term sets carry their own index, from 240.
+
+**In the files (contract 1.7).** A search file begins at its start month and says so in `method.start` (`month`, `first_month_pulled`, `months_left_out`, `months_from_start`, `rule`). The city gate and every term set's gate carry a `history` check (60 months). `zero_month_share` is counted from the start month. The validator holds a file to all of it. The two study cities with a matching area, Hong Kong and New York, read above zero from January 2004, so their figures are unchanged; the study's build stops if that were ever not so, because the study's table is not trimmed.
+
+**On the pages.** A city page and an issue page with a search line say "starts in (month), where Google's data for this area starts", the month traced to the search file. The methods page states the rule and the 60 months, the technical page lists both thresholds, and the limits page says a shorter line shows less history. The sentence for a sparse set no longer says "over the whole Google Trends record".
+
+**Open items.**
+
+- No city fails the five-year check, so the city page has no sentence of its own for it. Such a city would read "Searches here did not pass their checks", and the status page would mark it hidden.
+- A hidden city's start month is not in `v3/data/` (a city whose search fails keeps no search file), so its page says "counted from the month Google's data for this area starts" without naming the month.
+- The Mac's pull loop goes on to third pulls. Under this rule a third pull can move a start month earlier (see above). The staging pull request reports any city that changes.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

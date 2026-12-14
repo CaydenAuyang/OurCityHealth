@@ -115,7 +115,8 @@ def test_parse_reads_lt1_and_refuses_wrong_columns():
         parse(text, ["a + b", "d"], ["economy", "safety"])
 
 
-MONTHS = [f"{y}-{m:02d}" for y in range(2004, 2007) for m in range(1, 13)]
+# Six years, so the made-up city has the five years of data a search voice needs.
+MONTHS = [f"{y}-{m:02d}" for y in range(2004, 2010) for m in range(1, 13)]
 
 
 def _value(job_i, cat_i, month_i, pull):
@@ -141,7 +142,7 @@ def _add_rows(raw, rows):
 @pytest.fixture
 def tokyo_raw(tmp_path, monkeypatch):
     """Two pulls a day apart for both of Tokyo's jobs."""
-    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2006-12-31")
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2009-12-31")
     area = {a.city: a for a in A.matched()}["tokyo"]
     plan = P.build_plan()["jobs"]
     jobs = [j for j in plan if "tokyo" in j["cities"] and j["phase"] == "share"]
@@ -249,6 +250,280 @@ def test_index_comes_from_the_sets_own_request_once_it_has_enough_pulls(tokyo_ra
     assert safety["request"] == "A"
     assert doc["categories"]["housing"]["index_request"] == "A"
     assert any(solo["id"] in x for x in doc["provenance"]["inputs"])
+
+
+# ---------------------------------------------------------------- the start month
+def _write_raw(raw, jobs, cell, months=MONTHS, pulls=2):
+    """A raw folder for Tokyo's shared requests: ``cell(request, set, month number, pull)``
+    is the text of each cell."""
+    rows = []
+    for job in jobs:
+        for pull, when in enumerate(["2026-12-08T10:00:00Z", "2026-12-09T11:00:00Z"][:pulls]):
+            data = [
+                (m, [cell(job["request"], c, mi, pull) for c in job["categories"]])
+                for mi, m in enumerate(months)
+            ]
+            rows.append(_download(raw, job, when, _csv(job["items"], "Tokyo", data)))
+    with (raw / "manifest.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(B.MANIFEST_FIELDS)
+        w.writerows(rows)
+
+
+def _tokyo(tokyo_raw, cell, months=MONTHS):
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, cell, months)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract._schema_problems("search/tokyo.json", doc, "search") == []
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    return doc
+
+
+def _check(gate, name):
+    return next(c for c in gate["checks"] if c["id"] == name)
+
+
+def test_the_start_month_is_the_first_month_with_any_reading():
+    from och_pipeline.search_shares import from_month, months_between, start_month
+
+    names = ["economy", "safety"]
+    empty = {"2004-01": {"economy": 0, "safety": 0}, "2004-02": {"economy": 0, "safety": 0}}
+    one = {
+        **empty,
+        "2004-03": {"economy": 0, "safety": 0.5},
+        "2004-04": {"economy": 9, "safety": 0},
+    }
+    two = {**empty, "2004-03": {"economy": 0, "safety": 0}, "2004-04": {"economy": 7, "safety": 2}}
+    # A "<1" cell (0.5) in one download of one set is a reading.
+    assert start_month([two, one], names) == "2004-03"
+    assert start_month([two], names) == "2004-04"
+    # No month with a reading: no start month. No downloads at all: the same.
+    assert start_month([empty, empty], names) is None
+    assert start_month([], names) is None
+    # A set that is not one of the area's term sets does not start the series.
+    other = {"2004-01": {"economy": 0, "safety": 0, "culture": 40}, "2004-02": {"economy": 3}}
+    assert start_month([other], names) == "2004-02"
+    assert list(from_month(one, "2004-03")) == ["2004-03", "2004-04"]
+    assert from_month(one, None) == one
+    assert months_between("2016-07", "2026-11") == 125
+    assert months_between("2004-01", "2004-01") == 1
+
+
+def test_a_city_with_no_early_data_starts_where_its_data_starts(tokyo_raw):
+    """Seoul's case: every set reads zero in every month until Google has data for the area.
+    Those months are left out, and the 10% line is applied to the months after them."""
+    empty = 10
+
+    def cell(req, cat, mi, pull):
+        if mi < empty:
+            return "0"
+        # health reads zero in 6 of the 62 months from the start on (9.7%): under the line.
+        # housing reads zero in 7 of them (11.3%): over it, in one download only.
+        if cat == "health" and mi in range(empty + 5, empty + 11):
+            return "0"
+        if cat == "housing" and pull == 1 and mi in range(empty + 5, empty + 12):
+            return "0"
+        return str(20 + (mi * 3 + len(cat) + pull) % 60)
+
+    doc = _tokyo(tokyo_raw, cell)
+    n = len(MONTHS) - empty
+    assert doc["months"][0] == MONTHS[empty] and len(doc["months"]) == n
+    assert doc["method"]["start"] == {
+        "month": MONTHS[empty],
+        "first_month_pulled": MONTHS[0],
+        "months_left_out": empty,
+        "months_from_start": n,
+        "rule": B.START_RULE,
+    }
+    assert doc["method"]["date_range"] == "2004-01-01 2009-12-31"
+    for c in doc["categories"].values():
+        for key in ("share", "ratio_to_reference", "index", "index_pull_sd"):
+            assert len(c[key]) == n
+        assert _check(c["gate"], "history") == _check(doc["gate"], "history")
+    assert _check(doc["gate"], "history")["measured"] == n
+    health, housing = doc["categories"]["health"], doc["categories"]["housing"]
+    assert health["zero_month_share"] == round(6 / n, 6) and health["published"] is True
+    assert housing["zero_month_share"] == round(7 / n, 6) and housing["sparse"] is True
+    assert housing["published"] is False
+    # Counted from January 2004, as before the rule, every set would be over the line.
+    assert (empty + 6) / len(MONTHS) > 0.10
+    assert doc["categories"]["economy"]["zero_month_share"] == 0 and doc["published"] is True
+    # The first value in the file is the first month's, not a month that was left out.
+    first = [float(cell("A", "safety", empty, p)) for p in range(2)]
+    assert math.isclose(doc["categories"]["safety"]["index"][0], sum(first) / 2)
+    assert doc["categories"]["safety"]["facts"]["first_month"] == MONTHS[empty]
+
+
+def test_one_stray_early_reading_starts_the_series_there(tokyo_raw):
+    """Taipei's case: one request has a single reading years before the steady data. The
+    series starts at that reading, the empty years after it count as zeros, and the city stays
+    hidden. The rule has nothing to choose, so it is not bent for such a city."""
+
+    def cell(req, cat, mi, pull):
+        if req == "B" and cat == "education" and mi == 3 and pull == 1:
+            return "<1"
+        return "0" if mi < 30 else str(20 + (mi + len(cat)) % 60)
+
+    doc = _tokyo(tokyo_raw, cell)
+    assert doc["method"]["start"]["month"] == MONTHS[3]
+    assert doc["method"]["start"]["months_left_out"] == 3
+    n = len(MONTHS) - 3
+    # Request A never read above zero before month 30, and it starts in the same month as B.
+    safety = doc["categories"]["safety"]
+    assert len(safety["share"]) == n and safety["zero_month_share"] == round(27 / n, 6)
+    assert doc["published"] is False
+    assert all(c["sparse"] for c in doc["categories"].values())
+    assert doc["gate"]["passes"] is True  # the city checks pass; every set is sparse
+
+
+@pytest.mark.parametrize(("months_of_data", "shown"), [(60, True), (59, False)])
+def test_a_city_needs_five_years_from_its_start_month(tokyo_raw, months_of_data, shown):
+    empty = len(MONTHS) - months_of_data
+
+    def cell(req, cat, mi, pull):
+        return "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60)
+
+    doc = _tokyo(tokyo_raw, cell)
+    history = _check(doc["gate"], "history")
+    assert history["measured"] == months_of_data and history["required"] == 60
+    assert history["passes"] is shown and doc["gate"]["passes"] is shown
+    assert doc["published"] is shown
+    for c in doc["categories"].values():
+        # Not one zero month from the start on, and still nothing is shown under five years.
+        assert c["zero_month_share"] == 0 and c["sparse"] is False
+        assert c["published"] is shown
+
+
+def test_an_area_with_no_reading_at_all_has_no_start_month_and_no_search(tokyo_raw):
+    doc = _tokyo(tokyo_raw, lambda req, cat, mi, pull: "0")
+    start = doc["method"]["start"]
+    assert start["month"] is None and start["months_from_start"] is None
+    assert start["months_left_out"] == 0 and doc["months"] == MONTHS
+    history = _check(doc["gate"], "history")
+    assert history["measured"] is None and history["passes"] is False
+    assert doc["published"] is False
+    assert not any(c["published"] for c in doc["categories"].values())
+
+
+def test_a_sets_own_request_begins_at_the_citys_start_month_too(tokyo_raw):
+    """The one-set request can read above zero before the shared requests do. The start month
+    comes from the shared requests alone, and the set's own index begins there."""
+    area, jobs, raw = tokyo_raw
+    empty = 6
+
+    def cell(req, cat, mi, pull):
+        return "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60)
+
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, cell)
+    solo = next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == "S-safety"
+    )
+    rows = []
+    for pull, when in enumerate(["2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z"]):
+        data = [(m, [str(40 + (mi + pull) % 50)]) for mi, m in enumerate(MONTHS)]
+        rows.append(_download(raw, solo, when, _csv(solo["items"], "Tokyo", data)))
+    _add_rows(raw, rows)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    safety = doc["categories"]["safety"]
+    assert doc["months"][0] == MONTHS[empty] and safety["index_request"] == "S-safety"
+    assert len(safety["index"]) == len(MONTHS) - empty
+    assert safety["index"][0] == (40 + empty + 41 + empty) / 2
+
+
+def test_a_start_month_rule_the_code_does_not_run_stops_the_build(tokyo_raw, monkeypatch):
+    from och_pipeline import gates
+
+    area, jobs, raw = tokyo_raw
+    cfg = json.loads(json.dumps(base_config.load("gates")))
+    assert gates.search_start_rule(cfg) == "first_month_with_any_reading"
+    cfg["search"]["start_month_rule"] = "steady_data"
+    with pytest.raises(ValueError, match="start_month_rule"):
+        gates.search_start_rule(cfg)
+    # The build asks too: with another rule in force, the name in gates.yml no longer matches.
+    monkeypatch.setattr(gates, "START_MONTH_RULE", "by_hand")
+    with pytest.raises(ValueError, match="start_month_rule"):
+        B.build_all(raw)
+
+
+def test_the_validator_holds_a_search_file_to_its_start_month(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+
+    def cell(req, cat, mi, pull):
+        return "0" if mi < 4 else str(20 + (mi + len(cat) + pull) % 60)
+
+    was = _tokyo(tokyo_raw, cell)
+    rel = "search/tokyo.json"
+
+    def broken(change):
+        doc = json.loads(json.dumps(was))
+        change(doc)
+        return contract.validate_doc(rel, doc)
+
+    # The series begins before the start month it names.
+    def earlier(doc):
+        doc["months"].insert(0, MONTHS[3])
+        doc["not_shown"]["share"].insert(0, None)
+        for c in doc["categories"].values():
+            for key in ("share", "ratio_to_reference", "index", "index_pull_sd"):
+                c[key].insert(0, None)
+
+    assert any("not the start month" in p for p in broken(earlier))
+
+    # The five-year check counts other months than the file holds.
+    def miscounted(doc):
+        _check(doc["gate"], "history")["measured"] = 400
+
+    assert any("history check measures another count" in p for p in broken(miscounted))
+
+    # A term set without the five-year check.
+    def unchecked(doc):
+        gate = doc["categories"]["safety"]["gate"]
+        gate["checks"] = [c for c in gate["checks"] if c["id"] != "history"]
+
+    assert any("categories/safety/gate: 0 history checks" in p for p in broken(unchecked))
+
+    # Months left out that do not match the two months named.
+    def miscount_left(doc):
+        doc["method"]["start"]["months_left_out"] = 0
+
+    assert any("months_left_out" in p for p in broken(miscount_left))
+
+    # Published with no start month.
+    def no_start(doc):
+        doc["method"]["start"].update(month=None, months_from_start=None, months_left_out=0)
+
+    assert any("published with no start month" in p for p in broken(no_start))
+    # A file from before the rule, with no start block, does not pass the schema.
+    doc = json.loads(json.dumps(was))
+    del doc["method"]["start"]
+    assert contract._schema_problems(rel, doc, "search")
+
+
+def test_every_staged_city_was_built_by_the_one_rule():
+    """No start month is set by hand or by city: each staged file's start month is what the
+    one function gives for that city's own downloads, and every file carries the same words
+    for the rule."""
+    from och_pipeline.search_shares import start_month
+
+    staged = {p.stem: jsonio.read(p) for p in sorted(C.STAGED_DIR.glob("*.json"))}
+    assert {d["method"]["start"]["rule"] for d in staged.values()} == {B.START_RULE}
+    through = B.staged_through()
+    jobs = [j for j in P.build_plan()["jobs"] if j["phase"] == "share"]
+    names = sorted({c for cats in C.pulls()["requests"].values() for c in cats})
+    seen = 0
+    for area in A.matched():
+        if area.city not in staged:
+            continue
+        mine = [j for j in jobs if area.city in j["cities"]]
+        downloads = [x.download.values for j in mine for x in B.load_pulls(j, C.RAW_DIR, through)]
+        doc = staged[area.city]
+        assert doc["method"]["start"]["month"] == start_month(downloads, names), area.city
+        assert doc["months"][0] == doc["method"]["start"]["month"], area.city
+        seen += 1
+    assert seen == len(staged) > 100
 
 
 # ---------------------------------------------------------------- the staging point

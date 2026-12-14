@@ -602,7 +602,7 @@ const whyNews = `${base}/limits/#about-the-city`;
                 </div>
                 <div>
               <h3>Search</h3>
-              {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.</p> : <p>No search figures for this city yet.</p>}
+              {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.{issue.search?.drawn && city.searchStart && (<span data-search-start> The line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</span>)}</p> : <p>No search figures for this city yet.</p>}
                 </div>
             </>
           )

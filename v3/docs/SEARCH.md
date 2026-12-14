@@ -1,7 +1,8 @@
 # Search: what residents search for (Thread 6)
 
 The search voice shows, for each issue, how much of a city's Google searching about civic
-problems goes to that issue, month by month since 2004. It follows the fall study's method
+problems goes to that issue, month by month from the month Google's data for the city's area
+starts (January 2004 at the earliest). It follows the fall study's method
 (Appendix B) and extends it from three cities to every candidate city whose Google Trends area
 matches.
 
@@ -46,6 +47,24 @@ Each job is pulled on separate days (at least `pulls_min` = 2, target 3, 20 hour
 Trends samples its data. The math is the study's: "<1" is 0.5; each set is divided by Economy in
 the same download; ratios are averaged across pulls; a share is a ratio over the sum of the nine
 ratios; a set that reads zero in more than 10% of months is sparse and unpublished.
+
+### The start month
+
+Not in the study (Cayden, 2026-12-14; `DECISIONS.md`, "The search line starts where Google's
+data for the area starts"). Google has no numbers for some areas in the early years: every set
+reads zero in every month until its data for the area begins (Seoul until July 2016). Those
+months are missing data, not months without searches.
+
+- The start month is the first month in which any of the area's nine term sets reads above zero
+  in any download of requests A and B (`search_shares.start_month`). "<1" is a reading. One
+  start month per city, the same function for every city, nothing set by hand.
+- The search file begins at the start month: shares, ratios, each set's own index and the facts.
+  `method.start` records the month and how many months were left out.
+- The 10% line is counted over the months from the start month on.
+- A city needs at least 60 months from its start month to the last month pulled
+  (`gates.yml`, `search.min_months_from_start`; the `history` check), or its search is not shown.
+- A city with one stray early reading starts there, and the empty months after it count as
+  zeros. A new download can move a start month earlier, never later.
 
 `python -m och_pipeline search build` writes `v3/pipeline/staged/search/{city}.json` in the
 contract's `search` shape for every matched city with enough pulls. They move into `v3/data/`

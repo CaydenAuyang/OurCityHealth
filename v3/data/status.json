@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "data_version": "2026.12.0",
  "as_of": "2026-12-07",
  "gates_frozen": true,
@@ -4528,8 +4528,8 @@
     }
    },
    "search": {
-    "published": false,
-    "failed_checks": ["sparse"],
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -5831,8 +5831,8 @@
     }
    },
    "search": {
-    "published": false,
-    "failed_checks": ["sparse"],
+    "published": true,
+    "failed_checks": [],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -7526,6 +7526,42 @@
     }
    }
   },
+  "ashgabat": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "bamako": {
+   "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "bangkok": {
    "official": {},
    "news": {
@@ -7538,6 +7574,32 @@
      "stale": false
     }
    },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "bangui": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "brazzaville": {
+   "official": {},
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7574,6 +7636,19 @@
      "stale": false
     }
    },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "callao": {
+   "official": {},
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7634,6 +7709,19 @@
     }
    }
   },
+  "gwangju": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "hanoi": {
    "official": {},
    "news": {
@@ -7646,6 +7734,19 @@
      "stale": false
     }
    },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "incheon": {
+   "official": {},
    "search": {
     "published": true,
     "failed_checks": [],
@@ -7703,6 +7804,19 @@
     }
    }
   },
+  "kaohsiung": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "kuala-lumpur": {
    "official": {},
    "news": {
@@ -7749,7 +7863,43 @@
     }
    }
   },
+  "macau": {
+   "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["outlets", "about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "maputo": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "mersin": {
    "official": {},
    "search": {
     "published": true,
@@ -7821,6 +7971,19 @@
     }
    }
   },
+  "port-said": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "saint-petersburg": {
    "official": {},
    "news": {
@@ -7857,11 +8020,70 @@
     }
    }
   },
+  "seoul": {
+   "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
   "singapore": {
    "official": {},
    "news": {
     "published": false,
     "failed_checks": ["about_city"],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "taichung": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "tbilisi": {
+   "official": {},
+   "news": {
+    "published": false,
+    "failed_checks": ["outlets", "items", "about_city"],
     "freshness": {
      "last_month": "2026-11",
      "expected_next_by": "2027-01-31",
@@ -7892,6 +8114,32 @@
      "stale": false
     }
    },
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "ulan-bator": {
+   "official": {},
+   "search": {
+    "published": true,
+    "failed_checks": [],
+    "freshness": {
+     "last_month": "2026-11",
+     "expected_next_by": "2027-01-31",
+     "as_of": "2026-12-07",
+     "stale": false
+    }
+   }
+  },
+  "ulsan": {
+   "official": {},
    "search": {
     "published": true,
     "failed_checks": [],

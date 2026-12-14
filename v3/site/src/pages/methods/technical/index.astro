@@ -70,7 +70,8 @@ const res = (r: NonNullable<typeof m.study.news>) => r;
               {m.news.kappa && <tr><th scope="row">News</th><td>Agreement with three independent models on an issue (Cohen's kappa)</td><td class="num">at least <Num n={n(m.news.kappa, 2)} /></td></tr>}
               {m.news.stableMonths && m.news.stableCorr && <tr><th scope="row">News</th><td>An issue's line against the same line from outlets present in at least <Num n={pct(m.news.stableMonths)} /> of months: correlation of their twelve-month averages, and the same direction over the latest year</td><td class="num">at least <Num n={n(m.news.stableCorr, 1)} /></td></tr>}
               <tr><th scope="row">Search</th><td>Search area</td><td class="num">{m.search.scopes.map((s, i) => <>{i > 0 && ' or '}<Traced t={s} /></>)}</td></tr>
-              {m.search.zeroShare && <tr><th scope="row">Search</th><td>Months with no recorded interest</td><td class="num">at most <Num n={pct(m.search.zeroShare)} /></td></tr>}
+              {m.search.zeroShare && <tr><th scope="row">Search</th><td>Months with no recorded interest, counted from the first month Google has any reading for the area</td><td class="num">at most <Num n={pct(m.search.zeroShare)} /></td></tr>}
+              {m.search.minMonths && <tr><th scope="row">Search</th><td>Months of search data, from that first month to the last month collected</td><td class="num">at least <Num n={n(m.search.minMonths)} /></td></tr>}
               {m.alignment.periods && <tr><th scope="row">Alignment</th><td>Matched periods</td><td class="num">at least <Num n={n(m.alignment.periods)} /></td></tr>}
             </tbody>
           </table>

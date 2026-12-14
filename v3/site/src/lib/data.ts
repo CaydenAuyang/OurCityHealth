@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { issueAbout, site } from '../config/site';
 import { CUTS } from './compare';
+import { periodLabel } from './format';
 import { identity, meanBetweenCuts, monthIndex, trailingMean, yearOnYear, type Derived, type Obs } from './series';
 
 const DATA_DIR = path.resolve(process.env.OCH_DATA_DIR ?? path.join(process.cwd(), '..', 'data'));
@@ -259,6 +260,8 @@ export interface CityVM {
   lon: Fact;
   /** The area each voice covers. Missing where the city has no figures for that voice. */
   areas: { official?: Text; news?: Text; search?: Text };
+  /** The month the city's search series begins, where Google's data for its area starts (search file, method.start.month). */
+  searchStart?: Text;
   issues: IssueVM[];
   t0: number;
   t1: number;
@@ -362,6 +365,8 @@ interface RawNews {
 }
 interface RawSearch {
   area?: { name: string };
+  /** Where the area's series begins: the first month Google has any reading for it (contract 1.7). */
+  method?: { start?: { month: string | null } };
   gate: RawGate;
   months: string[];
   categories: Record<string, { published: boolean; gate: RawGate; terms: string[]; sparse: boolean; share: (number | null)[]; facts?: RawFacts }>;
@@ -639,7 +644,7 @@ function attention(kind: 'news' | 'search', city: string, issue: string, frozen:
     steady: 'The line does not read the same when only the outlets present in nearly every month are counted.',
     checks: 'This voice has not passed the publishing checks for this city.',
     labels: 'The labels for this issue did not pass our agreement check here.',
-    sparse: 'These terms read zero in more than one month in ten over the whole Google Trends record, so no line is drawn.',
+    sparse: 'These terms read zero in more than one month in ten, counted from the month Google’s data for this area starts, so no line is drawn.',
   };
   const why = whyKind && WHY[whyKind];
   const gates = 'methods.json';
@@ -801,6 +806,7 @@ export function loadCities(): CityVM[] {
       lat: { v: c.coordinates.lat, ptr: `cities.json#/cities/${i}/coordinates/lat` },
       lon: { v: c.coordinates.lon, ptr: `cities.json#/cities/${i}/coordinates/lon` },
       areas: { official: area('official'), news: area('news'), search: area('search') },
+      searchStart: searchStartOf(c.id),
       issues: vms,
       t0: cityT0,
       t1: Math.max(...ends),
@@ -844,10 +850,18 @@ export function unsampledOutlets(city: string): Text[] {
   return raw.panel.outlets.flatMap((o, i) => (o.id && !(byOutlet[o.id] > 0) ? [{ text: o.name, ptr: `${file}#/panel/outlets/${i}/name` }] : []));
 }
 
+/** The month a city's search series begins, as words ("July 2016"), traced to its search file. */
+function searchStartOf(city: string): Text | undefined {
+  const file = `search/${city}.json`;
+  const month = readJson<RawSearch>(file)?.method?.start?.month;
+  return month ? { text: periodLabel(month), ptr: `${file}#/method/start/month` } : undefined;
+}
+
 let statusCache: { cities: Record<string, { search?: { published: boolean; failed_checks: string[] } }> } | undefined;
 /**
  * Why a city's search voice is not shown, where status.json says it was collected and failed a
- * check: `area` (the only figures cover a wider area) or `sparse` (every set read zero too often).
+ * check: `area` (the only figures cover a wider area) or `sparse` (every set read zero too often,
+ * counted from the month Google's data for the area starts).
  * The city page says so instead of "No search figures yet" (rescore of PR 64, 2026-12-13).
  */
 export function searchHiddenBy(city: string): 'area' | 'sparse' | 'other' | undefined {
@@ -892,7 +906,7 @@ export interface MethodsVM {
   news: { since?: Text; outlets?: Fact; items?: Fact; aboutCity?: Fact; kappa?: Fact; stableMonths?: Fact; stableCorr?: Fact };
   /** What the news pull tried, checked and publishes (methods.json news_pull, contract 1.6). */
   newsPull?: { labeled?: Fact; checked?: Fact; passing?: Fact; published?: Fact };
-  search: { zeroShare?: Fact; scopes: Text[] };
+  search: { zeroShare?: Fact; minMonths?: Fact; scopes: Text[] };
   alignment: { periods?: Fact; summary?: Text; caution?: Text; interval?: Text; bands?: Text; reliability?: Text; ranks?: Text; cityLevel?: Text; computed?: Fact; committed?: Text };
   /** The gap rule as the gaps files state it. `provisional` while any city's gap bands are still the study's. */
   gaps: { provisional: boolean; rule?: Text; caution?: Text; history?: Text; tested?: Fact; flagged?: Fact };
@@ -960,7 +974,7 @@ export function loadMethods(): MethodsVM {
       stableMonths: factAt(m, `${g}/news/stable_panel/min_months_share`),
       stableCorr: factAt(m, `${g}/news/stable_panel/min_rolling_corr`),
     },
-    search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
+    search: { zeroShare: factAt(m, `${g}/search/max_zero_month_share`), minMonths: factAt(m, `${g}/search/min_months_from_start`), scopes: scopes.map((s, i) => ({ text: s, ptr: `${m}#${g}/search/area_scopes_that_match/${i}` })) },
     alignment: { periods: factAt(m, `${g}/alignment/min_matched_periods`), summary: textAt('alignment.json', '/method/summary'), caution: textAt('alignment.json', '/method/interval_caution'),
       interval: textAt('alignment.json', '/method/interval'),
       bands: textAt('alignment.json', '/method/bands'),

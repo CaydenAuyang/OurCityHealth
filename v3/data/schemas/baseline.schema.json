@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.6"
+   "const": "1.7"
   },
   "as_of": {
    "type": "string",

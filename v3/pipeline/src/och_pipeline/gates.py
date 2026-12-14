@@ -142,7 +142,37 @@ def search_sparse_check(zero_month_share: float | None, cfg: dict | None = None)
         ok,
         zero_month_share,
         limit,
-        f"The term set reads zero in no more than {limit:.0%} of months.",
+        f"The term set reads zero in no more than {limit:.0%} of months, counted from the "
+        "area's start month.",
+    )
+
+
+START_MONTH_RULE = "first_month_with_any_reading"
+
+
+def search_start_rule(cfg: dict | None = None) -> str:
+    """The start-month rule named in gates.yml. There is one, ``search_shares.start_month``;
+    any other name stops the build, so the config cannot say a rule the code does not run."""
+    rule = (cfg or thresholds())["search"]["start_month_rule"]
+    if rule != START_MONTH_RULE:
+        raise ValueError(
+            f"gates.yml search.start_month_rule is {rule!r}; only {START_MONTH_RULE!r} is built"
+        )
+    return rule
+
+
+def search_history_check(months_from_start: int | None, cfg: dict | None = None) -> dict:
+    """A check on the city: enough months from the area's start month (the first month in
+    which Google has any reading for it) to the last month pulled. None when the area has no
+    month with a reading."""
+    c = (cfg or thresholds())["search"]
+    need = c["min_months_from_start"]
+    return _check(
+        "history",
+        months_from_start is not None and months_from_start >= need,
+        months_from_start,
+        need,
+        f"{need} or more months of search data, counted from the area's start month.",
     )
 
 

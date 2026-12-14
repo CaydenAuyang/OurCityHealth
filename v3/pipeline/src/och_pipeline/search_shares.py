@@ -11,6 +11,12 @@ Ported from the math in ``src/trends/build_trends.py`` of the fall 2026 study (i
 5. A set that reads zero in more than a threshold share of months is sparse. It stays in the
    denominator. No set is dropped or patched.
 
+Not in the study (Cayden, 2026-12-14; ``v3/docs/DECISIONS.md``, "The search line starts where
+Google's data for the area starts"): the months are counted from the area's start month, the
+first month in which any of its term sets reads above zero in any download (``start_month``).
+Google has no numbers for some areas in the early years, and those months are missing data,
+not months without searches. Months before the start month are left out (``from_month``).
+
 The set's own index (``index_across_pulls``) is a second form of the same series for the
 alignment method: the raw Trends value on the scale of its own request, averaged across pulls
 and not divided by any other set, with the spread between pulls. It is not in the study.
@@ -64,6 +70,34 @@ def shares(ratios: Mapping[str, Mapping[str, float | None]]) -> dict[str, dict[s
         for name, v in vals.items():
             out[name][m] = v / total if total > 0 else None
     return out
+
+
+def start_month(
+    downloads: Sequence[Mapping[str, Mapping[str, float]]], names: Sequence[str]
+) -> str | None:
+    """The first month in which any of the named sets reads above zero in any download, or
+    None when no month does. "<1" is a reading (0.5). One rule for every area: nothing here
+    can be set for a city."""
+    wanted = set(names)
+    seen = [
+        month
+        for dl in downloads
+        for month, row in dl.items()
+        if any(value is not None and value > 0 for name, value in row.items() if name in wanted)
+    ]
+    return min(seen) if seen else None
+
+
+def from_month(
+    download: Mapping[str, Mapping[str, float]], start: str | None
+) -> dict[str, Mapping[str, float]]:
+    """A download without the months before ``start`` (all of it when ``start`` is None)."""
+    return {m: row for m, row in download.items() if start is None or m >= start}
+
+
+def months_between(first: str, last: str) -> int:
+    """Months from ``first`` to ``last`` ("YYYY-MM"), both included."""
+    return (int(last[:4]) - int(first[:4])) * 12 + int(last[5:7]) - int(first[5:7]) + 1
 
 
 def zero_month_share(downloads: Sequence[Mapping[str, Mapping[str, float]]], name: str) -> float:

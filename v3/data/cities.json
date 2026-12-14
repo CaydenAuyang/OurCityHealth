@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "gates_frozen": true,
  "cities": [
   {
@@ -393,7 +393,7 @@
     },
     "search": {
      "published": true,
-     "issues_published": ["economy", "transport"],
+     "issues_published": ["economy", "housing", "transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Antalya (metropolitan municipality)"
     },
@@ -1088,7 +1088,7 @@
     },
     "search": {
      "published": true,
-     "issues_published": ["safety", "economy", "transport", "cost_of_living"],
+     "issues_published": ["safety", "economy", "housing", "transport", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Bursa (metropolitan municipality)"
     },
@@ -1524,7 +1524,7 @@
     },
     "search": {
      "published": true,
-     "issues_published": ["economy", "transport"],
+     "issues_published": ["safety", "economy", "transport", "education", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Diyarbakır (metropolitan municipality)"
     },
@@ -3292,10 +3292,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Malatya (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -4264,13 +4264,13 @@
      }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Riga"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -5711,6 +5711,106 @@
    }
   },
   {
+   "id": "ashgabat",
+   "name": "Ashgabat",
+   "name_long": "Ashgabat",
+   "name_local": null,
+   "country": {
+    "code": "TM",
+    "name": "Turkmenistan"
+   },
+   "coordinates": {
+    "lat": 37.95,
+    "lon": 58.38333,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Ashgabat"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bamako",
+   "name": "Bamako",
+   "name_long": "Bamako",
+   "name_local": null,
+   "country": {
+    "code": "ML",
+    "name": "Mali"
+   },
+   "coordinates": {
+    "lat": 12.65,
+    "lon": -8.0,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 671.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.693098, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bamako"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "bangkok",
    "name": "Bangkok",
    "name_long": "Bangkok",
@@ -5763,6 +5863,88 @@
      "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Bangkok"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bangui",
+   "name": "Bangui",
+   "name_long": "Bangui",
+   "name_local": null,
+   "country": {
+    "code": "CF",
+    "name": "Central African Republic"
+   },
+   "coordinates": {
+    "lat": 4.36122,
+    "lon": 18.55496,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bangui"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "brazzaville",
+   "name": "Brazzaville",
+   "name_long": "Brazzaville",
+   "name_local": null,
+   "country": {
+    "code": "CG",
+    "name": "Congo, Rep."
+   },
+   "coordinates": {
+    "lat": -4.26613,
+    "lon": 15.28318,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Brazzaville"
     },
     "alignment": {
      "published": false
@@ -5863,6 +6045,47 @@
      "issues_published": ["safety", "economy", "transport", "health", "education"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Cairo Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "callao",
+   "name": "Callao",
+   "name_long": "Callao",
+   "name_local": null,
+   "country": {
+    "code": "PE",
+    "name": "Peru"
+   },
+   "coordinates": {
+    "lat": -12.05659,
+    "lon": -77.11814,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Callao"
     },
     "alignment": {
      "published": false
@@ -6011,6 +6234,47 @@
    }
   },
   {
+   "id": "gwangju",
+   "name": "Gwangju",
+   "name_long": "Gwangju",
+   "name_local": null,
+   "country": {
+    "code": "KR",
+    "name": "Korea, Rep."
+   },
+   "coordinates": {
+    "lat": 35.15472,
+    "lon": 126.91556,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Gwangju"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "hanoi",
    "name": "Hanoi",
    "name_long": "Hanoi",
@@ -6063,6 +6327,47 @@
      "issues_published": ["safety", "economy", "housing", "education", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Hanoi"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "incheon",
+   "name": "Incheon",
+   "name_long": "Incheon",
+   "name_local": null,
+   "country": {
+    "code": "KR",
+    "name": "Korea, Rep."
+   },
+   "coordinates": {
+    "lat": 37.45646,
+    "lon": 126.70515,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Incheon"
     },
     "alignment": {
      "published": false
@@ -6188,6 +6493,47 @@
    }
   },
   {
+   "id": "kaohsiung",
+   "name": "Kaohsiung",
+   "name_long": "Kaohsiung",
+   "name_local": null,
+   "country": {
+    "code": "TW",
+    "name": "TW"
+   },
+   "coordinates": {
+    "lat": 22.61626,
+    "lon": 120.31333,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kaohsiung"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "kuala-lumpur",
    "name": "Kuala Lumpur",
    "name_long": "Kuala Lumpur",
@@ -6306,6 +6652,65 @@
    }
   },
   {
+   "id": "macau",
+   "name": "Macau",
+   "name_long": "Macau",
+   "name_local": null,
+   "country": {
+    "code": "MO",
+    "name": "Macao SAR, China"
+   },
+   "coordinates": {
+    "lat": 22.20056,
+    "lon": 113.54611,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 41
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 452.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Macau"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "maputo",
    "name": "Maputo",
    "name_long": "Maputo",
@@ -6340,6 +6745,47 @@
      "issues_published": ["education"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Maputo City"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "mersin",
+   "name": "Mersin",
+   "name_long": "Mersin",
+   "name_local": null,
+   "country": {
+    "code": "TR",
+    "name": "Turkiye"
+   },
+   "coordinates": {
+    "lat": 36.81196,
+    "lon": 34.63886,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Mersin (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -6506,6 +6952,47 @@
    }
   },
   {
+   "id": "port-said",
+   "name": "Port Said",
+   "name_long": "Port Said",
+   "name_local": null,
+   "country": {
+    "code": "EG",
+    "name": "Egypt, Arab Rep."
+   },
+   "coordinates": {
+    "lat": 31.26531,
+    "lon": 32.3019,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Port Said Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "saint-petersburg",
    "name": "Saint Petersburg",
    "name_long": "Saint Petersburg",
@@ -6606,6 +7093,65 @@
    }
   },
   {
+   "id": "seoul",
+   "name": "Seoul",
+   "name_long": "Seoul",
+   "name_local": null,
+   "country": {
+    "code": "KR",
+    "name": "Korea, Rep."
+   },
+   "coordinates": {
+    "lat": 37.566,
+    "lon": 126.9784,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 914.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.606506, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Seoul"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "singapore",
    "name": "Singapore",
    "name_long": "Singapore",
@@ -6665,6 +7211,106 @@
    }
   },
   {
+   "id": "taichung",
+   "name": "Taichung",
+   "name_long": "Taichung",
+   "name_local": null,
+   "country": {
+    "code": "TW",
+    "name": "TW"
+   },
+   "coordinates": {
+    "lat": 24.1469,
+    "lon": 120.6839,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Taichung"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tbilisi",
+   "name": "Tbilisi",
+   "name_long": "Tbilisi",
+   "name_local": null,
+   "country": {
+    "code": "GE",
+    "name": "Georgia"
+   },
+   "coordinates": {
+    "lat": 41.69411,
+    "lon": 44.83368,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 83
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 86.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Tbilisi"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
    "id": "tokyo",
    "name": "Tokyo",
    "name_long": "Tokyo",
@@ -6717,6 +7363,88 @@
      "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Tokyo Metropolis"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "ulan-bator",
+   "name": "Ulan Bator",
+   "name_long": "Ulan Bator",
+   "name_local": null,
+   "country": {
+    "code": "MN",
+    "name": "Mongolia"
+   },
+   "coordinates": {
+    "lat": 47.90771,
+    "lon": 106.88324,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Ulaanbaatar"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "ulsan",
+   "name": "Ulsan",
+   "name_long": "Ulsan",
+   "name_local": null,
+   "country": {
+    "code": "KR",
+    "name": "Korea, Rep."
+   },
+   "coordinates": {
+    "lat": 35.53722,
+    "lon": 129.31667,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Ulsan"
     },
     "alignment": {
      "published": false
