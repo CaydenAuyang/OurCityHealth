@@ -9,6 +9,7 @@ technology and community, dropped from the site on 2026-12-07) and ``not_civic``
 
 from __future__ import annotations
 
+import math
 import random
 import re
 from collections import Counter, defaultdict
@@ -241,3 +242,169 @@ def tuned_questions(
         "tone": pilot_questions["tone"],
         "about_city": pilot_questions["about_city"],
     }
+
+
+# -- step 3: comparing runs against the coders ------------------------------------------------
+def compare_rows(
+    items: Iterable[Mapping],
+    runs: Mapping[str, Mapping[str, Mapping]],
+    leave_out: set[str] = frozenset(),
+) -> tuple[list[dict], dict]:
+    """Rows for the items answered in every run, with a coders' majority, not left out.
+    Each row: the item's fields, ``ref`` (cut), ``about_ref`` and for each run
+    ``{run}`` (cut label), ``{run}_p`` (top probability) and ``{run}_about``. The counts say
+    what was dropped and why."""
+    out = []
+    counts = Counter()
+    for it in items:
+        i = it["item_id"]
+        if i in leave_out:
+            counts["left_out_read_in_step_1"] += 1
+            continue
+        got = {name: ans.get(i) for name, ans in runs.items()}
+        if not all(got.values()):
+            counts["not_answered_in_every_run"] += 1
+            continue
+        ref = reference(it)
+        if ref is None:
+            counts["no_coders_majority"] += 1
+            continue
+        row = {
+            **it,
+            "ref": ref,
+            "about_ref": validation.majority([it.get(f"{c}_about_city") for c in CODERS]),
+        }
+        for name, a in got.items():
+            row[name] = cut(a["category"])
+            p = a.get("category_confidence")
+            row[f"{name}_p"] = None if p is None else float(p)
+            row[f"{name}_about"] = a.get("about_city")
+        out.append(row)
+    counts["compared"] = len(out)
+    return out, dict(counts)
+
+
+def issue_table(rs: Sequence[Mapping], runs: Sequence[str]) -> dict:
+    """Per run: overall agreement on the cut labels, and per published issue the
+    one-against-the-rest kappa over every compared item (unweighted), with the counts."""
+    from ..agreement import category_kappa  # noqa: PLC0415
+
+    ref = [r["ref"] for r in rs]
+    out = {}
+    for name in runs:
+        got = [r[name] for r in rs]
+        per = {}
+        for k in ISSUES:
+            n_ref, n_got = ref.count(k), got.count(k)
+            kap = category_kappa(got, ref, None, k) if (n_ref or n_got) else float("nan")
+            per[k] = {
+                "kappa": None if math.isnan(kap) else round(float(kap), 4),
+                "coders": n_ref,
+                "jev": n_got,
+            }
+        out[name] = {
+            "items": len(rs),
+            "agreement": round(sum(a == b for a, b in zip(got, ref, strict=True)) / len(rs), 4)
+            if rs
+            else None,
+            "issues": per,
+        }
+    return out
+
+
+def confidence_by_run(
+    rs: Sequence[Mapping], runs: Sequence[str], threshold: float = CONFIDENT
+) -> dict:
+    return {
+        name: confidence_split(
+            [{"ref": r["ref"], "jev": r[name], "confidence": r[f"{name}_p"]} for r in rs], threshold
+        )
+        for name in runs
+    }
+
+
+def group_figures(
+    rs: Sequence[Mapping],
+    runs: Sequence[str],
+    *,
+    pool_category_counts: Mapping[str, int],
+    pool_outlet_counts: Mapping[str, int],
+    min_kappa: float,
+    min_reference: int = 10,
+) -> dict:
+    """One city and language group. Weights rake the rows to the labeled pool by the label
+    each item was drawn under (``category``) and by outlet, as the pilot report does. For
+    each run: weighted kappa per published issue, whether every issue with at least
+    ``min_reference`` reference items reaches ``min_kappa``, and the about-city agreement
+    against the coders' pairwise agreement."""
+    from ..agreement import category_kappa, rake_weights  # noqa: PLC0415
+
+    if not rs:
+        return {
+            "items": 0,
+            **{name: {"passes_kappa": False, "passes_with_about": False} for name in runs},
+        }
+    w = rake_weights(
+        [r["category"] for r in rs],
+        pool_category_counts,
+        [r["outlet"] for r in rs],
+        pool_outlet_counts,
+    )
+    ref = [r["ref"] for r in rs]
+    pairs = []
+    for r in rs:
+        ab = [r.get(f"{c}_about_city") for c in CODERS]
+        pairs += [
+            ab[i] == ab[j]
+            for i in range(3)
+            for j in range(i + 1, 3)
+            if ab[i] is not None and ab[j] is not None
+        ]
+    pairwise = sum(pairs) / len(pairs) if pairs else None
+    out: dict = {
+        "items": len(rs),
+        "about_city_coders_pairwise": None if pairwise is None else round(pairwise, 4),
+    }
+    for name in runs:
+        got = [r[name] for r in rs]
+        per, ok = {}, True
+        judged = 0
+        for k in ISSUES:
+            n_ref = ref.count(k)
+            if n_ref < min_reference:
+                continue
+            judged += 1
+            kap = category_kappa(got, ref, w, k)
+            kap = None if math.isnan(kap) else round(float(kap), 4)
+            per[k] = {"kappa": kap, "coders": n_ref}
+            ok = ok and kap is not None and kap >= min_kappa
+        agree = [r[f"{name}_about"] == r["about_ref"] for r in rs if r["about_ref"] is not None]
+        about = sum(agree) / len(agree) if agree else None
+        passes_kappa = ok and judged > 0
+        out[name] = {
+            "issues_judged": per,
+            "passes_kappa": passes_kappa,
+            "about_city_agreement": None if about is None else round(about, 4),
+            "passes_with_about": passes_kappa
+            and about is not None
+            and pairwise is not None
+            and about >= pairwise,
+        }
+    return out
+
+
+def best_run(
+    cities: Mapping[str, Mapping],
+    table: Mapping[str, Mapping],
+    runs: Sequence[str],
+    cheaper_last: Sequence[str],
+) -> str:
+    """Most cities passing on kappa alone; then the higher overall agreement; then the run
+    listed later in ``cheaper_last`` (the cheaper one)."""
+
+    def key(name):
+        n = sum(bool(c[name]["passes_kappa"]) for c in cities.values())
+        order = list(cheaper_last).index(name) if name in cheaper_last else -1
+        return (n, table[name]["agreement"] or 0, order)
+
+    return max(runs, key=key)

@@ -609,6 +609,9 @@ class LabelPlan:
     check: Callable[[], None]
     task: str = "pilot"
     step: str = "jev-label"
+    # Requests in flight at once. The client still paces requests to the role's
+    # requests_per_minute, so more workers only fill the time spent waiting for replies.
+    workers: int = WORKERS
 
 
 def _pilot_plan() -> LabelPlan:
@@ -754,7 +757,7 @@ def _label(limit: float, plan: LabelPlan | None = None) -> None:
                 good.open("a", encoding="utf-8") as fh,
                 bad.open("a", encoding="utf-8") as fb,
                 (folder / SPEND).open("a", encoding="utf-8") as spend,
-                cf.ThreadPoolExecutor(WORKERS) as ex,
+                cf.ThreadPoolExecutor(plan.workers) as ex,
             ):
                 while pos < len(items) and not s["stopped"]:
                     # The first request of a run goes alone.

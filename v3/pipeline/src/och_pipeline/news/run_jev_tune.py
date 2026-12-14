@@ -129,6 +129,9 @@ def step_jev_diagnose(args) -> None:
 
 # -- step 3: the tuned re-run -------------------------------------------------------------------
 TUNE_LOCK = "tune_label.lock"
+# Replies take several seconds each, so four workers sent about 30 requests a minute. Twelve
+# stay under the role's 120 a minute, which the client enforces.
+TUNE_WORKERS = 12
 
 
 def _tcfg() -> dict:
@@ -193,6 +196,7 @@ def tune_plan() -> J.LabelPlan:
         check=check,
         task="tuning",
         step="jev-tune-label",
+        workers=TUNE_WORKERS,
     )
 
 
