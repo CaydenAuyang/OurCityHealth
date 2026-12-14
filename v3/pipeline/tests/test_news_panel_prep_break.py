@@ -154,8 +154,19 @@ def test_a_run_stopped_halfway_sends_no_queued_request(tmp_path, monkeypatch):
         return real_shutdown(self, *a, **kw)
 
     monkeypatch.setattr(cf.ThreadPoolExecutor, "shutdown", shutdown)
+    before = set(threading.enumerate())
     with pytest.raises(KeyboardInterrupt):
         RP.step_panel_trial(_args(role="ref_c"))
+    # The run shuts its pool down before the error leaves it. A pool left open sends every queued
+    # request later, after this test has looked (break pass on this test, 2026-12-14: with the
+    # stop path cut down to a bare `raise` the test passed, and its worker waited 20 s). Whatever
+    # happened, anything still "on the wire" is let go and the workers are waited for, so the
+    # count below is final.
+    shut = stopping.is_set()
+    stopping.set()
+    assert shut, "the run left without shutting its pool down"
+    for worker in set(threading.enumerate()) - before:
+        worker.join(10)
     assert not late
     # The first, and the one already on the wire when the run stopped. No third.
     assert 1 <= len(sent) <= 2
