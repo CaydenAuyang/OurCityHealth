@@ -38,6 +38,10 @@ STATE = ".sync_state.tsv"
 # Not work: half-written files, lock files. Hidden files and folders (``.DS_Store``, an
 # ``.env`` someone left there, the state file) and links are skipped as well.
 SKIP_SUFFIXES = (".tmp", ".lock")
+# The shared spending lines (``ledger``) live in the bucket under this folder of the same
+# prefix. They are changed only by compare-and-swap, never by a sync: a copy pushed from a
+# machine would put an old state back and forget every block taken since.
+LINES = "spend"
 HEADER = "path\tbytes\tsha256"
 UPLOAD_TRIES = 3
 _HASH = re.compile(r"[0-9a-f]{64}")
@@ -67,9 +71,13 @@ def inside(path: str) -> bool:
 
 def is_work(path: str) -> bool:
     """Whether the sync carries ``path``: nothing hidden (``.DS_Store``, an ``.env``, this
-    machine's own state file), nothing half-written, no lock file."""
+    machine's own state file), nothing half-written, no lock file, no spending line."""
     parts = path.split("/")
-    return not any(part.startswith(".") for part in parts) and not parts[-1].endswith(SKIP_SUFFIXES)
+    return (
+        not any(part.startswith(".") for part in parts)
+        and not parts[-1].endswith(SKIP_SUFFIXES)
+        and parts[0] != LINES
+    )
 
 
 def plain_path(path: str) -> bool:
@@ -112,7 +120,7 @@ def local_files(root: Path) -> Iterable[Path]:
     base = root.resolve()
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root)
-        if any(part.startswith(".") for part in rel.parts):
+        if any(part.startswith(".") for part in rel.parts) or rel.parts[0] == LINES:
             continue
         if p.is_symlink() or not p.is_file() or not p.resolve().is_relative_to(base):
             continue

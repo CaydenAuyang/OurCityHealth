@@ -73,8 +73,10 @@ roles:
   # The reference panel of the news method spec (v3/docs/news/METHOD_SPEC.md, section D;
   # config/news_spec.yml). One model from each of three companies, each the strongest its
   # company offers on our keys (listed 2026-12-13, no call made; DECISIONS.md, News method
-  # spec). Each reads the full article and answers the three questions. NOT RUN: nothing is
-  # sent until Cayden approves the amount, and the runner that sends `effort` is not built yet.
+  # spec). Each reads the full article and answers the three questions. Cayden approved only
+  # the 20-item trial (2026-12-13 4:11 PM ET, `news panel-trial`, each model at High and at
+  # Extra); the full panel is not run until he approves an amount. `effort` here is the
+  # default; the trial sets it per call.
   # Prices are list prices per million tokens; output includes thinking tokens at all three.
   # The batch endpoints of all three charge half.
   ref_a:
@@ -84,7 +86,9 @@ roles:
     batch_endpoint: https://api.anthropic.com/v1/messages/batches
     batch_discount: 0.5
     model: claude-fable-5-2
-    key_env: ANTHROPIC_API_KEY
+    # Claude Code does not pass ANTHROPIC_API_KEY to the shell of a cloud session, so the
+    # same key can be stored a second time as OCH_ANTHROPIC_API_KEY. The first one set wins.
+    key_env: [ANTHROPIC_API_KEY, OCH_ANTHROPIC_API_KEY]
     effort: xhigh
     price_per_mtok: {input: 8.00, output: 40.00, checked: "2026-12-13"}
     max_output_tokens: 32000
@@ -97,8 +101,15 @@ roles:
     model: gemini-4-neon
     key_env: GEMINI_API_KEY
     effort: xhigh
+    # Reasoning model: no temperature sent (the provider advises leaving it out).
+    temperature: null
     price_per_mtok: {input: 3.00, output: 15.00, checked: "2026-12-13"}
-    max_output_tokens: 32000
+    # The model's own output limit (outputTokenLimit 65,536 from the provider's model list,
+    # read 2026-12-13; thinking counts as output). At Extra the trial's longest reply used
+    # 27,485 of the 32,000 first set here, and Gemini reads the hardest items in the
+    # tie-break design, so a reply cut off at a lower limit would turn a decidable item
+    # unclear. The worst case a spending line books per request grows with it.
+    max_output_tokens: 65536
     requests_per_minute: 60
   ref_c:
     family: family-c

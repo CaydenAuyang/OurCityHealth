@@ -132,6 +132,15 @@ jev_pilot:
   seed: 20261212
   # Arm C: a fresh random draw of labeled items a city, read in full text.
   fresh_items_per_city: 2000
+  # Arm D: a seeded draw of labeled items D1 drops, a city (DECISIONS.md, News, 2026-12-13).
+  dropped_items_per_city: 500
+  # Arm R (recall): articles of the city's local outlets that the city filter did not keep.
+  # A local outlet places at least this share of its GDELT-located items in the city.
+  recall_items_per_city: 500
+  recall_min_home_share: 0.5
+  # One amount for every recall draw of the pilot together, read back from the cost log
+  # (DECISIONS.md, News, 2026-12-13: "capped at $0.50 list price for both").
+  recall_cap_usd: 0.5
   # Full text is cut at this many words (two CJK characters count as one word).
   full_text_words: 1000
   # The full-text fetch asks each site's robots.txt first and keeps the crawl delay it
@@ -165,6 +174,106 @@ jev_pilot:
     negative: the problem is bad or getting worse
     neutral: neutral
     positive: the problem is getting better
+
+# Jev tuning (DECISIONS.md, "Jev tuning (2026-12-14)"). Report only. The tuned question set:
+# the nine published issues, another civic problem, not a civic problem. Each option's
+# description says what it covers and what it is not for; the boundary lines come from the
+# step 1 reading. The nine issues keep the codebook's meaning. Wording names no provider.
+jev_tuning:
+  role: jev
+  # The whole tuning's model spend may not pass this, from the existing balance.
+  cap_usd: 2
+  # Arm T1: tuned questions on the stored full text (already cut at 1,000 words).
+  # Arm T3: tuned questions on the headline plus the first 300 words.
+  # Arm T4 (round 2, Cayden 8:47 PM Dec 14): tuned set v2 on the headline plus the first
+  # 300 words. `set` names the option set: v1 is `options`, v2 is `options` with
+  # `options_v2` laid over it.
+  arms:
+    T1: {words: 1000}
+    T3: {words: 300}
+    T4: {words: 300, set: v2}
+  # Step 4: pricing a check with active sampling (DECISIONS.md, step 4 rule). Costs per item
+  # at the batch price from the panel trial (2026-12-13): the first two readers on every item,
+  # the third on items where they differ (hard) and on audit items (easy); audit 10% of the
+  # rest, topped up to 50 third reads per group. The random quote is 150 items a group.
+  price:
+    random_n: 150
+    differ: [0.10, 0.25, 0.50]
+    first_usd: 0.0146
+    second_usd: 0.0080
+    third_hard_usd: 0.150
+    third_easy_usd: 0.055
+    audit_share: 0.10
+    audit_min: 50
+  rules:
+    - "Label the main problem of the article as a whole, not every topic it mentions."
+    - "A government decision, plan, budget line or failure about one named problem goes to that problem, not to government conduct."
+    - "If `text` is not an article (a home page, a list of other headlines, an error or expiry notice, or empty), judge from `headline` alone; if the headline names no problem either, choose not a civic problem."
+    - "Label the problem even if it happened somewhere other than the city."
+  options:
+    safety:
+      name: crime and personal safety
+      covers: "Crime, policing of crime, violence, fraud and scams against people, personal safety"
+      not_for: "Road crashes (transport); fraud against home buyers (housing); misconduct by officials or police as such (government conduct); war and conflicts abroad (not a civic problem)"
+    economy:
+      name: jobs, business and the economy
+      covers: "Jobs, wages, unemployment, poverty, inequality, business conditions, company results, deals and listings, markets, trade, the currency, central bank actions, growth, public debt and deficits"
+      not_for: "Prices households pay day to day (everyday prices); rent and home prices (housing); product launches, shopping tips and features about one trade or hobby (not a civic problem)"
+    housing:
+      name: housing, rent and home prices
+      covers: "Rent, home prices, the property market for homes, housing supply and construction of homes, public housing, living conditions, subdivided flats, homelessness, fraud against home buyers"
+      not_for: "Offices, shops and other commercial property with no housing angle (jobs, business and the economy); other household prices (everyday prices)"
+    transport:
+      name: transport, roads and transit
+      covers: "Transit, roads, airports, ferries, ports and freight: reliability, congestion, commuting, fares, the cost of driving, crashes and safety incidents on any vehicle, new lines and stations"
+      not_for: "Stories where travel is only a detail (their main problem); an airline's or shipper's financial results (jobs, business and the economy)"
+    environment:
+      name: pollution, green space and climate hazards
+      covers: "Air and water pollution, green space, waste, nuclear and industrial hazards, climate hazards such as typhoons, floods and heat, stray or wild animals"
+      not_for: "Remembrance and human-interest stories about past disasters with no current problem (not a civic problem)"
+    health:
+      name: health and health care
+      covers: "Access to care, waiting times, hospitals, public health, disease outbreaks, mental health, overdoses"
+      not_for: "The illness of a celebrity, royal or politician as personal news (not a civic problem)"
+    education:
+      name: schools and education
+      covers: "School and university quality, access, attainment, teacher supply, school meals and buildings"
+      not_for: "Training schemes and youth programmes run as promotion (not a civic problem)"
+    cost_of_living:
+      name: everyday prices households pay
+      covers: "Prices residents pay day to day other than housing: food, utilities bills, fuel, goods, inflation as households feel it"
+      not_for: "Power or water cuts and outages (another civic problem); hotel rates, currency moves, markets and inflation as an economic statistic (jobs, business and the economy); fares (transport); rent (housing)"
+    governance:
+      name: how the city or country is governed
+      covers: "Elections, how governments and officials conduct themselves, corruption, misconduct by officials or police, trust in institutions, national security cases at home, laws and rights in general"
+      not_for: "Foreign policy, diplomacy, summits and wars abroad (not a civic problem); leaders' speeches and party anniversaries with no decision in them (not a civic problem); misconduct at private companies or by private people (crime and personal safety if it is a crime, else not a civic problem); a decision about one named problem (that problem)"
+    other_civic:
+      name: another civic problem
+      covers: "A civic problem in none of the nine others: arts and heritage at risk, closures and funding cuts of libraries and venues, power and water outages, digital access, cyberattacks and data leaks, discrimination and relations between groups of residents"
+      not_for: "Events, shows, openings, reviews and heritage pieces that describe no problem (not a civic problem)"
+    not_civic:
+      name: not a civic problem
+      covers: "Anything that describes no problem in a city: sports, entertainment, celebrity and royal news, event listings and reviews, tech industry and product news, foreign affairs and diplomacy, outlet promotion, pages that are not articles"
+      not_for: "A civic problem told through a personal story (that problem)"
+  # Tuned set v2 (DECISIONS.md, Jev tuning, "Round 2 rule"): only these options change; the
+  # rest, the rules and the tone and about-city questions are v1's.
+  options_v2:
+    economy:
+      name: jobs, business and the economy
+      covers: "Jobs, wages, unemployment, poverty, inequality, business conditions, growth, markets, trade, public finances"
+      not_for: "Government budgets and spending plans (how the city or country is governed); prices households pay day to day (everyday prices); rent and home prices (housing); product news, shopping tips and features about one firm, trade or hobby (not a civic problem)"
+    governance:
+      name: how the city or country is governed
+      covers: "Elections, budgets and public spending, how governments and officials act at home and abroad, corruption, misconduct by officials or police, trust in institutions, national security cases"
+      not_for: "A decision about one named problem (that problem); misconduct at private companies or by private people (crime and personal safety if it is a crime, else not a civic problem); wars, anniversaries and opinion about other countries in which no government acts (not a civic problem)"
+    cost_of_living:
+      name: everyday prices households pay
+      covers: "Prices residents pay day to day other than housing: food, utilities bills, fuel, goods, price rises and inflation as households feel them"
+      not_for: "Power or water cuts and outages (another civic problem); hotel rates, currency moves and markets (jobs, business and the economy); fares (transport); rent (housing)"
+    not_civic:
+      name: not a civic problem
+      covers: "Anything that describes no problem in a city: sports, entertainment, celebrity and royal news, event listings and reviews, tech industry and product news, wars and events abroad in which no government acts, outlet promotion, pages that are not articles"
+      not_for: "A civic problem told through a personal story (that problem)"
 
 # The private copy of work/news (labels, samples, coder answers, fetched pages, panels,
 # logs) so news steps run in a cloud session with the Mac off. Uniform access, public

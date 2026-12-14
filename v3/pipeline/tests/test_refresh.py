@@ -222,9 +222,22 @@ def test_code_changes_never_merge_themselves():
     assert not github.publish("o/r", "h", "v3", record(), "run", call=gh)["merged"]
 
 
-def test_main_needs_its_own_switch():
+@pytest.mark.parametrize("on", [False, True])
+def test_main_needs_its_own_switch(monkeypatch, on):
+    real = github.RN.config.load
+
+    def load(name):
+        cfg = real(name)
+        return {**cfg, "auto_merge_main": on} if name == "refresh" else cfg
+
+    monkeypatch.setattr(github.RN.config, "load", load)
     gh = FakeGitHub()
-    assert not github.publish("o/r", "h", "main", record(), "run", call=gh)["merged"]
+    assert github.publish("o/r", "h", "main", record(), "run", call=gh)["merged"] is on
+
+
+def test_main_merges_itself_since_launch():
+    """Turned on at launch (Cayden, 2026-12-13), so a month's data reaches the live site."""
+    assert runner.config.load("refresh")["auto_merge_main"] is True
 
 
 def test_repeat_failure_comments_and_a_pass_closes():
@@ -305,8 +318,9 @@ class FakeBatches:
         if url.endswith("/b1"):
             self.polls += 1
             st = "ended" if self.polls > 1 else "in_progress"
+            # The API's results address is on its own host (the key goes with it).
             return 200, json.dumps(
-                {"processing_status": st, "results_url": "https://r.test/results"}
+                {"processing_status": st, "results_url": url + "/results"}
             ).encode()
         lines = []
         for r in self.reqs:

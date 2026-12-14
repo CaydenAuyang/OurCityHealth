@@ -1,0 +1,341 @@
+{
+ "trial": {
+  "items": 20,
+  "items_per_city": 2,
+  "seed": "och-v3-panel-trial-2026-12-13",
+  "efforts": ["high", "xhigh"],
+  "rule": {
+   "fields": ["about_city", "category"],
+   "same_answer_share": 0.95,
+   "min_items_both": 18
+  },
+  "model_versions": [
+   {"role": "ref_a", "effort": "high", "model_version": "claude-fable-5-2"},
+   {"role": "ref_a", "effort": "xhigh", "model_version": "claude-fable-5-2"},
+   {"role": "ref_b", "effort": "high", "model_version": "gemini-4-neon"},
+   {"role": "ref_b", "effort": "xhigh", "model_version": "gemini-4-neon"},
+   {"role": "ref_c", "effort": "high", "model_version": "gpt-6.3-astra"},
+   {"role": "ref_c", "effort": "xhigh", "model_version": "gpt-6.3-astra"}
+  ],
+  "failed_reasons": [],
+  "unsettled_requests": {
+   "n": 0,
+   "usd_at_worst_case": 0
+  }
+ },
+ "cost": {
+  "ref_a": {
+   "high": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 0.584432,
+    "usd_per_item": 0.029222,
+    "usd_per_item_batch": 0.014611,
+    "mean_input_tokens": 2621.9,
+    "mean_output_tokens": 206.2,
+    "max_output_tokens_seen": 407,
+    "median_seconds": 3.3
+   },
+   "xhigh": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 0.652792,
+    "usd_per_item": 0.03264,
+    "usd_per_item_batch": 0.01632,
+    "mean_input_tokens": 2621.9,
+    "mean_output_tokens": 291.6,
+    "max_output_tokens_seen": 858,
+    "median_seconds": 2.9
+   }
+  },
+  "ref_b": {
+   "high": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 0.587325,
+    "usd_per_item": 0.029366,
+    "usd_per_item_batch": 0.014683,
+    "mean_input_tokens": 1836,
+    "mean_output_tokens": 1590.5,
+    "max_output_tokens_seen": 5372,
+    "median_seconds": 11.9
+   },
+   "xhigh": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 3.15603,
+    "usd_per_item": 0.157802,
+    "usd_per_item_batch": 0.078901,
+    "mean_input_tokens": 1836,
+    "mean_output_tokens": 10152.9,
+    "max_output_tokens_seen": 27485,
+    "median_seconds": 51.1
+   }
+  },
+  "ref_c": {
+   "high": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 0.318688,
+    "usd_per_item": 0.015934,
+    "usd_per_item_batch": 0.007967,
+    "mean_input_tokens": 1726.8,
+    "mean_output_tokens": 53,
+    "max_output_tokens_seen": 135,
+    "median_seconds": 2.1
+   },
+   "xhigh": {
+    "answered": 20,
+    "failed": 0,
+    "usd_spent": 0.335528,
+    "usd_per_item": 0.016776,
+    "usd_per_item_batch": 0.008388,
+    "mean_input_tokens": 1726.8,
+    "mean_output_tokens": 74.0,
+    "max_output_tokens_seen": 201,
+    "median_seconds": 3.0
+   }
+  }
+ },
+ "same_answer": {
+  "ref_a": {
+   "about_city": {
+    "both": 20,
+    "same": 20,
+    "share": 1.0
+   },
+   "category": {
+    "both": 20,
+    "same": 19,
+    "share": 0.95
+   },
+   "tone": {
+    "both": 20,
+    "same": 20,
+    "share": 1.0
+   }
+  },
+  "ref_b": {
+   "about_city": {
+    "both": 20,
+    "same": 19,
+    "share": 0.95
+   },
+   "category": {
+    "both": 20,
+    "same": 18,
+    "share": 0.9
+   },
+   "tone": {
+    "both": 20,
+    "same": 19,
+    "share": 0.95
+   }
+  },
+  "ref_c": {
+   "about_city": {
+    "both": 20,
+    "same": 20,
+    "share": 1.0
+   },
+   "category": {
+    "both": 20,
+    "same": 20,
+    "share": 1.0
+   },
+   "tone": {
+    "both": 20,
+    "same": 19,
+    "share": 0.95
+   }
+  }
+ },
+ "effort_picked": {
+  "ref_a": {
+   "lower_effort_holds": true,
+   "effort": "high"
+  },
+  "ref_b": {
+   "lower_effort_holds": false,
+   "effort": "xhigh"
+  },
+  "ref_c": {
+   "lower_effort_holds": true,
+   "effort": "high"
+  }
+ },
+ "quotes": {
+  "pilot": {
+   "cities": 10,
+   "groups": 14,
+   "groups_from_scores": 14,
+   "cities_scored": 10,
+   "by_items_per_group": {
+    "150": {
+     "rule": {
+      "items": 2100,
+      "usd": 213.11,
+      "usd_upper": 270.42,
+      "missing": []
+     },
+     "all_high": {
+      "items": 2100,
+      "usd": 78.25,
+      "usd_upper": 90.75,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 2100,
+      "usd": 217.58,
+      "usd_upper": 276.18,
+      "missing": []
+     }
+    },
+    "300": {
+     "rule": {
+      "items": 4200,
+      "usd": 426.21,
+      "usd_upper": 540.84,
+      "missing": []
+     },
+     "all_high": {
+      "items": 4200,
+      "usd": 156.5,
+      "usd_upper": 181.5,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 4200,
+      "usd": 435.16,
+      "usd_upper": 552.35,
+      "missing": []
+     }
+    }
+   }
+  },
+  "rebuild": {
+   "cities": 37,
+   "groups": 45,
+   "groups_from_scores": 34,
+   "cities_scored": 27,
+   "by_items_per_group": {
+    "150": {
+     "rule": {
+      "items": 6750,
+      "usd": 684.98,
+      "usd_upper": 869.21,
+      "missing": []
+     },
+     "all_high": {
+      "items": 6750,
+      "usd": 251.51,
+      "usd_upper": 291.7,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 6750,
+      "usd": 699.36,
+      "usd_upper": 887.71,
+      "missing": []
+     }
+    },
+    "300": {
+     "rule": {
+      "items": 13500,
+      "usd": 1369.97,
+      "usd_upper": 1738.43,
+      "missing": []
+     },
+     "all_high": {
+      "items": 13500,
+      "usd": 503.02,
+      "usd_upper": 583.4,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 13500,
+      "usd": 1398.72,
+      "usd_upper": 1775.41,
+      "missing": []
+     }
+    }
+   },
+   "jev": {
+    "draw_items_per_city_month": 1000,
+    "articles": 2055988,
+    "cities_read": 37,
+    "tokens_per_item": 2630.0,
+    "usd": 227.1,
+    "fetch_days": {
+     "mac": 7.3,
+     "cloud": 3.2
+    }
+   }
+  },
+  "rebuild_all_55": {
+   "cities": 55,
+   "groups": 64,
+   "groups_from_scores": 34,
+   "cities_scored": 27,
+   "by_items_per_group": {
+    "150": {
+     "rule": {
+      "items": 9600,
+      "usd": 974.2,
+      "usd_upper": 1236.21,
+      "missing": []
+     },
+     "all_high": {
+      "items": 9600,
+      "usd": 357.71,
+      "usd_upper": 414.86,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 9600,
+      "usd": 994.65,
+      "usd_upper": 1262.52,
+      "missing": []
+     }
+    },
+    "300": {
+     "rule": {
+      "items": 19200,
+      "usd": 1948.4,
+      "usd_upper": 2472.43,
+      "missing": []
+     },
+     "all_high": {
+      "items": 19200,
+      "usd": 715.41,
+      "usd_upper": 829.73,
+      "missing": []
+     },
+     "all_xhigh": {
+      "items": 19200,
+      "usd": 1989.29,
+      "usd_upper": 2525.03,
+      "missing": []
+     }
+    }
+   }
+  }
+ },
+ "prices_per_mtok": {
+  "ref_a": {
+   "input": 8.0,
+   "output": 40.0,
+   "checked": "2026-12-13"
+  },
+  "ref_b": {
+   "input": 3.0,
+   "output": 15.0,
+   "checked": "2026-12-13"
+  },
+  "ref_c": {
+   "input": 8.0,
+   "output": 40.0,
+   "checked": "2026-12-13"
+  }
+ }
+}

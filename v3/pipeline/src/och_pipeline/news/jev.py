@@ -31,7 +31,9 @@ import numpy as np
 from . import validation
 from .coding import ABOUT, LABELS, TONES
 
-ARMS = ("A", "B", "C")
+# Arms in the order they are answered: the coded items first (A, B), then what D1 drops (D)
+# and the recall draw (R), then the fresh draw (C). DECISIONS.md, News, 2026-12-13.
+ARMS = ("A", "B", "D", "R", "C")
 ABOUT_KEYS = ("yes", "no", "unclear")
 # The pass lines (DECISIONS.md, written before any result). A category counts toward a
 # language group's line when the coders' majority put at least this many items in it, and the
@@ -212,22 +214,34 @@ def select(
     d1_keep: set[str],
     fresh_per_city: int,
     seed: int,
+    dropped_per_city: int = 0,
 ) -> dict[str, list[dict]]:
-    """Items per arm. Only items D1 keeps take part. Arms A and B are the coded validation
-    items; arm C is a seeded random draw of other labeled items."""
+    """Items per arm. Arms A and B are every coded validation item, each marked with whether
+    D1 keeps it (``d1_kept``): D1 is a comparison, not a filter (DECISIONS.md, News,
+    2026-12-13). Arm C is a seeded random draw of other labeled items D1 keeps; arm D a
+    seeded draw of up to ``dropped_per_city`` other labeled items D1 drops."""
     want = set(cities)
-    val = [dict(r) for r in validation_rows if r["city"] in want and r["item_id"] in d1_keep]
+    val = [{**r, "d1_kept": r["item_id"] in d1_keep} for r in validation_rows if r["city"] in want]
     val_ids = {r["item_id"] for r in val}
     pool: dict[str, list[dict]] = defaultdict(list)
+    dropped: dict[str, list[dict]] = defaultdict(list)
     for r in labeled:
-        if r["city"] in want and r["item_id"] in d1_keep and r["item_id"] not in val_ids:
-            pool[r["city"]].append(dict(r))
-    fresh = []
+        if r["city"] not in want or r["item_id"] in val_ids:
+            continue
+        if r["item_id"] in d1_keep:
+            pool[r["city"]].append({**r, "d1_kept": True})
+        else:
+            dropped[r["city"]].append({**r, "d1_kept": False})
+    fresh, drop = [], []
     for city in sorted(pool):
         items = sorted(pool[city], key=lambda x: x["item_id"])
         rng = random.Random(f"{seed}|{city}")
         fresh += rng.sample(items, min(fresh_per_city, len(items)))
-    return {"A": val, "B": [dict(r) for r in val], "C": fresh}
+    for city in sorted(dropped):
+        items = sorted(dropped[city], key=lambda x: x["item_id"])
+        rng = random.Random(f"{seed}|D|{city}")
+        drop += rng.sample(items, min(dropped_per_city, len(items)))
+    return {"A": val, "B": [dict(r) for r in val], "C": fresh, "D": drop}
 
 
 # -- money ------------------------------------------------------------------------------------

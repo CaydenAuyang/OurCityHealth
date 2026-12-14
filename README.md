@@ -1,216 +1,118 @@
 # OurCityHealth
 
 [![Tests](https://github.com/CaydenAuyang/OurCityHealth/actions/workflows/tests.yml/badge.svg)](https://github.com/CaydenAuyang/OurCityHealth/actions/workflows/tests.yml)
+[![v3](https://github.com/CaydenAuyang/OurCityHealth/actions/workflows/v3.yml/badge.svg?branch=v3)](https://github.com/CaydenAuyang/OurCityHealth/actions/workflows/v3.yml)
 
-OurCityHealth is a free civic dashboard that shows how cities are doing on things like housing, safety and cost of living, and what is driving the changes. Each city gets a 0 to 100 score on 12 dimensions, how much it changed from the previous period, a short explanation of what caused the change, and links to the news articles behind it.
+A free, non-commercial site where anyone can look up a city and see, issue by issue, what official statistics say, what local news covers and what people search for, side by side.
 
-**Live demo:** [caydenauyang.github.io/OurCityHealth](https://caydenauyang.github.io/OurCityHealth/)
+**Live site:** [caydenauyang.github.io/OurCityHealth](https://caydenauyang.github.io/OurCityHealth/)
 
-The demo runs on a saved snapshot of scores (news dates from January 2014 to January 2024), so it works without the backend running.
+![OurCityHealth: find your city on the night side of the Earth](https://caydenauyang.github.io/OurCityHealth/share/site.png)
 
-![OurCityHealth globe view](v2_engine/frontend_v2/public/screenshots/globe.png)
+## What it shows
 
----
+A city page covers up to nine issues: safety, economy, housing, transport, environment, health, education, cost of living, and governance (attention only). For each issue it can show three voices:
 
-## What is OurCityHealth?
+- **Official figures.** What a statistics office or another public publisher measures, every value as published, with its source and terms of use.
+- **Local news.** The share of stories from a fixed panel of local outlets that are about the issue.
+- **Search.** The share of a fixed set of local-language searches that are about the issue, in an area that matches the city.
 
-OurCityHealth is an API where you call a city name and get back structured JSON with scores across 12 civic dimensions: safety, economy, transport, governance, housing, environment, health, culture, education, technology, community, and cost of living.
+Each line is drawn against its own average, so lines in different units can share one chart. The site marks stretches where the official figure and attention moved in opposite directions, but only after a test against chance. It never says why they parted and never blames anyone for it.
 
-Scores update weekly based on a rolling window of global news data. Each score includes how much it changed from the previous period, a causal explanation of what drove the change, and links to the original source articles. Historical scores are stored for trend tracking over months.
+As of data version 2026.12.0 (figures to 7 December 2026):
 
-Data comes from AI analysis of 380,000+ news outlets via GDELT, with every source ranked across a 4-tier credibility system (Tier 1: major international wire services, down to Tier 4: unverified sources).
+| | Cities |
+| :-- | --: |
+| With a page | 125 |
+| Official figures for at least one issue | 87 |
+| Search | 74 |
+| Local news | 7 |
+| All three voices | 2 (New York and San Antonio) |
 
-### The Problem
+The seven news cities are New York, San Antonio, Lviv, Melbourne, Saint Petersburg, Tunis and Tyumen. Most cities show one or two voices, because a voice only appears where it passes its checks.
 
-There is no standard, easy way to see how a city is doing and why it is changing:
+## Rules it keeps
 
-- **Consultancy reports** (McKinsey, EIU) are deep but cost six figures, cover a few hundred cities, and publish once a year as PDFs.
-- **Raw event data** (GDELT) is free but requires building an entire processing pipeline from scratch.
-- **Sentiment tools** (Brandwatch, Meltwater) track brand mentions, not places. Their architecture is entity-centric, not geo-centric.
-- **Civic platforms** (ZenCity) serve individual city governments, not cross-city comparison or developer integration.
+- **No number is written by a language model.** Code computes every figure from a public data file, and a test fails the build if any number on a page cannot be traced back to one.
+- **A voice is shown only where it passes its checks.** The checks are public and the same for every city. They were set on three test cities (Hong Kong, New York and London) before any other city was run, and every change since is recorded with its reason in [DECISIONS.md](v3/docs/DECISIONS.md). Where a voice is missing, the page says why.
+- **No overall score.** A city is never summed up in one number. Cities are put in order on one measure at a time, and only where one source measures them all the same way.
+- **Old data hides itself.** A series past its expected update is hidden and listed on the [status page](https://caydenauyang.github.io/OurCityHealth/status/).
 
-We have not found an actively maintained city intelligence API that is simultaneously continuously updated, multi-dimensional, geo-centric, source-verified with causal attribution, and delivered as structured JSON.
+The checks, in short:
 
-### How It Works
+| Voice | Shown for a city when |
+| :-- | :-- |
+| Official | At least 5 years of figures, updated on the publisher's schedule (1 month of grace), source and terms recorded, breaks in the series marked |
+| News | At least 3 local outlets present every month since January 2020, a median of at least 300 stories a month, at least 85% of stories about the city itself, and agreement of at least 0.61 on each issue's labels, checked by three independent models and against publishers' own sections |
+| Search | The search area is the city or its metro area, and the searches are not too sparse |
 
-```
-380,000+ news sources (GDELT)
-        │
-        ▼
-   INGEST: BigQuery extraction, geospatial filtering (haversine distance)
-        │
-        ▼
-   PROCESS: Event deduplication (25K raw events → 24 real stories),
-            4-tier source credibility ranking,
-            named entity and theme extraction (GKG)
-        │
-        ▼
-   SCORE: AI evaluation engine produces structured 12-dimension assessments
-          with causal attribution and source citations
-        │
-        ▼
-   SERVE: Pre-computed scores via REST API, sub-50ms response times
-```
+The full methods are on the site: [How it works](https://caydenauyang.github.io/OurCityHealth/methods/) and [What it cannot tell you](https://caydenauyang.github.io/OurCityHealth/limits/).
 
-### Example API Response
+## Where it came from
 
-```json
-GET /api/v2/score/{city_id}
+The first two versions scored cities from news coverage: 12 dimensions, 0 to 100, on a 3D globe. My fall 2026 independent study, [Measuring What Matters](https://github.com/CaydenAuyang/measuring-what-matters), tested that idea against official statistics in Hong Kong, New York and London, with the plan pre-registered before any outcome data were collected. It found that news and searches move with the official figures only loosely, so a score built from news alone cannot say how a city is doing.
 
-{
-  "city": "Hong Kong",
-  "overall_score": 54,
-  "dimensions": {
-    "safety": {
-      "score": 45,
-      "delta": -5.0,
-      "causal_driver": "11 police-involved incidents over 4 days, corroborated by 3 Tier-2 sources",
-      "confidence": 0.78
-    },
-    "economy": {
-      "score": 60,
-      "delta": +3.0,
-      "causal_driver": "Trade expo coverage and positive investment sentiment from 5 Tier-1 sources",
-      "confidence": 0.85
-    }
-  },
-  "total_articles_analyzed": 39,
-  "unique_sources_analyzed": 26,
-  "source_tier_breakdown": { "tier_1": 3, "tier_2": 8, "tier_3": 3, "tier_4": 12 }
-}
-```
+This version is the rebuild that followed. It went live on 13 December 2026 at the same address as the old demo. It keeps the official figures at the centre and shows attention beside them rather than in their place. The v2 code stays in [`v2_engine/`](v2_engine/) and v1 in [`archive/`](archive/) for reference.
 
----
-
-## What's Built
-
-OurCityHealth has gone through two major versions. V1 was a proof of concept. V2 is the current production system.
-
-### V2 (Current, 2025-2026)
-
-The V2 system is a ground-up rebuild focused on data integrity.
-
-**Backend:**
-- Python/FastAPI with async SQLAlchemy
-- PostgreSQL with PostGIS for geospatial queries and TimescaleDB for time-series data
-- GDELT BigQuery ingestion pipeline covering 380,000+ global news sources
-- GKG (Global Knowledge Graph) article-level intelligence extraction: named entities, themes, tone, multi-language processing
-- Custom event deduplication engine grouping events by CAMEO code, shared actors, and temporal proximity
-- 4-tier source credibility ranking system
-- AI evaluation engine with schema-enforced structured outputs (Pydantic V2 + Instructor)
-- Pre-computed scoring pipeline serving responses in under 50ms from PostgreSQL
-- Redis caching layer
-
-**Frontend:**
-- React/TypeScript with CesiumJS 3D globe rendering 1,000+ cities
-- Glassmorphism HUD interface with city detail panels, score deltas with causal drivers, source tier badges on all citations
-- Timeline scrubber with playback controls and interactive calendar
-- City comparison mode with radar charts
-- Sidebar explorer with search, filters, and sorting
-
-**Cities scored:** Hong Kong, Shanghai, Shenzhen, Singapore, Tokyo, London, New York (with infrastructure ready for 1,000+)
-
-**API Endpoints:**
-```
-GET /api/v2/cities                              List all cities with coordinates
-GET /api/v2/cities/scores?date=&window_days=    Globe color data (all cities)
-GET /api/v2/score/{city_id}?date=               Full intelligence score for a city
-GET /api/v2/score/{city_id}/history             Historical time series
-GET /api/v2/sources/{city_id}?start=&end=       Source breakdown by credibility tier
-GET /api/v2/events/{city_id}                    Raw GDELT events
-GET /api/v2/data-coverage                       Dates with available data
-```
-
-### V1 (Archived, 2025)
-
-The first version proved the core technical thesis. It used direct web scraping of news sources and Reddit, a Three.js 3D globe, and generative LLM scoring. V1 code is preserved in the `archive/v1/` directory for reference.
-
----
-
-## The 12-Dimension Taxonomy
-
-| Dimension | What It Captures |
-|-----------|-----------------|
-| Safety | Crime patterns, policing, public order |
-| Housing | Affordability, availability, quality |
-| Economy | Job market, business confidence, growth signals |
-| Governance | Government trust, corruption, policy effectiveness |
-| Transport | Public transit quality, infrastructure investment |
-| Environment | Air quality, green space, sustainability |
-| Health | Healthcare access, public health conditions |
-| Culture | Arts, entertainment, social vibrancy |
-| Education | School quality, access, opportunity |
-| Technology | Digital infrastructure, tech adoption |
-| Community | Social cohesion, civic engagement, trust |
-| Cost of Living | Broad affordability, price stress |
-
-Each dimension produces a 0-100 score with a confidence level, change from the previous period, causal driver explanation, evidence snippets, and source citations with credibility tier badges.
-
-![New York City dimension scores with the driver behind a change](v2_engine/frontend_v2/public/screenshots/nyc_dimensions.png)
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | Python, FastAPI, async SQLAlchemy |
-| Database | PostgreSQL + PostGIS + TimescaleDB |
-| Data Source | GDELT via Google BigQuery (380,000+ outlets) |
-| AI Scoring | Frontier LLM with Instructor/Pydantic schema enforcement |
-| Caching | Redis |
-| Frontend | React, TypeScript, CesiumJS |
-| Deployment | Railway (backend), GitHub Pages (frontend) |
-| CI/CD | GitHub Actions |
-
----
-
-## Repository Structure
+## How it works
 
 ```
-├── v2_engine/                 Current production system
-│   ├── backend_v2/            FastAPI backend, scoring engine, data pipeline
-│   ├── frontend_v2/           React/CesiumJS globe interface
-│   ├── scripts/               Ingestion and utility scripts
-│   ├── Dockerfile             Railway deployment
-│   └── requirements.txt
-├── archive/                   V1 code (preserved for reference)
-├── docs/                      Documentation and images
-├── screenshots/               Product screenshots and demo videos
-├── .github/workflows/         CI/CD configuration
-└── README.md
+Official statistics publishers ─┐
+GDELT news record (BigQuery) ───┼─▶ v3/pipeline ─▶ v3/data ─▶ v3/site ─▶ GitHub Pages
+Google Trends ──────────────────┘    (Python)      (JSON)     (Astro)
 ```
 
----
+- **Pipeline** (`v3/pipeline`): fetches official series, pulls and labels local news, builds the search shares, runs every publishing check and writes the data files. BigQuery queries are filtered by partition, dry-run first and capped.
+- **Data** (`v3/data`): every file the site is built from, published unchanged on the [Data and downloads](https://caydenauyang.github.io/OurCityHealth/data/) page, with a JSON Schema for each kind of file. The contract is [DATA_CONTRACT.md](v3/docs/DATA_CONTRACT.md).
+- **Site** (`v3/site`): about 1,600 static pages. No ads, no accounts and no tracking.
+- **Monthly refresh:** on the 3rd of each month a GitHub Actions run fetches new figures, rebuilds and checks everything, and publishes the new data by itself if every check passes. A failed step opens an issue that says what broke and how to fix it. Search pulls run on my own computer, because Google Trends refuses cloud addresses. Details are in [REFRESH.md](v3/docs/REFRESH.md).
+
+## Run it locally
+
+```bash
+# The site
+cd v3/site
+npm ci
+npm run dev      # local preview
+npm run build    # the full static build
+
+# The pipeline (Python 3.11 or later), from the repository root
+pip install -e "v3/pipeline[dev]"
+python -m och_pipeline validate    # checks v3/data against the contract
+cd v3/pipeline && pytest
+```
+
+Building the site needs no keys. Pulling news and search data does.
+
+## Repository
+
+```
+v3/
+  site/         the public site (Astro)
+  pipeline/     data pipeline and publishing checks (Python)
+  data/         the published data files
+  docs/         methods, decisions, data contract, deploy and refresh notes
+v2_engine/      v2: FastAPI backend and CesiumJS globe (retired, kept for reference)
+archive/        v1 (kept for reference)
+.github/        tests, deploy and the monthly refresh
+```
 
 ## How I built this
 
-I made the core design decisions myself. I chose the 12 civic dimensions each city is scored on and the 4-tier system that ranks how credible each news source is, after researching which ones fit best. I also decided the AI scoring step had to answer in a fixed, structured format, so its output stays consistent from one run to the next and every claim can be traced back to its sources.
+I made the decisions: which issues to cover, the three voices, every publishing check and its threshold, and the rule that no language model writes a number. I built the code with AI coding agents. Every change gets a separate break pass and security pass before it counts as done. My job was deciding what to build, setting the checks, testing what came back and fixing what was wrong.
 
-I built the code with AI coding tools in Cursor. My job was deciding what to build, testing what came back and fixing what was broken.
+## Report a problem
 
----
+Every page links to [Report a problem](https://caydenauyang.github.io/OurCityHealth/report/). Questions and corrections are also welcome as GitHub issues.
 
 ## Credits
 
-Built by Cayden Auyang, a senior at Pomfret School. See [How I built this](#how-i-built-this).
+Built and kept up by Cayden Auyang, a senior at Pomfret School. Thanks to Alvin Mok for feedback.
 
-Thanks to Alvin Mok for feedback.
+## License
 
----
-
-## Sustainability
-
-The public dashboard is free, and a paid API for companies could help fund it later.
-
----
+The code is under the [MIT license](LICENSE). Official figures stay under their publishers' own terms: each data file records them with the credit line the publisher asks for. The figures for Hong Kong, New York and London that come from the study are shared under Creative Commons Attribution 4.0.
 
 ## Contact
 
 caydenauyang@gmail.com
-
----
-
-## License
-
-[MIT](LICENSE)
