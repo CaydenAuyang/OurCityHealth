@@ -1189,3 +1189,272 @@ def test_the_validator_catches_search_published_past_its_gate(data_dir, tmp_path
     assert any(
         f"search/{path.name}#/categories/{cat}: published while sparse" in p for p in problems
     )
+
+
+# ---------------------------------------------------------------- break pass on the start month
+# Pull request 80, 2026-12-14. Under the rule one cell can decide a city: the first cell above
+# zero is where its series starts, and a cell that is neither a reading nor a zero is not
+# counted as a zero month. So these hold three things the build did not: a download reads only
+# as Trends writes one, a file cannot say a check passed against its own numbers, and staging
+# says which cities a new download moved.
+REL = "search/tokyo.json"
+
+
+# A download reads as Trends writes it.
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "nan",  # neither a reading nor a zero: the month would not count as a zero month
+        "-3",  # the same, and a share below zero
+        "inf",
+        "1e3",
+        "101",  # Trends tops out at 100
+        "0.5",  # Trends writes "<1", never the number
+        "1.0",
+        "1_0",  # Python reads this as 10
+        "٣",  # a digit of another script, which Python reads as 3
+        "",
+        "< 1",
+    ],
+)
+def test_a_cell_trends_would_not_write_stops_the_parse(cell):
+    """A cell is "<1" or a whole number from 0 to 100. Anything else used to be read as
+    whatever Python's float() made of it, and could start a city's series or dodge the count
+    of zero months."""
+    items = ["a + b", "c"]
+    text = _csv(items, "Tokyo", [("2004-01", ["10", cell]), ("2004-02", ["0", "3"])])
+    with pytest.raises(ValueError, match="2004-01"):
+        parse(text, items, ["economy", "safety"])
+
+
+def test_the_cells_trends_does_write_still_read():
+    items = ["a + b", "c"]
+    rows = [("2004-01", ["100", " <1 "]), ("2004-02", ["0", "07"])]
+    d = parse(_csv(items, "Tokyo", rows), items, ["economy", "safety"])
+    assert d.values == {
+        "2004-01": {"economy": 100.0, "safety": 0.5},
+        "2004-02": {"economy": 0.0, "safety": 7.0},
+    }
+
+
+def test_a_month_given_twice_stops_the_parse():
+    """The second row for a month silently replaced the first, so one added line could put a
+    reading in an early month (or take one out) without changing the months a file covers."""
+    items = ["a + b", "c"]
+    rows = [("2004-01", ["0", "0"]), ("2004-02", ["4", "3"]), ("2004-01", ["9", "9"])]
+    with pytest.raises(ValueError, match="2004-01.*twice"):
+        parse(_csv(items, "Tokyo", rows), items, ["economy", "safety"])
+
+
+@pytest.mark.parametrize("month", ["2004-1", "2004-13", "٢٠٠٤-٠١", "2004/01", "Total"])
+def test_a_row_that_is_not_a_month_stops_the_parse(month):
+    """Such a row was skipped without a word. A skipped early row with the area's first
+    reading in it would start the series later than Google's data does."""
+    items = ["a + b", "c"]
+    rows = [("2004-01", ["0", "0"]), (month, ["5", "5"]), ("2004-03", ["4", "3"])]
+    with pytest.raises(ValueError, match="not a month"):
+        parse(_csv(items, "Tokyo", rows), items, ["economy", "safety"])
+
+
+def test_blank_lines_after_the_rows_are_still_fine():
+    items = ["a + b", "c"]
+    text = _csv(items, "Tokyo", [("2004-01", ["1", "2"])]) + "\n\n"
+    assert list(parse(text, items, ["economy", "safety"]).values) == ["2004-01"]
+
+
+def test_a_download_with_a_cell_that_is_no_trends_value_fails_the_raw_check(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    job = jobs[0]
+    data = [(m, ["5"] * len(job["items"])) for m in MONTHS]
+    data[3] = (MONTHS[3], ["nan"] + ["5"] * (len(job["items"]) - 1))
+    row = _download(raw, job, "2026-12-12T12:00:00Z", _csv(job["items"], "Tokyo", data))
+    _add_rows(raw, [row])
+    problems = B.raw_problems(raw)
+    assert len(problems) == 1 and "does not read as its job's request" in problems[0]
+    assert MONTHS[3] in problems[0]
+    with pytest.raises(ValueError, match=MONTHS[3]):
+        B.build_all(raw)
+
+
+# A file cannot pass a check against its own numbers.
+def _late(tokyo_raw, months_of_data):
+    empty = len(MONTHS) - months_of_data
+    return _tokyo(
+        tokyo_raw,
+        lambda req, cat, mi, pull: "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60),
+    )
+
+
+def _gates(doc):
+    return [doc["gate"]] + [c["gate"] for c in doc["categories"].values()]
+
+
+def test_a_file_cannot_show_a_city_with_under_five_years_by_saying_the_check_passed(tokyo_raw):
+    """A city with 59 months from its start month, edited by hand to say the five-year check
+    passed. The build copies a staged file as it stands, and the validator read only the count
+    of months, so it had nothing to say."""
+    doc = _late(tokyo_raw, 59)
+    assert doc["published"] is False
+    for gate in _gates(doc):
+        _check(gate, "history")["passes"] = True
+        gate["passes"] = True
+    doc["published"] = True
+    for c in doc["categories"].values():
+        c["published"] = True
+    problems = contract.validate_doc(REL, doc)
+    assert any("history" in p and "59" in p for p in problems), problems
+
+
+def test_the_five_year_check_in_a_file_is_the_one_in_gates_yml(tokyo_raw):
+    need = base_config.load("gates")["search"]["min_months_from_start"]
+    assert need == 60
+    doc = _late(tokyo_raw, 59)
+    for gate in _gates(doc):
+        h = _check(gate, "history")
+        h["required"], h["passes"] = 12, True
+        gate["passes"] = True
+    doc["published"] = True
+    for c in doc["categories"].values():
+        c["published"] = True
+    problems = contract.validate_doc(REL, doc)
+    assert any("history" in p and "gates.yml" in p for p in problems), problems
+
+
+def test_a_term_set_over_the_ten_percent_line_cannot_be_marked_under_it(tokyo_raw):
+    """The 10% line applies unchanged from the start month on. A file that calls a set with
+    more zero months than that "not sparse" is not what the gate decided."""
+    limit = base_config.load("gates")["search"]["max_zero_month_share"]
+    assert limit == 0.10
+    was = _late(tokyo_raw, 66)
+
+    def broken(change):
+        doc = json.loads(json.dumps(was))
+        change(doc["categories"]["safety"])
+        return contract.validate_doc(REL, doc)
+
+    assert contract.validate_doc(REL, was) == []
+
+    # More zero months than the line allows, and the file still says the set is shown.
+    def over(c):
+        c["zero_month_share"] = 0.3
+        _check(c["gate"], "not_sparse")["measured"] = 0.3
+
+    assert any("categories/safety" in p and "not_sparse" in p for p in broken(over))
+
+    # The check measured one share and the file states another.
+    def two_numbers(c):
+        c["zero_month_share"] = 0.02
+
+    assert any("categories/safety" in p and "not_sparse" in p for p in broken(two_numbers))
+
+    # A looser line than the one in gates.yml.
+    def looser(c):
+        _check(c["gate"], "not_sparse")["required"] = 0.5
+
+    assert any("categories/safety" in p and "gates.yml" in p for p in broken(looser))
+
+    # Sparse by the check, not sparse by the flag the site reads.
+    def flag(c):
+        g = c["gate"]
+        _check(g, "not_sparse").update(passes=False, measured=0.3)
+        g["passes"] = False
+        c["zero_month_share"], c["published"] = 0.3, False
+
+    assert any("categories/safety" in p and "sparse" in p for p in broken(flag))
+
+
+def test_a_gate_passes_only_when_every_check_in_it_does(tokyo_raw):
+    doc = _late(tokyo_raw, 59)
+    doc["gate"]["passes"] = True  # the history check under it still says it failed
+    problems = contract.validate_doc(REL, doc)
+    assert any("gate" in p and "passes" in p for p in problems), problems
+
+
+def test_every_staged_and_published_search_file_still_passes_the_validator(data_dir):
+    """The new checks hold on the real files: every staged city and every search file in the
+    data folder."""
+    staged = sorted(C.STAGED_DIR.glob("*.json"))
+    assert len(staged) > 100
+    for f in staged:
+        assert contract.validate_doc(f"search/{f.name}", jsonio.read(f)) == [], f.name
+    published = sorted((data_dir / "search").glob("*.json"))
+    assert len(published) > 50
+    for f in published:
+        assert contract.validate_doc(f"search/{f.name}", jsonio.read(f)) == [], f.name
+
+
+# Staging says what a new download moved.
+def _late_start_box(stage_box, empty=10):
+    """Tokyo's raw folder rewritten so its data starts in month ``empty``: 62 months from the
+    start, every set under the line. Staged once, so there is a file to compare with."""
+    jobs, raw, pulls_file, staged = stage_box
+    shutil.rmtree(raw)
+    _write_raw(
+        raw,
+        jobs,
+        lambda req, cat, mi, pull: "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60),
+    )
+    assert cli.run("stage") == 0
+    doc = json.loads((staged / "tokyo.json").read_text(encoding="utf-8"))
+    assert doc["method"]["start"]["month"] == MONTHS[empty] and doc["published"] is True
+    return jobs, raw, pulls_file, staged
+
+
+def _pull_with_an_early_reading(raw, jobs, at, when="2026-12-12T12:00:00Z", empty=10):
+    """A third download of request A: the same data, and one "<1" in month ``at``."""
+    a = next(j for j in jobs if j["request"] == "A")
+
+    def cell(cat, mi):
+        if mi == at and cat == "housing":
+            return "<1"
+        return "0" if mi < empty else str(20 + (mi + len(cat) + 2) % 60)
+
+    data = [(m, [cell(c, mi) for c in a["categories"]]) for mi, m in enumerate(MONTHS)]
+    _add_rows(raw, [_download(raw, a, when, _csv(a["items"], "Tokyo", data))])
+
+
+def test_stage_says_when_a_new_download_moves_a_start_month_and_hides_a_city(stage_box, capsys):
+    """Downloads are samples. A later one can show a first reading in a month that read zero
+    before: the series then starts there, the months between count as zeros, and a city that
+    was shown is hidden. That is the rule, and staging used to do it without a word: it printed
+    the staging point and nothing about the city."""
+    jobs, raw, pulls_file, staged = _late_start_box(stage_box)
+    capsys.readouterr()
+    _pull_with_an_early_reading(raw, jobs, at=2)
+    assert cli.run("stage") == 0
+    out = capsys.readouterr().out
+    doc = json.loads((staged / "tokyo.json").read_text(encoding="utf-8"))
+    # The rule did what it says: an earlier start, eight more zero months, nothing shown.
+    assert doc["method"]["start"]["month"] == MONTHS[2] and doc["published"] is False
+    assert f"tokyo: start month moved from {MONTHS[10]} to {MONTHS[2]}" in out
+    assert "tokyo: search is no longer shown (9 term sets before)" in out
+    assert "search shown for 0 cities, 1 before" in out
+
+
+def test_stage_says_nothing_moved_when_nothing_did(stage_box, capsys):
+    jobs, raw, pulls_file, staged = _late_start_box(stage_box)
+    capsys.readouterr()
+    _pull_with_an_early_reading(raw, jobs, at=10)  # a reading where the data already starts
+    assert cli.run("stage") == 0
+    out = capsys.readouterr().out
+    assert "start month moved from" not in out and "no longer shown" not in out
+    assert "no start month moved and no city gained or lost search" in out
+
+
+def test_stage_says_when_a_city_gains_search_or_term_sets(stage_box, capsys):
+    jobs, raw, pulls_file, staged = stage_box
+    assert cli.run("stage") == 0
+    out = capsys.readouterr().out
+    # Nothing was staged before, so the city is new to the folder.
+    assert "tokyo: staged for the first time, search shown (7 term sets)" in out
+    assert "search shown for 1 city, 0 before" in out
+
+
+def test_the_staging_report_reads_a_damaged_old_file_as_no_file(stage_box, capsys):
+    """The report compares with what was staged before. A half-written old file is replaced
+    by the rebuild and must not stop it."""
+    jobs, raw, pulls_file, staged = stage_box
+    (staged / "tokyo.json").write_text('{"city": "tokyo", "meth', encoding="utf-8")
+    assert cli.run("stage") == 0
+    assert "tokyo: staged for the first time" in capsys.readouterr().out
+    assert _tree(staged) == {"tokyo.json": B.build_all(raw)["tokyo"]}
