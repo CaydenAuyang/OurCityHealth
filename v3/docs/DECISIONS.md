@@ -2351,6 +2351,8 @@ A fault in the fetch step was found on the way and fixed with a test that fails 
 
 **What this does to the two-stage rule above.** Nothing in the rule changes. With Tunis unable to pass, the check stops after Stage 1 as soon as two of the other nine cities cannot pass.
 
+**Confirmed (2026-12-14, 1:16 PM ET).** Cayden chose option 1 on the card: set English aside and keep the pass line. That is what was frozen, so the sample, its hash, the spec and the code are unchanged. Tunis is not judged on French alone. No answer of any model existed when he chose.
+
 ### 2026-12-14: Results: the frozen sample, and what each outcome of the two-stage run costs (nothing spent)
 
 **The frozen sample.** 1,950 articles in 13 groups, 150 a group (1,978 draws, since an article drawn twice counts twice). Sample hash `8845f10a48f53e31...`, in `docs/news/jev_check.json` with every group's counts. 1,650 pages were read live and 300 from the archive. Saint Petersburg's 150 were all read on the second ask. In every group the label mix of the articles read is within the spec's lines of the mix of the articles drawn (largest shift 0.070, Hong Kong Chinese). Tunis (English) is set aside as written above. No article text, address or id is in the repo: the pages are in the private bucket.
