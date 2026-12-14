@@ -770,7 +770,7 @@ const begin = (): void => {
     stirred = false;
     const shown = Boolean(end && tiesOk);
     drawTies(shown);
-    tag.classList.toggle('is-on', shown);
+    let named = shown;
     let tagBox: number[] = [0, 0, 0, 0];
     let label: number[] | undefined;
     if (end && tie) {
@@ -779,9 +779,16 @@ const begin = (): void => {
       const b = tagAt(ex.x, ey.x, spot);
       const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
       tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
-      if (shown) label = [x, b[1], x + (b[2] - b[0]), b[3]];
-      if (shown && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
+      // With no clear place beside its city the label has the one above it, wherever that falls. For a
+      // city in the top corner of a phone's window that is the masthead, across the site's name: a
+      // visitor's drag could leave it there, and the Earth's own turn brings every city through that
+      // corner. There the label is left out, as the drop's note is where it has no room: the lines
+      // still run to the city, and its name comes back as the Earth turns on.
+      named = shown && b[1] >= 64;
+      if (named) label = [x, b[1], x + (b[2] - b[0]), b[3]];
+      if (named && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
     }
+    tag.classList.toggle('is-on', named);
     // A light with no page says so in a note beside the drop: to its right, or to its left where
     // the right would put the note across the three lines, the label or the words. Where neither
     // side is clear the note is left out, and comes back as the drop moves on.
