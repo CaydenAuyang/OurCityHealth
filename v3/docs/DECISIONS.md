@@ -2157,6 +2157,23 @@ A **city** passes when every language group that decides it passes. The **check*
 
 Before any answer exists, simulate what the category part of the pass line does to a labeler of a known quality, so a pass or a fail can be read for what it is worth. `news jev-check-power`: in each simulated sample, a group's reference labels are drawn from its own label mix (the labeler's headline labels over the group's line of draws, cut to the 11 labels), and the labeler gives the reference label with probability k and otherwise a label drawn from the same mix, which makes its true one-against-the-rest kappa k on every label. The line is applied as written. True kappas 0.65 to 0.90, 150 and 300 articles a group, 4,000 samples each, seed `och-v3-jev-check-power-2026-12-14`. About-city and the panel's own agreement are taken as passed, so real chances are lower. Report only: no line moves on it.
 
+### 2026-12-14: What the category line can show, result
+
+From `jev_check.json` (`power`), 4,000 simulated samples a row, each group with its own label mix:
+
+| True kappa on every label | Check passes at 150 a group | Cities passing, mean | Check passes at 300 a group |
+| --: | --: | --: | --: |
+| 0.65 | 0.0% | 1.5 | 0.0% |
+| 0.70 | 0.6% | 3.9 | 0.2% |
+| 0.75 | 36% | 6.9 | 41% |
+| 0.80 | 93% | 9.0 | 96% |
+| 0.85 | 99.9% | 9.8 | 100% |
+
+- **Read a pass as strong and a fail as weak.** The line asks every judged issue in every deciding group to reach 0.61, in 8 of 10 cities. That is about 60 kappas, each from 10 to 40 reference articles, all of which have to land on the right side. A labeler whose true kappa is 0.70 on every issue, well over 0.61, almost never passes; one at 0.75 passes about one time in three. Only a labeler at about 0.80 or better on every issue passes reliably. So a pass says a lot, and a fail does not by itself say Jev is under 0.61 anywhere: the per-issue intervals and readings (clear fail or within noise) say that.
+- **300 a group does not fix it.** More articles tighten each kappa, but more issues reach the 10-article count and have to pass (6.4 judged issues a group at 300 against 4.3 at 150), and the two nearly cancel. The larger sample buys narrower intervals per issue, not a fairer verdict.
+- **No line was moved.** The lines are the news gate's own, and the rebuild will apply them the same way to each city. Whether a line that judges many small figures at once is the right one for the rebuild is the same question as the steady-outlets proposal of 2026-12-13, and Cayden's to decide. It is told to him with the quote.
+- Limits of the simulation: one true kappa for every label, errors spread by the label mix, the headline labeler's mix standing in for the reference's, about-city and the panel's own agreement taken as passed. Real chances of passing are lower.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.

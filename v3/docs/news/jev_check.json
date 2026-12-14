@@ -425,6 +425,24 @@
     }
    }
   }
+ },
+ "power": {
+  "sims": 4000,
+  "seed": "och-v3-jev-check-power-2026-12-14",
+  "rows": [
+   {"items_per_group": 150, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 1.49, "group_passes_lowest": 0.096, "group_passes_median": 0.24, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.7, "check_passes": 0.006, "mean_cities_passing": 3.92, "group_passes_lowest": 0.32, "group_passes_median": 0.506, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.75, "check_passes": 0.361, "mean_cities_passing": 6.91, "group_passes_lowest": 0.619, "group_passes_median": 0.767, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.8, "check_passes": 0.927, "mean_cities_passing": 9.0, "group_passes_lowest": 0.863, "group_passes_median": 0.929, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.85, "check_passes": 0.999, "mean_cities_passing": 9.81, "group_passes_lowest": 0.969, "group_passes_median": 0.988, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 9.99, "group_passes_lowest": 0.997, "group_passes_median": 0.999, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 300, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 0.83, "group_passes_lowest": 0.062, "group_passes_median": 0.136, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.7, "check_passes": 0.002, "mean_cities_passing": 3.49, "group_passes_lowest": 0.329, "group_passes_median": 0.455, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.75, "check_passes": 0.408, "mean_cities_passing": 7.1, "group_passes_lowest": 0.675, "group_passes_median": 0.789, "mean_issues_judged_per_group": 6.37},
+   {"items_per_group": 300, "true_kappa": 0.8, "check_passes": 0.96, "mean_cities_passing": 9.19, "group_passes_lowest": 0.914, "group_passes_median": 0.943, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.85, "check_passes": 1.0, "mean_cities_passing": 9.88, "group_passes_lowest": 0.986, "group_passes_median": 0.992, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 9.99, "group_passes_lowest": 0.999, "group_passes_median": 1.0, "mean_issues_judged_per_group": 6.36}
+  ]
  }
 }
 

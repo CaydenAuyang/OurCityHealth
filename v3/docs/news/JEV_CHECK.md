@@ -28,3 +28,22 @@ Seed `och-v3-jev-check-2026-12-14`, 1000 draws a group, drawn 2026-12-14T14:04:2
 | tokyo|jpn | 69329 | 2533 | 15 | 1128 | 8 | 9 |
 | tunis|eng | 8246 | 614 | 7 | 103 | 14 | 81 |
 | tunis|fra | 39381 | 2349 | 8 | 500 | 2 | 1 |
+
+## What the category line can show
+
+Simulated, 4000 samples a row: a labeler whose true kappa is the same on every label, against each group's own label mix. About-city and the panel's own agreement are taken as passed, so real chances are lower.
+
+| Articles a group | True kappa | Check passes | Cities passing (mean) | A group passes (lowest) | A group passes (median) |
+| --: | --: | --: | --: | --: | --: |
+| 150 | 0.65 | 0% | 1.5 | 10% | 24% |
+| 150 | 0.70 | 1% | 3.9 | 32% | 51% |
+| 150 | 0.75 | 36% | 6.9 | 62% | 77% |
+| 150 | 0.80 | 93% | 9.0 | 86% | 93% |
+| 150 | 0.85 | 100% | 9.8 | 97% | 99% |
+| 150 | 0.90 | 100% | 10.0 | 100% | 100% |
+| 300 | 0.65 | 0% | 0.8 | 6% | 14% |
+| 300 | 0.70 | 0% | 3.5 | 33% | 46% |
+| 300 | 0.75 | 41% | 7.1 | 68% | 79% |
+| 300 | 0.80 | 96% | 9.2 | 91% | 94% |
+| 300 | 0.85 | 100% | 9.9 | 99% | 99% |
+| 300 | 0.90 | 100% | 10.0 | 100% | 100% |
