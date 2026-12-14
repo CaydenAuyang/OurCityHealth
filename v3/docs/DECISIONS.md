@@ -2210,3 +2210,26 @@ Cayden gave the launch word at 7:57 PM ET and asked for the whole switch in `DEP
 - Railway and the old keys stay as they are until Cayden says otherwise.
 - Rollback: set `OCH_V3_LIVE` to `false`, enable the v2 workflow and run it.
 
+
+## After launch: the two open check failures (2026-12-14)
+
+Cayden asked for both open launch items to be fixed (2026-12-14). Neither changes a page.
+
+### 2026-12-14: The phone find-field test read the names before the list was drawn
+
+- **What failed.** `pages.spec.ts`, "on a phone the find field narrows the list as you type", failed on both tries of the `v3` push run for the freeze commit (`705f4c7c`) and passed on every other run, the pull request run of the same commit included. The failure line carried no city name, which was the clue: the name it checked was an empty string.
+- **Cause.** The footer's city list is `content-visibility: auto` (`styles/shell.css`), so the browser leaves it unrendered until it nears the screen. The field unfolds the list when it takes the focus, and until the browser has drawn its next two frames every name's `innerText` is `''` (`textContent`, the element's box and `checkVisibility()` are all right at once; measured). The test read `innerText` straight after typing. On this machine the list was drawn 19 to 33 ms after the focus and the read came at 33 to 110 ms: the smallest gap seen was 1 ms. A runner that draws frames late loses that race.
+- **Shown both ways.** With a slowed compositor and a free main thread (40 large blurred layers that change every frame, added by the test rig only), the old read failed 20 runs of 20 with the same line as CI, and the new one passed 20 of 20.
+- **Fix, in the test only.** The names are read with `textContent`, which is what the filter decides and does not depend on a frame. The test then waits for the first name found to be drawn (`toHaveText` with `useInnerText`, which retries), so it still fails if the list is never rendered. It also checks that at least one name was found; before, an empty list passed the loop.
+- **The page is unchanged.** A visitor sees the list one or two frames after touching the field. No other test reads `innerText` inside the list.
+- Not proven: why the runner was slow on those runs. The other worker runs the globe on a software renderer, which is the likely load.
+
+### 2026-12-14: The test browser is installed by one script that sets aside a refusing package server
+
+- **What failed.** `npx playwright install --with-deps chromium` starts with `apt-get update`, which stops with an error when any listed server refuses. GitHub's runners list Microsoft's package server (`packages.microsoft.com`), and it answered 403 on some runs on 2026-12-13 and 14. The same step is in the deploy and in the monthly refresh.
+- **Fix.** `v3/site/tools/install-browser.sh`, called by `v3.yml`, `v3-deploy.yml` and `v3-refresh.yml`. On a runner (`GITHUB_ACTIONS=true`) it removes the apt source files whose every address is on that server, then runs the same install. Nothing the browser needs comes from that server: every package is Ubuntu's own. The runner is thrown away after the job.
+- **Narrow on purpose.** A file that also lists another server is left alone, with a line saying so. Only `*.list` and `*.sources` files directly in `/etc/apt/sources.list.d` are looked at, links are not followed, a look-alike host or a name inside a comment does not count, and off a runner nothing is touched. If a file cannot be removed the install still runs.
+- **Three tries.** The install is tried up to three times, 20 s and then 40 s apart. Ubuntu's own mirrors fail now and then too, and nobody watches the monthly refresh.
+- **Kept `--with-deps`.** Dropping it would also avoid apt, but the share pictures and the layout checks are drawn with the fonts it installs.
+- **Tests.** `v3/pipeline/tests/test_install_browser.py` runs the script against a made-up sources folder with stand-ins for `npx` and `sudo`, and fails if any v3 workflow goes back to the bare command.
+- **Takes effect on `main` only when `v3` is next merged there.** The deploy and the scheduled refresh run the workflow files on `main`.
