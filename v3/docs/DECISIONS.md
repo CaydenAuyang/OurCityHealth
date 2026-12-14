@@ -2767,3 +2767,46 @@ Seven faults in the install script, each with a test that failed first (`test_in
 - **Fix, in the test only.** Each request after the first stays "on the wire" until the run has begun to shut its pool down, as a real request would, and the main loop is held up for 50 ms so the worker always gets that far. The check is the same: the first request, and at most the one already sent. `run_panel.py` is unchanged.
 - **It still catches the fault it was written for.** With the stop flag and the cancel taken out of `run_panel.py` (by hand, not committed) the test fails with 12 sent.
 - **Break pass on this test (the thread that built none of it).** With the stop path cut down to a bare `raise`, so the pool is never shut down, the reworked test passed 5 runs of 5 and its worker then waited 20 s: the queued requests would be sent after the test had looked. The old test caught that 1 run in 5. The test now also checks that the run shut its pool down before the error left it, lets go of anything still waiting and waits for the workers before it counts. By hand, not committed: no shutdown fails 5 of 5, neither guard fails 5 of 5 with 12 sent, and either guard alone passes, since each one alone sends nothing here.
+
+## The front door's Earth turns by itself (2026-12-14)
+
+Cayden asked for it (14 December 2026): the globe opens where the visitor's time zone puts it, then turns slowly by itself, gives way to the visitor, and stays off where motion is not wanted. It is his exception to "nothing moves unless the visitor moves it". What he fixed is in his message; what this thread decided is below. `DESIGN.md` sections 19, 20 and 25 describe the result.
+
+### 2026-12-14: One turn in five minutes, not four
+
+- He gave four minutes as the place to start and asked for the speed to be tuned by eye. The sphere is larger than the window, so a degree is many pixels: at four minutes the ground crosses a 1440 px window at about 30 px a second, and New York, which the page opens on from an American time zone, had turned out of the lines' reach twelve seconds after the lights came on.
+- Five minutes (1.2 degrees a second) gives each city about a quarter longer under its label and moves a ringed light, which is a thing to press, a little slower. It is one number (`TURN` in `src/scripts/front.ts`) and a recording at each speed went to Cayden with the pull request. Tuned from recordings made on a machine that draws the globe in software at about thirty frames a second; smoothness at sixty was not judged from them.
+- It eases in over three seconds, after the opening view has been held for 1.2 seconds once the lights are on, and six seconds after the visitor's last act.
+
+### 2026-12-14: What counts as the visitor's act, and what holds the turn for longer than six seconds
+
+- Stops it at once, for six seconds: a press or tap anywhere on the page, a key, a typed letter, a click, and focus coming to the first screen. Moving the pointer and scrolling do not: a mouse crossing the page should not stop the Earth, and a scroll takes the globe out of view, which stops it anyway.
+- Holds it for as long as it lasts: the drop on any light (ringed or not, so the note beside a light with no page does not change by itself), the pointer on the city's label or on the nearest-city button, the keyboard's focus on the globe, the label or that button, a city stepped to with the arrow keys while focus stays, and a name in the search field. His rule was that it never moves a light out from under a pointer or a keyboard selection.
+- A press with a mouse also leaves focus on the globe. That is not a keyboard's choice, so it holds for six seconds only. The first build held for any focus on the globe and a test of a plain click found the turn never came back; the hold now asks for the keyboard's focus (`:focus-visible`) or a city stepped to.
+- A pointer lying still on the picture while the Earth turns takes no light as lights pass under it. Otherwise the first city to drift under a parked mouse would stop the Earth and take the lines, with the visitor having done nothing.
+- When the turn starts again, a city that was asked for by name or with the keys stops being "asked for": the lines keep it until it turns out of reach and then move on.
+
+### 2026-12-14: A switch to stop it, which he did not ask for
+
+- Motion that starts by itself, runs for more than five seconds and sits beside other content needs a way to pause or stop it (WCAG 2.2.2, level A). Stopping for six seconds on any act is not that. So the instruction ends in a small switch on its own line: "Hold it still", then "Let it turn".
+- It is a button inside the instruction's paragraph, so the first screen still holds five blocks of text by the count the tests use. It costs one line of height: the words stand 19.5 px higher on a desktop and on a phone (measured at 1440x900 and at 320 to 390 px wide).
+- A small phone held sideways (667x331) has no room for that line: the whole suite found the city's label standing on the masthead there, 10 px too high. In that window (landscape, under 36rem high and under 46rem wide) the switch ends the instruction's own line, held at the right edge so the words can change length without moving it, and costs no height.
+- It lasts for the visit. Nothing is stored, so the next visit turns again. His to cut or reword.
+
+### 2026-12-14: The instruction keeps one line, so nothing moves when the turn changes it
+
+- With the turn running, a view with no page comes and goes by itself, and the instruction changes with it ("No city with a page in this view yet. The nearest is ..."). On a phone that instruction took two lines where the others take one, so the key and the search field would have jumped by a line with nobody touching anything.
+- A phone now has a shorter wording for it ("No page here yet. Nearest: ..."), one line for every one of the 141 cities with a page at 375 px and wider. The switch has its own line, so a name of another length moves nothing after it. Not fixed: at 360 px two names still wrap (Santo Domingo and Saint Petersburg), and at 320 px the thirteen-letter names do; in those views the words move by one line when the Earth turns over open ocean nearest to one of them.
+- The city named is looked up again every 0.4 seconds while the Earth turns over such a view, so "nearest" stays true and the button turns to the city it names.
+- The lines' next city is taken upstream while the Earth turns by itself (left of the middle, and on a wide window still to the right of the headline's line ends), so the lines stay with a city for longer and keep one shape across the window.
+
+### 2026-12-14: A test can set the speed
+
+- `window.ochTurn`, read once before the globe starts, sets degrees a second (0 holds the Earth still; anything that is not a number from 0 to 90 is ignored). It is like `ochView` and `ochStill`: nothing on the site sets it and no address or stored value reaches it. The tests of the opening view use 0; the tests of a whole turn use a fast one.
+
+### 2026-12-14: What was not measured
+
+- Measured on one laptop (Cayden's, Apple M4 Max, 120 Hz screen, Ego Lite, the built page served locally, frame times logged for 30 seconds of turning). At 1440x900 with the canvas at its full 2880x1800: 116 frames a second, median 8.3 ms, 95th percentile 9.3 ms, 99th 16.8 ms, 16 of 3,497 frames over 20 ms. At a phone's size (390x844 at 3x): the same. With the processor slowed four times: 113 a second, 99th percentile 24 ms; slowed six times: 103 a second, 95th percentile 16.8 ms. The globe never lowered its drawing quality in any of them. A handful of long frames appear with the Earth held still as well, so they are the machine's.
+- Not measured: any phone. The slowed runs slow the processor only; the graphics card is still the laptop's. The brief's "60 FPS on an iPhone 11 class device" is unproven for the turn, as it is for the rest of the front door (the audit's open item B2). What the turn adds per frame is one subtraction; what it costs is that the globe is drawn every frame instead of resting.
+- Battery. While it turns, the globe is drawn every frame for as long as the first screen is in view and the visitor does nothing. Before this the page drew nothing at rest.
+

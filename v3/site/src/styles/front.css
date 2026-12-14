@@ -510,3 +510,17 @@ html:not(.js) .earth__hint span {
     --say: 2.5rem;
   }
 }
+/* That window has no height for the switch's own line either (with it the label stood on the
+   masthead), so there the switch ends the instruction's line, held at the right edge: the words
+   change length and it does not move. */
+@media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) and (prefers-reduced-motion: no-preference) {
+  html.js .earth:not(.is-still) .earth__hint {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  html.js .earth:not(.is-still) .earth__hint .earth__turn {
+    flex: none;
+  }
+}

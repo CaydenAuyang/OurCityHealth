@@ -590,4 +590,43 @@ test.describe('/ the Earth turns by itself', () => {
     await page.locator('[data-earth-turn]').click();
     expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
   });
+
+  // A small phone on its side (667 by 331) has no height for the switch's own line: with it the
+  // label stood on the masthead. There the switch ends the instruction's line, at the right edge.
+  test('on a small phone held sideways the switch shares the instruction’s line and neither moves as the Earth turns', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 667, height: 331 });
+    await open(page, { turn: 30 });
+    await turning(page);
+    const boxes = (): Promise<{ state: string; hint: number[]; turn: number[]; field: number; mast: number }> =>
+      page.locator('[data-earth]').evaluate((el) => {
+        const box = (q: string): number[] => {
+          const r = document.querySelector(q)!.getBoundingClientRect();
+          return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10);
+        };
+        return {
+          state: el.classList.contains('is-empty') ? 'no page in view' : 'a city labelled',
+          hint: box('[data-earth-hint]'),
+          turn: box('[data-earth-turn]'),
+          field: box('.earth__in--find')[3],
+          mast: box('.mast')[3],
+        };
+      });
+    const first = await boxes();
+    // One line: the switch is inside the instruction's own height, at its right end, in the window.
+    expect(first.hint[3] - first.hint[1]).toBeLessThan(30);
+    expect(first.turn[1]).toBeGreaterThanOrEqual(first.hint[1] - 12);
+    expect(first.turn[3]).toBeLessThanOrEqual(first.hint[3] + 12);
+    expect(first.turn[2]).toBeLessThanOrEqual(667);
+    expect(first.field).toBeLessThanOrEqual(331);
+    const seen = new Set<string>();
+    for (let i = 0; i < 28; i++) {
+      await page.waitForTimeout(500);
+      const b = await boxes();
+      seen.add(b.state);
+      expect([b.hint, b.turn, b.field, b.mast], `with ${b.state}`).toEqual([first.hint, first.turn, first.field, first.mast]);
+    }
+    expect([...seen].sort(), 'both states of the instruction went by').toEqual(['a city labelled', 'no page in view']);
+  });
 });
