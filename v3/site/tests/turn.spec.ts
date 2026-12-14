@@ -630,3 +630,109 @@ test.describe('/ the Earth turns by itself', () => {
     expect([...seen].sort(), 'both states of the instruction went by').toEqual(['a city labelled', 'no page in view']);
   });
 });
+
+// The break pass (a thread that built none of the turn, 14 December 2026): what the turn does
+// when something goes wrong or is done by halves. Each of these failed before its fix.
+test.describe('/ the turn when things go wrong', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('while the browser has taken the picture’s memory away the turn waits: the lines stay on their city and the page comes to rest, and it turns again when the picture is back', async ({ page }) => {
+    test.setTimeout(90000);
+    await open(page);
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await turning(page);
+    const lost = await page.evaluate(() => {
+      const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
+      const ext = gl.getExtension('WEBGL_lose_context');
+      (window as unknown as { ochLose: typeof ext }).ochLose = ext;
+      ext?.loseContext();
+      return ext ? true : null;
+    });
+    test.skip(lost === null, 'this browser cannot be asked to give up a context');
+    await expect.poll(() => page.evaluate(() => document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!.isContextLost())).toBe(true);
+    // Most of a second for the loop to find nothing changing and go to rest.
+    await page.waitForTimeout(1500);
+    const a = await read(page);
+    const from = await end(page);
+    await page.waitForTimeout(3000);
+    const b = await read(page);
+    const to = await end(page);
+    // With no picture to draw, a turn would carry the lines and the label across an empty window.
+    expect(Math.hypot(to[0] - from[0], to[1] - from[1]), 'pixels the lines’ end moved in three seconds with no picture').toBeLessThan(0.5);
+    expect(b.frames - a.frames, 'frames asked for in three seconds with no picture').toBeLessThanOrEqual(1);
+    expect(b.draws - a.draws, 'draws in three seconds with no picture').toBe(0);
+    const t = await now(page);
+    await page.evaluate(() => (window as unknown as { ochLose: WEBGL_lose_context }).ochLose.restoreContext());
+    await turning(page);
+    // It comes back from rest, not at full speed.
+    const w = await read(page);
+    const first = w.s.find((x) => x.t > t && angle(at(w.s, t)!, x.m) > 0.002)!;
+    const next = w.s.find((x) => x.t > first.t + 300);
+    if (next) expect(angle(first.m, next.m) / ((next.t - first.t) / 1000), 'degrees a second just after the picture came back').toBeLessThan(RATE * 0.6);
+  });
+
+  for (const button of ['right', 'middle'] as const) {
+    test(`a press with the ${button} button on a ringed light opens nothing and does not take the Earth in hand`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'a mouse has these buttons');
+      // Held still, so the press lands on the light.
+      await open(page, { turn: 0 });
+      const tag = page.locator('[data-earth-tag]');
+      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+      await page.waitForTimeout(2500);
+      const [x, y] = await end(page);
+      await page.mouse.move(x - 40, y + 30);
+      await page.mouse.move(x + 1, y + 1, { steps: 4 });
+      await page.waitForTimeout(300);
+      const t = await now(page);
+      await page.mouse.click(x + 1, y + 1, { button });
+      await page.waitForTimeout(3000);
+      expect(new URL(page.url()).pathname, 'the page it is on three seconds later').toBe('/');
+      await expect(page.locator('[data-earth]')).not.toHaveClass(/is-dragging|is-diving/);
+      // And the mouse moving on, with no button down, does not drag the Earth along.
+      await page.mouse.move(x + 140, y + 20, { steps: 6 });
+      await page.waitForTimeout(300);
+      expect(await turnedSince(page, t), 'degrees the Earth moved').toBe(0);
+    });
+  }
+
+  test('a press whose release the page never hears does not leave the Earth in the hand: it does not follow the bare pointer, and the turn comes back', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a mouse can move with no button down; a finger cannot');
+    test.setTimeout(90000);
+    await open(page, { view: PACIFIC });
+    await turning(page);
+    const { width, height } = page.viewportSize()!;
+    const [x, y] = [Math.round(width * 0.6), Math.round(height * 0.35)];
+    await page.mouse.move(x, y);
+    // The release goes missing, as it does when the browser's own menu opens on the press (a Mac's
+    // Control-click) or another window takes the mouse: the page's listeners are never told.
+    await page.evaluate(() => {
+      for (const kind of ['pointerup', 'pointercancel']) addEventListener(kind, (e) => e.stopImmediatePropagation(), { capture: true, once: true });
+    });
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    const t = await now(page);
+    await page.mouse.move(x + 150, y + 10, { steps: 8 });
+    await page.waitForTimeout(400);
+    expect(await turnedSince(page, t), 'degrees the Earth followed a pointer with no button down').toBe(0);
+    await expect(page.locator('[data-earth]')).not.toHaveClass(/is-dragging/);
+    await startsAgain(page, t, 'after a press with no release');
+  });
+
+  test('with only a strip of the first screen left in view the Earth does not turn and the page asks for no frames; scrolled back to most of it, it turns again', async ({ page }) => {
+    test.setTimeout(90000);
+    await open(page);
+    await turning(page);
+    const tall = await page.locator('[data-earth]').evaluate((el) => el.getBoundingClientRect().height);
+    // The story's first words are on the screen and a fifth of the Earth is left above them.
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(tall * 0.8));
+    await page.waitForTimeout(2000);
+    const a = await read(page);
+    await still(page, 4000, 'with a fifth of the first screen in view');
+    const b = await read(page);
+    expect(b.frames - a.frames, 'frames asked for in four seconds').toBeLessThanOrEqual(1);
+    expect(b.draws - a.draws, 'draws in four seconds').toBe(0);
+    await page.evaluate((y) => window.scrollTo(0, y), Math.round(tall * 0.3));
+    await turning(page);
+  });
+});
