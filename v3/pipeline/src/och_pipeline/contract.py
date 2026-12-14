@@ -983,8 +983,15 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
 
 def _start_problems(rel: str, doc: dict) -> list[str]:
     """A search file begins at its start month, says what it left out, and carries the
-    five-year check on the city and on every term set."""
+    five-year check on the city and on every term set.
+
+    The checks are held to their own numbers and to ``config/gates.yml``: the build copies a
+    staged file as it stands, so a file that says "passes" beside 59 months, or beside a looser
+    line than the gate's, would otherwise reach the site as written.
+    """
     out = []
+    cfg = config.load("gates")["search"]
+    need, limit = cfg["min_months_from_start"], cfg["max_zero_month_share"]
     start = doc["method"]["start"]
     months = doc["months"]
     first, left, n = start["month"], start["months_left_out"], start["months_from_start"]
@@ -1010,6 +1017,44 @@ def _start_problems(rel: str, doc: dict) -> list[str]:
             out.append(f"{rel}#{at}/gate: {len(checks)} history checks, one expected")
         elif checks[0]["measured"] != n:
             out.append(f"{rel}#{at}/gate: the history check measures another count of months")
+        elif checks[0]["required"] != need:
+            out.append(
+                f"{rel}#{at}/gate: the history check asks for {checks[0]['required']} months, "
+                f"gates.yml for {need}"
+            )
+        elif checks[0]["passes"] != (n is not None and n >= need):
+            out.append(
+                f"{rel}#{at}/gate: the history check says passes={checks[0]['passes']} with "
+                f"{n} months from the start, and {need} are needed"
+            )
+        if gate["passes"] != all(c["passes"] for c in gate["checks"]):
+            out.append(f"{rel}#{at}/gate: passes is not what its checks add up to")
+    # The 10% line, on every term set: the check, the share it measured and the flag the site
+    # reads say the same thing, against the line in gates.yml.
+    for cat, c in doc["categories"].items():
+        where = f"{rel}#/categories/{cat}"
+        checks = [k for k in c["gate"]["checks"] if k["id"] == "not_sparse"]
+        if len(checks) != 1:
+            out.append(f"{where}/gate: {len(checks)} not_sparse checks, one expected")
+            continue
+        check, share = checks[0], c["zero_month_share"]
+        if check["required"] != limit:
+            out.append(
+                f"{where}/gate: the not_sparse check allows {check['required']}, "
+                f"gates.yml allows {limit}"
+            )
+        elif check["measured"] != share:
+            out.append(
+                f"{where}/gate: the not_sparse check measured {check['measured']}, "
+                f"zero_month_share is {share}"
+            )
+        elif check["passes"] != (share is not None and share <= limit):
+            out.append(
+                f"{where}/gate: the not_sparse check says passes={check['passes']} with "
+                f"{share} of months at zero, and the line is {limit}"
+            )
+        elif c["sparse"] != (not check["passes"]):
+            out.append(f"{where}: sparse is {c['sparse']}, against its not_sparse check")
     return out
 
 
