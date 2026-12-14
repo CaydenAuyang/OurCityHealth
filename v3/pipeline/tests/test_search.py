@@ -1542,3 +1542,107 @@ def test_the_staging_report_reads_a_damaged_old_file_as_no_file(stage_box, capsy
     assert cli.run("stage") == 0
     assert "tokyo: staged for the first time" in capsys.readouterr().out
     assert _tree(staged) == {"tokyo.json": B.build_all(raw)["tokyo"]}
+
+
+# ----------------------------------- break pass on "every download of the area" (2026-12-14)
+def _own_job(issue="safety"):
+    return next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == f"S-{issue}"
+    )
+
+
+def test_a_sets_own_download_of_another_area_cannot_start_the_series(tokyo_raw):
+    """A set's own download now decides where a city's series starts, so it has to be a
+    download of the city's area. The shared requests were held to one area; a set's own request
+    was not, and one that Google answered for another place moved the city's start month."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(6))
+    solo = _own_job()
+    data = [(m, ["9" if mi == 1 else "0" if mi < 6 else "40"]) for mi, m in enumerate(MONTHS)]
+    text = _csv(solo["items"], "Osaka", data)
+    _add_rows(raw, [_download(raw, solo, "2026-12-10T10:00:00Z", text)])
+    with pytest.raises(ValueError, match="names another area"):
+        B.build_all(raw)
+
+
+def test_the_raw_check_names_a_request_answered_for_another_area(tokyo_raw):
+    """Each round on the Mac's branch is checked before anything is staged, so the fault shows
+    the day the download is made and not at the next staging."""
+    area, jobs, raw = tokyo_raw
+    solo = _own_job()
+    text = _csv(solo["items"], "Osaka", [(m, ["40"]) for m in MONTHS])
+    _add_rows(raw, [_download(raw, solo, "2026-12-10T10:00:00Z", text)])
+    assert B.raw_problems(raw) == [
+        f"{solo['geo']}: its requests' downloads name different areas ['Osaka', 'Tokyo']"
+    ]
+
+
+def test_a_sets_own_reading_after_the_shared_requests_last_month_stops_the_build(tokyo_raw):
+    """A reading before the first month the shared requests cover is named when the build
+    stops. One after their last month stopped it with KeyError('economy')."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, lambda req, cat, mi, pull: "0")
+    solo = _own_job()
+    data = [(m, ["0"]) for m in MONTHS] + [("2010-01", ["7"])]
+    text = _csv(solo["items"], "Tokyo", data)
+    _add_rows(raw, [_download(raw, solo, "2026-12-10T10:00:00Z", text)])
+    with pytest.raises(ValueError, match="after 2009-12, the last month the shared requests"):
+        B.build_all(raw)
+
+
+def test_a_later_month_in_a_sets_own_download_changes_nothing_where_the_area_has_data(tokyo_raw):
+    """A set's own request pulled a month after the shared ones covers one month more. The
+    city's months stay those of the shared requests and its start month where it was."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(6))
+    before = json.loads(B.build_all(raw)["tokyo"])
+    solo = _own_job()
+    rows = []
+    for when in ("2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z"):
+        data = [(m, ["0" if mi < 6 else "40"]) for mi, m in enumerate(MONTHS)]
+        text = _csv(solo["items"], "Tokyo", [*data, ("2010-01", ["33"])])
+        rows.append(_download(raw, solo, when, text))
+    _add_rows(raw, rows)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    assert doc["method"]["start"] == before["method"]["start"]
+    assert doc["months"] == before["months"]
+    safety = doc["categories"]["safety"]
+    assert safety["index_request"] == "S-safety" and len(safety["index"]) == len(doc["months"])
+
+
+def test_a_sets_own_download_after_the_staging_point_does_not_start_the_series(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(6))
+    _own_request(
+        raw,
+        "safety",
+        lambda mi, pull: "5" if mi == 1 else "0" if mi < 6 else "40",
+        whens=("2026-12-10T10:00:00Z",),
+    )
+
+    def start(through):
+        return json.loads(B.build_all(raw, through)["tokyo"])["method"]["start"]["month"]
+
+    assert start("2026-12-10T09:59:59Z") == MONTHS[6]
+    assert start("2026-12-10T10:00:00Z") == MONTHS[1]
+
+
+def test_stage_says_when_a_sets_own_download_moves_a_start_month(stage_box, capsys):
+    """Second and third pulls of the one-set requests are what the next staging brings in."""
+    jobs, raw, pulls_file, staged = _late_start_box(stage_box)
+    capsys.readouterr()
+    _own_request(
+        raw,
+        "housing",
+        lambda mi, pull: "<1" if mi == 2 else "0",
+        whens=("2026-12-12T12:00:00Z",),
+    )
+    assert cli.run("stage") == 0
+    out = capsys.readouterr().out
+    assert f"tokyo: start month moved from {MONTHS[10]} to {MONTHS[2]}" in out
+    assert "tokyo: search is no longer shown (9 term sets before)" in out
