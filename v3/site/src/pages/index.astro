@@ -82,8 +82,13 @@ const lines = [
         <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city and the voices that pass their checks there.</span>
         <span class="earth__hint-coarse">Drag to turn. Tap a ringed light to open it.</span>
         <span class="earth__hint-keys">The arrow keys step from city to city. Enter opens the one the lines point to.</span>
-        <span class="earth__hint-none">No city with a page in this view yet. The nearest is <button type="button" class="ul" data-earth-nearest></button>.</span>
+        {/* A phone has the shorter wording, so this instruction takes one line there as the others do
+            and the words do not move when the Earth's own turn brings it up or takes it away. */}
+        <span class="earth__hint-none"><span class="earth__hint-wide">No city with a page in this view yet. The nearest is</span><span class="earth__hint-narrow">No page here yet. Nearest:</span> <button type="button" class="ul" data-earth-nearest></button>.</span>
         <span class="earth__hint-still">Type a city's name, or open Cities for the whole list.</span>
+        {/* The Earth turns by itself, so the visitor can stop it: shown only where it turns (script, WebGL, no reduced
+            motion). It has a line to itself under the instruction, so no change of the instruction moves it. */}
+        <button type="button" class="ul earth__turn" data-earth-turn data-stop="Hold it still" data-go="Let it turn">Hold it still</button>
       </p>
       <p class="visually-hidden" id="earth-find-help">Type a city's name. The up and down arrow keys move through the matches. Enter opens the one selected.</p>
       <p class="visually-hidden" aria-live="polite" data-earth-status></p>
