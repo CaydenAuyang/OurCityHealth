@@ -1,0 +1,363 @@
+{
+ "diagnosis": {
+  "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 1 rule",
+  "arm": "B (full text, up to 1,000 words), pilot coded items, all ten cities",
+  "answered_with_no_coders_majority": 144,
+  "labels": "cut: nine issues, other_civic, not_civic",
+  "confusion": {
+   "all": {
+    "items": 3543,
+    "agreement": 0.7875,
+    "disagreements": 753,
+    "top_pairs": [
+     {"coders": "not_civic", "jev": "other_civic", "items": 92, "share_of_disagreements": 0.1222},
+     {"coders": "not_civic", "jev": "governance", "items": 85, "share_of_disagreements": 0.1129},
+     {"coders": "economy", "jev": "not_civic", "items": 54, "share_of_disagreements": 0.0717},
+     {"coders": "other_civic", "jev": "not_civic", "items": 35, "share_of_disagreements": 0.0465},
+     {"coders": "not_civic", "jev": "economy", "items": 34, "share_of_disagreements": 0.0452}
+    ]
+   },
+   "by_language_group": {
+    "eng": {
+     "items": 1254,
+     "agreement": 0.7775,
+     "disagreements": 279,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "other_civic", "items": 61, "share_of_disagreements": 0.2186},
+      {"coders": "not_civic", "jev": "governance", "items": 29, "share_of_disagreements": 0.1039},
+      {"coders": "economy", "jev": "not_civic", "items": 15, "share_of_disagreements": 0.0538},
+      {"coders": "economy", "jev": "cost_of_living", "items": 15, "share_of_disagreements": 0.0538},
+      {"coders": "other_civic", "jev": "governance", "items": 12, "share_of_disagreements": 0.043}
+     ]
+    },
+    "fra": {
+     "items": 266,
+     "agreement": 0.6917,
+     "disagreements": 82,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 26, "share_of_disagreements": 0.3171},
+      {"coders": "other_civic", "jev": "not_civic", "items": 12, "share_of_disagreements": 0.1463},
+      {"coders": "economy", "jev": "not_civic", "items": 8, "share_of_disagreements": 0.0976},
+      {"coders": "not_civic", "jev": "other_civic", "items": 6, "share_of_disagreements": 0.0732},
+      {"coders": "safety", "jev": "governance", "items": 4, "share_of_disagreements": 0.0488}
+     ]
+    },
+    "jpn": {
+     "items": 266,
+     "agreement": 0.8534,
+     "disagreements": 39,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "economy", "items": 6, "share_of_disagreements": 0.1538},
+      {"coders": "economy", "jev": "not_civic", "items": 4, "share_of_disagreements": 0.1026},
+      {"coders": "not_civic", "jev": "education", "items": 4, "share_of_disagreements": 0.1026},
+      {"coders": "not_civic", "jev": "other_civic", "items": 3, "share_of_disagreements": 0.0769},
+      {"coders": "other_civic", "jev": "governance", "items": 3, "share_of_disagreements": 0.0769}
+     ]
+    },
+    "other": {
+     "items": 514,
+     "agreement": 0.8268,
+     "disagreements": 89,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 11, "share_of_disagreements": 0.1236},
+      {"coders": "economy", "jev": "not_civic", "items": 10, "share_of_disagreements": 0.1124},
+      {"coders": "economy", "jev": "governance", "items": 8, "share_of_disagreements": 0.0899},
+      {"coders": "not_civic", "jev": "economy", "items": 5, "share_of_disagreements": 0.0562},
+      {"coders": "not_civic", "jev": "education", "items": 4, "share_of_disagreements": 0.0449}
+     ]
+    },
+    "por": {
+     "items": 264,
+     "agreement": 0.7803,
+     "disagreements": 58,
+     "top_pairs": [
+      {"coders": "economy", "jev": "governance", "items": 5, "share_of_disagreements": 0.0862},
+      {"coders": "other_civic", "jev": "governance", "items": 5, "share_of_disagreements": 0.0862},
+      {"coders": "not_civic", "jev": "economy", "items": 4, "share_of_disagreements": 0.069},
+      {"coders": "not_civic", "jev": "governance", "items": 4, "share_of_disagreements": 0.069},
+      {"coders": "not_civic", "jev": "other_civic", "items": 4, "share_of_disagreements": 0.069}
+     ]
+    },
+    "rus": {
+     "items": 226,
+     "agreement": 0.7876,
+     "disagreements": 48,
+     "top_pairs": [
+      {"coders": "other_civic", "jev": "not_civic", "items": 6, "share_of_disagreements": 0.125},
+      {"coders": "not_civic", "jev": "environment", "items": 6, "share_of_disagreements": 0.125},
+      {"coders": "economy", "jev": "governance", "items": 3, "share_of_disagreements": 0.0625},
+      {"coders": "not_civic", "jev": "health", "items": 3, "share_of_disagreements": 0.0625},
+      {"coders": "economy", "jev": "not_civic", "items": 2, "share_of_disagreements": 0.0417}
+     ]
+    },
+    "spa": {
+     "items": 125,
+     "agreement": 0.832,
+     "disagreements": 21,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 3, "share_of_disagreements": 0.1429},
+      {"coders": "economy", "jev": "governance", "items": 3, "share_of_disagreements": 0.1429},
+      {"coders": "health", "jev": "safety", "items": 2, "share_of_disagreements": 0.0952},
+      {"coders": "not_civic", "jev": "environment", "items": 2, "share_of_disagreements": 0.0952},
+      {"coders": "other_civic", "jev": "not_civic", "items": 2, "share_of_disagreements": 0.0952}
+     ]
+    },
+    "ukr": {
+     "items": 212,
+     "agreement": 0.7925,
+     "disagreements": 44,
+     "top_pairs": [
+      {"coders": "other_civic", "jev": "governance", "items": 5, "share_of_disagreements": 0.1136},
+      {"coders": "housing", "jev": "governance", "items": 4, "share_of_disagreements": 0.0909},
+      {"coders": "other_civic", "jev": "not_civic", "items": 3, "share_of_disagreements": 0.0682},
+      {"coders": "other_civic", "jev": "cost_of_living", "items": 3, "share_of_disagreements": 0.0682},
+      {"coders": "not_civic", "jev": "housing", "items": 2, "share_of_disagreements": 0.0455}
+     ]
+    },
+    "zho": {
+     "items": 416,
+     "agreement": 0.7764,
+     "disagreements": 93,
+     "top_pairs": [
+      {"coders": "economy", "jev": "not_civic", "items": 14, "share_of_disagreements": 0.1505},
+      {"coders": "not_civic", "jev": "other_civic", "items": 12, "share_of_disagreements": 0.129},
+      {"coders": "not_civic", "jev": "economy", "items": 7, "share_of_disagreements": 0.0753},
+      {"coders": "not_civic", "jev": "governance", "items": 7, "share_of_disagreements": 0.0753},
+      {"coders": "governance", "jev": "not_civic", "items": 5, "share_of_disagreements": 0.0538}
+     ]
+    }
+   }
+  },
+  "confusion_13_labels": {
+   "all": {
+    "items": 3535,
+    "agreement": 0.7867,
+    "disagreements": 754,
+    "top_pairs": [
+     {"coders": "not_civic", "jev": "governance", "items": 85, "share_of_disagreements": 0.1127},
+     {"coders": "not_civic", "jev": "technology", "items": 58, "share_of_disagreements": 0.0769},
+     {"coders": "economy", "jev": "not_civic", "items": 54, "share_of_disagreements": 0.0716},
+     {"coders": "not_civic", "jev": "economy", "items": 34, "share_of_disagreements": 0.0451},
+     {"coders": "economy", "jev": "governance", "items": 33, "share_of_disagreements": 0.0438}
+    ]
+   },
+   "by_language_group": {
+    "eng": {
+     "items": 1252,
+     "agreement": 0.7748,
+     "disagreements": 282,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "technology", "items": 47, "share_of_disagreements": 0.1667},
+      {"coders": "not_civic", "jev": "governance", "items": 29, "share_of_disagreements": 0.1028},
+      {"coders": "economy", "jev": "not_civic", "items": 15, "share_of_disagreements": 0.0532},
+      {"coders": "economy", "jev": "cost_of_living", "items": 15, "share_of_disagreements": 0.0532},
+      {"coders": "economy", "jev": "governance", "items": 10, "share_of_disagreements": 0.0355}
+     ]
+    },
+    "fra": {
+     "items": 266,
+     "agreement": 0.688,
+     "disagreements": 83,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 26, "share_of_disagreements": 0.3133},
+      {"coders": "economy", "jev": "not_civic", "items": 8, "share_of_disagreements": 0.0964},
+      {"coders": "culture", "jev": "not_civic", "items": 5, "share_of_disagreements": 0.0602},
+      {"coders": "safety", "jev": "governance", "items": 4, "share_of_disagreements": 0.0482},
+      {"coders": "technology", "jev": "not_civic", "items": 4, "share_of_disagreements": 0.0482}
+     ]
+    },
+    "jpn": {
+     "items": 263,
+     "agreement": 0.8555,
+     "disagreements": 38,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "economy", "items": 6, "share_of_disagreements": 0.1579},
+      {"coders": "economy", "jev": "not_civic", "items": 4, "share_of_disagreements": 0.1053},
+      {"coders": "not_civic", "jev": "education", "items": 4, "share_of_disagreements": 0.1053},
+      {"coders": "not_civic", "jev": "governance", "items": 2, "share_of_disagreements": 0.0526},
+      {"coders": "not_civic", "jev": "health", "items": 2, "share_of_disagreements": 0.0526}
+     ]
+    },
+    "other": {
+     "items": 514,
+     "agreement": 0.8268,
+     "disagreements": 89,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 11, "share_of_disagreements": 0.1236},
+      {"coders": "economy", "jev": "not_civic", "items": 10, "share_of_disagreements": 0.1124},
+      {"coders": "economy", "jev": "governance", "items": 8, "share_of_disagreements": 0.0899},
+      {"coders": "not_civic", "jev": "economy", "items": 5, "share_of_disagreements": 0.0562},
+      {"coders": "not_civic", "jev": "education", "items": 4, "share_of_disagreements": 0.0449}
+     ]
+    },
+    "por": {
+     "items": 262,
+     "agreement": 0.7824,
+     "disagreements": 57,
+     "top_pairs": [
+      {"coders": "economy", "jev": "governance", "items": 5, "share_of_disagreements": 0.0877},
+      {"coders": "not_civic", "jev": "economy", "items": 4, "share_of_disagreements": 0.0702},
+      {"coders": "not_civic", "jev": "governance", "items": 4, "share_of_disagreements": 0.0702},
+      {"coders": "not_civic", "jev": "health", "items": 3, "share_of_disagreements": 0.0526},
+      {"coders": "not_civic", "jev": "culture", "items": 3, "share_of_disagreements": 0.0526}
+     ]
+    },
+    "rus": {
+     "items": 226,
+     "agreement": 0.7876,
+     "disagreements": 48,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "environment", "items": 6, "share_of_disagreements": 0.125},
+      {"coders": "technology", "jev": "not_civic", "items": 4, "share_of_disagreements": 0.0833},
+      {"coders": "economy", "jev": "governance", "items": 3, "share_of_disagreements": 0.0625},
+      {"coders": "not_civic", "jev": "health", "items": 3, "share_of_disagreements": 0.0625},
+      {"coders": "economy", "jev": "not_civic", "items": 2, "share_of_disagreements": 0.0417}
+     ]
+    },
+    "spa": {
+     "items": 125,
+     "agreement": 0.832,
+     "disagreements": 21,
+     "top_pairs": [
+      {"coders": "not_civic", "jev": "governance", "items": 3, "share_of_disagreements": 0.1429},
+      {"coders": "economy", "jev": "governance", "items": 3, "share_of_disagreements": 0.1429},
+      {"coders": "health", "jev": "safety", "items": 2, "share_of_disagreements": 0.0952},
+      {"coders": "not_civic", "jev": "environment", "items": 2, "share_of_disagreements": 0.0952},
+      {"coders": "culture", "jev": "not_civic", "items": 2, "share_of_disagreements": 0.0952}
+     ]
+    },
+    "ukr": {
+     "items": 211,
+     "agreement": 0.7962,
+     "disagreements": 43,
+     "top_pairs": [
+      {"coders": "housing", "jev": "governance", "items": 4, "share_of_disagreements": 0.093},
+      {"coders": "technology", "jev": "cost_of_living", "items": 3, "share_of_disagreements": 0.0698},
+      {"coders": "not_civic", "jev": "housing", "items": 2, "share_of_disagreements": 0.0465},
+      {"coders": "governance", "jev": "safety", "items": 2, "share_of_disagreements": 0.0465},
+      {"coders": "education", "jev": "governance", "items": 2, "share_of_disagreements": 0.0465}
+     ]
+    },
+    "zho": {
+     "items": 416,
+     "agreement": 0.7764,
+     "disagreements": 93,
+     "top_pairs": [
+      {"coders": "economy", "jev": "not_civic", "items": 14, "share_of_disagreements": 0.1505},
+      {"coders": "not_civic", "jev": "technology", "items": 7, "share_of_disagreements": 0.0753},
+      {"coders": "not_civic", "jev": "economy", "items": 7, "share_of_disagreements": 0.0753},
+      {"coders": "not_civic", "jev": "governance", "items": 7, "share_of_disagreements": 0.0753},
+      {"coders": "governance", "jev": "not_civic", "items": 5, "share_of_disagreements": 0.0538}
+     ]
+    }
+   }
+  },
+  "confidence": {
+   "threshold": 0.8,
+   "items": 3543,
+   "no_probability": 0,
+   "share_at_or_above": 0.606,
+   "agreement_at_or_above": 0.9259,
+   "agreement_below": 0.5745
+  },
+  "confidence_13_labels": {
+   "threshold": 0.8,
+   "items": 3535,
+   "no_probability": 0,
+   "share_at_or_above": 0.6074,
+   "agreement_at_or_above": 0.9255,
+   "agreement_below": 0.572
+  },
+  "reading_draw": {
+   "seed": 20261214,
+   "items": 50,
+   "focus_labels": ["economy", "cost_of_living", "governance", "housing"],
+   "item_ids": ["4c2e749e3750", "3e1dd26fb65d", "795291a1dca9", "058d3d4413a5", "de858eb91c4d", "fde64037f7d8", "6ce035f7f2c4", "f885b5a088e9", "2caf43e73808", "a3d0ad2d7106", "c168e44c5500", "1ca454dd9a96", "9532de94d96a", "8d2bd19e73f4", "16804a248d65", "d2fdb4dc7e0b", "e312f4abbbd6", "bca21ae91085", "9986aa8f5b6e", "3808aa8890cb", "d405307abeeb", "c3b030fe46b0", "f993a9919140", "a1f357ad1875", "81599836b1e6", "f81878203ab9", "88c2367a3a1f", "9d288d4eb6fb", "694dc3eb00be", "a5a0db35f28e", "32a5ea50d3b3", "b78ff4d758ef", "b8e693be0658", "8888dbb63410", "45e30e5fbb35", "16ff673f237b", "484095767b31", "f7fc39351d0f", "ae41dca7a7a1", "ad7bcd856355", "f53bc8618b60", "2fe9d022e7cc", "2f81b21756cf", "67a80210b492", "df864d3fdda3", "9517a4aeba65", "582f61dd78b2", "af1398bc2ac8", "3746058d7e28", "41d353d358e4"]
+  },
+  "reading": {
+   "items": 50,
+   "verdicts": {
+    "coders right": 33,
+    "jev right": 5,
+    "both defensible": 12
+   },
+   "full_text_shows_another_main_problem": 2,
+   "by_pair": {
+    "not_civic -> governance": {
+     "coders right": 7
+    },
+    "economy -> not_civic": {
+     "coders right": 5
+    },
+    "governance -> safety": {
+     "coders right": 1,
+     "jev right": 2,
+     "both defensible": 1
+    },
+    "not_civic -> other_civic": {
+     "coders right": 4
+    },
+    "not_civic -> economy": {
+     "coders right": 2,
+     "jev right": 1
+    },
+    "economy -> governance": {
+     "coders right": 2,
+     "both defensible": 1
+    },
+    "governance -> not_civic": {
+     "both defensible": 2,
+     "jev right": 1
+    },
+    "not_civic -> housing": {
+     "coders right": 2,
+     "both defensible": 1
+    },
+    "environment -> governance": {
+     "coders right": 2
+    },
+    "economy -> cost_of_living": {
+     "coders right": 2
+    },
+    "housing -> safety": {
+     "coders right": 1,
+     "both defensible": 1
+    },
+    "other_civic -> cost_of_living": {
+     "coders right": 2
+    },
+    "other_civic -> governance": {
+     "both defensible": 1
+    },
+    "safety -> governance": {
+     "both defensible": 1
+    },
+    "governance -> education": {
+     "both defensible": 1
+    },
+    "transport -> governance": {
+     "coders right": 1
+    },
+    "not_civic -> health": {
+     "coders right": 1
+    },
+    "safety -> transport": {
+     "both defensible": 1
+    },
+    "not_civic -> environment": {
+     "both defensible": 1
+    },
+    "other_civic -> not_civic": {
+     "jev right": 1
+    },
+    "other_civic -> safety": {
+     "both defensible": 1
+    },
+    "transport -> not_civic": {
+     "coders right": 1
+    }
+   }
+  }
+ }
+}
+

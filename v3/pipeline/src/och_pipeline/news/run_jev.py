@@ -16,6 +16,7 @@ from __future__ import annotations
 import concurrent.futures as cf
 import contextlib
 import csv
+import dataclasses
 import datetime as dt
 import fcntl
 import gzip
@@ -24,6 +25,8 @@ import math
 import statistics
 import uuid
 from collections import Counter, defaultdict
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 
 from ..jsonio import dumps
 from . import jev, validation
@@ -509,7 +512,7 @@ def step_jev_estimate(args) -> None:
     print(dumps(est))
 
 
-def spent_so_far(price_in: float, price_out: float) -> float:
+def spent_so_far(price_in: float, price_out: float, folder=None, arms=None) -> float:
     """Dollars the pilot's model calls have cost in every run so far. The larger of two
     counts: the spend file, written after every batch of requests, and the token counts kept
     with the stored answers. Either one can be behind the other (a run killed between the
@@ -519,7 +522,8 @@ def spent_so_far(price_in: float, price_out: float) -> float:
     booked: dict[str, float] = {}
     settled: dict[str, float] = {}
     ledger = 0.0
-    for r in _rows(JEV_DIR / SPEND):
+    folder = JEV_DIR if folder is None else folder
+    for r in _rows(folder / SPEND):
         usd, batch = float(r.get("usd") or 0), r.get("batch")
         if batch is None:
             ledger += usd
@@ -530,9 +534,9 @@ def spent_so_far(price_in: float, price_out: float) -> float:
     ledger += sum(settled.get(b, usd) for b, usd in booked.items())
     ledger += sum(usd for b, usd in settled.items() if b not in booked)
     tok_in = tok_out = 0
-    for arm in jev.ARMS:
+    for arm in jev.ARMS if arms is None else arms:
         for name in (f"answers_{arm}.jsonl", f"failed_{arm}.jsonl"):
-            for r in _rows(JEV_DIR / name):
+            for r in _rows(folder / name):
                 tok_in += int(r.get("input_tokens") or 0)
                 tok_out += int(r.get("output_tokens") or 0)
     return max(ledger, tok_in / 1e6 * price_in + tok_out / 1e6 * price_out)
@@ -589,7 +593,46 @@ def step_jev_label(args) -> None:
         _label(min(float(approved), cap))
 
 
-def _label(limit: float) -> None:
+@dataclasses.dataclass
+class LabelPlan:
+    """What one labeling run asks and where it keeps it. The pilot's plan is ``_pilot_plan``;
+    the tuning (``run_jev_tune``) brings its own questions, text and folder. Everything about
+    money (one budget per folder, booking before a batch, the stops) is the same for both."""
+
+    folder: Path
+    arms: Sequence[str]
+    items: Callable[[str], list[dict]]  # arm -> the items with what the model reads
+    questions: Callable[[dict], dict]
+    state: Callable[[dict, str], dict]
+    parse: Callable[[Mapping, dict], dict]
+    estimate: Callable[[dict[str, list[dict]]], dict]
+    check: Callable[[], None]
+    task: str = "pilot"
+    step: str = "jev-label"
+
+
+def _pilot_plan() -> LabelPlan:
+    j = _cfg()
+    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
+    opts, tones = j["options"], j["tones"]
+
+    def check() -> None:
+        if not any(R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS):
+            raise SystemExit("no pilot items: run `news jev-select` first; nothing sent")
+
+    return LabelPlan(
+        folder=JEV_DIR,
+        arms=jev.ARMS,
+        items=lambda arm: _with_text(arm),
+        questions=lambda it: jev.questions(it["city_name"], opts, tones, book),
+        state=lambda it, arm: jev.state(it, text_field="opening" if arm == "A" else "text"),
+        parse=lambda answers, it: jev.parse(answers, it["city_name"], opts, tones),
+        estimate=lambda todo: _estimate(todo),
+        check=check,
+    )
+
+
+def _label(limit: float, plan: LabelPlan | None = None) -> None:
     from .models import (  # noqa: PLC0415
         Client,
         DailyLimit,
@@ -599,19 +642,19 @@ def _label(limit: float) -> None:
         Refused,
     )
 
-    j = _cfg()
     rcfg, price_in, price_out = _prices()
-    if not any(R.read_jsonl(JEV_DIR / f"items_{a}.jsonl") for a in jev.ARMS):
-        raise SystemExit("no pilot items: run `news jev-select` first; nothing sent")
+    plan = plan or _pilot_plan()
+    plan.check()
+    folder = plan.folder
     todo: dict[str, list[dict]] = {}
-    for arm in jev.ARMS:
-        done = {r["item_id"] for r in _rows(JEV_DIR / f"answers_{arm}.jsonl")}
+    for arm in plan.arms:
+        done = {r["item_id"] for r in _rows(folder / f"answers_{arm}.jsonl")}
         # An article whose reply could not be used was paid for once and is not sent again.
-        done |= {r["item_id"] for r in _rows(JEV_DIR / f"failed_{arm}.jsonl")}
-        todo[arm] = [it for it in _with_text(arm) if it["item_id"] not in done]
-    # One budget for the whole pilot: what every earlier run spent counts against it.
-    before = spent_so_far(price_in, price_out)
-    est = _estimate(todo)
+        done |= {r["item_id"] for r in _rows(folder / f"failed_{arm}.jsonl")}
+        todo[arm] = [it for it in plan.items(arm) if it["item_id"] not in done]
+    # One budget for the whole folder: what every earlier run spent counts against it.
+    before = spent_so_far(price_in, price_out, folder, plan.arms)
+    est = plan.estimate(todo)
     if before + est["total_usd"] > limit:
         raise SystemExit(
             f"${before:.2f} spent so far plus an estimated ${est['total_usd']:.2f} for what "
@@ -622,8 +665,6 @@ def _label(limit: float) -> None:
         print("nothing left to label")
         return
     client = Client(rcfg)
-    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
-    opts, tones = j["options"], j["tones"]
 
     def sent_bytes(qs, st) -> int:
         body = {"model": rcfg["model"], "state": st, "questions": qs}
@@ -658,7 +699,7 @@ def _label(limit: float) -> None:
             output_tokens=d.output_tokens,
         )
         try:
-            return {**row, **jev.parse(d.answers, it["city_name"], opts, tones)}
+            return {**row, **plan.parse(d.answers, it)}
         except ValueError as e:
             return {**row, "error": str(e)[:300]}
 
@@ -705,15 +746,14 @@ def _label(limit: float) -> None:
                 s["peak"] = max(s["peak"], int(row["input_tokens"]))
 
     try:
-        for arm in jev.ARMS:
+        for arm in plan.arms:
             items = todo[arm]
-            field = "opening" if arm == "A" else "text"
-            good, bad = (JEV_DIR / f"{k}_{arm}.jsonl" for k in ("answers", "failed"))
+            good, bad = (folder / f"{k}_{arm}.jsonl" for k in ("answers", "failed"))
             pos = 0
             with (
                 good.open("a", encoding="utf-8") as fh,
                 bad.open("a", encoding="utf-8") as fb,
-                (JEV_DIR / SPEND).open("a", encoding="utf-8") as spend,
+                (folder / SPEND).open("a", encoding="utf-8") as spend,
                 cf.ThreadPoolExecutor(WORKERS) as ex,
             ):
                 while pos < len(items) and not s["stopped"]:
@@ -722,8 +762,8 @@ def _label(limit: float) -> None:
                     reqs = [
                         (
                             it,
-                            jev.questions(it["city_name"], opts, tones, book),
-                            jev.state(it, text_field=field),
+                            plan.questions(it),
+                            plan.state(it, arm),
                         )
                         for it in items[pos : pos + size]
                     ]
@@ -788,7 +828,7 @@ def _label(limit: float) -> None:
         if client.usage["requests"]:
             R._log_model_cost(
                 "jev_pilot",
-                "pilot",
+                plan.task,
                 client.cfg,
                 {**client.usage, "labeled": s["done"], "cost_usd": client.cost_usd()},
             )
@@ -813,7 +853,7 @@ def _label(limit: float) -> None:
     )
     if stopped:
         advice = JEV_STOP_ADVICE.get(stopped) or R.STOP_ADVICE.get(stopped, "Run again.")
-        raise SystemExit(f"jev-label stopped: {stopped}. {advice}")
+        raise SystemExit(f"{plan.step} stopped: {stopped}. {advice}")
 
 
 # -- report -----------------------------------------------------------------------------------

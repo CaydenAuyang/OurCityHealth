@@ -1,0 +1,51 @@
+item_id,city,lang_group,coders,jev,verdict,full_text_differs,note
+4c2e749e3750,beijing,other,not_civic,governance,coders right,false,"war anniversary commentary, no civic problem"
+3e1dd26fb65d,sao-paulo,por,governance,safety,coders right,false,page text is a list of other headlines; headline is a corruption figure in prison
+795291a1dca9,sao-paulo,por,not_civic,economy,coders right,false,feature on pet sitters
+058d3d4413a5,tunis,fra,economy,not_civic,coders right,false,airline revenue results: business conditions
+de858eb91c4d,tokyo,eng,economy,not_civic,coders right,false,company going private: business conditions
+fde64037f7d8,hong-kong,zho,not_civic,economy,jev right,false,feature on cross-border finance links: business conditions
+6ce035f7f2c4,london,other,other_civic,governance,both defensible,false,police recruitment by race: discrimination or police conduct
+f885b5a088e9,beijing,other,economy,governance,coders right,false,central bank lending operation: markets
+2caf43e73808,ciudad-juarez,spa,economy,governance,coders right,false,opinion on the national car industry
+a3d0ad2d7106,beijing,other,governance,not_civic,both defensible,false,national leader's speech published; no local decision
+c168e44c5500,hong-kong,zho,economy,not_civic,coders right,false,page text empty; headline is a utility's profit
+1ca454dd9a96,new-york,eng,environment,governance,coders right,true,page text is another story than the headline
+9532de94d96a,hong-kong,eng,economy,not_civic,coders right,false,IPO and share prices: markets
+8d2bd19e73f4,tokyo,jpn,governance,not_civic,jev right,false,"expense scandal at a private broadcaster, not government"
+16804a248d65,tokyo,eng,economy,cost_of_living,coders right,false,"hotel rates in a tourism boom: business, not household prices"
+d2fdb4dc7e0b,tunis,fra,not_civic,governance,coders right,false,"outlet home page, not an article"
+e312f4abbbd6,lviv,ukr,not_civic,housing,coders right,false,"commercial building at auction, no housing angle"
+bca21ae91085,tokyo,eng,economy,cost_of_living,coders right,false,currency and the national economy
+9986aa8f5b6e,tokyo,eng,housing,safety,coders right,false,homelessness and hostile design; opens with a killing
+3808aa8890cb,new-york,eng,safety,governance,both defensible,false,"migrants fight police, story turns to sanctuary policy"
+d405307abeeb,hong-kong,zho,not_civic,housing,both defensible,false,youth programme on building repair policy
+c3b030fe46b0,lviv,ukr,housing,safety,both defensible,false,developer fraud against flat buyers: crime or housing supply
+f993a9919140,beijing,eng,governance,not_civic,both defensible,false,foreign reporters praise a party congress
+a1f357ad1875,saint-petersburg,rus,governance,education,both defensible,false,company threatens media over school meal reports
+81599836b1e6,lviv,ukr,other_civic,cost_of_living,coders right,false,"planned power cut: another civic problem, not prices"
+f81878203ab9,beijing,other,not_civic,governance,coders right,false,defence ministry on Taiwan arms sales: foreign affairs
+88c2367a3a1f,lviv,ukr,other_civic,cost_of_living,coders right,false,"wartime power cut schedule: another civic problem, not prices"
+9d288d4eb6fb,tokyo,eng,not_civic,governance,coders right,false,sports teams and entry rules
+694dc3eb00be,hong-kong,zho,not_civic,housing,coders right,true,newspaper's self-promotion; full text cites its housing coverage
+a5a0db35f28e,lviv,ukr,governance,safety,jev right,false,live feed page; headline is a police warning about markers on roofs
+32a5ea50d3b3,lviv,ukr,transport,governance,coders right,false,council moves a cable car station: the transport problem
+b78ff4d758ef,hong-kong,zho,economy,not_civic,coders right,false,page text empty; headline is stock market commentary
+b8e693be0658,beijing,other,economy,governance,both defensible,false,central fiscal transfers: budgets (governance) or public finances (economy)
+8888dbb63410,tokyo,eng,not_civic,governance,coders right,false,survey on world order: foreign affairs
+45e30e5fbb35,london,eng,governance,safety,jev right,false,"charity funds held by a rabbi, crime agency case; not an official"
+16ff673f237b,tokyo,eng,not_civic,economy,coders right,false,AI voice technology for performers: industry news
+484095767b31,tunis,fra,not_civic,governance,coders right,false,"outlet home page, not an article"
+f7fc39351d0f,beijing,eng,not_civic,governance,coders right,false,foreign ministers on Gaza: foreign affairs
+ae41dca7a7a1,beijing,zho,governance,safety,both defensible,false,police campaign on online rumours: crime or state control
+ad7bcd856355,tokyo,eng,environment,governance,coders right,false,editorial on a reactor restart: environment hazard
+f53bc8618b60,london,other,not_civic,health,coders right,false,monarch's illness: celebrity news
+2fe9d022e7cc,sao-paulo,por,safety,transport,both defensible,false,court case after a drunk-driving death: crash or crime
+2f81b21756cf,beijing,eng,not_civic,other_civic,coders right,false,diplomacy between China and the US
+67a80210b492,tokyo,jpn,not_civic,environment,both defensible,false,tsunami memorial storytellers
+df864d3fdda3,tunis,fra,other_civic,not_civic,jev right,false,"heritage piece on show, no problem described"
+9517a4aeba65,tokyo,eng,not_civic,other_civic,coders right,false,expired article notice
+582f61dd78b2,beijing,eng,not_civic,other_civic,coders right,false,opinion on Western media
+af1398bc2ac8,hong-kong,eng,other_civic,safety,both defensible,false,payment system safeguards after fraud: scams (safety) or payment failure
+3746058d7e28,sao-paulo,por,not_civic,other_civic,coders right,false,museum reopening promotion: event
+41d353d358e4,beijing,eng,transport,not_civic,coders right,false,freight rate index; economy would fit better than either
