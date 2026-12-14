@@ -71,6 +71,8 @@ months are missing data, not months without searches.
 - A set's own one-set request can read above zero before requests A and B do (ten cities in the
   staged downloads). It counts (Cayden, 2026-12-14, "Count every download of the area"): the
   series starts there, and the months requests A and B read zero after it are zero months.
+  Such a download is held to the city's area and months: the build stops when it names another
+  area than requests A and B, or reads above zero only outside the months they cover.
 - A download is read only as Trends writes one: every row a month, given once, and every cell
   "<1" or a whole number from 0 to 100. Anything else stops the raw check and the build, because
   one cell can move a start month.
@@ -104,8 +106,8 @@ every download, staged or not. On the pulls branch, where the build no longer re
 download, each round is checked by `raw_problems` instead (the test
 `test_the_raw_folder_is_sound`): a row marked ok must name a file that is there, matches its
 hash and reads as its job's request, its path is written the one plain way (`job/file.csv`), a
-job's downloads all name one area, no file is in the folder without a row, and the staging
-point is not later than the newest download.
+job's downloads all name one area and so do all the requests of one area, no file is in the
+folder without a row, and the staging point is not later than the newest download.
 
 ### Each set's own index
 

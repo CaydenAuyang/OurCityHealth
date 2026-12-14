@@ -402,6 +402,39 @@ No other city's start month, term sets or figures change. No city fails the five
 
 **In the files.** `method.start.rule` says the start month reads the area's shared requests and each term set's own request. Every one-set download of the area up to the staging point is listed in the file's `provenance.inputs`, one download being enough to count. For Hong Kong and New York the study's requests A, B and C and their staged one-set downloads are read; both still start in January 2004.
 
+### 2026-12-14: What the break pass changed in counting every download
+
+The thread that put the card to Cayden did none of this build and went through it (`ccecc0ed`, then `88d42d7e`). The amended rule and every gate value are as committed: no start month, threshold or published figure changed in this pass.
+
+**The order holds.** GitHub's record of the branch shows the rule commit (`ccecc0ed`: this file and the comment in `gates.yml`, nothing else) pushed alone at 18:17 UTC and the build 16 minutes later.
+
+**The count holds.** Recounted from the raw downloads with the separate code of the first pass, now reading every download of an area: all 121 staged cities agree with the build in their start month, in each term set's share of zero months and in which sets pass. Search is shown for 91 cities, from 74; 17 gain it and none loses it; 548 term sets, from 464; 141 cities have a page, from 125. The ten start months that moved are the ten in the table above. Against the head the first pass checked, only two published files change in their figures, Damascus and Macau: each gains its earlier months, none of them with a share, and every month they had before reads as it did. Ulaanbaatar's two files are gone and no page links to the city. Alignment is unchanged.
+
+**Two things changed.**
+
+- **A set's own download is held to the city's area.** The shared requests of a city must all name one area or the build stops. A set's own request was not checked that way, and it now decides where a series starts: a download that named another area moved the city's start month, and the raw check passed it. The build now stops when a set's own download names another area than the shared requests, and the raw check names an area whose requests' downloads name different areas, so a round on the pulls branch shows it the day the download is made.
+- **A reading after the last month the shared requests cover stops the build by name.** With nothing above zero before it, it stopped the build with `KeyError: 'economy'`. It now stops like a reading before their first month does, with the city and the month named.
+
+On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw check finds nothing and all 121 cities build to the same bytes with and without these two changes.
+
+**Two corrections to what the card and the rule entry say.**
+
+- The rule entry gives the reason on the card as Cayden's reason. He chose the option; the reason printed under it was the break pass's recommendation.
+- That reason said counting a set's own download "errs toward hiding". It does today and almost always: an earlier start adds months that the shared requests read as zero. But it can also show a city. The five-year check counts from the start month, so a start that moves a little earlier can turn 59 months into 60 while adding too few zero months to cross the 10% line. One of this build's tests is that case, and run here it shows a city that was hidden. No city is near it: the shortest series is 125 months.
+
+**The next staging, run here as a trial.** Staging every download pulled up to 17:50 UTC on 2026-12-14 under the amended rule moves ten start months (Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Gaziantep, Harare, Kinshasa, Van) and hides one city, Bangui (start July 2014 to October 2010): 90 cities shown, 16 gaining. The separate recount agrees with that trial for all 121 cities. Nothing was staged; the staging pull request will say what the downloads show then.
+
+**Tried and left as it is.**
+
+- A set's own download with one month more than the shared requests (pulled a month later) is read: the city's months stay those of the shared requests and its start month stays where it was.
+- An area that reads above zero only in a set's own download gets a start month there, every set reads zero in every month from it, and nothing is shown.
+- A set's own download made after the staging point does not move a start month until it is staged, and `search stage` then says so.
+
+**Still open.**
+
+- Hong Kong's and New York's own downloads are not held to an area by the study's build, which has no area label to compare them with. They cannot move those cities' start month (it has to be January 2004 or the build stops), but a mislabeled one could give a set its index. The raw check now compares them with each other.
+- Macau shows its one set at 9.9%, and four other cities show a set at 9.8% (El Paso, Kyiv, Moscow, Zagreb). One more zero month in a later download hides such a set.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
