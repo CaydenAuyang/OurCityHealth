@@ -632,7 +632,8 @@ def render(rep: Mapping) -> str:  # noqa: PLR0912, PLR0915
                 "",
                 "The 50 items read in step 1 (in sample): how many get the label the reading "
                 "judged right (coders' where coders right, the pilot's where Jev right, either "
-                "where both defensible):",
+                "where both defensible). The 50 were drawn where the pilot's run B and the "
+                "coders disagree, so B gets none of the coders-right items by construction:",
                 "",
             ]
             for n in names:

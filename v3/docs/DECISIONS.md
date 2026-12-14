@@ -2090,6 +2090,16 @@ Cayden approved one more round, capped at $0.50 from the existing TypeSafe balan
 
 **Limits, stated before the result.** The v2 lines were written after reading step 3's disagreements on the same items they are compared on, so any gain is measured in sample and is an upper bound. The 50-item check is in sample too. No coded items outside the pilot exist to test on without new coder spend.
 
+### 2026-12-14: Round 2 result, in short
+
+- **Spend.** T4 answered all 3,687 readable items, none unusable, for $0.37 of the $0.50 (the tuning's total is now $1.18 of its approved $1.30; TypeSafe balance about $1.04 if nothing else used it). No panel money.
+- **Per issue, against the coders' majority** (3,493 items, the 50 read left out). Overall agreement: B 79.9%, T1 80.2%, T3 80.2%, T4 81.4%. Government conduct kappa 0.66 (B), 0.58 (T3), 0.68 (T4); economy 0.63, 0.68, 0.69. Jev's government count is 262 against the coders' 315 (B 458, T3 185); economy 379 against 278 (B 229, T3 438); everyday prices 109 against 125. The other seven issues moved by 0.02 or less from T3. At a top probability of 0.8 or more: 64.5% of items, agreement 93.8%; below, 58.7%.
+- **Cities passing the nine-issue line, kappa alone:** B 2, T1 3, T3 3, T4 5 (New York, Lviv, Ciudad Juárez, Beijing, São Paulo). With the about-city line: 1, 2, 2, 4 (Juárez misses on about-city). Still failing under T4: London (economy 0.54, everyday prices 0.43), Hong Kong Chinese (government 0.47, economy 0.61 just under), Tunis (English has no issue with 10 reference items; French everyday prices 0.00, education 0.53), Saint Petersburg (economy 0.24), Tokyo (English everyday prices 0.47, Japanese government 0.58).
+- **The 50 read items** (in sample): T1 and T3 give the judged-right label on 41, T4 on 40. B gets 17, but the 50 were drawn where B and the coders disagree, so B cannot score on the coders-right items.
+- **Best version by the rule:** T4 (most cities passing on kappa alone).
+- **Step 4 for T4:** active sampling needs 2,019 reference items against 2,100 random and costs more at every split rate ($155 against $136 at 25%). It still does not pay on this design.
+- **How much to trust it.** The v2 lines were written after reading these same disagreements, so the gain is in sample and an upper bound. Each judged issue has 10 to 33 reference items in a group, so one or two items move a kappa by about 0.05 to 0.10; Beijing's Chinese housing (0.67), São Paulo's economy (0.66) and education (0.69) pass with little room, and Hong Kong's Chinese economy (0.606) fails just under the line. Nothing is published and no gate moves.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.

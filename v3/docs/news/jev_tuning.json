@@ -363,8 +363,9 @@
   "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 3 rule",
   "runs": {
    "B": "pilot questions, full text up to 1,000 words (2026-12-13)",
-   "T1": "tuned questions, 1000 words",
-   "T3": "tuned questions, 300 words"
+   "T1": "tuned questions v1, 1000 words",
+   "T3": "tuned questions v1, 300 words",
+   "T4": "tuned questions v2, 300 words"
   },
   "counts": {
    "not_answered_in_every_run": 893,
@@ -525,6 +526,57 @@
       "jev": 185
      }
     }
+   },
+   "T4": {
+    "items": 3493,
+    "agreement": 0.8136,
+    "issues": {
+     "safety": {
+      "kappa": 0.8385,
+      "coders": 214,
+      "jev": 229
+     },
+     "economy": {
+      "kappa": 0.6899,
+      "coders": 278,
+      "jev": 379
+     },
+     "housing": {
+      "kappa": 0.8757,
+      "coders": 191,
+      "jev": 174
+     },
+     "transport": {
+      "kappa": 0.8998,
+      "coders": 214,
+      "jev": 234
+     },
+     "environment": {
+      "kappa": 0.8322,
+      "coders": 213,
+      "jev": 219
+     },
+     "health": {
+      "kappa": 0.9068,
+      "coders": 251,
+      "jev": 283
+     },
+     "education": {
+      "kappa": 0.7587,
+      "coders": 122,
+      "jev": 105
+     },
+     "cost_of_living": {
+      "kappa": 0.7701,
+      "coders": 125,
+      "jev": 109
+     },
+     "governance": {
+      "kappa": 0.6848,
+      "coders": 315,
+      "jev": 262
+     }
+    }
    }
   },
   "confidence": {
@@ -551,6 +603,14 @@
     "share_at_or_above": 0.6705,
     "agreement_at_or_above": 0.9137,
     "agreement_below": 0.5752
+   },
+   "T4": {
+    "threshold": 0.8,
+    "items": 3493,
+    "no_probability": 0,
+    "share_at_or_above": 0.645,
+    "agreement_at_or_above": 0.9383,
+    "agreement_below": 0.5871
    }
   },
   "cities_passing": {
@@ -565,6 +625,10 @@
    "T3": {
     "kappa_only": 3,
     "with_about_city": 2
+   },
+   "T4": {
+    "kappa_only": 5,
+    "with_about_city": 4
    }
   },
   "cities": {
@@ -578,6 +642,10 @@
      "passes_with_about": true
     },
     "T3": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "T4": {
      "passes_kappa": true,
      "passes_with_about": true
     },
@@ -690,6 +758,41 @@
        "about_city_agreement": 0.9587,
        "passes_with_about": true
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8405,
+         "coders": 18
+        },
+        "economy": {
+         "kappa": 0.7035,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.8444,
+         "coders": 18
+        },
+        "transport": {
+         "kappa": 0.8551,
+         "coders": 20
+        },
+        "environment": {
+         "kappa": 0.9239,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9396,
+         "coders": 22
+        },
+        "governance": {
+         "kappa": 0.7677,
+         "coders": 23
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9541,
+       "passes_with_about": true
+      },
       "decides": true
      }
     }
@@ -704,6 +807,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": false,
      "passes_with_about": false
     },
@@ -821,6 +928,45 @@
         },
         "governance": {
          "kappa": 0.7776,
+         "coders": 19
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.81,
+       "passes_with_about": false
+      },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8999,
+         "coders": 22
+        },
+        "economy": {
+         "kappa": 0.5384,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.7764,
+         "coders": 17
+        },
+        "transport": {
+         "kappa": 0.8619,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7803,
+         "coders": 12
+        },
+        "health": {
+         "kappa": 0.9207,
+         "coders": 16
+        },
+        "cost_of_living": {
+         "kappa": 0.4346,
+         "coders": 16
+        },
+        "governance": {
+         "kappa": 0.7434,
          "coders": 19
         }
        },
@@ -962,6 +1108,49 @@
        "about_city_agreement": 0.8731,
        "passes_with_about": true
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.917,
+         "coders": 23
+        },
+        "economy": {
+         "kappa": 0.8328,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.868,
+         "coders": 20
+        },
+        "transport": {
+         "kappa": 0.84,
+         "coders": 28
+        },
+        "environment": {
+         "kappa": 0.9261,
+         "coders": 21
+        },
+        "health": {
+         "kappa": 0.9733,
+         "coders": 19
+        },
+        "education": {
+         "kappa": 0.8563,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.7479,
+         "coders": 14
+        },
+        "governance": {
+         "kappa": 0.7346,
+         "coders": 14
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8808,
+       "passes_with_about": true
+      },
       "decides": false
      }
     }
@@ -976,6 +1165,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": false,
      "passes_with_about": false
     },
@@ -1100,6 +1293,45 @@
        "about_city_agreement": 0.957,
        "passes_with_about": true
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8408,
+         "coders": 14
+        },
+        "economy": {
+         "kappa": 0.8841,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 1.0,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.9377,
+         "coders": 15
+        },
+        "environment": {
+         "kappa": 0.9095,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8896,
+         "coders": 27
+        },
+        "education": {
+         "kappa": 0.9908,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.901,
+         "coders": 16
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.957,
+       "passes_with_about": true
+      },
       "decides": true
      },
      "zho": {
@@ -1186,6 +1418,33 @@
        "about_city_agreement": 0.9263,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6057,
+         "coders": 14
+        },
+        "housing": {
+         "kappa": 0.9196,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9371,
+         "coders": 19
+        },
+        "governance": {
+         "kappa": 0.469,
+         "coders": 24
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9211,
+       "passes_with_about": false
+      },
       "decides": true
      }
     }
@@ -1200,6 +1459,10 @@
      "passes_with_about": true
     },
     "T3": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "T4": {
      "passes_kappa": true,
      "passes_with_about": true
     },
@@ -1312,6 +1575,41 @@
        "about_city_agreement": 0.8676,
        "passes_with_about": true
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8455,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.7683,
+         "coders": 10
+        },
+        "transport": {
+         "kappa": 0.9227,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.7484,
+         "coders": 18
+        },
+        "health": {
+         "kappa": 0.9219,
+         "coders": 23
+        },
+        "education": {
+         "kappa": 0.7557,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.8858,
+         "coders": 22
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8627,
+       "passes_with_about": true
+      },
       "decides": true
      }
     }
@@ -1326,6 +1624,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": false,
      "passes_with_about": false
     },
@@ -1346,6 +1648,12 @@
        "passes_with_about": false
       },
       "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.5333,
+       "passes_with_about": false
+      },
+      "T4": {
        "issues_judged": {},
        "passes_kappa": false,
        "about_city_agreement": 0.5333,
@@ -1473,6 +1781,45 @@
        "about_city_agreement": 0.5339,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8361,
+         "coders": 17
+        },
+        "economy": {
+         "kappa": 0.8685,
+         "coders": 19
+        },
+        "transport": {
+         "kappa": 0.9924,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 1.0,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9931,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.5257,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.0,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7261,
+         "coders": 32
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.5179,
+       "passes_with_about": false
+      },
       "decides": true
      }
     }
@@ -1487,6 +1834,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": false,
      "passes_with_about": false
     },
@@ -1623,6 +1974,49 @@
        "about_city_agreement": 0.9144,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9072,
+         "coders": 24
+        },
+        "economy": {
+         "kappa": 0.2364,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 0.6637,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9861,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7392,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8879,
+         "coders": 12
+        },
+        "education": {
+         "kappa": 0.7552,
+         "coders": 10
+        },
+        "cost_of_living": {
+         "kappa": 0.7505,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.6378,
+         "coders": 15
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9144,
+       "passes_with_about": false
+      },
       "decides": true
      }
     }
@@ -1637,6 +2031,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": true,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": true,
      "passes_with_about": false
     },
@@ -1657,6 +2055,12 @@
        "passes_with_about": false
       },
       "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.3333,
+       "passes_with_about": false
+      },
+      "T4": {
        "issues_judged": {},
        "passes_kappa": false,
        "about_city_agreement": 0.3333,
@@ -1748,6 +2152,33 @@
        "about_city_agreement": 0.8455,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9996,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9836,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.8205,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.996,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.7301,
+         "coders": 15
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8455,
+       "passes_with_about": false
+      },
       "decides": true
      }
     }
@@ -1764,6 +2195,10 @@
     "T3": {
      "passes_kappa": false,
      "passes_with_about": false
+    },
+    "T4": {
+     "passes_kappa": true,
+     "passes_with_about": true
     },
     "groups": {
      "eng": {
@@ -1850,6 +2285,33 @@
        "about_city_agreement": 0.9404,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.8614,
+         "coders": 33
+        },
+        "housing": {
+         "kappa": 0.9003,
+         "coders": 14
+        },
+        "environment": {
+         "kappa": 0.7934,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.8733,
+         "coders": 12
+        },
+        "governance": {
+         "kappa": 0.8371,
+         "coders": 25
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9447,
+       "passes_with_about": true
+      },
       "decides": true
      },
      "other": {
@@ -1934,6 +2396,33 @@
        },
        "passes_kappa": false,
        "about_city_agreement": 0.9476,
+       "passes_with_about": false
+      },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6967,
+         "coders": 31
+        },
+        "transport": {
+         "kappa": 0.8175,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.9142,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 1.0,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.571,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.952,
        "passes_with_about": false
       },
       "decides": false
@@ -2022,6 +2511,33 @@
        "about_city_agreement": 0.9078,
        "passes_with_about": true
       },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.7708,
+         "coders": 19
+        },
+        "housing": {
+         "kappa": 0.6671,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.8682,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9791,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7868,
+         "coders": 17
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9032,
+       "passes_with_about": true
+      },
       "decides": true
      }
     }
@@ -2038,6 +2554,10 @@
     "T3": {
      "passes_kappa": false,
      "passes_with_about": false
+    },
+    "T4": {
+     "passes_kappa": true,
+     "passes_with_about": true
     },
     "groups": {
      "other": {
@@ -2056,6 +2576,12 @@
        "passes_with_about": false
       },
       "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.6667,
+       "passes_with_about": false
+      },
+      "T4": {
        "issues_judged": {},
        "passes_kappa": false,
        "about_city_agreement": 0.6667,
@@ -2195,6 +2721,49 @@
        "about_city_agreement": 0.8395,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.7756,
+         "coders": 21
+        },
+        "economy": {
+         "kappa": 0.6597,
+         "coders": 20
+        },
+        "housing": {
+         "kappa": 0.9158,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9417,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.8576,
+         "coders": 23
+        },
+        "health": {
+         "kappa": 0.94,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.685,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.9133,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.8179,
+         "coders": 25
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8354,
+       "passes_with_about": true
+      },
       "decides": true
      }
     }
@@ -2209,6 +2778,10 @@
      "passes_with_about": false
     },
     "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T4": {
      "passes_kappa": false,
      "passes_with_about": false
     },
@@ -2321,6 +2894,41 @@
        "about_city_agreement": 0.6718,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.734,
+         "coders": 24
+        },
+        "housing": {
+         "kappa": 0.887,
+         "coders": 13
+        },
+        "transport": {
+         "kappa": 0.9214,
+         "coders": 12
+        },
+        "environment": {
+         "kappa": 0.9229,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9521,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.4703,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.8237,
+         "coders": 27
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.6757,
+       "passes_with_about": false
+      },
       "decides": true
      },
      "jpn": {
@@ -2383,289 +2991,349 @@
        "about_city_agreement": 0.7738,
        "passes_with_about": false
       },
+      "T4": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.7412,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9145,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.5841,
+         "coders": 13
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.7619,
+       "passes_with_about": false
+      },
       "decides": true
      }
     }
    }
   },
-  "best": "T3"
+  "best": "T4",
+  "reading_check": {
+   "B": {
+    "items": 50,
+    "right": 17,
+    "by_verdict": {
+     "jev right": 5,
+     "coders right": 0,
+     "both defensible": 12
+    },
+    "unanswered": 0
+   },
+   "T1": {
+    "items": 50,
+    "right": 41,
+    "by_verdict": {
+     "jev right": 5,
+     "coders right": 25,
+     "both defensible": 11
+    },
+    "unanswered": 0
+   },
+   "T3": {
+    "items": 50,
+    "right": 41,
+    "by_verdict": {
+     "jev right": 5,
+     "coders right": 25,
+     "both defensible": 11
+    },
+    "unanswered": 0
+   },
+   "T4": {
+    "items": 50,
+    "right": 40,
+    "by_verdict": {
+     "jev right": 5,
+     "coders right": 24,
+     "both defensible": 11
+    },
+    "unanswered": 0
+   }
+  }
  },
  "active_sampling_price": {
   "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 4 rule",
-  "version": "T3",
+  "version": "T4",
   "band_edges": [0.5, 0.7, 0.8, 0.9],
-  "band_disagreement_rates": [0.5699, 0.4051, 0.3333, 0.193, 0.0622],
+  "band_disagreement_rates": [0.585, 0.3886, 0.2741, 0.1682, 0.0359],
   "groups": [
    {
     "items": 220,
     "variance_ratio_by_issue": {
-     "safety": 0.7046,
-     "economy": 0.6457,
-     "housing": 0.6819,
-     "transport": 0.7625,
-     "environment": 0.6962,
-     "health": 0.6224,
-     "education": 0.6103,
-     "cost_of_living": 0.6893,
-     "governance": 0.6936
+     "safety": 0.7061,
+     "economy": 0.5609,
+     "housing": 0.6474,
+     "transport": 0.7405,
+     "environment": 0.5613,
+     "health": 0.6402,
+     "education": 0.5589,
+     "cost_of_living": 0.5567,
+     "governance": 0.6244
     },
     "worst_issue": "transport",
-    "active_n": 115,
+    "active_n": 112,
     "coders_split_share_random": 0.1883,
-    "coders_split_ratio_active": 1.2928,
+    "coders_split_ratio_active": 1.4353,
     "city": "new-york",
     "language_group": "eng"
    },
    {
     "items": 234,
     "variance_ratio_by_issue": {
-     "safety": 0.6972,
-     "economy": 0.6722,
-     "housing": 0.5879,
-     "transport": 0.6635,
-     "environment": 0.6407,
-     "health": 0.8256,
-     "education": 0.653,
-     "cost_of_living": 0.6429,
-     "governance": 0.6335
+     "safety": 0.5906,
+     "economy": 0.5746,
+     "housing": 0.4921,
+     "transport": 0.6179,
+     "environment": 0.583,
+     "health": 0.8627,
+     "education": 0.6367,
+     "cost_of_living": 0.4936,
+     "governance": 0.5892
     },
     "worst_issue": "health",
-    "active_n": 124,
+    "active_n": 130,
     "coders_split_share_random": 0.2985,
-    "coders_split_ratio_active": 1.2544,
+    "coders_split_ratio_active": 1.316,
     "city": "london",
     "language_group": "eng"
    },
    {
     "items": 256,
     "variance_ratio_by_issue": {
-     "safety": 0.6753,
-     "economy": 0.725,
-     "transport": 0.6468,
-     "environment": 0.6998,
-     "health": 0.9833,
-     "education": 0.7038,
-     "cost_of_living": 0.5567,
-     "governance": 0.9559
+     "safety": 0.6083,
+     "economy": 0.5402,
+     "transport": 0.5867,
+     "environment": 0.659,
+     "health": 1.0178,
+     "education": 0.6832,
+     "governance": 0.7087
     },
     "worst_issue": "health",
-    "active_n": 148,
+    "active_n": 153,
     "coders_split_share_random": 0.2375,
-    "coders_split_ratio_active": 1.269,
+    "coders_split_ratio_active": 1.4126,
     "city": "hong-kong",
     "language_group": "eng"
    },
    {
     "items": 192,
     "variance_ratio_by_issue": {
-     "safety": 0.6654,
-     "economy": 0.8127,
-     "housing": 0.8905,
-     "environment": 1.0568,
-     "health": 0.5846,
-     "education": 0.8116,
-     "cost_of_living": 0.5885,
-     "governance": 0.7653
+     "safety": 0.8595,
+     "economy": 0.7798,
+     "housing": 0.6434,
+     "environment": 1.0044,
+     "health": 0.5049,
+     "education": 0.8095,
+     "cost_of_living": 0.9479,
+     "governance": 0.7766
     },
     "worst_issue": "environment",
-    "active_n": 159,
+    "active_n": 151,
     "coders_split_share_random": 0.3179,
-    "coders_split_ratio_active": 1.2644,
+    "coders_split_ratio_active": 1.3698,
     "city": "hong-kong",
     "language_group": "zho"
    },
    {
     "items": 206,
     "variance_ratio_by_issue": {
-     "safety": 0.7428,
-     "economy": 0.7119,
-     "housing": 0.6782,
-     "transport": 0.6821,
-     "environment": 0.8442,
-     "health": 0.6968,
-     "education": 0.606,
-     "cost_of_living": 1.0009,
-     "governance": 0.8879
+     "safety": 0.6151,
+     "economy": 0.5231,
+     "housing": 0.6332,
+     "transport": 0.5898,
+     "environment": 0.7308,
+     "health": 0.9269,
+     "education": 0.5443,
+     "cost_of_living": 1.0617,
+     "governance": 0.6022
     },
     "worst_issue": "cost_of_living",
-    "active_n": 151,
+    "active_n": 160,
     "coders_split_share_random": 0.3754,
-    "coders_split_ratio_active": 1.1173,
+    "coders_split_ratio_active": 1.1673,
     "city": "lviv",
     "language_group": "ukr"
    },
    {
     "items": 15,
     "variance_ratio_by_issue": {
-     "economy": 0.7755
+     "economy": 0.6969
     },
     "worst_issue": "economy",
-    "active_n": 117,
+    "active_n": 105,
     "coders_split_share_random": 0.563,
-    "coders_split_ratio_active": 1.2468,
+    "coders_split_ratio_active": 1.259,
     "city": "tunis",
     "language_group": "eng"
    },
    {
     "items": 262,
     "variance_ratio_by_issue": {
-     "safety": 0.6273,
-     "economy": 0.6449,
-     "housing": 1.2426,
-     "transport": 0.6773,
-     "environment": 0.874,
-     "health": 1.4279,
-     "education": 1.029,
-     "cost_of_living": 0.5834,
-     "governance": 0.8266
+     "safety": 0.5642,
+     "economy": 0.6478,
+     "housing": 1.353,
+     "transport": 0.5067,
+     "environment": 1.1078,
+     "health": 0.8688,
+     "education": 1.0467,
+     "cost_of_living": 0.5067,
+     "governance": 0.7958
     },
-    "worst_issue": "health",
-    "active_n": 215,
+    "worst_issue": "housing",
+    "active_n": 203,
     "coders_split_share_random": 0.2531,
-    "coders_split_ratio_active": 1.0623,
+    "coders_split_ratio_active": 1.1132,
     "city": "tunis",
     "language_group": "fra"
    },
    {
     "items": 225,
     "variance_ratio_by_issue": {
-     "safety": 0.7,
-     "economy": 0.8414,
-     "housing": 0.7145,
-     "transport": 0.6451,
-     "environment": 0.7647,
-     "health": 0.7341,
-     "education": 0.8749,
-     "cost_of_living": 0.7009,
-     "governance": 0.8961
+     "safety": 0.7427,
+     "economy": 0.6514,
+     "housing": 0.7155,
+     "transport": 0.66,
+     "environment": 0.7497,
+     "health": 0.7651,
+     "education": 0.8692,
+     "cost_of_living": 0.5821,
+     "governance": 0.6309
     },
-    "worst_issue": "governance",
-    "active_n": 135,
+    "worst_issue": "education",
+    "active_n": 131,
     "coders_split_share_random": 0.4122,
-    "coders_split_ratio_active": 1.2003,
+    "coders_split_ratio_active": 1.2315,
     "city": "saint-petersburg",
     "language_group": "rus"
    },
    {
     "items": 124,
     "variance_ratio_by_issue": {
-     "safety": 0.6238,
-     "economy": 0.8179,
-     "housing": 0.6688,
-     "transport": 0.5364,
-     "environment": 0.7142,
-     "health": 0.679,
-     "education": 0.6173,
-     "cost_of_living": 0.6238,
-     "governance": 0.6686
+     "safety": 0.6069,
+     "economy": 0.6424,
+     "housing": 0.6569,
+     "transport": 0.6069,
+     "environment": 0.6648,
+     "health": 0.6069,
+     "education": 0.6069,
+     "cost_of_living": 0.7063,
+     "governance": 0.5415
     },
-    "worst_issue": "economy",
-    "active_n": 123,
+    "worst_issue": "cost_of_living",
+    "active_n": 106,
     "coders_split_share_random": 0.2052,
-    "coders_split_ratio_active": 1.4158,
+    "coders_split_ratio_active": 1.4243,
     "city": "ciudad-juarez",
     "language_group": "spa"
    },
    {
     "items": 240,
     "variance_ratio_by_issue": {
-     "safety": 1.052,
-     "economy": 0.8395,
-     "housing": 0.8689,
-     "transport": 0.713,
-     "environment": 0.6011,
-     "health": 0.7279,
-     "education": 0.6768,
-     "cost_of_living": 0.685,
-     "governance": 1.3057
+     "safety": 0.6662,
+     "economy": 0.7413,
+     "housing": 0.7487,
+     "transport": 0.6072,
+     "environment": 0.7006,
+     "health": 0.8152,
+     "education": 0.7251,
+     "cost_of_living": 1.2044,
+     "governance": 0.7335
     },
-    "worst_issue": "governance",
-    "active_n": 196,
+    "worst_issue": "cost_of_living",
+    "active_n": 181,
     "coders_split_share_random": 0.4837,
-    "coders_split_ratio_active": 1.0897,
+    "coders_split_ratio_active": 1.1605,
     "city": "beijing",
     "language_group": "eng"
    },
    {
     "items": 218,
     "variance_ratio_by_issue": {
-     "safety": 0.7266,
-     "economy": 0.8511,
-     "housing": 0.7135,
-     "transport": 0.7177,
-     "environment": 0.8578,
-     "health": 0.7601,
-     "education": 0.6995,
-     "cost_of_living": 0.6662,
-     "governance": 1.0252
+     "safety": 0.7066,
+     "economy": 0.639,
+     "housing": 0.7806,
+     "transport": 0.6862,
+     "environment": 0.729,
+     "health": 0.6862,
+     "education": 0.6862,
+     "cost_of_living": 0.6161,
+     "governance": 0.7245
     },
-    "worst_issue": "governance",
-    "active_n": 154,
+    "worst_issue": "housing",
+    "active_n": 118,
     "coders_split_share_random": 0.4427,
-    "coders_split_ratio_active": 1.139,
+    "coders_split_ratio_active": 1.2179,
     "city": "beijing",
     "language_group": "zho"
    },
    {
     "items": 260,
     "variance_ratio_by_issue": {
-     "safety": 0.7912,
-     "economy": 0.8023,
-     "housing": 0.8777,
-     "transport": 0.5512,
-     "environment": 0.7023,
-     "health": 0.7777,
-     "education": 0.7007,
-     "cost_of_living": 0.6017,
-     "governance": 0.7814
+     "safety": 0.7669,
+     "economy": 0.8176,
+     "housing": 0.5703,
+     "transport": 0.498,
+     "environment": 0.6674,
+     "health": 0.7762,
+     "education": 0.7972,
+     "cost_of_living": 0.5492,
+     "governance": 0.5819
     },
-    "worst_issue": "housing",
-    "active_n": 132,
+    "worst_issue": "economy",
+    "active_n": 123,
     "coders_split_share_random": 0.3075,
-    "coders_split_ratio_active": 1.254,
+    "coders_split_ratio_active": 1.4015,
     "city": "sao-paulo",
     "language_group": "por"
    },
    {
     "items": 270,
     "variance_ratio_by_issue": {
-     "safety": 0.6114,
-     "economy": 0.9688,
-     "housing": 0.9152,
-     "transport": 0.5454,
-     "environment": 0.6638,
-     "health": 0.5609,
-     "cost_of_living": 0.7382,
-     "governance": 1.1439
+     "economy": 0.7855,
+     "housing": 1.1592,
+     "transport": 0.5963,
+     "environment": 0.7741,
+     "health": 0.5261,
+     "education": 0.5193,
+     "cost_of_living": 0.9069,
+     "governance": 0.8433
     },
-    "worst_issue": "governance",
-    "active_n": 172,
+    "worst_issue": "housing",
+    "active_n": 174,
     "coders_split_share_random": 0.3238,
-    "coders_split_ratio_active": 1.0849,
+    "coders_split_ratio_active": 1.3835,
     "city": "tokyo",
     "language_group": "eng"
    },
    {
     "items": 264,
     "variance_ratio_by_issue": {
-     "economy": 0.8754,
-     "housing": 0.5824,
-     "transport": 0.6345,
-     "environment": 0.9927,
-     "health": 0.6987,
-     "education": 0.5814,
-     "governance": 0.6501
+     "economy": 0.548,
+     "transport": 0.6105,
+     "environment": 1.1403,
+     "health": 0.567,
+     "education": 0.5008,
+     "cost_of_living": 0.4346,
+     "governance": 0.6053
     },
     "worst_issue": "environment",
-    "active_n": 149,
+    "active_n": 172,
     "coders_split_share_random": 0.1765,
-    "coders_split_ratio_active": 1.4433,
+    "coders_split_ratio_active": 1.6923,
     "city": "tokyo",
     "language_group": "jpn"
    }
   ],
   "items_random": 2100,
-  "items_active": 2090,
+  "items_active": 2019,
   "usd": {
    "random": {
     "10%": 105.91,
@@ -2673,9 +3341,9 @@
     "50%": 210.74
    },
    "active": {
-    "10%": 109.75,
-    "25%": 150.79,
-    "50%": 241.41
+    "10%": 109.49,
+    "25%": 154.52,
+    "50%": 249.64
    }
   }
  }
