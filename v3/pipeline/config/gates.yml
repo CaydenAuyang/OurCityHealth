@@ -63,6 +63,19 @@ search:
   area_scopes_that_match: [city, metro]
   # A term set is sparse when it reads zero in more than this share of months.
   max_zero_month_share: 0.10
+  # Where the months are counted from (Cayden, 2026-12-14; written here and in DECISIONS.md,
+  # "The search line starts where Google's data for the area starts", before any city was
+  # counted under it). Google has no numbers for some areas in the early years: every term set
+  # reads zero in every month until its data for the area begins. Those months are missing
+  # data, not months without searches, and counting them as zeros hid every city of such an
+  # area. The start month is one rule for every area: the first month in which any of the
+  # area's term sets reads above zero in any download of its two shared requests. The search
+  # series begins at the start month, and the 10% line above applies, unchanged, to the months
+  # from the start month on. No start month is ever set by hand or by city.
+  start_month_rule: first_month_with_any_reading
+  # A city needs at least this many months of search data from its start month to the last
+  # month pulled (five years), or its search is not shown.
+  min_months_from_start: 60
   release_lag_months: 1
 
 alignment:

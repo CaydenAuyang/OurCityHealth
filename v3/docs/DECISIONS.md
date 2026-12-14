@@ -252,6 +252,28 @@ Still open:
 - The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
 - The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
 
+### 2026-12-14: The search line starts where Google's data for the area starts
+
+Cayden's decision (2026-12-14, 10:54 AM ET), with his two conditions. This entry and the two lines in `gates.yml` were committed before any city was counted under the rule. The counts are in the entry that follows it.
+
+**What was wrong.** A term set is sparse, and not shown, when it reads zero in more than 10% of months. The months were counted from January 2004 for every area. For some areas Google has no numbers at all in the early years: Seoul's nine term sets read zero in every month up to the middle of 2016 and never after. Those months are missing data, not months in which nobody searched. Counted as zeros, they put every term set of such a city far over the line (Seoul: 54.5% of months), so the whole city's search was hidden for a reason that has nothing to do with how its residents search.
+
+**The rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of its two shared requests (A and B). A cell shown as "<1" is a reading. The start month is the first month that has data. There is one start month per city, not one per request and not one per term set, because a share needs all nine sets in the same month. No start month is set by hand or by city. An area with no month with data has no start month and no search.
+2. **The series begins there.** Months before the start month are left out of the city's search file: shares, ratios, each set's own index and the facts computed from them.
+3. **The 10% line is unchanged.** A term set is still sparse when it reads zero (in at least one download) in more than 10% of months. The months counted are those from the start month on.
+4. **Five years.** A city needs at least 60 months from its start month to the last month pulled, both included, or its search is not shown. This is a check on the city, beside the area check.
+5. The same function gives the start month of the study's two cities with a matching area (Hong Kong, New York). A set's own index is still left out when its median is below 10, now over the months from the start month on.
+
+**Why the first month with any reading, and not a rule that asks for steady data.** It has nothing to choose: no length, no share, no number that could be set with a result in mind. A rule that starts the series where the data becomes steady needs someone to say how steady, and this rule was written by a thread that had already seen some results (below). The first reading is also the plainest meaning of "when Google has data for the area". It is the cautious choice: a city with one stray early reading years before its steady data starts at the stray reading, the empty years after it count as zeros, and the city stays hidden.
+
+**What was known when this was written.** Before the decision, to size it, this thread ran one rough count that let requests A and B each start at their own first reading: about 23 of the 49 hidden cities would have shown at least one term set, the Korean cities and most of Taiwan's among them. That count is not this rule (a share cannot start in different months for different sets) and is not used. From it the thread also knew that Seoul's data begins in mid-2016 and that Taipei's request B has a reading in 2006, ten years before request A's first. Under this rule Taipei therefore starts in 2006 and is expected to stay hidden. That was known and the rule was not bent for it.
+
+**What the pages must say** (Cayden): the city page, the methods page and the limits page say that a search line starts where Google's data for the area starts.
+
+Nothing else moves: the area rule, the 10% value, the staging point and every other gate are as they were. Every city is rebuilt.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
