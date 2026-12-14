@@ -9,7 +9,7 @@
 # Hong Kong news at 84.8% about the city fails the 85% rule, and stays failed. Change a value
 # only for a reason that holds without looking at which cities pass, and write that reason
 # in a comment beside the value.
-frozen: false
+frozen: true
 
 official:
   # Calibrated and frozen by Thread 4 on 2026-12-07, before any city beyond the three test

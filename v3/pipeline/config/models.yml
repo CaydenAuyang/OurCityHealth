@@ -104,7 +104,12 @@ roles:
     # Reasoning model: no temperature sent (the provider advises leaving it out).
     temperature: null
     price_per_mtok: {input: 3.00, output: 15.00, checked: "2026-12-13"}
-    max_output_tokens: 32000
+    # The model's own output limit (outputTokenLimit 65,536 from the provider's model list,
+    # read 2026-12-13; thinking counts as output). At Extra the trial's longest reply used
+    # 27,485 of the 32,000 first set here, and Gemini reads the hardest items in the
+    # tie-break design, so a reply cut off at a lower limit would turn a decidable item
+    # unclear. The worst case a spending line books per request grows with it.
+    max_output_tokens: 65536
     requests_per_minute: 60
   ref_c:
     family: family-c

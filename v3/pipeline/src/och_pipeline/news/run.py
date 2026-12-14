@@ -1401,6 +1401,12 @@ def add_parser(sub) -> None:
     p.add_argument("--tag", default="test", help="test (three test cities) or all")
     p.add_argument("--role", default=None)
     p.add_argument("--approved-usd", type=float, default=None)
+    p.add_argument(
+        "--line",
+        default=None,
+        help="panel-trial: the spending line in the private bucket that every machine on this "
+        "approval shares (lower-case letters, digits, '-')",
+    )
     p.add_argument("--max-usd", type=float, default=10.0)
     p.add_argument(
         "--cap-usd",
