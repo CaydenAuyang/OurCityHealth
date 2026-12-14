@@ -350,6 +350,23 @@ A thread that did none of the build went through pull request 80. The rule and e
 - The schema's month pattern is read by Python, where `\d` also matches the digits of other scripts. The downloads can no longer carry such a month; a hand-edited file still could. It is the same pattern every month in the contract uses, so it was left for one change across the contract.
 - Each of the 18 cities' start month is the earliest first reading among its four shared downloads. For 11 of them all four downloads agree on the month; for Macau, Mersin, Ulaanbaatar and Brazzaville the four differ by 13 months or more, so the start rests on one download.
 
+### 2026-12-14: The start month counts every download of the area
+
+Cayden's decision (2026-12-14, 1:16 PM ET), on the card the break pass put to him: "Count every download of the area". This entry and the comment in `gates.yml` were committed before any city was counted under the amended rule. The counts are in the entry that follows it.
+
+**What changes.** The start month was read from the two shared requests (A and B). The repository also holds, for the same area, each term set's own one-set request. For some areas a one-set download reads above zero in a month before the first reading of the shared requests: on its own scale a set shows searches that the five-set request rounds to zero. That is Google having data for the area, so it starts the series.
+
+**The amended rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of the area: its two shared requests and each term set's own one-set request. "<1" is a reading. Every such download at or before the staging point counts, with no minimum number of downloads: a one-set request with a single download counts, though one download is not yet enough to give that set its own index. For the study's cities every download the study made of the area counts (its requests A, B and C, the nine term sets' columns only), with the one-set downloads staged for Hong Kong and New York.
+2. Everything else is as committed in `ebc00f1c`. The series begins at the start month. A term set is sparse when it reads zero, in at least one download of its shared request, in more than 10% of the months from the start month on: a month that only a one-set download reads above zero is a zero month for every set that reads zero there in the shared requests. A city needs 60 months from its start month. No start month is set by hand or by city.
+
+**Why.** Cayden's reason for choosing it, as the card put it: a topic's own download is Google's data for the same area; counting it errs toward hiding; and it keeps the sentence on the page true, which names the month Google's data for the area starts. The start month can again only move earlier.
+
+**Why every download and not only a request with enough downloads for an index.** It is what "every download" says, and it leaves nothing to choose. The other reading (only one-set requests with two downloads 20 hours apart) would let a start month wait on the pull schedule. This was settled here, before the count, without knowing whether it changes any city.
+
+**What was known when this was written.** The break pass counted it once before putting the card to Cayden (previous entry): ten staged cities have a one-set reading before their start month; three of them show search (Damascus, Macau, Ulaanbaatar); Ulaanbaatar's one shown set would read zero in 11.9% of months, so it is expected to go back to hidden, 17 cities gaining search and not 18; and at the next staging Bangui is expected to be hidden the same way. Cayden had those figures on the card. This thread has not run the amended rule itself.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

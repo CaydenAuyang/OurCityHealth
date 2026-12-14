@@ -69,7 +69,10 @@ search:
   # reads zero in every month until its data for the area begins. Those months are missing
   # data, not months without searches, and counting them as zeros hid every city of such an
   # area. The start month is one rule for every area: the first month in which any of the
-  # area's term sets reads above zero in any download of its two shared requests. The search
+  # area's term sets reads above zero in any download of the area. Since Cayden's second
+  # decision of 2026-12-14 ("Count every download of the area"; DECISIONS.md, "The start month
+  # counts every download of the area", committed before any count under it) that is every
+  # download of its two shared requests and of each term set's own one-set request. The search
   # series begins at the start month, and the 10% line above applies, unchanged, to the months
   # from the start month on. No start month is ever set by hand or by city.
   start_month_rule: first_month_with_any_reading
