@@ -309,7 +309,17 @@ def request_body(
 def parse_reply(api: str, payload: Mapping) -> Reply:
     """One text reply, from a single request or from a batch's results. The token fields read
     as before (``int``); ``metered`` says whether they can be trusted to price the request
-    (see ``Reply``)."""
+    (see ``Reply``). A reply that is not the shape its API gives raises ``AttributeError``,
+    ``TypeError``, ``ValueError``, ``KeyError`` or ``IndexError``, as before."""
+    try:
+        return _parse_reply(api, payload)
+    except OverflowError as e:
+        # Python's JSON reader takes 1e999 and Infinity as numbers, and neither is a whole
+        # number of tokens.
+        raise ValueError("a token count in the reply is not a number") from e
+
+
+def _parse_reply(api: str, payload: Mapping) -> Reply:
     if api == "messages":
         text = "".join(b.get("text", "") for b in payload.get("content", []))
         u = payload.get("usage", {})
@@ -328,6 +338,12 @@ def parse_reply(api: str, payload: Mapping) -> Reply:
         out_tokens = int(u.get("candidatesTokenCount", 0)) + int(u.get("thoughtsTokenCount", 0))
         # Either output count can be left out (no visible text, or no thinking), not both.
         outs = [k for k in ("candidatesTokenCount", "thoughtsTokenCount") if k in u]
+        # The total is the prompt, the visible reply and the thinking. Where it says more
+        # was produced than the two output counts add up to (the thinking count left out of
+        # a reply that did think), the larger figure is the one billed.
+        total, prompt = _token_count(u, "totalTokenCount"), _token_count(u, "promptTokenCount")
+        if total is not None and prompt is not None:
+            out_tokens = max(out_tokens, total - prompt)
         return Reply(
             "".join(p.get("text", "") for p in parts),
             int(u.get("promptTokenCount", 0)),

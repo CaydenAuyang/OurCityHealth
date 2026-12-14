@@ -20,6 +20,9 @@ key in the request's headers to whatever address the reply names.
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
+import hashlib
 import json
 import os
 import re
@@ -29,6 +32,7 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from http.client import HTTPException
 from pathlib import Path
 
 from .coding import parse_array
@@ -36,6 +40,7 @@ from .models import (
     EFFORTS,
     ModelError,
     auth_headers,
+    checked_key,
     cost_usd,
     key_from_env,
     messages_body,
@@ -124,11 +129,17 @@ def _endpoint(cfg: Mapping) -> str:
 def _same_origin(url: str, endpoint: str) -> bool:
     """Whether ``url`` is on the endpoint's own scheme, host and port: the only place the
     key may go. A results address in a batch's status reply is the API's word, not ours."""
-    a, b = urllib.parse.urlsplit(str(url)), urllib.parse.urlsplit(endpoint)
+    url = str(url)
     try:
-        return (a.scheme, a.hostname, a.port) == (b.scheme, b.hostname, b.port)
-    except ValueError:  # a port that is not a number
+        a, b = urllib.parse.urlsplit(url), urllib.parse.urlsplit(endpoint)
+        same = (a.scheme, a.hostname, a.port) == (b.scheme, b.hostname, b.port)
+    except ValueError:  # a port that is not a number, a host that cannot be read
         return False
+    # The reader that checks an address here is not the one that sends the request, and the
+    # two can disagree about where a host ends when the address holds a "\", a name before
+    # an "@", a space or a line break. Only a plain address passes.
+    plain = re.fullmatch(r"[!-~]+", url) is not None and "\\" not in url and "@" not in a.netloc
+    return same and plain
 
 
 def batch_effort(cfg: Mapping, effort: str | None = None) -> str | None:
@@ -411,6 +422,17 @@ def plan_by_city(
 #   intent stays and ``submit_items`` refuses until someone settles it (``adopt_intent`` or
 #   ``drop_intent``).
 # - An item that is in an intent or in a batch not collected yet cannot be submitted again.
+# - One submit or settle at a time on a folder (a lock of the operating system, on this
+#   machine): a second run that starts while the first is between its check and its intent,
+#   or while its request file is still going up, is refused.
+# - "No batch was created" is concluded only from a batch list that was read whole and in a
+#   shape this code knows, and only ``INTENT_WAIT_S`` after the create request was last
+#   known to be on its way. Anything else leaves the intent for a person to settle.
+# - Only a refusal (a 4xx) of a create request says no batch exists. Any 5xx, a 408, a reply
+#   cut off or one that cannot be read leaves it open.
+# - A request's id carries a digest of its item's id, so a reply names its own item, and a
+#   reply that is not one of the batch's requests stops the collect (a batch adopted under
+#   the wrong id, say). A create reply naming a batch the folder already holds is not stored.
 # - Collected replies are written to ``results_<id>.jsonl`` in one step, then the batch is
 #   marked collected, so collecting twice writes the same file and adds nothing.
 # - The key goes only to the configured batch addresses, all of which must be https and on
@@ -439,7 +461,32 @@ _DONE = {
 INTENT_WAIT_S = 600.0
 _LIST_PAGES = 10
 _REF = re.compile(r"[0-9a-f]{32}")
-_NETWORK = (urllib.error.URLError, OSError)
+# A request that got no reply, or whose reply broke off: the connection failed, timed out,
+# or closed before the whole reply had arrived.
+_NETWORK = (urllib.error.URLError, OSError, HTTPException)
+LOCK = ".batch_items.lock"
+# What a results row holds by itself; a run's tag may not use these names.
+ROW_FIELDS = frozenset(
+    (
+        "item_id",
+        "role",
+        "effort",
+        "batch",
+        "ok",
+        "answered",
+        "reason",
+        "text",
+        "model_version",
+        "input_tokens",
+        "output_tokens",
+        "stop",
+        "metered",
+        "cache_write_tokens",
+        "cost_usd",
+        "matched_by",
+    )
+)
+_SECRET_HEADERS = ("x-api-key", "x-goog-api-key", "authorization")
 
 
 class Unsettled(ModelError):
@@ -452,6 +499,36 @@ def _json(body: bytes, what: str):
         return json.loads(body)
     except ValueError as e:
         raise ModelError(f"{what}: the reply is not JSON") from e
+
+
+def _shown(body: bytes, headers: Mapping) -> str:
+    """The start of an error reply for an error's text, with our key taken out first. A
+    gateway can answer an error with the request it received, headers included, and an
+    error's text ends up in a terminal, a log or a pull request."""
+    for name, value in headers.items():
+        if str(name).lower() in _SECRET_HEADERS:
+            for secret in {str(value), str(value).split()[-1]}:
+                if secret:
+                    body = body.replace(secret.encode("utf-8"), b"[key removed]")
+    return repr(body[:300])
+
+
+@contextlib.contextmanager
+def _one_run(work: Path):
+    """Hold the folder for one submit or settle. Two at once could each find that an item is
+    not waiting and each create a batch for it. The lock is the operating system's, so it
+    goes when the run does, however the run ends. It does not reach another machine working
+    on a copy of the folder: the shared spending line is what counts requests there."""
+    work.mkdir(parents=True, exist_ok=True)
+    with (work / LOCK).open("w") as fh:
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise ModelError(
+                f"another run is already submitting or settling batches in {work.name}; "
+                "nothing sent"
+            ) from None
+        yield
 
 
 def _address(cfg: Mapping, name: str, default: str | None = None, **parts: str) -> str:
@@ -515,7 +592,10 @@ def _checked_id(value: object, what: str) -> str:
 
 
 def _key(cfg: Mapping, key: str | None) -> str:
-    key = key if key is not None else key_from_env(cfg.get("key_env"))
+    if key is not None:
+        key = checked_key(key, "the key passed in")
+    else:
+        key = key_from_env(cfg.get("key_env"))
     if not key:
         raise ModelError(f"no key: set {cfg.get('key_env')} in the environment")
     return key
@@ -570,7 +650,11 @@ def item_requests(
 ) -> list[tuple[str, str, dict]]:
     """(custom id, item id, body) for each item. ``items`` are {"item_id", "system", "user"};
     the body is the one ``models.Client`` would send for the same role and effort. An item id
-    may appear once."""
+    may appear once.
+
+    The custom id is the item's place in the submit and a digest of its item id (25 letters,
+    digits and one '-', inside the strictest of the three APIs' rules). So a reply names its
+    own item: replies of another batch, read under this batch's name, match nothing."""
     _shape(cfg)
     eff = batch_effort(cfg, effort)
     seen: set[str] = set()
@@ -580,8 +664,15 @@ def item_requests(
         if not isinstance(iid, str) or not iid or iid in seen:
             raise ModelError(f"batch items: item id {str(iid)[:40]!r} is empty, not text or twice")
         seen.add(iid)
-        out.append((f"q{n:07d}", iid, request_body(cfg, it["system"], it["user"], effort=eff)))
+        out.append(
+            (request_id(n, iid), iid, request_body(cfg, it["system"], it["user"], effort=eff))
+        )
     return out
+
+
+def request_id(n: int, item_id: str) -> str:
+    """The id one item's request carries in a batch."""
+    return f"q{n:07d}-{hashlib.sha256(item_id.encode('utf-8')).hexdigest()[:16]}"
 
 
 # -- intents ----------
@@ -612,29 +703,59 @@ def waiting_item_ids(work: Path) -> set[str]:
 def _to_state(work: Path, intent: Mapping, batch_id: str, status: object) -> None:
     """The intent becomes the batch's state file. State first, then the intent goes: a stop in
     between leaves both, and ``settle_intents`` drops an intent whose batch has a state."""
-    state = {k: v for k, v in intent.items() if k != "written"}
+    path = _state_path(work, batch_id)
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")).get("ref") != intent["ref"]:
+        # An id comes from a reply. Storing this one would overwrite another batch's state:
+        # its items would stop waiting and its replies would never be collected.
+        raise ModelError(
+            f"the folder already holds a batch with the id {batch_id!r}, created for other "
+            "items; not stored"
+        )
+    state = {k: v for k, v in intent.items() if k not in ("written", "sent_s", "left_s")}
     state.update({"id": batch_id, "status": status, "collected": False})
-    _write(_state_path(work, batch_id), json.dumps(state))
+    _write(path, json.dumps(state))
     _intent_path(work, intent["ref"]).unlink(missing_ok=True)
+
+
+def _stamp(work: Path, intent: dict, name: str, t: float) -> None:
+    """Note on the intent when its create request went out (``sent_s``) or was given up on
+    (``left_s``). The wait before "no batch was created" may be concluded counts from the
+    latest of them: a request file can take longer to go up than the wait itself."""
+    intent[name] = t
+    _write(_intent_path(work, intent["ref"]), json.dumps(intent))
 
 
 def adopt_intent(work: Path, ref: str, batch_id: str) -> None:
     """Settle an intent by hand: the batch it was written for exists under ``batch_id``."""
     path = _intent_path(work, ref)
-    intent = json.loads(path.read_text(encoding="utf-8"))
-    _to_state(work, intent, _batch_id(str(intent.get("api")), batch_id, "adopt"), None)
+    with _one_run(work):
+        intent = json.loads(path.read_text(encoding="utf-8"))
+        _to_state(work, intent, _batch_id(str(intent.get("api")), batch_id, "adopt"), None)
 
 
 def drop_intent(work: Path, ref: str) -> None:
     """Settle an intent by hand: no batch was created for it, so its items are free again."""
-    _intent_path(work, ref).unlink()
+    path = _intent_path(work, ref)
+    with _one_run(work):
+        path.unlink()
 
 
-def _listed(cfg: Mapping, api: str, send: Send, headers: dict) -> list[tuple[str, str]]:
-    """(our reference, batch id) for the account's recent batches, newest pages first. Only
-    the two shapes whose batches can carry a reference of ours."""
+def _listed(
+    cfg: Mapping, api: str, send: Send, headers: dict
+) -> tuple[list[tuple[str, str]], bool]:
+    """(our reference, batch id) for the account's recent batches, and whether the list was
+    read to its end. Only the two shapes whose batches can carry a reference of ours.
+
+    "Not in the list" is what lets an intent be dropped and its items sent again, so a reply
+    this code cannot read is an error, never an empty list: the list call has only been seen
+    live on accounts with no batch in them."""
     out: list[tuple[str, str]] = []
     cursor = None
+    odd = ModelError(
+        "batch list: the reply is not the list this code knows how to read, so it cannot "
+        "show whether a batch exists. Look at the account's batch list and settle the intent "
+        "by hand (adopt_intent or drop_intent)."
+    )
     for _ in range(_LIST_PAGES):
         if api == "chat_completions":
             q = {"limit": "100", **({"after": cursor} if cursor else {})}
@@ -642,21 +763,43 @@ def _listed(cfg: Mapping, api: str, send: Send, headers: dict) -> list[tuple[str
             q = {"pageSize": "100", **({"pageToken": cursor} if cursor else {})}
         status, body = send("GET", _list_url(cfg) + "?" + urllib.parse.urlencode(q), headers, None)
         if status != 200:
-            raise ModelError(f"batch list HTTP {status}: {body[:300]!r}")
+            raise ModelError(f"batch list HTTP {status}: {_shown(body, headers)}")
         b = _json(body, "batch list")
+        if not isinstance(b, dict):
+            raise odd
         if api == "chat_completions":
-            for x in b.get("data") or []:
-                out.append((str((x.get("metadata") or {}).get("ref") or ""), str(x.get("id"))))
+            page = b.get("data")
+            if not isinstance(page, list):
+                raise odd
+            for x in page:
+                if not isinstance(x, dict) or not isinstance(x.get("id"), str):
+                    raise odd
+                meta = x.get("metadata") if isinstance(x.get("metadata"), dict) else {}
+                out.append((str(meta.get("ref") or ""), x["id"]))
             cursor = b.get("last_id") if b.get("has_more") else None
         else:
-            for x in b.get("operations") or b.get("batches") or []:
+            # An account with no batch answers {}. ``unreachable`` names places the API
+            # could not ask: the list is then not whole.
+            if set(b) - {"operations", "batches", "nextPageToken", "unreachable"}:
+                raise odd
+            page = b.get("operations") or b.get("batches") or []
+            if not isinstance(page, list):
+                raise odd
+            for x in page:
+                if not isinstance(x, dict):
+                    raise odd
                 meta = x.get("metadata") if isinstance(x.get("metadata"), dict) else x
+                name = x.get("name") or meta.get("name")
+                if not isinstance(name, str):
+                    raise odd
                 ref = meta.get("displayName") or meta.get("display_name") or ""
-                out.append((str(ref), str(x.get("name") or meta.get("name") or "")))
+                out.append((str(ref), name))
             cursor = b.get("nextPageToken")
+            if b.get("unreachable"):
+                return out, False
         if not cursor:
-            break
-    return out
+            return out, True
+    return out, False
 
 
 def _batch_id(api: str, value: object, what: str) -> str:
@@ -677,12 +820,19 @@ def settle_intents(
 ) -> dict:
     """Settle every intent in the folder, or stop. An intent whose batch has a state file is
     dropped. Otherwise the batch is looked up at the API by the intent's reference: found, it
-    is adopted; not found and older than ``INTENT_WAIT_S``, the intent is dropped (no batch
-    was created). An intent too young to tell, or on a shape whose batches carry no reference
-    (``messages``), raises ``Unsettled``."""
+    is adopted; not found, in a list read whole, ``INTENT_WAIT_S`` or more after the create
+    request was last known to be on its way, the intent is dropped (no batch was created).
+    An intent too young to tell, a list too long to read whole, or a shape whose batches
+    carry no reference (``messages``) raises ``Unsettled``."""
+    with _one_run(work):
+        return _settle(work, cfg=cfg, send=send, key=key, now=now)
+
+
+def _settle(work: Path, *, cfg: Mapping, send: Send, key: str | None, now) -> dict:
     api = _shape(cfg)
     summary = {"adopted": [], "dropped": []}
     listed: list[tuple[str, str]] | None = None
+    whole = True
     have = {s.get("ref") for s in states(work)}
     for it in intents(work):
         ref = it["ref"]
@@ -703,12 +853,21 @@ def settle_intents(
                 "adopt_intent(work, ref, batch_id); if not, drop_intent(work, ref)."
             )
         if listed is None:
-            listed = _listed(cfg, api, send, auth_headers(cfg, _key(cfg, key)))
+            listed, whole = _listed(cfg, api, send, auth_headers(cfg, _key(cfg, key)))
         found = [bid for r, bid in listed if r == ref]
+        last = max(float(it.get(k) or 0) for k in ("written_s", "sent_s", "left_s"))
         if found:
             _to_state(work, it, _batch_id(api, found[0], "batch list"), None)
             summary["adopted"].append(ref)
-        elif now() - float(it.get("written_s") or 0) < INTENT_WAIT_S:
+        elif not whole:
+            raise Unsettled(
+                f"a submit of {n} items stopped before its batch id was stored (intent {ref}) "
+                f"and the account's batch list is longer than the {_LIST_PAGES} pages read, "
+                "so the list cannot show that no batch was created. Look at the account's "
+                "batch list: adopt_intent(work, ref, batch_id) if the batch is there, "
+                "drop_intent(work, ref) if it is not."
+            )
+        elif now() - last < INTENT_WAIT_S:
             raise Unsettled(
                 f"a submit of {n} items stopped before its batch id was stored (intent {ref}) "
                 f"and no batch with that reference is listed yet. Try again in "
@@ -720,19 +879,53 @@ def settle_intents(
     return summary
 
 
+def check_lookup(
+    work: Path, *, cfg: Mapping, send: Send = http_bytes, key: str | None = None
+) -> dict:
+    """Whether the account's batch list shows this folder's own batches under the reference
+    they were created with. Dropping an intent ("no batch was created") rests on that lookup,
+    and it was built from the providers' pages against lists with no batch in them. Run this
+    after a first small batch: only when it is found is a lost create settled safely by
+    itself. Asks the list and nothing else."""
+    api = _shape(cfg)
+    if api == "messages":
+        raise ModelError("this API's batches carry no reference of ours: nothing to look up")
+    mine = [
+        s
+        for s in states(work)
+        if s.get("kind") == "items" and s.get("role") == cfg.get("role") and s.get("ref")
+    ]
+    listed, _whole = _listed(cfg, api, send, auth_headers(cfg, _key(cfg, key)))
+    by_ref: dict[str, set] = {}
+    for ref, name in listed:
+        try:
+            by_ref.setdefault(ref, set()).add(_batch_id(api, name, "batch list"))
+        except ModelError:
+            continue
+    found = [s["id"] for s in mine if s["id"] in by_ref.get(s["ref"], ())]
+    return {
+        "batches": len(mine),
+        "found": found,
+        "not_found": [s["id"] for s in mine if s["id"] not in found],
+    }
+
+
 # -- submit ----------
-# Statuses of a create request after which the batch may exist all the same: the server or a
-# gateway in front of it gave up on the reply, not necessarily on the work.
-_MAYBE_CREATED = (408, 500, 502, 503, 504, 524, 529)
+def _maybe_created(status: int) -> bool:
+    """Whether a create request answered with ``status`` may have created the batch all the
+    same. Only a refusal of the request itself (a 4xx other than a timeout) says it did not:
+    with any 5xx the server, or a gateway in front of it, gave up on the reply, not
+    necessarily on the work (a 520 or a 522 from a gateway is as open as a 504)."""
+    return status == 408 or status >= 500
 
 
-def _created(status: int, body: bytes) -> dict:
+def _created(status: int, body: bytes, headers: Mapping) -> dict:
     """The reply to a create request. A refusal raises ``ModelError`` (no batch exists).
     Anything that leaves it open whether the batch exists raises ``Unsettled``."""
-    if status in _MAYBE_CREATED:
+    if _maybe_created(status):
         raise Unsettled(f"batch submit HTTP {status}: the batch may have been created")
     if not 200 <= status < 300:
-        raise ModelError(f"batch submit HTTP {status}: {body[:300]!r}")
+        raise ModelError(f"batch submit HTTP {status}: {_shown(body, headers)}")
     try:
         b = json.loads(body)
     except ValueError:
@@ -743,15 +936,24 @@ def _created(status: int, body: bytes) -> dict:
 
 
 def _create(
-    api: str, cfg: Mapping, part: Sequence[tuple[str, str, dict]], ref: str, send: Send, h: dict
+    api: str,
+    cfg: Mapping,
+    part: Sequence[tuple[str, str, dict]],
+    ref: str,
+    send: Send,
+    h: dict,
+    going: Callable[[], None] = lambda: None,
 ) -> tuple[object, object]:
     """Create one batch at the API. Returns (id as the API gave it, status). Raises
     ``ModelError`` when the API refused it (nothing was created) and ``Unsettled`` when the
-    batch may exist; a create request that got no reply raises the network error itself."""
+    batch may exist; a create request that got no reply raises the network error itself.
+    ``going`` is called just before the create request itself is sent."""
     path = _request_path(cfg)
     wire = [_wire(api, cid, body, path) for cid, _iid, body in part]
     if api == "messages":
-        b = _created(*send("POST", _create_url(cfg), h, json.dumps({"requests": wire}).encode()))
+        data = json.dumps({"requests": wire}).encode()
+        going()
+        b = _created(*send("POST", _create_url(cfg), h, data), h)
         return b.get("id"), b.get("processing_status")
     if api == "chat_completions":
         lines = "\n".join(json.dumps(w) for w in wire).encode("utf-8")
@@ -767,18 +969,24 @@ def _create(
                 if attempt == 2:
                     raise ModelError(f"batch file upload failed: {type(e).__name__}") from e
         if status != 200:
-            raise ModelError(f"batch file upload HTTP {status}: {body[:300]!r}")
-        file_id = _checked_id(_json(body, "batch file upload").get("id"), "batch file upload")
+            raise ModelError(f"batch file upload HTTP {status}: {_shown(body, up)}")
+        up_reply = _json(body, "batch file upload")
+        file_id = _checked_id(
+            up_reply.get("id") if isinstance(up_reply, dict) else None, "batch file upload"
+        )
         req = {
             "input_file_id": file_id,
             "endpoint": path,
             "completion_window": str(cfg.get("batch_window") or "24h"),
             "metadata": {"ref": ref},
         }
-        b = _created(*send("POST", _create_url(cfg), h, json.dumps(req).encode()))
+        going()
+        b = _created(*send("POST", _create_url(cfg), h, json.dumps(req).encode()), h)
         return b.get("id"), b.get("status")
     req = {"batch": {"display_name": ref, "input_config": {"requests": {"requests": wire}}}}
-    b = _created(*send("POST", _create_url(cfg), h, json.dumps(req).encode()))
+    data = json.dumps(req).encode()
+    going()
+    b = _created(*send("POST", _create_url(cfg), h, data), h)
     return b.get("name"), _state_of(api, b)
 
 
@@ -795,10 +1003,11 @@ def submit_items(
 ) -> list[str]:
     """Submit one request per item ({"item_id", "system", "user"}). Returns the batch ids.
 
-    ``work`` holds one role's batches and nothing else. Open intents are settled first
-    (``settle_intents``), and an item already waiting in the folder is refused, so nothing is
-    sent, and billed, twice. The spending line is the caller's: it books each request at its
-    worst case (``panel.worst_case_usd(..., batch=True)``) before calling this."""
+    ``work`` holds one role's batches and nothing else, and one submit works on it at a time.
+    Open intents are settled first (``settle_intents``), and an item already waiting in the
+    folder is refused, so nothing is sent, and billed, twice. The spending line is the
+    caller's: it books each request at its worst case (``panel.worst_case_usd(...,
+    batch=True)``) before calling this."""
     api = _shape(cfg)
     key = _key(cfg, key)
     h = auth_headers(cfg, key)
@@ -807,7 +1016,15 @@ def submit_items(
     _status_url(cfg, "x")
     if api == "chat_completions":
         _file_url(cfg)
-    settle_intents(work, cfg=cfg, send=send, key=key, now=now)
+    clash = sorted(set(tag) & ROW_FIELDS)
+    if clash:
+        raise ModelError(f"the run's tag may not use a results row's own field: {clash}")
+    with _one_run(work):
+        return _submit(items, api, cfg, work, tag, send, key, h, effort, now)
+
+
+def _submit(items, api, cfg, work, tag, send, key, h, effort, now) -> list[str]:
+    _settle(work, cfg=cfg, send=send, key=key, now=now)
     eff = batch_effort(cfg, effort)
     reqs = item_requests(items, cfg=cfg, effort=eff)
     again = waiting_item_ids(work) & {iid for _cid, iid, _body in reqs}
@@ -840,9 +1057,14 @@ def submit_items(
         }
         _write(_intent_path(work, ref), json.dumps(intent))
         kept = f"intent {ref} is kept and settled by the next submit ({len(ids)} batches saved)"
+
+        def going(intent=intent):
+            _stamp(work, intent, "sent_s", now())
+
         try:
-            raw_id, status = _create(api, cfg, part, ref, send, h)
+            raw_id, status = _create(api, cfg, part, ref, send, h, going)
         except Unsettled as e:
+            _stamp(work, intent, "left_s", now())
             raise Unsettled(f"{e}; {kept}") from e
         except ModelError:
             # Refused, or stopped before the create request went out: no batch exists.
@@ -851,14 +1073,16 @@ def submit_items(
         except _NETWORK as e:
             # The create request got no reply. The batch may exist; the intent stays and the
             # next submit looks it up before anything else is sent.
+            _stamp(work, intent, "left_s", now())
             raise Unsettled(f"batch submit got no reply ({type(e).__name__}); {kept}") from e
         try:
-            batch_id = _batch_id(api, raw_id, "batch submit")
+            _to_state(work, intent, _batch_id(api, raw_id, "batch submit"), status)
         except ModelError as e:
-            # Created, but under an id that cannot be stored: the intent stays.
+            # Created, but under an id that cannot be stored (not a usable name, or one the
+            # folder already holds): the intent stays.
+            _stamp(work, intent, "left_s", now())
             raise Unsettled(f"{e}; {kept}") from e
-        _to_state(work, intent, batch_id, status)
-        ids.append(batch_id)
+        ids.append(_batch_id(api, raw_id, "batch submit"))
     return ids
 
 
@@ -924,10 +1148,13 @@ def _gather(
     owners = s["owners"]
     if api == "messages":
         if not _same_origin(b.get("results_url", ""), _create_url(cfg)):
-            raise ModelError(f"batch {s['id']}: the results address is not on the API's host")
+            raise ModelError(
+                f"batch {s['id']}: the results address is not on the API's host, or is not a "
+                "plain address; not fetched"
+            )
         status, body = send("GET", b["results_url"], h, None)
         if status != 200:
-            raise ModelError(f"batch results HTTP {status}: {body[:300]!r}")
+            raise ModelError(f"batch results HTTP {status}: {_shown(body, h)}")
         for r in _lines(body, "batch results"):
             res = r.get("result") if isinstance(r.get("result"), dict) else {}
             if res.get("type") == "succeeded":
@@ -948,7 +1175,7 @@ def _gather(
             fid = _checked_id(b[field], f"batch {s['id']} {field}")
             status, body = send("GET", _file_url(cfg, fid), h, None)
             if status != 200:
-                raise ModelError(f"batch results HTTP {status}: {body[:300]!r}")
+                raise ModelError(f"batch results HTTP {status}: {_shown(body, h)}")
             for r in _lines(body, "batch results"):
                 resp = r.get("response") if isinstance(r.get("response"), dict) else {}
                 cid = str(r.get("custom_id"))
@@ -998,6 +1225,10 @@ def results_path(work: Path, batch_id: str) -> Path:
     return work / f"results_{batch_id}.jsonl"
 
 
+# What a reply that is not the shape its API gives can raise while it is read.
+_UNREADABLE = (AttributeError, TypeError, ValueError, KeyError, IndexError, ArithmeticError)
+
+
 def collect_items(
     *, cfg: Mapping, work: Path, send: Send = http_bytes, key: str | None = None
 ) -> dict:
@@ -1007,7 +1238,11 @@ def collect_items(
     billed even when its reply cannot be used). Returns counts and the batch-price total.
 
     An item whose row is not ``ok`` is the caller's to submit again. A reply without usable
-    token counts has ``metered`` false and no ``cost_usd``: the caller keeps its worst case."""
+    token counts has ``metered`` false and no ``cost_usd``: the caller keeps its worst case.
+
+    A batch that cannot be collected (replies that are not its requests', a results address
+    off the API's host, a reply that cannot be read) is left as it is, the folder's other
+    batches are still collected, and the error is raised at the end."""
     api = _shape(cfg)
     h = auth_headers(cfg, _key(cfg, key))
     summary = {
@@ -1021,6 +1256,7 @@ def collect_items(
         "usd": 0.0,
         "matched_by_position": 0,
     }
+    stuck: list[str] = []
     for s in states(work):
         if s["collected"]:
             continue
@@ -1029,81 +1265,110 @@ def collect_items(
                 f"batch {str(s.get('id'))[:40]!r} in {work.name} is not an item batch of role "
                 f"{cfg.get('role')!r}: one folder per role"
             )
-        batch_id = _checked_id(s.get("id"), "batch state file")
-        status, body = send("GET", _status_url(cfg, batch_id), h, None)
-        if status != 200:
-            raise ModelError(f"batch status HTTP {status}: {body[:300]!r}")
-        b = _json(body, "batch status")
-        if not isinstance(b, dict):
-            raise ModelError("batch status: the reply is not an object")
-        state = _state_of(api, b)
-        if state not in _DONE[api]:
-            summary["in_progress"] += 1
-            continue
-        got, how = _gather(api, cfg, s, b, state, send, h)
-        rows = []
-        for cid, item_ids in s["owners"].items():
-            base = {
-                "item_id": item_ids[0],
-                "role": s.get("role"),
-                **({"effort": s["effort"]} if s.get("effort") else {}),
-                **s.get("tag", {}),
-                "batch": batch_id,
-            }
-            answered, payload = got.get(cid, (False, f"no reply: batch {state.lower()}"))
-            if not answered:
-                rows.append({**base, "ok": False, "answered": False, "reason": str(payload)[:200]})
-                continue
-            try:
-                reply = parse_reply(api, payload)
-                usable = bool(reply.metered and reply.input_tokens > 0 and reply.output_tokens > 0)
-            except (AttributeError, TypeError, ValueError, KeyError, IndexError):
-                rows.append(
-                    {**base, "ok": False, "answered": True, "reason": "reply could not be read"}
-                )
-                continue
-            row = {
-                **base,
-                "ok": True,
-                "answered": True,
-                "text": reply.text,
-                "model_version": str(reply.model_version)[:100],
-                "input_tokens": reply.input_tokens,
-                "output_tokens": reply.output_tokens,
-                "stop": str(reply.stop)[:40],
-                "metered": usable,
-            }
-            if reply.cache_write_tokens is not None:
-                row["cache_write_tokens"] = reply.cache_write_tokens
-            if usable:
-                row["cost_usd"] = round(
-                    cost_usd(
-                        cfg,
-                        reply.input_tokens,
-                        reply.output_tokens,
-                        batch=True,
-                        cache_write_tokens=reply.cache_write_tokens,
-                    ),
-                    6,
-                )
-            rows.append(row)
-        _write(
-            results_path(work, batch_id),
-            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
-        )
-        s.update({"collected": True, "status": state, "matched_by": how})
-        _write(_state_path(work, batch_id), json.dumps(s))
-        summary["ended"] += 1
-        summary["matched_by_position"] += int(how == "position")
-        for r in rows:
-            summary["answered" if r["ok"] else "failed"] += 1
-            if r["ok"]:
-                summary["unmetered"] += int(not r["metered"])
-                summary["input_tokens"] += r["input_tokens"]
-                summary["output_tokens"] += r["output_tokens"]
-                summary["usd"] += r.get("cost_usd", 0.0)
+        try:
+            _collect_one(api, cfg, work, s, send, h, summary)
+        except ModelError as e:
+            stuck.append(f"batch {str(s.get('id'))[:40]}: {e}")
+        except _UNREADABLE as e:
+            stuck.append(f"batch {str(s.get('id'))[:40]}: a reply could not be read ({e!r})"[:300])
     summary["usd"] = round(summary["usd"], 4)
+    if stuck:
+        raise ModelError(
+            f"{len(stuck)} of the folder's batches could not be collected ({stuck[0]}); "
+            f"{summary['ended']} other batches were collected and {summary['in_progress']} "
+            "are not finished"
+        )
     return summary
+
+
+def _collect_one(
+    api: str, cfg: Mapping, work: Path, s: dict, send: Send, h: dict, summary: dict
+) -> None:
+    batch_id = _checked_id(s.get("id"), "batch state file")
+    status, body = send("GET", _status_url(cfg, batch_id), h, None)
+    if status != 200:
+        raise ModelError(f"batch status HTTP {status}: {_shown(body, h)}")
+    b = _json(body, "batch status")
+    if not isinstance(b, dict):
+        raise ModelError("batch status: the reply is not an object")
+    state = _state_of(api, b)
+    if state not in _DONE[api]:
+        summary["in_progress"] += 1
+        return
+    got, how = _gather(api, cfg, s, b, state, send, h)
+    foreign = sorted(set(got) - set(s["owners"]))
+    if foreign:
+        # Every request id carries a digest of its item id, so replies of another batch match
+        # nothing here. Collecting would write "no reply" for every item of this one.
+        raise ModelError(
+            f"{len(foreign)} of the replies are not this batch's requests (first "
+            f"{foreign[0][:40]!r}); nothing collected. If the batch was adopted by hand, it "
+            "was adopted under another batch's id."
+        )
+    rows = []
+    for cid, item_ids in s["owners"].items():
+        base = {
+            "item_id": item_ids[0],
+            "role": s.get("role"),
+            **({"effort": s["effort"]} if s.get("effort") else {}),
+            **s.get("tag", {}),
+            "batch": batch_id,
+            **({"matched_by": how} if how != "id" else {}),
+        }
+        answered, payload = got.get(cid, (False, f"no reply: batch {state.lower()}"))
+        if not answered:
+            rows.append({**base, "ok": False, "answered": False, "reason": str(payload)[:200]})
+            continue
+        try:
+            reply = parse_reply(api, payload)
+            if not isinstance(reply.text, str):
+                raise TypeError("the reply's text is not text")
+            usable = bool(reply.metered and reply.input_tokens > 0 and reply.output_tokens > 0)
+        except _UNREADABLE:
+            rows.append(
+                {**base, "ok": False, "answered": True, "reason": "reply could not be read"}
+            )
+            continue
+        row = {
+            **base,
+            "ok": True,
+            "answered": True,
+            "text": reply.text,
+            "model_version": str(reply.model_version)[:100],
+            "input_tokens": reply.input_tokens,
+            "output_tokens": reply.output_tokens,
+            "stop": str(reply.stop)[:40],
+            "metered": usable,
+        }
+        if reply.cache_write_tokens is not None:
+            row["cache_write_tokens"] = reply.cache_write_tokens
+        if usable:
+            row["cost_usd"] = round(
+                cost_usd(
+                    cfg,
+                    reply.input_tokens,
+                    reply.output_tokens,
+                    batch=True,
+                    cache_write_tokens=reply.cache_write_tokens,
+                ),
+                6,
+            )
+        rows.append(row)
+    _write(
+        results_path(work, batch_id),
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+    )
+    s.update({"collected": True, "status": state, "matched_by": how})
+    _write(_state_path(work, batch_id), json.dumps(s))
+    summary["ended"] += 1
+    summary["matched_by_position"] += int(how == "position")
+    for r in rows:
+        summary["answered" if r["ok"] else "failed"] += 1
+        if r["ok"]:
+            summary["unmetered"] += int(not r["metered"])
+            summary["input_tokens"] += r["input_tokens"]
+            summary["output_tokens"] += r["output_tokens"]
+            summary["usd"] += r.get("cost_usd", 0.0)
 
 
 def cancel_items(
@@ -1111,16 +1376,31 @@ def cancel_items(
 ) -> list[str]:
     """Ask the API to stop every item batch of the folder that is not collected. Requests
     already answered stay answered, and billed; ``collect_items`` reads them once the batch
-    has stopped. Returns the ids asked."""
+    has stopped. Returns the ids asked.
+
+    Every batch is asked, whatever the answer for the one before it: a batch the API would
+    not stop (it had finished, or the request failed) must not leave the rest running. If any
+    could not be asked, the error raised at the end names how many were and which were not.
+    A batch behind an open intent has no id here and cannot be asked: settle the intent."""
     _shape(cfg)
     h = auth_headers(cfg, _key(cfg, key))
-    asked = []
+    asked, failed = [], []
     for s in states(work):
         if s["collected"] or s.get("kind") != "items" or s.get("role") != cfg.get("role"):
             continue
-        batch_id = _checked_id(s.get("id"), "batch state file")
-        status, body = send("POST", _cancel_url(cfg, batch_id), h, b"{}")
-        if status not in (200, 409):  # 409: it had already finished
-            raise ModelError(f"batch cancel HTTP {status}: {body[:300]!r}")
-        asked.append(batch_id)
+        try:
+            batch_id = _checked_id(s.get("id"), "batch state file")
+            status, body = send("POST", _cancel_url(cfg, batch_id), h, b"{}")
+            if status not in (200, 409):  # 409: it had already finished
+                raise ModelError(f"batch cancel HTTP {status}: {_shown(body, h)}")
+            asked.append(batch_id)
+        except ModelError as e:
+            failed.append(f"batch {str(s.get('id'))[:40]}: {e}")
+        except _NETWORK as e:
+            failed.append(f"batch {str(s.get('id'))[:40]}: no reply ({type(e).__name__})")
+    if failed:
+        raise ModelError(
+            f"asked {len(asked)} of {len(asked) + len(failed)} batches to stop "
+            f"({', '.join(asked) or 'none'}); not stopped by this call: {'; '.join(failed)}"[:1500]
+        )
     return asked

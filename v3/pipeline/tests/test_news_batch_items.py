@@ -35,6 +35,11 @@ def items(n: int, start: int = 0) -> list[dict]:
     ]
 
 
+def cid(n: int, start: int = 0) -> str:
+    """The request id of the n-th of ``items(..., start)``: its place and its item's digest."""
+    return B.request_id(n, f"item{start + n:04d}")
+
+
 def host(url: str) -> str:
     return urllib.parse.urlsplit(url).hostname or ""
 
@@ -351,8 +356,8 @@ def test_the_file_shape_uploads_the_requests_then_names_the_file(tmp_path):
     ]
     lines = [json.loads(x) for x in api.files["file-01"].decode().splitlines()]
     assert [(x["custom_id"], x["method"], x["url"]) for x in lines] == [
-        ("q0000000", "POST", "/v1/chat/completions"),
-        ("q0000001", "POST", "/v1/chat/completions"),
+        (cid(0), "POST", "/v1/chat/completions"),
+        (cid(1), "POST", "/v1/chat/completions"),
     ]
     req = api.batches[bid]["req"]
     assert req["input_file_id"] == "file-01"
@@ -370,8 +375,8 @@ def test_the_inline_shape_names_the_model_and_keys_every_request(tmp_path):
     assert bid == "gb01"  # stored without the "batches/" the API puts in front
     req = api.batches[bid]["req"]
     assert [r["metadata"]["key"] for r in req["input_config"]["requests"]["requests"]] == [
-        "q0000000",
-        "q0000001",
+        cid(0),
+        cid(1),
     ]
     assert re.fullmatch(r"[0-9a-f]{32}", req["display_name"])
     body = req["input_config"]["requests"]["requests"][0]["request"]
@@ -416,7 +421,7 @@ def test_collecting_twice_asks_nothing_and_adds_nothing(role, tmp_path):
     assert s["ended"] == 0 and s["answered"] == 0
     assert len(api.log) == asked
     assert B.results_path(tmp_path, bid).read_text("utf-8") == before
-    assert sorted(p.name for p in tmp_path.iterdir()) == [
+    assert sorted(p.name for p in tmp_path.iterdir() if p.name != B.LOCK) == [
         f"batch_{bid}.json",
         f"results_{bid}.jsonl",
     ]
@@ -446,7 +451,7 @@ def test_a_collect_that_stops_before_the_mark_writes_the_same_file_again(tmp_pat
 def test_failed_and_unanswered_requests_get_a_row_and_a_reason(tmp_path):
     c, api = cfg("ref_c"), Chat()
     (bid,) = B.submit_items(items(4), cfg=c, work=tmp_path, tag={}, send=api, key=KEY)
-    api.finish(bid, errors=("q0000001",), missing=("q0000003",))
+    api.finish(bid, errors=(cid(1),), missing=(cid(3),))
     s = B.collect_items(cfg=c, work=tmp_path, send=api, key=KEY)
     got = {r["item_id"]: r for r in rows(tmp_path, bid)}
     assert [got[f"item000{i}"]["ok"] for i in range(4)] == [True, False, True, False]
@@ -461,7 +466,7 @@ def test_failed_and_unanswered_requests_get_a_row_and_a_reason(tmp_path):
 def test_messages_results_name_each_requests_outcome(tmp_path):
     c, api = cfg("ref_a"), Messages()
     (bid,) = B.submit_items(items(3), cfg=c, work=tmp_path, tag={}, send=api, key=KEY)
-    api.batches[bid].update(state="ended", results={"q0000001": "errored", "q0000002": "expired"})
+    api.batches[bid].update(state="ended", results={cid(1): "errored", cid(2): "expired"})
     B.collect_items(cfg=c, work=tmp_path, send=api, key=KEY)
     got = rows(tmp_path, bid)
     assert [r["ok"] for r in got] == [True, False, False]
@@ -484,7 +489,7 @@ def test_a_batch_the_api_refused_whole_fails_every_item_unbilled(tmp_path):
 def test_an_error_reason_never_repeats_the_apis_message(tmp_path):
     c, api = cfg("ref_b"), Generate()
     (bid,) = B.submit_items(items(2), cfg=c, work=tmp_path, tag={}, send=api, key=KEY)
-    api.batches[bid].update(state="BATCH_STATE_SUCCEEDED", errors=("q0000001",))
+    api.batches[bid].update(state="BATCH_STATE_SUCCEEDED", errors=(cid(1),))
     B.collect_items(cfg=c, work=tmp_path, send=api, key=KEY)
     got = rows(tmp_path, bid)
     assert got[1]["reason"] == "not answered: INVALID_ARGUMENT"
@@ -683,7 +688,7 @@ def test_an_id_that_could_leave_the_folder_is_refused_and_the_intent_kept(tmp_pa
     api = Evil()
     with pytest.raises(B.Unsettled, match="not letters"):
         B.submit_items(items(1), cfg=c, work=tmp_path, tag={}, send=api, key=KEY)
-    assert sorted(p.name[:7] for p in tmp_path.iterdir()) == ["intent_"]
+    assert sorted(p.name[:7] for p in tmp_path.iterdir() if p.name != B.LOCK) == ["intent_"]
     assert not (tmp_path.parent / "x.json").exists()
 
 
