@@ -2323,6 +2323,33 @@ A fault in the fetch step was found on the way and fixed with a test that fails 
 
 **What this does to the two-stage rule above.** Nothing in the rule changes. With Tunis unable to pass, the check stops after Stage 1 as soon as two of the other nine cities cannot pass.
 
+### 2026-12-14: Results: the frozen sample, and what each outcome of the two-stage run costs (nothing spent)
+
+**The frozen sample.** 1,950 articles in 13 groups, 150 a group (1,978 draws, since an article drawn twice counts twice). Sample hash `8845f10a48f53e31...`, in `docs/news/jev_check.json` with every group's counts. 1,650 pages were read live and 300 from the archive. Saint Petersburg's 150 were all read on the second ask. In every group the label mix of the articles read is within the spec's lines of the mix of the articles drawn (largest shift 0.070, Hong Kong Chinese). Tunis (English) is set aside as written above. No article text, address or id is in the repo: the pages are in the private bucket.
+
+**What the line can show with Tunis unable to pass** (`jev-check-power`, the same simulated samples as before). A labeler whose true kappa is 0.80 on every issue passes the check 78% of the time, against 93% with ten cities. At 0.75 it is 17% against 36%, and at 0.85 it is 99%. The check is harder to pass than the ten-city figures said. No line was moved for it.
+
+**The cost under each outcome** (`jev-check-quote`: the trial's token counts on what each of the 1,950 articles would send; list prices; in brackets the 95% bound from resampling the trial's articles). How often Fable and Astra differ is not known before the run, so Stage 2 is priced at three shares.
+
+| | Batch price | Standard price |
+| :-- | --: | --: |
+| Stage 1: Fable on every article | $28.06 | $56.12 |
+| Stage 1: Astra on every article | $15.25 | $30.50 |
+| Stage 1: the tuned Jev (no batch price) | $0.20 | $0.20 |
+| **Stopped after Stage 1** | **$43.51** ($46.16) | **$86.82** ($92.12) |
+| Stage 2: Gemini, the two differ on 10% | $54.35 ($67.78) | $108.70 ($135.55) |
+| Stage 2: Gemini, the two differ on 25% | $82.89 ($105.72) | $165.78 ($211.45) |
+| Stage 2: Gemini, the two differ on 50% | $152.38 ($196.58) | $304.77 ($393.16) |
+| **Both stages, 10%** | **$97.86** ($113.55) | **$195.52** ($226.91) |
+| **Both stages, 25%** | **$126.40** ($150.15) | **$252.59** ($300.10) |
+| **Both stages, 50%** | **$195.89** ($241.13) | **$391.58** ($482.06) |
+
+- Running both stages costs what the single run costs. The tie-break design already asks Gemini only once the other two have answered, so the stop rule adds no request. It can only save Stage 2, which is all of Google's share and between 56% and 78% of the whole.
+- Astra's figure assumes its cache setting works. If it does not, its share is $18.55 at the batch price and $37.09 at the standard price.
+- The trial had 20 articles and 5 disagreements, so the Stage 2 figures are the least certain. The share that applies is known as soon as Stage 1 is in, before any Google money is needed.
+- Not in the figures: a request that fails and is sent again. Each batch can take up to a day, and Stage 2 can only be sent once Stage 1 is back.
+- The run step itself is not built. Building and running it is Cayden's call.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.

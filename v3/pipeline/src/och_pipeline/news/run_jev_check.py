@@ -1285,8 +1285,8 @@ def render_quote(q: Mapping) -> list[str]:
             + f" and `{j['model']}` on every article, and costs the same whatever they answer. "
             f"Stage 2 is `{m[third]['model']}` on the disagreements and the audit, and runs "
             "only if enough cities can still pass. A stop costs Stage 1 alone. Going on costs "
-            "both, which is the total above: the tie-breaker never read more than the first "
-            "two leave open.",
+            "both, which is the total above: in a single run too, the tie-breaker reads only "
+            "what the first two leave open, and the audit.",
             "",
             "| | " + " | ".join(f"Differ on {_pct(d)}" for d in shares) + " |",
             "| :-- | " + " | ".join("--:" for _ in shares) + " |",
