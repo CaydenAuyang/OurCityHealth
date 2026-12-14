@@ -641,6 +641,8 @@ test.describe('/ the turn when things go wrong', () => {
     await open(page);
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
+    // The opening's own few seconds of settling are not the turn's doing (see the hidden tab, above): let them pass.
+    await page.waitForTimeout(4000);
     const lost = await page.evaluate(() => {
       const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
       const ext = gl.getExtension('WEBGL_lose_context');
@@ -717,6 +719,60 @@ test.describe('/ the turn when things go wrong', () => {
     expect(await turnedSince(page, t), 'degrees the Earth followed a pointer with no button down').toBe(0);
     await expect(page.locator('[data-earth]')).not.toHaveClass(/is-dragging/);
     await startsAgain(page, t, 'after a press with no release');
+  });
+
+  test('a pointer lying still fetches nothing when the turn carries the city’s label under it; a pointer that moves onto the label still fetches its page ahead', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await open(page);
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    // A little to the right of the label, on its row: the ground goes from left to right and brings
+    // the label to the pointer. Not on a light, which would hold the Earth: the next place along is tried.
+    const box = (await tag.boundingBox())!;
+    const y = Math.round(box.y + box.height / 2);
+    let x = 0;
+    for (const dx of [18, 44, 70]) {
+      x = Math.round(box.x + box.width + dx);
+      await page.mouse.move(x - 3, y - 90);
+      await page.mouse.move(x, y, { steps: 3 });
+      const t = await now(page);
+      await page.waitForTimeout(4500);
+      if ((await turnedSince(page, t)) > 0) break;
+    }
+    await expect
+      .poll(() => page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), { message: 'the turn carries the label under the pointer', timeout: 40000 })
+      .toBe(true);
+    await page.waitForTimeout(1500);
+    // The browser tells the page a link has come under the pointer, and the shell fetches a link's
+    // page ahead when a pointer comes to it. Here the link came to the pointer: nobody asked.
+    expect(asked, 'pages fetched with the pointer lying still').toEqual([]);
+    // The pointer moves on the label: that is the visitor's doing, the Earth holds, and the page is fetched ahead.
+    const on = (await tag.boundingBox())!;
+    await page.mouse.move(on.x + on.width / 2, on.y + on.height / 2, { steps: 3 });
+    const href = (await tag.getAttribute('href'))!;
+    await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the pointer moves on it', timeout: 10000 }).toContain(href);
+    await still(page, 2000, 'with the pointer moved onto the label');
+  });
+
+  test('a mouse that moves onto any link still has its page fetched ahead, and so does a finger that comes down on one', async ({ page }, info) => {
+    await page.goto('/about/', { waitUntil: 'networkidle' });
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    const link = page.locator('a[href="/methods/"]:visible').first();
+    await link.scrollIntoViewIfNeeded();
+    const box = (await link.boundingBox())!;
+    if (info.project.name === 'phone') {
+      // The finger comes down and the page is asked for before the tap has become a click.
+      await page.evaluate(() => addEventListener('click', (e) => e.preventDefault(), { capture: true }));
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    } else {
+      await page.mouse.move(box.x + box.width / 2, box.y - 40);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+    }
+    await expect.poll(() => asked, { timeout: 10000 }).toContain('/methods/');
   });
 
   test('with only a strip of the first screen left in view the Earth does not turn and the page asks for no frames; scrolled back to most of it, it turns again', async ({ page }) => {
