@@ -176,6 +176,8 @@ const begin = (): void => {
   let onWay = false;
   /** Something held the turn in the last frame. The six seconds run from when the last hold ends. */
   let wasHeld = false;
+  /** The frame's own time when the turn last moved the Earth, or 0 while it is not turning. */
+  let turnAt = 0;
   const holdTurn = (): void => {
     spinT = 0;
     heldUntil = performance.now() + TURN_WAIT;
@@ -582,10 +584,22 @@ const begin = (): void => {
     quiet = 0;
     if (armed && !stop && globe.ok) stop = onFrame(frame);
   };
+  /** The timer at the end of the six seconds. A later act puts the return off: then it waits
+      again, without waking the loop (a key every few seconds cost 0.75 s of empty frames each). */
+  const comeBack = (): void => {
+    turnTimer = 0;
+    if (!visible) return;
+    const left = heldUntil - performance.now();
+    if (left > 0) turnTimer = window.setTimeout(comeBack, left + 30);
+    else wake();
+  };
   let drawn = '';
-  const frame = (dt: number): void => {
+  const frame = (dt: number, at: number): void => {
     if (!globe.ok) return;
-    if (!visible) return sleep();
+    if (!visible) {
+      turnAt = 0;
+      return sleep();
+    }
     // The turn. Anything the visitor has in hand holds it; otherwise it waits out its six
     // seconds asleep (a timer wakes the loop) and then comes up to speed.
     let spun = false;
@@ -597,26 +611,25 @@ const begin = (): void => {
       turnTimer = 0;
     } else if (!turnAble()) spinT = 0;
     else if (performance.now() < heldUntil) {
-      if (!turnTimer)
-        turnTimer = window.setTimeout(
-          () => {
-            turnTimer = 0;
-            if (visible) wake();
-          },
-          heldUntil - performance.now() + 30,
-        );
+      if (!turnTimer) turnTimer = window.setTimeout(comeBack, heldUntil - performance.now() + 30);
     } else {
       // A city asked for by name or with the keys is no longer in hand: the lines keep it only until it turns out of reach.
       if (!spinT && asked) ask(undefined);
-      spinT += dt;
+      // The turn keeps the clock's time. The loop counts no frame for more than 64 ms, which
+      // suits a spring, but by that count a machine drawing six frames a second went round at
+      // four tenths of the speed. Half a second at most, so a stall is not a jump.
+      const step = turnAt ? clamp((at - turnAt) / 1000, 0, 0.5) : dt;
+      turnAt = at;
+      spinT += step;
       const s = clamp(spinT / TURN_EASE, 0, 1);
-      view.lon -= TURN * s * s * (3 - 2 * s) * dt;
+      view.lon -= TURN * s * s * (3 - 2 * s) * step;
       if (view.lon < -180) view.lon += 360;
       // The view is no longer the one composed for the opening: a change of window keeps it, and
       // the lines may run to any city in view, as after a visitor's own turn.
       touched = true;
       spun = true;
     }
+    if (!spun) turnAt = 0;
     if (!dragging && !flying && (velLon || velLat)) {
       view.lon += velLon * dt;
       view.lat = clamp(view.lat + velLat * dt, -80, 52);
@@ -1278,6 +1291,7 @@ const begin = (): void => {
   // setting all start from rest: the turn eases in again, or stays off.
   const rest = (): void => {
     spinT = 0;
+    turnAt = 0;
     wake();
   };
   document.addEventListener('visibilitychange', rest);

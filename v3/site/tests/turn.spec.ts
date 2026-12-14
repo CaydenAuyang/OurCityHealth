@@ -12,12 +12,17 @@ import { expect, test, type Page } from '@playwright/test';
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
 const RATE = 360 / 300;
+/** `OCH_SLOW=250 npx playwright test tests/turn.spec.ts` runs every test here as a machine that
+    wastes that many milliseconds on each frame it draws would: GitHub's draws the globe that slowly, and
+    two faults showed only there. */
+const DRAG = Number(process.env.OCH_SLOW) || 0;
 /** A view of the South Pacific: no city with a page is in sight, so a press on the Earth opens nothing. */
 const PACIFIC = { lat: -58, lon: -130 };
 
 type Sample = { t: number; m: number[] };
 type Watch = { live: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean };
-type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean };
+/** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
+type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
 /** Before any of the page's script runs: count frames asked for and draws, and keep every rotation drawn. */
 const watch = (page: Page, opts: Opts = {}) =>
@@ -27,11 +32,14 @@ const watch = (page: Page, opts: Opts = {}) =>
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
     const rec: Watch = { live: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false };
+    const slow = o.slow ?? o.drag;
+    let fresh = false;
     w.ochWatch = rec;
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) =>
       raf((t) => {
         rec.frames++;
+        fresh = true;
         cb(t);
       });
     const names = new WeakMap<WebGLUniformLocation, string>();
@@ -54,6 +62,9 @@ const watch = (page: Page, opts: Opts = {}) =>
       const draw = C.prototype.drawArrays;
       C.prototype.drawArrays = function (...a) {
         rec.draws++;
+        // A slow machine is slow to draw: a frame that draws nothing costs it nothing.
+        if (slow && fresh) for (const until = performance.now() + slow; performance.now() < until; );
+        fresh = false;
         return draw.apply(this, a);
       };
     }
@@ -76,7 +87,7 @@ const watch = (page: Page, opts: Opts = {}) =>
     // A tab that says it is hidden, for the test of that.
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (rec.hidden ? 'hidden' : 'visible') });
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => rec.hidden });
-  }, opts);
+  }, { ...opts, drag: DRAG });
 
 /** Degrees between two rotations: the turn that takes one to the other, read from its sine so a small turn is not lost in rounding. */
 const angle = (a: number[], b: number[]): number => {
@@ -114,6 +125,37 @@ const movedAfter = async (page: Page, t: number): Promise<number | null> => {
   return null;
 };
 
+/** Degrees a second over a run of draws, from the first to the last by their own times. */
+/** Where the lines end once they have stopped moving (two looks half a second apart agree). */
+const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
+  let a = await end(page);
+  await expect
+    .poll(
+      async () => {
+        const was = a;
+        await page.waitForTimeout(500);
+        a = await end(page);
+        return Math.hypot(a[0] - was[0], a[1] - was[1]);
+      },
+      { message: 'pixels the lines’ end moved in half a second', timeout },
+    )
+    .toBeLessThan(0.2);
+  return a;
+};
+const speed = (steps: Sample[]): number => {
+  const [a, b] = [steps[0], steps[steps.length - 1]];
+  return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
+};
+/** Every draw moved the Earth on, by no more than its share of the time since the one before (half a second's worth at most). */
+const smooth = (steps: Sample[], rate: number): void => {
+  for (let i = 1; i < steps.length; i++) {
+    const step = angle(steps[i - 1].m, steps[i].m);
+    const ms = Math.min(500, steps[i].t - steps[i - 1].t + 30);
+    expect(step, 'degrees between two draws').toBeGreaterThan(0);
+    expect(step, `degrees between two draws ${(steps[i].t - steps[i - 1].t).toFixed(0)} ms apart`).toBeLessThanOrEqual(((rate * ms) / 1000) * 1.1);
+  }
+};
+
 const open = async (page: Page, opts: Opts = {}): Promise<void> => {
   await watch(page, opts);
   await page.goto('/', { waitUntil: 'networkidle' });
@@ -141,10 +183,27 @@ const still = async (page: Page, ms: number, why: string): Promise<void> => {
 const startsAgain = async (page: Page, t: number, why: string): Promise<void> => {
   await expect.poll(() => movedAfter(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
   const after = (await movedAfter(page, t))!;
-  // Six seconds, and a little more for the first of the turn to show. A slow machine adds to it.
-  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(5800);
+  // Six seconds, and a little more for the first of the turn to show. A slow machine adds to it,
+  // and is slow to tell the test the time the hold ended, which takes up to half a second off.
+  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(5300);
   expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(9500);
 };
+/** Waits until the page has asked for no frame for 0.7 s: whatever was settling has settled, on a machine of any speed. */
+const asleep = (page: Page, timeout = 40000): Promise<void> =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            new Promise<number>((done) => {
+              const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+              const was = w.frames;
+              setTimeout(() => done(w.frames - was), 700);
+            }),
+        ),
+      { message: 'frames asked for in 0.7 s', timeout },
+    )
+    .toBe(0);
 const end = (page: Page): Promise<number[]> =>
   page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
     if (!p.getAttribute('d')) return [NaN, NaN];
@@ -178,21 +237,50 @@ test.describe('/ the Earth turns by itself', () => {
     expect(start - live, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
     expect(start - live).toBeLessThanOrEqual(7000);
     // It eases in: the first second covers a small part of what a second at speed covers.
-    const full = deg(3600, 5600) / 2;
-    expect(deg(0, 1000), 'degrees in its first second').toBeLessThan(full * 0.4);
-    // At speed: one turn in five minutes, never faster. A machine that cannot draw sixty frames a
-    // second is given a little less (a frame counts for no more than 64 ms), never a jump.
+    // At speed: one turn in five minutes by the clock, on a machine of any speed (GitHub's draws
+    // the globe a few times a second). Read from the draws' own times, so a slow machine's long
+    // gaps between draws do not blur it.
     const steps = w.s.filter((x) => x.t > start + 3600 && x.t <= start + 5600);
+    const full = speed(steps);
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
     const gap = gaps[Math.floor(gaps.length / 2)] ?? 0;
-    expect(full, 'degrees a second at speed').toBeLessThanOrEqual(RATE * 1.04);
-    expect(full, `degrees a second at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(gap < 40 ? RATE * 0.9 : RATE * 0.4);
+    expect(deg(0, 1000), 'degrees in its first second').toBeLessThan(full * 0.4);
+    expect(full, `degrees a second at speed (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(RATE * 1.08);
+    expect(full, `degrees a second at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(RATE * 0.9);
     // Smooth: every draw moved it on, and none by more than its share of time.
-    for (let i = 1; i < steps.length; i++) {
-      const step = angle(steps[i - 1].m, steps[i].m);
-      expect(step, 'degrees between two draws').toBeGreaterThan(0);
-      expect(step, 'degrees between two draws').toBeLessThanOrEqual(RATE * 0.064 * 1.05);
-    }
+    smooth(steps, RATE);
+  });
+
+  // The frame loop counts no frame for more than 64 ms, which is right for a spring. The first
+  // build turned the Earth by that count, so a machine drawing six frames a second went round at
+  // four tenths of the speed, and GitHub's (a draw every 0.16 to 0.38 s) at a quarter down to a
+  // twentieth. The turn keeps the clock's time instead, half a second at most for one frame.
+  test('a machine that draws a few frames a second still goes round in five minutes, and a stall is not a jump', async ({ page }) => {
+    test.slow();
+    // Every frame drawn wastes 150 ms: about six frames a second.
+    await open(page, { slow: 150, view: PACIFIC });
+    await turning(page);
+    // Up to speed (three seconds by the clock), then six seconds of it.
+    await page.waitForTimeout(3600);
+    const t = await now(page);
+    await page.waitForTimeout(6000);
+    const w = await read(page);
+    const steps = w.s.filter((x) => x.t > t && x.t <= t + 6000);
+    const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
+    expect(gaps[Math.floor(gaps.length / 2)], 'milliseconds between draws: the machine is slow').toBeGreaterThan(100);
+    expect(speed(steps), 'degrees a second at speed, six frames a second').toBeGreaterThanOrEqual(RATE * 0.9);
+    expect(speed(steps), 'degrees a second at speed, six frames a second').toBeLessThanOrEqual(RATE * 1.08);
+    smooth(steps, RATE);
+    // The page does nothing at all for two seconds (a stall): the Earth is not thrown forward by them.
+    const before = (await read(page)).s.length;
+    await page.evaluate(() => {
+      for (const until = performance.now() + 2000; performance.now() < until; );
+    });
+    await page.waitForTimeout(1200);
+    const after = (await read(page)).s.slice(before - 1);
+    const jump = Math.max(...after.slice(1).map((x, i) => angle(after[i].m, x.m)));
+    expect(after.length).toBeGreaterThan(2);
+    expect(jump, 'the largest step between two draws across a two-second stall, in degrees').toBeLessThanOrEqual(RATE * 0.5 * 1.05);
   });
 
   test('it goes all the way round: the city it opened on comes back under its label', async ({ page }, info) => {
@@ -214,8 +302,49 @@ test.describe('/ the Earth turns by itself', () => {
       test.setTimeout(90000);
       await open(page, { view: PACIFIC });
       await turning(page);
-      if (cause === 'a key press') await page.keyboard.press('Shift');
-      else if (cause === 'focus in the search field') await page.locator('#earth-find').focus();
+      if (cause === 'a key press') {
+        // The page notes the moment of each key press, so the wait is timed where it happens.
+        await page.evaluate(() => addEventListener('keydown', () => ((window as unknown as { keyAt: number }).keyAt = performance.now()), { capture: true }));
+        /** Frames asked for and draws made inside the page, from `from` to `to` milliseconds after the last key. */
+        const count = (from: number, to: number): Promise<{ frames: number; draws: number; key: number }> =>
+          page.evaluate(
+            ([a, b]) =>
+              new Promise<{ frames: number; draws: number; key: number }>((done) => {
+                const w = window as unknown as { keyAt: number; ochWatch: Watch };
+                setTimeout(
+                  () => {
+                    const was = { frames: w.ochWatch.frames, draws: w.ochWatch.draws };
+                    setTimeout(() => done({ frames: w.ochWatch.frames - was.frames, draws: w.ochWatch.draws - was.draws, key: w.keyAt }), b - a);
+                  },
+                  Math.max(0, w.keyAt + a - performance.now()),
+                );
+              }),
+            [from, to],
+          );
+        const before = await read(page);
+        expect(before.draws).toBeGreaterThan(0);
+        // The first key stops the turn at once.
+        await page.keyboard.press('Shift');
+        const first = await page.evaluate(() => (window as unknown as { keyAt: number }).keyAt);
+        // What the page's opening left in motion (the label and the lines settling) runs out, with
+        // a key every few seconds to keep the turn held: then the page is at rest.
+        let quiet = await count(1200, 2700);
+        for (let i = 0; i < 20 && quiet.frames > 0; i++) {
+          await page.keyboard.press('Shift');
+          quiet = await count(1200, 2700);
+        }
+        expect(quiet.frames, 'frames asked for once the opening has settled, with the turn held').toBe(0);
+        expect(await turnedSince(page, first), `${cause}: degrees turned while it was held`).toBe(0);
+        // And it waits out its six seconds asleep: a timer brings it back, not a loop that asks
+        // for frame after frame. Counted from 2.7 to 4.7 seconds after the last key.
+        const wait = await count(2700, 4700);
+        expect(wait.frames, 'frames asked for in two seconds of the wait').toBeLessThanOrEqual(1);
+        expect(wait.draws, 'draws in two seconds of the wait').toBe(0);
+        expect(new URL(page.url()).pathname).toBe('/');
+        await startsAgain(page, wait.key, cause);
+        return;
+      }
+      if (cause === 'focus in the search field') await page.locator('#earth-find').focus();
       else {
         // The middle of the picture, where no ringed light is: a click with a mouse, a tap on a phone.
         const { width, height } = page.viewportSize()!;
@@ -223,18 +352,8 @@ test.describe('/ the Earth turns by itself', () => {
         else await page.mouse.click(width * 0.6, height * 0.4);
       }
       const t = await now(page);
-      const before = await read(page);
       await still(page, 4500, cause);
       expect(new URL(page.url()).pathname).toBe('/');
-      if (cause === 'a key press') {
-        // It waits asleep: a timer brings it back, not a loop that asks for frame after frame.
-        const mid = await read(page);
-        await page.waitForTimeout(1000);
-        const late = await read(page);
-        expect(late.frames - mid.frames, 'frames asked for in a second of the wait').toBeLessThanOrEqual(1);
-        expect(late.draws - mid.draws, 'draws in a second of the wait').toBe(0);
-        expect(before.draws).toBeGreaterThan(0);
-      }
       await startsAgain(page, t, cause);
     });
   }
@@ -293,8 +412,8 @@ test.describe('/ the Earth turns by itself', () => {
     for (const key of ['ArrowLeft', 'ArrowLeft']) {
       await page.keyboard.press(key);
       await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== last, { timeout: 15000 }).toBe(true);
-      await page.waitForTimeout(2500);
-      const a = await end(page);
+      // The Earth turns to the city and comes to rest (slowly, on a slow machine).
+      const a = await settledEnd(page);
       expect(Math.hypot(a[0] - width * 0.6, a[1] - height * 0.42), `after ${key} the lines end at ${Math.round(a[0])}, ${Math.round(a[1])}`).toBeLessThan(60);
       await page.waitForTimeout(7000);
       const b = await end(page);
@@ -321,15 +440,17 @@ test.describe('/ the Earth turns by itself', () => {
     await turning(page);
     // The pointer goes to where the three lines end: the ringed light of the labelled city.
     const [x, y] = await end(page);
-    const href = await tag.getAttribute('href');
     await page.mouse.move(x - 30, y + 40);
     await page.mouse.move(x + 2, y + 2, { steps: 5 });
-    // One frame may pass before the drop has the light.
-    await page.waitForTimeout(150);
+    // The drop takes the ringed light under it: that city's, or on a slow machine its neighbour's,
+    // the Earth having turned on while the pointer was on its way. The lines run to it and settle.
+    const [x0, y0] = await settledEnd(page);
+    const href = await tag.getAttribute('href');
+    expect(Math.hypot(x0 - x, y0 - y), 'pixels from the pointer to the light the lines run to').toBeLessThan(80);
     // Well past six seconds: it does not start again while the pointer rests there.
     await still(page, 9000, 'with the pointer on a ringed light');
     const [x1, y1] = await end(page);
-    expect(Math.hypot(x1 - x, y1 - y), 'pixels the light moved from where the pointer came to rest').toBeLessThan(12);
+    expect(Math.hypot(x1 - x0, y1 - y0), 'pixels the light moved under the resting pointer').toBeLessThan(0.5);
     expect(await tag.getAttribute('href')).toBe(href);
     // The label holds it too.
     await tag.hover();
@@ -419,6 +540,7 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(button).toHaveText('Let it turn');
     // Well past the six seconds: stopped is stopped, and the page is at rest.
     await still(page, 8000, 'after "Hold it still"');
+    await asleep(page);
     const a = await read(page);
     await page.waitForTimeout(1500);
     const b = await read(page);
@@ -440,6 +562,7 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
     await expect(page.locator('[data-earth-turn]')).toBeHidden();
     await page.waitForTimeout(8000);
+    await asleep(page);
     const w = await read(page);
     expect(w.draws, 'the globe was drawn').toBeGreaterThan(0);
     expect(angle(w.s[0].m, w.s[w.s.length - 1].m), 'degrees turned in eight seconds').toBe(0);
@@ -518,7 +641,9 @@ test.describe('/ the Earth turns by itself', () => {
         document.dispatchEvent(new Event('visibilitychange'));
       }, hidden);
     await hide(true);
-    await page.waitForTimeout(1500);
+    const hid = await now(page);
+    await asleep(page);
+    expect(await turnedSince(page, hid + 300), 'degrees turned once the tab was hidden').toBe(0);
     const a = await read(page);
     await still(page, 3000, 'in a hidden tab');
     const b = await read(page);
@@ -541,6 +666,7 @@ test.describe('/ the Earth turns by itself', () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     // The scroll itself asks for a frame or two (the story below draws by scroll position).
     await page.waitForTimeout(2000);
+    await asleep(page);
     const a = await read(page);
     await still(page, 4000, 'out of view');
     const b = await read(page);
