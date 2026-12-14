@@ -2234,6 +2234,71 @@ A fresh thread ran the break and security passes over PR 79 at `1e3863a0`. No mo
 
 **Not checked, and open items.** No batch has been created, read back or cancelled on any API: every batch behaviour above is against stand-ins written from the providers' pages. Whether the chat API takes `prompt_cache_options` in a batch, and how a batch prices cache writes, is untested. The line's hash was not rebuilt from the pool by this pass (that needs the labeled pool from the bucket, and the pass made no call to it), and the bucket's access settings were not looked at again. The lock does not reach a second machine working on a copy of the folder; only the spending line stands between two machines. A batch whose final state has a name the code does not know stays "in progress" until someone looks. A Gemini batch that ends failed or cancelled is booked as unbilled, which the provider's pages do not confirm. Request files and results stay with the providers until they expire (about a month); nothing deletes them. An article whose site rules could not be read at fetch time counts as unreadable at the freeze, like any failed fetch, under its own reason.
 
+### 2026-12-14: Two lines ran out on the Mac; they are asked for once more from the cloud (written before the second ask)
+
+The Mac's fetch asked for 4,629 articles and read 2,415. It filled 12 of the 14 groups. Two lines ran out, so by the sample rule nothing was frozen:
+
+- **Saint Petersburg (Russian).** The line holds 987 different articles from seven sites. 914 were asked for and none could be read: 872 unreadable pages and 42 whose site's robots.txt could not be reached. 73 had no row when the run was stopped. The same seven sites were read from the cloud in the pilot (2,152 of 2,794 pages, 77%), and 28 pages asked for from the cloud on 2026-12-14, four a site, read 20. So the rule's reason for fetching from the Mac, that it reads more pages than the cloud, is false for this group.
+- **Tunis (English).** The line holds 810 different articles, 804 of them from one outlet, the TAP agency's English site. 716 were asked for and 3 could be read; 94 had no row. In the pilot's cloud fetch that site's robots.txt could not be reached for any of 599 pages, and four pages asked for from the cloud on 2026-12-14 gave the same.
+
+**The rule, added before the second ask.** A group whose line ran out on the Mac is asked for once more from the cloud: the same fetcher, the same robots.txt and crawl-delay rules, the same frozen line. The second ask covers every article of that line without a readable page, except those a site's robots.txt refuses. An article is readable when either ask read it. The sample is still the first 150 different readable articles in the line, and no article from outside the line is used. `news jev-check-fetch --again <group>` does it. It refuses a group whose line has not run out and refuses once a sample is frozen. The second ask's pages are kept in their own file beside the first ask's, so what the Mac found stays on record, and the report says which groups were asked twice. The cloud cannot reach the Internet Archive, so a page read on the second ask is the live page.
+
+**Why only the lines that ran out.** Asking again for every unreadable page of all 14 groups would also be a fair rule. It would change the 12 samples the written rule already settled, for a gain of a few readable pages a group. The smaller change to a rule written before the draw was taken. Its cost: in a full group, an article only the cloud could have read stays unread, and is counted as unreadable there as before.
+
+**Not changed:** the line and its hash, 150 articles a group, the 1,000 draws. What happens to a group that is still short after the second ask is a separate decision, recorded below when it is made.
+
+### 2026-12-14: A two-stage run with a stop rule (Cayden 10:37 AM; written before any answer exists)
+
+Cayden: a reference label is final as soon as Fable and Astra agree. So run the check in two stages, and after the first work out the best result Jev could still reach. If the check can no longer pass, stop and report what the settled articles show; otherwise run the second stage. He asked for the bound to be checked against the code's majority and unclear rules, for what a methods reviewer could object to, and for the cost under each outcome.
+
+**The two stages.** Stage 1: the tuned Jev, Fable and Astra on every sampled article. Stage 2: Gemini on the articles the design gives it, which are the ones where Fable and Astra do not give the same usable answer on a trigger field, and the audit's. The tie-break design already runs in this order, because Gemini's articles are known only once the other two have answered. Nothing about the panel, its prompt, the trigger, the audit or the pass line changes. When Stage 2 runs, every label and every figure is the one the design gives in a single run.
+
+**What Stage 1 settles** (read from `reference.majority`, `reference.about_city_scores`, `reference.category_scores` and `jev_check.group_result`):
+
+- *An article's reference, field by field* (about-city; category on the site's 11 labels, after the cut). Where Fable and Astra give the same usable label, that label is the reference whatever Gemini answers: the reference needs two models, and a third answer can neither outvote two that agree nor tie with them. This holds per field. An article goes to Gemini when the two differ on any trigger field as given, so an article sent for its tone, or for two codebook labels that are cut to the same site label, has a settled category all the same.
+- *An open field*, one where the two do not give the same usable label, ends as Fable's label, as Astra's label, or as unclear. It can never become a label neither of them gave. It is unclear when Gemini gives a third label or no usable answer, and always when neither Fable nor Astra gave a usable one. An article whose reference is unclear on a field is left out of Jev's figures for that field.
+- *Fable and Astra's own agreement* (their kappa over every article, spec D4) is final. Gemini's agreement with each of them is not known yet.
+
+**"Jev matches the reference on every open article" is not a valid bound as it stands.** That reading was checked first. Two of the code's rules break it:
+
+1. An issue is judged only once the reference holds 10 articles of it. Letting Jev match on every open article can lift an issue from 9 reference articles to 10 and have it judged, and it can fail there on its settled articles, while another set of Gemini answers leaves it at 9, not judged, and the group passes. So matching everywhere is not always the best case for the group, and a rule built on it could stop a check that could still pass.
+2. The reference of an open article can only become one of the two labels given, or unclear. Where Jev's label is neither, the best that can happen is that the article drops out, not that Jev is counted right. Assuming a match there is too generous. That errs on the safe side, but it is not what can happen.
+
+**The bound used: each figure at the highest value any answers of Gemini could give it.**
+
+- *About-city.* An open article that Jev keeps counts as a correct keep when Fable or Astra said "mainly", since Gemini saying the same makes it one. Every other open article is left out of the figure. A correct keep raises precision and recall together, a wrong keep can only lower precision, a missed article can only lower recall, and anything else changes neither. So this is the best case for both at once, and one set of Gemini answers reaches it.
+- *An issue's kappa.* An open article counts as an agreement wherever some answer of Gemini makes it one: Jev names the issue and Fable or Astra named it too, or Jev names something else and Fable or Astra gave another label than the issue. Otherwise it is left out. With the four counts of the two-by-two table written a (both say the issue), b, c (one says it) and d (neither), kappa is 2(ad - bc) / ((a + b)(b + d) + (a + c)(c + d)). It never falls when a or d grows, and where it is zero or more it never rises when b or c grows. So no answers of Gemini give that issue a kappa at or over the line unless this case does.
+- Hits weigh these figures as they weigh the final ones.
+
+**A group can still pass** only when all four hold:
+
+1. Fable and Astra are trusted with each other on about-city and on category: their kappa is 0.61 or more on at least 50 articles both answered. This is final after Stage 1.
+2. Best-case precision and best-case recall both reach 0.85.
+3. Every issue that already has 10 settled reference articles reaches 0.61 in its best case. An issue with fewer settled reference articles does not count against the group, because it may end up not judged.
+4. At least one issue can still reach 10 reference articles and reaches 0.61 in its best case.
+
+Gemini's own agreement with the other two is taken as good enough, and each figure is taken at its own best case even where no single set of Gemini answers gives all of them together. Both choices can only let Stage 2 run where it might have been skipped. Neither can stop a check that could still pass.
+
+**The stop rule.** It is applied once, when Stage 1 is complete for every sampled group: every article has an answer of the tuned Jev, or a reply that could not be used, and was put to Fable and Astra. No article is asked again before the rule is applied. A city can still pass when every language group that decides it can. If fewer than 8 cities can still pass, the check has failed whatever Gemini would answer: Stage 2 is not run. Otherwise Stage 2 runs whole, for every group, and the pass line is applied as written. There is no other stopping point and no judgment in the rule: `jev_check.stage_one` and `jev_check.stop_decision` compute it, and `news_spec.yml` `jev_check.stages` switches it on. The rule uses no number of its own, only the pass line's.
+
+**What a stop reports.**
+
+- The check's verdict: failed. That is certain, not an estimate, since no answers of Gemini could have changed it.
+- Each city as one of: cannot pass because of Jev's figures; cannot pass because Fable and Astra do not agree enough for a trusted reference there, which says nothing about Jev; or could still have passed, which stays undecided because Stage 2 was not run.
+- Per group and issue, Jev's figures on the settled articles, with how many articles were left open, under the words "the easier articles". These are not figures against the pass line. The articles two models agree on are easier for any labeler, so the figures will be higher than the whole sample would give, and the report says so beside them. No group and no city is passed on them. This keeps to the break pass's amendment above: a group is finished only when Gemini has read every article the design gives it, so a stop finishes no group. It can only say that the check as a whole cannot pass.
+
+**What a methods reviewer could object to.**
+
+1. *A stopped check never measures the reference.* The three-model agreement (D4 with Gemini, alpha, the audit) does not exist after a stop. The settled figures rest on two models agreeing, and whether the panel would have been trusted in a city stays unknown.
+2. *A stop gives the overall verdict and loses the city-by-city one where it matters.* Cities that could still have passed are left undecided. If the reason to run the check is to learn which cities the tuned Jev is good enough for, a stop answers that only for the cities that cannot pass.
+3. *The easier-articles figures can be misread.* They are conditional on agreement between two models and on the check having stopped, they sit higher than whole-sample figures would, and they must never be quoted as validation or set beside 0.61 and 0.85 as if they were.
+4. *Looking at Jev's answers before deciding whether to finish the reference is optional stopping.* The answer here is that the rule stops only when the verdict is already certain, was fixed before any answer, and is computed by code. It cannot change a verdict, so no error rate moves. The descriptive figures after a stop are still conditional on the stop.
+5. *The bound is a best case, not a likely one.* The rule stops only on a clear failure and will run Stage 2 in cases where a pass is very unlikely. A rule that stops on a probability would stop more often and could stop a check that would have passed. Not taken.
+6. *The rule inherits the pass line's strictness.* The power result above says a labeler at a true kappa of 0.70 on every issue almost never passes. A stop therefore says "this line cannot be met", exactly as a full fail would, and no more: it does not say Jev is under 0.61 on any issue.
+7. *The stages run at different times.* Gemini never sees another model's answer or Jev's, and the model ids are pinned, but a model served under the same id can change between two batches. That is true of any run in batches.
+
+The cost under each outcome is in the result entry below.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.

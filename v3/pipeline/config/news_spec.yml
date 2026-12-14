@@ -288,3 +288,12 @@ jev_check:
     upper_level: 0.95
     bootstrap_draws: 2000
     seed: "och-v3-jev-check-quote-2026-12-14"
+  # (6) Two stages and a stop rule (DECISIONS.md, "A two-stage run with a stop rule").
+  # Stage 1 asks the tuned Jev and tie_break.always about every article. Then, group by
+  # group, each of Jev's figures is taken at the highest value any answers of the
+  # tie-breaker could still give it (jev_check.stage_one). When fewer than pass.min_cities
+  # cities can still pass, the check has failed whatever the tie-breaker would answer, and
+  # stage 2 (the tie-breaker on its articles) is not run (jev_check.stop_decision). The rule
+  # has no number of its own: it uses the pass line's. Set to false, both stages always run.
+  stages:
+    stop_when_it_cannot_pass: true
