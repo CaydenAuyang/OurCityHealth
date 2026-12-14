@@ -25,6 +25,7 @@ from och_pipeline.news import tiebreak
 from .test_news_jev_check import (  # noqa: F401
     _Again,
     _Args,
+    _fake_fetch,
     _fetch_like_the_real_one,
     _line_ids,
     folder,
@@ -137,6 +138,80 @@ def test_the_fetcher_leaves_a_kept_row_where_it_is(tmp_path, monkeypatch):
     assert "https://e.example/a" not in web.urls()
     # Without the list the fetcher does what it did: the row is asked for again.
     assert run() == 1 and {r["source"] for r in _rows(out)} == {"live"}
+
+
+def _page(i: str) -> dict:
+    return {
+        "item_id": i,
+        "source": "live",
+        "title": f"A headline for {i}",
+        "summary": "",
+        "opening": f"text of {i} " * 50,
+    }
+
+
+def test_the_freeze_refuses_a_second_ask_page_for_a_group_that_was_not_asked_again(
+    folder,  # noqa: F811
+    monkeypatch,
+):
+    """Only a group whose line ran out is asked for a second time. The fetch keeps to that;
+    the freeze read whatever the second file held. A page there for a group that was never
+    asked again (a file left over from another run) went into that group's sample."""
+    from och_pipeline.news import fetch
+
+    RC.step_jev_check_draw(_Args())
+    fake, _ = _fake_fetch()  # pages whose id ends in an odd digit cannot be read
+    monkeypatch.setattr(fetch, "fetch_all", fake)
+    RC.step_jev_check_fetch(_Args())
+    order = R.read_jsonl(_check_dir(folder) / "order.jsonl")
+    state = RC._state()
+    early = next(
+        r["item_id"]
+        for r in order
+        if r["group"] == "lviv|ukr" and r["item_id"] and state[r["item_id"]] != C.READABLE
+    )
+    (_check_dir(folder) / "pages_again.jsonl").write_text(json.dumps(_page(early)) + "\n")
+    with pytest.raises(SystemExit, match="was not asked for a second time") as stop:
+        RC.step_jev_check_freeze(_Args())
+    assert early not in str(stop.value)  # the message names the group, never an article
+    assert not json.loads((folder["docs"] / "jev_check.json").read_text()).get("frozen")
+    (_check_dir(folder) / "pages_again.jsonl").unlink()
+    RC.step_jev_check_freeze(_Args())  # without the stray file the sample is frozen
+
+
+def test_a_page_a_site_refused_is_not_asked_for_again_and_cannot_be_frozen(
+    folder,  # noqa: F811
+    monkeypatch,
+):
+    """What a site's robots.txt refuses is refused from every machine. The second ask does
+    not ask for such a page (that part is a guard: it passes on 41c5cae3). The freeze took
+    one from the second file all the same."""
+    from och_pipeline.news import fetch
+
+    RC.step_jev_check_draw(_Args())
+    first, _ = _fetch_like_the_real_one(lambda i: "bad" if "tunis" in i else "ok")
+    monkeypatch.setattr(fetch, "fetch_all", first)
+    RC.step_jev_check_fetch(_Args())
+    pages = _check_dir(folder) / "pages.jsonl"
+    rows = _rows(pages)
+    refused = [r["item_id"] for r in rows if "tunis" in r["item_id"]][:4]
+    for r in rows:
+        if r["item_id"] in refused:
+            r["skipped"] = "robots"
+    pages.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    second, calls = _fetch_like_the_real_one(lambda i: "ok")
+    monkeypatch.setattr(fetch, "fetch_all", second)
+    RC.step_jev_check_fetch(_Again("tunis|fra"))
+    asked = {i for c in calls for i in c}
+    assert asked and not asked & set(refused)
+
+    again = _check_dir(folder) / "pages_again.jsonl"
+    with again.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(_page(refused[0])) + "\n")
+    with pytest.raises(SystemExit, match="robots.txt refused") as stop:
+        RC.step_jev_check_freeze(_Args())
+    assert refused[0] not in str(stop.value)
 
 
 # -- the stop rule ----------------------------------------------------------------------------
