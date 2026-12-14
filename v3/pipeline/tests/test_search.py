@@ -677,6 +677,28 @@ def test_stage_refuses_a_file_where_another_line_would_win(stage_box, second):
     assert list(pulls_file.parent.glob("*.part")) == []
 
 
+def test_stage_does_not_undo_a_stage_that_finished_while_it_was_building(stage_box, monkeypatch):
+    """Two at once, a round landing between their starts: the one that started first held the
+    older point and wrote it last, moving the point back."""
+    jobs, raw, pulls_file, staged = stage_box
+    (staged / "tokyo.json").write_text("what the other stage wrote", encoding="utf-8")
+    real = B.build_all
+
+    def slow_build(*args, **kwargs):
+        texts = real(*args, **kwargs)
+        other = pulls_file.read_text(encoding="utf-8")
+        other = other.replace("2026-12-08T10:00:00Z", "2026-12-12T12:00:00Z")
+        pulls_file.write_text(other, encoding="utf-8")
+        return texts
+
+    monkeypatch.setattr(B, "build_all", slow_build)
+    with pytest.raises(ValueError, match="changed while"):
+        cli.stage()
+    assert 'staged_through: "2026-12-12T12:00:00Z"' in pulls_file.read_text(encoding="utf-8")
+    assert _tree(staged) == {"tokyo.json": "what the other stage wrote"}
+    assert list(pulls_file.parent.glob("*.part")) == []
+
+
 def test_a_stage_that_fails_while_writing_is_put_right_by_running_it_again(stage_box, monkeypatch):
     """The point is written before the staged files. If a write then fails (a full disk),
     the folder is half old, half new until the step is run again; either ``search stage`` or
