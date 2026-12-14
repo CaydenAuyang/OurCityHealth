@@ -256,7 +256,36 @@ def _spec():
     return copy.deepcopy(config.load("news_spec"))
 
 
-def _sample(n=150, jev_error=0, split_every=0, seed=5):
+def _tie_breaker_reads(panel, group):
+    """The tie-breaker reads what the design gives it for these answers of the two that read
+    everything: the articles they differ on, and the design's own audit of the rest (at
+    least 50 reads a group in all). It sides with the first model. Returns the articles it
+    read and every article's chance of being read."""
+    from och_pipeline.news import panel as P
+    from och_pipeline.news import tiebreak
+
+    tb = tiebreak.check_design(_spec())
+    ids = sorted(panel)
+    trig = tiebreak.triggered(
+        {i: panel[i].get("ref_a") for i in ids},
+        {i: panel[i].get("ref_c") for i in ids},
+        tb["trigger_fields"],
+        P.CHOICES,
+        items=ids,
+    )
+    design = tiebreak.audit(
+        {group: ids},
+        trig,
+        rate=tb["audit"]["rate"],
+        min_reads=tb["audit"]["min_reads_per_group"],
+        seed=tb["audit"]["seed"],
+    )
+    for i in design["read"]:
+        panel[i].setdefault("ref_b", dict(panel[i]["ref_a"]))
+    return design["read"], design["chance"]
+
+
+def _sample(n=150, jev_error=0, split_every=0, seed=5, group="x|eng"):
     """A group of ``n`` articles. The panel's two readers agree except on every
     ``split_every``-th article, where the tie-breaker reads and sides with the first. Jev
     gives the reference label except on the first ``jev_error`` articles."""
@@ -264,7 +293,7 @@ def _sample(n=150, jev_error=0, split_every=0, seed=5):
 
     rng = random.Random(seed)
     labels = ["safety"] * 30 + ["economy"] * 30 + ["housing"] * 20 + ["not_civic"] * 70
-    hits, jev, panel, read, chance = {}, {}, {}, set(), {}
+    hits, jev, panel = {}, {}, {}
     for k in range(n):
         i = f"i{k:03d}"
         cat = labels[k % len(labels)]
@@ -275,23 +304,13 @@ def _sample(n=150, jev_error=0, split_every=0, seed=5):
         row = {"ref_a": a, "ref_c": c}
         if split_every and k % split_every == 0:
             c["category"] = "governance" if cat != "governance" else "safety"
-            row["ref_b"] = dict(a)
-            read.add(i)
-            chance[i] = 1.0
         panel[i] = row
         wrong = k < jev_error
         jev[i] = {
             "category": ("health" if wrong else cat),
             "about_city": "yes" if about == "mainly" else "no",
         }
-    # the audit: the tie-breaker also read 50 of the rest, agreeing with the others
-    rest = [i for i in hits if i not in read]
-    for i in rest[:50]:
-        panel[i]["ref_b"] = dict(panel[i]["ref_a"])
-        read.add(i)
-        chance[i] = 50 / len(rest)
-    for i in rest[50:]:
-        chance[i] = 50 / len(rest)
+    read, chance = _tie_breaker_reads(panel, group)
     return hits, jev, panel, read, chance
 
 
@@ -311,7 +330,7 @@ def test_a_group_where_jev_matches_a_trusted_panel_passes():
     assert all(v["kappa"] == pytest.approx(1.0) for v in r["issues"].values())
     assert r["about_city"]["precision"]["value"] == 1.0 and r["about_city"]["passes"]
     assert "governance" in r["issues_not_judged"]
-    assert r["tie_breaker_read"] == 15 + 50
+    assert r["tie_breaker_read"] == 15 + 35  # the 15 they differ on, and the audit to 50
 
 
 def test_an_issue_under_the_line_fails_the_group_and_says_which():
@@ -329,13 +348,14 @@ def test_a_panel_that_is_not_trusted_means_not_judged_not_failed():
     for k, i in enumerate(sorted(hits)):
         if k % 2:  # the two readers of everything now disagree on half the articles
             panel[i]["ref_c"] = {**panel[i]["ref_c"], "category": "transport"}
+    read, chance = _tie_breaker_reads(panel, "g")  # and the tie-breaker has read those too
     spec = _spec()
     spec["jev_check"]["pass"]["bootstrap"]["draws"] = 40
     r = C.group_result(
         hits=hits, jev=jev, panel=panel, read=read, chance=chance, spec=spec, group="g"
     )
     assert not r["panel_trust"]["category"]["trusted"] and not r["judged"] and not r["passes"]
-    out = C.check_passes({"city": [r]}, 1)
+    out = C.check_passes({"city": [r]}, 1, {"city": ["g"]})
     assert out["verdict"] is False and out["not_judged"] == ["city"] and out["passing"] == []
 
 
@@ -354,7 +374,8 @@ def test_a_group_is_not_judged_on_part_of_its_sample():
         group="g",
     )
     assert r["jev_not_asked"] == 1 and not r["finished"] and not r["passes"]
-    assert C.check_passes({"a": [r]}, 1)["verdict"] is None  # could still pass once finished
+    # could still pass once finished
+    assert C.check_passes({"a": [r]}, 1, {"a": ["g"]})["verdict"] is None
     # An unusable reply is an answer that agrees with nobody, not a missing one.
     jev2 = {**jev, first: {"category": C.NO_ANSWER, "about_city": C.NO_ANSWER}}
     r2 = C.group_result(
@@ -405,23 +426,24 @@ def test_hits_weigh_the_figures():
 
 
 def test_the_check_needs_eight_cities_and_every_deciding_group():
-    good, bad = (
-        {"passes": True, "finished": True, "panel_trusted": True},
-        {
-            "passes": False,
-            "finished": True,
-            "panel_trusted": True,
-        },
-    )
-    assert C.city_passes([good, good]) and not C.city_passes([good, bad])
+    def good(group):
+        return {"group": group, "passes": True, "finished": True, "panel_trusted": True}
+
+    def bad(group, finished=True):
+        return {"group": group, "passes": False, "finished": finished, "panel_trusted": True}
+
+    assert C.city_passes([good("a"), good("b")]) and not C.city_passes([good("a"), bad("b")])
     assert not C.city_passes([])
-    by_city = {f"c{k}": [good] for k in range(8)} | {"c8": [good, bad], "c9": [bad]}
-    out = C.check_passes(by_city, 8)
+    # The frozen list: ten cities, one of them (c8) decided by two language groups.
+    deciding = {f"c{k}": [f"c{k}|x"] for k in range(10)} | {"c8": ["c8|x", "c8|y"]}
+    by_city = {f"c{k}": [good(f"c{k}|x")] for k in range(8)}
+    by_city |= {"c8": [good("c8|x"), bad("c8|y")], "c9": [bad("c9|x")]}
+    out = C.check_passes(by_city, 8, deciding)
     assert out["verdict"] is True and len(out["passing"]) == 8
-    by_city["c0"] = [bad]
-    assert C.check_passes(by_city, 8)["verdict"] is False
-    by_city["c0"] = [{"passes": False, "finished": False, "panel_trusted": True}]
-    assert C.check_passes(by_city, 8)["verdict"] is None
+    by_city["c0"] = [bad("c0|x")]
+    assert C.check_passes(by_city, 8, deciding)["verdict"] is False
+    by_city["c0"] = [bad("c0|x", finished=False)]
+    assert C.check_passes(by_city, 8, deciding)["verdict"] is None
 
 
 # -- what the line can show -------------------------------------------------------------------

@@ -34,6 +34,7 @@ import numpy as np
 from . import reference as REF
 from . import tiebreak
 from .jev_tune import CUT_LABELS, ISSUES, cut
+from .panel import CHOICES as PANEL_CHOICES
 
 READABLE = "readable"
 # What Jev's about-city answers are called once parsed (``jev.parse``): "yes" is "mainly
@@ -388,14 +389,25 @@ def group_result(
     tuned Jev's parsed answer (``category`` on the site's 11 labels, ``about_city`` as
     ``jev.parse`` gives it); an article whose reply could not be used has a row with
     ``category`` and ``about_city`` set to ``NO_ANSWER``; an article with no row has not been
-    asked yet. ``panel``: article -> role -> the panel model's answer row (None where it did
-    not read the article or gave no usable reply). ``read`` and ``chance``: which articles
-    the tie-breaker read and each article's chance of that (``tiebreak.audit``).
+    asked yet. ``panel``: article -> role -> the panel model's answer row; a role has an
+    entry for every article it was asked about (None where it gave no usable reply) and none
+    for an article it was not asked about. ``read`` and ``chance``: which articles the
+    tie-breaker was asked about and each article's chance of that (``tiebreak.audit``).
+
+    Which articles the tie-breaker has to read is worked out here, from the answers of the
+    two models that read everything and the design's own audit order: the ones where those
+    two do not give the same usable answer on a trigger field (on the labels as given, before
+    the cut), and the audit's. Once all of them have been asked, ``read`` and ``chance`` must
+    be what the design gives for these answers, or the call is refused: every figure with the
+    tie-breaker in it is weighted by them. Entries for articles of other groups are ignored.
 
     The group passes when all of these hold:
 
-    - it is finished: every sampled article has a Jev row and the two models that read
-      everything were asked about it;
+    - it is finished: every sampled article has a Jev row, the two models that read
+      everything were asked about it, and the tie-breaker was asked about every article the
+      design gives it (break pass, 2026-12-14: an article the two differ on has no reference
+      until the third has read it and drops out of Jev's figures, so a group judged before
+      then is judged on its easy articles);
     - the panel is trusted there on about-city and on category (D4: every pair of panel
       models at kappa ``min_pair_kappa`` or more on at least ``min_pair_items`` articles both
       answered), with the category on the site's 11 labels;
@@ -413,9 +425,37 @@ def group_result(
     if not ids:
         raise ValueError(f"group {group!r} has no sample")
     cutp = cut_panel({i: panel.get(i) or {} for i in ids})
-    read = set(read) & set(ids)
     unasked = [i for i in ids if jev.get(i) is None]
     unread = [i for i in ids if any(r not in (panel.get(i) or {}) for r in roles[:2])]
+    tb = tiebreak.check_design(spec)
+    first, second, third = roles
+    trig = tiebreak.triggered(
+        {i: (panel.get(i) or {}).get(first) for i in ids},
+        {i: (panel.get(i) or {}).get(second) for i in ids},
+        tb["trigger_fields"],
+        PANEL_CHOICES,
+        items=ids,
+    )
+    design = tiebreak.audit(
+        {group: ids},
+        trig,
+        rate=float(tb["audit"]["rate"]),
+        min_reads=int(tb["audit"]["min_reads_per_group"]),
+        seed=str(tb["audit"]["seed"]),
+    )
+    waiting = [i for i in ids if i in design["read"] and third not in (panel.get(i) or {})]
+    if not unread and not waiting:
+        same = set(read) & set(ids) == design["read"] and all(
+            i in chance and math.isclose(float(chance[i]), design["chance"][i], abs_tol=1e-12)
+            for i in ids
+        )
+        if not same:
+            raise ValueError(
+                f"group {group!r}: the tie-breaker's articles and chances passed in are not "
+                "the ones the design gives for these answers (tiebreak.triggered with every "
+                "article of the group, then tiebreak.audit on the group alone)"
+            )
+    read, chance = design["read"], design["chance"]
     levels = spec["reference"]["about_city_levels"]
     allowed = {"about_city": levels, "category": CUT_LABELS}
     ref = REF.reference(cutp, roles, ["about_city", "category"], allowed=allowed)
@@ -472,7 +512,7 @@ def group_result(
             "reading": _reading(v["kappa"], ci, line),
         }
     issues_ok = bool(issues) and all(v["passes"] for v in issues.values())
-    finished = not unasked and not unread
+    finished = not unasked and not unread and not waiting
     trusted = trust["about_city"]["trusted"] and trust["category"]["trusted"]
     return {
         "group": group,
@@ -482,10 +522,11 @@ def group_result(
         "finished": finished,
         "jev_not_asked": len(unasked),
         "panel_not_asked": len(unread),
+        "tie_breaker_not_asked": len(waiting),
         "jev_unusable_replies": sum(
             1 for i in ids if (jev.get(i) or {}).get("category") == NO_ANSWER
         ),
-        "tie_breaker_read": len(read),
+        "tie_breaker_read": len(read) - len(waiting),
         "panel_trust": trust,
         "panel_trusted": trusted,
         "about_city": {
@@ -509,18 +550,49 @@ def city_passes(groups: Sequence[Mapping]) -> bool:
     return bool(groups) and all(g["passes"] for g in groups)
 
 
-def check_passes(by_city: Mapping[str, Sequence[Mapping]], min_cities: int) -> dict:
-    """The check's line: at least ``min_cities`` cities pass. ``verdict`` is None while
-    cities that are not finished could still decide it either way. A city whose panel is not
-    trusted in a group is not judged; it does not count as passing and is listed apart, so a
-    failed reference is not read as a failed labeler."""
-    passing = sorted(c for c, gs in by_city.items() if city_passes(gs))
+def check_passes(
+    by_city: Mapping[str, Sequence[Mapping]],
+    min_cities: int,
+    deciding: Mapping[str, Sequence[str]],
+) -> dict:
+    """The check's line: at least ``min_cities`` cities pass. ``by_city``: city -> the
+    ``group_result`` of its groups, as far as there are any yet. ``deciding``: city -> the
+    names of the language groups that decide it, from the frozen line
+    (``run_jev_check.deciding_groups``).
+
+    The verdict is read against the frozen list, not against whatever results were handed
+    in (break pass, 2026-12-14): a city passes only with a passing result for every one of
+    its deciding groups, and a city or group with no result yet is unfinished, so it keeps
+    the verdict open and is never counted as failed. A result for a city or a group that is
+    not in the frozen list, or two results for one group, is refused.
+
+    ``verdict`` is None while cities that are not finished could still decide it either way.
+    A city whose panel is not trusted in a group is not judged; it does not count as passing
+    and is listed apart, so a failed reference is not read as a failed labeler."""
+    stray = sorted(set(by_city) - set(deciding))
+    if stray:
+        raise ValueError(f"{stray[0]!r} is not a city of the frozen sample")
+    results: dict[str, list] = {}
+    whole: dict[str, bool] = {}
+    for c, want in deciding.items():
+        got = list(by_city.get(c) or [])
+        names = [g.get("group") for g in got]
+        if len(set(names)) != len(names) or not set(names) <= set(want):
+            raise ValueError(
+                f"{c!r}: the results handed in are not of its deciding groups, one for each "
+                f"({', '.join(sorted(want))})"
+            )
+        results[c] = got
+        whole[c] = len(names) == len(set(want))
+    passing = sorted(c for c, gs in results.items() if whole[c] and city_passes(gs))
     open_ = sorted(
-        c for c, gs in by_city.items() if c not in passing and any(not g["finished"] for g in gs)
+        c
+        for c, gs in results.items()
+        if c not in passing and (not whole[c] or any(not g["finished"] for g in gs))
     )
     not_judged = sorted(
         c
-        for c, gs in by_city.items()
+        for c, gs in results.items()
         if c not in passing and c not in open_ and any(not g["panel_trusted"] for g in gs)
     )
     if len(passing) >= min_cities:
@@ -530,7 +602,7 @@ def check_passes(by_city: Mapping[str, Sequence[Mapping]], min_cities: int) -> d
     else:
         verdict = False
     return {
-        "cities": len(by_city),
+        "cities": len(deciding),
         "min_cities": int(min_cities),
         "passing": passing,
         "unfinished": open_,

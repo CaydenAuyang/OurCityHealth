@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import statistics
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 
@@ -52,6 +53,11 @@ PAGE = R.DOCS / "JEV_CHECK.md"
 # A fetch run asks again for pages whose site rules could not be read. It stops after this
 # many rounds whatever is still open; running the step again goes on from there.
 MAX_ROUNDS = 8
+_RAN_OUT = (
+    "By the sample rule a short group is not filled from elsewhere and nothing is frozen "
+    'until every group is settled (DECISIONS.md, "The sample rule"), so what happens next '
+    "is a decision, not a step."
+)
 # What the tuned Jev reads about one article (``jev.state``).
 INPUT_FIELDS = ("city", "outlet", "headline", "summary", "text")
 _SKIPPED = {
@@ -214,12 +220,61 @@ def used_before(arms) -> set[str]:
     return out
 
 
+def _rule_now() -> dict:
+    """The sample rule news_spec.yml gives now, as the draw step writes it into the report."""
+    s = _spec()["jev_check"]["sample"]
+    return {
+        "seed": s["seed"],
+        "items_per_group": int(s["items_per_group"]),
+        "draws_per_group": int(s["draws_per_group"]),
+        "exclude_arms": list(s["exclude_arms"]),
+    }
+
+
+def _same_check(rep: Mapping) -> None:
+    """Stop when the report's line was drawn for another version, or under another sample
+    rule, than the config gives now (break pass, 2026-12-14). ``frozen_version`` compares the
+    config with news_spec.yml only: a version changed in both would go on with the old
+    line, and the report would name the old version beside the new sample. The same for the
+    number of articles a group, which the freeze reads from the config."""
+    v, now = rep.get("version") or {}, _version_block()
+    for side in ("jev", "panel"):
+        if (v.get(side) or {}).get("fingerprint") != now[side]["fingerprint"]:
+            raise SystemExit(
+                "the line in jev_check.json was drawn for another version of "
+                f"{'the tuned Jev' if side == 'jev' else 'the panel'} than the config gives "
+                "now. A changed version needs a new check with its own sample "
+                '(DECISIONS.md, "The version under check, frozen"). Nothing done.'
+            )
+    s, rule = rep.get("sample") or {}, _rule_now()
+    differ = [k for k in rule if s.get(k) != rule[k]]
+    if differ:
+        raise SystemExit(
+            "news_spec.yml jev_check.sample no longer gives the rule the line was drawn "
+            f"under: {', '.join(differ)} differ from jev_check.json. The sample rule is "
+            "frozen with the line. Nothing done."
+        )
+
+
+def deciding_groups() -> dict[str, list[str]]:
+    """city -> the language groups that decide it, from the frozen line. The verdict is read
+    against this list (``jev_check.check_passes``)."""
+    groups = (_report().get("sample") or {}).get("groups")
+    if not groups:
+        raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
+    out: dict[str, list[str]] = defaultdict(list)
+    for g, v in sorted(groups.items()):
+        out[v["city"]].append(g)
+    return dict(sorted(out.items()))
+
+
 def _lines() -> dict[str, list[dict]]:
     """The frozen lines from the work folder, checked against the committed hash."""
     rep = _report()
     want = (rep.get("sample") or {}).get("order_sha256")
     if not want:
         raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
+    _same_check(rep)
     path = CHECK_DIR / ORDER
     rows = R.read_jsonl(path)
     if not rows:
@@ -241,9 +296,80 @@ def _lines() -> dict[str, list[dict]]:
     return dict(sorted(out.items()))
 
 
+def _candidates(lines: Mapping[str, list[dict]]) -> dict[str, dict]:
+    """article -> its candidate row (address, date, labeler's label), for every article of
+    the frozen lines. The file is not under the line's hash, so it is checked against the
+    line here: every article has a row, and the row names the group, month and outlet the
+    line drew it from. A file from another draw, or one that lost rows, stops the step."""
+    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    for g, line in lines.items():
+        for r in line:
+            i = r["item_id"]
+            if i is None:
+                continue
+            c = cands.get(i)
+            if c is None or (c.get("group"), str(c.get("month")), str(c.get("outlet"))) != (
+                g,
+                str(r["month"]),
+                str(r["outlet"]),
+            ):
+                raise SystemExit(
+                    "work/news/jev/check/candidates.jsonl is not the frozen line's: an "
+                    "article of the line has no row there, or a row that names another "
+                    "group, month or outlet. Run `news sync`, or `news jev-check-draw` where "
+                    "the labeled pool is. Nothing done."
+                )
+    return cands
+
+
+def frozen_sample() -> dict:
+    """The frozen sample with the text that was frozen: ``sample`` (the rows of
+    sample.jsonl), ``cands`` and ``pages`` (article -> its candidate row and its page).
+
+    Stops when sample.jsonl is not the frozen one, or when a sampled article's page no longer
+    hashes to the text hash frozen with it: a page fetched again, or files from another run.
+    Jev and the panel must read the frozen text, so the step that asks them takes its
+    articles from here and from nowhere else."""
+    rep = _report()
+    frozen = rep.get("frozen")
+    if not frozen:
+        raise SystemExit("no frozen sample yet: run `news jev-check-freeze` first")
+    _same_check(rep)
+    sample = R.read_jsonl(CHECK_DIR / SAMPLE)
+    if C.sample_hash(sample) != frozen["sample_sha256"]:
+        raise SystemExit(
+            "work/news/jev/check/sample.jsonl is not the frozen sample: run `news sync`, then "
+            "`news jev-check-freeze`. Nothing written."
+        )
+    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
+    for r in sample:
+        p = pages.get(r["item_id"])
+        if (
+            p is None
+            or r["item_id"] not in cands
+            or C.text_hash(p.get("title"), p.get("summary"), p.get("opening")) != r["text_sha256"]
+        ):
+            raise SystemExit(
+                "a page in work/news/jev/check is not the frozen text of its article (it was "
+                "fetched again, or the files are from another run): run `news sync`. Nothing "
+                "written."
+            )
+    ids = [r["item_id"] for r in sample]
+    return {
+        "frozen": frozen,
+        "sample": sample,
+        "cands": {i: cands[i] for i in ids},
+        "pages": {i: pages[i] for i in ids},
+    }
+
+
 def step_jev_check_draw(args) -> None:
     frozen_version()
     s = _spec()["jev_check"]["sample"]
+    before = _report()
+    if (before.get("sample") or {}).get("order_sha256"):
+        _same_check(before)
     groups = pool_groups()
     if not groups:
         raise SystemExit("no labeled pool for the pilot cities: run `news sync` first")
@@ -358,7 +484,7 @@ def step_jev_check_fetch(args) -> None:
     frozen_version()
     s, j = _spec()["jev_check"]["sample"], J._cfg()
     lines = _lines()
-    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    cands = _candidates(lines)
     pages = CHECK_DIR / PAGES
     need, share = int(s["items_per_group"]), float(s["assumed_readable"])
     total = 0
@@ -396,10 +522,18 @@ def step_jev_check_fetch(args) -> None:
             "short": res["short"],
         }
     print(dumps({"fetched_this_run": total, "groups": status}))
-    left = [g for g, v in status.items() if not v["complete"]]
+    left = [g for g, v in status.items() if v["waiting"]]
+    out = [g for g, v in status.items() if not v["complete"] and not v["waiting"]]
     if left:
         print(f"not settled yet: {', '.join(left)}; run the step again")
-    else:
+    if out:
+        print(
+            "the line ran out before the group had its articles: "
+            + ", ".join(f"{g} ({status[g]['articles']} of {need})" for g in out)
+            + ". Fetching again changes nothing there. "
+            + _RAN_OUT
+        )
+    if not left and not out:
         print("every group has its articles: run `news jev-check-freeze`")
 
 
@@ -409,14 +543,15 @@ def step_jev_check_freeze(args) -> None:
     s = spec["jev_check"]["sample"]
     need = int(s["items_per_group"])
     lines = _lines()
-    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    cands = _candidates(lines)
     pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
     state = _state(CHECK_DIR / PAGES)
     words = f["jev"]["words"]
-    rows, groups, open_ = [], {}, []
+    rows, groups, open_, waits = [], {}, [], False
     for g, line in lines.items():
         res = C.take(line, state, need=need)
         if not res["complete"]:
+            waits = waits or bool(res["waiting"])
             open_.append(
                 f"{g} ({len(res['hits'])} of {need}; {len(res['waiting'])} not asked for yet"
                 + (", the line ran out" if res["short"] and not res["waiting"] else "")
@@ -472,8 +607,10 @@ def step_jev_check_freeze(args) -> None:
         }
     if open_:
         raise SystemExit(
-            "not frozen: " + "; ".join(open_) + ". Run `news jev-check-fetch` until every group "
-            "is settled."
+            "not frozen: "
+            + "; ".join(open_)
+            + ". "
+            + ("Run `news jev-check-fetch` until every group is settled." if waits else _RAN_OUT)
         )
     digest = C.sample_hash(rows)
     rep = _report()
@@ -511,9 +648,7 @@ def step_jev_check_power(args) -> None:
     if not groups:
         raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
     mixes = {g: v["label_mix"] for g, v in groups.items()}
-    cities: dict[str, list] = defaultdict(list)
-    for g, v in groups.items():
-        cities[v["city"]].append(g)
+    cities = deciding_groups()
     rows = []
     for n in pw["items_per_group"]:
         for k in pw["kappas"]:
@@ -535,7 +670,7 @@ def step_jev_check_power(args) -> None:
                     "check_passes": round(r["check_passes"], 3),
                     "mean_cities_passing": round(r["mean_cities_passing"], 2),
                     "group_passes_lowest": round(gp[0], 3),
-                    "group_passes_median": round(gp[len(gp) // 2], 3),
+                    "group_passes_median": round(statistics.median(gp), 3),
                     "mean_issues_judged_per_group": round(
                         sum(r["mean_issues_judged"].values()) / len(r["mean_issues_judged"]), 2
                     ),
@@ -599,18 +734,9 @@ def step_jev_check_quote(args) -> None:
     f = frozen_version()
     spec = _spec()
     q = spec["jev_check"]["quote"]
+    got = frozen_sample()
     rep = _report()
-    frozen = rep.get("frozen")
-    if not frozen:
-        raise SystemExit("no frozen sample yet: run `news jev-check-freeze` first")
-    sample = R.read_jsonl(CHECK_DIR / SAMPLE)
-    if C.sample_hash(sample) != frozen["sample_sha256"]:
-        raise SystemExit(
-            "work/news/jev/check/sample.jsonl is not the frozen sample: run `news sync`, then "
-            "`news jev-check-freeze`. Nothing written."
-        )
-    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
-    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
+    frozen, sample, cands, pages = got["frozen"], got["sample"], got["cands"], got["pages"]
     system = RP.PROMPT.read_text("utf-8")
     tb = tiebreak.check_design(spec)
     always, breaker = dict(tb["always"]), dict(tb["tie_breaker"])
@@ -749,6 +875,13 @@ def _pct(x) -> str:
     return "n/a" if x is None else f"{100 * float(x):.0f}%"
 
 
+def _cell(text) -> str:
+    """``text`` as one Markdown table cell. A group is named ``city|language``, and a bar
+    written as it is ends the cell: every figure of the row then sits one column to the right
+    of its heading and the last one is dropped (break pass, 2026-12-14)."""
+    return str(text).replace("\\", "\\\\").replace("|", "\\|")
+
+
 def render(rep: Mapping) -> str:
     """``JEV_CHECK.md`` from ``jev_check.json``: every number on the page is in the file."""
     out = [
@@ -790,7 +923,7 @@ def render(rep: Mapping) -> str:
         ]
         for g, x in s["groups"].items():
             out.append(
-                f"| {g} | {x['pool_items']} | {x['used_before']} | {x['outlets']} | "
+                f"| {_cell(g)} | {x['pool_items']} | {x['used_before']} | {x['outlets']} | "
                 f"{x['outlet_months']} | {x['outlet_months_with_no_eligible_item']} | "
                 f"{x['void_draws_in_line']} |"
             )
@@ -811,7 +944,8 @@ def render(rep: Mapping) -> str:
             unread = sum(x["unreadable_draws"].values())
             sh = x["unreadable_shift"]["tvd"]
             out.append(
-                f"| {g} | {x['articles']} | {x['draws_used']} | {x['void_draws']} | {unread} | "
+                f"| {_cell(g)} | {x['articles']} | {x['draws_used']} | {x['void_draws']} | "
+                f"{unread} | "
                 f"{x['repeat_draws']} | {x['kish_n']} | {x['read_live']} | "
                 f"{x['read_from_archive']} | {'n/a' if sh is None else f'{sh:.3f}'} |"
             )
