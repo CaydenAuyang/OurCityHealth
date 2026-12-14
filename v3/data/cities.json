@@ -7370,47 +7370,6 @@
    }
   },
   {
-   "id": "ulan-bator",
-   "name": "Ulan Bator",
-   "name_long": "Ulan Bator",
-   "name_local": null,
-   "country": {
-    "code": "MN",
-    "name": "Mongolia"
-   },
-   "coordinates": {
-    "lat": 47.90771,
-    "lon": 106.88324,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": true,
-     "issues_published": ["education"],
-     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in Ulaanbaatar"
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
    "id": "ulsan",
    "name": "Ulsan",
    "name_long": "Ulsan",

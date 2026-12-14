@@ -406,31 +406,111 @@ def test_an_area_with_no_reading_at_all_has_no_start_month_and_no_search(tokyo_r
     assert not any(c["published"] for c in doc["categories"].values())
 
 
-def test_a_sets_own_request_begins_at_the_citys_start_month_too(tokyo_raw):
-    """The one-set request can read above zero before the shared requests do. The start month
-    comes from the shared requests alone, and the set's own index begins there."""
+def _own_request(raw, issue, cell, whens=("2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z")):
+    """Add downloads of Tokyo's one-set request for ``issue``: ``cell(month number, pull)``."""
+    solo = next(
+        j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == f"S-{issue}"
+    )
+    rows = []
+    for pull, when in enumerate(whens):
+        data = [(m, [cell(mi, pull)]) for mi, m in enumerate(MONTHS)]
+        rows.append(_download(raw, solo, when, _csv(solo["items"], "Tokyo", data)))
+    _add_rows(raw, rows)
+    return solo
+
+
+def _empty_until(empty):
+    return lambda req, cat, mi, pull: "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60)
+
+
+def test_a_sets_own_download_starts_the_series_where_it_first_reads(tokyo_raw):
+    """Cayden, 2026-12-14: "Count every download of the area". A set's own one-set request can
+    read above zero before the shared requests do. That is Google having data for the area: the
+    series starts there, and the months the shared requests read zero count as zero months."""
     area, jobs, raw = tokyo_raw
-    empty = 6
-
-    def cell(req, cat, mi, pull):
-        return "0" if mi < empty else str(20 + (mi + len(cat) + pull) % 60)
-
     shutil.rmtree(raw)
-    _write_raw(raw, jobs, cell)
+    _write_raw(raw, jobs, _empty_until(6))
+    before = json.loads(B.build_all(raw)["tokyo"])
+    assert before["method"]["start"]["month"] == MONTHS[6] and before["published"] is True
+    # Safety's own request reads "<1" in the third month, in one of its two downloads.
+    _own_request(
+        raw, "safety", lambda mi, pull: "<1" if (mi, pull) == (2, 1) else "0" if mi < 6 else "40"
+    )
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    start = doc["method"]["start"]
+    assert start["month"] == MONTHS[2] and start["months_left_out"] == 2
+    assert doc["months"][0] == MONTHS[2] and len(doc["months"]) == len(MONTHS) - 2
+    safety = doc["categories"]["safety"]
+    assert safety["index_request"] == "S-safety" and safety["index"][0] == 0.25
+    # Four months (the third to the sixth) read zero in the shared requests: 4 of 70 is under
+    # the line, so the sets still show.
+    assert safety["zero_month_share"] == round(4 / 70, 6) and safety["published"] is True
+    assert doc["categories"]["health"]["zero_month_share"] == round(4 / 70, 6)
+    assert doc["categories"]["safety"]["share"][:4] == [None] * 4
+
+
+def test_one_download_of_a_sets_own_request_is_enough_to_start_the_series(tokyo_raw):
+    """One download is too few for the set's own index and it still counts for the start month.
+    Here its early reading puts every set over the 10% line, and the city is hidden."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(8))
+    assert json.loads(B.build_all(raw)["tokyo"])["published"] is True
+    solo = _own_request(
+        raw, "housing", lambda mi, pull: "7" if mi == 0 else "0", whens=("2026-12-10T10:00:00Z",)
+    )
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    assert doc["method"]["start"]["month"] == MONTHS[0]
+    assert doc["method"]["start"]["months_left_out"] == 0
+    housing = doc["categories"]["housing"]
+    assert housing["index_request"] == "A"  # one download gives no index of its own
+    assert housing["zero_month_share"] == round(8 / len(MONTHS), 6) and housing["sparse"] is True
+    assert doc["published"] is False
+    # The download is named among the file's inputs: it decided the start month.
+    assert any(solo["id"] in x for x in doc["provenance"]["inputs"])
+
+
+def test_a_set_that_is_not_the_requests_own_cannot_start_the_series(tokyo_raw):
+    """Only above-zero cells count, and a one-set download that reads zero until the shared
+    requests' first reading changes nothing."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(6))
+    before = B.build_all(raw)["tokyo"]
+    _own_request(
+        raw, "safety", lambda mi, pull: "0" if mi < 6 else "40", whens=("2026-12-10T10:00:00Z",)
+    )
+    after = json.loads(B.build_all(raw)["tokyo"])
+    was = json.loads(before)
+    assert after["method"]["start"] == was["method"]["start"]
+    assert after["months"] == was["months"] and after["categories"] == was["categories"]
+
+
+def test_a_start_five_years_back_can_come_from_a_sets_own_download(tokyo_raw):
+    """The five-year check counts from the start month, whichever download gave it."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(len(MONTHS) - 59))
+    assert json.loads(B.build_all(raw)["tokyo"])["gate"]["passes"] is False
+    first = len(MONTHS) - 60
+    _own_request(raw, "safety", lambda mi, pull: "3" if mi >= first else "0")
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert _check(doc["gate"], "history")["measured"] == 60 and doc["gate"]["passes"] is True
+
+
+def test_a_sets_own_reading_before_the_shared_requests_first_month_stops_the_build(tokyo_raw):
+    area, jobs, raw = tokyo_raw
     solo = next(
         j for j in P.build_plan()["jobs"] if "tokyo" in j["cities"] and j["request"] == "S-safety"
     )
-    rows = []
-    for pull, when in enumerate(["2026-12-10T10:00:00Z", "2026-12-11T11:00:00Z"]):
-        data = [(m, [str(40 + (mi + pull) % 50)]) for mi, m in enumerate(MONTHS)]
-        rows.append(_download(raw, solo, when, _csv(solo["items"], "Tokyo", data)))
-    _add_rows(raw, rows)
-    doc = json.loads(B.build_all(raw)["tokyo"])
-    assert contract.validate_doc("search/tokyo.json", doc) == []
-    safety = doc["categories"]["safety"]
-    assert doc["months"][0] == MONTHS[empty] and safety["index_request"] == "S-safety"
-    assert len(safety["index"]) == len(MONTHS) - empty
-    assert safety["index"][0] == (40 + empty + 41 + empty) / 2
+    data = [("2003-12", ["5"])] + [(m, ["9"]) for m in MONTHS]
+    _add_rows(
+        raw, [_download(raw, solo, "2026-12-10T10:00:00Z", _csv(solo["items"], "Tokyo", data))]
+    )
+    with pytest.raises(ValueError, match="before 2004-01"):
+        B.build_all(raw)
 
 
 def test_a_start_month_rule_the_code_does_not_run_stops_the_build(tokyo_raw, monkeypatch):
@@ -511,7 +591,8 @@ def test_every_staged_city_was_built_by_the_one_rule():
     staged = {p.stem: jsonio.read(p) for p in sorted(C.STAGED_DIR.glob("*.json"))}
     assert {d["method"]["start"]["rule"] for d in staged.values()} == {B.START_RULE}
     through = B.staged_through()
-    jobs = [j for j in P.build_plan()["jobs"] if j["phase"] == "share"]
+    # Every download of the area: its shared requests and each set's own request.
+    jobs = P.build_plan()["jobs"]
     names = sorted({c for cats in C.pulls()["requests"].values() for c in cats})
     seen = 0
     for area in A.matched():
@@ -585,14 +666,17 @@ def test_the_study_cities_index_requests_stop_at_the_staging_point(tokyo_raw, mo
     args = (solo["geo"], "safety", solo["items"][0])
     monkeypatch.setitem(C.pulls(), "staged_through", "2026-12-11T10:59:59Z")
     assert B.staged_index_pulls(*args) is None
+    # Every download up to the point is read for the start month, one being enough for that.
+    assert len(B.staged_every_index_pull(*args)) == 1
     monkeypatch.setitem(C.pulls(), "staged_through", "2026-12-11T11:00:00Z")
     assert len(B.staged_index_pulls(*args)) == 2
+    assert len(B.staged_every_index_pull(*args)) == 2
     import inspect
 
     from och_pipeline.study import build as study_build
 
     source = inspect.getsource(study_build)
-    assert "staged_index_pulls(" in source and "RAW_DIR" not in source
+    assert "staged_every_index_pull(" in source and "RAW_DIR" not in source
 
 
 @pytest.mark.parametrize(

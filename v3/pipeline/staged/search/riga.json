@@ -19,14 +19,14 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-09"],
+  "retrieved_between": ["2026-12-08", "2026-12-12"],
   "date_range": "2004-01-01 2026-11-30",
   "start": {
    "month": "2013-11",
    "first_month_pulled": "2004-01",
    "months_left_out": 118,
    "months_from_start": 157,
-   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of its shared requests. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
   },
   "pulls_averaged": 2,
   "reference_set": "economy",
@@ -386,6 +386,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/LV-RIX_A_db996ac4/20261208T014423Z.csv", "pipeline/inputs/search/raw/LV-RIX_A_db996ac4/20261209T032741Z.csv", "pipeline/inputs/search/raw/LV-RIX_B_d0245444/20261208T014501Z.csv", "pipeline/inputs/search/raw/LV-RIX_B_d0245444/20261209T032823Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/LV-RIX_A_db996ac4/20261208T014423Z.csv", "pipeline/inputs/search/raw/LV-RIX_A_db996ac4/20261209T032741Z.csv", "pipeline/inputs/search/raw/LV-RIX_B_d0245444/20261208T014501Z.csv", "pipeline/inputs/search/raw/LV-RIX_B_d0245444/20261209T032823Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-cost_of_living_3872e50b/20261212T123107Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-economy_1685f79c/20261210T113730Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-education_84c9d515/20261212T123156Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-environment_c19f50b8/20261212T123226Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-governance_762f272c/20261212T123304Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-health_b1fc6d4f/20261212T123350Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-housing_f2daf602/20261210T113811Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-safety_61e16b44/20261210T113849Z.csv", "pipeline/inputs/search/raw/LV-RIX_S-transport_cefd50c6/20261210T113936Z.csv"]
  }
 }

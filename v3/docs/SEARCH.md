@@ -56,8 +56,10 @@ reads zero in every month until its data for the area begins (Seoul until July 2
 months are missing data, not months without searches.
 
 - The start month is the first month in which any of the area's nine term sets reads above zero
-  in any download of requests A and B (`search_shares.start_month`). "<1" is a reading. One
-  start month per city, the same function for every city, nothing set by hand.
+  in any download of the area: requests A and B and each term set's own one-set request
+  (`search_shares.start_month`). "<1" is a reading. Every such download up to the staging point
+  counts, one download of a request being enough. One start month per city, the same function
+  for every city, nothing set by hand.
 - The search file begins at the start month: shares, ratios, each set's own index and the facts.
   `method.start` records the month and how many months were left out.
 - The 10% line is counted over the months from the start month on.
@@ -66,9 +68,9 @@ months are missing data, not months without searches.
 - A city with one stray early reading starts there, and the empty months after it count as
   zeros. A new download can move a start month earlier, never later. `search stage` names
   every city this happens to.
-- The start month reads requests A and B only. A set's own one-set request can read above zero
-  earlier (ten cities in the staged downloads); whether that should count is an open question
-  for Cayden, recorded in `DECISIONS.md`.
+- A set's own one-set request can read above zero before requests A and B do (ten cities in the
+  staged downloads). It counts (Cayden, 2026-12-14, "Count every download of the area"): the
+  series starts there, and the months requests A and B read zero after it are zero months.
 - A download is read only as Trends writes one: every row a month, given once, and every cell
   "<1" or a whole number from 0 to 100. Anything else stops the raw check and the build, because
   one cell can move a start month.

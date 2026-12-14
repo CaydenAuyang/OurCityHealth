@@ -20,14 +20,14 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-10"],
   "date_range": "2004-01-01 2026-11-30",
   "start": {
    "month": "2004-01",
    "first_month_pulled": "2004-01",
    "months_left_out": 0,
    "months_from_start": 275,
-   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of its shared requests. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
   },
   "pulls_averaged": 2,
   "reference_set": "economy",
@@ -384,6 +384,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/MX-DIF_A_5093b876/20261208T015102Z.csv", "pipeline/inputs/search/raw/MX-DIF_A_5093b876/20261208T224254Z.csv", "pipeline/inputs/search/raw/MX-DIF_B_65c79610/20261208T015148Z.csv", "pipeline/inputs/search/raw/MX-DIF_B_65c79610/20261208T224335Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/MX-DIF_A_5093b876/20261208T015102Z.csv", "pipeline/inputs/search/raw/MX-DIF_A_5093b876/20261208T224254Z.csv", "pipeline/inputs/search/raw/MX-DIF_B_65c79610/20261208T015148Z.csv", "pipeline/inputs/search/raw/MX-DIF_B_65c79610/20261208T224335Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-cost_of_living_50836dde/20261210T180806Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-economy_0bebc36a/20261210T180852Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-education_5096301b/20261210T180928Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-environment_b1e13e07/20261210T181007Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-governance_df60e6cc/20261210T181039Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-health_bb69f48b/20261210T181109Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-housing_8cb610bc/20261210T181150Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-safety_d1d335d6/20261210T181225Z.csv", "pipeline/inputs/search/raw/MX-DIF_S-transport_96030513/20261210T181300Z.csv"]
  }
 }

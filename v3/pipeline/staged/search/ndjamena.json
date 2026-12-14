@@ -19,14 +19,14 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-09"],
+  "retrieved_between": ["2026-12-08", "2026-12-12"],
   "date_range": "2004-01-01 2026-11-30",
   "start": {
    "month": "2013-12",
    "first_month_pulled": "2004-01",
    "months_left_out": 119,
    "months_from_start": 156,
-   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of its shared requests. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
   },
   "pulls_averaged": 2,
   "reference_set": "economy",
@@ -383,6 +383,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/TD-ND_A_0c60b8e6/20261208T031621Z.csv", "pipeline/inputs/search/raw/TD-ND_A_0c60b8e6/20261209T033014Z.csv", "pipeline/inputs/search/raw/TD-ND_B_f5d85124/20261208T031659Z.csv", "pipeline/inputs/search/raw/TD-ND_B_f5d85124/20261209T033101Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/TD-ND_A_0c60b8e6/20261208T031621Z.csv", "pipeline/inputs/search/raw/TD-ND_A_0c60b8e6/20261209T033014Z.csv", "pipeline/inputs/search/raw/TD-ND_B_f5d85124/20261208T031659Z.csv", "pipeline/inputs/search/raw/TD-ND_B_f5d85124/20261209T033101Z.csv", "pipeline/inputs/search/raw/TD-ND_S-cost_of_living_c080f97d/20261212T134614Z.csv", "pipeline/inputs/search/raw/TD-ND_S-economy_e03bc7f9/20261212T134655Z.csv", "pipeline/inputs/search/raw/TD-ND_S-education_fb6289f2/20261212T134727Z.csv", "pipeline/inputs/search/raw/TD-ND_S-environment_e3c9540e/20261212T134759Z.csv", "pipeline/inputs/search/raw/TD-ND_S-governance_0b327fd4/20261212T134830Z.csv", "pipeline/inputs/search/raw/TD-ND_S-health_ebeb343d/20261212T134916Z.csv", "pipeline/inputs/search/raw/TD-ND_S-housing_886cad13/20261212T134946Z.csv", "pipeline/inputs/search/raw/TD-ND_S-safety_9287f30b/20261212T135031Z.csv", "pipeline/inputs/search/raw/TD-ND_S-transport_0faa5cd8/20261212T173857Z.csv"]
  }
 }

@@ -19,14 +19,14 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-09"],
+  "retrieved_between": ["2026-12-08", "2026-12-12"],
   "date_range": "2004-01-01 2026-11-30",
   "start": {
    "month": "2004-05",
    "first_month_pulled": "2004-01",
    "months_left_out": 4,
    "months_from_start": 271,
-   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of its shared requests. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
   },
   "pulls_averaged": 2,
   "reference_set": "economy",
@@ -380,6 +380,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/MZ-MPM_A_305d4201/20261208T015406Z.csv", "pipeline/inputs/search/raw/MZ-MPM_A_305d4201/20261209T015842Z.csv", "pipeline/inputs/search/raw/MZ-MPM_B_99b22bf3/20261208T015447Z.csv", "pipeline/inputs/search/raw/MZ-MPM_B_99b22bf3/20261209T015918Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/MZ-MPM_A_305d4201/20261208T015406Z.csv", "pipeline/inputs/search/raw/MZ-MPM_A_305d4201/20261209T015842Z.csv", "pipeline/inputs/search/raw/MZ-MPM_B_99b22bf3/20261208T015447Z.csv", "pipeline/inputs/search/raw/MZ-MPM_B_99b22bf3/20261209T015918Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-cost_of_living_71887f95/20261212T061658Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-economy_ff0a9d39/20261212T061729Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-education_ed4e3c1b/20261212T061809Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-environment_3de66f8e/20261212T061853Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-governance_851742e8/20261212T061929Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-health_c6747ab3/20261212T061959Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-housing_0ac172d2/20261212T062045Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-safety_686dd5df/20261212T062134Z.csv", "pipeline/inputs/search/raw/MZ-MPM_S-transport_02319f61/20261212T062203Z.csv"]
  }
 }

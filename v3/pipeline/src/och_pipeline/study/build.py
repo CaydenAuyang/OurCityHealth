@@ -538,13 +538,22 @@ def build_search(ctx: Context, code: str) -> dict:
     issues = ctx.issue_ids("search")
     # The start month, by the same function as every pipeline-built city (gates.yml,
     # search.start_month_rule): the first month in which any of the nine term sets reads above
-    # zero in any download of the two requests that carry them. The study's downloads are
-    # fixed and read above zero from their first month, so nothing is left out here; if that
-    # were ever not so, the study's table would need the same trimming, and the build stops.
+    # zero in any download of the area. Here that is every download the study made of it (its
+    # requests A, B and C; only the nine sets' columns are read) and every one-set download
+    # staged for it. The study's downloads are fixed and read above zero from their first
+    # month, so nothing is left out here; if that were ever not so, the study's table would
+    # need the same trimming, and the build stops.
     gates.search_start_rule(ctx.gates)
     downloads_raw = load.trends_downloads()
-    shared = [dl for req in search_config.pulls()["requests"] for dl in downloads_raw[(code, req)]]
-    start = start_month(shared, issues)
+    own = search_plan.study_index_sets().get(city["id"])
+    every_own = {
+        k: search_build.staged_every_index_pull(own[0], k, own[2][k]) if own else [] for k in issues
+    }
+    area_downloads = [
+        dl for (c, _req), dls in sorted(downloads_raw.items()) if c == code for dl in dls
+    ]
+    area_downloads += [x.download.values for v in every_own.values() for x in v]
+    start = start_month(area_downloads, issues)
     if start != months[0]:
         raise ValueError(
             f"{city['id']}: the study's search data start in {months[0]} but the first month "
@@ -561,11 +570,10 @@ def build_search(ctx: Context, code: str) -> dict:
     # The set's own index from the raw downloads of its request. Economy, the reference, is in
     # every request; its index comes from the first (A), as in the pipeline's search build.
     min_median = float(search_config.pulls()["index_min_median"])
-    own = search_plan.study_index_sets().get(city["id"])
     index = {}
     for k in issues:
         first = request[k].split("+")[0]
-        solo = search_build.staged_index_pulls(own[0], k, own[2][k]) if own else None
+        solo = every_own[k] if every_own[k] and search_build.enough_pulls(every_own[k]) else None
         index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k, start)
     categories = {}
     for k in issues:
