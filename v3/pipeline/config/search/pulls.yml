@@ -6,6 +6,13 @@ source: Google Trends, downloaded from the website as CSV files
 # Trends returns monthly values for ranges longer than five years.
 date_range: "2004-01-01 2026-11-30"
 hl: en-US
+# The staging point. The build reads only the downloads retrieved at or before this moment (UTC),
+# so the staged search files and v3/data stay exactly what the pipeline builds while the Mac goes
+# on pushing rounds of new downloads to its branch. A download that lands later changes nothing
+# until it is staged: `python -m och_pipeline search stage` moves this line to the newest
+# download in the manifest and rebuilds staged/search/; `python -m och_pipeline build` then
+# rebuilds v3/data. It never moves back.
+staged_through: "2026-12-12T18:05:55Z"
 # Each request compares five term sets (Trends' limit). Every request carries the reference
 # set, and each set's value is divided by the reference in the same request (the study's
 # Appendix B). Every search issue appears in exactly one request besides the reference.

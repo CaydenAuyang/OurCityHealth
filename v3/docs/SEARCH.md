@@ -52,6 +52,29 @@ contract's `search` shape for every matched city with enough pulls. They move in
 when the city also has news, validation and gaps files and a row in `cities.json`, which the
 contract requires (Thread 8). The three study cities keep the study's files in `v3/data/`.
 
+### The staging point
+
+The Mac pushes a round of downloads to the branch `claude/search-pulls` about every hour and a
+half, for days. The build must not change with each round, or the committed files stop being
+what the pipeline builds. So the build reads only the downloads retrieved at or before the
+staging point, `staged_through` in `config/search/pulls.yml`. A download that lands later
+changes nothing until it is staged:
+
+1. Bring the downloads in (merge `claude/search-pulls`).
+2. `python -m och_pipeline search stage` checks the raw folder, moves the staging point to the
+   newest download and rebuilds `staged/search/`. If a download is at fault it stops and
+   changes nothing. The point never moves back.
+3. `python -m och_pipeline build` rebuilds `v3/data/` (Hong Kong's and New York's one-set
+   requests are read by this step, up to the same point).
+
+`search build` on its own rebuilds the staged files up to the point as it stands, and
+`search status` says how many downloads are newer than it. Pull progress and `due_jobs.py` count
+every download, staged or not. On the pulls branch, where the build no longer reads a new
+download, each round is checked by `raw_problems` instead (the test
+`test_the_raw_folder_is_sound`): a row marked ok must name a file that is there, matches its
+hash and reads as its job's request, a job's downloads all name one area, and no file is in the
+folder without a row.
+
 ### Each set's own index
 
 Alignment also reads each set's own Trends value, its `index`, as a second form of the series. In requests A and B the largest set fixes the 0 to 100 scale, so a small set reads 1, 2 or 3 for years. The plan therefore also has one request per set (`S-safety`, `S-housing` and so on, `phase: index`), which gives each set its own scale. Hong Kong and New York get these too, with the study's term sets. London does not, because its area fails the search gate. `due_jobs.py` runs requests A and B up to `pulls_min` first, then the one-set requests, then any third pulls. Among the one-set requests, those whose city and issue have a published official figure go first, because only they can enter alignment's gap test. After them come the study cities, then the rest by city size. A set's index comes from its own request once that has `pulls_min` pulls, and from the shared request until then (`index_request` names which). A set carries an index only when its median monthly value is at least 10 (`index_min_median`). A request that Trends answers twice with "not enough data" is not asked again.
@@ -66,7 +89,8 @@ computer with Ego Lite (`tools/trends/`, ported from the study's downloader):
    pause, checks each page before exporting, saves the CSV bytes unchanged under
    `inputs/search/raw/{job}/` and appends to `inputs/search/raw/manifest.csv`. It stops at the
    first captcha, 429, consent page or chart error. After a stop, wait at least an hour.
-3. `search status` shows progress; `search build` writes the files.
+3. `search status` shows progress; `search stage` takes the new downloads into the files
+   (section 3, "The staging point").
 
 The Google Trends API (alpha) would replace the browser for Thread 9's monthly refresh. Its
 application form is filled in on the Mac and stopped before submitting, for Cayden to review.

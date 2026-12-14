@@ -550,9 +550,7 @@ def build_search(ctx: Context, code: str) -> dict:
     index = {}
     for k in issues:
         first = request[k].split("+")[0]
-        solo = (
-            search_build.index_pulls(own[0], k, own[2][k], search_config.RAW_DIR) if own else None
-        )
+        solo = search_build.staged_index_pulls(own[0], k, own[2][k]) if own else None
         index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k)
     categories = {}
     for k in issues:
