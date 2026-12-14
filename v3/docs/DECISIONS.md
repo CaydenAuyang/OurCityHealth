@@ -1957,6 +1957,21 @@ At 50% disagreement the design costs about as much as Gemini on everything. Thes
 6. Gemini at Extra used up to 27,485 of its 32,000 output tokens. In this design it reads the hard items, where cut-off replies are most likely, and a cut-off reply turns a decidable item into "unclear". Its limit should be raised first.
 7. The audit chance, the top-up and the trigger fields have to be fixed before any panel answer exists, as above. Otherwise the design could be tuned to the answers.
 
+## Jev tuning (2026-12-14)
+
+Cayden's task of 2026-12-14 6:09 PM ET: tune how Jev is asked before any panel spend; the panel pilot is held. Four steps in order, each rule written here before its result. Report only: nothing here changes a published figure or a gate.
+
+### 2026-12-14: Step 1 rule, diagnosis from the stored pilot answers (written before it ran)
+
+- **Items.** Arm B answers (full text, up to 1,000 words) for the pilot's coded validation items, all ten cities, from `work/news/jev/answers_B.jsonl`. No model call.
+- **Reference.** The coders' majority: the category at least two of the three coders gave (`validation.majority`). Items with no majority are left out of the confusion counts and their number is reported.
+- **Labels.** Both sides are cut to the labels the site uses: the nine published issues, `other_civic` (culture, technology and community, which the site dropped on 2026-12-07) and `not_civic`. The 13-label figures are reported beside them.
+- **Groups.** The language group stored on each item (`lang_group`), as in the pilot report.
+- **Confusion pairs.** For each language group, every (coders' majority, Jev) pair with different labels, counted, top five listed with their share of the group's disagreements. The same over all groups together.
+- **Confidence.** Agreement with the coders' majority when Jev's top category probability is at least 0.8, and below it, with the share of items in each.
+- **Disagreements read.** 50 items, drawn with seed 20261214 from the disagreements on the cut labels: 40 where either side is economy, cost of living, governance or housing (the four boundaries step 2 writes rules for), 10 from the rest. For each the reader sees the headline, the opening the coders read, and the start of the full text Jev read, with both labels, and sorts it by the coders' codebook (`config/prompts/validate.txt`): "Jev right" (only Jev's label fits the article's main problem), "coders right" (only the coders'), "both defensible" (the codebook allows either). The reader also marks items where the full text shows a different main problem than the opening, since the coders saw only the opening. The reader is a language model (the Claude session doing this work), not a person, and no figure on the site rests on it.
+- **Output.** `docs/news/JEV_TUNING.md` (section 1) and `docs/news/jev_tuning.json`. Article text is not copied there beyond headlines; the item ids point to the private bucket.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
