@@ -89,7 +89,7 @@ jobs:
           (npm ci && npm run check && npm run build \
             && (cd ../pipeline && python -m och_pipeline validate \
                 && python -m och_pipeline trace --site ../site/dist) \
-            && npx playwright install --with-deps chromium \
+            && bash tools/install-browser.sh \
             && npm run share \
             && npm run links -- --share \
             && npm test \

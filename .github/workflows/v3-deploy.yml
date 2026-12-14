@@ -64,8 +64,9 @@ jobs:
         run: |
           python -m och_pipeline validate
           python -m och_pipeline trace --site dist
+      # The same script as CI (v3.yml): it sets aside a package server that sometimes refuses.
       - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+        run: bash tools/install-browser.sh
       # Share pictures are taken from the built site, so they come after the build.
       - name: Share pictures
         run: npm run share

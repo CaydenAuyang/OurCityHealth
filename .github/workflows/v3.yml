@@ -157,8 +157,10 @@ jobs:
           python -m och_pipeline trace --site dist
       # BRIEF.md section 6: city and issue pages ship no WebGL, stay under the
       # script budget, work from the keyboard and respect reduced motion.
+      # tools/install-browser.sh: on a runner it first sets aside the package sources of a server
+      # that sometimes refuses (403), which failed this step, then tries the install up to three times.
       - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+        run: bash tools/install-browser.sh
       # Share pictures are taken from the built site with the test browser (tools/share.mjs).
       - name: Share pictures
         run: npm run share

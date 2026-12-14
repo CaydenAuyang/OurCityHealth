@@ -1667,9 +1667,17 @@ test.describe('shell', () => {
     await q.fill('yo');
     const two = await shown();
     expect(two).toContain('/new-york/');
-    const names = await page.locator('#cities-list li:not([hidden]) .cities__name').allInnerTexts();
+    // The names are read as written in the page, not as drawn (innerText). The list is left
+    // unrendered until it nears the screen (content-visibility in styles/shell.css), and until the
+    // browser has drawn its first frame after the field unfolds it, every name's innerText is ''.
+    // On a busy runner that frame came after this read, and the check failed on an empty name.
+    const found = page.locator('#cities-list li:not([hidden]) .cities__name');
+    const names = await found.allTextContents();
+    expect(names.length).toBeGreaterThan(0);
     for (const n of names) expect(n.toLowerCase().split(/[\s,.()'’-]+/).some((w) => w.startsWith('yo')), n).toBe(true);
     await expect(page.locator('#cities-list')).toBeVisible();
+    // And the names found are drawn: this waits for that frame.
+    await expect(found.first()).toHaveText(/\S/, { useInnerText: true });
     // Accents and case do not matter.
     await q.fill('NEW Y');
     expect(await shown()).toContain('/new-york/');
