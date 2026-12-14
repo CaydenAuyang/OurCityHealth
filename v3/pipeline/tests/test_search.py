@@ -466,6 +466,9 @@ def test_the_raw_check_names_each_kind_of_fault(tokyo_raw):
         "manifest.csv line 6: path '../../etc/hosts' is not a file inside the raw folder"
     ]
     assert problems(row(a["id"], "one", "two")) == ["manifest.csv line 6: not 7 columns"]
+    # a path no file system takes is a fault on its line, not a crash of the check
+    found = problems(row(a["id"], "a\x00b", "2026-12-10T00:00:00Z", digest, "Tokyo", "ok", ""))
+    assert found == ["manifest.csv line 6: path 'a\\x00b' is not a file inside the raw folder"]
 
     def other_request():
         # request B's file saved under request A's job
