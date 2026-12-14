@@ -330,6 +330,9 @@ def test_the_study_cities_index_requests_stop_at_the_staging_point(tokyo_raw, mo
         "",
         20261212,
         __import__("datetime").datetime(2026, 12, 12, 18, 5, 55),  # YAML reads it unquoted
+        None,  # "staged_through:" with nothing after it is not the same as no line
+        "２０２６-12-12T18:05:55Z",  # other digits sort after every download: all would be read
+        "٢٠٢٦-12-12T18:05:55Z",
     ],
 )
 def test_a_staging_point_in_another_form_stops_the_build(tokyo_raw, monkeypatch, bad):
@@ -352,6 +355,34 @@ def test_a_manifest_row_with_a_moment_in_another_form_stops_a_build_with_a_point
     )
     with pytest.raises(ValueError, match="retrieved_utc"):
         B.build_all(raw, through="2026-12-12T00:00:00Z")
+
+
+def test_a_point_handed_to_the_build_is_checked_for_the_repositorys_folder_too(
+    tokyo_raw, monkeypatch
+):
+    """``search stage`` hands its point to the build with no folder. It was checked only when
+    a folder came with it."""
+    area, jobs, raw = tokyo_raw
+    monkeypatch.setattr(C, "RAW_DIR", raw)
+    for bad in ["2026-12-12", "x", __import__("datetime").datetime(2026, 12, 12, 18, 5, 55)]:
+        with pytest.raises(ValueError, match="through"):
+            B.build_all(through=bad)
+
+
+def test_the_build_reads_no_file_the_manifest_names_outside_the_raw_folder(tokyo_raw, tmp_path):
+    """The check of the raw folder refuses such a row, but the build is what opens the file,
+    and it runs without the check."""
+    area, jobs, raw = tokyo_raw
+    a = jobs[0]
+    first = (raw / "manifest.csv").read_text(encoding="utf-8").splitlines()[1].split(",")[1]
+    elsewhere = tmp_path / "elsewhere.csv"
+    shutil.copy(raw / first, elsewhere)
+    for rel in ["../elsewhere.csv", str(elsewhere), f"../{raw.name}/{first}", f"{a['id']}/./x"]:
+        good = (raw / "manifest.csv").read_text(encoding="utf-8")
+        _add_rows(raw, [[a["id"], rel, "2026-12-11T00:00:00Z", "x", "Tokyo", "ok", ""]])
+        with pytest.raises(ValueError, match="raw folder"):
+            B.build_all(raw)
+        (raw / "manifest.csv").write_text(good, encoding="utf-8")
 
 
 # ---------------------------------------------------------------- the raw folder's own check
@@ -418,7 +449,18 @@ def test_the_raw_check_names_each_kind_of_fault(tokyo_raw):
     assert len(found) == 1 and "line 6" in found[0] and "UTC moment" in found[0]
     outside = "../" + raw.name + "/" + first
     found = problems(row(a["id"], outside, "2026-12-10T00:00:00Z", digest, "Tokyo", "ok", ""))
-    assert found == [f"manifest.csv line 6: {outside} is not in the folder of its job {a['id']}"]
+    assert found == [f"manifest.csv line 6: path {outside!r} must be written as {first!r}"]
+
+    def other_folder():
+        # a sound download of request A's, saved in request B's folder
+        text = (raw / first).read_text(encoding="utf-8")
+        made = _download(raw, b, "2026-12-10T00:00:00Z", text)
+        _add_rows(raw, [[a["id"], *made[1:]]])
+        return (raw / made[1]).unlink
+
+    assert problems(other_folder) == [
+        f"manifest.csv line 6: {b['id']}/2026-12-10.csv is not in the folder of its job {a['id']}"
+    ]
     found = problems(row(a["id"], "../../etc/hosts", "2026-12-10T00:00:00Z", "0", "T", "ok", ""))
     assert found == [
         "manifest.csv line 6: path '../../etc/hosts' is not a file inside the raw folder"
@@ -448,6 +490,75 @@ def test_the_raw_check_names_each_kind_of_fault(tokyo_raw):
         (raw / "manifest.csv").write_text(good.replace("job_id,", "job,", 1), encoding="utf-8")
 
     assert "columns are" in problems(columns)[0]
+
+
+def test_one_file_listed_under_two_spellings_is_not_two_downloads(tokyo_raw):
+    """A second row that reaches the same file by another spelling passed every check, and
+    the build then averaged one download as two pulls."""
+    area, jobs, raw = tokyo_raw
+    a = jobs[0]
+    good = (raw / "manifest.csv").read_text(encoding="utf-8")
+    first, _, digest = good.splitlines()[1].split(",")[1:4]
+    folder, name = first.split("/")
+    link = raw / folder / "link.csv"
+    spellings = [
+        f"{folder}/./{name}",
+        f"{folder}//{name}",
+        f"{folder}/../{folder}/{name}",
+        f"./{first}",
+        f"{first}/",
+        f"{folder}/link.csv",
+    ]
+    for rel in spellings:
+        if rel == f"{folder}/link.csv":
+            link.symlink_to(raw / first)
+        (raw / "manifest.csv").write_text(good, encoding="utf-8")
+        _add_rows(raw, [[a["id"], rel, "2026-12-11T00:00:00Z", digest, "Tokyo", "ok", ""]])
+        stray = [f"{rel}: in the raw folder but not marked ok in manifest.csv"] * link.is_symlink()
+        assert (
+            B.raw_problems(raw)
+            == [f"manifest.csv line 6: path {rel!r} must be written as {first!r}"] + stray
+        ), rel
+    link.unlink()
+
+
+def test_the_raw_check_counts_lines_as_the_file_has_them(tokyo_raw):
+    """A blank line in the manifest is skipped by the reader; the line named in a fault must
+    still be the line an editor shows."""
+    area, jobs, raw = tokyo_raw
+    lines = (raw / "manifest.csv").read_text(encoding="utf-8").splitlines()
+    lines[2:2] = ["", ""]
+    lines[-1] = lines[-1].replace("2026-12-09T11:00:00Z", "yesterday")
+    (raw / "manifest.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    found = B.raw_problems(raw)
+    assert len(found) == 1 and found[0].startswith("manifest.csv line 7: ")
+
+
+def test_a_raw_folder_with_downloads_and_no_manifest_is_not_sound(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    (raw / "manifest.csv").unlink()
+    found = B.raw_problems(raw)
+    assert len(found) == 4 and all("not marked ok in manifest.csv" in f for f in found)
+    shutil.rmtree(raw)
+    assert B.raw_problems(raw) == []  # no folder at all: nothing has been pulled yet
+
+
+def test_a_staging_point_later_than_every_download_is_a_fault(tokyo_raw, monkeypatch):
+    """A point with no download at it (a slip in the year, a merge that kept the wrong line)
+    builds the same files today, and then every later round changes the build again: the very
+    failure the point is there to stop. ``search stage`` always sets it to a download's
+    moment, so a sound point is never later than the newest one."""
+    area, jobs, raw = tokyo_raw
+    monkeypatch.setattr(C, "RAW_DIR", raw)
+    monkeypatch.setitem(C.pulls(), "staged_through", "2026-12-09T11:00:00Z")
+    assert B.raw_problems() == []
+    monkeypatch.setitem(C.pulls(), "staged_through", "2026-12-09T11:00:01Z")
+    assert B.raw_problems() == [
+        "staged_through in config/search/pulls.yml is 2026-12-09T11:00:01Z, later than the "
+        "newest download (2026-12-09T11:00:00Z)"
+    ]
+    # a folder handed in is not the repository's own: the point says nothing about it
+    assert B.raw_problems(raw) == []
 
 
 # ---------------------------------------------------------------- search stage
@@ -511,14 +622,83 @@ def test_stage_twice_is_the_same_as_once(stage_box, capsys):
     assert (pulls_file.read_text(encoding="utf-8"), _tree(staged)) == once
 
 
-def test_stage_never_moves_the_point_back(stage_box):
+def test_stage_refuses_a_point_later_than_every_download(stage_box):
+    """It used to keep such a point and say "no newer download". The point never moves back,
+    so the only honest answer is to stop: either the line is wrong or downloads are missing."""
     jobs, raw, pulls_file, staged = stage_box
+    (staged / "tokyo.json").write_text("the last staged file", encoding="utf-8")
     text = pulls_file.read_text(encoding="utf-8")
     later = text.replace("2026-12-08T10:00:00Z", "2027-01-01T00:00:00Z")
     pulls_file.write_text(later, encoding="utf-8")
     C.pulls.cache_clear()
-    assert cli.stage() == "2027-01-01T00:00:00Z"
+    with pytest.raises(ValueError, match="later than the newest download"):
+        cli.stage()
     assert pulls_file.read_text(encoding="utf-8") == later
+    assert _tree(staged) == {"tokyo.json": "the last staged file"}
+
+
+def test_stage_does_not_move_the_point_back_when_downloads_are_missing(stage_box):
+    """Staged through the second pull, then the second pulls go missing from the folder (a
+    checkout without them): the point stays and nothing is rebuilt from fewer downloads."""
+    jobs, raw, pulls_file, staged = stage_box
+    cli.stage()
+    once = (pulls_file.read_text(encoding="utf-8"), _tree(staged))
+    rows = (raw / "manifest.csv").read_text(encoding="utf-8").splitlines()
+    for line in [r for r in rows if "2026-12-09T11:00:00Z" in r]:
+        (raw / line.split(",")[1]).unlink()
+    kept = [r for r in rows if "2026-12-09T11:00:00Z" not in r]
+    (raw / "manifest.csv").write_text("\n".join(kept) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="later than the newest download"):
+        cli.stage()
+    assert (pulls_file.read_text(encoding="utf-8"), _tree(staged)) == once
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        "staged_through: '2026-12-08T10:00:00Z'",  # the reader takes the last one
+        'staged_through:   "2026-12-08T10:00:00Z"',
+        '"staged_through": "2026-12-08T10:00:00Z"',
+    ],
+)
+def test_stage_refuses_a_file_where_another_line_would_win(stage_box, second):
+    """A second ``staged_through`` in a form the rewrite does not see is the one the build
+    reads. Stage rewrote the first, said it had staged, and the build went on reading up to
+    the old point."""
+    jobs, raw, pulls_file, staged = stage_box
+    (staged / "tokyo.json").write_text("the last staged file", encoding="utf-8")
+    text = pulls_file.read_text(encoding="utf-8") + second + "\n"
+    pulls_file.write_text(text, encoding="utf-8")
+    C.pulls.cache_clear()
+    with pytest.raises(ValueError, match="staged_through"):
+        cli.stage()
+    assert pulls_file.read_text(encoding="utf-8") == text
+    assert _tree(staged) == {"tokyo.json": "the last staged file"}
+    assert list(pulls_file.parent.glob("*.part")) == []
+
+
+def test_a_stage_that_fails_while_writing_is_put_right_by_running_it_again(stage_box, monkeypatch):
+    """The point is written before the staged files. If a write then fails (a full disk),
+    the folder is half old, half new until the step is run again; either ``search stage`` or
+    ``search build`` finishes it."""
+    jobs, raw, pulls_file, staged = stage_box
+    (staged / "left-over.json").write_text("a city that no longer builds", encoding="utf-8")
+    real = cli._write
+
+    def full_disk(path, text):
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(cli, "_write", full_disk)
+    with pytest.raises(OSError):
+        cli.stage()
+    monkeypatch.setattr(cli, "_write", real)
+    assert B.staged_through() == "2026-12-09T11:00:00Z"
+    assert list(pulls_file.parent.glob("*.part")) == []
+    assert cli.run("build") == 0
+    assert _tree(staged) == {"tokyo.json": B.build_all(raw)["tokyo"]}
+    again = (pulls_file.read_text(encoding="utf-8"), _tree(staged))
+    cli.stage()
+    assert (pulls_file.read_text(encoding="utf-8"), _tree(staged)) == again
 
 
 @pytest.mark.parametrize("fault", ["edited file", "months differ", "no line", "two lines", "empty"])
