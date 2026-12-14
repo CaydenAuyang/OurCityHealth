@@ -81,11 +81,12 @@ def _headers(cfg: Mapping, key: str) -> dict:
 
 class _SameHostRedirect(urllib.request.HTTPRedirectHandler):
     """Follows a redirect only to the same scheme and host. The request carries the key in
-    its headers, and the standard handler copies them to wherever the reply points."""
+    its headers, and the standard handler copies them to wherever the reply points. The new
+    address is held to the rule a results address is held to (``_same_origin``): one that
+    cannot be read, or that is not a plain address, is not followed."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
-        if (new.scheme, new.hostname, new.port) != (old.scheme, old.hostname, old.port):
+        if not _same_origin(newurl, req.full_url):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
