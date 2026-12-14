@@ -64,7 +64,14 @@ months are missing data, not months without searches.
 - A city needs at least 60 months from its start month to the last month pulled
   (`gates.yml`, `search.min_months_from_start`; the `history` check), or its search is not shown.
 - A city with one stray early reading starts there, and the empty months after it count as
-  zeros. A new download can move a start month earlier, never later.
+  zeros. A new download can move a start month earlier, never later. `search stage` names
+  every city this happens to.
+- The start month reads requests A and B only. A set's own one-set request can read above zero
+  earlier (ten cities in the staged downloads); whether that should count is an open question
+  for Cayden, recorded in `DECISIONS.md`.
+- A download is read only as Trends writes one: every row a month, given once, and every cell
+  "<1" or a whole number from 0 to 100. Anything else stops the raw check and the build, because
+  one cell can move a start month.
 
 `python -m och_pipeline search build` writes `v3/pipeline/staged/search/{city}.json` in the
 contract's `search` shape for every matched city with enough pulls. They move into `v3/data/`
@@ -83,7 +90,9 @@ changes nothing until it is staged:
 2. `python -m och_pipeline search stage` checks the raw folder, moves the staging point to the
    newest download and rebuilds `staged/search/`. If a download is at fault it stops and
    changes nothing. The point never moves back: if it is later than every download in the
-   folder, the line is wrong or staged downloads are missing, and the step stops.
+   folder, the line is wrong or staged downloads are missing, and the step stops. It prints
+   every start month that moved and every city that gains or loses search or term sets, then
+   the count of cities shown before and after. Put those lines in the pull request.
 3. `python -m och_pipeline build` rebuilds `v3/data/` (Hong Kong's and New York's one-set
    requests are read by this step, up to the same point).
 

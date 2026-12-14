@@ -323,6 +323,33 @@ Three cities that already showed search show more term sets: Antalya and Bursa o
 - A hidden city's start month is not in `v3/data/` (a city whose search fails keeps no search file), so its page says "counted from the month Google's data for this area starts" without naming the month.
 - The Mac's pull loop goes on to third pulls. Under this rule a third pull can move a start month earlier (see above). The staging pull request reports any city that changes.
 
+### 2026-12-14: What the break pass changed in the start-month rule
+
+A thread that did none of the build went through pull request 80. The rule and every gate value are as they were committed: no start month, threshold or published figure changed in this pass.
+
+**The count holds.** Recounted from the raw downloads with code that shares nothing with the pipeline: the start month of all 121 staged cities, each term set's share of zero months before and after the rule, and which sets pass. All agree with the build. Search is shown for 92 cities, from 74; 18 gain it and none loses it; 549 term sets, from 464; 142 city pages, from 125. No reading above zero was removed from any file by leaving out the months before a start month. GitHub's record of the branch shows the rule commit (`ebc00f1c`) pushed alone at 15:58 UTC and the build commit 26 minutes later.
+
+**Four things changed.**
+
+- **A download reads only as Trends writes one.** A cell was read with Python's `float()`, which also reads `nan`, `-3`, `1e3`, `1_0` and the digits of other scripts. Under the rule one cell can decide a city: the first cell above zero is where its series starts, and a cell that is neither a reading nor a zero was not counted as a zero month. A cell is now "<1" or a whole number from 0 to 100. A month given twice used to replace the first row, and a row that was not a month was skipped without a word; both now stop the parse, as does any other cell, with the month named. All 2,411 downloads pulled so far read as before.
+- **The validator holds the checks to their own numbers.** The build copies a staged file as it stands, and the validator read only the count of months in the five-year check. A file could say the check passed with 59 months, or carry a looser line than `gates.yml`, and pass. A search file now fails when its `history` check asks for another number of months than `gates.yml` or says it passed with fewer, when a term set's `not_sparse` check disagrees with `zero_month_share`, with the 10% in `gates.yml` or with the `sparse` flag, or when a gate's `passes` is not what its checks add up to. Every staged and published file passes unchanged.
+- **Staging says which cities a new download moved.** `search stage` moved a start month earlier and hid a city with nothing printed but the staging point. It now prints every start month that moved, every city that gains or loses search or term sets, and the count of cities shown before and after. Staging every download pulled up to 16:19 UTC on 2026-12-14 would move no start month and change no city.
+- **A page says the line starts in a month only where the line on the page does.** The score on a page begins in January 2015, or later for a city with attention only. The city page said "The search line starts in June 2004" on 85 of 92 pages whose line starts with the score, and for 17 cities the first share comes after the start month (by up to 25 months, Mersin) because a share needs the reference set to read above zero. Those pages now say "Google's data for this area starts in (month), before the score begins." The seven cities whose line does start late (July 2016) keep "The search line starts in July 2016, where Google's data for this area starts." Issue pages follow the same rule, and the limits page says each city page gives the month Google's data starts. The month is traced to the search file either way.
+
+**For Cayden to decide: one-set downloads read earlier than the start month for some cities.** The rule reads the two shared requests, A and B. The repository also holds each term set's own one-set request for the same area. In the staged downloads ten cities have a one-set reading before their start month. Three of them show search: Damascus (January 2004, start month March 2004), Macau (March 2004, start June 2004) and Ulaanbaatar (August 2004, start February 2006). If a one-set reading counted as Google having data for the area, Ulaanbaatar's one shown set (Education) would read zero in 11.9% of months and the city would stay hidden: 17 cities would gain search, not 18. Damascus and Macau would keep what they show (Macau's set at 9.9%). In the downloads pulled since the staging point, Bangui has a one-set reading in October 2010, 45 months before its start month, and would be hidden as well. This pass did not change the rule: it was fixed before any count, and counting one-set downloads now would be a second look at the same cities, which is Cayden's to allow. Until he decides, the pages for these cities say Google's data starts later than one of its own downloads in this repository shows.
+
+**Tried and left as it is.**
+
+- A one-set download that covers other months than the shared requests is read as it stands: a month it lacks has no index value. Only the shared requests stop the build when their months differ.
+- An area with no reading has no start month, fails the five-year check and keeps every month; a start month in the last month pulled gives one month and no search; 59 months is not shown and 60 is. All as the first build's tests say.
+- A start month that moves earlier when a new download is staged hides the city, as the rule says. It is now reported (above), not prevented.
+
+**Still open.**
+
+- The five-year check counts months from the start month to the last month pulled, not months that have a share. A share is missing in any month the reference set (Economy) reads zero, so a city could pass with fewer than 60 drawn months. Today the fewest months with a share in any shown term set is 125.
+- The schema's month pattern is read by Python, where `\d` also matches the digits of other scripts. The downloads can no longer carry such a month; a hand-edited file still could. It is the same pattern every month in the contract uses, so it was left for one change across the contract.
+- Each of the 18 cities' start month is the earliest first reading among its four shared downloads. For 11 of them all four downloads agree on the month; for Macau, Mersin, Ulaanbaatar and Brazzaville the four differ by 13 months or more, so the start rests on one download.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
