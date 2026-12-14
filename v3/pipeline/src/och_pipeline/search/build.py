@@ -8,11 +8,18 @@ nine ratios. A set that reads zero in more than the gate's share of months is sp
 Files go to ``v3/pipeline/staged/search/{city}.json`` in the contract's ``search`` shape. They
 move into ``v3/data/`` when the city gets its other files and a row in cities.json (Thread 8):
 the contract requires news, validation and gaps files for every city it lists.
+
+The repository's own raw folder is read only up to the staging point (``staged_through`` in
+config/search/pulls.yml). The Mac pushes rounds of downloads to a branch for days; a download
+that lands after the staging point changes nothing the build makes until ``search stage`` moves
+the point. Pull progress (``status_rows``) and the Mac's ``due_jobs.py`` count every download.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -53,11 +60,71 @@ def read_manifest(raw_dir: Path) -> list[dict]:
         return [r for r in csv.DictReader(fh) if r["status"] == "ok"]
 
 
-def load_pulls(job: dict, raw_dir: Path) -> list[Pull]:
+# [0-9], not \d: \d also matches the digits of other scripts, which sort after every ASCII moment.
+_MOMENT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+
+
+def moment(value: object, what: str) -> str:
+    """``value`` if it is a UTC moment written the way the manifest writes one, else an error.
+
+    Moments are compared as text, which is only right when both are in this one form: a date
+    alone, or a moment YAML has read as a date, would sort before every download of its day.
+    """
+    if not isinstance(value, str) or not _MOMENT.fullmatch(value):
+        raise ValueError(f'{what} must be a UTC moment like "2026-12-12T18:05:55Z", not {value!r}')
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as e:
+        raise ValueError(f"{what} is not a real moment: {value!r}") from e
+    return value
+
+
+def staged_through() -> str | None:
+    """The staging point: the build reads the repository's downloads retrieved up to it.
+
+    None (no line in pulls.yml) means every download is read. A line with nothing after it is
+    not that: it is a point in no form at all, and stops the build like any other.
+    """
+    cfg = config.pulls()
+    if "staged_through" not in cfg:
+        return None
+    return moment(cfg["staged_through"], "staged_through in config/search/pulls.yml")
+
+
+def plain_path(raw_dir: Path, rel: str) -> str | None:
+    """The one plain spelling of a manifest path (``job/file.csv``), or None when the path
+    leaves the raw folder.
+
+    A row's path must equal this. Any other spelling (``./``, ``..``, a doubled or trailing
+    slash, a link) can list one file twice or name a file somewhere else.
+    """
+    root = raw_dir.resolve()
+    try:
+        target = (raw_dir / rel).resolve()
+    except (ValueError, OSError):  # a NUL in it, a link that points at itself
+        return None
+    if not rel or target == root or not target.is_relative_to(root):
+        return None
+    return target.relative_to(root).as_posix()
+
+
+def load_pulls(job: dict, raw_dir: Path, through: str | None = None) -> list[Pull]:
+    """A job's downloads, oldest first; only those retrieved at or before ``through`` when it
+    is given."""
     out = []
     for row in read_manifest(raw_dir):
         if row["job_id"] != job["id"]:
             continue
+        if (
+            through is not None
+            and moment(row["retrieved_utc"], f"{row['path']}: retrieved_utc") > through
+        ):
+            continue
+        if plain_path(raw_dir, row["path"]) != row["path"]:
+            raise ValueError(
+                f"manifest.csv: path {row['path']!r} of job {job['id']} is not a plain path "
+                "inside the raw folder"
+            )
         text = (raw_dir / row["path"]).read_text(encoding="utf-8")
         out.append(
             Pull(
@@ -84,12 +151,21 @@ def enough_pulls(pulls: list[Pull]) -> bool:
     )
 
 
-def index_pulls(geo: str, issue: str, item: str, raw_dir: Path) -> list[Pull] | None:
-    """The pulls of a set's own one-set request, or None until it has enough of them."""
+def index_pulls(
+    geo: str, issue: str, item: str, raw_dir: Path, through: str | None = None
+) -> list[Pull] | None:
+    """The pulls of a set's own one-set request (up to ``through`` when given), or None until
+    it has enough of them."""
     jid = P.job_id(geo, P.index_request(issue), [item])
     job = {"id": jid, "items": [item], "categories": [issue]}
-    pulls = load_pulls(job, raw_dir)
+    pulls = load_pulls(job, raw_dir, through)
     return pulls if pulls and enough_pulls(pulls) else None
+
+
+def staged_index_pulls(geo: str, issue: str, item: str) -> list[Pull] | None:
+    """``index_pulls`` from the repository's own raw folder, up to the staging point. The
+    study cities' build reads its index requests through this."""
+    return index_pulls(geo, issue, item, config.RAW_DIR, staged_through())
 
 
 def own_index(
@@ -236,9 +312,18 @@ def build_city(
     }
 
 
-def build_all(raw_dir: Path | None = None) -> dict[str, str]:
-    """city id -> file text, for every matched city whose jobs have enough pulls."""
-    raw_dir = raw_dir or config.RAW_DIR
+def build_all(raw_dir: Path | None = None, through: str | None = None) -> dict[str, str]:
+    """city id -> file text, for every matched city whose jobs have enough pulls.
+
+    With no folder given it reads the repository's own, up to the staging point. A folder that
+    is given is read whole unless ``through`` says where to stop.
+    """
+    if raw_dir is None:
+        raw_dir = config.RAW_DIR
+        if through is None:
+            through = staged_through()
+    if through is not None:
+        moment(through, "through")
     plan = P.build_plan()
     jobs = {j["id"]: j for j in plan["jobs"]}
     out = {}
@@ -247,10 +332,13 @@ def build_all(raw_dir: Path | None = None) -> dict[str, str]:
         per_req: dict[str, list[Pull]] = {}
         for req, cats in config.pulls()["requests"].items():
             jid = P.job_id(area.geo, req, [T.item(sets[c]) for c in cats])
-            per_req[req] = load_pulls(jobs[jid], raw_dir)
+            per_req[req] = load_pulls(jobs[jid], raw_dir, through)
         if not all(enough_pulls(v) for v in per_req.values()):
             continue
-        solo = {c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir) for c in T.search_issues()}
+        solo = {
+            c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir, through)
+            for c in T.search_issues()
+        }
         doc = build_city(area, jobs, per_req, solo)
         problems = contract._schema_problems(f"search/{area.city}.json", doc, "search")
         problems = problems or contract.validate_doc(f"search/{area.city}.json", doc)
@@ -260,8 +348,118 @@ def build_all(raw_dir: Path | None = None) -> dict[str, str]:
     return out
 
 
+def raw_problems(raw_dir: Path | None = None) -> list[str]:
+    """What is wrong with the raw folder, staged or not: one line per fault, none when it is
+    sound.
+
+    The Mac's branch of downloads is checked with this on every round, because the build no
+    longer reads a download before it is staged. A row marked ok must name a file that is
+    there, whose bytes match the row's hash and which reads as its job's request for one area;
+    its path is written the one plain way, so no file is listed twice under two spellings;
+    every row carries a moment the staging point can be compared with; a job's downloads all
+    name the same area; and no file sits in the folder without a row. For the repository's own
+    folder the staging point is checked too: it is never later than the newest download.
+    """
+    own = raw_dir is None
+    raw_dir = raw_dir or config.RAW_DIR
+    path = raw_dir / "manifest.csv"
+    jobs = {j["id"]: j for j in P.build_plan()["jobs"]}
+    problems: list[str] = []
+    listed: set[str] = set()
+    labels: dict[str, set[str]] = {}
+    rows: list[tuple[int, dict]] = []
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            if reader.fieldnames != MANIFEST_FIELDS:
+                return [f"manifest.csv: columns are {reader.fieldnames}, not {MANIFEST_FIELDS}"]
+            rows = [(reader.line_num, row) for row in reader]
+    for n, row in rows:
+        where = f"manifest.csv line {n}"
+        if None in row or None in row.values():
+            problems.append(f"{where}: not {len(MANIFEST_FIELDS)} columns")
+            continue
+        try:
+            moment(row["retrieved_utc"], "retrieved_utc")
+        except ValueError as e:
+            problems.append(f"{where}: {e}")
+        if row["job_id"] not in jobs:
+            problems.append(f"{where}: {row['job_id']} is not a job in the plan")
+            continue
+        if row["status"] != "ok":
+            continue
+        rel = row["path"]
+        plain = plain_path(raw_dir, rel)
+        if plain is None:
+            problems.append(f"{where}: path {rel!r} is not a file inside the raw folder")
+            continue
+        if plain != rel:
+            problems.append(f"{where}: path {rel!r} must be written as {plain!r}")
+            continue
+        target = raw_dir / rel
+        if rel in listed:
+            problems.append(f"{where}: {rel} is listed twice")
+            continue
+        listed.add(rel)
+        if rel.split("/")[0] != row["job_id"]:
+            problems.append(f"{where}: {rel} is not in the folder of its job {row['job_id']}")
+        if not target.is_file():
+            problems.append(f"{where}: {rel} is missing")
+            continue
+        data = target.read_bytes()
+        if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            problems.append(f"{where}: {rel} does not match its hash")
+            continue
+        job = jobs[row["job_id"]]
+        try:
+            download = parse(data.decode("utf-8"), job["items"], job["categories"])
+        except (ValueError, UnicodeDecodeError) as e:
+            problems.append(f"{where}: {rel} does not read as its job's request ({e})")
+            continue
+        labels.setdefault(row["job_id"], set()).add(download.label)
+    for jid, seen in sorted(labels.items()):
+        if len(seen) > 1:
+            problems.append(f"{jid}: its downloads name different areas {sorted(seen)}")
+    on_disk = {p.relative_to(raw_dir).as_posix() for p in raw_dir.rglob("*") if p.is_file()}
+    for rel in sorted(on_disk - listed - {"manifest.csv"}):
+        problems.append(f"{rel}: in the raw folder but not marked ok in manifest.csv")
+    if own:
+        problems += point_problems(raw_dir)
+    return problems
+
+
+def point_problems(raw_dir: Path | None = None) -> list[str]:
+    """What is wrong with the staging point, given the downloads in the folder.
+
+    ``search stage`` sets the point to a download's moment and never moves it back, so a sound
+    point is never later than the newest download. One that is (a slip in the year, a merge
+    that kept the wrong line, a folder that lacks staged downloads) builds the same files
+    today, and then every later round changes the build again.
+    """
+    try:
+        through = staged_through()
+        newest = newest_download(raw_dir)
+    except ValueError as e:
+        return [str(e)]
+    if through is None or newest is None or through <= newest:
+        return []
+    return [
+        f"staged_through in config/search/pulls.yml is {through}, later than the newest "
+        f"download ({newest})"
+    ]
+
+
+def newest_download(raw_dir: Path | None = None) -> str | None:
+    """The moment of the newest download marked ok, or None when there is none."""
+    rows = read_manifest(raw_dir or config.RAW_DIR)
+    return max(
+        (moment(r["retrieved_utc"], f"{r['path']}: retrieved_utc") for r in rows), default=None
+    )
+
+
 def status_rows(raw_dir: Path | None = None) -> list[dict]:
-    """Pull progress per job, for the PR and the Mac thread."""
+    """Pull progress per job, for the PR and the Mac thread. Counts every download, staged or
+    not: the staging point is about what the build reads, not about what has been pulled."""
     raw_dir = raw_dir or config.RAW_DIR
     rows = []
     for job in P.build_plan()["jobs"]:

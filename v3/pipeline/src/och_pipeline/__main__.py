@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
-    s.add_argument("action", choices=["areas", "plan", "build", "status"])
+    s.add_argument("action", choices=["areas", "plan", "build", "stage", "status"])
     o = sub.add_parser(
         "official",
         help="official statistics: probe, fetch, check, coverage, keys, names, stale, jumps",

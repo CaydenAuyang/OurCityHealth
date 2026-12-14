@@ -224,6 +224,34 @@ Still open:
 - An empty staged folder builds without search for the 72 cities and without a stop. In CI the comparison of the staged folder with what the pulls build fails first.
 - 34 of the 450 published term sets lie within one point of the 10% zero-month line; the frozen value decides them as written.
 
+### 2026-12-14: The build reads downloads up to a staging point
+
+Since Sunday afternoon (13 December) every round the Mac pushed to `claude/search-pulls` failed the "v3" check on two tests, `test_staged_files_are_what_the_pipeline_builds` and `test_committed_files_are_exactly_what_the_pipeline_builds`. Nothing was broken in a download. The loop had finished the first pull of all 1,089 one-set requests and begun their second pulls, and a one-set request with two pulls changes what the build makes (the set's `index` then comes from its own request). The build read every download in the folder, so each round made the committed staged files and `v3/data` out of date.
+
+- **A staging point.** `staged_through` in `config/search/pulls.yml` is a UTC moment, and the build reads only the downloads retrieved at or before it. It is set to 2026-12-12T18:05:55Z, the newest download `v3` already held, so nothing the build makes changed: with all 2,371 downloads the pulls branch held at 12:36 UTC on 14 December present, the staged files and `v3/data` come out identical to `v3`. Reason: a round of downloads is a delivery, not a release. The other ways out were worse. Telling the check to skip pushes of downloads alone would leave the branch untested. Having the Mac rebuild and commit the staged files and `v3/data` on every round would publish half-pulled areas and collide with every other data change.
+- **`search stage` is the one step that takes new downloads in.** It checks the raw folder, moves the point to the newest download, and rebuilds the staged files. It builds before it writes, so a fault leaves the point and the files as they were, and it never moves the point back. `och_pipeline build` then rebuilds `v3/data`.
+- **The study cities' one-set requests stop at the same point.** The main build read Hong Kong's and New York's own-set downloads straight from the raw folder, which is why `alignment.json` went out of date with the rounds. It now reads them through `staged_index_pulls`.
+- **The pulls branch is checked for what it holds.** Since the build no longer reads a new download, a damaged one would go unseen until staging. `raw_problems` checks every download, staged or not, on each round: the file is there, matches the hash in its row, reads as its job's request, a job's downloads name one area, every row carries a moment in the one form the point is compared in, and no file is in the folder without a row. All 2,371 downloads pass.
+- **The moment's form is enforced.** Moments are compared as text. A staging point written as a date alone, or unquoted so that YAML reads a date, would not fail: it would quietly read too few downloads. Any other form than `2026-12-12T18:05:55Z` stops the build.
+- Pull progress (`search status`) and the Mac's `due_jobs.py` count every download, so the loop is not affected.
+
+Changed by the break and security pass (same day, a thread that did none of the build):
+
+- **A staging point later than every download is a fault.** The first version kept such a point and reported "no newer download". That is the one wrong point that fails quietly: the files build the same today, and every later round changes the build again. It also had a worse side: run in a folder that lacked staged downloads, `search stage` rebuilt from the fewer downloads and deleted staged files. `search stage` now stops, and `raw_problems` reports it for the repository's own folder, so the check of each round catches it. Reason: `search stage` only ever sets the point to a download's moment, so a sound point always has a download at or after it.
+- **A manifest path has one spelling.** `job/file.csv`, nothing else. A second row reaching the same file as `job/./file.csv`, `job//file.csv`, through `..` or through a link passed every check and the build averaged one download as two pulls. The check reports any other spelling, and the build itself now refuses to open a path that is not plain and inside the raw folder (before, only the check looked).
+- **The form of a moment is ASCII digits.** `\d` also matched the digits of other scripts, which sort after every real moment, so such a point read every download.
+- **An empty `staged_through:` line stops the build.** It was read as "no line", which means read everything.
+- **`search stage` reads its rewrite back.** YAML takes the last of two keys of the same name. With a second `staged_through` in a form the rewrite did not see, it moved one line and the build read the other. It now stops unless the line it moves is the line the build reads.
+- **`search stage` stops if `pulls.yml` changed while it was building.** Of two stages at once with a round landing between their starts, the one that started first wrote its older point last and moved the point back.
+- A folder of downloads with no manifest is reported, and a fault's line number is the file's own (it was off after a blank line).
+
+Still open:
+
+- The point is written before the staged files. If a write fails in between (a full disk), the folder is half old until `search stage` or `search build` is run again; the check fails until then. A test covers the rerun.
+- Two byte-identical downloads of one job under two names count as two pulls. None of the 2,371 downloads is a copy of another. No rule was added: two honest pulls of a quiet term can be identical, and a rule would turn the pulls branch red for it.
+- The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
+- The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
