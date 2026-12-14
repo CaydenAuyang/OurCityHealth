@@ -854,21 +854,31 @@ test.describe('/ the turn when things go wrong', () => {
     const asked: string[] = [];
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
     // A little to the right of the label, on its row: the ground goes from left to right and brings
-    // the label to the pointer. Not on a light, which would hold the Earth: the next place along is tried.
-    const box = (await tag.boundingBox())!;
-    const y = Math.round(box.y + box.height / 2);
-    let x = 0;
-    for (const dx of [18, 44, 70]) {
-      x = Math.round(box.x + box.width + dx);
+    // the label to the pointer. Watched from inside the page, so a slow machine does not miss the
+    // few seconds the label spends there. On a light the pointer would hold the Earth, and the lines
+    // may leave for another city first: then the next place along is tried, from where the label is by then.
+    let [x, y, came] = [0, 0, false];
+    for (const dx of [24, 60, 100]) {
+      const box = (await tag.boundingBox())!;
+      [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
       await page.mouse.move(x - 3, y - 90);
       await page.mouse.move(x, y, { steps: 3 });
-      const t = await now(page);
-      await page.waitForTimeout(4500);
-      if ((await turnedSince(page, t)) > 0) break;
+      came = await page.evaluate(
+        ([px, py]) =>
+          new Promise<boolean>((done) => {
+            const from = performance.now();
+            const look = (): void => {
+              if (document.elementFromPoint(px, py)?.closest('[data-earth-tag]')) done(true);
+              else if (performance.now() - from > 12000) done(false);
+              else setTimeout(look, 50);
+            };
+            look();
+          }),
+        [x, y],
+      );
+      if (came) break;
     }
-    await expect
-      .poll(() => page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), { message: 'the turn carries the label under the pointer', timeout: 40000 })
-      .toBe(true);
+    expect(came, 'the turn carries the label under the pointer').toBe(true);
     await page.waitForTimeout(1500);
     // The browser tells the page a link has come under the pointer, and the shell fetches a link's
     // page ahead when a pointer comes to it. Here the link came to the pointer: nobody asked.
@@ -914,22 +924,30 @@ test.describe('/ the turn when things go wrong', () => {
       // Two and a half times the real speed, so the city is carried clear of the corner within the test.
       await open(page, { view, turn: 3 });
       await expect(page.locator('[data-tie="official"]')).toHaveAttribute('d', /\S/, { timeout: 15000 });
-      const look = (): Promise<{ on: boolean; name: string; over: number }> =>
-        page.locator('[data-earth-tag]').evaluate((tag) => {
-          const on = tag.classList.contains('is-on') && !(tag as HTMLElement).hidden;
-          return { on, name: tag.querySelector('[data-earth-tag-name]')?.textContent ?? '', over: on ? document.querySelector('.mast')!.getBoundingClientRect().bottom - tag.getBoundingClientRect().top : 0 };
-        });
-      const first = await look();
-      const shown = new Set<string>();
-      for (let i = 0; i < 150; i++) {
-        const l = await look();
-        if (l.on) shown.add(l.name);
-        // The place rule lets the label's own padding touch the masthead's box (4 px); its words stay clear.
-        expect(l.over, `pixels ${l.name}’s label stands into the masthead`).toBeLessThanOrEqual(4.5);
-        await page.waitForTimeout(100);
-      }
+      const first = (await page.locator('[data-earth-tag-name]').textContent()) ?? '';
+      // Looked at from inside the page, ten times a second for fifteen seconds by the clock, so a
+      // slow machine sees as much of the turn as a fast one.
+      const seen = await page.evaluate(
+        () =>
+          new Promise<{ name: string; over: number }[]>((done) => {
+            const tag = document.querySelector<HTMLElement>('[data-earth-tag]')!;
+            const mast = document.querySelector('.mast')!;
+            const out: { name: string; over: number }[] = [];
+            const from = performance.now();
+            const look = (): void => {
+              if (tag.classList.contains('is-on') && !tag.hidden)
+                out.push({ name: tag.querySelector('[data-earth-tag-name]')?.textContent ?? '', over: mast.getBoundingClientRect().bottom - tag.getBoundingClientRect().top });
+              if (performance.now() - from < 15000) setTimeout(look, 100);
+              else done(out);
+            };
+            look();
+          }),
+      );
+      // The place rule lets the label's own padding touch the masthead's box (4 px); its words stay clear.
+      for (const l of seen) expect(l.over, `pixels ${l.name}’s label stands into the masthead`).toBeLessThanOrEqual(4.5);
+      const shown = new Set(seen.map((l) => l.name));
       // The lines ran to the city all along; its name was left out only while there was no place for it.
-      expect([...shown], `labels shown in fifteen seconds (the first city in reach was ${first.name})`).not.toEqual([]);
+      expect([...shown], `labels shown in fifteen seconds (the first city in reach was ${first})`).not.toEqual([]);
     });
   }
 
