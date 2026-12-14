@@ -775,6 +775,40 @@ test.describe('/ the turn when things go wrong', () => {
     await expect.poll(() => asked, { timeout: 10000 }).toContain('/methods/');
   });
 
+  // Seen from some time zones a city comes into reach in the top corner of a phone's window, where
+  // no place beside it is clear of the masthead, the window's edge and the lines. The label then
+  // stood on the masthead, across the site's name. That was so before the turn, after a visitor's
+  // own drag; the turn brings it up with nobody touching anything.
+  for (const [w, h, view, city] of [
+    [800, 360, { lat: -16.637, lon: -50.897 }, 'Columbus'],
+    [390, 844, { lat: -5.538, lon: -74.039 }, 'New York'],
+  ] as const) {
+    test(`at ${w} by ${h} the city’s label is never on the masthead: with no clear place beside ${city} it is left out, and it comes back as the Earth turns on`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'phone', 'these are a phone’s windows');
+      test.setTimeout(90000);
+      await page.setViewportSize({ width: w, height: h });
+      // Two and a half times the real speed, so the city is carried clear of the corner within the test.
+      await open(page, { view, turn: 3 });
+      await expect(page.locator('[data-tie="official"]')).toHaveAttribute('d', /\S/, { timeout: 15000 });
+      const look = (): Promise<{ on: boolean; name: string; over: number }> =>
+        page.locator('[data-earth-tag]').evaluate((tag) => {
+          const on = tag.classList.contains('is-on') && !(tag as HTMLElement).hidden;
+          return { on, name: tag.querySelector('[data-earth-tag-name]')?.textContent ?? '', over: on ? document.querySelector('.mast')!.getBoundingClientRect().bottom - tag.getBoundingClientRect().top : 0 };
+        });
+      const first = await look();
+      const shown = new Set<string>();
+      for (let i = 0; i < 150; i++) {
+        const l = await look();
+        if (l.on) shown.add(l.name);
+        // The place rule lets the label's own padding touch the masthead's box (4 px); its words stay clear.
+        expect(l.over, `pixels ${l.name}’s label stands into the masthead`).toBeLessThanOrEqual(4.5);
+        await page.waitForTimeout(100);
+      }
+      // The lines ran to the city all along; its name was left out only while there was no place for it.
+      expect([...shown], `labels shown in fifteen seconds (the first city in reach was ${first.name})`).not.toEqual([]);
+    });
+  }
+
   test('with only a strip of the first screen left in view the Earth does not turn and the page asks for no frames; scrolled back to most of it, it turns again', async ({ page }) => {
     test.setTimeout(90000);
     await open(page);
