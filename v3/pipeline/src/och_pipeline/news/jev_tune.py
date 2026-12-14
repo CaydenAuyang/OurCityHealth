@@ -503,3 +503,123 @@ def group_cost_usd(n: float, differ: float, cost: Mapping[str, float]) -> dict:
         "third_reads": round(triggered + audit, 1),
         "usd": first_two + third,
     }
+
+
+# -- the summary page ----------------------------------------------------------------------
+def _pct(x: float | None) -> str:
+    return "n/a" if x is None else f"{100 * x:.1f}%"
+
+
+def render(rep: Mapping) -> str:  # noqa: PLR0912, PLR0915
+    """``docs/news/JEV_TUNING.md`` from the report. Report only; nothing here is published."""
+    out = [
+        "# Jev tuning (2026-12-14)",
+        "",
+        "Report only. Rules: `v3/docs/DECISIONS.md`, 'Jev tuning (2026-12-14)', each written "
+        "before its result. Figures: `jev_tuning.json`. Nothing here changes a published "
+        "figure or a gate.",
+        "",
+    ]
+    d = rep.get("diagnosis")
+    if d:
+        c = d["confusion"]["all"]
+        k = d["confidence"]
+        out += [
+            "## 1. Where the pilot's full-text answers disagree with the coders",
+            "",
+            f"{c['items']:,} answers with a coders' majority "
+            f"({d['answered_with_no_coders_majority']} had none). Agreement on the site's "
+            f"labels: {_pct(c['agreement'])}. At a top "
+            f"probability of 0.8 or more ({_pct(k['share_at_or_above'])} of items) Jev agrees "
+            f"{_pct(k['agreement_at_or_above'])}; below, {_pct(k['agreement_below'])}.",
+            "",
+            "| Language group | Items | Agreement | Largest disagreements (coders -> Jev, items) |",
+            "| :-- | --: | --: | :-- |",
+        ]
+        for g, b in d["confusion"]["by_language_group"].items():
+            pairs = "; ".join(
+                f"{p['coders']} -> {p['jev']} {p['items']}" for p in b["top_pairs"][:3]
+            )
+            out.append(f"| {g} | {b['items']} | {_pct(b['agreement'])} | {pairs} |")
+        r = d.get("reading")
+        if r:
+            v = r["verdicts"]
+            out += [
+                "",
+                f"Read: {r['items']} disagreements (40 on economy, cost of living, government "
+                f"conduct or housing, 10 others), sorted by the coders' codebook by a language "
+                f"model (the session doing this work), not a person. Coders right "
+                f"{v.get('coders right', 0)}, "
+                f"Jev right {v.get('jev right', 0)}, both defensible "
+                f"{v.get('both defensible', 0)}. On {r['full_text_shows_another_main_problem']} "
+                "the full text showed another main problem than the opening the coders read. "
+                "Item by item: `jev_tuning_reading.csv`.",
+                "",
+            ]
+    t = rep.get("tuned_rerun")
+    if t:
+        names = list(t["runs"])
+        out += [
+            "## 3. The tuned questions, run twice",
+            "",
+            *[f"- **{n}**: {t['runs'][n]}" for n in names],
+            "",
+            f"Compared on {t['counts'].get('compared', 0):,} items answered in all three runs, "
+            "with a coders' majority, leaving out the 50 read in step 1.",
+            "",
+            "| | " + " | ".join(names) + " |",
+            "| :-- | " + " | ".join("--:" for _ in names) + " |",
+            "| Agreement with the coders | "
+            + " | ".join(_pct(t["issues"][n]["agreement"]) for n in names)
+            + " |",
+            "| Cities passing, kappa only | "
+            + " | ".join(str(t["cities_passing"][n]["kappa_only"]) for n in names)
+            + " |",
+            "| Cities passing, with about-city | "
+            + " | ".join(str(t["cities_passing"][n]["with_about_city"]) for n in names)
+            + " |",
+            "| Share at top probability 0.8+ | "
+            + " | ".join(_pct(t["confidence"][n]["share_at_or_above"]) for n in names)
+            + " |",
+            "| Agreement at 0.8+ | "
+            + " | ".join(_pct(t["confidence"][n]["agreement_at_or_above"]) for n in names)
+            + " |",
+            "| Agreement below 0.8 | "
+            + " | ".join(_pct(t["confidence"][n]["agreement_below"]) for n in names)
+            + " |",
+        ]
+        for k in ISSUES:
+            vals = []
+            for n in names:
+                x = t["issues"][n]["issues"][k]["kappa"]
+                vals.append("n/a" if x is None else f"{x:.2f}")
+            out.append(f"| Kappa, {k.replace('_', ' ')} | " + " | ".join(vals) + " |")
+        out += ["", "Cities passing the pilot line cut to the nine issues (kappa only):", ""]
+        for city, b in t["cities"].items():
+            marks = ", ".join(f"{n} {'yes' if b[n]['passes_kappa'] else 'no'}" for n in names)
+            out.append(f"- {city}: {marks}")
+        out += ["", f"Best version by the rule: **{t['best']}**.", ""]
+    a = rep.get("active_sampling_price")
+    if a:
+        out += [
+            "## 4. One check of the best version with active sampling: price",
+            "",
+            f"Version {a['version']}. Expected reference items: {a['items_active']:,} against "
+            f"{a['items_random']:,} drawn at random, for the same precision on every published "
+            "share. Quote at the batch price: the panel's first two readers at High on every "
+            "item and the third at Extra where they differ plus the audit; Jev extra in both:",
+            "",
+            "| First two readers differ (random draw) | Random | Active |",
+            "| :-- | --: | --: |",
+        ]
+        for key in a["usd"]["random"]:
+            r_usd, a_usd = a["usd"]["random"][key], a["usd"]["active"][key]
+            out.append(f"| {key} | ${r_usd:,.0f} | ${a_usd:,.0f} |")
+        out += [
+            "",
+            "The active draw reads more unsure items, where the first two readers differ more "
+            "often, so its third-reader share is scaled up by how often the coders split on "
+            "drawn items. No panel money was spent.",
+            "",
+        ]
+    return "\n".join(out) + "\n"

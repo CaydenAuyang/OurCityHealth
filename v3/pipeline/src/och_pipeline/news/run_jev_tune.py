@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+from collections import Counter
 
 from ..jsonio import dumps
 from . import jev_tune as T
@@ -23,6 +24,7 @@ from . import run_jev as J
 TUNE_DIR = J.JEV_DIR / "tune"
 REPORT = R.DOCS / "jev_tuning.json"
 READING = R.DOCS / "jev_tuning_reading.csv"
+PAGE = R.DOCS / "JEV_TUNING.md"
 SEED = 20261214
 READING_FIELDS = (
     "item_id",
@@ -42,6 +44,7 @@ def _report() -> dict:
 
 def _write_report(rep: dict) -> None:
     REPORT.write_text(dumps(rep) + "\n", encoding="utf-8")
+    PAGE.write_text(T.render(rep), encoding="utf-8")
 
 
 def coded_rows(arm: str = "B") -> tuple[list[dict], int, list[dict]]:
@@ -237,7 +240,150 @@ def step_jev_tune_label(args) -> None:
         J._label(limit, tune_plan())
 
 
+# -- step 3 and 4 report ------------------------------------------------------------------------
+RUNS = ("B", "T1", "T3")  # the pilot's full-text run, then the two tuned runs, dearest first
+
+
+def _answers(folder, arm: str) -> dict[str, dict]:
+    return {r["item_id"]: r for r in J._rows(folder / f"answers_{arm}.jsonl")}
+
+
+def step_jev_tune_report(args) -> None:
+    from ..agreement import rake_weights  # noqa: PLC0415
+    from . import validation  # noqa: PLC0415
+
+    j, v, t = J._cfg(), R.cfg()["validation"], _tcfg()
+    min_kappa = R.config.load("gates")["news"]["min_kappa"]
+    rep = _report()
+    diag = rep.get("diagnosis")
+    if not diag:
+        raise SystemExit(
+            "run `news jev-diagnose` first: step 3 leaves out the items it read. "
+            "Nothing was written."
+        )
+    leave_out = set(diag["reading_draw"]["item_ids"])
+    items = R.read_jsonl(J.JEV_DIR / "items_A.jsonl")
+    runs = {"B": _answers(J.JEV_DIR, "B"), **{a: _answers(TUNE_DIR, a) for a in t["arms"]}}
+    names = tuple(runs)
+    readable = {x["item_id"] for x in J._with_text("B")}
+    unanswered = {a: sum(i not in runs[a] for i in readable) for a in t["arms"]}
+    if any(unanswered.values()):
+        raise SystemExit(
+            f"the tuned runs have not answered every readable item ({unanswered}): run "
+            "`news jev-tune-label` until it is done. Nothing was written."
+        )
+    cities = list(j["cities"])
+    labeled = {
+        tag: [x for x in R._labeled(tag, cities) if x["city"] in cities]
+        for tag in sorted({J._tag(x) for x in cities})
+    }
+    all_rows, counts = T.compare_rows(items, runs, leave_out)
+    table = T.issue_table(all_rows, names)
+    conf = T.confidence_by_run(all_rows, names)
+    by_city, groups_used = {}, []
+    for city in cities:
+        pool = [x for x in labeled[J._tag(city)] if x["city"] == city]
+        lang_of = validation.language_groups(pool, v["min_language_items"])
+        lang_n = Counter(lang_of[x["lang"]] for x in pool)
+        deciding = {g for g, n in lang_n.items() if n >= v["min_language_items"]}
+        rows = [
+            {**r, "lang_group": lang_of.get(r["lang"], validation.OTHER_LANGUAGE)}
+            for r in all_rows
+            if r["city"] == city
+        ]
+        block = {}
+        for g in sorted(deciding | {r["lang_group"] for r in rows}):
+            lp = [x for x in pool if lang_of[x["lang"]] == g]
+            sub = [r for r in rows if r["lang_group"] == g]
+            fig = T.group_figures(
+                sub,
+                names,
+                pool_category_counts=Counter(x["category"] for x in lp),
+                pool_outlet_counts=Counter(x["outlet"] for x in lp),
+                min_kappa=min_kappa,
+            )
+            fig["decides"] = g in deciding
+            block[g] = fig
+            if g in deciding and sub:
+                w = rake_weights(
+                    [r["category"] for r in sub],
+                    Counter(x["category"] for x in lp),
+                    [r["outlet"] for r in sub],
+                    Counter(x["outlet"] for x in lp),
+                )
+                groups_used.append((city, g, sub, list(map(float, w))))
+        dec = [block[g] for g in block if block[g]["decides"]]
+        by_city[city] = {
+            "groups": block,
+            **{
+                name: {
+                    "passes_kappa": bool(dec) and all(b[name]["passes_kappa"] for b in dec),
+                    "passes_with_about": bool(dec)
+                    and all(b[name]["passes_with_about"] for b in dec),
+                }
+                for name in names
+            },
+        }
+    best = T.best_run(by_city, table, names, RUNS)
+    passing = {
+        name: {
+            "kappa_only": sum(c[name]["passes_kappa"] for c in by_city.values()),
+            "with_about_city": sum(c[name]["passes_with_about"] for c in by_city.values()),
+        }
+        for name in names
+    }
+    # Step 4: the price of one check of the best version with active sampling.
+    p = t["price"]
+    rates = T.band_error_rates(all_rows, best)
+    price_groups, totals = [], {"random": {}, "active": {}}
+    for city, g, sub, w in groups_used:
+        a = T.active_size(sub, best, rates, w, random_n=int(p["random_n"]))
+        a.update(city=city, language_group=g)
+        price_groups.append(a)
+    for d in p["differ"]:
+        key = f"{round(d * 100)}%"
+        totals["random"][key] = round(
+            sum(T.group_cost_usd(int(p["random_n"]), d, p)["usd"] for _ in price_groups), 2
+        )
+        totals["active"][key] = round(
+            sum(
+                T.group_cost_usd(a["active_n"], d * a["coders_split_ratio_active"], p)["usd"]
+                for a in price_groups
+            ),
+            2,
+        )
+    rep["tuned_rerun"] = {
+        "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 3 rule",
+        "runs": {
+            "B": "pilot questions, full text up to 1,000 words (2026-12-13)",
+            **{a: f"tuned questions, {t['arms'][a]['words']} words" for a in t["arms"]},
+        },
+        "counts": counts,
+        "issues": table,
+        "confidence": conf,
+        "cities_passing": passing,
+        "cities": {
+            c: {name: b[name] for name in names} | {"groups": b["groups"]}
+            for c, b in by_city.items()
+        },
+        "best": best,
+    }
+    rep["active_sampling_price"] = {
+        "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 4 rule",
+        "version": best,
+        "band_edges": list(T.BANDS),
+        "band_disagreement_rates": [round(x, 4) for x in rates],
+        "groups": price_groups,
+        "items_random": int(p["random_n"]) * len(price_groups),
+        "items_active": sum(a["active_n"] for a in price_groups),
+        "usd": totals,
+    }
+    _write_report(rep)
+    print(dumps({"best": best, "cities_passing": passing, "usd": totals}))
+
+
 STEPS = {
+    "jev-tune-report": step_jev_tune_report,
     "jev-diagnose": step_jev_diagnose,
     "jev-tune-estimate": step_jev_tune_estimate,
     "jev-tune-label": step_jev_tune_label,

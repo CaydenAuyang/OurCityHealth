@@ -1387,6 +1387,7 @@ STEP_NAMES = [
     "jev-diagnose",
     "jev-tune-estimate",
     "jev-tune-label",
+    "jev-tune-report",
 ]
 
 
