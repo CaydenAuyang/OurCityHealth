@@ -1392,6 +1392,7 @@ STEP_NAMES = [
     "jev-check-fetch",
     "jev-check-freeze",
     "jev-check-power",
+    "jev-check-quote",
 ]
 
 

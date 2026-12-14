@@ -624,3 +624,114 @@ def power(
         "city_passes": city_share,
         "mean_issues_judged": judged,
     }
+
+
+# -- (5) the quote -----------------------------------------------------------------------------
+def audit_count(n: int, t: int, rate: float, min_reads: int) -> int:
+    """How many of a group's ``n - t`` items that did not trigger the audit reads
+    (``tiebreak.audit``'s own count)."""
+    u = n - t
+    return min(u, max(math.ceil(rate * u - 1e-9), min_reads - t, 0))
+
+
+def _trial_rates(rows: Sequence[Mapping], roles: Sequence[str], third: str) -> dict:
+    """What the trial measured, as the quote uses it: input tokens per byte sent for each
+    role, its mean output tokens an item, and for the tie-breaker the mean output on items
+    that triggered and on the rest (the whole mean where the rows hold none of a kind)."""
+    sent = sum(r["bytes"] for r in rows)
+    out = {}
+    for role in roles:
+        tin = sum(r["tokens"][role][0] for r in rows)
+        outs = [r["tokens"][role][1] for r in rows]
+        mean = sum(outs) / len(outs)
+        out[role] = {"tokens_per_byte": tin / sent, "out": mean}
+        if role == third:
+            hard = [r["tokens"][role][1] for r in rows if r["triggered"]]
+            easy = [r["tokens"][role][1] for r in rows if not r["triggered"]]
+            out[role]["out_hard"] = sum(hard) / len(hard) if hard else mean
+            out[role]["out_easy"] = sum(easy) / len(easy) if easy else mean
+    return out
+
+
+def _panel_cost(
+    rates: Mapping,
+    groups: Mapping[str, Sequence[int]],
+    always: Sequence[str],
+    third: str,
+    differ: float,
+    rate: float,
+    min_reads: int,
+    cost,
+) -> dict:
+    """role -> requests, tokens and list-price cost (standard and batch) at one share of
+    disagreement. ``cost(role, input_tokens, output_tokens, batch)`` prices a role."""
+    res = {}
+    n = sum(len(b) for b in groups.values())
+    sent = sum(sum(b) for b in groups.values())
+    for role in always:
+        tin, tout = sent * rates[role]["tokens_per_byte"], n * rates[role]["out"]
+        res[role] = {"requests": n, "input_tokens": tin, "output_tokens": tout}
+    reads = tin = tout = 0.0
+    for sizes in groups.values():
+        k = len(sizes)
+        t = min(k, round(differ * k))
+        a = audit_count(k, t, rate, min_reads)
+        mean_bytes = sum(sizes) / k
+        reads += t + a
+        tin += (t + a) * mean_bytes * rates[third]["tokens_per_byte"]
+        tout += t * rates[third]["out_hard"] + a * rates[third]["out_easy"]
+    res[third] = {"requests": int(reads), "input_tokens": tin, "output_tokens": tout}
+    for role, r in res.items():
+        r["standard_usd"] = cost(role, r["input_tokens"], r["output_tokens"], False)
+        r["batch_usd"] = cost(role, r["input_tokens"], r["output_tokens"], True)
+    return res
+
+
+def panel_quote(
+    trial: Sequence[Mapping],
+    groups: Mapping[str, Sequence[int]],
+    *,
+    always: Sequence[str],
+    third: str,
+    cost,
+    differ: Sequence[float],
+    rate: float,
+    min_reads: int,
+    level: float,
+    draws: int,
+    seed: str,
+) -> dict:
+    """The panel's cost for a sample under the tie-break design, from the trial's own token
+    counts. ``trial``: one row a trial item, {"bytes" sent, "triggered", "tokens": {role:
+    (input, output)}}. ``groups``: group -> the bytes each of its articles would send.
+
+    Input tokens are the bytes to send times the trial's tokens per byte for that model;
+    output tokens are the trial's mean an item (for the tie-breaker, its mean on triggered
+    items for the triggered reads and on the others for the audit reads). ``*_upper`` is the
+    ``level`` quantile of the same sum over ``draws`` resamples of the trial's items."""
+    if not trial:
+        raise ValueError("no trial rows to price from")
+    roles = [*always, third]
+    rng = random.Random(seed)
+    resamples = [[rng.choice(trial) for _ in trial] for _ in range(draws)]
+    out = {}
+    for d in differ:
+        point = _panel_cost(
+            _trial_rates(trial, roles, third), groups, always, third, d, rate, min_reads, cost
+        )
+        boots = [
+            _panel_cost(
+                _trial_rates(rows, roles, third), groups, always, third, d, rate, min_reads, cost
+            )
+            for rows in resamples
+        ]
+        at = min(draws - 1, int(level * draws))
+        for kind in ("standard_usd", "batch_usd"):
+            for role in roles:
+                vals = sorted(b[role][kind] for b in boots)
+                point[role][f"{kind}_upper"] = vals[at]
+            totals = sorted(sum(b[r][kind] for r in roles) for b in boots)
+            point.setdefault("total", {})[kind] = sum(point[r][kind] for r in roles)
+            point["total"][f"{kind}_upper"] = totals[at]
+        out[f"{d:.2f}"] = point
+    return out

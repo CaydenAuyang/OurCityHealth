@@ -33,10 +33,13 @@ from ..jsonio import dumps
 from . import jev, tiebreak, validation
 from . import jev_check as C
 from . import jev_tune as T
+from . import models as M
+from . import panel as P
 from . import reference as REF
 from . import run as R
 from . import run_jev as J
 from . import run_jev_tune as TUNE
+from . import run_panel as RP
 
 CHECK_DIR = J.JEV_DIR / "check"
 ORDER = "order.jsonl"
@@ -82,15 +85,13 @@ def version_now() -> dict:
     of all of it."""
     from .models import role  # noqa: PLC0415
 
-    spec, t, j = _spec()["jev_check"], TUNE._tcfg(), J._cfg()
+    spec, t = _spec()["jev_check"], TUNE._tcfg()
     arm = spec["version"]["arm"]
     words = TUNE.check_arms(t["arms"]).get(arm)
     if words is None:
         raise SystemExit(f"jev_check.version.arm {arm!r} is not an arm of jev_tuning")
     oset = TUNE.arm_sets(t)[arm]
-    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
-    pilot = jev.questions("{city}", j["options"], j["tones"], book)
-    questions = T.tuned_questions(pilot, TUNE.option_sets(t)[oset], t["rules"], jev.DATA_RULE)
+    questions = tuned_questions("{city}", oset)
     r = role(t["role"])
     parts = C.version_parts(questions=questions, words=words, input_fields=INPUT_FIELDS, model=r)
     return {
@@ -102,6 +103,15 @@ def version_now() -> dict:
         "fingerprint": C.fingerprint(parts),
         "parts": parts,
     }
+
+
+def tuned_questions(city_name: str, option_set: str) -> dict:
+    """The questions the tuned Jev is asked about an article of ``city_name``, with the
+    option set ``option_set``: built the way the tuning's own run builds them."""
+    t, j = TUNE._tcfg(), J._cfg()
+    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
+    pilot = jev.questions(city_name, j["options"], j["tones"], book)
+    return T.tuned_questions(pilot, TUNE.option_sets(t)[option_set], t["rules"], jev.DATA_RULE)
 
 
 def panel_now() -> dict:
@@ -536,6 +546,204 @@ def step_jev_check_power(args) -> None:
     print(dumps(rows))
 
 
+# -- (5) the quote ---------------------------------------------------------------------------
+def _jev_bytes(model: str, item: Mapping, option_set: str) -> int:
+    """The bytes of the request the tuned Jev would be sent about one article: the size the
+    client itself counts a request at when a reply carries no token count."""
+    body = {
+        "model": model,
+        "state": jev.state(item, text_field="text"),
+        "questions": tuned_questions(item["city_name"], option_set),
+    }
+    return len(json.dumps(body).encode("utf-8"))
+
+
+def trial_rows(system: str, always: Mapping, breaker: Mapping, fields) -> tuple[list[dict], int]:
+    """The panel trial as the quote reads it: one row for each trial item every model of the
+    design answered at the design's effort, with the bytes it was sent, each model's token
+    counts, and whether the two models that read everything differed on it. Also how many
+    trial items had to be left out."""
+    items = RP._rows(RP.ITEMS)
+    plan = {**always, **breaker}
+    got: dict[tuple, dict] = {}
+    for r in RP._rows(RP.ANSWERS):
+        if plan.get(r["role"]) == r["effort"]:
+            got[(r["role"], r["item_id"])] = r
+    first, second = list(always)
+    trig = tiebreak.triggered(
+        {it["item_id"]: got.get((first, it["item_id"])) for it in items},
+        {it["item_id"]: got.get((second, it["item_id"])) for it in items},
+        fields,
+        P.CHOICES,
+        items=[it["item_id"] for it in items],
+    )
+    rows, left = [], 0
+    for it in items:
+        answers = {r: got.get((r, it["item_id"])) for r in plan}
+        if not all(answers.values()):
+            left += 1
+            continue
+        rows.append(
+            {
+                "bytes": len(system.encode("utf-8")) + len(P.user_message(it).encode("utf-8")),
+                "triggered": it["item_id"] in trig,
+                "tokens": {
+                    r: (int(a["input_tokens"]), int(a["output_tokens"])) for r, a in answers.items()
+                },
+            }
+        )
+    return rows, left
+
+
+def step_jev_check_quote(args) -> None:
+    f = frozen_version()
+    spec = _spec()
+    q = spec["jev_check"]["quote"]
+    rep = _report()
+    frozen = rep.get("frozen")
+    if not frozen:
+        raise SystemExit("no frozen sample yet: run `news jev-check-freeze` first")
+    sample = R.read_jsonl(CHECK_DIR / SAMPLE)
+    if C.sample_hash(sample) != frozen["sample_sha256"]:
+        raise SystemExit(
+            "work/news/jev/check/sample.jsonl is not the frozen sample: run `news sync`, then "
+            "`news jev-check-freeze`. Nothing written."
+        )
+    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
+    system = RP.PROMPT.read_text("utf-8")
+    tb = tiebreak.check_design(spec)
+    always, breaker = dict(tb["always"]), dict(tb["tie_breaker"])
+    (third,) = breaker
+    cfgs = {r: M.role(r) for r in (*always, third)}
+    # The panel: bytes each sampled article would send, by group.
+    groups: dict[str, list[int]] = defaultdict(list)
+    for r in sample:
+        c, p = cands[r["item_id"]], pages[r["item_id"]]
+        user = P.user_message(
+            {
+                "city_name": c["city_name"],
+                "outlet_name": c.get("outlet_name") or c["outlet"],
+                "headline": p.get("title") or "",
+                "text": p.get("opening") or "",
+            }
+        )
+        groups[r["group"]].append(len(system.encode("utf-8")) + len(user.encode("utf-8")))
+    trial, left = trial_rows(system, always, breaker, tb["trigger_fields"])
+
+    def cost(role: str, tin: float, tout: float, batch: bool) -> float:
+        # With the cache setting working no input token is billed as a cache write.
+        return M.cost_usd(cfgs[role], tin, tout, batch=batch, cache_write_tokens=0)
+
+    panel = C.panel_quote(
+        trial,
+        groups,
+        always=list(always),
+        third=third,
+        cost=cost,
+        differ=[float(d) for d in q["differ"]],
+        rate=float(tb["audit"]["rate"]),
+        min_reads=int(tb["audit"]["min_reads_per_group"]),
+        level=float(q["upper_level"]),
+        draws=int(q["bootstrap_draws"]),
+        seed=str(q["seed"]),
+    )
+    # A role that prices cache writes: what its share becomes if the setting does not take
+    # effect and every input token is billed as one (as the trial's were).
+    cache = {}
+    for role in always:
+        if (cfgs[role].get("price_per_mtok") or {}).get("cache_write") is None:
+            continue
+        r = next(iter(panel.values()))[role]
+        for kind, batch in (("standard_usd", False), ("batch_usd", True)):
+            cache.setdefault(role, {})[kind] = M.cost_usd(
+                cfgs[role],
+                r["input_tokens"],
+                r["output_tokens"],
+                batch=batch,
+                cache_write_tokens=None,
+            )
+    # Jev: the bytes of each request, at the tokens a byte the tuning's own run was billed.
+    v, jcfg = f["jev"], M.role(f["jev"]["role"])
+    words = v["words"]
+    sent = 0
+    for r in sample:
+        item = jev_item(cands[r["item_id"]], pages[r["item_id"]], words)
+        sent += _jev_bytes(jcfg["model"], item, v["option_set"])
+    billed = {
+        a["item_id"]: int(a["input_tokens"])
+        for a in J._rows(TUNE.TUNE_DIR / f"answers_{v['arm']}.jsonl")
+        if a.get("input_tokens")
+    }
+    tuned_bytes = tuned_tokens = 0
+    for it in TUNE.tune_items(v["arm"]):
+        if it["item_id"] in billed:
+            tuned_bytes += _jev_bytes(jcfg["model"], it, v["option_set"])
+            tuned_tokens += billed[it["item_id"]]
+    if not tuned_tokens:
+        raise SystemExit(
+            f"no stored answers of the tuning's arm {v['arm']} to price Jev from: run `news "
+            "sync` first. Nothing written."
+        )
+    price = float(jcfg["price_per_mtok"]["input"])
+    tokens = sent * tuned_tokens / tuned_bytes
+
+    def money(x: float) -> float:
+        return round(x, 2)
+
+    block = {
+        "built_utc": _now(),
+        "sample_sha256": frozen["sample_sha256"],
+        "articles": len(sample),
+        "groups": len(groups),
+        "trial": {
+            "items": len(trial),
+            "left_out": left,
+            "triggered": sum(1 for r in trial if r["triggered"]),
+            "mean_bytes_sent": round(sum(r["bytes"] for r in trial) / len(trial), 1),
+        },
+        "sample_mean_bytes_sent": round(sum(sum(b) for b in groups.values()) / len(sample), 1),
+        "models": {
+            r: {"model": cfgs[r]["model"], "effort": {**always, **breaker}[r]}
+            for r in (*always, third)
+        },
+        "reads_all": list(always),
+        "tie_breaker": third,
+        "upper_level": float(q["upper_level"]),
+        "panel": {
+            d: {
+                role: {
+                    "requests": int(x["requests"]),
+                    "input_tokens": int(round(x["input_tokens"])),
+                    "output_tokens": int(round(x["output_tokens"])),
+                    **{k: money(x[k]) for k in x if k.endswith("usd") or k.endswith("upper")},
+                }
+                if role != "total"
+                else {k: money(val) for k, val in x.items()}
+                for role, x in by.items()
+            }
+            for d, by in panel.items()
+        },
+        "if_cache_writes_are_billed": {
+            r: {k: money(x) for k, x in kinds.items()} for r, kinds in cache.items()
+        },
+        "jev": {
+            "role": v["role"],
+            "model": jcfg["model"],
+            "requests": len(sample),
+            "bytes_sent": sent,
+            "tokens_per_byte_in_tuning": round(tuned_tokens / tuned_bytes, 4),
+            "tuning_answers_measured": len(billed),
+            "input_tokens": int(round(tokens)),
+            "usd": round(tokens / 1e6 * price, 4),
+            "usd_if_every_byte_were_a_token": round(sent / 1e6 * price, 4),
+        },
+    }
+    rep["quote"] = block
+    _write_report(rep)
+    print(dumps(block))
+
+
 # -- the page ----------------------------------------------------------------------------------
 def _pct(x) -> str:
     return "n/a" if x is None else f"{100 * float(x):.0f}%"
@@ -635,7 +843,74 @@ def render(rep: Mapping) -> str:
 
 
 def render_quote(q: Mapping) -> list[str]:
-    return []
+    """The quote section. List prices; no balance of any account is in the file."""
+    m, t, j = q["models"], q["trial"], q["jev"]
+    shares = list(q["panel"])
+    always, third = q["reads_all"], q["tie_breaker"]
+    out = [
+        "## What the check would cost",
+        "",
+        f"Nothing was spent to make this. {q['articles']} articles in {q['groups']} groups "
+        f"(sample `{q['sample_sha256'][:16]}...`). "
+        + " and ".join(f"`{m[r]['model']}` at {m[r]['effort']}" for r in always)
+        + f" read every article; `{m[third]['model']}` at {m[third]['effort']} reads the "
+        "articles where those two differ and the audit. Token counts are the trial's "
+        f"({t['items']} articles, {t['triggered']} of them a disagreement), scaled to what "
+        f"each sampled article would send (mean {q['sample_mean_bytes_sent']:,.0f} bytes "
+        f"against the trial's {t['mean_bytes_sent']:,.0f}). How often the two will differ is "
+        "not known before the run, so each share is priced. The second figure in a cell is "
+        f"the {_pct(q['upper_level'])} bound from resampling the trial's articles.",
+        "",
+    ]
+    for kind, title in (("batch_usd", "Batch price"), ("standard_usd", "Standard price")):
+        out += [
+            f"### {title}",
+            "",
+            "| Model | " + " | ".join(f"Differ on {_pct(d)}" for d in shares) + " |",
+            "| :-- | " + " | ".join("--:" for _ in shares) + " |",
+        ]
+        for role in (*always, third):
+            cells = []
+            for d in shares:
+                x = q["panel"][d][role]
+                cells.append(
+                    f"${x[kind]:,.2f} (${x[kind + '_upper']:,.2f}), {x['requests']:,} reads"
+                )
+            out.append(f"| `{m[role]['model']}` | " + " | ".join(cells) + " |")
+        out.append(
+            f"| `{j['model']}` (no batch price) | "
+            + " | ".join(f"${j['usd']:,.2f}" for _ in shares)
+            + " |"
+        )
+        out.append(
+            "| **Total** | "
+            + " | ".join(
+                f"**${q['panel'][d]['total'][kind] + j['usd']:,.2f}** "
+                f"(${q['panel'][d]['total'][kind + '_upper'] + j['usd']:,.2f})"
+                for d in shares
+            )
+            + " |"
+        )
+        out.append("")
+    for role, kinds in q["if_cache_writes_are_billed"].items():
+        base = q["panel"][shares[0]][role]
+        out.append(
+            f"- `{m[role]['model']}`: the figures assume the request's cache setting works, so "
+            "no input is billed as a cache write. If it does not take effect its share is "
+            f"${kinds['batch_usd']:,.2f} at the batch price (not ${base['batch_usd']:,.2f}) "
+            f"and ${kinds['standard_usd']:,.2f} at the standard price (not "
+            f"${base['standard_usd']:,.2f})."
+        )
+    out += [
+        f"- `{j['model']}`: {j['requests']:,} requests, about {j['input_tokens']:,} input "
+        f"tokens at the tokens per byte its tuning run was billed "
+        f"({j['tuning_answers_measured']:,} answers); at most "
+        f"${j['usd_if_every_byte_were_a_token']:,.2f} if every byte were a token.",
+        "- Not in the figures: a request that fails and is sent again, and pages fetched "
+        "(free). The trial had no failed request.",
+        "",
+    ]
+    return out
 
 
 STEPS = {
@@ -643,4 +918,5 @@ STEPS = {
     "jev-check-fetch": step_jev_check_fetch,
     "jev-check-freeze": step_jev_check_freeze,
     "jev-check-power": step_jev_check_power,
+    "jev-check-quote": step_jev_check_quote,
 }

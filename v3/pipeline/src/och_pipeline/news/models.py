@@ -175,6 +175,10 @@ class Reply:
     model_version: str
     stop: str
     metered: bool = True
+    # Input tokens the provider says it billed as a cache write (they are part of
+    # ``input_tokens``). None when the reply does not say: ``cost_usd`` then takes the
+    # dearer reading for a role that prices cache writes.
+    cache_write_tokens: int | None = None
 
 
 _KEY_CHARS = re.compile(r"[\x21-\x7e]+")
@@ -216,6 +220,170 @@ def role(name: str) -> dict:
     r = dict(roles[name])
     r["role"] = name
     return r
+
+
+API_SHAPES = ("messages", "generate_content", "chat_completions")
+
+
+def auth_headers(cfg: Mapping, key: str) -> dict:
+    """The headers a request to the role's API carries, key included. The same for a single
+    request and for a batch."""
+    api = cfg["api"]
+    if api == "messages":
+        return {
+            "content-type": "application/json",
+            "x-api-key": key,
+            "anthropic-version": cfg.get("api_version", "2023-06-01"),
+        }
+    if api == "generate_content":
+        return {"content-type": "application/json", "x-goog-api-key": key}
+    return {"content-type": "application/json", "authorization": f"Bearer {key}"}
+
+
+def request_body(
+    cfg: Mapping,
+    system: str,
+    user: str,
+    *,
+    effort: str | None = None,
+    no_temperature: bool = False,
+) -> dict:
+    """The body of one request to a text model: the same bytes whether it is sent by itself
+    (``Client``) or inside a batch (``batches``). ``effort`` is the setting to send, already
+    resolved (None sends none). A role's ``request_extra`` (models.yml) is added as it stands
+    and may not replace a field this code sets."""
+    c = cfg
+    api, model, max_out = c["api"], c["model"], int(c.get("max_output_tokens") or 8000)
+    if api == "messages":
+        body = messages_body(c, system, user)
+        if no_temperature:
+            body.pop("temperature", None)
+        if effort:
+            body["output_config"] = {"effort": effort}
+    elif api == "generate_content":
+        # Temperature 0 unless the role says ``temperature: null`` (reasoning models). The
+        # keys keep the order they had before effort existed, so a role without effort
+        # sends the same bytes as before.
+        gen: dict = {}
+        if "temperature" not in c:
+            gen["temperature"] = 0
+        elif c["temperature"] is not None:
+            gen["temperature"] = c["temperature"]
+        gen["maxOutputTokens"] = max_out
+        gen["responseMimeType"] = "application/json"
+        if effort:
+            gen["thinkingConfig"] = {"thinkingLevel": effort}
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "generationConfig": gen,
+        }
+    elif api == "chat_completions":
+        body = {
+            "model": model,
+            c.get("max_tokens_field", "max_completion_tokens"): max_out,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        if c.get("temperature") is not None and not no_temperature:
+            body["temperature"] = c["temperature"]
+        if effort:
+            body["reasoning_effort"] = effort
+    else:
+        raise ModelError(f"role {c.get('role')!r}: no text request for api shape {api!r}")
+    extra = c.get("request_extra") or {}
+    if not isinstance(extra, Mapping):
+        raise ModelError(f"role {c.get('role')!r}: request_extra in models.yml must be a map")
+    for k, v in extra.items():
+        if k in body:
+            raise ModelError(
+                f"role {c.get('role')!r}: request_extra may not replace the request's own "
+                f"field {k!r}"
+            )
+        body[k] = v
+    return body
+
+
+def parse_reply(api: str, payload: Mapping) -> Reply:
+    """One text reply, from a single request or from a batch's results. The token fields read
+    as before (``int``); ``metered`` says whether they can be trusted to price the request
+    (see ``Reply``)."""
+    if api == "messages":
+        text = "".join(b.get("text", "") for b in payload.get("content", []))
+        u = payload.get("usage", {})
+        return Reply(
+            text,
+            int(u.get("input_tokens", 0)),
+            int(u.get("output_tokens", 0)),
+            payload.get("model", ""),
+            payload.get("stop_reason", ""),
+            _metered(u, ("input_tokens", "output_tokens")),
+        )
+    if api == "generate_content":
+        cand = (payload.get("candidates") or [{}])[0]
+        parts = cand.get("content", {}).get("parts", [])
+        u = payload.get("usageMetadata", {})
+        out_tokens = int(u.get("candidatesTokenCount", 0)) + int(u.get("thoughtsTokenCount", 0))
+        # Either output count can be left out (no visible text, or no thinking), not both.
+        outs = [k for k in ("candidatesTokenCount", "thoughtsTokenCount") if k in u]
+        return Reply(
+            "".join(p.get("text", "") for p in parts),
+            int(u.get("promptTokenCount", 0)),
+            out_tokens,
+            payload.get("modelVersion", ""),
+            cand.get("finishReason", ""),
+            bool(outs) and _metered(u, ("promptTokenCount", *outs)),
+        )
+    choice = (payload.get("choices") or [{}])[0]
+    u = payload.get("usage", {})
+    details = u.get("prompt_tokens_details") if isinstance(u, dict) else None
+    return Reply(
+        choice.get("message", {}).get("content", "") or "",
+        int(u.get("prompt_tokens", 0)),
+        int(u.get("completion_tokens", 0)),
+        payload.get("model", ""),
+        choice.get("finish_reason", ""),
+        _metered(u, ("prompt_tokens", "completion_tokens")),
+        _token_count(details, "cache_write_tokens"),
+    )
+
+
+def cost_usd(
+    cfg: Mapping,
+    input_tokens: int,
+    output_tokens: int,
+    *,
+    batch: bool = False,
+    cache_write_tokens: int | None = 0,
+) -> float:
+    """List price of one request; ``batch`` applies the role's batch discount.
+
+    A role whose ``price_per_mtok`` has a ``cache_write`` price is billed at that price for
+    the input tokens its API stored in a prompt cache (they are part of ``input_tokens``).
+    ``cache_write_tokens`` is the reply's own count of them. None means the reply gave no
+    count: for such a role every input token is then priced at the dearer of the two prices,
+    because a missing number must not lower what a run thinks it has spent."""
+    p = cfg.get("price_per_mtok") or {}
+    pin, pout = float(p.get("input", 0)), float(p.get("output", 0))
+    if p.get("cache_write") is None:
+        usd = input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
+    else:
+        pw = float(p["cache_write"])
+        if cache_write_tokens is None:
+            written, pw = input_tokens, max(pin, pw)
+        else:
+            written = min(max(int(cache_write_tokens), 0), input_tokens)
+        usd = (input_tokens - written) / 1e6 * pin + written / 1e6 * pw + output_tokens / 1e6 * pout
+    return usd * float(cfg.get("batch_discount") or 1.0) if batch else usd
+
+
+def input_price(cfg: Mapping) -> float:
+    """The most an input token can cost at the role's list price: the cache-write price where
+    the role has one and it is the dearer."""
+    p = cfg.get("price_per_mtok") or {}
+    return max(float(p.get("input", 0)), float(p.get("cache_write") or 0))
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -306,102 +474,16 @@ class Client:
     # -- request shapes -----------------------------------------------------------------------
     def _request(self, system: str, user: str) -> tuple[str, dict, dict]:
         c = self.cfg
-        api, model, max_out = c["api"], c["model"], int(c.get("max_output_tokens") or 8000)
-        if api == "messages":
-            body = messages_body(c, system, user)
-            if self._no_temperature:
-                body.pop("temperature", None)
-            if self.effort:
-                body["output_config"] = {"effort": self.effort}
-            return (
-                c["endpoint"],
-                {
-                    "content-type": "application/json",
-                    "x-api-key": self.key,
-                    "anthropic-version": c.get("api_version", "2023-06-01"),
-                },
-                body,
-            )
-        if api == "generate_content":
-            # Temperature 0 unless the role says ``temperature: null`` (reasoning models). The
-            # keys keep the order they had before effort existed, so a role without effort
-            # sends the same bytes as before.
-            gen: dict = {}
-            if "temperature" not in c:
-                gen["temperature"] = 0
-            elif c["temperature"] is not None:
-                gen["temperature"] = c["temperature"]
-            gen["maxOutputTokens"] = max_out
-            gen["responseMimeType"] = "application/json"
-            if self.effort:
-                gen["thinkingConfig"] = {"thinkingLevel": self.effort}
-            return (
-                c["endpoint"].format(model=model),
-                {"content-type": "application/json", "x-goog-api-key": self.key},
-                {
-                    "systemInstruction": {"parts": [{"text": system}]},
-                    "contents": [{"role": "user", "parts": [{"text": user}]}],
-                    "generationConfig": gen,
-                },
-            )
-        body = {
-            "model": model,
-            c.get("max_tokens_field", "max_completion_tokens"): max_out,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ],
-        }
-        if c.get("temperature") is not None and not self._no_temperature:
-            body["temperature"] = c["temperature"]
-        if self.effort:
-            body["reasoning_effort"] = self.effort
-        return (
-            c["endpoint"],
-            {"content-type": "application/json", "authorization": f"Bearer {self.key}"},
-            body,
+        body = request_body(
+            c, system, user, effort=self.effort, no_temperature=self._no_temperature
         )
+        url = c["endpoint"]
+        if c["api"] == "generate_content":
+            url = url.format(model=c["model"])
+        return url, auth_headers(c, self.key), body
 
     def _parse(self, payload: dict) -> Reply:
-        # The token fields read as before (``int``); ``metered`` says whether they can be
-        # trusted to price the request (see ``Reply``).
-        api = self.cfg["api"]
-        if api == "messages":
-            text = "".join(b.get("text", "") for b in payload.get("content", []))
-            u = payload.get("usage", {})
-            return Reply(
-                text,
-                int(u.get("input_tokens", 0)),
-                int(u.get("output_tokens", 0)),
-                payload.get("model", ""),
-                payload.get("stop_reason", ""),
-                _metered(u, ("input_tokens", "output_tokens")),
-            )
-        if api == "generate_content":
-            cand = (payload.get("candidates") or [{}])[0]
-            parts = cand.get("content", {}).get("parts", [])
-            u = payload.get("usageMetadata", {})
-            out_tokens = int(u.get("candidatesTokenCount", 0)) + int(u.get("thoughtsTokenCount", 0))
-            # Either output count can be left out (no visible text, or no thinking), not both.
-            outs = [k for k in ("candidatesTokenCount", "thoughtsTokenCount") if k in u]
-            return Reply(
-                "".join(p.get("text", "") for p in parts),
-                int(u.get("promptTokenCount", 0)),
-                out_tokens,
-                payload.get("modelVersion", ""),
-                cand.get("finishReason", ""),
-                bool(outs) and _metered(u, ("promptTokenCount", *outs)),
-            )
-        choice = (payload.get("choices") or [{}])[0]
-        u = payload.get("usage", {})
-        return Reply(
-            choice.get("message", {}).get("content", "") or "",
-            int(u.get("prompt_tokens", 0)),
-            int(u.get("completion_tokens", 0)),
-            payload.get("model", ""),
-            choice.get("finish_reason", ""),
-            _metered(u, ("prompt_tokens", "completion_tokens")),
-        )
+        return parse_reply(self.cfg["api"], payload)
 
     def _raise_for_status(self, status: int, payload: dict, resp_headers: dict) -> str:
         """Raise the error a non-200 reply means for a run. Returns the reply's text (lower

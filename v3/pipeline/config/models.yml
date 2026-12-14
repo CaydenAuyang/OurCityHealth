@@ -1,7 +1,8 @@
 # Language models, by role. Code reads the model from here and names no provider
 # (BRIEF.md rule 5). `api` is the shape of the HTTP API, one of: messages,
 # generate_content, chat_completions. `key_env` names the environment variable that holds
-# the key; keys are never stored in the repo.
+# the key; keys are never stored in the repo. `request_extra` is a map of fields added to
+# every request body as they stand (it cannot replace a field the code sets).
 #
 # Prices are USD per million tokens (input, output), checked on the date given. The cost
 # guard uses them to stop a run before it passes its budget.
@@ -78,7 +79,10 @@ roles:
   # Extra); the full panel is not run until he approves an amount. `effort` here is the
   # default; the trial sets it per call.
   # Prices are list prices per million tokens; output includes thinking tokens at all three.
-  # The batch endpoints of all three charge half.
+  # The batch endpoints of all three charge half. The batch addresses of ref_b and ref_c are
+  # from the providers' own pages (read 2026-12-14); the code for them was built against
+  # stand-ins and has not sent a real batch yet (DECISIONS.md, "Batch paths for all three
+  # panel models"). Every batch address must be https and on the batch_endpoint's own host.
   ref_a:
     family: family-a
     api: messages
@@ -97,6 +101,11 @@ roles:
     family: family-b
     api: generate_content
     endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+    # Requests go inline in the create request, replies come back inline in the batch's state.
+    batch_endpoint: https://generativelanguage.googleapis.com/v1beta/models/{model}:batchGenerateContent
+    batch_status_endpoint: https://generativelanguage.googleapis.com/v1beta/batches/{id}
+    batch_cancel_endpoint: https://generativelanguage.googleapis.com/v1beta/batches/{id}:cancel
+    batch_list_endpoint: https://generativelanguage.googleapis.com/v1beta/batches
     batch_discount: 0.5
     model: gemini-4-neon
     key_env: GEMINI_API_KEY
@@ -115,11 +124,24 @@ roles:
     family: family-c
     api: chat_completions
     endpoint: https://api.openai.com/v1/chat/completions
+    # The requests go up as a file, the batch names the file, the replies come down as files.
+    batch_endpoint: https://api.openai.com/v1/batches
+    batch_files_endpoint: https://api.openai.com/v1/files
     batch_discount: 0.5
     model: gpt-6.3-astra
     key_env: OPENAI_API_KEY
     effort: xhigh
-    price_per_mtok: {input: 8.00, output: 40.00, checked: "2026-12-13"}
+    # Left alone, this API stores every prompt of 1,024 tokens or more in a cache and bills
+    # those input tokens as cache writes at 1.25 times the input price. No panel prompt is
+    # ever sent twice, so nothing is read back and the write is pure cost: the trial's 40
+    # requests were billed $0.79 against the $0.654 recorded at the input price (usage page
+    # read 2026-12-14). `mode: explicit` caches only where a request marks a point, and ours
+    # mark none. Sent with every request, single or batched. Not sent to the API yet.
+    request_extra: {prompt_cache_options: {mode: explicit}}
+    # cache_write: what an input token costs when the API reports it as written to the cache
+    # (a reply's usage.prompt_tokens_details.cache_write_tokens). A reply that gives no such
+    # count is priced as if every input token had been written.
+    price_per_mtok: {input: 8.00, output: 40.00, cache_write: 10.00, checked: "2026-12-14"}
     max_output_tokens: 32000
     temperature: null
     requests_per_minute: 30

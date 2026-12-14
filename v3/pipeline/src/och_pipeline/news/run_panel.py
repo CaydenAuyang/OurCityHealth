@@ -392,7 +392,12 @@ def step_panel_trial(args) -> None:
                 # there (an answer has output); otherwise at its worst case, so the line holds.
                 metered = bool(reply.metered and reply.input_tokens > 0 and reply.output_tokens > 0)
                 cost = (
-                    P.cost_usd(client.cfg, reply.input_tokens, reply.output_tokens)
+                    P.cost_usd(
+                        client.cfg,
+                        reply.input_tokens,
+                        reply.output_tokens,
+                        cache_write_tokens=reply.cache_write_tokens,
+                    )
                     if metered
                     else worst
                 )
@@ -401,6 +406,11 @@ def step_panel_trial(args) -> None:
                     "model_version": str(reply.model_version)[:100],
                     "input_tokens": reply.input_tokens,
                     "output_tokens": reply.output_tokens,
+                    **(
+                        {"cache_write_tokens": reply.cache_write_tokens}
+                        if reply.cache_write_tokens is not None
+                        else {}
+                    ),
                     "metered": metered,
                     "cost_usd": round(cost, 6),
                     "seconds": secs,

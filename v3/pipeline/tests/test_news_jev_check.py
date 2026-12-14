@@ -649,3 +649,247 @@ def test_power_step_writes_a_row_per_setting(folder):
     assert row["items_per_group"] == 150 and row["true_kappa"] == 0.7
     assert 0 <= row["check_passes"] <= 1
     assert "What the category line can show" in (folder["docs"] / "JEV_CHECK.md").read_text()
+
+
+# -- the quote --------------------------------------------------------------------------------
+def test_the_audit_count_is_the_design_s_own():
+    from och_pipeline.news import tiebreak
+
+    for n, t in ((150, 0), (150, 15), (150, 38), (150, 75), (150, 150), (40, 3), (7, 0)):
+        ids = [f"i{k}" for k in range(n)]
+        got = tiebreak.audit({"g": ids}, ids[:t], rate=0.10, min_reads=50, seed="s")
+        assert C.audit_count(n, t, 0.10, 50) == got["groups"]["g"]["audited"]
+
+
+def _trial(n=4, hard=1):
+    return [
+        {
+            "bytes": 10_000,
+            "triggered": k < hard,
+            "tokens": {
+                "a": (3000, 200),
+                "c": (2000, 50),
+                "b": (2200, 20_000 if k < hard else 6000 + 1000 * k),
+            },
+        }
+        for k in range(n)
+    ]
+
+
+def _cost(role, tin, tout, batch):
+    pin, pout = {"a": (8, 40), "c": (8, 40), "b": (3, 15)}[role]
+    return (tin * pin + tout * pout) / 1e6 * (0.5 if batch else 1.0)
+
+
+def test_the_panel_quote_is_the_trial_s_tokens_on_the_sample_s_bytes():
+    groups = {"g1": [10_000] * 150, "g2": [20_000] * 150}
+    q = C.panel_quote(
+        _trial(),
+        groups,
+        always=["a", "c"],
+        third="b",
+        cost=_cost,
+        differ=[0.10, 0.50],
+        rate=0.10,
+        min_reads=50,
+        level=0.95,
+        draws=200,
+        seed="s",
+    )
+    low = q["0.10"]
+    # 300 articles, 4.5 million bytes; a: 0.3 tokens a byte in, 200 out an article.
+    assert low["a"]["requests"] == 300
+    assert low["a"]["input_tokens"] == pytest.approx(1_350_000)
+    assert low["a"]["standard_usd"] == pytest.approx((1_350_000 * 8 + 300 * 200 * 40) / 1e6)
+    assert low["a"]["batch_usd"] == pytest.approx(low["a"]["standard_usd"] / 2)
+    # The tie-breaker: 15 triggered and 35 audited a group at 10%; 75 and 8 at 50%.
+    assert low["b"]["requests"] == 100 and q["0.50"]["b"]["requests"] == 166
+    tin = 50 * 10_000 * 0.22 + 50 * 20_000 * 0.22
+    tout = 2 * (15 * 20_000 + 35 * 8000)  # the three easy trial items average 8,000
+    assert low["b"]["input_tokens"] == pytest.approx(tin)
+    assert low["b"]["output_tokens"] == pytest.approx(tout)
+    assert low["b"]["batch_usd"] == pytest.approx((tin * 3 + tout * 15) / 1e6 / 2)
+    assert low["total"]["batch_usd"] == pytest.approx(sum(low[r]["batch_usd"] for r in "acb"))
+    # The two models that read everything cost the same whatever the share.
+    assert q["0.50"]["a"] == low["a"] and q["0.50"]["c"] == low["c"]
+    assert q["0.50"]["b"]["batch_usd"] > low["b"]["batch_usd"]
+    # Trial items that all cost the same leave a's bound at its figure; b's moves with how
+    # many hard items a resample holds.
+    assert low["a"]["batch_usd_upper"] == pytest.approx(low["a"]["batch_usd"])
+    assert low["b"]["batch_usd_upper"] > low["b"]["batch_usd"]
+    again = C.panel_quote(
+        _trial(), groups, always=["a", "c"], third="b", cost=_cost, differ=[0.10],
+        rate=0.10, min_reads=50, level=0.95, draws=200, seed="s",
+    )  # fmt: skip
+    assert again["0.10"] == low
+    with pytest.raises(ValueError, match="no trial rows"):
+        C.panel_quote(
+            [], groups, always=["a", "c"], third="b", cost=_cost, differ=[0.1],
+            rate=0.1, min_reads=50, level=0.95, draws=10, seed="s",
+        )  # fmt: skip
+
+
+def test_a_trial_with_no_hard_item_prices_every_read_at_the_mean():
+    rates = C._trial_rates(_trial(hard=0), ["a", "c", "b"], "b")
+    assert rates["b"]["out_hard"] == rates["b"]["out_easy"] == rates["b"]["out"] == 7500
+
+
+def _trial_files(folder, monkeypatch):
+    """A four-item panel trial and a tuning run's answers, in the temporary folder."""
+    from och_pipeline.news import run_panel as RP
+
+    panel = folder["work"] / "panel"
+    panel.mkdir()
+    monkeypatch.setattr(RP, "ITEMS", panel / "trial_items.jsonl")
+    monkeypatch.setattr(RP, "ANSWERS", panel / "trial_answers.jsonl")
+    monkeypatch.setattr(TUNE, "TUNE_DIR", folder["work"] / "jev" / "tune")
+    items, answers = [], []
+    for k in range(4):
+        items.append(
+            {
+                "item_id": f"t{k}",
+                "city": "lviv",
+                "city_name": "Lviv",
+                "outlet_name": "Outlet",
+                "lang_group": "ukr",
+                "headline": f"Trial headline {k}",
+                "text": "trial words " * 300,
+            }
+        )
+        for role, effort, tin, tout in (
+            ("ref_a", "high", 2600, 200),
+            ("ref_a", "xhigh", 2600, 300),
+            ("ref_c", "high", 1700, 50),
+            ("ref_b", "xhigh", 1800, 20_000 if k == 0 else 6000),
+            ("ref_b", "high", 1800, 1500),
+        ):
+            answers.append(
+                {
+                    "item_id": f"t{k}",
+                    "role": role,
+                    "effort": effort,
+                    "input_tokens": tin,
+                    "output_tokens": tout,
+                    "about_city": "mainly",
+                    # The two that read everything differ on the first item only.
+                    "category": "housing" if (k, role) != (0, "ref_c") else "economy",
+                    "tone": "neutral",
+                }
+            )
+    RP.ITEMS.write_text("".join(json.dumps(r) + "\n" for r in items), encoding="utf-8")
+    RP.ANSWERS.write_text("".join(json.dumps(r) + "\n" for r in answers), encoding="utf-8")
+    tuned = [
+        {
+            "item_id": f"u{k}",
+            "city": "lviv",
+            "city_name": "Lviv",
+            "outlet_name": "Outlet",
+            "page_title": f"Tuned headline {k}",
+            "summary": "",
+            "text": "tuned words " * 150,
+            "option_set": "v2",
+        }
+        for k in range(3)
+    ]
+    monkeypatch.setattr(TUNE, "tune_items", lambda arm: tuned)
+    TUNE.TUNE_DIR.mkdir(parents=True)
+    (TUNE.TUNE_DIR / "answers_T4.jsonl").write_text(
+        "".join(json.dumps({"item_id": f"u{k}", "input_tokens": 2400}) + "\n" for k in range(2)),
+        encoding="utf-8",
+    )
+
+
+def test_the_quote_step_prices_the_frozen_sample_and_shows_no_text(folder, monkeypatch):
+    from och_pipeline.news import fetch
+    from och_pipeline.news import models as M
+
+    _trial_files(folder, monkeypatch)
+    RC.step_jev_check_draw(_Args())
+    with pytest.raises(SystemExit, match="no frozen sample"):
+        RC.step_jev_check_quote(_Args())
+    fake, _calls = _fake_fetch()
+    monkeypatch.setattr(fetch, "fetch_all", fake)
+    RC.step_jev_check_fetch(_Args())
+    RC.step_jev_check_freeze(_Args())
+    RC.step_jev_check_quote(_Args())
+    rep = json.loads((folder["docs"] / "jev_check.json").read_text())
+    q = rep["quote"]
+    assert q["articles"] == 40 and q["groups"] == 2
+    assert q["sample_sha256"] == rep["frozen"]["sample_sha256"]
+    assert q["trial"] == {
+        "items": 4,
+        "left_out": 0,
+        "triggered": 1,
+        "mean_bytes_sent": q["trial"]["mean_bytes_sent"],
+    }
+    assert q["reads_all"] == ["ref_a", "ref_c"] and q["tie_breaker"] == "ref_b"
+    assert q["models"]["ref_b"] == {"model": M.role("ref_b")["model"], "effort": "xhigh"}
+    assert sorted(q["panel"]) == ["0.10", "0.25", "0.50"]
+    for by in q["panel"].values():
+        assert by["ref_a"]["requests"] == by["ref_c"]["requests"] == 40
+        # 20 articles a group: the audit tops every group up to all 20 (under the 50 reads).
+        assert by["ref_b"]["requests"] == 40
+        for kind in ("batch_usd", "standard_usd"):
+            parts = sum(by[r][kind] for r in ("ref_a", "ref_c", "ref_b"))
+            assert by["total"][kind] == pytest.approx(parts, abs=0.02)
+        assert by["ref_a"]["batch_usd"] == pytest.approx(by["ref_a"]["standard_usd"] / 2, abs=0.01)
+    # The role that prices cache writes costs more if the setting does not take effect.
+    wr = q["if_cache_writes_are_billed"]["ref_c"]
+    assert wr["standard_usd"] >= q["panel"]["0.10"]["ref_c"]["standard_usd"]
+    # Jev: priced from the two tuning answers that were billed, on the sample's own requests.
+    j = q["jev"]
+    assert j["requests"] == 40 and j["tuning_answers_measured"] == 2
+    assert j["input_tokens"] == pytest.approx(
+        j["bytes_sent"] * j["tokens_per_byte_in_tuning"], rel=0.01
+    )
+    assert 0 < j["usd"] <= j["usd_if_every_byte_were_a_token"]
+    text = (folder["docs"] / "jev_check.json").read_text() + (
+        folder["docs"] / "JEV_CHECK.md"
+    ).read_text()
+    assert "What the check would cost" in text and "Batch price" in text
+    for private in ("example", "text of", "A headline for", "trial words", "Trial headline"):
+        assert private not in text
+    # A sample file that is not the frozen one is refused.
+    path = folder["work"] / "jev" / "check" / "sample.jsonl"
+    rows = R.read_jsonl(path)
+    rows[0]["hits"] += 1
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with pytest.raises(SystemExit, match="not the frozen sample"):
+        RC.step_jev_check_quote(_Args())
+
+
+def test_the_quote_step_needs_the_tuning_run_s_answers(folder, monkeypatch):
+    from och_pipeline.news import fetch
+
+    _trial_files(folder, monkeypatch)
+    (TUNE.TUNE_DIR / "answers_T4.jsonl").write_text("", encoding="utf-8")
+    RC.step_jev_check_draw(_Args())
+    fake, _calls = _fake_fetch()
+    monkeypatch.setattr(fetch, "fetch_all", fake)
+    RC.step_jev_check_fetch(_Args())
+    RC.step_jev_check_freeze(_Args())
+    with pytest.raises(SystemExit, match="no stored answers"):
+        RC.step_jev_check_quote(_Args())
+    assert "quote" not in json.loads((folder["docs"] / "jev_check.json").read_text())
+
+
+def test_a_trial_item_one_model_did_not_answer_is_left_out_and_counted(folder, monkeypatch):
+    from och_pipeline import config as cfg_mod
+    from och_pipeline.news import run_panel as RP
+    from och_pipeline.news import tiebreak
+
+    _trial_files(folder, monkeypatch)
+    rows = [
+        r
+        for r in R.read_jsonl(RP.ANSWERS)
+        if (r["item_id"], r["role"], r["effort"]) != ("t3", "ref_b", "xhigh")
+    ]
+    RP.ANSWERS.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    tb = tiebreak.check_design(cfg_mod.load("news_spec"))
+    trial, left = RC.trial_rows("system", tb["always"], tb["tie_breaker"], tb["trigger_fields"])
+    assert len(trial) == 3 and left == 1 and [r["triggered"] for r in trial] == [True, False, False]
+    assert trial[0]["tokens"] == {
+        "ref_a": (2600, 200),
+        "ref_c": (1700, 50),
+        "ref_b": (1800, 20_000),
+    }
