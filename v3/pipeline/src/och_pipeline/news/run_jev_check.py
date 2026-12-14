@@ -756,6 +756,12 @@ def step_jev_check_quote(args) -> None:
         )
         groups[r["group"]].append(len(system.encode("utf-8")) + len(user.encode("utf-8")))
     trial, left = trial_rows(system, always, breaker, tb["trigger_fields"])
+    if not trial:
+        raise SystemExit(
+            "no item of the panel trial has an answer from every model at the design's "
+            "effort in work/news/panel, so there is nothing to price the panel from: run "
+            "`news sync` first. Nothing written."
+        )
 
     def cost(role: str, tin: float, tout: float, batch: bool) -> float:
         # With the cache setting working no input token is billed as a cache write.
