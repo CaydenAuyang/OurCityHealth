@@ -2089,3 +2089,16 @@ A fresh thread that did none of the build tried to break PR 75 (head 53f995e1). 
 **The batch path.** The key goes only to the batch endpoint's own https host: a `results_url` in a status reply on another host, port or scheme is refused, and a `batch_endpoint` that is not https stops before anything is sent. A batch id from the API must be letters, digits, `_` or `-`, since it names a file in the work folder.
 
 **Open, not fixed here.** The batch path's effort defaults to the role's (`ref_a` is Extra in models.yml) while the tie-break design runs Fable at High: a batch panel run must pass the design's effort. Anyone who can write to the private bucket can rewrite or delete a line. A line deleted by hand starts again at zero.
+
+## Launch (2026-12-13)
+
+Cayden gave the launch word at 7:57 PM ET and asked for the whole switch in `DEPLOY.md` in one sitting.
+
+- **Gates frozen.** `frozen: true` in `gates.yml` and `v3/data` rebuilt: four data files changed (cities, manifest, methods, status). Before the commit: `validate` passed, the site built 1,616 pages, the trace found 90,492 numbers and 0 problems, and no page said "check still open" or "Preview". Two pipeline tests that still asserted the preview state were flipped to expect frozen gates.
+- **v2 no longer publishes.** The workflow "Deploy Frontend to GitHub Pages" (`deploy-frontend.yml`) is disabled, so a push to `main` cannot publish v2 over v3.
+- **The switch.** Repository variable `OCH_V3_LIVE` is `true`. `OCH_SITE_URL` and `OCH_BASE` stay unset: the address is https://caydenauyang.github.io/OurCityHealth/.
+- **v3 merged into `main`** as a fast-forward (main was an ancestor of v3), and the push started "v3 deploy", which finished green.
+- **`auto_merge_main: true`** in `refresh.yml`: a monthly data pull request into `main` merges itself once every check passes and only data paths changed, and the refresh then deploys it.
+- Railway and the old keys stay as they are until Cayden says otherwise.
+- Rollback: set `OCH_V3_LIVE` to `false`, enable the v2 workflow and run it.
+
