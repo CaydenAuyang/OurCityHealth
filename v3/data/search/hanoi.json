@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "hanoi",
  "voice": "search",
  "published": true,
@@ -7,6 +7,7 @@
   "passes": true,
   "checks": [
    {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+   {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
   ]
  },
@@ -19,8 +20,15 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-09"],
+  "retrieved_between": ["2026-12-08", "2026-12-10"],
   "date_range": "2004-01-01 2026-11-30",
+  "start": {
+   "month": "2004-01",
+   "first_month_pulled": "2004-01",
+   "months_left_out": 0,
+   "months_from_start": 275,
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+  },
   "pulls_averaged": 2,
   "reference_set": "economy",
   "share": "Each term set's Trends value is divided by the Economy set's value in the same request and averaged across pulls. A share is that ratio over the sum of the ratios of all 9 term sets.",
@@ -39,7 +47,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.072727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.072727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["lừa đảo", "trộm", "cướp", "tội phạm", "giết người"],
@@ -77,7 +86,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.021818, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.021818, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["việc làm", "thất nghiệp", "sa thải", "trợ cấp thất nghiệp", "tuyển dụng"],
@@ -115,7 +125,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.050909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.050909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["giá nhà", "thuê nhà", "giá chung cư", "nhà ở xã hội", "giải tỏa"],
@@ -153,7 +164,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.192727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.192727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["tắc đường", "tai nạn giao thông", "kẹt xe", "phạt nguội"],
@@ -188,7 +200,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.312727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.312727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["ô nhiễm không khí", "chất lượng không khí", "bụi mịn", "AQI"],
@@ -223,7 +236,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.12, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.12, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["sốt xuất huyết", "cấp cứu", "cúm", "bệnh viện quá tải"],
@@ -258,7 +272,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.047273, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.047273, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["thi vào 10", "học phí", "tuyển sinh", "thiếu giáo viên"],
@@ -293,7 +308,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.04, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.04, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["giá xăng", "giá điện", "lạm phát", "giá cả", "giá thực phẩm"],
@@ -328,7 +344,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.109091, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.109091, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["tham nhũng", "khởi tố", "bầu cử", "chủ tịch UBND"],
@@ -365,6 +382,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/VN-HN_A_8640899c/20261208T180738Z.csv", "pipeline/inputs/search/raw/VN-HN_A_8640899c/20261209T143607Z.csv", "pipeline/inputs/search/raw/VN-HN_B_e0cb0c22/20261208T180819Z.csv", "pipeline/inputs/search/raw/VN-HN_B_e0cb0c22/20261209T143649Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/VN-HN_A_8640899c/20261208T180738Z.csv", "pipeline/inputs/search/raw/VN-HN_A_8640899c/20261209T143607Z.csv", "pipeline/inputs/search/raw/VN-HN_B_e0cb0c22/20261208T180819Z.csv", "pipeline/inputs/search/raw/VN-HN_B_e0cb0c22/20261209T143649Z.csv", "pipeline/inputs/search/raw/VN-HN_S-cost_of_living_4c79d716/20261210T205812Z.csv", "pipeline/inputs/search/raw/VN-HN_S-economy_81312c6c/20261210T205859Z.csv", "pipeline/inputs/search/raw/VN-HN_S-education_b8ca069e/20261210T205949Z.csv", "pipeline/inputs/search/raw/VN-HN_S-environment_fae09a52/20261210T210035Z.csv", "pipeline/inputs/search/raw/VN-HN_S-governance_1188e45e/20261210T210109Z.csv", "pipeline/inputs/search/raw/VN-HN_S-health_e9f1456f/20261210T210139Z.csv", "pipeline/inputs/search/raw/VN-HN_S-housing_f667ebea/20261210T210218Z.csv", "pipeline/inputs/search/raw/VN-HN_S-safety_7c3144ea/20261210T210258Z.csv", "pipeline/inputs/search/raw/VN-HN_S-transport_22fce382/20261210T210342Z.csv"]
  }
 }

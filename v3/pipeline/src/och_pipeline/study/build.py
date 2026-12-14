@@ -31,7 +31,7 @@ from ..search import assemble as search_assemble
 from ..search import build as search_build
 from ..search import config as search_config
 from ..search import plan as search_plan
-from ..search_shares import index_fine_enough
+from ..search_shares import index_fine_enough, start_month
 from . import CITY_NAMES, LABELS, load
 from . import reproduce as RP
 
@@ -536,6 +536,31 @@ def build_search(ctx: Context, code: str) -> dict:
     area = cfg["area"][code]
     area_check = gates.search_area_check(area["scope"], ctx.gates)
     issues = ctx.issue_ids("search")
+    # The start month, by the same function as every pipeline-built city (gates.yml,
+    # search.start_month_rule): the first month in which any of the nine term sets reads above
+    # zero in any download of the area. Here that is every download the study made of it (its
+    # requests A, B and C; only the nine sets' columns are read) and every one-set download
+    # staged for it. The study's downloads are fixed and read above zero from their first
+    # month, so nothing is left out here; if that were ever not so, the study's table would
+    # need the same trimming, and the build stops.
+    gates.search_start_rule(ctx.gates)
+    downloads_raw = load.trends_downloads()
+    own = search_plan.study_index_sets().get(city["id"])
+    every_own = {
+        k: search_build.staged_every_index_pull(own[0], k, own[2][k]) if own else [] for k in issues
+    }
+    area_downloads = [
+        dl for (c, _req), dls in sorted(downloads_raw.items()) if c == code for dl in dls
+    ]
+    area_downloads += [x.download.values for v in every_own.values() for x in v]
+    start = start_month(area_downloads, issues)
+    if start != months[0]:
+        raise ValueError(
+            f"{city['id']}: the study's search data start in {months[0]} but the first month "
+            f"with a reading is {start}; the study's table is not trimmed"
+        )
+    begin = search_build.start_block(start, months)
+    history = gates.search_history_check(begin["months_from_start"], ctx.gates)
     series = {
         k: {month_index(m): v for m, v in zip(months, share[k], strict=True) if v is not None}
         for k in issues
@@ -544,19 +569,17 @@ def build_search(ctx: Context, code: str) -> dict:
     ranks = _rank({k: (fct[k] or {}).get("mean_latest_12m") for k in issues})
     # The set's own index from the raw downloads of its request. Economy, the reference, is in
     # every request; its index comes from the first (A), as in the pipeline's search build.
-    downloads_raw = load.trends_downloads()
     min_median = float(search_config.pulls()["index_min_median"])
-    own = search_plan.study_index_sets().get(city["id"])
     index = {}
     for k in issues:
         first = request[k].split("+")[0]
-        solo = search_build.staged_index_pulls(own[0], k, own[2][k]) if own else None
-        index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k)
+        solo = every_own[k] if every_own[k] and search_build.enough_pulls(every_own[k]) else None
+        index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k, start)
     categories = {}
     for k in issues:
         zshare = num(zero[k] / len(months), 6)
         sparse = gates.search_sparse_check(zshare, ctx.gates)
-        g = gates.gate([area_check, sparse])
+        g = gates.gate([area_check, history, sparse])
         f = fct[k]
         if f is not None:
             f["rank_latest_12m"] = ranks[k]
@@ -585,7 +608,7 @@ def build_search(ctx: Context, code: str) -> dict:
         "city": city["id"],
         "voice": "search",
         "published": any(c["published"] for c in categories.values()),
-        "gate": gates.gate([area_check]),
+        "gate": gates.gate([area_check, history]),
         "area": {
             "name": area["name"],
             "scope": area["scope"],
@@ -597,6 +620,7 @@ def build_search(ctx: Context, code: str) -> dict:
             "source": cfg["source"],
             "retrieved_between": list(cfg["retrieved_between"]),
             "date_range": terms["date"],
+            "start": begin,
             "pulls_averaged": downloads,
             "reference_set": cfg["reference_set"],
             "share": (

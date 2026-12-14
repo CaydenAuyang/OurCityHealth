@@ -1,12 +1,13 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "zagreb",
  "voice": "search",
  "published": true,
  "gate": {
   "passes": true,
   "checks": [
-   {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."}
+   {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+   {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."}
   ]
  },
  "area": {
@@ -18,8 +19,15 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-07", "2026-12-09"],
+  "retrieved_between": ["2026-12-07", "2026-12-12"],
   "date_range": "2004-01-01 2026-11-30",
+  "start": {
+   "month": "2004-01",
+   "first_month_pulled": "2004-01",
+   "months_left_out": 0,
+   "months_from_start": 275,
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+  },
   "pulls_averaged": 2,
   "reference_set": "economy",
   "share": "Each term set's Trends value is divided by the Economy set's value in the same request and averaged across pulls. A share is that ratio over the sum of the ratios of all 9 term sets.",
@@ -37,7 +45,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.098182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.098182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["kriminal", "krađa", "pljačka", "provala", "prijevara"],
@@ -72,7 +81,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["nezaposlenost", "posao", "otkaz", "HZZ", "oglasi za posao"],
@@ -110,7 +120,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.16, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.16, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["najam stana", "cijene stanova", "podstanarstvo", "beskućnici", "deložacija"],
@@ -145,7 +156,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["gužva", "prometna nesreća", "ZET", "tramvaj"],
@@ -183,7 +195,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.312727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.312727, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["onečišćenje zraka", "kvaliteta zraka", "smog", "zagađenje"],
@@ -218,7 +231,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["hitna", "gripa", "bolnica", "liste čekanja"],
@@ -253,7 +267,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.018182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.018182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["nedostatak učitelja", "upisi u srednju", "štrajk učitelja", "vrtić"],
@@ -288,7 +303,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["inflacija", "cijene", "cijena goriva", "poskupljenja", "struja"],
@@ -326,7 +342,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.094545, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.094545, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["gradonačelnik", "gradska skupština", "korupcija", "prosvjed"],
@@ -363,6 +380,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/HR-21_A_41cc1e33/20261207T234828Z.csv", "pipeline/inputs/search/raw/HR-21_A_41cc1e33/20261209T033242Z.csv", "pipeline/inputs/search/raw/HR-21_B_fd576d1d/20261207T234916Z.csv", "pipeline/inputs/search/raw/HR-21_B_fd576d1d/20261209T033324Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/HR-21_A_41cc1e33/20261207T234828Z.csv", "pipeline/inputs/search/raw/HR-21_A_41cc1e33/20261209T033242Z.csv", "pipeline/inputs/search/raw/HR-21_B_fd576d1d/20261207T234916Z.csv", "pipeline/inputs/search/raw/HR-21_B_fd576d1d/20261209T033324Z.csv", "pipeline/inputs/search/raw/HR-21_S-cost_of_living_c22093a7/20261212T174734Z.csv", "pipeline/inputs/search/raw/HR-21_S-economy_4c32202f/20261210T131917Z.csv", "pipeline/inputs/search/raw/HR-21_S-education_3323b636/20261212T174804Z.csv", "pipeline/inputs/search/raw/HR-21_S-environment_3a6af6a0/20261212T174836Z.csv", "pipeline/inputs/search/raw/HR-21_S-governance_6ca48176/20261212T174913Z.csv", "pipeline/inputs/search/raw/HR-21_S-health_f246361a/20261212T174953Z.csv", "pipeline/inputs/search/raw/HR-21_S-housing_fee3b450/20261210T131957Z.csv", "pipeline/inputs/search/raw/HR-21_S-safety_1aff4eff/20261212T175032Z.csv", "pipeline/inputs/search/raw/HR-21_S-transport_91b3cfa9/20261210T132037Z.csv"]
  }
 }

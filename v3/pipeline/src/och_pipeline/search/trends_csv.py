@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from ..search_shares import cell_value
 
 _COL = re.compile(r"^(.*): \((.*)\)$")
-_MONTH = re.compile(r"^\d{4}-\d{2}$")
+# [0-9], not \d: \d also matches the digits of other scripts, and months are compared as text.
+_MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
 
 
 @dataclass(frozen=True)
@@ -53,12 +54,22 @@ def parse(text: str, items: list[str], categories: list[str]) -> Download:
         raise ValueError(f"columns name different areas: {sorted(labels)}")
     values: dict[str, dict[str, float]] = {}
     for r in rows[hdr + 1 :]:
-        if not r or not _MONTH.match(r[0].strip()):
-            continue
+        if not r or not any(cell.strip() for cell in r):
+            continue  # a blank line
+        month = r[0].strip()
+        # Every row is a month, once. A row that is skipped, or a second row that replaces the
+        # first, could move the area's first reading: the start month of its whole series.
+        if not _MONTH.fullmatch(month):
+            raise ValueError(f"row {r[0]!r} is not a month")
+        if month in values:
+            raise ValueError(f"month {month} is given twice")
         cells = r[1:]
         if len(cells) != len(categories):
-            raise ValueError(f"row {r[0]} has {len(cells)} values")
-        values[r[0].strip()] = {c: cell_value(v) for c, v in zip(categories, cells, strict=True)}
+            raise ValueError(f"row {month} has {len(cells)} values")
+        try:
+            values[month] = {c: cell_value(v) for c, v in zip(categories, cells, strict=True)}
+        except ValueError as e:
+            raise ValueError(f"row {month}: {e}") from e
     if not values:
         raise ValueError("no monthly rows")
     return Download(items=list(items), label=labels.pop(), values=values)

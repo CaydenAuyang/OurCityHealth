@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "el-paso",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 93,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },

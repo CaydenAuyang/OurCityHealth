@@ -51,7 +51,7 @@ const pctN = (f: Fact) => n(f, { scale: 100, suffix: '%' });
         </p>
         <h3 id="search-checks">Search</h3>
         <p>
-          The search area has to be the city or its named metro area. A country or region does not count, so where the only figures cover a wider area, search is left out.{m.search.zeroShare && (<> A set of searches with no recorded interest in more than <Num n={pctN(m.search.zeroShare)} /> of months is too sparse to draw.</>)}
+          The search area has to be the city or its named metro area. A country or region does not count, so where the only figures cover a wider area, search is left out.{m.search.zeroShare && (<> A set of searches with no recorded interest in more than <Num n={pctN(m.search.zeroShare)} /> of months is too sparse to draw.</>)} <span data-search-start>A search line starts where Google’s data for the area starts: the first month in which any of the area’s sets of searches has a reading. For some areas that is years later than for others. The months before it are left out, and the months with no recorded interest are counted from there.{m.search.minMonths && (<> A city needs at least <Num n={n(m.search.minMonths)} /> months of search data from that month, or its search is not shown.</>)}</span>
         </p>
         {!m.gatesFrozen && <p><strong>Preview.</strong> These checks are still being calibrated on the first cities. Until they are fixed, a voice that has not passed every check is drawn with a note that a check is still open.{m.newsFrozen && ' The checks on local news are already final, so a news line that fails one is hidden now.'}</p>}
       </div>

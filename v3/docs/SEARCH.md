@@ -1,7 +1,8 @@
 # Search: what residents search for (Thread 6)
 
 The search voice shows, for each issue, how much of a city's Google searching about civic
-problems goes to that issue, month by month since 2004. It follows the fall study's method
+problems goes to that issue, month by month from the month Google's data for the city's area
+starts (January 2004 at the earliest). It follows the fall study's method
 (Appendix B) and extends it from three cities to every candidate city whose Google Trends area
 matches.
 
@@ -47,6 +48,35 @@ Trends samples its data. The math is the study's: "<1" is 0.5; each set is divid
 the same download; ratios are averaged across pulls; a share is a ratio over the sum of the nine
 ratios; a set that reads zero in more than 10% of months is sparse and unpublished.
 
+### The start month
+
+Not in the study (Cayden, 2026-12-14; `DECISIONS.md`, "The search line starts where Google's
+data for the area starts"). Google has no numbers for some areas in the early years: every set
+reads zero in every month until its data for the area begins (Seoul until July 2016). Those
+months are missing data, not months without searches.
+
+- The start month is the first month in which any of the area's nine term sets reads above zero
+  in any download of the area: requests A and B and each term set's own one-set request
+  (`search_shares.start_month`). "<1" is a reading. Every such download up to the staging point
+  counts, one download of a request being enough. One start month per city, the same function
+  for every city, nothing set by hand.
+- The search file begins at the start month: shares, ratios, each set's own index and the facts.
+  `method.start` records the month and how many months were left out.
+- The 10% line is counted over the months from the start month on.
+- A city needs at least 60 months from its start month to the last month pulled
+  (`gates.yml`, `search.min_months_from_start`; the `history` check), or its search is not shown.
+- A city with one stray early reading starts there, and the empty months after it count as
+  zeros. A new download can move a start month earlier, never later. `search stage` names
+  every city this happens to.
+- A set's own one-set request can read above zero before requests A and B do (ten cities in the
+  staged downloads). It counts (Cayden, 2026-12-14, "Count every download of the area"): the
+  series starts there, and the months requests A and B read zero after it are zero months.
+  Such a download is held to the city's area and months: the build stops when it names another
+  area than requests A and B, or reads above zero only outside the months they cover.
+- A download is read only as Trends writes one: every row a month, given once, and every cell
+  "<1" or a whole number from 0 to 100. Anything else stops the raw check and the build, because
+  one cell can move a start month.
+
 `python -m och_pipeline search build` writes `v3/pipeline/staged/search/{city}.json` in the
 contract's `search` shape for every matched city with enough pulls. They move into `v3/data/`
 when the city also has news, validation and gaps files and a row in `cities.json`, which the
@@ -64,7 +94,9 @@ changes nothing until it is staged:
 2. `python -m och_pipeline search stage` checks the raw folder, moves the staging point to the
    newest download and rebuilds `staged/search/`. If a download is at fault it stops and
    changes nothing. The point never moves back: if it is later than every download in the
-   folder, the line is wrong or staged downloads are missing, and the step stops.
+   folder, the line is wrong or staged downloads are missing, and the step stops. It prints
+   every start month that moved and every city that gains or loses search or term sets, then
+   the count of cities shown before and after. Put those lines in the pull request.
 3. `python -m och_pipeline build` rebuilds `v3/data/` (Hong Kong's and New York's one-set
    requests are read by this step, up to the same point).
 
@@ -74,8 +106,8 @@ every download, staged or not. On the pulls branch, where the build no longer re
 download, each round is checked by `raw_problems` instead (the test
 `test_the_raw_folder_is_sound`): a row marked ok must name a file that is there, matches its
 hash and reads as its job's request, its path is written the one plain way (`job/file.csv`), a
-job's downloads all name one area, no file is in the folder without a row, and the staging
-point is not later than the newest download.
+job's downloads all name one area and so do all the requests of one area, no file is in the
+folder without a row, and the staging point is not later than the newest download.
 
 ### Each set's own index
 

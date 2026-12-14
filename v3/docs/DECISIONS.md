@@ -252,6 +252,189 @@ Still open:
 - The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
 - The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
 
+### 2026-12-14: The search line starts where Google's data for the area starts
+
+Cayden's decision (2026-12-14, 10:54 AM ET), with his two conditions. This entry and the two lines in `gates.yml` were committed before any city was counted under the rule. The counts are in the entry that follows it.
+
+**What was wrong.** A term set is sparse, and not shown, when it reads zero in more than 10% of months. The months were counted from January 2004 for every area. For some areas Google has no numbers at all in the early years: Seoul's nine term sets read zero in every month up to the middle of 2016 and never after. Those months are missing data, not months in which nobody searched. Counted as zeros, they put every term set of such a city far over the line (Seoul: 54.5% of months), so the whole city's search was hidden for a reason that has nothing to do with how its residents search.
+
+**The rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of its two shared requests (A and B). A cell shown as "<1" is a reading. The start month is the first month that has data. There is one start month per city, not one per request and not one per term set, because a share needs all nine sets in the same month. No start month is set by hand or by city. An area with no month with data has no start month and no search.
+2. **The series begins there.** Months before the start month are left out of the city's search file: shares, ratios, each set's own index and the facts computed from them.
+3. **The 10% line is unchanged.** A term set is still sparse when it reads zero (in at least one download) in more than 10% of months. The months counted are those from the start month on.
+4. **Five years.** A city needs at least 60 months from its start month to the last month pulled, both included, or its search is not shown. This is a check on the city, beside the area check.
+5. The same function gives the start month of the study's two cities with a matching area (Hong Kong, New York). A set's own index is still left out when its median is below 10, now over the months from the start month on.
+
+**Why the first month with any reading, and not a rule that asks for steady data.** It has nothing to choose: no length, no share, no number that could be set with a result in mind. A rule that starts the series where the data becomes steady needs someone to say how steady, and this rule was written by a thread that had already seen some results (below). The first reading is also the plainest meaning of "when Google has data for the area". It is the cautious choice: a city with one stray early reading years before its steady data starts at the stray reading, the empty years after it count as zeros, and the city stays hidden.
+
+**What was known when this was written.** Before the decision, to size it, this thread ran one rough count that let requests A and B each start at their own first reading: about 23 of the 49 hidden cities would have shown at least one term set, the Korean cities and most of Taiwan's among them. That count is not this rule (a share cannot start in different months for different sets) and is not used. From it the thread also knew that Seoul's data begins in mid-2016 and that Taipei's request B has a reading in 2006, ten years before request A's first. Under this rule Taipei therefore starts in 2006 and is expected to stay hidden. That was known and the rule was not bent for it.
+
+**What the pages must say** (Cayden): the city page, the methods page and the limits page say that a search line starts where Google's data for the area starts.
+
+Nothing else moves: the area rule, the 10% value, the staging point and every other gate are as they were. Every city is rebuilt.
+
+### 2026-12-14: The start-month rule, built: 18 cities gain search and none loses it
+
+**Superseded the same day.** Cayden then decided that every download of the area counts toward the start month (two entries below). Under that rule 17 cities gain search, not 18: Ulaanbaatar is hidden again. This entry stays as the record of the first count.
+
+Counted after the rule above was committed (`ebc00f1c`), on the downloads up to the staging point (2026-12-12T18:05:55Z), with the gates frozen and no other value changed.
+
+**The count.** Search is shown for 92 cities, up from 74. 18 cities gain it and no city loses it. Term sets shown: 549, up from 464 (85 more). 142 cities have a page, up from 125: 17 of the 18 had no voice shown before, and their page is the search-only city page. Riga already had a page.
+
+| City | Search starts | Months left out | Term sets shown |
+| :-- | :-- | --: | --: |
+| Seoul | July 2016 | 150 | 9 |
+| Kaohsiung | July 2016 | 150 | 9 |
+| Taichung | July 2016 | 150 | 9 |
+| Incheon | July 2016 | 150 | 8 |
+| Gwangju | July 2016 | 150 | 7 |
+| Ulsan | July 2016 | 150 | 4 |
+| Ashgabat | July 2016 | 150 | 2 |
+| Riga | November 2013 | 118 | 8 |
+| Tbilisi | September 2013 | 116 | 7 |
+| Port Said | January 2011 | 84 | 5 |
+| Bamako | December 2013 | 119 | 4 |
+| Callao | December 2011 | 95 | 2 |
+| Bangui | July 2014 | 126 | 1 |
+| Brazzaville | February 2011 | 85 | 1 |
+| Malatya | May 2007 | 40 | 1 |
+| Ulaanbaatar | February 2006 | 25 | 1 |
+| Macau | June 2004 | 5 | 1 |
+| Mersin | June 2004 | 5 | 1 |
+
+Three cities that already showed search show more term sets: Antalya and Bursa one more each (Housing), Diyarbakir three more (Cost of living, Education, Safety).
+
+**What a reader should know about the 18.**
+
+- Six show a single term set. Macau and Mersin gain theirs by five months: January to May 2004 read zero for every set, and without those months one set comes in under the 10% line (8.9% and 9.3%). That is the rule working as written, on a thin margin.
+- The rule does what was expected for Taipei: one reading in September 2006 starts its series there, the empty years that follow count as zeros (48.6% for every set), and it stays hidden. Busan, Daegu, Daejeon and Tainan stay hidden the same way: each starts at a first reading in 2011 or 2012, and from there every set reads zero in more than 10% of months. 31 matched cities are still hidden (49 before), every one because all nine sets are sparse.
+- The five-year check fails no city today. The shortest series is 125 months (the seven cities that start in July 2016). No area is without a reading.
+- 56 of the 121 matched cities start after January 2004; 65 start in January 2004 and their files hold the same months as before.
+- A start month can move earlier and never later. Downloads are samples, so a later download can show a first reading in a month that read zero before. The series then starts at that month and the months between count as zeros, which can hide a city this entry shows. It is the cautious direction and it is the rule; `search stage` applies it each time new downloads are staged.
+
+**Alignment and gaps.** Riga is the only one of the 18 with official figures: four new search pairs (Safety, Economy, Housing, Transport), all in the unclear band, and a first city-level search reading. Two more pairs are gap-tested (93 in all, from 91) and none is flagged. For every other city no correlation, band or gap result changes. Two things move because Riga's pairs join the count: the adjusted p-value of 271 pairs, by 0.006 at most (308 pairs are computed, from 304), and the "of how many" in the rank of 10 pairs. In the staged files 312 term sets carry their own index, from 240.
+
+**In the files (contract 1.7).** A search file begins at its start month and says so in `method.start` (`month`, `first_month_pulled`, `months_left_out`, `months_from_start`, `rule`). The city gate and every term set's gate carry a `history` check (60 months). `zero_month_share` is counted from the start month. The validator holds a file to all of it. The two study cities with a matching area, Hong Kong and New York, read above zero from January 2004, so their figures are unchanged; the study's build stops if that were ever not so, because the study's table is not trimmed.
+
+**On the pages.** A city page and an issue page with a search line say "starts in (month), where Google's data for this area starts", the month traced to the search file. The methods page states the rule and the 60 months, the technical page lists both thresholds, and the limits page says a shorter line shows less history. The sentence for a sparse set no longer says "over the whole Google Trends record".
+
+**Open items.**
+
+- No city fails the five-year check, so the city page has no sentence of its own for it. Such a city would read "Searches here did not pass their checks", and the status page would mark it hidden.
+- A hidden city's start month is not in `v3/data/` (a city whose search fails keeps no search file), so its page says "counted from the month Google's data for this area starts" without naming the month.
+- The Mac's pull loop goes on to third pulls. Under this rule a third pull can move a start month earlier (see above). The staging pull request reports any city that changes.
+
+### 2026-12-14: What the break pass changed in the start-month rule
+
+A thread that did none of the build went through pull request 80. The rule and every gate value are as they were committed: no start month, threshold or published figure changed in this pass.
+
+**The count holds.** Recounted from the raw downloads with code that shares nothing with the pipeline: the start month of all 121 staged cities, each term set's share of zero months before and after the rule, and which sets pass. All agree with the build. Search is shown for 92 cities, from 74; 18 gain it and none loses it; 549 term sets, from 464; 142 city pages, from 125. No reading above zero was removed from any file by leaving out the months before a start month. GitHub's record of the branch shows the rule commit (`ebc00f1c`) pushed alone at 15:58 UTC and the build commit 26 minutes later.
+
+**Four things changed.**
+
+- **A download reads only as Trends writes one.** A cell was read with Python's `float()`, which also reads `nan`, `-3`, `1e3`, `1_0` and the digits of other scripts. Under the rule one cell can decide a city: the first cell above zero is where its series starts, and a cell that is neither a reading nor a zero was not counted as a zero month. A cell is now "<1" or a whole number from 0 to 100. A month given twice used to replace the first row, and a row that was not a month was skipped without a word; both now stop the parse, as does any other cell, with the month named. All 2,411 downloads pulled so far read as before.
+- **The validator holds the checks to their own numbers.** The build copies a staged file as it stands, and the validator read only the count of months in the five-year check. A file could say the check passed with 59 months, or carry a looser line than `gates.yml`, and pass. A search file now fails when its `history` check asks for another number of months than `gates.yml` or says it passed with fewer, when a term set's `not_sparse` check disagrees with `zero_month_share`, with the 10% in `gates.yml` or with the `sparse` flag, or when a gate's `passes` is not what its checks add up to. Every staged and published file passes unchanged.
+- **Staging says which cities a new download moved.** `search stage` moved a start month earlier and hid a city with nothing printed but the staging point. It now prints every start month that moved, every city that gains or loses search or term sets, and the count of cities shown before and after. Staging every download pulled up to 16:19 UTC on 2026-12-14 would move no start month and change no city.
+- **A page says the line starts in a month only where the line on the page does.** The score on a page begins in January 2015, or later for a city with attention only. The city page said "The search line starts in June 2004" on 85 of 92 pages whose line starts with the score, and for 17 cities the first share comes after the start month (by up to 25 months, Mersin) because a share needs the reference set to read above zero. Those pages now say "Google's data for this area starts in (month), before the score begins." The seven cities whose line does start late (July 2016) keep "The search line starts in July 2016, where Google's data for this area starts." Issue pages follow the same rule, and the limits page says each city page gives the month Google's data starts. The month is traced to the search file either way.
+
+**For Cayden to decide: one-set downloads read earlier than the start month for some cities.** The rule reads the two shared requests, A and B. The repository also holds each term set's own one-set request for the same area. In the staged downloads ten cities have a one-set reading before their start month. Three of them show search: Damascus (January 2004, start month March 2004), Macau (March 2004, start June 2004) and Ulaanbaatar (August 2004, start February 2006). If a one-set reading counted as Google having data for the area, Ulaanbaatar's one shown set (Education) would read zero in 11.9% of months and the city would stay hidden: 17 cities would gain search, not 18. Damascus and Macau would keep what they show (Macau's set at 9.9%). In the downloads pulled since the staging point, Bangui has a one-set reading in October 2010, 45 months before its start month, and would be hidden as well. This pass did not change the rule: it was fixed before any count, and counting one-set downloads now would be a second look at the same cities, which is Cayden's to allow. Until he decides, the pages for these cities say Google's data starts later than one of its own downloads in this repository shows. **Decided 2026-12-14, 1:16 PM ET: "Count every download of the area".** The amended rule and its count are the two entries that follow.
+
+**Tried and left as it is.**
+
+- A one-set download that covers other months than the shared requests is read as it stands: a month it lacks has no index value. Only the shared requests stop the build when their months differ.
+- An area with no reading has no start month, fails the five-year check and keeps every month; a start month in the last month pulled gives one month and no search; 59 months is not shown and 60 is. All as the first build's tests say.
+- A start month that moves earlier when a new download is staged hides the city, as the rule says. It is now reported (above), not prevented.
+
+**Still open.**
+
+- The five-year check counts months from the start month to the last month pulled, not months that have a share. A share is missing in any month the reference set (Economy) reads zero, so a city could pass with fewer than 60 drawn months. Today the fewest months with a share in any shown term set is 125.
+- The schema's month pattern is read by Python, where `\d` also matches the digits of other scripts. The downloads can no longer carry such a month; a hand-edited file still could. It is the same pattern every month in the contract uses, so it was left for one change across the contract.
+- Each of the 18 cities' start month is the earliest first reading among its four shared downloads. For 11 of them all four downloads agree on the month; for Macau, Mersin, Ulaanbaatar and Brazzaville the four differ by 13 months or more, so the start rests on one download.
+
+### 2026-12-14: The start month counts every download of the area
+
+Cayden's decision (2026-12-14, 1:16 PM ET), on the card the break pass put to him: "Count every download of the area". This entry and the comment in `gates.yml` were committed before any city was counted under the amended rule. The counts are in the entry that follows it.
+
+**What changes.** The start month was read from the two shared requests (A and B). The repository also holds, for the same area, each term set's own one-set request. For some areas a one-set download reads above zero in a month before the first reading of the shared requests: on its own scale a set shows searches that the five-set request rounds to zero. That is Google having data for the area, so it starts the series.
+
+**The amended rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of the area: its two shared requests and each term set's own one-set request. "<1" is a reading. Every such download at or before the staging point counts, with no minimum number of downloads: a one-set request with a single download counts, though one download is not yet enough to give that set its own index. For the study's cities every download the study made of the area counts (its requests A, B and C, the nine term sets' columns only), with the one-set downloads staged for Hong Kong and New York.
+2. Everything else is as committed in `ebc00f1c`. The series begins at the start month. A term set is sparse when it reads zero, in at least one download of its shared request, in more than 10% of the months from the start month on: a month that only a one-set download reads above zero is a zero month for every set that reads zero there in the shared requests. A city needs 60 months from its start month. No start month is set by hand or by city.
+
+**Why.** Cayden's reason for choosing it, as the card put it: a topic's own download is Google's data for the same area; counting it errs toward hiding; and it keeps the sentence on the page true, which names the month Google's data for the area starts. The start month can again only move earlier.
+
+**Why every download and not only a request with enough downloads for an index.** It is what "every download" says, and it leaves nothing to choose. The other reading (only one-set requests with two downloads 20 hours apart) would let a start month wait on the pull schedule. This was settled here, before the count, without knowing whether it changes any city.
+
+**What was known when this was written.** The break pass counted it once before putting the card to Cayden (previous entry): ten staged cities have a one-set reading before their start month; three of them show search (Damascus, Macau, Ulaanbaatar); Ulaanbaatar's one shown set would read zero in 11.9% of months, so it is expected to go back to hidden, 17 cities gaining search and not 18; and at the next staging Bangui is expected to be hidden the same way. Cayden had those figures on the card. This thread has not run the amended rule itself.
+
+### 2026-12-14: Counting every download, built: 17 cities gain search and none loses it
+
+Counted after the amended rule above was committed (`ccecc0ed`), on the same downloads as the first count (up to the staging point, 2026-12-12T18:05:55Z), gates frozen, no other value changed. This amends the rule after the first count, by Cayden's decision, and he had the expected effect on Ulaanbaatar and Bangui on the card when he chose.
+
+**The count.** Search is shown for 91 cities, up from 74 before this pull request: 17 gain it and no city that showed search before loses it. Term sets shown: 548, from 464. 141 cities have a page, from 125.
+
+**Against the first count (92 cities, 18 gaining).** One city differs: Ulaanbaatar is hidden again. Its Education set's own download reads above zero in August 2004, 18 months before the first reading of the shared requests (February 2006). The series now starts in August 2004, the empty months that follow count as zeros, and Education reads zero in 11.9% of months. The other 17 are the cities in the table of the first count, with the same term sets shown.
+
+**Ten start months moved earlier**, each to a first reading in a set's own download:
+
+| City | Was | Now | Search shown |
+| :-- | :-- | :-- | :-- |
+| Ulaanbaatar | February 2006 | August 2004 | Was 1 set, now hidden |
+| Macau | June 2004 | March 2004 | 1 set, as before (Economy, now zero in 9.9% of months) |
+| Damascus | March 2004 | January 2004 | 1 set, as before |
+| Brasilia | September 2008 | August 2007 | Hidden, as before |
+| Kigali | September 2005 | April 2004 | Hidden, as before |
+| Chisinau | February 2005 | May 2004 | Hidden, as before |
+| Havana | October 2004 | February 2004 | Hidden, as before |
+| Niamey | November 2005 | April 2005 | Hidden, as before |
+| Gaziantep | September 2004 | April 2004 | Hidden, as before |
+| Bulawayo | May 2007 | January 2007 | Hidden, as before |
+
+No other city's start month, term sets or figures change. No city fails the five-year check, and counting more downloads shows no new city. Alignment and gap results are those of the first count: Riga's four pairs, nothing flagged.
+
+**What a reader should know.**
+
+- Macau now shows its one set at 9.9% against the 10% line. One more zero month would hide it.
+- Bangui is expected to be hidden at the next staging: a download pulled since the staging point reads above zero 45 months before its start month (break pass entry above). That would make 16.
+- One thing was settled in the build and not in the rule commit, before the count ran: a set's own download that reads above zero in a month before the first month the shared requests cover stops the build, as shared requests that cover different months do. No download does.
+
+**In the files.** `method.start.rule` says the start month reads the area's shared requests and each term set's own request. Every one-set download of the area up to the staging point is listed in the file's `provenance.inputs`, one download being enough to count. For Hong Kong and New York the study's requests A, B and C and their staged one-set downloads are read; both still start in January 2004.
+
+### 2026-12-14: What the break pass changed in counting every download
+
+The thread that put the card to Cayden did none of this build and went through it (`ccecc0ed`, then `88d42d7e`). The amended rule and every gate value are as committed: no start month, threshold or published figure changed in this pass.
+
+**The order holds.** GitHub's record of the branch shows the rule commit (`ccecc0ed`: this file and the comment in `gates.yml`, nothing else) pushed alone at 18:17 UTC and the build 16 minutes later.
+
+**The count holds.** Recounted from the raw downloads with the separate code of the first pass, now reading every download of an area: all 121 staged cities agree with the build in their start month, in each term set's share of zero months and in which sets pass. Search is shown for 91 cities, from 74; 17 gain it and none loses it; 548 term sets, from 464; 141 cities have a page, from 125. The ten start months that moved are the ten in the table above. Against the head the first pass checked, only two published files change in their figures, Damascus and Macau: each gains its earlier months, none of them with a share, and every month they had before reads as it did. Ulaanbaatar's two files are gone and no page links to the city. Alignment is unchanged.
+
+**Two things changed.**
+
+- **A set's own download is held to the city's area.** The shared requests of a city must all name one area or the build stops. A set's own request was not checked that way, and it now decides where a series starts: a download that named another area moved the city's start month, and the raw check passed it. The build now stops when a set's own download names another area than the shared requests, and the raw check names an area whose requests' downloads name different areas, so a round on the pulls branch shows it the day the download is made.
+- **A reading after the last month the shared requests cover stops the build by name.** With nothing above zero before it, it stopped the build with `KeyError: 'economy'`. It now stops like a reading before their first month does, with the city and the month named.
+
+On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw check finds nothing and all 121 cities build to the same bytes with and without these two changes.
+
+**Two corrections to what the card and the rule entry say.**
+
+- The rule entry gives the reason on the card as Cayden's reason. He chose the option; the reason printed under it was the break pass's recommendation.
+- That reason said counting a set's own download "errs toward hiding". It does today and almost always: an earlier start adds months that the shared requests read as zero. But it can also show a city. The five-year check counts from the start month, so a start that moves a little earlier can turn 59 months into 60 while adding too few zero months to cross the 10% line. One of this build's tests is that case, and run here it shows a city that was hidden. No city is near it: the shortest series is 125 months.
+
+**The next staging, run here as a trial.** Staging every download pulled up to 17:50 UTC on 2026-12-14 under the amended rule moves ten start months (Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Gaziantep, Harare, Kinshasa, Van) and hides one city, Bangui (start July 2014 to October 2010): 90 cities shown, 16 gaining. The separate recount agrees with that trial for all 121 cities. Nothing was staged; the staging pull request will say what the downloads show then.
+
+**Tried and left as it is.**
+
+- A set's own download with one month more than the shared requests (pulled a month later) is read: the city's months stay those of the shared requests and its start month stays where it was.
+- An area that reads above zero only in a set's own download gets a start month there, every set reads zero in every month from it, and nothing is shown.
+- A set's own download made after the staging point does not move a start month until it is staged, and `search stage` then says so.
+
+**Still open.**
+
+- Hong Kong's and New York's own downloads are not held to an area by the study's build, which has no area label to compare them with. They cannot move those cities' start month (it has to be January 2004 or the build stops), but a mislabeled one could give a set its index. The raw check now compares them with each other.
+- Macau shows its one set at 9.9%, and four other cities show a set at 9.8% (El Paso, Kyiv, Moscow, Zagreb). One more zero month in a later download hides such a set.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

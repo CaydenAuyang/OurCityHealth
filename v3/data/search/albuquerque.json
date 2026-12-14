@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "albuquerque",
  "voice": "search",
  "published": true,
@@ -7,6 +7,7 @@
   "passes": true,
   "checks": [
    {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
+   {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
   ]
  },
@@ -19,8 +20,15 @@
  },
  "method": {
   "source": "Google Trends, downloaded from the website as CSV files",
-  "retrieved_between": ["2026-12-08", "2026-12-09"],
+  "retrieved_between": ["2026-12-08", "2026-12-10"],
   "date_range": "2004-01-01 2026-11-30",
+  "start": {
+   "month": "2004-01",
+   "first_month_pulled": "2004-01",
+   "months_left_out": 0,
+   "months_from_start": 275,
+   "rule": "The start month is the first month in which any of the area's term sets reads above zero in any download of the area: its shared requests and each term set's own request. Months before it are left out: Google has no numbers for the area there. Zero months are counted from the start month on."
+  },
   "pulls_averaged": 2,
   "reference_set": "economy",
   "share": "Each term set's Trends value is divided by the Economy set's value in the same request and averaged across pulls. A share is that ratio over the sum of the ratios of all 9 term sets.",
@@ -38,7 +46,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.0, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["crime", "shooting", "robbery", "burglary", "carjacking"],
@@ -76,7 +85,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.010909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.010909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["unemployment", "layoffs", "job search", "unemployment benefits", "food bank"],
@@ -111,7 +121,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.265455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.265455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["rent increase", "eviction", "homeless shelter", "affordable housing"],
@@ -146,7 +157,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.003636, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.003636, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["traffic", "car crash", "road closures", "bus delays", "train delays"],
@@ -181,7 +193,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.130909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.130909, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["air quality", "air pollution", "smog", "ozone"],
@@ -216,7 +229,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.014545, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.014545, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["emergency room", "flu", "overdose", "mental health"],
@@ -251,7 +265,8 @@
     "passes": false,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": false, "measured": 0.741818, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": false, "measured": 0.741818, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["teacher shortage", "school closures", "school budget cuts", "failing schools"],
@@ -286,7 +301,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.058182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.058182, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["inflation", "gas prices", "grocery prices", "electric bill"],
@@ -321,7 +337,8 @@
     "passes": true,
     "checks": [
      {"id": "area", "passes": true, "measured": "metro", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
-     {"id": "not_sparse", "passes": true, "measured": 0.025455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months."}
+     {"id": "history", "passes": true, "measured": 275, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
+     {"id": "not_sparse", "passes": true, "measured": 0.025455, "required": 0.1, "rule": "The term set reads zero in no more than 10% of months, counted from the area's start month."}
     ]
    },
    "terms": ["mayor", "city council", "corruption", "protest"],
@@ -358,6 +375,6 @@
  "provenance": {
   "basis": "pipeline",
   "note": "Built from Google Trends CSV files downloaded on the dates in method.retrieved_between. Term sets were drafted with a language model and have not yet been checked by a speaker of each language.",
-  "inputs": ["pipeline/inputs/search/raw/US-NM-790_A_426f367f/20261208T174553Z.csv", "pipeline/inputs/search/raw/US-NM-790_A_426f367f/20261209T184005Z.csv", "pipeline/inputs/search/raw/US-NM-790_B_e4032d4b/20261208T174638Z.csv", "pipeline/inputs/search/raw/US-NM-790_B_e4032d4b/20261209T184047Z.csv"]
+  "inputs": ["pipeline/inputs/search/raw/US-NM-790_A_426f367f/20261208T174553Z.csv", "pipeline/inputs/search/raw/US-NM-790_A_426f367f/20261209T184005Z.csv", "pipeline/inputs/search/raw/US-NM-790_B_e4032d4b/20261208T174638Z.csv", "pipeline/inputs/search/raw/US-NM-790_B_e4032d4b/20261209T184047Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-economy_2a9806c2/20261210T164240Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-environment_3d3e3c7d/20261210T164314Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-health_93c766b1/20261210T164356Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-housing_b76b905c/20261210T164430Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-safety_1cd7d16c/20261210T164514Z.csv", "pipeline/inputs/search/raw/US-NM-790_S-transport_a163a66c/20261210T164544Z.csv"]
  }
 }
