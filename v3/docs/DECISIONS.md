@@ -2283,3 +2283,10 @@ Seven faults in the install script, each with a test that failed first (`test_in
 - **Why `npx --no` matters more in the refresh.** That job holds a token that can write to the repository, and the install ran whatever `npx` resolved. It now runs only what `package-lock.json` pinned.
 - **Left as they are, on purpose.** The two overrides stay: the tests need them, and setting one takes the right to edit a workflow, which already allows anything. A file with stray bytes, an address with a user name or a trailing dot, and a sources folder that is itself a link are all left untouched (the 403 would then come back; nothing is harmed).
 - **Open.** A try that hangs has no time limit of its own; only the job's limit ends it (6 hours in the refresh). What the refresh then does was not tested: its last step opens an issue `if: failure()`, and a job ended by its time limit may count as cancelled, not failed. Any other package server listed on the runner image is not set aside; only the three tries cover a refusal there.
+
+### 2026-12-14: A third check that depended on timing, found on this pull request's own run
+
+- **What failed.** `test_news_panel_prep_break.py::test_a_run_stopped_halfway_sends_no_queued_request` failed once on the pipeline job (`assert 3 <= 2`), on a commit that touches no news code.
+- **Cause, in the test.** The stand-in for a model answers at once, so the one worker can send every queued request in the moment between the first answer and the stop. How many it sends is up to the scheduler. With the main loop held up for 50 ms the old test counted 12 sent, all of them.
+- **Fix, in the test only.** Each request after the first stays "on the wire" until the run has begun to shut its pool down, as a real request would, and the main loop is held up for 50 ms so the worker always gets that far. The check is the same: the first request, and at most the one already sent. `run_panel.py` is unchanged.
+- **It still catches the fault it was written for.** With the stop flag and the cancel taken out of `run_panel.py` (by hand, not committed) the test fails with 12 sent.

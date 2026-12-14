@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import json
+import threading
+import time
 
 import pytest
 
@@ -119,7 +121,20 @@ def test_bucket_store_swaps_only_from_the_version_it_read():
 def test_a_run_stopped_halfway_sends_no_queued_request(tmp_path, monkeypatch):
     """Ctrl-C (or any error) in the main loop: requests not yet started must not be sent,
     the ones already sent are booked, and the lease is closed."""
-    sent = _folder(tmp_path, monkeypatch)
+    # A real request is on the wire for seconds; the stand-in answers at once. Left like that,
+    # the one worker can send every queued request in the moment between the first answer and
+    # the stop, and how many it sends is up to the scheduler (three on one CI run, where this
+    # test allowed two). So each request after the first stays "on the wire" until the run has
+    # begun to stop, and the main loop is held up long enough for the worker to get there.
+    stopping = threading.Event()
+    asked, late = [], []
+
+    def on_the_wire(api, effort, body):
+        asked.append(api)
+        if len(asked) > 1 and not stopping.wait(20):
+            late.append(api)
+
+    sent = _folder(tmp_path, monkeypatch, behave=on_the_wire)
     real_cfg = RP.trial_cfg
     monkeypatch.setattr(RP, "trial_cfg", lambda: {**real_cfg(), "workers": 1})
     real_ac = cf.as_completed
@@ -127,12 +142,23 @@ def test_a_run_stopped_halfway_sends_no_queued_request(tmp_path, monkeypatch):
     def interrupted(fs, *a, **kw):
         it = real_ac(fs, *a, **kw)
         yield next(it)
+        time.sleep(0.05)
         raise KeyboardInterrupt
 
     monkeypatch.setattr(RP.cf, "as_completed", interrupted)
+    # The run sets its stop flag and then shuts the pool down: by then nothing new may be sent.
+    real_shutdown = cf.ThreadPoolExecutor.shutdown
+
+    def shutdown(self, *a, **kw):
+        stopping.set()
+        return real_shutdown(self, *a, **kw)
+
+    monkeypatch.setattr(cf.ThreadPoolExecutor, "shutdown", shutdown)
     with pytest.raises(KeyboardInterrupt):
         RP.step_panel_trial(_args(role="ref_c"))
-    assert 1 <= len(sent) <= 2  # the first, and at most the one already started
+    assert not late
+    # The first, and the one already on the wire when the run stopped. No third.
+    assert 1 <= len(sent) <= 2
     store = RP._line_store("x")
     assert all(x["spent"] is not None for x in store.doc["leases"])
 
