@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -35,6 +36,79 @@ def _write_staged(texts: dict[str, str]) -> None:
     through = B.staged_through()
     upto = f" in the downloads up to {through}" if through else ""
     print(f"{len(texts)} of {len(A.matched())} matched cities have enough pulls{upto}")
+
+
+def _staged_docs() -> dict[str, dict]:
+    """city -> its staged file as it reads now. A file that is not whole is left out: the
+    rebuild replaces it, and the report then calls the city new."""
+    out = {}
+    for f in sorted(config.STAGED_DIR.glob("*.json")):
+        try:
+            doc = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:  # not JSON, or not UTF-8
+            continue
+        if isinstance(doc, dict):
+            out[f.stem] = doc
+    return out
+
+
+def _sets_shown(doc: dict) -> int:
+    cats = doc.get("categories")
+    if not doc.get("published") or not isinstance(cats, dict):
+        return 0
+    return sum(1 for c in cats.values() if isinstance(c, dict) and c.get("published"))
+
+
+def _count(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
+def staging_changes(before: dict[str, dict], after: dict[str, dict]) -> list[str]:
+    """What a stage changed that a reader of the site would see, one line per city, then the
+    count of cities whose search passes its checks.
+
+    Downloads are samples, and the start month is the first month with a reading in any of
+    them. A new download can therefore move a start month earlier (never later); the months
+    between then count as zeros, and a city that was shown can be hidden. That is the rule,
+    and it must not happen without a word: every moved start month and every city that gains
+    or loses search, or term sets, is named here. "Shown" is what the staged file says; the
+    main build can still hide a city whose search is stale.
+    """
+    lines = []
+    for city in sorted(set(before) | set(after)):
+        old, new = before.get(city), after.get(city)
+        was = _sets_shown(old) if old else 0
+        now = _sets_shown(new) if new else 0
+        sets_now = _count(now, "term set", "term sets")
+        sets_before = _count(was, "term set", "term sets")
+        if new is None:
+            end = f" (search was shown, {sets_before})" if was else ""
+            lines.append(f"{city}: no longer staged{end}")
+            continue
+        if old is None:
+            end = f"shown ({sets_now})" if now else "not shown"
+            lines.append(f"{city}: staged for the first time, search {end}")
+            continue
+        old_start = (old.get("method") or {}).get("start")
+        first = new["method"]["start"]["month"]
+        # A file from before the rule has no start block: nothing to compare with.
+        if isinstance(old_start, dict) and old_start.get("month") != first:
+            lines.append(
+                f"{city}: start month moved from {old_start.get('month') or 'none'} "
+                f"to {first or 'none'}"
+            )
+        if was and not now:
+            lines.append(f"{city}: search is no longer shown ({sets_before} before)")
+        elif now and not was:
+            lines.append(f"{city}: search is now shown ({sets_now})")
+        elif now != was:
+            lines.append(f"{city}: {sets_now} shown, {was} before")
+    if not lines:
+        lines.append("no start month moved and no city gained or lost search")
+    cities_now = sum(1 for d in after.values() if _sets_shown(d))
+    cities_before = sum(1 for d in before.values() if _sets_shown(d))
+    lines.append(f"search shown for {_count(cities_now, 'city', 'cities')}, {cities_before} before")
+    return lines
 
 
 def stage() -> str:
@@ -102,8 +176,11 @@ def run(action: str) -> int:
         _write_staged(B.build_all())
     elif action == "stage":
         before = B.staged_through()
+        was = _staged_docs()
         point = stage()
         print(f"staged through {point}" + ("" if point != before else " (no newer download)"))
+        for line in staging_changes(was, _staged_docs()):
+            print(line)
         print("now run `python -m och_pipeline build` to rebuild v3/data")
     else:
         rows = B.status_rows()
