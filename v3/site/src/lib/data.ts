@@ -260,8 +260,8 @@ export interface CityVM {
   lon: Fact;
   /** The area each voice covers. Missing where the city has no figures for that voice. */
   areas: { official?: Text; news?: Text; search?: Text };
-  /** The month the city's search series begins, where Google's data for its area starts (search file, method.start.month). */
-  searchStart?: Text;
+  /** The month Google's data for the city's area starts and its search series begins (search file, method.start.month), with its month index. */
+  searchStart?: Text & { t: number };
   issues: IssueVM[];
   t0: number;
   t1: number;
@@ -851,10 +851,27 @@ export function unsampledOutlets(city: string): Text[] {
 }
 
 /** The month a city's search series begins, as words ("July 2016"), traced to its search file. */
-function searchStartOf(city: string): Text | undefined {
+function searchStartOf(city: string): CityVM['searchStart'] {
   const file = `search/${city}.json`;
   const month = readJson<RawSearch>(file)?.method?.start?.month;
-  return month ? { text: periodLabel(month), ptr: `${file}#/method/start/month` } : undefined;
+  return month ? { text: periodLabel(month), ptr: `${file}#/method/start/month`, t: monthIndex(month) } : undefined;
+}
+
+/**
+ * What a page may say about where a city's search begins. `first` is the first month the search
+ * line on that page has a figure. A page says the line starts in a month only when it does:
+ *
+ * - `line`: the line on the page starts in the start month ("The search line starts in July 2016").
+ * - `before`: Google's data starts before the score does (January 2015 for most cities), so the
+ *   line starts with the score and the page says only where the data starts.
+ * - `data`: the start month is inside the score but the first figure comes later (a share needs
+ *   the reference set to read above zero), so again only the month the data starts is given.
+ */
+export function searchStartSays(city: Pick<CityVM, 'searchStart' | 't0'>, first: number | undefined): 'line' | 'before' | 'data' | undefined {
+  const start = city.searchStart;
+  if (!start) return undefined;
+  if (start.t < city.t0) return 'before';
+  return first === start.t ? 'line' : 'data';
 }
 
 let statusCache: { cities: Record<string, { search?: { published: boolean; failed_checks: string[] } }> } | undefined;

@@ -8,7 +8,7 @@ import Score from '../../components/Score.astro';
 import Strip from '../../components/Strip.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { listedCities, searchHiddenBy, unsampledOutlets, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, searchHiddenBy, searchStartSays, unsampledOutlets, type CityVM, type IssueVM } from '../../lib/data';
 import { findingFor } from '../../lib/finding';
 import { ownWindow, scoreVoices } from '../../lib/score';
 import { officialReading, period } from '../../lib/sentence';
@@ -35,6 +35,10 @@ const has = {
   news: city.issues.some((i) => i.news?.drawn),
   search: city.issues.some((i) => i.search?.drawn),
 };
+// Where the search line begins on this page: the first month any drawn set has a share. The page
+// says "the search line starts in (month)" only when that is the month Google's data starts.
+const searchFirst = city.issues.flatMap((i) => (i.search?.drawn && i.search.raw.length ? [i.search.raw[0].t] : []));
+const startSays = has.search ? searchStartSays(city, searchFirst.length ? Math.min(...searchFirst) : undefined) : undefined;
 const heard = [has.news && 'what local news covers', has.search && 'what people search for'].filter(Boolean) as string[];
 // A city shown for its news alone has no official line anywhere: its page speaks of the voice it has.
 const told = [!city.attentionOnly && 'what official statistics say', ...heard].filter(Boolean) as string[];
@@ -310,7 +314,7 @@ const nameSize = `--n:${city.name.length};--w:${Math.max(...words.map((w) => w.l
                   <a href={`${base}/methods/#search-checks`}><span class="ul">How searches are checked</span></a>.
                 </dd>
               ) : (
-                <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}{city.areas.search && has.search && city.searchStart && (<span data-search-start>. The search line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</span>)}</dd>
+                <dd>{city.areas.search ? <Traced t={city.areas.search} /> : 'No search figures for this city yet.'}{city.areas.search && startSays && city.searchStart && (<span data-search-start>. {startSays === 'line' ? (<>The search line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</>) : (<>Google’s data for this area starts in <Traced t={city.searchStart} />{startSays === 'before' ? ', before the score begins.' : '.'}</>)}</span>)}</dd>
               )
             }
           </dl>

@@ -8,7 +8,7 @@ import Stave from '../../components/Stave.astro';
 import Traced from '../../components/Traced.astro';
 import Turn from '../../components/Turn.astro';
 import Base from '../../layouts/Base.astro';
-import { listedCities, type CityVM, type IssueVM } from '../../lib/data';
+import { listedCities, searchStartSays, type CityVM, type IssueVM } from '../../lib/data';
 import { monthLabel } from '../../lib/format';
 import { BOX, ownWindow, scoreVoices } from '../../lib/score';
 import { breakMarks } from '../../lib/compare';
@@ -28,6 +28,9 @@ interface Props {
   issue: IssueVM;
 }
 const { city, issue } = Astro.props;
+// Where this issue's search line begins on the page: its first month with a share. The page says
+// "the line starts in (month)" only when that is the month Google's data for the area starts.
+const startSays = issue.search?.drawn ? searchStartSays(city, issue.search.raw[0]?.t) : undefined;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const o = issue.official;
 // The indicator's name is a stored string and can carry digits (PM2.5), so it is shown with its pointer.
@@ -602,7 +605,7 @@ const whyNews = `${base}/limits/#about-the-city`;
                 </div>
                 <div>
               <h3>Search</h3>
-              {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.{issue.search?.drawn && city.searchStart && (<span data-search-start> The line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</span>)}</p> : <p>No search figures for this city yet.</p>}
+              {issue.search && !issue.search.drawn ? <p><Parts parts={attentionSentence(issue.search)} /></p> : city.areas.search ? <p>Google Trends. <Traced t={city.areas.search} />.{startSays && city.searchStart && (<span data-search-start> {startSays === 'line' ? (<>The line starts in <Traced t={city.searchStart} />, where Google’s data for this area starts.</>) : (<>Google’s data for this area starts in <Traced t={city.searchStart} />{startSays === 'before' ? ', before the score begins.' : '.'}</>)}</span>)}</p> : <p>No search figures for this city yet.</p>}
                 </div>
             </>
           )
