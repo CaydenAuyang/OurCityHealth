@@ -99,7 +99,10 @@ def plain_path(raw_dir: Path, rel: str) -> str | None:
     slash, a link) can list one file twice or name a file somewhere else.
     """
     root = raw_dir.resolve()
-    target = (raw_dir / rel).resolve()
+    try:
+        target = (raw_dir / rel).resolve()
+    except (ValueError, OSError):  # a NUL in it, a link that points at itself
+        return None
     if not rel or target == root or not target.is_relative_to(root):
         return None
     return target.relative_to(root).as_posix()
