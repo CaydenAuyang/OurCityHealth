@@ -88,3 +88,13 @@ def _no_network(monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+
+
+@pytest.fixture(autouse=True)
+def _no_repo_cost_log(monkeypatch, tmp_path):
+    """The Jev labelers read the committed cost log as a floor under their spend (break pass,
+    2026-12-14). A test reads an empty log of its own, never the repo's, so the real pilot and
+    tuning spend do not leak into a made-up folder's budget."""
+    from och_pipeline.news import run_jev
+
+    monkeypatch.setattr(run_jev, "COST_LOG", tmp_path / "model_costs.csv", raising=False)

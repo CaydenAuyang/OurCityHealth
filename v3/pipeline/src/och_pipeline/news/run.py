@@ -1384,6 +1384,10 @@ STEP_NAMES = [
     "draw-size",
     "panel-trial",
     "panel-trial-report",
+    "jev-diagnose",
+    "jev-tune-estimate",
+    "jev-tune-label",
+    "jev-tune-report",
 ]
 
 
@@ -1463,6 +1467,9 @@ def main(args: argparse.Namespace) -> int:
     from .run_panel import STEPS as PANEL_STEPS  # noqa: PLC0415
 
     steps.update(PANEL_STEPS)
+    from .run_jev_tune import STEPS as TUNE_STEPS  # noqa: PLC0415
+
+    steps.update(TUNE_STEPS)
     steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)

@@ -2005,6 +2005,114 @@ Free prep that any panel run needs. No model was called and nothing was spent. A
 - **Weighted agreement.** `krippendorff_alpha` takes item weights, scaled to average 1 so equal weights give the unweighted alpha exactly. `panel_agreement` now weights alpha as well as the pairs when given weights; until now alpha was unweighted, and no published figure used it. `tiebreak.agreement` gives each pair's kappa on its own items and weights, alpha, the all-agree share, Kish's effective item count and stratified bootstrap intervals.
 - **Astra's cost against OpenAI's records: not checked yet.** OpenAI's usage and cost endpoints refuse our key: it lacks the usage-read permission. The usage page needs a sign-in on Cayden's Mac. Until then, Astra's $0.65 and its short replies (53 and 74 output tokens on average) rest on the token counts its replies reported.
 
+## Jev tuning (2026-12-14)
+
+Cayden's task of 2026-12-14 6:09 PM ET: tune how Jev is asked before any panel spend; the panel pilot is held. Four steps in order, each rule written here before its result. Report only: nothing here changes a published figure or a gate.
+
+### 2026-12-14: Step 1 rule, diagnosis from the stored pilot answers (written before it ran)
+
+- **Items.** Arm B answers (full text, up to 1,000 words) for the pilot's coded validation items, all ten cities, from `work/news/jev/answers_B.jsonl`. No model call.
+- **Reference.** The coders' majority: the category at least two of the three coders gave (`validation.majority`). Items with no majority are left out of the confusion counts and their number is reported.
+- **Labels.** Both sides are cut to the labels the site uses: the nine published issues, `other_civic` (culture, technology and community, which the site dropped on 2026-12-07) and `not_civic`. The 13-label figures are reported beside them.
+- **Groups.** The language group stored on each item (`lang_group`), as in the pilot report.
+- **Confusion pairs.** For each language group, every (coders' majority, Jev) pair with different labels, counted, top five listed with their share of the group's disagreements. The same over all groups together.
+- **Confidence.** Agreement with the coders' majority when Jev's top category probability is at least 0.8, and below it, with the share of items in each.
+- **Disagreements read.** 50 items, drawn with seed 20261214 from the disagreements on the cut labels: 40 where either side is economy, cost of living, governance or housing (the four boundaries step 2 writes rules for), 10 from the rest. For each the reader sees the headline, the opening the coders read, and the start of the full text Jev read, with both labels, and sorts it by the coders' codebook (`config/prompts/validate.txt`): "Jev right" (only Jev's label fits the article's main problem), "coders right" (only the coders'), "both defensible" (the codebook allows either). The reader also marks items where the full text shows a different main problem than the opening, since the coders saw only the opening. The reader is a language model (the Claude session doing this work), not a person, and no figure on the site rests on it.
+- **Output.** `docs/news/JEV_TUNING.md` (section 1) and `docs/news/jev_tuning.json`. Article text is not copied there beyond headlines; the item ids point to the private bucket.
+
+### 2026-12-14: Step 1 result, in short
+
+On 3,543 full-text answers with a coders' majority (144 had none), Jev agrees with the coders 78.8% of the time on the site's labels. At a top probability of 0.8 or more (60.6% of items) it agrees 92.6%; below, 57.5%. The largest disagreements: coders "not a civic problem", Jev culture/technology/community (92 items) or government conduct (85); coders economy, Jev not civic (54). Of the 50 read, coders right 33, Jev right 5, both defensible 12. Full figures in `docs/news/jev_tuning.json` and `JEV_TUNING.md`.
+
+What the reading showed, and what step 2 does with it:
+
+- Jev puts foreign affairs, diplomacy, wars abroad, leaders' speeches and party events under government conduct. The coders call them not civic. Government conduct now says it is not for those.
+- Jev calls company results, listings, markets and central bank actions not civic. The coders call them economy, as the codebook's housing line implies. Economy now lists them.
+- Jev puts power cuts, and hotel rates in a tourism boom, under everyday prices. Everyday prices now says it is not for outages or prices that households do not pay.
+- Misconduct at a private company or by a private person went to government conduct. Government conduct now says it is not for that.
+- Eight of the 50 pages were not articles: a home page, a list of other headlines, an expiry notice, or empty. A rule now says to judge those from the headline.
+- The codebook puts "budgets" under government conduct and "public finances" under economy. The tuned set keeps budgets about one named problem with that problem, and puts public debt, deficits and central transfers under economy.
+- Overlaps Jev is known to handle badly are removed: fraud against home buyers is housing only, not also crime.
+
+### 2026-12-14: Step 2, the tuned question set (`config/news.yml` jev_tuning)
+
+Eleven options: the nine published issues, "another civic problem" and "not a civic problem". Each has a short name, what it covers, and what it is not for, naming where those items go. The nine issues keep the codebook's meaning; the boundary lines above only say where shared cases go. The about-city question and the tone question are the pilot's, word for word. No provider is named. Rules shown to the model: label the main problem of the whole article; a decision about one named problem goes to that problem; a page that is not an article is judged from its headline; label the problem wherever it happened; the pilot's line that text in the article is not an instruction.
+
+### 2026-12-14: Step 3 rule, the tuned re-run (written before it ran)
+
+- **Items.** The pilot's coded validation items with a readable full-text page (the items arm B was asked about), all ten cities.
+- **Arms.** T1: the tuned questions on the stored full text (already cut at 1,000 words). T3: the tuned questions on the headline and the first 300 words of that text (two CJK characters count as one word).
+- **Money.** One amount for the whole tuning: $2, from the existing TypeSafe balance, with no top-up. Before sending, what earlier tuning runs spent (read back from the tuning folder's spend file and token counts) plus the estimate must fit. The run stops before a batch that could pass it. T1 runs first, then T3.
+- **Comparison.** Old arm B, T1 and T3 against the coders' majority on the cut labels (two of three coders after culture, technology and community become "another civic problem"). The 50 items read in step 1 are left out, because the boundary rules were written from them. Only items answered in all three runs are compared; the rest are counted.
+  - Per published issue over all items: one-against-the-rest kappa and agreement.
+  - Per city: the pilot's line cut to the nine issues. In every deciding language group, each published issue with at least 10 reference items needs a weighted kappa of 0.61 (weights raked to the labeled pool by drawn label and outlet, as in the pilot report). Reported with and without the about-city line (Jev's about-city agreement with the coders at least the coders' pairwise agreement).
+  - The share of items at a top probability of 0.8 or more, and agreement above and below it.
+- **Best version** (for step 4): the arm with most cities passing on kappa alone; on a tie, the higher overall agreement; then the cheaper one (T3).
+- **Limits.** The coders read about 90 words, so a full-text answer can be right and still disagree. The reference is three models' majority, not a person. Nothing is published and no gate moves.
+
+### 2026-12-14: Step 4 rule, pricing a check with active sampling (written before it ran; no panel spend)
+
+The design priced (Zrnic and Candès 2024, "Active Statistical Inference", arXiv 2403.03208): Jev labels every item; a reference sample is read by the panel (Fable and Astra at High, Gemini at Extra where they differ plus the audit, as in the 2026-12-13 proposal); each published share is Jev's share plus a correction from the reference sample, each reference item weighted by one over its known chance of being drawn. With known chances the corrected share stays unbiased whatever the chances are; drawing more where Jev is unsure only makes it tighter.
+
+- **Version.** The best version from step 3.
+- **Chances.** Item i is drawn with chance pi_i = n x (0.8 x s_i / sum s + 0.2 / N), capped at 1, where n is the expected sample size of the group, N the items in the group and s_i the square root of Jev's chance of disagreeing with the reference at its top probability. That chance is read from the step 3 run in five bands of top probability (0 to 0.5, 0.5 to 0.7, 0.7 to 0.8, 0.8 to 0.9, 0.9 to 1). The square root is the paper's optimal rule for a mean; the 20% uniform part keeps every item drawable and guards against a wrong uncertainty estimate.
+- **Same precision as the random quote.** For each city and deciding language group (the pilot's 14), n is the smallest expected size at which the variance of every published issue's corrected share is no larger than with 150 items drawn at random. Variances come from the coded items of that group, with the coders' majority standing in for the panel's reference (the panel's own answers do not exist yet).
+- **Cost.** Per item at the batch price, from the panel trial: Fable High 1.46¢, Astra High 0.80¢, Gemini Extra 15.0¢ on items where Fable and Astra differ and 5.5¢ on audit items; audit 10% of the rest, topped up to 50 Gemini-read items per group. How often Fable and Astra differ is not known for unsure items, so it is scaled from the random quote's 25% by how often the three coders failed to agree unanimously among the drawn items, against all items. The 10% and 50% scenarios are scaled the same way.
+- **Quote.** Against the $136 random-sample quote (14 groups, 150 items, 25%). Jev's own cost is extra in both and the same in both.
+- **Large-group form (added before any step 4 figure was computed).** The coded items stand in for a group's thousands of items, so the variance uses the large-group form: with drawing density q_i = 0.8 x s_i / mean(s) + 0.2 relative to a random draw, the correction's variance is E[e^2 / q] / n against E[e^2] / n, so n = 150 x the largest ratio over the published issues. No cap is needed at these sizes. Expectations use the coded items raked to the pool as in step 3. The coders-not-unanimous rate among drawn items is E[q x split] over E[split].
+- **Limits.** The band chances and variances come from the same pilot items, the coders stand in for the panel, and the quote holds only if a new draw behaves like this one. The precision is matched on shares; kappa from a weighted sample is a separate estimate (as in the 2026-12-13 proposal).
+
+### 2026-12-14: Steps 3 and 4 results, in short
+
+- **Spend.** Both tuned runs answered all 3,687 readable items each, none unusable, for $0.80 of the $2 (TypeSafe balance about $1.41 after). No panel money.
+- **Step 3.** On 3,493 items (the 50 read left out), agreement with the coders: pilot B 79.9%, T1 80.2%, T3 80.2%. Cities passing the pilot line cut to the nine issues, kappa alone: 2, 3, 3 (New York and Juárez; the tuned runs add Lviv). With the about-city line: 1, 2, 2. Economy kappa rose from 0.63 to 0.68; government conduct fell from 0.66 to 0.58. The boundary lines overcorrected: Jev called 458 items government conduct against the coders' 315 before, and 185 after; economy now takes 98 items the coders call not civic. Top probability 0.8 or more: 61.2% of items before, 67.0% with T3; agreement there 93.0% and 91.4%. 300 words did as well as 1,000, so by the rule T3 is the best version.
+- **Step 4.** Active sampling does not pay on this design. For a typical issue it needs about 30% fewer reference items than a random draw for the same precision, but the rule matches every published issue, and for the worst issue in each group (where Jev's misses sit at high confidence) it needs about as many: 2,090 items against 2,100. Unsure items more often need the third reader, so the quote is $151 against the random draw's $136 (at 25%; $110 against $106 at 10%, $241 against $211 at 50%).
+
+### 2026-12-14: Round 2 rule, softer government and economy lines (Cayden 8:47 PM; written before it ran)
+
+Cayden approved one more round, capped at $0.50 from the existing TypeSafe balance with no top-up, on the headline plus the first 300 words.
+
+**Why the lines change.** In step 3 the boundary lines overcorrected. Among the compared items, the coders' majority put 75 items under government conduct that T3 called not civic. They are mostly foreign ministry statements, sanctions, leaders' speeches and party events; in this pilot the coders call those government conduct more often than not, so the step 1 line ("not for foreign policy, diplomacy, leaders' speeches") moved Jev away from the coders. Another 27 were budgets and spending plans, which T3's economy line took. Economy also took 98 items the coders call not civic (one company's investment, commodity and gold prices, trade figures, industry features), and 27 inflation and price items the coders call everyday prices, because T3's everyday-prices line sent "inflation as an economic statistic" to economy.
+
+**Tuned set v2** (`config/news.yml` jev_tuning.options_v2; every other option, every rule and the tone and about-city questions as in v1):
+
+- **Government conduct** goes back to the codebook's reach: elections, budgets and public spending, how governments and officials act at home and abroad, corruption, misconduct by officials or police, trust in institutions, national security cases. Not for: a decision about one named problem (that problem); misconduct at private companies or by private people; wars, anniversaries and opinion about other countries in which no government acts (not civic).
+- **Economy** goes back to the codebook's words: jobs, wages, unemployment, poverty, inequality, business conditions, growth, markets, trade and public finances. The v1 list of company results, deals, listings, currency and central bank actions is dropped. Not for: government budgets and spending plans (government conduct); everyday prices; rent and home prices; product news, shopping tips and features about one firm, trade or hobby (not civic).
+- **Everyday prices** loses the v1 line that sent inflation figures to economy, and says it covers price rises and inflation as households feel them, as the codebook does. Power and water cuts stay with another civic problem.
+
+**One more option follows (added while building, before T4 ran).** "Not a civic problem" in v1 lists "foreign affairs and diplomacy". With government conduct now covering how governments act abroad, the two options would claim the same items, so v2's not-civic line says "wars and events abroad in which no government acts" instead. Its other words are v1's. Everyday prices keeps v1's other exclusions (hotel rates, currency moves and markets go to economy); only the inflation line goes.
+
+**Run.** Arm T4: tuned set v2 on the headline and the first 300 words, the same readable items as T1 and T3. The tuning folder's one budget gets an approved amount of $1.30 (the $0.80 already spent plus this round's $0.50), so this round cannot spend more than $0.50.
+
+**Report.** As in step 3: per published issue against the coders' majority, cities passing the nine-issue line with and without the about-city line, and agreement above and below 0.8, on the same 3,493 items with the 50 read left out, now for B, T1, T3 and T4. Also the 50 read items: for each run, how many get the label the reading judged right (the coders' label where the coders were right, the pilot's label where Jev was right, either where both were defensible).
+
+**Best version for step 4.** The same rule over all four runs (most cities passing on kappa alone, then overall agreement), with T3 ahead of T4 on an exact tie because T3 was already measured. The step 4 price is recomputed for whichever version wins.
+
+**Limits, stated before the result.** The v2 lines were written after reading step 3's disagreements on the same items they are compared on, so any gain is measured in sample and is an upper bound. The 50-item check is in sample too. No coded items outside the pilot exist to test on without new coder spend.
+
+### 2026-12-14: Round 2 result, in short
+
+- **Spend.** T4 answered all 3,687 readable items, none unusable, for $0.37 of the $0.50 (the tuning's total is now $1.18 of its approved $1.30; TypeSafe balance about $1.04 if nothing else used it). No panel money.
+- **Per issue, against the coders' majority** (3,493 items, the 50 read left out). Overall agreement: B 79.9%, T1 80.2%, T3 80.2%, T4 81.4%. Government conduct kappa 0.66 (B), 0.58 (T3), 0.68 (T4); economy 0.63, 0.68, 0.69. Jev's government count is 262 against the coders' 315 (B 458, T3 185); economy 379 against 278 (B 229, T3 438); everyday prices 109 against 125. The other seven issues moved by 0.02 or less from T3. At a top probability of 0.8 or more: 64.5% of items, agreement 93.8%; below, 58.7%.
+- **Cities passing the nine-issue line, kappa alone:** B 2, T1 3, T3 3, T4 5 (New York, Lviv, Ciudad Juárez, Beijing, São Paulo). With the about-city line: 1, 2, 2, 4 (Juárez misses on about-city). Still failing under T4: London (economy 0.54, everyday prices 0.43), Hong Kong Chinese (government 0.47, economy 0.61 just under), Tunis (English has no issue with 10 reference items; French everyday prices 0.00, education 0.53), Saint Petersburg (economy 0.24), Tokyo (English everyday prices 0.47, Japanese government 0.58).
+- **The 50 read items** (in sample): T1 and T3 give the judged-right label on 41, T4 on 40. B gets 17, but the 50 were drawn where B and the coders disagree, so B cannot score on the coders-right items.
+- **Best version by the rule:** T4 (most cities passing on kappa alone).
+- **Step 4 for T4:** active sampling needs 2,019 reference items against 2,100 random and costs more at every split rate ($155 against $136 at 25%). It still does not pay on this design.
+- **How much to trust it.** The v2 lines were written after reading these same disagreements, so the gain is in sample and an upper bound. Each judged issue has 10 to 33 reference items in a group, so one or two items move a kappa by about 0.05 to 0.10; Beijing's Chinese housing (0.67), São Paulo's economy (0.66) and education (0.69) pass with little room, and Hong Kong's Chinese economy (0.606) fails just under the line. Nothing is published and no gate moves.
+
+### 2026-12-14: What the break pass changed in the Jev tuning (PR 76)
+
+A fresh thread ran the break and security passes over both rounds. No model was called and nothing was spent. Each change below has a test in `tests/test_news_jev_tune_break.py` that failed on the code as proposed.
+
+- **The caps also read the committed cost log.** `run_jev.spent_so_far` now takes the largest of three counts: the folder's spend file, the token counts kept with its answers, and the rows of `logs/model_costs.csv` for the run's task (`jev_pilot` with `tuning` or `pilot`). Before, a session whose sync did not bring `work/news/jev/tune`, or a folder someone tidied up, started the tuning's $2 from zero. In the test, $0.82 more went out against a log that already showed $1.90. A cost-log amount that is not a number of dollars now stops the run. On today's data nothing changes: the files say $1.175 for the tuning and $2.791 for the pilot, more than the log's $1.156 and $2.777.
+- **Output is booked at what replies use.** A batch booked 200 output tokens a request. The pilot's replies averaged 266 and the tuning's about 238. Output is free on this role, so no cost changed. At any output price a batch could have run past the cap: the test reached $2.46 on a $2 cap. A batch now books at least the most output tokens any stored or new reply used.
+- **The report no longer waits for set-aside items.** An unusable reply is paid once and kept in `failed_*.jsonl`, and `jev-tune-label` never asks it again. `jev-tune-report` counted such an item as unanswered and would have refused forever. No item was set aside in either round.
+- **Arm settings are checked.** An arm's name must be letters and digits, since it goes into file names, and must not be `B`, the report's name for the pilot's own run. `words` must be a whole number, 1 or more. With `words: 0` the step sent every article with an empty text and still paid for it.
+- **The reading file is checked.** `jev-diagnose` refuses an item typed twice (it was counted twice) and a row whose two labels are not the drawn pair (it was counted under the wrong pair). The 50 committed rows pass. The step now reads the reading file at run time, not the path fixed when the module loaded.
+- **Tests never read the repo's cost log** (`tests/conftest.py`).
+
+Checked and left as it was: the pilot's own plan sends the same requests as before the refactor; the two folders keep separate budgets and locks; the $2 and the round 2 limit held (T4's run was approved at $1.30 against $0.80 already spent, and spent $0.37). The step 4 math matches an independent computation in all 14 groups for T3 and for T4. The largest chance of a draw is 0.04, so the uncapped form is exact here, and a simulation of the corrected shares shows no bias. The report and reading files hold no article text.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
