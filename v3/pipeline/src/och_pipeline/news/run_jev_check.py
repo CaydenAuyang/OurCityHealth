@@ -520,8 +520,21 @@ def asked_again() -> dict[str, dict]:
 
 
 def _set_aside_now() -> list[str]:
-    """The groups news_spec.yml leaves out of the sample (``jev_check.sample.set_aside``)."""
-    return sorted(_spec()["jev_check"]["sample"].get("set_aside") or [])
+    """The groups news_spec.yml leaves out of the sample (``jev_check.sample.set_aside``).
+    A list of group names, each once (break pass, 2026-12-14: a group named twice was frozen
+    as set aside once, and the two lists never matched again)."""
+    names = _spec()["jev_check"]["sample"].get("set_aside") or []
+    if not isinstance(names, list) or any(not isinstance(g, str) for g in names):
+        raise SystemExit(
+            "news_spec.yml jev_check.sample.set_aside must be a list of group names "
+            "(city|language). Nothing done."
+        )
+    twice = sorted(g for g, n in Counter(names).items() if n > 1)
+    if twice:
+        raise SystemExit(
+            f"news_spec.yml jev_check.sample.set_aside names {twice[0]} twice. Nothing done."
+        )
+    return sorted(names)
 
 
 def set_aside_groups() -> list[str]:
@@ -583,6 +596,13 @@ def step_jev_check_fetch(args) -> None:
         if named:
             _ask_again(named, lines, need)
         again = set(asked_again())
+        # The first ask's rows for a group asked a second time are that ask's record. No
+        # later run takes one out of the first file or asks for its article into that file
+        # (break pass, 2026-12-14: a run that also had pages to fetch for another group
+        # handed the first file to the fetcher, which rewrote those rows from this machine).
+        record = frozenset(
+            r["item_id"] for g in again for r in lines[g] if r["item_id"] is not None
+        )
         for _ in range(MAX_ROUNDS):
             rows = {PAGES: _rows_of(PAGES), PAGES_AGAIN: _rows_of(PAGES_AGAIN)}
             state = _state()
@@ -611,10 +631,14 @@ def step_jev_check_fetch(args) -> None:
                 # its file and asks again only for what it is handed. So those articles are
                 # handed back too: left out, they would lose their row, read as not asked
                 # for yet, and a line whose site never answers would never settle.
+                kept = record if name == PAGES else frozenset()
                 held = [
                     i
                     for i, p in rows[name].items()
-                    if p.get("skipped") == UNREADABLE and i not in seen and i in cands
+                    if p.get("skipped") == UNREADABLE
+                    and i not in seen
+                    and i in cands
+                    and i not in kept
                 ]
                 n += int(
                     fetch_all(
@@ -626,6 +650,7 @@ def step_jev_check_fetch(args) -> None:
                         workers=args.workers,
                         words=int(j["full_text_words"]),
                         robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+                        keep=kept,
                     )
                     or 0
                 )

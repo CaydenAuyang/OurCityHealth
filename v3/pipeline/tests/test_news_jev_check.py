@@ -657,15 +657,20 @@ def test_the_committed_report_and_the_spec_name_the_same_groups_set_aside():
 # -- a line that runs out: the second ask, and a group set aside -------------------------------
 def _fetch_like_the_real_one(kind):
     """A stand-in for ``fetch.fetch_all`` that keeps its habit with a site whose rules could
-    not be read: at the start of every call those rows are taken out of the file, and only
-    the articles handed in are asked for. ``kind(item_id)`` says what an article's page
-    does: "ok", "bad" (asked for, no text) or "norules"."""
+    not be read: at the start of every call those rows are taken out of the file (all but
+    the ones named in ``keep``), and only the articles handed in are asked for.
+    ``kind(item_id)`` says what an article's page does: "ok", "bad" (asked for, no text) or
+    "norules"."""
     calls = []
 
     def fetch_all(items, out, **kw):
         calls.append([it["item_id"] for it in items])
         rows = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
-        rows = [r for r in rows if r.get("skipped") != "robots_unreachable"]
+        rows = [
+            r
+            for r in rows
+            if r.get("skipped") != "robots_unreachable" or r["item_id"] in kw.get("keep", ())
+        ]
         have = {r["item_id"] for r in rows}
         n = 0
         for it in items:

@@ -836,12 +836,22 @@ def stop_decision(
     them can still pass. ``stop`` True means the check has failed whatever the tie-breaker
     would answer, so ``verdict`` is False; otherwise the verdict is open and stage 2 runs
     for every group. A group with no stage-1 result, or one whose stage 1 is not complete,
-    is refused: the rule is not applied to part of a run."""
+    is refused: the rule is not applied to part of a run. So is a result filed under a
+    name that is not the one it carries (``stage_one(..., group=)``)."""
     aside = _aside(deciding, set_aside)
     want = {g for groups in deciding.values() for g in groups} - aside
     stray = sorted(set(stage) - want)
     if stray:
         raise ValueError(f"{stray[0]!r} is not a sampled deciding group")
+    wrong = sorted(g for g in want if g in stage and stage[g].get("group") != g)
+    if wrong:
+        # Break pass, 2026-12-14: as ``check_passes`` does, read each result's own name. Two
+        # results swapped, or one built without its group's name, would otherwise decide
+        # the stop for the wrong cities.
+        raise ValueError(
+            f"the stage-1 result filed under {wrong[0]!r} carries the name "
+            f"{stage[wrong[0]].get('group')!r}: each result must be its own group's"
+        )
     waiting = sorted(g for g in want if g not in stage or not stage[g].get("ready"))
     if waiting:
         raise ValueError(

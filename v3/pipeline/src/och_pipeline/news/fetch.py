@@ -31,7 +31,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -515,12 +515,16 @@ def _row_reasons(out: Path) -> dict[str, str | None]:
         return {r["item_id"]: r.get("skipped") for r in rows}
 
 
-def _try_again(out: Path, reason: str) -> None:
-    """Take the rows skipped for ``reason`` out of ``out``, so this run asks for them again."""
+def _try_again(out: Path, reason: str, keep: Collection[str] = ()) -> None:
+    """Take the rows skipped for ``reason`` out of ``out``, so this run asks for them again.
+    The row of an article in ``keep`` stays where it is."""
     tmp = out.with_suffix(out.suffix + ".tmp")
     with out.open(encoding="utf-8") as src, tmp.open("w", encoding="utf-8") as dst:
         for line in src:
-            if line.strip() and json.loads(line).get("skipped") != reason:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("skipped") != reason or row.get("item_id") in keep:
                 dst.write(line)
         dst.flush()
         os.fsync(dst.fileno())
@@ -537,6 +541,7 @@ def fetch_all(
     words: int = OPENING_WORDS,
     robots=None,
     step: Callable[[str], tuple[int, str, str | None]] = http_step,
+    keep: Collection[str] = (),
 ) -> int:
     """Fetch every item not already in ``out`` (jsonl). Polite: one request per site per
     ``per_host_gap`` seconds, and that counts every request, the Internet Archive's lookups
@@ -549,15 +554,21 @@ def fetch_all(
     its site's robots.txt first, and a site that names a crawl delay longer than
     ``per_host_gap`` is asked that much more slowly, robots.txt and redirects included. A
     page that was not asked for carries the reason under ``skipped``. One whose site's rules
-    could not be read is asked for again on the next run; the others are settled."""
+    could not be read is asked for again on the next run; the others are settled.
+
+    ``keep``: articles whose rows in ``out`` are another run's record (break pass,
+    2026-12-14: the first ask of a group the Jev check asks for a second time). Such a row
+    is never taken out, whatever it says, so the article is not asked for again here."""
     from .coding import drop_half_line  # noqa: PLC0415
+
+    keep = frozenset(keep)
 
     have = set()
     if out.exists():
         drop_half_line(out)  # a run killed while writing leaves half a line at the end
         rows = _row_reasons(out)
         if robots is not None and "robots_unreachable" in rows.values():
-            _try_again(out, "robots_unreachable")
+            _try_again(out, "robots_unreachable", keep)
             rows = _row_reasons(out)
         have = set(rows)
     todo = [it for it in items if it["item_id"] not in have]
