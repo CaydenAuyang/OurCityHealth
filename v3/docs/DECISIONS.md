@@ -1957,6 +1957,54 @@ At 50% disagreement the design costs about as much as Gemini on everything. Thes
 6. Gemini at Extra used up to 27,485 of its 32,000 output tokens. In this design it reads the hard items, where cut-off replies are most likely, and a cut-off reply turns a decidable item into "unclear". Its limit should be raised first.
 7. The audit chance, the top-up and the trigger fields have to be fixed before any panel answer exists, as above. Otherwise the design could be tuned to the answers.
 
+### 2026-12-13: Tie-break design fixed before any panel answer (Cayden 5:51 PM)
+
+Cayden likes the design proposed at 5:34 PM and asked for its audit rate, top-up and trigger fields to be fixed before any answer exists. His answer on the spend is still pending, so nothing runs and nothing is spent. The settings are in `config/news_spec.yml` `tie_break`, and `tiebreak.check_design` refuses a config that breaks the rules below. The only panel answers that exist are the trial's 20 items, none of which is a pilot or rebuild item.
+
+**Who reads what.** Fable 5.2 and GPT-6.3 Astra read every item at High, the efforts the trial's rule picked. Gemini 4 Neon reads at Extra the items that trigger, plus the audit sample. Whether the pilot also runs Gemini at High is a separate question, still open for Cayden.
+
+**Trigger fields: about the city, category and tone, every field in `reference.fields`.** An item triggers when Fable and Astra do not give the same usable answer on any of the three. A missing reply, a missing field, "unclear" or a label outside the field's list is not a usable answer, so it triggers too. With all three fields the reference is the full panel's on every item and field (proved in the 5:34 PM entry; tested on 4,000 random answer sets in `tests/test_news_panel_prep.py`). A field left out would leave a split on it unclear where Gemini would have broken the tie.
+
+Cayden asked for a price on the other version: trigger on about the city and category only, report tone from Fable and Astra, and leave their tone ties unclear. That changes `reference.fields`, so it is his to choose. It is priced below and not adopted.
+
+**Audit: 10% of the rest, raised to 50 reads per group.** In each city-language group, with T triggered items and U others, the audit takes a = min(U, max(ceil(0.10 × U), 50 − T)) of the others. They are the first a of the others in the order sha256("och-v3-panel-audit-2026-12-13|" + item id). That order is fixed by the seed and the item ids alone, before any model answers, and no answer can move an item in it. A group with fewer than 50 items is read whole. 50 is `reference.min_pair_items`, so D4's 50-item line can be met for the two pairs with Gemini.
+
+**Correction to the 5:34 PM entry.** That entry said the audit marks do not depend on any answer. Its quotes, however, priced a top-up that counts the triggered items, which does depend on the answers. The rule fixed here is the one the quotes priced. The order is fixed before any answer; how many items the audit takes depends on how many triggered. This is two-phase sampling: given Fable's and Astra's answers, the audit is a simple random sample of the others, so each has a chance of exactly a / U of being read, and a triggered item is read for certain. The quotes stand as given.
+
+A fixed audit of 50 per group, independent of the answers, was the alternative. At 150 items per group and 25% disagreement it costs about $19 more on the pilot ($108 against $89 for Google). It measures Gemini's dissent from an agreed answer on more items, but D4 is met either way.
+
+**Weights and intervals.** Each item Gemini read is weighted by its pool weight over its chance of being read: 1 over 1 for a triggered item, U / a for an audited one. Fable–Astra kappa uses every item with its pool weight, as before. The two pairs with Gemini, Krippendorff's alpha and the all-agree share use the items Gemini read, with those weights. Item counts stay counts for the 50-item line. Each pair also reports its effective number of items (Kish), which is lower than the count whenever the weights differ.
+
+Intervals come from a percentile bootstrap, 2,000 draws at 95% (seed "och-v3-panel-bootstrap-2026-12-13"). Each draw resamples items within strata of group × triggered or audited, so it keeps the design's mix. (Corrected the same evening, before any answer: within groups only. See "What the break pass changed in the panel prep" below.) D4 itself is unchanged: kappa at least 0.61 on at least 50 items both answered, for every pair.
+
+**A failed Gemini request.** It is retried as any request is. If it still fails, a triggered item stays unclear on the fields where Fable and Astra split, exactly as in the full panel. The audit is not topped up after failures: which requests fail can depend on the article, so a top-up chosen after them would no longer have a known chance.
+
+**Tone left to Fable and Astra, priced (pilot, 150 items per group, 14 groups, batch price).** Of the trial's 5 disagreements in 20 items (25%), 1 came from tone alone: item 0801bef36462, where Fable and Gemini said negative and Astra neutral. The other 4 (20%) split on about the city or category, one of them on tone as well. The rows below give disagreement on about the city or category, the only trigger in this version. Gemini Extra costs 18.0¢ per triggered item and 5.4¢ per other item, from the trial's items under this trigger. Anthropic $31 and OpenAI $17 at every rate.
+
+| Disagreement on about-city or category | Google | Total |
+| --: | --: | --: |
+| 10% | $64 | $111 |
+| 25% | $104 | $151 |
+| 50% | $195 | $242 |
+
+This version costs about the same as the three-field trigger, not less. At 150 items per group the 50-read floor fixes Gemini at 50 reads per group whenever about 26% of items or fewer trigger, whichever fields trigger. Dropping tone only swaps about one read in twenty from a tone split to a random item. On the trial's own rates, the two versions come to $89 (three fields, 25%) and $91 (two fields, 20%) for Google.
+
+The table reads higher than the three-field quote at the same rate for another reason. The trial's one tone-only item was cheap for Gemini (3.4¢), so taking it out of the triggered group raises that group's average cost. That rests on one item. The saving from leaving tone out appears only when the floor stops binding: above about 26% disagreement at 150 items per group, or above about 7% at 300.
+
+### 2026-12-13: Prep for a panel run, no model called (Cayden 5:51 PM)
+
+Free prep that any panel run needs. No model was called and nothing was spent. A break pass and a security pass in a fresh thread come before this is called ready.
+
+- **Gemini's output limit is the model's own, 65,536 tokens** (`ref_b` in `models.yml`; `outputTokenLimit` from the provider's model list, read 2026-12-13 with a free metadata call). The trial's longest Extra reply used 27,485 of the 32,000 first set. Under the tie-break design Gemini reads the hardest items, and a cut-off reply turns a decidable item unclear. The worst case booked per Gemini request rises to about $0.98 at the standard price. At the trial's 140 tokens a second a reply at the limit takes about 8 minutes, inside the 900-second timeout.
+- **The batch path sends the effort.** A role's `effort`, or the one a run passes, goes into every batch request in the same field a single request uses. It is stored with the batch and on every row collected from it. A role without effort (the labeler) sends the same bytes as before, pinned by a test. The batch path now follows a redirect only to the same host, since the request carries the key in its headers. Only the messages API has a batch path. The panel quotes price Gemini and Astra at the batch price as well, and their batch paths are not built yet.
+- **One spending line across machines.** `news panel-trial` now needs `--line NAME`. The line is a small object in the private bucket that every machine on that approval reads and writes by compare-and-swap. A run takes blocks of the line (5% of the cap at a time) and books each request against its block. When it ends it writes what it spent, which gives the rest back. A block is granted only while every machine's committed spend plus the block stays within the cap.
+  - A run that dies leaves its block counted in full. The next run on the same folder closes it at what that folder's journal says was spent, with requests that never settled counted at their worst case. (Changed by the break pass below: closed at the whole block, or the journal's figure if that is more.)
+  - A machine that passes a different cap for the same line stops before sending anything.
+  - A line starts at zero: the trial's $5.63 ran before lines existed and is on none.
+  - Limit: a block held by a folder that is gone (an ended cloud session) stays counted in full. This only ever errs high, by at most one block. (Corrected by the break pass below: by at most one step plus about one worst case per worker.)
+- **Weighted agreement.** `krippendorff_alpha` takes item weights, scaled to average 1 so equal weights give the unweighted alpha exactly. `panel_agreement` now weights alpha as well as the pairs when given weights; until now alpha was unweighted, and no published figure used it. `tiebreak.agreement` gives each pair's kappa on its own items and weights, alpha, the all-agree share, Kish's effective item count and stratified bootstrap intervals.
+- **Astra's cost against OpenAI's records: not checked yet.** OpenAI's usage and cost endpoints refuse our key: it lacks the usage-read permission. The usage page needs a sign-in on Cayden's Mac. Until then, Astra's $0.65 and its short replies (53 and 74 output tokens on average) rest on the token counts its replies reported.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
@@ -2018,3 +2066,26 @@ The same checking thread ran both passes on the fixes above (`f77812dd` to `3e24
 
 - **Two letters find a country only by a whole short name of its own.** "of" listed all 33 US cities, because the short rule matched any word of the country field and "united states of america" is one of its entries. The key's country field now holds its entries set apart by ";" (the name, then the words people type), and the short rule matches a whole entry: "uk" and "us" still find their cities.
 - **A tap on a score row opens that row.** A row is 13 px tall, less than a finger, and Chromium moves a touch's target to the row below (touch adjustment): on New York a tap on Environment opened Health, 6 of 9 rows. `v3` did the same before this revision. The row under the middle of the press is now the one opened. The swipe test's last check had passed with the gates open only while the page was still scrolling past the tapped stave, and failed with them frozen.
+
+### 2026-12-13: What the break pass changed in the panel prep
+
+A fresh thread that did none of the build tried to break PR 75 (head 53f995e1). Each bug got a failing test first (`tests/test_news_panel_prep_break.py`). Nothing was spent and no model was called; one free metadata read confirmed Gemini's output limit of 65,536 tokens.
+
+**The spending line.**
+
+- **A dead lease is closed at its whole block, not at the journal's figure** (or at the journal's figure if that is more). The journal is a local file the line never sees. It can lose rows: deleted while the hidden folder id stays (`rm work/news/panel/*` skips dotfiles), put back from an older copy by `news sync --pull`, or belong to a copied folder that kept the same id while the first folder's run is still spending inside its block. Closed from such a journal, a lease handed back dollars that had been spent, and another machine could spend them again. A run never spends past its block without a grow the line granted, so the block is always at least what it spent. Cost: a run killed outright leaves the unused part of its lease counted. That is at most one step (5% of the cap) plus about one worst case per worker, since settled requests free their worst case for the next ones. The 5:51 PM entry said "at most one block"; this is the corrected bound. On a $12 line with six workers that can be most of the cap; on a panel line of about $150, also with six workers, it is roughly $13 to $16 per run killed outright. A run that stops normally, or by Ctrl-C or an error, still gives the rest back.
+- **A grow whose write landed but reported a conflict is not applied twice.** Cloud Storage's library retries a write whose reply was lost; the retry then fails its precondition because the first try landed. Each grow now marks the lease with its own id and sees its own change on the re-read. Before, the block was granted twice (errs high, but strands a block).
+- **Blocks and spend are recorded rounded up to six decimals**, so the line never holds a fraction of a cent less than a run may spend.
+- **`news sync` never carries `spend/`.** The line lives under the sync's own prefix (`work/news/spend/`). A local file there would have been pushed over the live line, putting an old state back.
+- **A run stopped halfway sends nothing more.** Ctrl-C or an error used to leave the thread pool draining every queued request (within the lease, but after the stop). Requests not yet started are now dropped; those already sent finish and are booked.
+
+**The tie-break design.**
+
+- **The bootstrap resamples within groups, not within group × triggered or audited.** An item triggers when Fable and Astra disagree, so splitting by it fixes their number of disagreements in every draw. Simulated on 200 samples of 4 groups × 150 items (labels with 12%, 15% and 20% error), the Fable–Astra 95% interval then held the true kappa 52% of the time, and the other figures 90% to 93%. Within groups, each item keeping its triggered or audited mark and its weight, the five figures held 93% to 97.5%. `news_spec.yml` `tie_break.bootstrap.strata: group`, and `check_design` refuses anything else. Fixed before any panel answer exists.
+- The weighting itself held: over 300 simulated samples the weighted kappa with Gemini, alpha and the all-agree share came out within one standard error of the full panel's figures on the same items (biases of 0.001 to 0.003).
+- **An item both models failed on now triggers.** It has no row in either answer file, so `triggered` needs the run's item list (`items=`) to see it.
+- `check_design` now also checks the bootstrap: strata, draws, a seed, and the level equal to `interval.level`.
+
+**The batch path.** The key goes only to the batch endpoint's own https host: a `results_url` in a status reply on another host, port or scheme is refused, and a `batch_endpoint` that is not https stops before anything is sent. A batch id from the API must be letters, digits, `_` or `-`, since it names a file in the work folder.
+
+**Open, not fixed here.** The batch path's effort defaults to the role's (`ref_a` is Extra in models.yml) while the tie-break design runs Fable at High: a batch panel run must pass the design's effort. Anyone who can write to the private bucket can rewrite or delete a line. A line deleted by hand starts again at zero.

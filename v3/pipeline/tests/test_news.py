@@ -907,7 +907,9 @@ def test_batch_submit_and_collect(tmp_path):
             return 200, json.dumps({"id": "B1", "processing_status": "in_progress"}).encode()
         if url.endswith("/B1"):
             st = "ended" if store.get("done") else "in_progress"
-            return 200, json.dumps({"processing_status": st, "results_url": "https://r/1"}).encode()
+            return 200, json.dumps(
+                {"processing_status": st, "results_url": "https://example.invalid/v1/b/B1/results"}
+            ).encode()
         lines = []
         for r in store["reqs"]:
             n = len(

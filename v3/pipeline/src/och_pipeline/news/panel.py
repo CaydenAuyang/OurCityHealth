@@ -192,6 +192,72 @@ class Budget:
             self._cv.notify_all()
 
 
+class SharedBudget:
+    """A run's spending on a line every machine shares (``ledger.SharedLine``). Like
+    ``Budget``, a request reserves its worst case before it is sent and settles to its cost;
+    the room comes from this run's lease on the line, which grows a block at a time (at least
+    ``step_usd``, or just what is missing when a full block will not fit). ``reserve`` returns
+    False when the line has no room for the request and nothing of this run is in flight;
+    with requests in flight it waits for them to settle."""
+
+    def __init__(self, line, lease_id: str, step_usd: float):
+        self.line, self.lease, self.step = line, lease_id, float(step_usd)
+        self.leased = 0.0
+        self.spent = 0.0
+        self.held = 0.0
+        self.closed = False
+        self._cv = threading.Condition()
+
+    def reserve(self, worst: float) -> bool:
+        with self._cv:
+            while True:
+                if self.closed:
+                    return False
+                if self.spent + self.held + worst <= self.leased + 1e-9:
+                    self.held += worst
+                    return True
+                need = self.spent + self.held + worst - self.leased
+                for ask in dict.fromkeys((max(need, self.step), need)):
+                    if self.line.grow(self.lease, ask):
+                        self.leased += ask
+                        break
+                else:
+                    if self.held <= 1e-12:
+                        return False
+                    self._cv.wait(timeout=5)
+
+    def settle(self, worst: float, actual: float) -> None:
+        with self._cv:
+            self.held = max(0.0, self.held - worst)
+            self.spent += actual
+            self._cv.notify_all()
+
+    def close(self) -> None:
+        """Write this run's spend to the line, which gives the rest of its lease back. A
+        request still in flight counts at its worst case. Once only."""
+        with self._cv:
+            if self.closed:
+                return
+            self.closed = True
+            self._cv.notify_all()
+            self.line.close(self.lease, self.spent + self.held)
+
+
+def lease_spend(rows: Iterable[Mapping], lease_id: str) -> float:
+    """What a run spent on one lease, from its folder's journal: each request booked on the
+    lease at what it settled to, or at its worst case when it never settled (the run died
+    with it in flight)."""
+    sent: dict[str, float] = {}
+    settled: dict[str, float] = {}
+    for r in rows:
+        rid = str(r.get("id"))
+        if r.get("state") == "sent" and r.get("lease") == lease_id:
+            sent[rid] = float(r.get("usd") or 0)
+        elif r.get("state") == "settled":
+            settled[rid] = float(r.get("usd") or 0)
+    return sum(settled.get(rid, worst) for rid, worst in sent.items())
+
+
 # -- High against Extra ----------
 def same_answers(rows: Iterable[Mapping], low: str, high: str) -> dict:
     """For each role and field: items answered at both efforts, and how many of them got the

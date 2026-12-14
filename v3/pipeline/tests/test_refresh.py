@@ -305,8 +305,9 @@ class FakeBatches:
         if url.endswith("/b1"):
             self.polls += 1
             st = "ended" if self.polls > 1 else "in_progress"
+            # The API's results address is on its own host (the key goes with it).
             return 200, json.dumps(
-                {"processing_status": st, "results_url": "https://r.test/results"}
+                {"processing_status": st, "results_url": url + "/results"}
             ).encode()
         lines = []
         for r in self.reqs:
