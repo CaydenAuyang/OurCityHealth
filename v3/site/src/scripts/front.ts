@@ -117,6 +117,10 @@ const begin = (): void => {
   let dragging = false;
   let flying = false;
   let visible = true;
+  /** At least half of the first screen is in the window. With only a strip of it left above the
+      story the Earth is still in view, and still drawn when the visitor turns it, but it does not
+      turn by itself: the whole globe would be drawn every frame for an inch of it. */
+  let ample = true;
   let touched = false;
   // Set once the place list is in. Until then no frame is asked for.
   let armed = false;
@@ -180,7 +184,11 @@ const begin = (): void => {
     spinT = 0;
     heldUntil = performance.now() + TURN_WAIT;
   };
-  const turnAble = (): boolean => TURN > 0 && globe.ok && lit && !halted && !probing && !printing && !calm.matches && !paper.matches && document.visibilityState === 'visible';
+  // It also waits while the browser has taken the picture's memory away (a turn would carry the
+  // lines and the label across a window with no Earth in it, sixty frames a second, for as long
+  // as the memory stayed away) and while less than half of the first screen is in the window.
+  const turnAble = (): boolean =>
+    TURN > 0 && globe.ok && !globe.away && lit && !halted && !probing && !printing && !calm.matches && !paper.matches && ample && document.visibilityState === 'visible';
   /** A choice made with the keyboard or by name is in hand: a name in the search field, or the
       keyboard's focus on the globe, on the city's label or on the nearest-city button. A press
       with a mouse or a finger also leaves focus on the globe, and that is no such choice: it
@@ -316,12 +324,20 @@ const begin = (): void => {
       layout();
       wake();
     }).observe(host);
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      // Back in view, the turn eases in again from rest.
-      spinT = 0;
-      if (visible) wake();
-    }).observe(host);
+    new IntersectionObserver(
+      (seen) => {
+        // The browser may hand over more than one report at a time: the last is how things stand.
+        const e = seen[seen.length - 1];
+        const was = ample;
+        visible = e.isIntersecting;
+        // Half of the first screen, or half of the window where the window is the smaller.
+        ample = visible && e.intersectionRect.height >= Math.min(e.boundingClientRect.height, e.rootBounds?.height ?? innerHeight) / 2;
+        // Back in view, the turn eases in again from rest.
+        if (ample !== was) spinT = 0;
+        if (visible) wake();
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
+    ).observe(host);
   }
   void document.fonts.ready.then(() => {
     measure();
@@ -853,6 +869,11 @@ const begin = (): void => {
   };
   canvas.addEventListener('pointerdown', (e) => {
     if (flying) return;
+    // The Earth is taken in hand with the main button only. A press with another button is the
+    // browser's (its menu, its own scroll): it used to open the city under it as well, and on a
+    // Mac, where the menu opens on the press and the release never reaches the page, it left the
+    // Earth following the pointer with no button down.
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true;
     moved = 0;
     velLon = velLat = 0;
@@ -885,6 +906,13 @@ const begin = (): void => {
     }
     pointer.in = inside;
     if (!dragging) return;
+    // A mouse that moves with its button up has let go, whether or not the page heard the release
+    // (the browser's menu on a Control-click, another window taking the mouse). The Earth is put
+    // down where it is, with nothing chosen: otherwise it follows the pointer and never turns again.
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+      drop(e);
+      return;
+    }
     const now = performance.now();
     const dx = e.clientX - last.x;
     const dy = e.clientY - last.y;

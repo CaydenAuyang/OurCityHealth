@@ -782,7 +782,8 @@ test.describe('/ the turn when things go wrong', () => {
     const tall = await page.locator('[data-earth]').evaluate((el) => el.getBoundingClientRect().height);
     // The story's first words are on the screen and a fifth of the Earth is left above them.
     await page.evaluate((y) => window.scrollTo(0, y), Math.round(tall * 0.8));
-    await page.waitForTimeout(2000);
+    // As the turn stops the lines may swing once to another city (a second or so), and then the loop goes to rest.
+    await page.waitForTimeout(4500);
     const a = await read(page);
     await still(page, 4000, 'with a fifth of the first screen in view');
     const b = await read(page);
