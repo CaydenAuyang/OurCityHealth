@@ -767,8 +767,6 @@ test.describe('/ the turn when things go wrong', () => {
     await open(page);
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
-    // The opening's own few seconds of settling are not the turn's doing (see the hidden tab, above): let them pass.
-    await page.waitForTimeout(4000);
     const lost = await page.evaluate(() => {
       const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
       const ext = gl.getExtension('WEBGL_lose_context');
@@ -778,8 +776,9 @@ test.describe('/ the turn when things go wrong', () => {
     });
     test.skip(lost === null, 'this browser cannot be asked to give up a context');
     await expect.poll(() => page.evaluate(() => document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!.isContextLost())).toBe(true);
-    // Most of a second for the loop to find nothing changing and go to rest.
-    await page.waitForTimeout(1500);
+    // What the opening left in motion settles, the loop finds nothing changing and goes to rest:
+    // on a machine of any speed. While the turn went on with no picture it never did.
+    await asleep(page);
     const a = await read(page);
     const from = await end(page);
     await page.waitForTimeout(3000);
@@ -806,8 +805,7 @@ test.describe('/ the turn when things go wrong', () => {
       await open(page, { turn: 0 });
       const tag = page.locator('[data-earth-tag]');
       await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-      await page.waitForTimeout(2500);
-      const [x, y] = await end(page);
+      const [x, y] = await settledEnd(page);
       await page.mouse.move(x - 40, y + 30);
       await page.mouse.move(x + 1, y + 1, { steps: 4 });
       await page.waitForTimeout(300);
@@ -942,8 +940,9 @@ test.describe('/ the turn when things go wrong', () => {
     const tall = await page.locator('[data-earth]').evaluate((el) => el.getBoundingClientRect().height);
     // The story's first words are on the screen and a fifth of the Earth is left above them.
     await page.evaluate((y) => window.scrollTo(0, y), Math.round(tall * 0.8));
-    // As the turn stops the lines may swing once to another city (a second or so), and then the loop goes to rest.
-    await page.waitForTimeout(4500);
+    // As the turn stops the lines may swing once to another city (a second or so), and then the
+    // loop goes to rest. While the turn went on behind the strip it never did.
+    await asleep(page);
     const a = await read(page);
     await still(page, 4000, 'with a fifth of the first screen in view');
     const b = await read(page);
