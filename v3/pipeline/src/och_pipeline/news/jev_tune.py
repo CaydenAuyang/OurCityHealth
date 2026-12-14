@@ -181,6 +181,34 @@ def reading_summary(verdicts: Sequence[Mapping]) -> dict:
     }
 
 
+def reading_check(verdicts: Sequence[Mapping], runs: Mapping[str, Mapping[str, Mapping]]) -> dict:
+    """For each run, how many of the read items get the label the reading judged right
+    (DECISIONS.md, Jev tuning, "Round 2 rule"): the coders' majority where the coders were
+    right, the pilot's label (``jev``, arm B) where Jev was right, either where both were
+    defensible. Labels are cut. An item a run did not answer counts as not right."""
+    reading_summary(verdicts)  # the same checks on the verdicts
+    out = {}
+    for name, ans in runs.items():
+        right = Counter()
+        for v in verdicts:
+            a = ans.get(v["item_id"])
+            got = cut(a["category"]) if a else None
+            ok = {
+                "coders right": {v["coders"]},
+                "jev right": {v["jev"]},
+                "both defensible": {v["coders"], v["jev"]},
+            }[v["verdict"]]
+            right[v["verdict"]] += got in ok
+            right["unanswered"] += a is None
+        out[name] = {
+            "items": len(verdicts),
+            "right": sum(right[k] for k in VERDICTS),
+            "by_verdict": {k: right[k] for k in VERDICTS},
+            "unanswered": right["unanswered"],
+        }
+    return out
+
+
 _TOKEN = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]|\S+|\s+")
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]")
 
@@ -560,11 +588,11 @@ def render(rep: Mapping) -> str:  # noqa: PLR0912, PLR0915
     if t:
         names = list(t["runs"])
         out += [
-            "## 3. The tuned questions, run twice",
+            "## 3. The tuned questions",
             "",
             *[f"- **{n}**: {t['runs'][n]}" for n in names],
             "",
-            f"Compared on {t['counts'].get('compared', 0):,} items answered in all three runs, "
+            f"Compared on {t['counts'].get('compared', 0):,} items answered in every run, "
             "with a coders' majority, leaving out the 50 read in step 1.",
             "",
             "| | " + " | ".join(names) + " |",
@@ -598,6 +626,23 @@ def render(rep: Mapping) -> str:  # noqa: PLR0912, PLR0915
         for city, b in t["cities"].items():
             marks = ", ".join(f"{n} {'yes' if b[n]['passes_kappa'] else 'no'}" for n in names)
             out.append(f"- {city}: {marks}")
+        rc = t.get("reading_check")
+        if rc:
+            out += [
+                "",
+                "The 50 items read in step 1 (in sample): how many get the label the reading "
+                "judged right (coders' where coders right, the pilot's where Jev right, either "
+                "where both defensible):",
+                "",
+            ]
+            for n in names:
+                if n in rc:
+                    b = rc[n]["by_verdict"]
+                    out.append(
+                        f"- {n}: {rc[n]['right']} of {rc[n]['items']} (coders right "
+                        f"{b['coders right']}, Jev right {b['jev right']}, both defensible "
+                        f"{b['both defensible']})"
+                    )
         out += ["", f"Best version by the rule: **{t['best']}**.", ""]
     a = rep.get("active_sampling_price")
     if a:

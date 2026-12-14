@@ -188,13 +188,52 @@ def check_arms(arms: object) -> dict[str, int]:
     return out
 
 
+OPTION_SETS = ("v1", "v2")
+
+
+def option_sets(t: Mapping) -> dict[str, dict]:
+    """set name -> the options asked. v1 is ``options``; v2 is ``options`` with
+    ``options_v2`` laid over it (DECISIONS.md, Jev tuning, "Round 2 rule"). Each set is
+    checked whole, so an override cannot drop or rename a label."""
+    v1 = dict(t["options"])
+    over = t.get("options_v2") or {}
+    if not isinstance(over, Mapping):
+        raise SystemExit("jev_tuning.options_v2 must map labels to options. Nothing sent.")
+    stray = sorted(set(over) - set(v1))
+    if stray:
+        raise SystemExit(
+            f"jev_tuning.options_v2 names labels v1 does not have: {stray}. Nothing sent."
+        )
+    sets = {"v1": v1, "v2": {**v1, **over}}
+    for opts in sets.values():
+        T.check_tuned_options(opts)
+    return sets
+
+
+def arm_sets(t: Mapping) -> dict[str, str]:
+    """arm -> option set name (``set`` in the arm, v1 when absent)."""
+    out = {}
+    for arm in check_arms(t["arms"]):
+        name = t["arms"][arm].get("set", "v1")
+        if name not in OPTION_SETS:
+            raise SystemExit(
+                f"jev_tuning.arms.{arm}.set must be one of {OPTION_SETS}, not {name!r}. "
+                "Nothing sent."
+            )
+        out[arm] = name
+    return out
+
+
 def tune_items(arm: str) -> list[dict]:
     """The readable coded items (what arm B was asked about), with the text arm ``arm``
-    reads: the stored full text (T1, already cut at 1,000 words) or its first words."""
-    words = check_arms(_tcfg()["arms"])[arm]
+    reads: the stored full text (T1, already cut at 1,000 words) or its first words, and
+    the option set it is asked with (``option_set``)."""
+    t = _tcfg()
+    words = check_arms(t["arms"])[arm]
+    oset = arm_sets(t)[arm]
     out = []
     for it in J._with_text("B"):
-        out.append({**it, "text": T.first_words(it.get("text") or "", words)})
+        out.append({**it, "text": T.first_words(it.get("text") or "", words), "option_set": oset})
     return out
 
 
@@ -204,13 +243,23 @@ def tune_plan() -> J.LabelPlan:
 
     book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
     arms = tuple(check_arms(t["arms"]))
-    names = T.check_tuned_options(t["options"])
+    arm_sets(t)
+    sets = option_sets(t)
+    names = {k: T.check_tuned_options(v) for k, v in sets.items()}
     _, price_in, price_out = J._prices()
     cpt = float(j["chars_per_token"])
 
+    def _set(it: dict) -> str:
+        # An item without a set name would be asked with whichever set came first; stop
+        # instead, so an answer can never be filed under the wrong question set.
+        k = it.get("option_set")
+        if k not in sets:
+            raise SystemExit(f"item {it.get('item_id')} has no option set. Nothing sent.")
+        return k
+
     def questions(it: dict) -> dict:
         pilot = jev.questions(it["city_name"], j["options"], j["tones"], book)
-        return T.tuned_questions(pilot, t["options"], t["rules"], jev.DATA_RULE)
+        return T.tuned_questions(pilot, sets[_set(it)], t["rules"], jev.DATA_RULE)
 
     def estimate(todo: dict[str, list[dict]]) -> dict:
         """Input tokens from the text each item will send, plus the questions as sent."""
@@ -241,7 +290,7 @@ def tune_plan() -> J.LabelPlan:
         items=tune_items,
         questions=questions,
         state=lambda it, arm: jev.state(it, text_field="text"),
-        parse=lambda answers, it: jev.parse(answers, it["city_name"], names, j["tones"]),
+        parse=lambda answers, it: jev.parse(answers, it["city_name"], names[_set(it)], j["tones"]),
         estimate=estimate,
         check=check,
         task="tuning",
@@ -290,7 +339,9 @@ def step_jev_tune_label(args) -> None:
 
 
 # -- step 3 and 4 report ------------------------------------------------------------------------
-RUNS = ("B", "T1", "T3")  # the pilot's full-text run, then the two tuned runs, dearest first
+# The pilot's full-text run, then the tuned runs, dearest first. T3 is listed after T4 so
+# it wins an exact tie (DECISIONS.md, "Round 2 rule": T3 was measured first).
+RUNS = ("B", "T1", "T4", "T3")
 
 
 def _answers(folder, arm: str) -> dict[str, dict]:
@@ -412,7 +463,10 @@ def step_jev_tune_report(args) -> None:
         "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 3 rule",
         "runs": {
             "B": "pilot questions, full text up to 1,000 words (2026-12-13)",
-            **{a: f"tuned questions, {t['arms'][a]['words']} words" for a in t["arms"]},
+            **{
+                a: f"tuned questions {arm_sets(t)[a]}, {t['arms'][a]['words']} words"
+                for a in t["arms"]
+            },
         },
         "counts": counts,
         "issues": table,
@@ -423,6 +477,7 @@ def step_jev_tune_report(args) -> None:
             for c, b in by_city.items()
         },
         "best": best,
+        "reading_check": T.reading_check(read_verdicts(), runs),
     }
     rep["active_sampling_price"] = {
         "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 4 rule",

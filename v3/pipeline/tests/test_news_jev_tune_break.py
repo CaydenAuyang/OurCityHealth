@@ -155,9 +155,10 @@ def _runs(approved=2.0, times=4):
 
 # -- what the refactor must keep (these pass on the code as proposed) ------------------------
 def test_the_tuning_cap_is_one_budget_for_every_tuning_run(tune, monkeypatch):
-    tune.make(n=60)
+    tune.make(n=120 // len(TUNE["arms"]))
     # The provider counts over three times the tokens the estimate expects: the estimate
-    # (about $1.70 for 120 requests) fits under $2 and the bill (about $5.80) would not.
+    # (about $1.70 for 120 requests over all arms) fits under $2 and the bill (about $5.80)
+    # would not.
     sent = _provider(monkeypatch, tokens=8000, price_in=6.0)
     _runs(approved=50.0)
     assert sent  # it did send, so the cap is what stopped it
@@ -284,7 +285,8 @@ def test_the_report_does_not_wait_for_an_answer_the_labeler_will_never_ask_again
     ids = [x["item_id"] for x in items]
     _jsonl(tune.tune / "answers_T1.jsonl", [{"item_id": i} for i in ids[:-1]])
     _jsonl(tune.tune / "failed_T1.jsonl", [{"item_id": ids[-1], "error": "x"}])
-    _jsonl(tune.tune / "answers_T3.jsonl", [{"item_id": i} for i in ids])
+    for arm in set(TUNE["arms"]) - {"T1"}:
+        _jsonl(tune.tune / f"answers_{arm}.jsonl", [{"item_id": i} for i in ids])
     with pytest.raises(_PastTheCheck):
         run_jev_tune.step_jev_tune_report(types.SimpleNamespace())
 
@@ -293,7 +295,8 @@ def test_the_report_still_waits_for_an_item_never_asked(tune, monkeypatch):
     items = _report_ready(tune, monkeypatch)
     ids = [x["item_id"] for x in items]
     _jsonl(tune.tune / "answers_T1.jsonl", [{"item_id": i} for i in ids[:-1]])
-    _jsonl(tune.tune / "answers_T3.jsonl", [{"item_id": i} for i in ids])
+    for arm in set(TUNE["arms"]) - {"T1"}:
+        _jsonl(tune.tune / f"answers_{arm}.jsonl", [{"item_id": i} for i in ids])
     with pytest.raises(SystemExit, match="not answered"):
         run_jev_tune.step_jev_tune_report(types.SimpleNamespace())
 
@@ -378,3 +381,79 @@ def test_the_diagnosis_counts_a_clean_reading(tune, monkeypatch):
     run_jev_tune.step_jev_diagnose(types.SimpleNamespace())
     rep = json.loads((tune.docs / "jev_tuning.json").read_text(encoding="utf-8"))
     assert rep["diagnosis"]["reading"]["items"] == len(items)
+
+
+# -- round 2 (tuned set v2, arm T4) -------------------------------------------------------------
+def test_each_arm_is_asked_with_its_own_option_set(tune, monkeypatch):
+    tune.make(n=3)
+    sent = _provider(monkeypatch, price_in=1.0)
+    _tune_label()
+    sets = run_jev_tune.option_sets(TUNE)
+    by_arm = {}
+    for arm, s in run_jev_tune.arm_sets(TUNE).items():
+        by_arm[arm] = sets[s]["governance"]["covers"]
+    texts = [json.dumps(b["questions"], ensure_ascii=False) for b in sent]
+    for arm, covers in by_arm.items():
+        n = sum(covers in t for t in texts)
+        same = sum(c == covers for c in by_arm.values())
+        assert n == 3 * same, arm
+    # v2 really differs from v1 where the round 2 rule says it does, and nowhere else
+    v1, v2 = sets["v1"], sets["v2"]
+    assert {k for k in v1 if v1[k] != v2[k]} == set(TUNE["options_v2"])
+    assert "abroad" in v2["governance"]["covers"]
+    assert "inflation as an economic statistic" not in v2["cost_of_living"]["not_for"]
+    assert "foreign affairs" not in v2["not_civic"]["covers"]
+
+
+def test_answers_are_parsed_with_the_set_they_were_asked_with(tune, monkeypatch):
+    tune.make(n=2)
+    _provider(monkeypatch, price_in=1.0)
+    _tune_label()
+    for arm in TUNE["arms"]:
+        rows = run_jev._rows(tune.tune / f"answers_{arm}.jsonl")
+        assert [r["category"] for r in rows] == ["housing", "housing"], arm
+        assert not run_jev._rows(tune.tune / f"failed_{arm}.jsonl")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"arms": {**TUNE["arms"], "T4": {"words": 300, "set": "v3"}}},
+        {"options_v2": {"culture": {"name": "x", "covers": "y", "not_for": "z"}}},
+        {"options_v2": {"economy": {"name": "", "covers": "y", "not_for": "z"}}},
+        {"options_v2": ["economy"]},
+    ],
+)
+def test_a_wrong_option_set_sends_nothing(tune, monkeypatch, change):
+    tune.make(n=3)
+    sent = _provider(monkeypatch)
+    monkeypatch.setattr(run_jev_tune, "_tcfg", lambda: {**TUNE, **change})
+    with pytest.raises((SystemExit, ValueError)):
+        _tune_label()
+    assert sent == []
+
+
+def test_t3_wins_an_exact_tie_with_t4():
+    cities = {"x": {n: {"passes_kappa": True} for n in run_jev_tune.RUNS}}
+    table = {n: {"agreement": 0.8} for n in run_jev_tune.RUNS}
+    assert T.best_run(cities, table, run_jev_tune.RUNS, run_jev_tune.RUNS) == "T3"
+
+
+def test_the_reading_check_counts_the_label_judged_right():
+    verdicts = [
+        {"item_id": "a", "coders": "economy", "jev": "governance", "verdict": "coders right"},
+        {"item_id": "b", "coders": "economy", "jev": "governance", "verdict": "jev right"},
+        {"item_id": "c", "coders": "economy", "jev": "not_civic", "verdict": "both defensible"},
+        {"item_id": "d", "coders": "housing", "jev": "economy", "verdict": "coders right"},
+    ]
+    runs = {
+        "X": {
+            "a": {"category": "economy"},
+            "b": {"category": "economy"},
+            "c": {"category": "culture"},  # cut to other_civic: neither label
+        },
+    }
+    got = T.reading_check(verdicts, runs)["X"]
+    assert got["right"] == 1
+    assert got["by_verdict"] == {"jev right": 0, "coders right": 1, "both defensible": 0}
+    assert got["unanswered"] == 1
