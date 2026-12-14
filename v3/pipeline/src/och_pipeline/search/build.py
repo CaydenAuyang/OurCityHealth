@@ -260,6 +260,14 @@ def build_city(
     if len(labels) != 1:
         raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
     assert pulled is not None
+    # A set's own download is read for the start month, so it has to be a download of the
+    # same area as the shared requests.
+    elsewhere = sorted({x.download.label for x in own} - labels)
+    if elsewhere:
+        raise ValueError(
+            f"{area.city}: a set's own download names another area {elsewhere}, "
+            f"not {sorted(labels)}"
+        )
     # One start month for the city, from every download of the area: both shared requests and
     # each term set's own request (gates.yml, search.start_month_rule). Everything below reads
     # the months from it on.
@@ -272,6 +280,11 @@ def build_city(
         raise ValueError(
             f"{area.city}: a set's own download reads above zero in {start}, before {pulled[0]}, "
             "the first month the shared requests cover"
+        )
+    if start is not None and start > pulled[-1]:
+        raise ValueError(
+            f"{area.city}: a set's own download reads above zero in {start}, after {pulled[-1]}, "
+            "the last month the shared requests cover, and nothing reads above zero before it"
         )
     months = [m for m in pulled if start is None or m >= start]
     for req, cats in p["requests"].items():
@@ -419,7 +432,8 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     there, whose bytes match the row's hash and which reads as its job's request for one area;
     its path is written the one plain way, so no file is listed twice under two spellings;
     every row carries a moment the staging point can be compared with; a job's downloads all
-    name the same area; and no file sits in the folder without a row. For the repository's own
+    name the same area, and so do all the requests of one area; and no file sits in the folder
+    without a row. For the repository's own
     folder the staging point is checked too: it is never later than the newest download.
     """
     own = raw_dir is None
@@ -482,6 +496,16 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     for jid, seen in sorted(labels.items()):
         if len(seen) > 1:
             problems.append(f"{jid}: its downloads name different areas {sorted(seen)}")
+    # An area's requests are read together: a set's own request can start the series the
+    # shared requests continue. So they all name one area. A job whose own downloads differ
+    # is named above and not again here.
+    by_geo: dict[str, set[str]] = {}
+    for jid, seen in labels.items():
+        if len(seen) == 1:
+            by_geo.setdefault(jobs[jid]["geo"], set()).update(seen)
+    for geo, seen in sorted(by_geo.items()):
+        if len(seen) > 1:
+            problems.append(f"{geo}: its requests' downloads name different areas {sorted(seen)}")
     on_disk = {p.relative_to(raw_dir).as_posix() for p in raw_dir.rglob("*") if p.is_file()}
     for rel in sorted(on_disk - listed - {"manifest.csv"}):
         problems.append(f"{rel}: in the raw folder but not marked ok in manifest.csv")
