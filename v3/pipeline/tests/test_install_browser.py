@@ -23,7 +23,7 @@ SCRIPT = runner.V3 / "site" / "tools" / "install-browser.sh"
 WORKFLOWS = runner.V3.parent / ".github" / "workflows"
 CALL = "bash tools/install-browser.sh"
 # What the script runs: the project's own Playwright, never one fetched for the occasion.
-INSTALL = "npx playwright install --with-deps chromium"
+INSTALL = "npx --no -- playwright install --with-deps chromium"
 
 MS_LIST = (
     "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/microsoft-prod.gpg] "
@@ -301,9 +301,8 @@ def test_only_the_projects_own_playwright_is_run(box):
     project has none installed (npm's rule when no one is there to ask)."""
     done, calls = box()
     assert done.returncode == 0, done.stderr
-    assert [c for c in calls if c.startswith("npx ")] == [
-        "npx --no -- playwright install --with-deps chromium"
-    ]
+    assert INSTALL.startswith("npx --no -- playwright ")
+    assert [c for c in calls if c.startswith("npx ")] == [INSTALL]
 
 
 def test_before_npm_ci_nothing_is_installed_and_no_source_is_touched(box):
