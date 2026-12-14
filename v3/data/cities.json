@@ -1,6 +1,6 @@
 {
- "contract_version": "1.5",
- "gates_frozen": false,
+ "contract_version": "1.6",
+ "gates_frozen": true,
  "cities": [
   {
    "id": "hong-kong",
@@ -30,7 +30,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "15 local outlets"
+     "area": "15 local outlets",
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 818.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.818734, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -71,7 +89,25 @@
      "published": true,
      "issues_published": ["economy", "housing", "transport", "governance"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "11 local outlets"
+     "area": "11 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 476.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.939936, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": true,
@@ -112,7 +148,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "13 local outlets"
+     "area": "13 local outlets, 1 of which rarely covers any of the nine issues",
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 419.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.832517, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -156,10 +210,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Adana (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -197,13 +251,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Albuquerque-Santa Fe metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -235,7 +289,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 673.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.480166, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -279,10 +351,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Ankara (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -320,10 +392,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Antalya (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -399,7 +471,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 9,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 872.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.659097, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -440,16 +530,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 2,
+         "months_below": 32
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 141.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Austin metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -484,13 +592,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Baltimore metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -522,7 +630,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 760.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.782, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -563,16 +689,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 657.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.759282, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Berlin"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -604,7 +748,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 46
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 418.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -645,16 +807,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 10,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 639.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.785521, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Boston metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -727,16 +907,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 744.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.589529, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Brussels-Capital Region"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -768,13 +966,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 13,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 949.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.619154, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bucharest"
     },
     "alignment": {
      "published": false
@@ -809,16 +1025,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 804.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.684122, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Budapest"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -853,10 +1087,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bursa (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -894,13 +1128,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Charlotte metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -932,16 +1166,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 469.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.848005, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Chicago metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -973,16 +1225,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 38
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 350.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Columbus metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1014,7 +1284,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 628.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.66029, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -1055,16 +1343,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 513.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.832059, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Dallas-Fort Worth metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1096,16 +1402,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 504.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.655773, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Denver metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1137,16 +1461,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 446.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.77723, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Detroit metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1181,10 +1523,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Diyarbakır (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -1301,7 +1643,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 853.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.665874, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -1386,13 +1746,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the El Paso metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1427,10 +1787,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Erzurum (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -1509,13 +1869,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Dallas-Fort Worth metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1591,13 +1951,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Fresno-Visalia metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1670,7 +2030,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 681.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -1796,13 +2174,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Hamburg"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1834,7 +2212,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 0,
+         "months_below": 45
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 430.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -1875,7 +2271,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 852.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.566282, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -1916,16 +2330,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 720.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.720222, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Houston metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1957,16 +2389,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 330.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.84041, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Indianapolis metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -1998,13 +2448,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.718388, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Istanbul (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2039,13 +2507,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 36
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 675.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in İzmir (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2083,13 +2569,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Jacksonville metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2124,10 +2610,10 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kayseri (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2203,13 +2689,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 26
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 991.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["transport"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Konya (metropolitan municipality)"
     },
     "alignment": {
      "published": false
@@ -2285,16 +2789,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 23
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 232.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Las Vegas metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2367,7 +2889,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 0,
+         "months_below": 23
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 474.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -2408,7 +2948,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 9,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 866.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.567513, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -2531,16 +3089,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 958.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.427003, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Los Angeles metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2613,7 +3189,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 648.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.515323, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -2780,13 +3374,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Memphis metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2818,7 +3412,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 846.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.590886, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -2859,16 +3471,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 4,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 251.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Milwaukee metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -2900,7 +3530,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 886.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.454045, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -2982,16 +3630,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 2,
+         "months_below": 13
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 113.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Nashville metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3064,16 +3730,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 36
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 314.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Oklahoma City metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3105,13 +3789,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 2,
+         "months_below": 19
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 81.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Oslo"
     },
     "alignment": {
      "published": false
@@ -3146,7 +3848,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 891.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.691329, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -3187,7 +3907,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 722.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.404031, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -3228,16 +3966,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 814.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.734732, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Philadelphia metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3269,16 +4025,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 8,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 601.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.828992, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Phoenix metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3310,16 +4084,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 4,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 320.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.742368, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Portland metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3392,13 +4184,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 892.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.635307, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Prague"
     },
     "alignment": {
      "published": false
@@ -3433,7 +4243,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 645.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.828227, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -3474,7 +4302,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.373331, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -3553,19 +4399,37 @@
      "area": "Official statistics for San Antonio. Each indicator states the exact area it covers."
     },
     "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "environment", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "6 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 4,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 473.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.866381, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Antonio metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3597,16 +4461,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 9,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 665.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.837252, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Diego metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3638,16 +4520,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 681.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.681689, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Francisco-Oakland-San Jose metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3682,13 +4582,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the San Francisco-Oakland-San Jose metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3720,16 +4620,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 218.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Seattle-Tacoma metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3835,7 +4753,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["safety", "transport"],
+     "issues_published": ["transport"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "education"],
      "area": "Official statistics for Sofia. Each indicator states the exact area it covers."
     },
@@ -3843,16 +4761,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.703541, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Sofia City"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -3884,7 +4820,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 10,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 728.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.612415, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -3969,13 +4923,13 @@
      "area": null
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in the Tucson metro area"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4130,13 +5084,31 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 10,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 888.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.633092, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Vienna"
     },
     "alignment": {
      "published": false
@@ -4171,7 +5143,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 7,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 739.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -4212,7 +5202,25 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 10,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 952.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.549365, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
      "published": false,
@@ -4253,16 +5261,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 10,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.197222, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in District of Columbia"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4335,16 +5361,34 @@
      "published": false,
      "issues_published": [],
      "issues_with_data": [],
-     "area": null
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 871.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.649294, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
     },
     "search": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in City of Zagreb"
     },
     "alignment": {
-     "published": false
+     "published": true
     }
    }
   },
@@ -4388,11 +5432,1301 @@
      "published": false
     }
    }
+  },
+  {
+   "id": "lviv",
+   "name": "Lviv",
+   "name_long": "Lviv",
+   "name_local": null,
+   "country": {
+    "code": "UA",
+    "name": "Ukraine"
+   },
+   "coordinates": {
+    "lat": 49.83826,
+    "lon": 24.02324,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["safety", "housing"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "6 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 838.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.858046, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "melbourne",
+   "name": "Melbourne",
+   "name_long": "Melbourne",
+   "name_local": null,
+   "country": {
+    "code": "AU",
+    "name": "Australia"
+   },
+   "coordinates": {
+    "lat": -37.814,
+    "lon": 144.96332,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "14 local outlets, 7 of which rarely cover any of the nine issues",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 575.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.862524, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tunis",
+   "name": "Tunis",
+   "name_long": "Tunis",
+   "name_local": null,
+   "country": {
+    "code": "TN",
+    "name": "Tunisia"
+   },
+   "coordinates": {
+    "lat": 36.81897,
+    "lon": 10.16579,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health", "education", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "8 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 4,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 584.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.860991, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tyumen",
+   "name": "Tyumen",
+   "name_long": "Tyumen",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 57.15222,
+    "lon": 65.52722,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["safety", "transport", "environment", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "4 local outlets: tumentoday.ru, t-l.ru, vsluh.ru and newsprom.ru",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 1000.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.880323, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "alexandria",
+   "name": "Alexandria",
+   "name_long": "Alexandria",
+   "name_local": null,
+   "country": {
+    "code": "EG",
+    "name": "Egypt, Arab Rep."
+   },
+   "coordinates": {
+    "lat": 31.20176,
+    "lon": 29.91582,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Alexandria Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "bangkok",
+   "name": "Bangkok",
+   "name_long": "Bangkok",
+   "name_local": null,
+   "country": {
+    "code": "TH",
+    "name": "Thailand"
+   },
+   "coordinates": {
+    "lat": 13.75398,
+    "lon": 100.50144,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 8
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 429.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Bangkok"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "buenos-aires",
+   "name": "Buenos Aires",
+   "name_long": "Buenos Aires",
+   "name_local": null,
+   "country": {
+    "code": "AR",
+    "name": "Argentina"
+   },
+   "coordinates": {
+    "lat": -34.61315,
+    "lon": -58.37723,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in City of Buenos Aires"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "cairo",
+   "name": "Cairo",
+   "name_long": "Cairo",
+   "name_local": null,
+   "country": {
+    "code": "EG",
+    "name": "Egypt, Arab Rep."
+   },
+   "coordinates": {
+    "lat": 30.06263,
+    "lon": 31.24967,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 9,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 737.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.468897, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "transport", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Cairo Governorate"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "damascus",
+   "name": "Damascus",
+   "name_long": "Damascus",
+   "name_local": null,
+   "country": {
+    "code": "SY",
+    "name": "Syrian Arab Republic"
+   },
+   "coordinates": {
+    "lat": 33.5102,
+    "lon": 36.29128,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Damascus"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "delhi",
+   "name": "Delhi",
+   "name_long": "Delhi",
+   "name_local": null,
+   "country": {
+    "code": "IN",
+    "name": "India"
+   },
+   "coordinates": {
+    "lat": 28.65195,
+    "lon": 77.23149,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 823.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.319326, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Delhi (National Capital Territory)"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "dubai",
+   "name": "Dubai",
+   "name_long": "Dubai",
+   "name_local": null,
+   "country": {
+    "code": "AE",
+    "name": "United Arab Emirates"
+   },
+   "coordinates": {
+    "lat": 25.07725,
+    "lon": 55.30927,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "health", "education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Dubai"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "hanoi",
+   "name": "Hanoi",
+   "name_long": "Hanoi",
+   "name_local": null,
+   "country": {
+    "code": "VN",
+    "name": "Viet Nam"
+   },
+   "coordinates": {
+    "lat": 21.0245,
+    "lon": 105.84117,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.582764, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Hanoi"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "islamabad",
+   "name": "Islamabad",
+   "name_long": "Islamabad",
+   "name_local": null,
+   "country": {
+    "code": "PK",
+    "name": "Pakistan"
+   },
+   "coordinates": {
+    "lat": 33.72148,
+    "lon": 73.04329,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 618.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Islamabad Capital Territory"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "jakarta",
+   "name": "Jakarta",
+   "name_long": "Jakarta",
+   "name_local": null,
+   "country": {
+    "code": "ID",
+    "name": "Indonesia"
+   },
+   "coordinates": {
+    "lat": -6.21462,
+    "lon": 106.84513,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.484596, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Jakarta"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "kuala-lumpur",
+   "name": "Kuala Lumpur",
+   "name_long": "Kuala Lumpur",
+   "name_local": null,
+   "country": {
+    "code": "MY",
+    "name": "Malaysia"
+   },
+   "coordinates": {
+    "lat": 3.1412,
+    "lon": 101.68653,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 3,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 668.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.688014, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kuala Lumpur"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "kyiv",
+   "name": "Kyiv",
+   "name_long": "Kyiv",
+   "name_local": null,
+   "country": {
+    "code": "UA",
+    "name": "Ukraine"
+   },
+   "coordinates": {
+    "lat": 50.45466,
+    "lon": 30.5238,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 11,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 871.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.4588, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "transport", "health", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Kyiv"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "maputo",
+   "name": "Maputo",
+   "name_long": "Maputo",
+   "name_local": null,
+   "country": {
+    "code": "MZ",
+    "name": "Mozambique"
+   },
+   "coordinates": {
+    "lat": -25.96553,
+    "lon": 32.58322,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["education"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Maputo City"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "mexico-city",
+   "name": "Mexico City",
+   "name_long": "Mexico City",
+   "name_local": null,
+   "country": {
+    "code": "MX",
+    "name": "Mexico"
+   },
+   "coordinates": {
+    "lat": 19.42847,
+    "lon": -99.12766,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": false,
+        "measured": {
+         "fewest_outlets_in_a_month": 1,
+         "months_below": 26
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": false, "measured": 150.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": null, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Mexico City"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "montevideo",
+   "name": "Montevideo",
+   "name_long": "Montevideo",
+   "name_local": null,
+   "country": {
+    "code": "UY",
+    "name": "Uruguay"
+   },
+   "coordinates": {
+    "lat": -34.90328,
+    "lon": -56.18816,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Montevideo"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "moscow",
+   "name": "Moscow",
+   "name_long": "Moscow",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 55.75222,
+    "lon": 37.61556,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 938.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.35611, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "health", "education", "cost_of_living"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Moscow"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "saint-petersburg",
+   "name": "Saint Petersburg",
+   "name_long": "Saint Petersburg",
+   "name_local": null,
+   "country": {
+    "code": "RU",
+    "name": "Russian Federation"
+   },
+   "coordinates": {
+    "lat": 59.93863,
+    "lon": 30.31413,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": true,
+     "issues_published": ["transport", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "7 local outlets",
+     "gate": {
+      "passes": true,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 5,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 700.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": true, "measured": 0.92763, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["economy", "housing", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Saint Petersburg"
+    },
+    "alignment": {
+     "published": true
+    }
+   }
+  },
+  {
+   "id": "santo-domingo",
+   "name": "Santo Domingo",
+   "name_long": "Santo Domingo",
+   "name_local": null,
+   "country": {
+    "code": "DO",
+    "name": "Dominican Republic"
+   },
+   "coordinates": {
+    "lat": 18.47186,
+    "lon": -69.89232,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "housing", "health"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Distrito Nacional"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "singapore",
+   "name": "Singapore",
+   "name_long": "Singapore",
+   "name_local": null,
+   "country": {
+    "code": "SG",
+    "name": "Singapore"
+   },
+   "coordinates": {
+    "lat": 1.28967,
+    "lon": 103.85007,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 6,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 710.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.828591, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Singapore"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
+  },
+  {
+   "id": "tokyo",
+   "name": "Tokyo",
+   "name_long": "Tokyo",
+   "name_local": null,
+   "country": {
+    "code": "JP",
+    "name": "Japan"
+   },
+   "coordinates": {
+    "lat": 35.6895,
+    "lon": 139.69171,
+    "source": "GeoNames, as held in the v2 gazetteer"
+   },
+   "boundary_source": null,
+   "basis": "pipeline",
+   "study_name": null,
+   "voices": {
+    "official": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null
+    },
+    "news": {
+     "published": false,
+     "issues_published": [],
+     "issues_with_data": [],
+     "area": null,
+     "gate": {
+      "passes": false,
+      "checks": [
+       {
+        "id": "outlets",
+        "passes": true,
+        "measured": {
+         "fewest_outlets_in_a_month": 12,
+         "months_below": 0
+        },
+        "required": 3,
+        "rule": "3 or more outlets present every month since 2020-01."
+       },
+       {"id": "items", "passes": true, "measured": 951.0, "required": 300, "rule": "A median of 300 or more labeled items a month since 2020-01."},
+       {"id": "about_city", "passes": false, "measured": 0.451595, "required": 0.85, "rule": "85% or more of sampled items are about the city."},
+       {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+      ]
+     }
+    },
+    "search": {
+     "published": true,
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
+     "area": "Google searches in Tokyo Metropolis"
+    },
+    "alignment": {
+     "published": false
+    }
+   }
   }
  ],
  "provenance": {
-  "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "basis": "pipeline",
+  "note": "Built by the pipeline from the published data of the fall 2026 study Measuring What Matters and from its own work since: official series downloaded from their publishers, news labeled by a language model, and Google Trends downloads. Each voice's own file says which of these it rests on.",
   "inputs": ["outlets.csv", "search_term_sets.json"]
  }
 }

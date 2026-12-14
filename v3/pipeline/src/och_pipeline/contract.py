@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.5"
+VERSION = "1.6"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -442,6 +442,10 @@ VOICE_SUMMARY = obj(
     }
 )
 
+# The news gate as measured, for a city the news pull labeled (1.6). It is the only record in
+# this folder of a city whose news did not pass: such a city keeps no news file.
+NEWS_SUMMARY = obj(VOICE_SUMMARY["properties"], {"gate": GATE})
+
 CITIES = obj(
     {
         "contract_version": {"const": VERSION},
@@ -472,7 +476,7 @@ CITIES = obj(
                     "voices": obj(
                         {
                             "official": VOICE_SUMMARY,
-                            "news": VOICE_SUMMARY,
+                            "news": NEWS_SUMMARY,
                             "search": VOICE_SUMMARY,
                             "alignment": obj({"published": BOOL}),
                         }
@@ -795,6 +799,21 @@ STATUS = obj(
     },
 )
 
+# What the news pull tried, checked and publishes (1.6), so a page can quote the counts.
+NEWS_PULL = obj(
+    {
+        "window": arr(MONTH, minItems=2, maxItems=2),
+        "retrieved_between": DATE_PAIR,
+        "cities_with_a_panel": {"type": "integer", "minimum": 0},
+        "cities_labeled": {"type": "integer", "minimum": 0},
+        "cities_checked": {"type": "integer", "minimum": 0},
+        "cities_passing_about_city": {"type": "integer", "minimum": 0},
+        "cities_published": {"type": "integer", "minimum": 0},
+        "published": arr(CITY_ID),
+        "note": {"type": "string"},
+    }
+)
+
 METHODS = obj(
     {
         "contract_version": {"const": VERSION},
@@ -815,7 +834,8 @@ METHODS = obj(
             {**THRESHOLDS_REF, "thresholds": {"type": "object"}, "calibration": {"type": "object"}}
         ),
         "provenance": PROVENANCE,
-    }
+    },
+    {"news_pull": NEWS_PULL},
 )
 
 HASHED = obj(
@@ -917,6 +937,8 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
             out.append(f"{rel}#/{key}: {len(doc[key])} values for {n} months")
     if len(doc["not_shown"]["share"]) != n:
         out.append(f"{rel}#/not_shown/share: wrong length")
+    if doc["published"] and not doc["gate"]["passes"]:
+        out.append(f"{rel}: published without passing its gate")
     for cat, c in doc["categories"].items():
         for key in (
             "share",
@@ -928,9 +950,13 @@ def _series_problems(rel: str, doc: dict) -> list[str]:
         ):
             if c.get(key) is not None and len(c[key]) != n:
                 out.append(f"{rel}#/categories/{cat}/{key}: {len(c[key])} values for {n} months")
+        # A term set or a news issue is published only when its own checks and the checks of
+        # the whole voice pass. A search file carries both, and they have to agree.
         gate = c.get("gate") or doc["gate"]
-        if c["published"] and not gate["passes"]:
+        if c["published"] and not (gate["passes"] and doc["gate"]["passes"]):
             out.append(f"{rel}#/categories/{cat}: published without passing its gate")
+        if c["published"] and c.get("sparse"):
+            out.append(f"{rel}#/categories/{cat}: published while sparse")
         if c["published"] and "validation" in c and not c["validation"]["passes"]:
             out.append(f"{rel}#/categories/{cat}: published without passing validation")
     for i in range(n):
@@ -987,6 +1013,26 @@ def validate_doc(rel: str, doc: Any) -> list[str]:
     return problems
 
 
+def _news_summary_problems(city: dict, news: dict | None) -> list[str]:
+    """A city's ``voices.news`` against its news file (1.6).
+
+    The gate in cities.json is the file's own gate where there is a file. A city the pipeline
+    built keeps a news file only while its news is published, so nothing from a pull that
+    failed its gate sits in the folder. And every city has at least one voice with data: a
+    city with none has no page and no row.
+    """
+    cid = city["id"]
+    problems = []
+    summary = city["voices"]["news"]
+    if news is not None and "gate" in summary and summary["gate"] != news["gate"]:
+        problems.append(f"cities.json: {cid} news gate does not match news/{cid}.json")
+    if news is not None and city["basis"] == "pipeline" and not news["published"]:
+        problems.append(f"news/{cid}.json: kept for a city whose news is not published")
+    if not any(city["voices"][v]["issues_with_data"] for v in ("official", "news", "search")):
+        problems.append(f"cities.json: {cid} has no voice with data")
+    return problems
+
+
 def validate_dir(data_dir: Path) -> list[str]:
     """Problems with a whole data folder. An empty list means it matches the contract."""
     problems: list[str] = []
@@ -1026,6 +1072,10 @@ def validate_dir(data_dir: Path) -> list[str]:
     if "cities.json" not in docs:
         return problems
     issues = {i["id"]: i for i in config.issues()}
+    ids = [city["id"] for city in docs["cities.json"]["cities"]]
+    # One row for a city: two would be two pages at one address.
+    for cid in sorted({cid for cid in ids if ids.count(cid) > 1}):
+        problems.append(f"cities.json: {cid} has more than one row")
     for city in docs["cities.json"]["cities"]:
         cid = city["id"]
         # A city carries the files of a voice only when that voice has data for it (1.2).
@@ -1065,6 +1115,7 @@ def validate_dir(data_dir: Path) -> list[str]:
                     problems.append(f"{rel}: city or issue does not match its path")
             elif rel in files:
                 problems.append(f"{rel}: {issue} has no official voice")
+        problems += _news_summary_problems(city, docs.get(f"news/{cid}.json"))
         for voice in ("news", "search"):
             doc = docs.get(f"{voice}/{cid}.json")
             if doc is None:

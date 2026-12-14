@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, roundHalfAway } from '../src/lib/format';
+import { FROZEN, listed, official as officialFile, officialShown, tooOld } from './state';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
@@ -9,12 +10,13 @@ const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
 const OFFICIAL_ONLY = ['/paris/'];
 // Staves with a line on each city page. London draws official figures only: its search area is
 // England, and its news fails the share-about-the-city rule (83.3% against 85%), both checks
-// Cayden has ruled on, so neither voice is drawn even in preview.
-const STAVES: Record<string, number> = { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
+// Cayden has ruled on, so neither voice is drawn even in preview. Once the gates are frozen an
+// official series that failed a check is hidden with its stave: London's transport and
+// environment, New York's education, Hong Kong's safety and education, Paris's safety and
+// transport (cities.json `issues_published`).
+const STAVES: Record<string, number> = FROZEN ? { '/london/': 5, '/new-york/': 8, '/hong-kong/': 7, '/paris/': 1 } : { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
 // City pages where news or search is drawn, so the playhead has their figures to read.
 const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
-// A city with official figures only and nothing recent enough to draw.
-const NO_LINE = '/ankara/';
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
@@ -26,7 +28,44 @@ const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUE
 const PAGE_BUDGET = 150 * 1024;
 const DOOR_BUDGET = 300 * 1024;
 // Every city in the data, read from it so the check follows the place list.
-const CITY_COUNT: number = JSON.parse(readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8')).cities.length;
+const CITIES: { id: string; voices: Record<'official' | 'news' | 'search', { published: boolean; issues_published: string[]; issues_with_data: string[]; gate?: { checks: { id: string; passes: boolean; measured?: unknown }[] } }> }[] = JSON.parse(
+  readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8'),
+).cities;
+// The cities with a page: every one in preview, and once the gates are frozen only those with a
+// voice published.
+const CITY_COUNT: number = CITIES.filter(listed).length;
+
+// A city with official figures only and nothing recent enough to draw: in preview, Gaziantep
+// (Ankara gained search on 2026-12-12, so it has a line). Read from the data, because once the
+// gates are frozen there is none: a series that old fails the freshness check and is hidden, and
+// a city with nothing published has no page. The tests of this page skip then, and a test below
+// checks that no page says it.
+const NO_LINE_CITIES = CITIES.filter((c) => listed(c) && !c.voices.news.issues_with_data.length && !c.voices.search.issues_with_data.length && officialShown(c).length > 0 && officialShown(c).every((i) => tooOld(c, i)));
+const NO_LINE: string | undefined = NO_LINE_CITIES.length ? `/${(NO_LINE_CITIES.find((c) => c.id === 'gaziantep') ?? NO_LINE_CITIES[0]).id}/` : undefined;
+const NO_LINE_WHY = 'no city is left with nothing to draw once the gates are frozen: a series too old to draw fails the freshness check';
+
+// Issue pages whose official figures all come before the score begins and no other voice is
+// followed: in preview Gaziantep's safety and Berlin's environment among them. Once the gates are
+// frozen a series that old fails the freshness check and is hidden, so there are none.
+const TOO_OLD_PAGES: string[] = CITIES.filter(listed).flatMap((c) =>
+  officialShown(c)
+    .filter((i) => tooOld(c, i) && !c.voices.news.issues_with_data?.includes(i) && !c.voices.search.issues_with_data?.includes(i))
+    .map((i) => `/${c.id}/${i}/`),
+);
+const TOO_OLD_WHY = 'no issue page is left with only figures too old to draw once the gates are frozen: they fail the freshness check';
+// A yearly official line drawn alone on Paris's pages: safety in preview; once the gates are
+// frozen Paris's safety and transport fail their checks and economy is the one shown.
+const PARIS_YEARLY: string = `/paris/${['safety', 'transport', 'economy'].find((i) => officialShown(CITIES.find((c) => c.id === 'paris')!).includes(i) && officialFile('paris', i)?.indicator.frequency === 'A')}/`;
+// A city shown for its news alone, read from the data (the gate results decide which there are):
+// its page, an issue page it draws and one it does not. Their first screens are counted below.
+const NEWS_ONLY_CITY = CITIES.find((c) => c.voices.news.published && !c.voices.official.issues_with_data.length && !c.voices.search.issues_with_data.length);
+const NEWS_ONLY_PAGES = NEWS_ONLY_CITY
+  ? [
+      `/${NEWS_ONLY_CITY.id}/`,
+      `/${NEWS_ONLY_CITY.id}/${NEWS_ONLY_CITY.voices.news.issues_published[0]}/`,
+      ...NEWS_ONLY_CITY.voices.news.issues_with_data.filter((i) => !NEWS_ONLY_CITY.voices.news.issues_published.includes(i)).slice(0, 1).map((i) => `/${NEWS_ONLY_CITY.id}/${i}/`),
+    ]
+  : [];
 
 type Probe = { __contexts: string[]; __painted: number; __glAt: number };
 
@@ -156,7 +195,7 @@ for (const path of PAGES) {
 
 for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
   test.describe(`${path} score`, () => {
-    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }) => {
+    test('one graphic: a stave for every issue with a line, on one time axis, no cards', async ({ page }, info) => {
       await page.goto(path);
       const score = page.locator('.score--open');
       await expect(score).toHaveCount(1);
@@ -167,9 +206,26 @@ for (const path of [...CITY_PAGES, ...OFFICIAL_ONLY]) {
       await expect(page.getByText('No figures here yet')).toHaveCount(0);
       await expect(page.locator('.key__rest a')).toHaveCount(9 - staves);
       await expect(page.locator('.card, [data-flip]')).toHaveCount(0);
-      // Every stave's field starts and ends at the same x: one shared axis.
-      const edges = await score.locator('.stave__field').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
-      expect(new Set(edges.map((e) => e.join())).size).toBe(1);
+      // Every row's field starts and ends at the same x: one shared axis. The open staves share one
+      // axis too. On a desktop it is the rows' own; on a phone the open chart runs from the gutter to
+      // the rows' right edge, so it carries its own first and last year.
+      const edges = (sel: string) => score.locator(sel).evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }));
+      const rows = await edges('.stave__plot .stave__field');
+      const open = await edges('.stave__open .stave__field');
+      expect(rows).toHaveLength(staves);
+      expect(open).toHaveLength(staves);
+      expect(new Set(rows.map((e) => e.join())).size).toBe(1);
+      expect(new Set(open.map((e) => e.join())).size).toBe(1);
+      if (info.project.name === 'phone') {
+        expect(open[0]![1]).toBe(rows[0]![1]);
+        expect(open[0]![0]).toBeLessThan(rows[0]![0]);
+        const years = score.locator('.stave__years').first();
+        await expect(years.locator('span')).toHaveCount(2);
+        expect(await years.evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+      } else {
+        expect(open[0]!.join()).toBe(rows[0]!.join());
+        expect(await score.locator('.stave__years').first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
+      }
     });
 
     test('no WebGL on a plain load', async ({ page }) => {
@@ -215,8 +271,8 @@ for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/new-york/', { waitUntil: 'networkidle' });
     const staves = page.locator('.score--open .stave');
-    await expect(staves).toHaveCount(9);
-    for (let i = 0; i < 9; i++) {
+    await expect(staves).toHaveCount(STAVES['/new-york/']);
+    for (let i = 0; i < STAVES['/new-york/']; i++) {
       // Go to the stave as its row does: its words come to rest under its own row.
       const at = await staves.nth(i).evaluate(async (stave) => {
         stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -243,7 +299,7 @@ for (const [w, h] of [[1440, 700], [1366, 657], [1100, 600]] as const) {
   });
 }
 
-// A phone, at the heights its browser leaves the page with the bars showing. Nine rows and an
+// A phone, at the heights its browser leaves the page with the bars showing. Nine rows (eight once the gates are frozen) and an
 // opening that holds a chart and its words are a lot for 660 px, so the rows thin and the chart
 // gives up height: every row keeps its name, and the stave being read is whole at one scroll position.
 for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) {
@@ -252,8 +308,8 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/new-york/', { waitUntil: 'networkidle' });
     const staves = page.locator('.score--open .stave');
-    await expect(staves).toHaveCount(9);
-    for (let i = 0; i < 9; i++) {
+    await expect(staves).toHaveCount(STAVES['/new-york/']);
+    for (let i = 0; i < STAVES['/new-york/']; i++) {
       const at = await staves.nth(i).evaluate(async (stave) => {
         stave.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
@@ -280,7 +336,7 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
       expect(at.chart.height, `${at.id}: the chart keeps a height worth reading`).toBeGreaterThanOrEqual(80);
       expect(at.words.top, `${at.id}: the words start under the chart`).toBeGreaterThanOrEqual(at.chart.bottom - 1);
       expect(at.words.bottom, `${at.id}: the last note is above the rows held at the foot`).toBeLessThanOrEqual(at.foot + 1);
-      // The nine rows are all on the screen, none thinner than 13 px, each name inside its own row
+      // The rows are all on the screen, none thinner than 13 px, each name inside its own row
       // and clear of the one before.
       at.rows.forEach((row, k) => {
         expect(row.plot.top, `${at.id}: row ${k + 1} is on the screen`).toBeGreaterThanOrEqual(0);
@@ -292,6 +348,116 @@ for (const [w, h] of [[390, 660], [360, 672], [412, 700], [390, 745]] as const) 
     }
   });
 }
+
+// On a phone the open stave is wider than the rows (it runs from the gutter), so a finger on it is
+// read against its own width: its middle is the middle of the time axis, not a third of the way.
+test('/new-york/ on a phone: a finger on the open stave reads the month under it on that stave', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'the open stave is wider than the rows on a phone');
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const stave = page.locator('.score--open .stave').nth(1);
+  await stave.evaluate(async (el) => {
+    el.querySelector('.stave__reading')!.scrollIntoView({ behavior: 'instant', block: 'start' });
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  const open = (await stave.locator('.stave__open .stave__field').boundingBox())!;
+  const row = (await stave.locator('.stave__plot .stave__field').boundingBox())!;
+  expect(open.x).toBeLessThan(row.x - 20);
+  const play = () => page.locator('[style*="--play"]').first().evaluate((el) => Number((el as HTMLElement).style.getPropertyValue('--play')));
+  for (const at of [0.5, 0.1, 0.9]) {
+    await page.touchscreen.tap(open.x + open.width * at, open.y + open.height / 2);
+    expect(Math.abs((await play()) - at), `a finger ${at * 100}% along the open stave`).toBeLessThan(0.02);
+  }
+});
+
+// A finger on the score is most often a scroll on its way past. A swipe that scrolls picks no month,
+// a tap on a row opens its stave with no month, and only a sideways drag (or a tap on the open stave)
+// picks one. Real swipes come through Chromium's own touch events.
+// Break pass of the design review's fixes. A row is 13 px tall, less than a finger: Chromium moves a
+// touch to the row below (touch adjustment), so a tap on Environment opened Health. The row under
+// the middle of the touch is the one opened, with the gates open or frozen.
+test('/new-york/ on a phone: a tap on a row opens that row\'s stave, not the one below it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'a finger on a phone');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const n = await page.locator('.score--open .stave').count();
+  const wrong: string[] = [];
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(() => document.querySelectorAll('.stave__reading')[2]!.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    await page.waitForTimeout(400);
+    const stave = page.locator('.score--open .stave').nth(i);
+    const box = (await stave.locator('.stave__plot').boundingBox())!;
+    if (box.y < 0 || box.y + box.height > 659) continue;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    // Wait for the page to stop moving, then read which stave is open.
+    let last = -1;
+    await expect.poll(async () => { const y = await page.evaluate(() => scrollY); const same = y === last; last = y; return same; }, { intervals: [250] }).toBe(true);
+    const active = await page.locator('.score--open .stave').evaluateAll((els) => els.findIndex((el) => el.classList.contains('is-active')));
+    if (active !== i) wrong.push(`row ${i} (${await stave.getAttribute('data-stave')}) opened stave ${active}`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('/new-york/ on a phone: a swipe that scrolls picks no month; a sideways drag on the open stave does', async ({ page, browserName }, info) => {
+  test.skip(info.project.name !== 'phone' || browserName !== 'chromium', 'real touch swipes come through Chromium only');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.goto('/new-york/', { waitUntil: 'networkidle' });
+  const cdp = await page.context().newCDPSession(page);
+  const picked = () => page.evaluate(() => { const c = document.querySelector<HTMLElement>('.score__chip'); return c && !c.hidden ? c.textContent!.trim() : ''; });
+  const land = async () => {
+    await page.evaluate(() => { const r = document.querySelectorAll('.stave__reading')[2]; r.scrollIntoView({ behavior: 'instant', block: 'start' }); });
+    await page.waitForTimeout(500);
+  };
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: y! }] });
+  const tried: string[] = [];
+  for (const fy of [0.95, 0.85, 0.7, 0.55, 0.4]) {
+    for (const fx of [0.2, 0.8]) {
+      await land();
+      const x = Math.round(393 * fx);
+      const y = Math.round(659 * fy);
+      const on = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el?.closest('.stave__plot') ? 'row' : el?.closest('.stave__open') ? 'open' : ''; }, [x, y]);
+      if (!on) continue;
+      tried.push(on);
+      const top = await page.evaluate(() => scrollY);
+      await touch('touchStart', x, y);
+      for (let k = 1; k <= 10; k++) {
+        await touch('touchMove', x + k * 0.4, Math.max(1, y - 20 * k));
+        await page.waitForTimeout(16);
+      }
+      await touch('touchEnd');
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => scrollY), `the swipe from ${fx},${fy} scrolled`).toBeGreaterThan(top);
+      expect(await picked(), `a swipe from ${fx},${fy} on the ${on} picked a month`).toBe('');
+    }
+  }
+  expect(tried).toContain('row');
+  expect(tried).toContain('open');
+  // A sideways drag along the open stave reads the months under the finger.
+  await land();
+  await page.waitForTimeout(500);
+  const open = (await page.locator('.score--open .stave').nth(2).locator('.stave__open .stave__field').boundingBox())!;
+  const cy = open.y + open.height / 2;
+  const x0 = open.x + open.width * 0.3;
+  expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('.stave__open')), [x0, cy])).toBe(true);
+  await touch('touchStart', x0, cy);
+  for (let k = 1; k <= 8; k++) {
+    await touch('touchMove', x0 + open.width * k * 0.05, cy);
+    await page.waitForTimeout(16);
+  }
+  expect(await picked()).not.toBe('');
+  await touch('touchEnd');
+  expect(await picked()).not.toBe('');
+  // A tap on a row opens its stave, and picks no month.
+  await page.reload({ waitUntil: 'networkidle' });
+  await land();
+  const row = page.locator('.score--open .stave').nth(6).locator('.stave__plot');
+  const box = (await row.boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width * 0.5, box.y + box.height / 2);
+  await expect(page.locator('.score--open .stave').nth(6)).toHaveClass(/is-active/);
+  expect(await picked()).toBe('');
+});
 
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
@@ -315,9 +481,10 @@ test.describe('official figures only', () => {
   });
 
   test('a city with no line to draw says so, shows no empty chart, and lists the figures collected', async ({ page }) => {
+    test.skip(!NO_LINE, NO_LINE_WHY);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(NO_LINE, { waitUntil: 'networkidle' });
+    await page.goto(NO_LINE!, { waitUntil: 'networkidle' });
     await expect(page.locator('h1')).toBeVisible();
     expect(await text(page, '.cityhead__what')).toMatch(/^No line to draw yet\. The newest official figure here is from \d{4}, before this score begins\.$/);
     await expect(page.locator('.score--open')).toHaveCount(0);
@@ -327,7 +494,7 @@ test.describe('official figures only', () => {
     expect(await sofar.locator('.sofar__item').count()).toBeGreaterThanOrEqual(1);
     // Every figure listed goes to its issue page and is traced.
     for (const item of await sofar.locator('.sofar__item').all()) {
-      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', /^\/ankara\/[a-z_]+\/$/);
+      await expect(item.locator('.sofar__title a')).toHaveAttribute('href', new RegExp(`^${NO_LINE}[a-z_]+/$`));
       expect(await item.locator('.reading [data-trace]').count()).toBeGreaterThanOrEqual(1);
     }
     await page.locator('.cityhead__down').click();
@@ -336,7 +503,7 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with a yearly line alone: its own years, a year under every point, no talk of other voices', async ({ page }) => {
-    await page.goto('/paris/safety/', { waitUntil: 'networkidle' });
+    await page.goto(PARIS_YEARLY, { waitUntil: 'networkidle' });
     // The line across the head runs over its own years, with a point for each figure.
     const xs = await page.locator('.ihead__notes .note').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
     expect(xs.length).toBeGreaterThanOrEqual(2);
@@ -352,7 +519,13 @@ test.describe('official figures only', () => {
     expect(await text(page, '.chart__note')).toMatch(/^Each point is one year.s figure\./);
     const words = await text(page, 'main');
     expect(words).not.toMatch(/move together|twelve months|voices over time/i);
-    expect(words).toContain('No news or search figures for this city yet.');
+    // What the page says of news follows the data: where the city's news was collected and too
+    // little of it was about the city, it says that once; otherwise that there is none yet.
+    const about = CITIES.find((c) => c.id === 'paris')?.voices.news.gate?.checks.find((k) => k.id === 'about_city');
+    const failed = !!about && !about.passes && typeof about.measured === 'number';
+    expect(words).toContain(failed ? 'News is not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens.' : 'No news or search figures for this city yet.');
+    // What it says of search is a paragraph of its own, not the tail of the one about news.
+    if (failed) expect((await page.locator('main p').allTextContents()).map((t) => t.trim())).toContain('No search figures for this city yet.');
   });
 
   test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
@@ -366,7 +539,8 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
-    await page.goto('/ankara/safety/', { waitUntil: 'networkidle' });
+    test.skip(!TOO_OLD_PAGES.length, TOO_OLD_WHY);
+    await page.goto(TOO_OLD_PAGES.includes('/gaziantep/safety/') ? '/gaziantep/safety/' : TOO_OLD_PAGES[0], { waitUntil: 'networkidle' });
     await expect(page.locator('#chart-h')).toHaveText('Every figure collected');
     await expect(page.locator('.chart')).toHaveCount(0);
     await expect(page.locator('.ihead__line')).toHaveCount(0);
@@ -375,6 +549,29 @@ test.describe('official figures only', () => {
     await expect(table.locator('thead th').first()).toHaveText('Year');
     expect(await table.locator('tbody tr').count()).toBeGreaterThanOrEqual(1);
     expect(await table.locator('tbody [data-trace]').count()).toBeGreaterThanOrEqual(1);
+  });
+
+  // Found by running the accessibility checker over every page (the audit's second run, 2026-12-10):
+  // a table taller than its box scrolls inside it, and Safari gives a box that scrolls no focus by
+  // itself. On the 57 issue pages that open on such a table, the rows below the box's edge could
+  // not be reached without a pointer.
+  // In preview the page is Berlin's environment, which opens on its table. Once the gates are
+  // frozen no page opens on a table (its figures would be too old to pass), so the same box is
+  // opened on a drawn page with a long monthly table: the box and its keyboard reach are the same.
+  test('a table taller than its box is reached and moved with the keyboard', async ({ page }) => {
+    const opensOnTable = TOO_OLD_PAGES.includes('/berlin/environment/');
+    await page.goto(opensOnTable ? '/berlin/environment/' : '/new-york/safety/', { waitUntil: 'networkidle' });
+    if (!opensOnTable) await page.locator('details.table summary').first().click();
+    const box = page.getByRole('region', { name: 'The numbers as a table' });
+    await expect(box).toBeVisible();
+    expect(await box.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeGreaterThan(40);
+    await expect(box).toHaveAttribute('tabindex', '0');
+    await box.focus();
+    expect(await box.evaluate((el) => document.activeElement === el)).toBe(true);
+    // The key is held as long as a finger holds one. Safari's engine on a Mac moves a box for as long
+    // as an arrow key is down, so a press of no length at all moves nothing there, not even the page.
+    await page.keyboard.press('ArrowDown', { delay: 150 });
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   });
 });
 
@@ -665,6 +862,18 @@ test.describe('/ the globe', () => {
     await expect(first).toContainText('No page yet, and none nearby');
   });
 
+  // Break pass of the phone revision: letters NFD leaves whole (ł, ı) are found by the plain letters
+  // people type for them, as in the footer's find field.
+  test('search finds a name typed in plain letters', async ({ page }) => {
+    await page.goto('/');
+    const input = page.locator('#earth-find');
+    const first = page.locator('#earth-hits [role="option"]').first();
+    for (const [typed, name] of [['lodz', 'Łódź'], ['wroclaw', 'Wrocław'], ['diyarbakir', 'Diyarbakır']] as const) {
+      await input.fill(typed);
+      await expect(first).toContainText(name, { timeout: 15000 });
+    }
+  });
+
   test('keyboard: the arrow keys step from city to city, the lines never let go, and Enter opens the tied city', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
@@ -803,7 +1012,7 @@ test.describe('/ the globe', () => {
     const still = await page.evaluate(() => {
       const ends = [...document.querySelectorAll('[data-tie]')].map((p) => (p.getAttribute('d') ?? '').trim().split(/[ C]/).slice(-2).map(Number));
       const t = document.querySelector('[data-earth-tag]')!.getBoundingClientRect();
-      const words = document.querySelector('.earth__say')!.getBoundingClientRect();
+      const words = document.querySelector('.earth__key')!.getBoundingClientRect();
       return { ends, tag: [t.left, t.top, t.right, t.bottom], words: [words.left, words.top, words.right, words.bottom], w: innerWidth, h: innerHeight };
     });
     expect(still.ends.length).toBe(3);
@@ -953,7 +1162,11 @@ test.describe('/ the globe', () => {
   // this check it stayed black until the page was loaded again (the audit of 2026-12-09).
   test('the Earth is drawn again after the browser takes its graphics memory away and gives it back', async ({ page }) => {
     await page.addInitScript(() => {
-      // After each draw to the screen: how many points of the picture are lit. The most seen is kept.
+      // After each draw to the screen: the share of the picture that is lit. The most seen is kept.
+      // A share and not a count: a machine that cannot hold the frame rate is given a smaller picture
+      // (quality in front.ts), and a count falls with it. On a machine that draws in software the
+      // picture had shrunk twice before the context was taken, and the count that came back was
+      // 37% of the first one with every light in place (the audit's second run, 2026-12-10).
       const lit = { most: 0, px: new Uint8Array(0) };
       (window as unknown as { ochLit: typeof lit }).ochLit = lit;
       for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
@@ -967,7 +1180,7 @@ test.describe('/ the globe', () => {
           this.readPixels(0, 0, this.drawingBufferWidth, this.drawingBufferHeight, this.RGBA, this.UNSIGNED_BYTE, lit.px);
           let n = 0;
           for (let i = 0; i < size; i += 16) if (lit.px[i] > 90 || lit.px[i + 1] > 90 || lit.px[i + 2] > 90) n++;
-          lit.most = Math.max(lit.most, n);
+          lit.most = Math.max(lit.most, n / (size / 16));
         };
       }
     });
@@ -976,7 +1189,7 @@ test.describe('/ the globe', () => {
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     await page.waitForTimeout(3000);
     const before = await most();
-    expect(before, 'lit points of the Earth as the page opens').toBeGreaterThan(50);
+    expect(before, 'lit share of the picture as the page opens').toBeGreaterThan(0.005);
     const lost = await page.evaluate(async () => {
       const gl = document.querySelector<HTMLCanvasElement>('[data-earth-canvas]')!.getContext('webgl')!;
       const ext = gl.getExtension('WEBGL_lose_context');
@@ -990,7 +1203,7 @@ test.describe('/ the globe', () => {
     });
     test.skip(lost === null, 'this browser cannot be asked to give up a context');
     expect(lost, 'the context was taken away').toBe(true);
-    await expect.poll(most, { message: 'lit points of the Earth once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
+    await expect.poll(most, { message: 'lit share of the picture once the context is back', timeout: 20000 }).toBeGreaterThan(before * 0.6);
   });
 });
 
@@ -1089,7 +1302,7 @@ const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [
 
 // The reviewer's sizes for the pages at scale add a short phone and the preview frame's shapes.
 const MORE_WINDOWS: [number, number][] = [[390, 660], [1100, 600], [1440, 700]];
-for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/', ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
+for (const path of ['/', '/new-york/', '/paris/', ...(NO_LINE ? [NO_LINE] : []), '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
   const extra = PAGES.slice(0, DOORS.length + CITY_PAGES.length + OFFICIAL_ONLY.length).includes(path) || path === NO_LINE || path === '/new-york/housing/' ? [] : MORE_WINDOWS;
   for (const size of [...WINDOWS, ...extra]) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
@@ -1103,6 +1316,71 @@ for (const path of ['/', '/new-york/', '/paris/', NO_LINE, '/new-york/housing/',
     });
   }
 }
+
+// An issue page whose official series could not be collected, and that draws no voice, is the plain
+// page every other page with nothing shown is: the issue's name, one paragraph that says why each
+// voice is not shown, one link, and the first screen to itself. /london/health/ kept the full head,
+// "Attention" and two label-and-sentence pairs: seven blocks on a phone (design rescore for launch,
+// 2026-12-13). The pages are read from the data: an official file whose series holds no figure.
+const ISSUE_NAMES: Record<string, string> = Object.fromEntries(
+  (JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues as { id: string; name: string }[]).map((i) => [i.id, i.name]),
+);
+const UNCOLLECTED: { path: string; issue: string; attention: ('news' | 'search')[] }[] = CITIES.filter(listed).flatMap((c) =>
+  Object.keys(ISSUE_NAMES)
+    .filter((i) => {
+      const f = officialFile(c.id, i);
+      return !!f && !f.components.some((k) => k.values.length);
+    })
+    .map((i) => ({ path: `/${c.id}/${i}/`, issue: i, attention: (['news', 'search'] as const).filter((k) => c.voices[k].issues_with_data.includes(i)) })),
+);
+test.describe('an issue page whose official series could not be collected', () => {
+  test('draws nothing, so it is the plain page: its name, one paragraph with every cause, one link', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    let checked = 0;
+    for (const u of UNCOLLECTED) {
+      const html = await (await request.get(u.path)).text();
+      // A page that draws a voice has a line in its head and is not in this state.
+      if (html.includes('data-ihead-line')) continue;
+      checked++;
+      const head = /<header class="([^"]*)"[^>]*data-ihead[^>]*>(.*?)<\/header>/s.exec(html)!;
+      expect(head[1], u.path).toContain('ihead--bare');
+      const says = /<div class="ihead__says"[^>]*>(.*?)<span id="opened"/s.exec(head[2])![1];
+      const words = (t: string) => t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      expect(words(/<h1[^>]*>(.*?)<\/h1>/s.exec(head[2])![1]), u.path).toBe(ISSUE_NAMES[u.issue]);
+      expect(says.match(/<p\b/g)?.length, u.path).toBe(1);
+      expect(says.match(/<a\b/g)?.length, u.path).toBe(1);
+      expect(says, u.path).not.toContain('data-turn-go');
+      const text = words(says);
+      expect(text, u.path).toMatch(/could not be collected/);
+      if (u.attention.includes('news')) expect(text, u.path).toMatch(/\bnews\b/i);
+      if (u.attention.includes('search')) expect(text, u.path).toMatch(/\bsearch/i);
+      // A search hidden because its figures cover a wider area names that area, as the city's
+      // other pages do ("cover England, which is wider than the city"): a named area can be checked.
+      if (u.attention.includes('search')) {
+        const s = JSON.parse(readFileSync(new URL(`../../data/search/${u.path.split('/')[1]}.json`, import.meta.url), 'utf8')) as { area?: { name: string }; gate: { checks: { id: string; passes: boolean }[] } };
+        if (s.gate.checks.some((k) => k.id === 'area' && !k.passes)) expect(says.replace(/<\/?span[^>]*>/g, ''), u.path).toContain(`cover ${s.area!.name}, which is wider than the city`);
+      }
+      expect(html, u.path).not.toContain('id="att-h"');
+      expect(html, u.path).not.toContain('id="src-h"');
+    }
+    test.skip(!checked, 'no page is in this state: every official series that could not be collected has a voice drawn beside it');
+  });
+
+  for (const [w, h] of [[390, 660], [320, 568]] as const) {
+    test(`first screen at ${w} by ${h}: five blocks of text or fewer`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'the sizes are set here');
+      const paths = UNCOLLECTED.map((u) => u.path);
+      test.skip(!paths.length, 'every official series was collected');
+      await page.setViewportSize({ width: w, height: h });
+      for (const path of paths) {
+        await page.goto(path, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(1500);
+        const blocks = await firstScreen(page);
+        expect(blocks.length, `${path}: ${blocks.join(' | ')}`).toBeLessThanOrEqual(5);
+      }
+    });
+  }
+});
 
 // The opening view is chosen, not found: wherever the visitor is, the label names a city whose page
 // has all three voices, it stands clear of the headline and inside the window, and the lines reach it.
@@ -1153,6 +1431,57 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
   });
 }
 
+// A phone held sideways: wider than it is tall, and far shorter than the height the Earth is given
+// elsewhere. At that height the key and the search field began below the first screen, and the page
+// opened on the Earth alone (the audit's second run, 2026-12-10). Both layouts are held to it, the
+// wide one (844 by 390) and the phone's own in a window as short as a small phone gives with the
+// browser's bar showing (667 by 331), from each of the three cities the page opens on.
+for (const [w, h] of [[844, 390], [667, 331]] as const) {
+  for (const zone of ['America/New_York', 'Europe/London', 'Asia/Hong_Kong']) {
+    test.describe(`/ on a phone held sideways, ${w} by ${h}, from ${zone}`, () => {
+      test.use({ timezoneId: zone });
+      test('the key and the search field are on the first screen, and the label is clear of the masthead and the words', async ({ page }, info) => {
+        test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/', { waitUntil: 'networkidle' });
+        await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+        const tag = page.locator('[data-earth-tag]');
+        await expect(tag).toHaveClass(/is-on/, { timeout: 10000 });
+        expect(['/new-york/', '/london/', '/hong-kong/']).toContain(await tag.getAttribute('href'));
+        await page.waitForTimeout(2500);
+        const seen = await page.evaluate(() => {
+          type Box = { l: number; t: number; r: number; b: number };
+          const box = (el: Element): Box => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+          };
+          const all = (q: string): Box[] => [...document.querySelectorAll<HTMLElement>(q)].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden').map(box);
+          const t = box(document.querySelector('[data-earth-tag]')!);
+          const over = (rs: Box[]): boolean => rs.some((r) => t.l < r.r && t.r > r.l && t.t < r.b && t.b > r.t);
+          return {
+            tag: t,
+            key: box(document.querySelector('.earth__key')!),
+            field: box(document.querySelector('.earth__in--find')!),
+            mastBottom: document.querySelector('.mast')!.getBoundingClientRect().bottom,
+            overMast: over(all('.mast__name, .mast__nav a, .mast__menu')),
+            overWords: over(all('.earth__line, .earth__in--find')),
+          };
+        });
+        // The key begins under the masthead and the search field ends inside the window.
+        expect(seen.key.t).toBeGreaterThanOrEqual(seen.mastBottom);
+        expect(seen.field.b).toBeLessThanOrEqual(h);
+        // The label is inside the window, and on nothing in the masthead or the words.
+        expect(seen.tag.l).toBeGreaterThanOrEqual(8);
+        expect(seen.tag.r).toBeLessThanOrEqual(w - 8);
+        expect(seen.tag.t).toBeGreaterThanOrEqual(56);
+        expect(seen.tag.b).toBeLessThanOrEqual(h - 8);
+        expect(seen.overMast).toBe(false);
+        expect(seen.overWords).toBe(false);
+      });
+    });
+  }
+}
+
 // ---------------------------------------------------------------------------------------------
 // A page that arrives in pieces
 
@@ -1189,9 +1518,21 @@ test.describe('a page that arrives in pieces', () => {
         const w = window as unknown as Paints;
         const markers = document.querySelectorAll('#opened');
         const opening = markers[0]?.parentElement;
+        // The words in a form field (the front door's "your city") sit in the browser's own closed
+        // shadow tree, so when they are the largest thing the entry names no element. Such an entry
+        // is the opening's only if every field showing on the first screen is in the opening.
+        const fields = [...document.querySelectorAll<HTMLElement>('input, textarea, select')].filter((f) => {
+          const r = f.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && getComputedStyle(f).visibility !== 'hidden';
+        });
+        const fieldIsOpening = fields.length > 0 && fields.every((f) => !!opening?.contains(f));
         return {
           first: w.__first,
-          largest: w.__largest.map((l) => ({ at: l.at, inside: !!l.el && !!opening?.contains(l.el), text: (l.el?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) })),
+          largest: w.__largest.map((l) => ({
+            at: l.at,
+            inside: l.el ? !!opening?.contains(l.el) : fieldIsOpening,
+            text: l.el ? (l.el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) : '(the words in a form field)',
+          })),
           waitsFor: document.querySelector('head > link[rel="expect"][blocking="render"]')?.getAttribute('href'),
           markers: markers.length,
           // The marker closes the opening block: nothing the visitor sees comes after it in there.
@@ -1239,9 +1580,10 @@ test.describe('shell', () => {
     ['/new-york/housing/', 'nav.crumbs a', '/new-york/'],
     ['/new-york/', 'a.mast__home', '/'],
     ['/paris/', '.key__rest a', /^\/paris\/[a-z_]+\/$/],
-    ['/ankara/', '.sofar__title a', /^\/ankara\/[a-z_]+\/$/],
+    ['/gaziantep/', '.sofar__title a', /^\/gaziantep\/[a-z_]+\/$/],
   ] as const) {
     test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
+      test.skip(from === '/gaziantep/' && NO_LINE !== '/gaziantep/', NO_LINE_WHY);
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message}`));
       page.on('console', (m) => m.type() === 'error' && errors.push(`${new URL(page.url()).pathname}: ${m.text()}`));
@@ -1251,6 +1593,12 @@ test.describe('shell', () => {
       await page.goto(from, { waitUntil: 'load' });
       await page.waitForTimeout(1200);
       const a = page.locator(link).first();
+      // On a phone the footer's city list is folded under "Show every city".
+      if (link.startsWith('footer') && !(await a.isVisible())) {
+        const all = page.locator('[data-cities-all]');
+        await all.scrollIntoViewIfNeeded();
+        await all.click();
+      }
       await a.scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);
       await a.click();
@@ -1277,6 +1625,354 @@ test.describe('shell', () => {
     expect(await page.locator('#cities a[href$="/"]').count()).toBeGreaterThanOrEqual(CITY_COUNT);
     await page.keyboard.press('Escape');
     await expect(folded ? menu : opener).toBeFocused();
+  });
+
+  // On a phone the footer's city index is folded under a find field: 131 rows in the large serif
+  // were six screens at the foot of every page.
+  test('on a phone the footer folds the city index under a find field, and unfolds it in place', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    await page.goto('/new-york/housing/');
+    const foot = page.locator('#cities');
+    const list = page.locator('#cities-list');
+    const all = page.locator('[data-cities-all]');
+    await all.scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-cities-q]')).toBeVisible();
+    await expect(list).toBeHidden();
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    // Folded, the whole footer is under two screens.
+    const tall = await page.locator('footer').evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    expect(tall).toBeLessThan(2);
+    await all.click();
+    await expect(all).toHaveAttribute('aria-expanded', 'true');
+    await expect(all).toHaveText('Fold the list');
+    await expect(list).toBeVisible();
+    const rows = await list.locator('a').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [Math.round(r.left), r.height]));
+    expect(rows.length).toBeGreaterThanOrEqual(CITY_COUNT);
+    // Two columns of finger-height rows, inside the window.
+    expect(new Set(rows.map((r) => r[0])).size).toBe(2);
+    for (const r of rows) expect(r[1]).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await all.click();
+    await expect(list).toBeHidden();
+    await expect(foot).toBeVisible();
+  });
+
+  test('on a phone the find field narrows the list as you type, says when nothing matches, and Enter opens the first city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/rankings/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    // Two letters find names with a word that starts with them, never a match inside a country.
+    await q.fill('yo');
+    const two = await shown();
+    expect(two).toContain('/new-york/');
+    // The names are read as written in the page, not as drawn (innerText). The list is left
+    // unrendered until it nears the screen (content-visibility in styles/shell.css), and until the
+    // browser has drawn its first frame after the field unfolds it, every name's innerText is ''.
+    // On a busy runner that frame came after this read, and the check failed on an empty name.
+    const found = page.locator('#cities-list li:not([hidden]) .cities__name');
+    const names = await found.allTextContents();
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n.toLowerCase().split(/[\s,.()'’-]+/).some((w) => w.startsWith('yo')), n).toBe(true);
+    await expect(page.locator('#cities-list')).toBeVisible();
+    // And the names found are drawn: this waits for that frame.
+    await expect(found.first()).toHaveText(/\S/, { useInnerText: true });
+    // Accents and case do not matter.
+    await q.fill('NEW Y');
+    expect(await shown()).toContain('/new-york/');
+    await q.fill('zzzq');
+    expect(await shown()).toEqual([]);
+    const none = page.locator('[data-cities-none]');
+    await expect(none).toBeVisible();
+    await expect(none.locator('a')).toHaveAttribute('href', '/find/');
+    await q.fill('');
+    await expect(none).toBeHidden();
+    expect((await shown()).length).toBeGreaterThanOrEqual(CITY_COUNT);
+    await q.fill('new york');
+    await q.press('Enter');
+    await page.waitForURL('**/new-york/');
+    await expect(page.locator('h1')).toBeVisible();
+  });
+
+  test('on a phone without script the find field is hidden and the link unfolds the whole index', async ({ browser, baseURL }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 660 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/about/');
+    await expect(page.locator('[data-cities-q]')).toBeHidden();
+    await expect(page.locator('#cities-list')).toBeHidden();
+    await page.locator('[data-cities-all]').click();
+    await expect(page.locator('#cities-list')).toBeVisible();
+    expect(await page.locator('#cities-list a:visible').count()).toBeGreaterThanOrEqual(CITY_COUNT);
+    // The masthead's links stay inside the window at the narrowest phone.
+    await page.setViewportSize({ width: 320, height: 568 });
+    const right = await page.locator('.mast__nav a').evaluateAll((els) => Math.max(...els.map((el) => el.getBoundingClientRect().right)));
+    expect(right).toBeLessThanOrEqual(320);
+    await context.close();
+  });
+
+  // Break pass of the phone revision: what a visitor really types. A name in plain letters (Lodz,
+  // Wroclaw, Diyarbakir: letters NFD leaves whole), a city's name in its own language (Hong Kong's two
+  // characters), and Enter pressed to finish a word in an input method.
+  const typed = (s: string): string =>
+    s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[łŁ]/g, 'l')
+      .replace(/ı/g, 'i')
+      .replace(/[øØ]/g, 'o')
+      .replace(/[đĐðÐ]/g, 'd')
+      .replace(/ß/g, 'ss')
+      .replace(/[æÆ]/g, 'ae')
+      .replace(/[œŒ]/g, 'oe');
+  test('on a phone the find field finds every city by its name in plain letters and by its name in its own language', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    const all: { id: string; name: string; name_local?: string | null }[] = JSON.parse(readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8')).cities;
+    const missed: string[] = [];
+    for (const c of all.filter((c) => listed(c as never))) {
+      const tries = [typed(c.name), ...(c.name_local && c.name_local !== c.name ? [c.name_local] : [])];
+      for (const t of tries) {
+        await q.fill(t);
+        if (!(await shown()).includes(`/${c.id}/`)) missed.push(`${c.id} as "${t}"`);
+      }
+    }
+    expect(missed).toEqual([]);
+    await expect(page.locator('[data-cities-none]')).toBeHidden();
+  });
+
+  test('on a phone Enter that finishes a word in an input method does not open a city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    await q.fill('hong');
+    await q.evaluate((el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, isComposing: true, bubbles: true, cancelable: true })));
+    await page.waitForTimeout(600);
+    expect(new URL(page.url()).pathname).toBe('/about/');
+    await expect(q).toHaveValue('hong');
+  });
+
+  test('on a phone a page opened at #cities shows the index unfolded, and its link folds it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the index folds on a phone');
+    await page.goto('/about/#cities');
+    const list = page.locator('#cities-list');
+    const all = page.locator('[data-cities-all]');
+    await expect(list).toBeVisible();
+    await expect(all).toHaveAttribute('aria-expanded', 'true');
+    await expect(all).toHaveText('Fold the list');
+    await all.click();
+    await expect(list).toBeHidden();
+    await expect(all).toHaveAttribute('aria-expanded', 'false');
+    await expect(all).toHaveText('Show every city');
+  });
+
+  test('on a phone Escape in the find field over the page clears the field first, and the list it leaves behind is whole', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-cities-open]').first().click();
+    const panel = page.locator('#cities');
+    await expect(panel).toHaveClass(/is-open/);
+    const q = page.locator('[data-cities-q]');
+    await q.fill('par');
+    await expect(page.locator('#cities-list li[data-k]:not([hidden])')).not.toHaveCount(CITY_COUNT);
+    await q.press('Escape');
+    await expect(q).toHaveValue('');
+    await expect(panel).toHaveClass(/is-open/);
+    await expect(page.locator('#cities-list li[data-k]:not([hidden])')).toHaveCount(CITY_COUNT);
+    await q.press('Escape');
+    await expect(panel).not.toHaveClass(/is-open/);
+    await expect(panel).not.toHaveClass(/is-finding/);
+    await expect(page.locator('#cities-list')).toBeHidden();
+    await expect(page.locator('[data-cities-all]')).toBeVisible();
+  });
+
+  test('on a desktop the city index is not folded and has no find field', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a desktop width');
+    await page.goto('/about/');
+    await expect(page.locator('[data-cities-q]')).toBeHidden();
+    await expect(page.locator('[data-cities-all]')).toBeHidden();
+    await page.locator('#cities-list').scrollIntoViewIfNeeded();
+    await expect(page.locator('#cities-list')).toBeVisible();
+  });
+
+  // The words people type for a country find its cities (config/country-words.ts), and the list's
+  // two A to Z runs are named on a phone.
+  test('on a phone the find field knows a country by the words people type, and the list names its two runs', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    const of = (name: string) => (CITIES as unknown as { id: string; country: { name: string } }[]).filter((c) => c.country.name === name && listed(c as never)).map((c) => `/${c.id}/`);
+    await page.goto('/limits/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li[data-k]:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')).sort());
+    for (const [typed, country] of [['turkey', 'Turkiye'], ['uk', 'United Kingdom'], ['usa', 'United States'], ['russia', 'Russian Federation']] as const) {
+      const want = of(country);
+      if (!want.length) continue;
+      await q.fill(typed);
+      const got = await shown();
+      for (const w of want) expect(got, `"${typed}" finds ${w}`).toContain(w);
+    }
+    // While finding, the matches are one list with no run names.
+    await expect(page.locator('#cities-list .cities__group:visible')).toHaveCount(0);
+    await q.fill('');
+    // Focus on the field has already unfolded the list.
+    await expect(page.locator('[data-cities-all]')).toHaveAttribute('aria-expanded', 'true');
+    const groups = page.locator('#cities-list .cities__group');
+    if ((await groups.count()) > 0) {
+      await expect(groups).toHaveCount(2);
+      await expect(groups.first()).toBeVisible();
+      await expect(groups.first()).toHaveText('With news or search');
+      await expect(groups.nth(1)).toHaveText('Official figures only');
+    }
+  });
+
+  // Break pass of the design review's fixes: two letters find a country only by a short name of its
+  // own (UK, US), never by a small word inside a longer one ("of" in "united states of america").
+  test('on a phone two letters find a country by its own short name, not by a word inside a longer name', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    const us = (CITIES as unknown as { id: string; country: { name: string } }[]).filter((c) => c.country.name === 'United States' && listed(c as never)).map((c) => `/${c.id}/`);
+    await page.goto('/limits/');
+    const q = page.locator('[data-cities-q]');
+    await q.scrollIntoViewIfNeeded();
+    const shown = () => page.locator('#cities-list li[data-k]:not([hidden]) a').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    await q.fill('of');
+    expect(await shown()).toEqual([]);
+    await expect(page.locator('[data-cities-none]')).toBeVisible();
+    if (us.length) {
+      await q.fill('us');
+      expect((await shown()).sort()).toEqual(expect.arrayContaining(us));
+    }
+  });
+
+  test('on a phone the footer field rises above where the keyboard opens, and the index over the page brings both columns in together', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the find field is a phone\'s');
+    await page.goto('/about/');
+    const q = page.locator('[data-cities-q]');
+    // The field near the foot of the screen, where a keyboard would cover what it finds.
+    await q.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 20));
+    await q.focus();
+    await page.waitForTimeout(1200);
+    const top = await q.evaluate((el) => el.getBoundingClientRect().top / innerHeight);
+    expect(top).toBeLessThan(0.3);
+    await q.blur();
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-cities-open]').first().click();
+    await expect(page.locator('#cities')).toHaveClass(/is-open/);
+    // Names side by side wait about the same time: their delay follows the row on the screen, not the
+    // place in the list (the second column's names waited for the whole first column).
+    const rows = await page.locator('#cities-list li').evaluateAll((els) => els.filter((el) => el.getClientRects().length && el.getBoundingClientRect().top < innerHeight).map((el) => ({ left: el.getBoundingClientRect().left, wait: parseFloat(getComputedStyle(el).animationDelay) })));
+    const left = Math.min(...rows.map((r) => r.left));
+    const right = rows.filter((r) => r.left > left + 50);
+    expect(right.length).toBeGreaterThan(0);
+    expect(Math.min(...right.map((r) => r.wait))).toBeLessThan(0.3);
+    expect(Math.max(...right.map((r) => r.wait))).toBeLessThanOrEqual(Math.max(...rows.filter((r) => r.left <= left + 50).map((r) => r.wait)) + 0.05);
+  });
+
+  test('on a phone Status keeps its column names in view and its first column in place, with finger-height rows', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/status/');
+    const again = page.locator('.st-table .st-again');
+    expect(await again.count()).toBeGreaterThan(0);
+    await expect(again.first()).toBeVisible();
+    await expect(again.first()).toHaveAttribute('aria-hidden', 'true');
+    // The repeated names are the header's own.
+    const head = await page.locator('.st-table thead th').allInnerTexts();
+    const rep = await again.first().locator('td').allInnerTexts();
+    expect(rep.slice(1)).toEqual(head.slice(1));
+    const corner = page.locator('.st-table thead th').first();
+    const before = (await corner.boundingBox())!.x;
+    await page.locator('.st-scroll').evaluate((el) => (el.scrollLeft = 200));
+    expect(Math.abs((await corner.boundingBox())!.x - before)).toBeLessThan(1);
+    const tall = await page.locator('.st-table tbody th[scope="row"] a').evaluateAll((els) => els.slice(0, 20).map((el) => el.getBoundingClientRect().height));
+    for (const h of tall) expect(h).toBeGreaterThanOrEqual(44);
+  });
+
+  test('on a phone Find starts its list of countries just under the field', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    for (const [w, h] of [[320, 460], [393, 659], [430, 739]] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/find/', { waitUntil: 'networkidle' });
+      const gap = await page.evaluate(() => document.querySelector('.dir__h')!.getBoundingClientRect().top - document.querySelector('[data-find-q]')!.getBoundingClientRect().bottom);
+      expect(gap, `${w} by ${h}`).toBeLessThan(120);
+    }
+  });
+
+  test('on a phone each city on Alignment ends with the way back to the list of cities', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    await page.goto('/alignment/');
+    const back = page.locator('.al-back a');
+    expect(await back.count()).toBe(await page.locator('section.pg-block[id] .al-table').count());
+    await expect(back.first()).toHaveAttribute('href', '#cities-here');
+    await expect(page.locator('#cities-here')).toHaveCount(1);
+    await back.nth(3).scrollIntoViewIfNeeded();
+    expect((await back.nth(3).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await back.nth(3).click();
+    await expect(page.locator('#cities-here')).toBeInViewport();
+  });
+
+  test('on a phone a city page\'s short answers read as one line of words each, and the held name fades what passes under it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'a phone width');
+    for (const path of ['/paris/', '/new-york/']) {
+      await page.goto(path);
+      // Every wrapped line of a link starts at the link's own left edge: the words are not split
+      // into columns.
+      const split = await page.locator('.colophon__links a').evaluateAll((els) =>
+        els.flatMap((a) => {
+          const left = a.getBoundingClientRect().left;
+          const r = document.createRange();
+          r.selectNodeContents(a);
+          const lines = new Map<number, number>();
+          for (const b of r.getClientRects()) lines.set(Math.round(b.top), Math.min(lines.get(Math.round(b.top)) ?? Infinity, b.left));
+          return [...lines.values()].filter((x) => x - left > 2).length ? [a.textContent!.trim().slice(0, 40)] : [];
+        }),
+      );
+      expect(split, path).toEqual([]);
+    }
+    const fade = await page.locator('.score--open .stave__title').first().evaluate((el) => parseFloat(getComputedStyle(el, '::after').height));
+    expect(fade).toBeGreaterThanOrEqual(19.5);
+  });
+
+  test('without script the sound switch is not shown', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(baseURL + '/new-york/');
+    await expect(page.locator('.foot .sound')).toBeHidden();
+    await context.close();
+  });
+
+  // Both states: in preview every city has a page; once the gates are frozen a city with nothing
+  // published has none (the host's 404), and none of the pages left says it has no line to draw.
+  test('a city has a page exactly when it has something to show', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    for (const c of CITIES) {
+      const res = await request.get(`/${c.id}/`);
+      expect(res.status(), c.id).toBe(listed(c) ? 200 : 404);
+      if (FROZEN && listed(c)) expect(await res.text(), c.id).not.toContain('No line to draw yet');
+    }
+  });
+
+  // Once the gates are frozen, nothing left on the site may lead to a city that has no page: no
+  // link on any built page, no entry in the find list, no light on the globe that opens a page,
+  // and no issue page under the city. Every built page is read from the folder the server serves.
+  test('nothing on the site leads to a city that has no page', async ({ request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the files are the same for every window');
+    const gone = CITIES.filter((c) => !listed(c)).map((c) => c.id);
+    test.skip(!gone.length, 'every city has a page while the gates are open');
+    const dist = new URL('../dist/', import.meta.url);
+    const link = new RegExp(`href="/(?:${gone.join('|')})/`);
+    const built = (readdirSync(dist, { recursive: true }) as string[]).filter((f) => f.endsWith('.html'));
+    expect(built.length).toBeGreaterThan(CITY_COUNT);
+    for (const f of built) expect(link.test(readFileSync(new URL(f, dist), 'utf8')), `${f} links to a city with no page`).toBe(false);
+    const find: string[][] = JSON.parse(readFileSync(new URL('find.json', dist), 'utf8'));
+    expect(find.map((row) => row[1]).filter((path) => gone.includes(path.split('/')[0]))).toEqual([]);
+    const lights: { pages: { id: string }[] } = JSON.parse(readFileSync(new URL('globe/lights.json', dist), 'utf8'));
+    expect(lights.pages.map((p) => p.id).sort()).toEqual(CITIES.filter(listed).map((c) => c.id).sort());
+    for (const id of gone) expect((await request.get(`/${id}/safety/`)).status(), `/${id}/safety/`).toBe(404);
   });
 
   test('the sound switch is in the footer and off until asked for', async ({ page }) => {
@@ -1766,7 +2462,8 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Closely together/);
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
-    expect(await text(page, 'main')).toMatch(/news on six issues in Hong Kong, news on six issues in New York and news on four issues and searches on two issues in London\. None could be confirmed\. Two of the fourteen readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
+    // The list of what was tested follows the data: a city whose news passes the gate and has official figures joins it.
+    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues in Hong Kong, news on six issues in New York(,| and) news on four issues and searches on two issues in London((,| and) [^.]+)?\. None could be confirmed\. [A-Z][a-z -]+ of the [a-z -]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });
@@ -1888,7 +2585,16 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
     // What gets counted, that a city figure hides its neighbourhoods, and how late it comes.
     expect(official).toMatch(/never reported|nobody reports/);
     expect(official).toMatch(/neighbourhoods/);
-    await page.goto('/amsterdam/environment/');
+    // A yearly figure for an area wider than the city that comes out more than a month late, the
+    // first on the pages (Amsterdam's environment was the example; once the gates are frozen it is
+    // hidden, and Paris's economy is one such figure that stays).
+    const wide = CITIES.filter(listed).flatMap((c) => officialShown(c).map((i) => `/${c.id}/${i}/`)).find((p) => {
+      const [, c, i] = p.split('/');
+      const o = officialFile(c, i);
+      return o?.area.scope === 'wider' && o.indicator.frequency === 'A' && (o.release_lag_months ?? 0) >= 1.5;
+    });
+    expect(wide, 'a yearly figure for a wider area is on the pages').toBeTruthy();
+    await page.goto(wide!);
     const ams = await page.locator('[data-voice-note="official"]').innerText();
     expect(ams).toMatch(/wider than the city/);
     expect(ams).toMatch(/comes out about \d+ months after the year it covers/);
@@ -2001,5 +2707,32 @@ test.describe('sitemap and share pictures', () => {
     expect(card('rankings--median-rent').title).toBe(await text(page, 'h1'));
     // No picture holds a digit.
     for (const c of cards) expect(`${c.title} ${c.sub ?? ''}`, c.name).not.toMatch(/\d/);
+  });
+});
+
+test.describe('count words', () => {
+  // Second break pass on PR 67 (2026-12-13), from the design reviewer's launch rescore: two murder
+  // question pages said "it was 1 deaths". A count of exactly 1 takes the singular unit on every page.
+  const PLURAL = 'deaths|offenses|offences|accidents|casualties|complaints|crimes|days|households|incidents|notifications|people|weeks|years';
+  const ONE = new RegExp(`(?<![\\d.,])1 (${PLURAL})\\b`);
+  const pages = (dir: URL): URL[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+      d.isDirectory() ? pages(new URL(`${d.name}/`, dir)) : d.name === 'index.html' ? [new URL(d.name, dir)] : [],
+    );
+  const visible = (html: string) =>
+    html
+      .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;|&#160;/g, ' ')
+      .replace(/\s+/g, ' ');
+
+  test('a count of 1 takes the singular unit on every page', () => {
+    const all = pages(new URL('../dist/', import.meta.url));
+    expect(all.length).toBeGreaterThan(1000);
+    const hits = all.flatMap((u) => {
+      const m = visible(readFileSync(u, 'utf8')).match(new RegExp(`.{0,40}${ONE.source}.{0,20}`));
+      return m ? [`${u.pathname.split('/dist/')[1]}: ${m[0]}`] : [];
+    });
+    expect(hits).toEqual([]);
   });
 });

@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from och_pipeline import bq, config, contract
 from och_pipeline.news import build as B
@@ -388,7 +390,21 @@ def test_rate_limit_and_errors():
     with pytest.raises(RateLimited) as e:
         c.complete("s", "u")
     assert e.value.retry_after == 7
-    c, _ = _client("messages", {"error": "x"}, status=500)
+    # An overload ("high demand") is waited out like a rate limit.
+    c, _ = _client("messages", {"error": "overloaded"}, status=503)
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+    # An empty balance stops the run: retrying cannot help.
+    from och_pipeline.news.models import OutOfCredit
+
+    c, _ = _client("chat_completions", {"error": {"code": "insufficient_quota"}}, status=429)
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+    c, _ = _client("generate_content", {"error": {"status": "RESOURCE_EXHAUSTED"}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+    c, _ = _client("messages", {"error": "x"}, status=400)
     with pytest.raises(ModelError):
         c.complete("s", "u")
     with pytest.raises(ModelError):
@@ -632,12 +648,14 @@ def test_extract_page():
 
 
 def test_fetch_falls_back_to_archive():
+    copy = "http://web.archive.org/web/20210102000000/https://x/y"  # only the archive's own
+
     def get(url):
         if "wayback/available" in url:
             return 200, json.dumps(
-                {"archived_snapshots": {"closest": {"available": True, "url": "https://a/x"}}}
+                {"archived_snapshots": {"closest": {"available": True, "url": copy}}}
             )
-        if url == "https://a/x":
+        if url == copy:
             return 200, "<title>Old headline here</title><p>One two three four five six seven</p>"
         return 404, ""
 
@@ -889,7 +907,9 @@ def test_batch_submit_and_collect(tmp_path):
             return 200, json.dumps({"id": "B1", "processing_status": "in_progress"}).encode()
         if url.endswith("/B1"):
             st = "ended" if store.get("done") else "in_progress"
-            return 200, json.dumps({"processing_status": st, "results_url": "https://r/1"}).encode()
+            return 200, json.dumps(
+                {"processing_status": st, "results_url": "https://example.invalid/v1/b/B1/results"}
+            ).encode()
         lines = []
         for r in store["reqs"]:
             n = len(
@@ -1134,3 +1154,1281 @@ def test_precheck_runs_the_count_checks_before_validation():
     pre = run.precheck(items, pan, months, gcfg)
     assert pre["a"]["passes"] and pre["a"]["median_items"] == 4.0
     assert not pre["b"]["passes"] and pre["b"]["min_outlets"] == 1
+
+
+# -- daily limits and stray brackets (coder B, Dec 11) ---------------------------------------------
+def test_daily_limit_429_is_not_a_short_rate_limit():
+    from och_pipeline.news.models import DailyLimit, retry_delay
+
+    body = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "Quota exceeded ... requests per day ... Please retry in 18h1m45.56s.",
+            "details": [{"@type": "x.RetryInfo", "retryDelay": "64905s"}],
+        }
+    }
+    assert retry_delay(body) == 64905
+    assert round(retry_delay({"error": {"message": "Please retry in 18h1m45.5s."}})) == 64906
+    assert retry_delay({"error": {"message": "Please retry in 41.2s."}}) == 41.2
+    assert retry_delay({"error": "x"}) is None
+    c, _ = _client("generate_content", body, status=429)
+    with pytest.raises(DailyLimit) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 64905
+    # A per-minute limit with a short delay is still waited out inside the run.
+    c, _ = _client("generate_content", {"error": {"message": "Please retry in 41.2s."}}, status=429)
+    with pytest.raises(RateLimited):
+        c.complete("s", "u")
+
+
+def test_run_ends_at_daily_limit(tmp_path):
+    from och_pipeline.news.models import DailyLimit
+
+    class Limited(FakeModel):
+        def complete(self, system, text):
+            if self.calls >= 2:
+                self.calls += 1
+                raise DailyLimit(60000)
+            return super().complete(system, text)
+
+    m = Limited()
+    s = coding.run(
+        m,
+        _items(100),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=tmp_path / "l.jsonl",
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    # Two batches coded, then one refused call ends the run: no retries, no failures counted.
+    assert s["labeled"] == 20 and s["failed"] == 0 and m.calls == 3
+    assert s["stopped"] == "daily limit" and s["retry_after_s"] == 60000
+
+
+def test_parse_array_skips_a_stray_bracket():
+    assert coding.parse_array('[note] here: ["1:economy:neutral", "2:housing:negative"]') == [
+        "1:economy:neutral",
+        "2:housing:negative",
+    ]
+    assert coding.parse_array('{"labels": ["1:economy:neutral"]}') == ["1:economy:neutral"]
+    with pytest.raises(ValueError, match="no JSON array in reply"):
+        coding.parse_array("[ 'not json' ]")
+
+
+def test_billing_errors_stop_the_run():
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "error": {
+                    "status": "FAILED_PRECONDITION",
+                    "message": "User location is not supported",
+                }
+            },
+        ),
+        (403, {"error": {"message": "Billing account is not active for this project."}}),
+        (429, {"error": {"message": "Your prepayment credits are depleted."}}),
+    ):
+        c, _ = _client("generate_content", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # The free tier's daily limit says "billing details" but is a quota, not a billing error.
+    c, _ = _client(
+        "generate_content",
+        {"error": {"message": "check your plan and billing details. Please retry in 18h1m4s."}},
+        status=429,
+    )
+    from och_pipeline.news.models import DailyLimit
+
+    with pytest.raises(DailyLimit):
+        c.complete("s", "u")
+
+
+def test_parse_array_skips_junk_after_the_bracket():
+    reply = '[ج\n  "1:not_civic:neutral:yes",\n  "2:education:negative:yes"\n]'
+    assert coding.parse_array(reply) == ["1:not_civic:neutral:yes", "2:education:negative:yes"]
+    assert coding.parse_array('[ñones\n"1:economy:positive:no"]') == ["1:economy:positive:no"]
+
+
+def test_damaged_reply_with_wrong_item_numbers_is_not_written(tmp_path):
+    """A reply that parses but names items outside the batch, or too few of them, is retried
+    instead of written."""
+
+    class Damaged(FakeModel):
+        def complete(self, system, text):
+            from och_pipeline.news.models import Reply
+
+            if self.calls == 0:  # junk bracket, numbers past the batch of 10
+                self.calls += 1
+                return Reply('[ج "11:economy:neutral", "12:housing:neutral"]', 1, 1, "v", "e")
+            return super().complete(system, text)
+
+    out = tmp_path / "l.jsonl"
+    m = Damaged()
+    s = coding.run(
+        m,
+        _items(10),
+        system="s",
+        fmt=coding.fmt_label_item,
+        parse=coding.parse_label,
+        out=out,
+        batch=10,
+        max_usd=100,
+        tag={},
+        workers=1,
+        log=lambda x: None,
+    )
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert m.calls == 2 and s["labeled"] == 10 and len(rows) == 10
+    assert {r["item_id"] for r in rows} == {f"i{k}" for k in range(10)}
+
+
+# -- break pass on the all-cities pull (Dec 12) ----------------------------------------------------
+def _run_kwargs(tmp_path, **more):
+    return {
+        "system": "s",
+        "fmt": coding.fmt_label_item,
+        "parse": coding.parse_label,
+        "out": tmp_path / "l.jsonl",
+        "batch": 10,
+        "max_usd": 100,
+        "tag": {},
+        "workers": 1,
+        "log": lambda x: None,
+        **more,
+    }
+
+
+def test_refused_requests_stop_the_run(tmp_path):
+    """A bad key, a missing permission or an unknown model fails every request the same way.
+    The run stops at the first one instead of retrying and splitting every batch."""
+    from och_pipeline.news.models import OutOfCredit, Refused
+
+    for status, body in (
+        (401, {"error": {"type": "authentication_error", "message": "invalid x-api-key"}}),
+        (403, {"error": {"type": "permission_error", "message": "not allowed"}}),
+        (404, {"error": {"type": "not_found_error", "message": "model: nope"}}),
+    ):
+        c, _ = _client("messages", body, status=status)
+        with pytest.raises(Refused):
+            c.complete("s", "u")
+    # A 403 about billing is still an empty balance, not a refusal.
+    c, _ = _client(
+        "generate_content", {"error": {"message": "Billing account is not active"}}, status=403
+    )
+    with pytest.raises(OutOfCredit):
+        c.complete("s", "u")
+
+    class BadKey(FakeModel):
+        def complete(self, system, text):
+            self.calls += 1
+            raise Refused("HTTP 401: invalid x-api-key")
+
+    m = BadKey()
+    s = coding.run(m, _items(100), **_run_kwargs(tmp_path))
+    assert m.calls == 1 and s["labeled"] == 0 and s["failed"] == 0
+    assert s["stopped"] == "request refused" and not s["stopped_at_budget"]
+
+
+def test_low_credit_and_spend_caps_stop_the_run():
+    """The messages API answers an empty balance with a 400 and a monthly spend cap with a 429
+    that has no retry time. Neither is a rate limit: retrying cannot help."""
+    from och_pipeline.news.models import OutOfCredit
+
+    for status, body in (
+        (
+            400,
+            {
+                "type": "error",
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "Your credit balance is too low to access the API. Please go "
+                    "to Plans & Billing to upgrade or purchase credits.",
+                },
+            },
+        ),
+        (
+            429,
+            {
+                "type": "error",
+                "error": {
+                    "type": "rate_limit_error",
+                    "message": "You have reached your API usage limits: ...",
+                    "details": {"error_code": "enforced_spend_limit_reached"},
+                },
+            },
+        ),
+        (402, {"type": "error", "error": {"type": "billing_error", "message": "payment"}}),
+    ):
+        c, _ = _client("messages", body, status=status)
+        with pytest.raises(OutOfCredit):
+            c.complete("s", "u")
+    # A 400 about the request itself is an ordinary failure: the batch is retried and split.
+    c, _ = _client(
+        "messages",
+        {"error": {"type": "invalid_request_error", "message": "prompt is too long"}},
+        status=400,
+    )
+    with pytest.raises(ModelError) as e:
+        c.complete("s", "u")
+    assert not isinstance(e.value, OutOfCredit)
+
+
+def test_a_long_wait_in_the_retry_after_header_ends_the_run():
+    """Two of the three API shapes give the wait in a header, not in the body."""
+    from och_pipeline.news.models import DailyLimit
+
+    c, _ = _client("messages", {"error": "limit"}, status=429, headers={"retry-after": "64800"})
+    with pytest.raises(DailyLimit) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 64800
+    c, _ = _client("messages", {"error": "limit"}, status=429, headers={"Retry-After": "600"})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 600
+
+
+@pytest.mark.parametrize("value", ["-5", "inf", "nan", "soon", "Wed, 21 Oct 2026 07:28:00 GMT"])
+def test_a_retry_after_that_is_not_a_usable_number_gets_the_default(value):
+    c, _ = _client("messages", {}, status=503, headers={"Retry-After": value})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == 30
+
+
+def test_an_overload_wait_is_capped():
+    from och_pipeline.news.models import MAX_WAIT_S
+
+    c, _ = _client("messages", {}, status=503, headers={"retry-after": "86400"})
+    with pytest.raises(RateLimited) as e:
+        c.complete("s", "u")
+    assert e.value.retry_after == MAX_WAIT_S == 900
+
+
+def test_retry_delay_reads_durations_and_ignores_what_it_cannot_read():
+    from och_pipeline.news.models import retry_delay
+
+    # Half a second is not 500 minutes (which would end the run as a daily limit).
+    assert retry_delay({"error": {"message": "Please retry in 500ms."}}) == 0.5
+    assert round(retry_delay({"error": {"message": "Please retry in 853.146723ms."}}), 3) == 0.853
+    assert retry_delay({"error": {"message": "Please retry in 1h0m0s."}}) == 3600
+    assert retry_delay({"error": {"message": "Please retry in 1.2.3s."}}) is None
+    assert retry_delay({"error": {"details": [{"retryDelay": "..s"}]}}) is None
+
+
+def test_backoff_is_capped_and_not_spent_after_the_last_try(tmp_path):
+    class Busy(FakeModel):
+        slept: list = []
+
+        def sleep(self, s):
+            self.slept.append(s)
+
+        def complete(self, system, text):
+            self.calls += 1
+            raise RateLimited(600)
+
+    m = Busy()
+    m.slept = []
+    s = coding.run(m, _items(10), **_run_kwargs(tmp_path, max_attempts=6))
+    assert m.calls == 6 and s["failed"] == 10 and s["labeled"] == 0
+    # Five waits between six tries, none longer than fifteen minutes (plus the second of slack).
+    assert len(m.slept) == 5 and max(m.slept) <= 901
+
+
+def test_parse_array_survives_deep_nesting():
+    with pytest.raises(ValueError, match="no JSON array in reply"):
+        coding.parse_array("[" * 100_000 + "]")
+
+
+def test_a_reply_that_is_not_an_object_is_a_model_error():
+    c, _ = _client("chat_completions", ["not", "an", "object"])
+    with pytest.raises(ModelError):
+        c.complete("s", "u")
+
+
+def test_stopped_at_budget_is_only_for_the_budget(tmp_path):
+    from och_pipeline.news.models import DailyLimit
+
+    class Limited(FakeModel):
+        def complete(self, system, text):
+            self.calls += 1
+            raise DailyLimit(60000)
+
+    s = coding.run(Limited(), _items(20), **_run_kwargs(tmp_path))
+    assert s["stopped"] == "daily limit" and not s["stopped_at_budget"]
+
+
+# A small working folder for the steps that read one: two outlets, two months, every label.
+import csv as _csv  # noqa: E402
+import gzip as _gzip  # noqa: E402
+import types as _types  # noqa: E402
+
+from och_pipeline.news.textprep import item_id as _item_id  # noqa: E402
+
+_MONTHS = ("2020-01", "2020-02")
+
+
+def _write_gz(path, header, rows):
+    with _gzip.open(path, "wt", encoding="utf-8", newline="") as fh:
+        w = _csv.writer(fh)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def _write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def _write_pull(work, tag, outlets_by_city, *, per_cell, validate):
+    """One pull's working files. ``outlets_by_city``: city -> outlet ids. ``validate``: the
+    cities that get a validation sample, pages and three coders."""
+    sample, labels, cands, pages, monthly = [], [], [], [], []
+    for city, outlets in outlets_by_city.items():
+        for o in outlets:
+            for m in _MONTHS:
+                monthly.append([city, o, m, per_cell * 3, per_cell * 2])
+                for k in range(per_cell):
+                    akey = f"{o}.example/{city}-{m}-{k}"
+                    url = f"https://{o}.example/news/{city}-story-{m}-{k}-about-things"
+                    iid = _item_id(f"{city}|{akey}")
+                    cat = LABELS[k % len(LABELS)]
+                    sample.append([city, o, akey, m, f"{m}-15", url, "eng", ""])
+                    labels.append(
+                        {"item_id": iid, "category": cat, "tone": "neutral", "model_version": "l-1"}
+                    )
+                    if city in validate:
+                        cands.append(
+                            {
+                                "item_id": iid,
+                                "city": city,
+                                "city_name": city.title(),
+                                "outlet": o,
+                                "outlet_name": o.upper(),
+                                "month": m,
+                                "url": url,
+                                "lang": "eng",
+                                "category": cat,
+                                # under 3,000 items, so the language is in the small group
+                                "lang_group": validation.OTHER_LANGUAGE,
+                                "need": 10_000,
+                                "order_in_category": k + 1,
+                            }
+                        )
+                        pages.append(
+                            {
+                                "item_id": iid,
+                                "title": f"A readable title {k}",
+                                "summary": "",
+                                "opening": "x",
+                            }
+                        )
+    _write_gz(
+        work / f"sample_{tag}.csv.gz",
+        ["city", "outlet", "akey", "month", "pdate", "url", "lang", "themes40"],
+        sample,
+    )
+    _write_gz(
+        work / f"monthly_{tag}.csv.gz",
+        ["city", "outlet", "month", "n_pulled", "n_after_filter"],
+        monthly,
+    )
+    _write_jsonl(work / f"labels_{tag}.jsonl", labels)
+    (work / f"sample_{tag}.json").write_text(
+        json.dumps({"cities": sorted(outlets_by_city), "retrieved": "2026-12-07"}), encoding="utf-8"
+    )
+    (work / f"validation_candidates_{tag}.json").write_text(json.dumps(cands), encoding="utf-8")
+    _write_jsonl(work / f"pages_{tag}.jsonl", pages)
+    for role in ("coder_a", "coder_b", "coder_c"):
+        _write_jsonl(
+            work / f"coder_{role}_{tag}.jsonl",
+            [
+                {
+                    "item_id": c["item_id"],
+                    "category": c["category"],
+                    "tone": "neutral",
+                    "about_city": "yes",
+                    "model_version": f"{role}-{tag}-v",
+                }
+                for c in cands
+            ],
+        )
+
+
+def _write_panels(work, outlets_by_city):
+    (work / "panels.json").write_text(
+        json.dumps(
+            {
+                city: [{"id": o, "host": f"{o}.example", "name": o.upper()} for o in outlets]
+                for city, outlets in outlets_by_city.items()
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _args(tag, cities=None):
+    return _types.SimpleNamespace(tag=tag, cities=cities, role="coder_a", max_usd=1.0)
+
+
+@pytest.fixture
+def news_work(tmp_path, monkeypatch):
+    """The test run (three test cities, London with a third outlet) built and kept, then an
+    all-cities run whose panel has lost London's third outlet and whose draw skips the test
+    cities, as on Dec 11."""
+    work, inputs = tmp_path / "work", tmp_path / "inputs"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    monkeypatch.setattr(run, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(publish, "INPUTS", inputs)
+    test_panel = {"hong-kong": ["o1", "o2"], "london": ["o1", "o2", "o3"], "new-york": ["o1", "o2"]}
+    _write_panels(work, test_panel)
+    _write_pull(work, "test", test_panel, per_cell=13, validate=set(test_panel))
+    run.step_score(_args("test"))
+    publish.step_build(_args("test"))
+    inputs.rename(work / "inputs_test")
+    all_panel = {**test_panel, "london": ["o1", "o2"], "lviv": ["o1", "o2"], "tunis": ["o1", "o2"]}
+    _write_panels(work, all_panel)
+    _write_pull(work, "all", all_panel, per_cell=26, validate={"lviv", "tunis"})
+    run.step_score(_args("all"))
+    return _types.SimpleNamespace(work=work, inputs=inputs, all_panel=all_panel)
+
+
+def _kept(inputs):
+    counts = Counter()
+    for r in publish._read_gz(inputs / "counts.csv.gz"):
+        counts[r["city"]] += int(r["n"])
+    return {
+        "counts": counts,
+        "panels": json.loads((inputs / "panels.json").read_text()),
+        "scores": json.loads((inputs / "scores.json").read_text()),
+        "meta": json.loads((inputs / "meta.json").read_text()),
+    }
+
+
+def test_build_carries_the_test_cities_from_the_test_run(news_work):
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    test_scores = json.loads((news_work.work / "scores_test.json").read_text())
+    # London: the test run's items (13 a cell, three outlets), panel and scores.
+    assert k["counts"]["london"] == 13 * 3 * 2 and k["counts"]["lviv"] == 26 * 2 * 2
+    assert [o["id"] for o in k["panels"]["london"]] == ["o1", "o2", "o3"]
+    assert k["scores"]["london"] == test_scores["london"] and set(k["scores"]) == {
+        "hong-kong",
+        "london",
+        "new-york",
+        "lviv",
+        "tunis",
+    }
+    # The total counts the items behind the kept counts, not the pull's.
+    assert k["meta"]["labeling"]["items_labeled"] == sum(k["counts"].values())
+    versions = {c["role"]: c["model_details"]["version"] for c in k["meta"]["coders"]}
+    assert versions["coder_a"] == "coder_a-all-v, coder_a-test-v"
+
+
+def test_build_refuses_a_partial_carry_and_writes_nothing(news_work):
+    """The test run's scores without its kept inputs would pair London's validated scores with
+    counts from items they were not validated on. The build stops before writing a file."""
+    (news_work.work / "inputs_test" / "volume.csv.gz").unlink()
+    with pytest.raises(SystemExit, match="inputs_test"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_build_uses_one_run_for_a_test_city(news_work):
+    """Once the all-cities run has validated a test city itself, everything for that city comes
+    from that run: scores, counts, volume and panel."""
+    _write_pull(
+        news_work.work,
+        "all",
+        news_work.all_panel,
+        per_cell=26,
+        validate={"lviv", "tunis", "london"},
+    )
+    run.step_score(_args("all"))
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    all_scores = json.loads((news_work.work / "scores_all.json").read_text())
+    assert k["scores"]["london"] == all_scores["london"]
+    assert k["counts"]["london"] == 26 * 2 * 2
+    assert [o["id"] for o in k["panels"]["london"]] == ["o1", "o2"]
+    # Hong Kong is still carried whole.
+    assert k["counts"]["hong-kong"] == 13 * 2 * 2
+
+
+def test_build_that_fails_halfway_leaves_the_kept_files_alone(news_work, monkeypatch):
+    publish.step_build(_args("all"))
+    names = sorted(p.name for p in news_work.inputs.iterdir())
+    for name in names:
+        (news_work.inputs / name).write_bytes(b"as it was")
+
+    def boom(*a, **k):
+        raise RuntimeError("report writer broke")
+
+    monkeypatch.setattr(publish, "validation_markdown", boom)
+    with pytest.raises(RuntimeError):
+        publish.step_build(_args("all"))
+    assert sorted(p.name for p in news_work.inputs.iterdir()) == names
+    assert all((news_work.inputs / n).read_bytes() == b"as it was" for n in names)
+
+
+def test_score_with_cities_keeps_the_other_cities_scores(news_work):
+    path = news_work.work / "scores_all.json"
+    before = json.loads(path.read_text())
+    assert set(before) == {"lviv", "tunis"}
+    run.step_score(_args("all", cities=["lviv"]))
+    after = json.loads(path.read_text())
+    assert after == before  # tunis kept, lviv scored again to the same figures
+
+
+def test_score_and_code_refuse_a_city_that_is_not_in_the_sample(news_work, monkeypatch):
+    path = news_work.work / "scores_all.json"
+    before = path.read_text()
+    with pytest.raises(SystemExit, match="Lviv"):
+        run.step_score(_args("all", cities=["Lviv"]))  # ids are lower case
+    assert path.read_text() == before
+    from och_pipeline.news import models
+
+    monkeypatch.setattr(models, "Client", lambda r: pytest.fail("no client for a wrong city"))
+    with pytest.raises(SystemExit, match="genoa"):
+        run.step_code(_args("all", cities=["lviv", "genoa"]))
+
+
+def test_code_logs_the_cost_when_a_run_crashes(news_work, monkeypatch):
+    from och_pipeline.news import models
+
+    class Spent:
+        cfg = {"role": "coder_a", "model": "m"}
+        usage = {"requests": 3, "input_tokens": 900, "output_tokens": 90}
+
+        def cost_usd(self):
+            return 0.42
+
+    def crash(*a, **k):
+        raise RuntimeError("worker died")
+
+    logged = []
+    monkeypatch.setattr(models, "Client", lambda r: Spent())
+    monkeypatch.setattr(coding, "run", crash)
+    monkeypatch.setattr(run, "_log_model_cost", lambda *a: logged.append(a))
+    with pytest.raises(RuntimeError):
+        run.step_code(_args("all"))
+    assert len(logged) == 1 and logged[0][3]["cost_usd"] == 0.42 and logged[0][3]["requests"] == 3
+
+
+def test_code_says_why_it_stopped(news_work, monkeypatch):
+    from och_pipeline.news import models
+
+    class Idle:
+        cfg = {"role": "coder_a", "model": "m"}
+        usage = {"requests": 0, "input_tokens": 0, "output_tokens": 0}
+
+        def cost_usd(self):
+            return 0.0
+
+    monkeypatch.setattr(models, "Client", lambda r: Idle())
+    monkeypatch.setattr(run, "_log_model_cost", lambda *a: None)
+    for why, hint in (
+        ("daily limit", "resets"),
+        ("out of credit", "balance"),
+        ("request refused", "key"),
+    ):
+        monkeypatch.setattr(coding, "run", lambda *a, why=why, **k: {"stopped": why})
+        with pytest.raises(SystemExit, match=hint):
+            run.step_code(_args("all"))
+
+
+def test_score_refuses_a_city_a_coder_has_not_finished(news_work, capsys):
+    """Rows a coder has not coded are dropped from the scoring, so a half-coded city would be
+    scored on half its sample without a word. A city is scored only when all three coders
+    have all of its items (decision of 2026-12-11)."""
+    path = news_work.work / "scores_all.json"
+    before = path.read_text()
+    sample = run._validation_sample("all")
+    tunis = [x["item_id"] for x in sample if x["city"] == "tunis"]
+    coder_c = news_work.work / "coder_coder_c_all.jsonl"
+    rows = run.read_jsonl(coder_c)
+    _write_jsonl(coder_c, [r for r in rows if r["item_id"] not in set(tunis[::2])])
+    with pytest.raises(SystemExit, match=r"tunis.*coder_c"):
+        run.step_score(_args("all", cities=["tunis"]))
+    assert path.read_text() == before
+    # A full scoring run leaves the unfinished city out and says so.
+    run.step_score(_args("all"))
+    assert set(json.loads(path.read_text())) == {"lviv"}
+    assert "tunis" in capsys.readouterr().out
+
+
+def test_a_messages_model_that_refuses_temperature_is_asked_once_more_without_it():
+    calls = []
+
+    def transport(url, headers, body, timeout):
+        calls.append("temperature" in body)
+        if "temperature" in body:
+            return 400, {"error": {"message": "`temperature` is deprecated for this model."}}, {}
+        return 200, {"content": [{"text": "[]"}], "usage": {}, "model": "m-1"}, {}
+
+    c = Client(
+        {**ROLE, "api": "messages", "temperature": 0},
+        transport=transport,
+        key="k",
+        sleep=lambda s: None,
+    )
+    assert c.complete("s", "u").model_version == "m-1"
+    assert calls == [True, False]
+
+
+def test_a_run_killed_mid_write_resumes(tmp_path):
+    """A process killed while writing leaves half a line at the end of the output. The next
+    run drops it and codes that item again, instead of failing to start."""
+    items = _items(30)
+    out = tmp_path / "l.jsonl"
+    done = [{"item_id": it["item_id"], "category": "safety", "tone": "neutral"} for it in items[:2]]
+    out.write_text(
+        "".join(json.dumps(r) + "\n" for r in done) + '{"item_id": "' + items[2]["item_id"],
+        encoding="utf-8",
+    )
+    s = coding.run(FakeModel(), items, **_run_kwargs(tmp_path))
+    assert s["skipped_already_done"] == 2 and s["labeled"] == 28 and s["failed"] == 0
+    rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    assert sorted(r["item_id"] for r in rows) == sorted(it["item_id"] for it in items)
+
+
+# --- Panel review (DECISIONS.md, News, 2026-12-12: wrong-place outlets) ----------------------
+
+
+def _set_about(work, tag, city, outlet, answer):
+    """Every coder answers ``answer`` to "about the city?" for one outlet's items."""
+    cands = json.loads((work / f"validation_candidates_{tag}.json").read_text())
+    ids = {c["item_id"] for c in cands if c["city"] == city and c["outlet"] == outlet}
+    for role in ("coder_a", "coder_b", "coder_c"):
+        path = work / f"coder_{role}_{tag}.jsonl"
+        rows = [json.loads(x) for x in path.read_text().splitlines()]
+        for r in rows:
+            if r["item_id"] in ids:
+                r["about_city"] = answer
+        _write_jsonl(path, rows)
+
+
+def test_score_uses_only_outlets_still_in_the_panel(news_work):
+    """Saint Petersburg's validation sample held two Florida and Virginia papers after they left
+    the panel would have been scored with them. Scores count only current panel outlets."""
+    _set_about(news_work.work, "all", "lviv", "o2", "no")
+    run.step_score(_args("all", cities=["lviv"]))
+    before = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert before["share_about_city"] < 0.9
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    run.step_score(_args("all", cities=["lviv"]))
+    after = json.loads((news_work.work / "scores_all.json").read_text())["lviv"]
+    assert after["share_about_city"] == 1.0
+    assert after["outlets"] == ["o1"]
+
+
+def test_build_holds_a_city_scored_on_outlets_that_left_the_panel(news_work):
+    """A panel change after scoring leaves the city's validation pending: the build keeps no
+    score for it, so its news fails the about-city check until it is scored again."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"] and "tunis" in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert k["counts"]["lviv"] == 26 * 2  # o1 only
+    vol = [r for r in publish._read_gz(news_work.inputs / "volume.csv.gz") if r["city"] == "lviv"]
+    assert {r["outlet"] for r in vol} == {"o1"}
+    audit = [r for r in publish._read_audit() if r["city"] == "lviv"]
+    assert {r["outlet"] for r in audit} <= {"o1"}
+    run.step_score(_args("all", cities=["lviv"]))
+    publish.step_build(_args("all"))
+    assert "lviv" in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_inputs_applies_the_review_to_the_kept_files(news_work):
+    """For the committed files, before the Mac can rescore: drop the excluded outlets and the
+    changed cities' scores, nothing else."""
+    publish.step_build(_args("all"))
+    before = _kept(news_work.inputs)
+    changed = publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    assert changed == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+    assert "lviv" not in k["scores"]
+    assert k["counts"]["lviv"] == 26 * 2 and k["counts"]["tunis"] == before["counts"]["tunis"]
+    assert k["scores"]["tunis"] == before["scores"]["tunis"]
+    assert k["meta"]["labeling"]["items_labeled"] == sum(k["counts"].values())
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == []  # twice: same
+
+
+def _disc_ns(host, city, n_city, countries, area="RS66"):
+    rows = [
+        {"kind": "pair", "host": host, "city": city, "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "any", "host": host, "city": "*", "key": "", "month": m, "n_items": n_city // 2}
+        for m in _MONTHS
+    ]
+    rows += [
+        {"kind": "country", "host": host, "city": "", "key": k, "month": "", "n_items": n}
+        for k, n in countries.items()
+    ]
+    rows.append({"kind": "area", "host": "", "city": city, "key": area, "month": "", "n_items": 1})
+    return rows
+
+
+_RULE = {
+    "home_city_rank": 1,
+    "min_home_share": 0.25,
+    "min_items_present": 20,
+    "min_months_present_share": 0.5,
+    "min_home_country_share": 0.3,
+    "min_home_vs_foreign": 0.3,
+    "max_outlets": 10,
+}
+
+
+def test_panel_flags_a_namesake_paper_the_country_check_lets_in():
+    """tbnweekly.com: 2,979 items GDELT put in Saint Petersburg (Russia), 35% of its places in
+    Russia, so the 30% country check passed it. Outside the city it names Russia 77 times and
+    the United States 7,342 times."""
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    rows += _disc_ns("fontanka.ru", "saint-petersburg", 1000, {"*": 2000, "RS": 1800, "US": 150})
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE)
+    by = {c.host: c for c in cands}
+    assert by["tbnweekly.com"].home_country_share > 0.3  # the old check passes it
+    assert by["tbnweekly.com"].home_vs_foreign < 0.02
+    assert by["fontanka.ru"].home_vs_foreign > 5
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review={}) == [
+        ("saint-petersburg", "tbnweekly.com")
+    ]
+    review = {"saint-petersburg": {"tbnweekly.com": {"decision": "exclude", "why": "namesake"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=review)
+    chosen = panels.select(cands, rule=_RULE)
+    assert [o["host"] for o in chosen["saint-petersburg"]] == ["fontanka.ru"]
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=review) == []
+    keep = {"saint-petersburg": {"tbnweekly.com": {"decision": "keep", "why": "checked"}}}
+    cands = panels.candidates(rows, months=list(_MONTHS), rule=_RULE, review=keep)
+    chosen = panels.select(cands, rule=_RULE)
+    assert panels.unreviewed(chosen, cands, rule=_RULE, review=keep) == []
+    assert len(chosen["saint-petersburg"]) == 2
+
+
+def test_panel_step_stops_on_an_unreviewed_flag(tmp_path, monkeypatch):
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    monkeypatch.setattr(run, "DOCS", tmp_path / "docs")
+    monkeypatch.setattr(run, "panel_review", lambda c: {})
+    monkeypatch.setattr(run, "window", lambda c: _MONTHS)
+    rows = _disc_ns("tbnweekly.com", "saint-petersburg", 2980, {"*": 8754, "RS": 3057, "US": 7342})
+    _write_gz(
+        work / "discovery.csv.gz",
+        ["kind", "host", "city", "key", "month", "n_items"],
+        [[r[k] for k in ("kind", "host", "city", "key", "month", "n_items")] for r in rows],
+    )
+    with pytest.raises(SystemExit, match="tbnweekly.com"):
+        run.step_panels(_args("all"))
+    assert not (work / "panels.json").exists()
+
+
+# --- Break pass on the panel review (DECISIONS.md, News, 2026-12-12) --------------------------
+
+
+def _review_excludes(monkeypatch, city, host):
+    monkeypatch.setattr(
+        run,
+        "panel_review",
+        lambda c: {city: {host: {"decision": "exclude", "why": "namesake", "reason": "test"}}},
+    )
+
+
+def test_build_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """Steps in the wrong order. The review excludes an outlet and `news build` runs before
+    `news prune` has taken it out of the working panel: the build read that panel as current,
+    so the outlet went back into the kept files and the city kept the score it earned with it."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    with pytest.raises(SystemExit, match="news prune"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_score_stops_while_the_working_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The same wrong order one step earlier: a score taken now would count the excluded
+    outlet's items, and coding them would be paid for."""
+    _review_excludes(monkeypatch, "lviv", "o2.example")
+    before = (news_work.work / "scores_all.json").read_text()
+    with pytest.raises(SystemExit, match="news prune"):
+        run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == before
+
+
+def test_prune_takes_out_a_hand_picked_outlet_the_review_excludes(tmp_path, monkeypatch):
+    """A review decision is made by hand, about one outlet in one city, after the hand list
+    was written. Prune kept every hand-picked outlet whatever the review said, so the decision
+    did nothing for the cities whose panels are picked by hand."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    _review_excludes(monkeypatch, "london", "o2.example")
+    panel = [
+        {"id": "o1", "host": "o1.example", "selected_by": "hand"},
+        {"id": "o2", "host": "o2.example", "selected_by": "hand"},
+    ]
+    (work / "panels.json").write_text(json.dumps({"london": panel, "lviv": panel}))
+    run.step_prune(_args("all"))
+    after = json.loads((work / "panels.json").read_text())
+    assert [o["id"] for o in after["london"]] == ["o1"]
+    assert [o["id"] for o in after["lviv"]] == ["o1", "o2"]  # the decision names one city
+
+
+def test_build_stops_when_a_carried_test_panel_holds_an_outlet_the_review_excludes(
+    news_work, monkeypatch
+):
+    """The test cities are carried whole from the test run, panel included. A review decision
+    against one of their outlets cannot be applied by carrying, so the build says so and writes
+    nothing instead of publishing the city on the panel the review turned down."""
+    _review_excludes(monkeypatch, "london", "o3.example")
+    with pytest.raises(SystemExit, match="london"):
+        publish.step_build(_args("all"))
+    assert not news_work.inputs.exists() or not list(news_work.inputs.iterdir())
+
+
+def test_a_hold_stopped_partway_is_finished_by_the_next_run(news_work, monkeypatch):
+    """`news hold` rewrote the panel before the scores. Stopped between the two, the next run
+    saw a panel with nothing left to take out and did nothing, so the city kept the score it
+    earned with the excluded outlet and could publish on it."""
+    publish.step_build(_args("all"))
+    real = Path.write_text
+
+    def full_disk(self, *args, **kwargs):
+        if self.name == "scores.json":
+            raise OSError(28, "No space left on device")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", full_disk)
+    with pytest.raises(OSError, match="No space left"):
+        publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}})
+    monkeypatch.setattr(Path, "write_text", real)
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    k = _kept(news_work.inputs)
+    assert "lviv" not in k["scores"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_works_without_an_audit_file(news_work):
+    """The audit sample is the one kept file a pull may lack. Hold opened it without looking,
+    after it had already rewritten the counts and the volume."""
+    publish.step_build(_args("all"))
+    (news_work.inputs / "audit_sample.csv").unlink()
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+    assert "lviv" not in _kept(news_work.inputs)["scores"]
+
+
+def test_hold_matches_an_outlet_by_its_site_as_the_other_steps_do(news_work):
+    """The panel step and prune match a review entry by the outlet's site, so a decision on
+    o2.example covers www.o2.example. Hold compared the two as written."""
+    publish.step_build(_args("all"))
+    panels_path = news_work.inputs / "panels.json"
+    kept = json.loads(panels_path.read_text())
+    for o in kept["lviv"]:
+        if o["id"] == "o2":
+            o["host"] = "www.o2.example"
+    panels_path.write_text(json.dumps(kept))
+    assert publish.hold_inputs(news_work.inputs, {"lviv": {"o2.example"}}) == ["lviv"]
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"decision": "exlude", "why": "namesake", "reason": "typo"},
+        {"decision": "Exclude", "why": "namesake", "reason": "capital"},
+        {"why": "namesake", "reason": "no decision"},
+        None,
+        {"decision": "open", "why": "regional", "reason": "not settled"},
+    ],
+)
+def test_a_review_entry_that_is_not_a_decision_stops_every_step_that_reads_it(
+    tmp_path, monkeypatch, entry
+):
+    """Only `exclude` takes an outlet out, and any entry at all counts as reviewed. A misspelt
+    decision therefore kept the outlet in and switched its flag off, without a word.
+
+    `open` was a decision until Cayden's rule of 12 December: an outlet stays only if its
+    newsroom is confirmed inside the city's metro area, and an unconfirmed one stays out. An
+    entry left open kept its outlet in the panel and passed the namesake check as reviewed,
+    so it is no longer a decision."""
+    f = tmp_path / "review.yml"
+    f.write_text(yaml.safe_dump({"outlets": {"lviv": {"o2.example": entry}}}), encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review({"panel": {"review_file": "review.yml"}})
+
+
+def _review_file(tmp_path, monkeypatch, text):
+    (tmp_path / "review.yml").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(run, "PIPELINE", tmp_path)
+    return {"panel": {"review_file": "review.yml"}}
+
+
+def test_two_review_entries_for_one_site_in_one_city_stop_the_step(tmp_path, monkeypatch):
+    """Entries are matched by site, so o2.example and www.o2.example are one outlet. With one
+    marked exclude and the other keep, whichever came last in the file won."""
+    entry = "      decision: {}\n      why: namesake\n      reason: test\n"
+    text = (
+        "outlets:\n  lviv:\n"
+        + "    o2.example:\n"
+        + entry.format("exclude")
+        + "    www.o2.example:\n"
+        + entry.format("keep")
+    )
+    with pytest.raises(SystemExit, match="o2.example"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["- lviv\n", "outlets:\n  - lviv\n", "outlets:\n  lviv:\n    - o2.example\n", "outlets: yes\n"],
+)
+def test_a_review_file_of_the_wrong_shape_stops_with_its_name(tmp_path, monkeypatch, text):
+    with pytest.raises(SystemExit, match="review.yml"):
+        run.panel_review(_review_file(tmp_path, monkeypatch, text))
+
+
+def test_building_twice_keeps_the_same_files(news_work):
+    """Running the build again over its own output changes nothing in what it keeps."""
+
+    def kept_now():
+        out = {}
+        for p in sorted(news_work.inputs.iterdir()):
+            if p.name.endswith(".gz"):
+                out[p.name] = _gzip.decompress(p.read_bytes())
+            elif p.is_file():
+                out[p.name] = p.read_bytes()
+        return out
+
+    publish.step_build(_args("all"))
+    first = kept_now()
+    publish.step_build(_args("all"))
+    assert kept_now() == first
+
+
+def test_a_held_city_scored_again_twice_and_built_twice_stays_the_same(news_work):
+    """The whole path a held city takes on the Mac, in order, with each step run twice."""
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": ["o1"]})
+    for _ in range(2):
+        run.step_score(_args("all", cities=["lviv"]))
+    once = (news_work.work / "scores_all.json").read_text()
+    run.step_score(_args("all", cities=["lviv"]))
+    assert (news_work.work / "scores_all.json").read_text() == once
+    for _ in range(2):
+        publish.step_build(_args("all"))
+    k = _kept(news_work.inputs)
+    assert k["scores"]["lviv"]["outlets"] == ["o1"]
+    assert [o["id"] for o in k["panels"]["lviv"]] == ["o1"]
+
+
+def test_hold_lists_a_city_with_no_outlet_left_as_the_build_would(news_work):
+    """Valencia and Alexandria lost every outlet on review. The build lists a city as labeled
+    only while it has counts; hold left such a city listed with no rows behind it, which the
+    data build has to read as a pull that is not whole."""
+    publish.step_build(_args("all"))
+    both = {"lviv": {"o1.example", "o2.example"}}
+    assert publish.hold_inputs(news_work.inputs, both) == ["lviv"]
+    held = _kept(news_work.inputs)
+    assert held["panels"]["lviv"] == [] and "lviv" not in held["counts"]
+    assert "lviv" not in held["meta"]["cities_labeled"]
+    assert "tunis" in held["meta"]["cities_labeled"]
+    # Files an earlier hold left with the city still listed are put right by the next run.
+    meta_path = news_work.inputs / "meta.json"
+    meta = json.loads(meta_path.read_text())
+    meta["cities_labeled"] = sorted([*meta["cities_labeled"], "lviv"])
+    meta_path.write_text(json.dumps(meta))
+    assert publish.hold_inputs(news_work.inputs, both) == []
+    assert "lviv" not in _kept(news_work.inputs)["meta"]["cities_labeled"]
+    # And it is the list the build writes for the same panel.
+    _write_panels(news_work.work, {**news_work.all_panel, "lviv": []})
+    publish.step_build(_args("all"))
+    assert _kept(news_work.inputs)["meta"]["cities_labeled"] == held["meta"]["cities_labeled"]
+
+
+def test_score_groups_the_sample_by_the_pruned_pool_languages(news_work):
+    """A prune can take a language out of a city's pool after the draw (Madrid lost its
+    English outlets on 2026-12-12). The sample's stored group then has no pool to weight
+    against; its items fold into the group their language has in the pool now, instead of
+    crashing the run."""
+    path = news_work.work / "scores_all.json"
+    before = json.loads(path.read_text())
+    cands_path = news_work.work / "validation_candidates_all.json"
+    cands = json.loads(cands_path.read_text())
+    moved = 0
+    for x in cands:
+        if x["city"] == "lviv" and moved < 5:
+            x["lang_group"] = "eng-gone"  # a group the pool no longer has
+            moved += 1
+    cands_path.write_text(json.dumps(cands))
+    run.step_score(_args("all"))
+    after = json.loads(path.read_text())
+    assert "eng-gone" not in after["lviv"]["by_language"]
+    assert after == before
+
+
+# -- break pass on the score fix: language groups after the draw ------------------------------
+_BY_LANGUAGE = {
+    ("o1", "spa"): 30,
+    ("o2", "spa"): 25,
+    ("o2", "eng"): 3,
+    ("o3", "eng"): 40,
+    ("o1", "cat"): 2,
+}
+
+
+def _language_pull(tmp_path, monkeypatch, per_month, *, drawn_on, panel, unlabeled=()):
+    """One city's all-cities pull in several languages, with 40 items as a language's minimum.
+    ``per_month``: (outlet, language) -> items a month. The candidates are drawn the way
+    ``news draw`` draws them, from the outlets in ``drawn_on``; the working panel is
+    ``panel``. Items in a language listed in ``unlabeled`` have no label, so they are not
+    among the labeled items. Returns the working folder."""
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(run, "WORK", work)
+    real = run.cfg()
+    small = {**real, "validation": {**real["validation"], "min_language_items": 40}}
+    monkeypatch.setattr(run, "cfg", lambda: small)
+    sample, labels, items = [], [], []
+    for (o, lang), per in per_month.items():
+        for m in _MONTHS:
+            for k in range(per):
+                akey = f"{o}.example/lviv-{lang}-{m}-{k}"
+                url = f"https://{o}.example/news/lviv-{lang}-story-{m}-{k}-about-things"
+                it = {
+                    "item_id": _item_id(f"lviv|{akey}"),
+                    "city": "lviv",
+                    "city_name": "Lviv",
+                    "outlet": o,
+                    "outlet_name": o.upper(),
+                    "month": m,
+                    "url": url,
+                    "lang": lang,
+                    "category": LABELS[(k + len(m)) % len(LABELS)],
+                }
+                items.append(it)
+                sample.append(["lviv", o, akey, m, f"{m}-15", url, lang, ""])
+                if lang not in unlabeled:
+                    labels.append(
+                        {
+                            "item_id": it["item_id"],
+                            "category": it["category"],
+                            "tone": "neutral",
+                            "model_version": "l-1",
+                        }
+                    )
+    then = [it for it in items if it["outlet"] in drawn_on]
+    groups = validation.language_groups(then, 40)
+    cands = []
+    for group in sorted(set(groups.values())):
+        pool = [it for it in then if groups[it["lang"]] == group]
+        for c in validation.draw(pool, total=60, floor=2, oversample=3, seed=7):
+            cands.append({**c, "lang_group": group})
+    _write_gz(
+        work / "sample_all.csv.gz",
+        ["city", "outlet", "akey", "month", "pdate", "url", "lang", "themes40"],
+        sample,
+    )
+    _write_jsonl(work / "labels_all.jsonl", labels)
+    (work / "validation_candidates_all.json").write_text(json.dumps(cands), encoding="utf-8")
+    _write_jsonl(
+        work / "pages_all.jsonl",
+        [
+            {"item_id": c["item_id"], "title": "A readable title", "summary": "", "opening": "x"}
+            for c in cands
+        ],
+    )
+    for role in ("coder_a", "coder_b", "coder_c"):
+        _write_jsonl(
+            work / f"coder_{role}_all.jsonl",
+            [
+                {"item_id": c["item_id"], "category": c["category"], "about_city": "yes"}
+                for c in cands
+            ],
+        )
+    _write_panels(work, {"lviv": sorted(panel)})
+    return work
+
+
+def test_score_counts_a_pruned_language_in_the_small_group_with_every_row_kept(
+    tmp_path, monkeypatch
+):
+    """Madrid as it was on 2026-12-12: the English outlet left the panel, a few English items
+    of a Spanish outlet stay, under a language's minimum. Their sample rows are scored in the
+    small-language group, which does not decide, and no sample row is lost."""
+    work = _language_pull(
+        tmp_path, monkeypatch, _BY_LANGUAGE, drawn_on={"o1", "o2", "o3"}, panel={"o1", "o2"}
+    )
+    run.step_score(_args("all"))
+    got = json.loads((work / "scores_all.json").read_text())["lviv"]
+    sample = run._validation_sample("all")
+    small = [x for x in sample if x["lang"] != "spa"]
+    assert {x["lang_group"] for x in small} == {"eng", validation.OTHER_LANGUAGE}  # as drawn
+    assert set(got["by_language"]) == {"spa", validation.OTHER_LANGUAGE}
+    other = got["by_language"][validation.OTHER_LANGUAGE]
+    assert other["n_items"] == len(small) and other["pool_items"] == 10
+    assert not other["decides"] and got["by_language"]["spa"]["decides"]
+    assert sum(g["n_items"] for g in got["by_language"].values()) == len(sample)
+
+
+def test_a_language_that_grew_into_its_own_group_decides_on_the_rows_it_has(tmp_path, monkeypatch):
+    """The other way round: a language drawn in the small group has enough labeled items now
+    to be its own group. It decides, and an issue it has no sample row for does not pass, so
+    the city cannot publish on a language nobody sampled."""
+    work = _language_pull(
+        tmp_path,
+        monkeypatch,
+        {k: n for k, n in _BY_LANGUAGE.items() if k[1] != "cat"},
+        drawn_on={"o1", "o2"},
+        panel={"o1", "o2", "o3"},
+    )
+    run.step_score(_args("all"))
+    got = json.loads((work / "scores_all.json").read_text())["lviv"]
+    eng = [x for x in run._validation_sample("all") if x["lang"] == "eng"]
+    assert got["by_language"]["eng"]["decides"] and got["by_language"]["eng"]["n_items"] == len(eng)
+    seen = {x["category"] for x in eng}
+    assert seen and all(not ok for k, ok in got["decision"].items() if k not in seen)
+
+
+@pytest.mark.parametrize("small_language", [True, False])
+def test_score_leaves_out_a_city_whose_sample_is_not_among_the_labeled_items(
+    tmp_path, monkeypatch, capsys, small_language
+):
+    """Sample rows whose items are not among the labeled items have no pool to be weighted
+    against. With a small-language group in the pool they were scored in it (10 rows against
+    4 labeled items); without one the run divided by zero. The city is left out and named;
+    named with --cities, the run stops."""
+    per_month = {k: n for k, n in _BY_LANGUAGE.items() if small_language or k[1] != "cat"}
+    work = _language_pull(
+        tmp_path,
+        monkeypatch,
+        per_month,
+        drawn_on={"o1", "o2", "o3"},
+        panel={"o1", "o2"},
+        unlabeled={"eng"},
+    )
+    run.step_score(_args("all"))
+    assert "lviv" not in json.loads((work / "scores_all.json").read_text())
+    assert "lviv (6 items)" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="not among the labeled items: lviv"):
+        run.step_score(_args("all", ["lviv"]))
+
+
+@pytest.mark.parametrize("small_group_rows", [320, 300])
+def test_validation_headline_figures_come_from_a_language_group_that_decides(small_group_rows):
+    """The small-language group can hold the most sample rows once a pruned language's rows
+    are counted in it (Riga's has 287 against 301). It does not decide, so the file's headline
+    figures are not its figures."""
+    cv = _city_val()
+    spa = {**cv["by_language"]["eng"], "decides": True}
+    other = {**spa, "n_items": small_group_rows, "overall_kappa": 0.2, "decides": False}
+    cv["by_language"] = {validation.OTHER_LANGUAGE: other, "spa": spa}
+    val = B.build_validation(
+        city_id="madrid",
+        contract_version="1.6",
+        threshold=0.61,
+        city_val=cv,
+        coders=[{"role": "coder_a", "model": "m", "model_details": None, "reads": "r"}],
+        sample_rows=[{"outlet": "a", "period": "2020", "not_about_city": False}],
+        sections=None,
+        audit=None,
+        issues=[i["id"] for i in config.issues() if "news" in i["voices"]],
+    )
+    assert val["overall"]["kappa"] == 0.8 and "(spa)" in val["note"]
+    # The note says so only when a group that does not decide is the larger one.
+    assert ("among the languages that decide" in val["note"]) == (small_group_rows > 300)
+    assert val["sample"]["by_language"] == {validation.OTHER_LANGUAGE: small_group_rows, "spa": 300}
+
+
+def test_area_name_says_how_many_outlets_rarely_cover_the_issues():
+    # Two of five outlets carry almost only stories outside the nine issues (audit F3).
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"economy": 80, "culture": 20},
+        ("c", "2025-01"): {"transport": 60, "community": 40},
+        ("d", "2025-01"): {"culture": 95, "health": 5},
+        ("e", "2025-01"): {"not_civic": 97, "technology": 2, "housing": 1},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    issue_ids = [i["id"] for i in config.issues()]
+    assert (
+        B.panel_area_name(panel, counts, issue_ids)
+        == "5 local outlets, 2 of which rarely cover any of the nine issues"
+    )
+    plain = {k: v for k, v in counts.items() if k[0] in "abc"}
+    assert B.panel_area_name(panel[:3], plain, issue_ids) == "3 local outlets: a, b and c"
+    assert B.panel_area_name(panel, {}, issue_ids) == "5 local outlets"
+    one = {**plain, ("d", "2025-01"): {"culture": 95, "health": 5}}
+    assert B.panel_area_name(panel[:4], one, issue_ids) == (
+        "4 local outlets: a, b, c and d, 1 of which rarely covers any of the nine issues"
+    )
+
+
+def test_committed_area_names_follow_from_the_kept_counts():
+    """Every committed news file names its panel as the kept counts say, worked out here a second
+    way. No figure is typed in: a refresh that changes a city's counts changes its name with
+    them, and this still holds. (It read Melbourne's "14 ... 7" as typed before the break pass.)"""
+    import re  # noqa: PLC0415
+
+    root = Path(__file__).resolve().parents[2]
+    issue_ids = {i["id"] for i in config.issues() if "news" in i["voices"]}
+    totals: dict[tuple[str, str], Counter] = {}
+    kept = root / "pipeline" / "inputs" / "news" / "counts.csv.gz"
+    with _gzip.open(kept, "rt", encoding="utf-8") as fh:
+        for r in _csv.DictReader(fh):
+            totals.setdefault((r["city"], r["outlet"]), Counter())[r["category"]] += int(r["n"])
+    files = sorted((root / "data" / "news").glob("*.json"))
+    assert files
+    for path in files:
+        doc = json.loads(path.read_text())
+        poor = 0
+        for o in doc["panel"]["outlets"]:
+            c = totals.get((path.stem, o["id"]), Counter())
+            total = sum(c.values())
+            outside = sum(n for label, n in c.items() if label not in issue_ids)
+            poor += bool(total) and outside / total >= B.ISSUE_POOR_SHARE
+        name = doc["area"]["name"]
+        said = re.search(r", (\d+) of which rarely covers? any of the (\w+) issues$", name)
+        assert (int(said.group(1)) if said else 0) == poor, path.stem
+        assert name.startswith(f"{len(doc['panel']['outlets'])} local outlets"), path.stem
+
+
+# -- break pass on the panel's name ------------------------------------------------------------
+def test_area_name_counts_the_issues_it_is_given():
+    """The number of issues in the name is worked out from the issues the build tracks for news,
+    not typed: with eight issues it says eight."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    eight = [i["id"] for i in config.issues()][:8]
+    assert B.panel_area_name(panel, counts, eight) == (
+        "5 local outlets, 1 of which rarely covers any of the eight issues"
+    )
+
+
+def test_area_name_says_nothing_about_issues_when_it_is_given_none():
+    """With no issue to compare against, every outlet's stories are outside the issues. The
+    name then stays the plain one instead of ending "any of the no issues"."""
+    counts = {
+        ("a", "2025-01"): {"safety": 50, "not_civic": 50},
+        ("b", "2025-01"): {"culture": 95, "health": 5},
+    }
+    panel = [{"id": o, "name": o} for o in "abcde"]
+    assert B.panel_area_name(panel, counts, []) == "5 local outlets"

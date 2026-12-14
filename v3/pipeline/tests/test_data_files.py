@@ -328,16 +328,26 @@ def test_gaps_follow_the_committed_rule(built):
             for run in t["runs"]:
                 assert run["months"] >= th["min_months"] and run["size"] >= th["min_size"]
                 assert run["start"] <= run["end"] and 0 < run["p"] <= 1
-                up, falling = (
-                    run["mean_official_change_sd"] > 0,
-                    run["mean_attention_change_sd"] < 0,
+                # Every period in a run moved in opposite directions (core.gap_runs). The run's
+                # means need not: with yearly periods a run can alternate (up then down against
+                # down then up; Berlin economy, search, 2021 to 2022). The labels follow the means.
+                assert run["official_direction"] == (
+                    "worsening" if run["mean_official_change_sd"] > 0 else "improving"
                 )
-                assert up == falling  # opposite directions
+                assert run["attention_direction"] == (
+                    "rising" if run["mean_attention_change_sd"] > 0 else "falling"
+                )
             if t["flagged"]:
                 assert t["p_adjusted"] <= th["fdr"]
         for gap in g["gaps"]:
             t = by_pair[(gap["issue"], gap["voice"])]
             assert t["flagged"] and any(r["start"] == gap["start"] for r in t["runs"])
+            # A page says in words which way each line went over a confirmed gap, from these
+            # two labels. They follow the run's means, so a run that alternates could carry
+            # two labels that do not read as moving apart. No such gap may reach a page.
+            assert (gap["official_direction"] == "worsening") == (
+                gap["attention_direction"] == "falling"
+            ), (c["id"], gap["issue"], gap["voice"])
         if not any(t["flagged"] for t in g["tests"]):
             assert g["gaps"] == []
         assert g["method"]["pairs_tested"] == a["method"]["gap_tests"]
@@ -356,7 +366,7 @@ def test_methods_quotes_the_studys_main_results(built):
             == (R["checks"]["without_covid"][source])
         )
     assert m["study"]["counts"]["cities"] == 3
-    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is False
+    assert m["gates"]["news"]["min_kappa"] == 0.61 and m["gates_frozen"] is True
     assert [i["id"] for i in m["issues"]] == [i["id"] for i in config.issues()]
 
 
@@ -441,3 +451,46 @@ def test_no_number_is_typed_into_the_display_config():
 @pytest.mark.parametrize("name", ["news/hong-kong.json", "search/new-york.json"])
 def test_canonical_text_round_trips(built, name):
     assert jsonio.dumps(json.loads(built[name])) == built[name]
+
+
+# Number audit, final rerun (F12): two notes in the public data files were not true.
+STUDY_ONLY = "No new data were pulled"
+
+
+def test_files_holding_the_pipelines_own_pulls_do_not_say_nothing_was_pulled(built):
+    """cities.json, methods.json and status.json carry official downloads, news labeled by
+    language models and Trends downloads; an official file whose series was fetched again
+    from its publisher holds values the study did not have. None may say that no new data
+    were pulled. A file built from the study's data alone still says so."""
+    for name in ("cities.json", "methods.json", "status.json"):
+        p = doc(built, name)["provenance"]
+        assert STUDY_ONLY not in p["note"], name
+        assert p["basis"] == "pipeline", name
+    refetched = 0
+    for cid, code in CODES.items():
+        for name in [n for n in built if n.startswith(f"official/{cid}/")]:
+            issue = name.rsplit("/", 1)[1].removesuffix(".json")
+            ids = [f"{code}_{issue}_main", f"{code}_{issue}_backup"]
+            p = doc(built, name)["provenance"]
+            if any(study_refetch.active(i) for i in ids):
+                refetched += 1
+                assert STUDY_ONLY not in p["note"], name
+                assert "fetched again" in p["note"], name
+            else:
+                assert STUDY_ONLY in p["note"], name
+    assert refetched >= 3
+
+
+def test_search_note_does_not_say_every_set_is_shown_when_one_is_hidden(built):
+    """not_shown.note said "Every term set pulled is shown" in files where a term set is not
+    published. The shares sum to one across every set pulled, published or not."""
+    hidden = 0
+    for name in [n for n in built if n.startswith("search/") and n.count("/") == 1]:
+        d = doc(built, name)
+        if d["not_shown"]["labels"]:
+            continue  # the study's files list the sets v3 does not show
+        if any(not c["published"] for c in d["categories"].values()):
+            hidden += 1
+            assert "is shown" not in d["not_shown"]["note"], name
+        assert "sum to one" in d["not_shown"]["note"], name
+    assert hidden

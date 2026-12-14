@@ -33,7 +33,7 @@ concurrency:
 jobs:
   deploy:
     if: vars.OCH_V3_LIVE == 'true' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -64,8 +64,9 @@ jobs:
         run: |
           python -m och_pipeline validate
           python -m och_pipeline trace --site dist
+      # The same script as CI (v3.yml): it sets aside a package server that sometimes refuses.
       - name: Install the test browser
-        run: npx playwright install --with-deps chromium
+        run: bash tools/install-browser.sh
       # Share pictures are taken from the built site, so they come after the build.
       - name: Share pictures
         run: npm run share

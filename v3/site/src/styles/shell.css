@@ -1,23 +1,34 @@
 /* The shell: masthead, city index, footer and page turn. */
 
-.mark3 {
+.ring {
   flex: none;
   overflow: visible;
 }
-.mark3 line {
+.ring__arcs {
   fill: none;
-  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ring__o {
   stroke: currentColor;
 }
-.mark3__n {
-  stroke: var(--c-news) !important;
-  stroke-dasharray: 5 3;
+.ring__n {
+  stroke: var(--c-news);
 }
-.mark3__s {
-  stroke: var(--c-search) !important;
-  stroke-width: 2.6 !important;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 4.4;
+.ring__s {
+  fill: var(--c-search);
+}
+/* The city's light: an amber point by day, a warm white one with a sodium glow by night. */
+.ring__core {
+  fill: #d98a00;
+}
+.ring__glow {
+  display: none;
+}
+[data-theme='night'] .ring__core {
+  fill: var(--light-core);
+}
+[data-theme='night'] .ring__glow {
+  display: inline;
 }
 
 /* A link's underline is a staff line: it draws in from the left. */
@@ -71,22 +82,26 @@ button:focus-visible > .ul {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
   /* A target a thumb can hit, without moving the mark. */
   padding-block: 0.8rem;
   margin-block: -0.8rem;
 }
-.mast__home .mark3 line {
-  transition: transform 0.6s var(--ease-swift);
-  transform-box: fill-box;
-  transform-origin: left center;
+.mast__home .ring {
+  width: 2.125rem;
+  height: 2.125rem;
 }
-.mast__home:hover .mark3__n {
-  transform: scaleX(0.72);
-}
-.mast__home:hover .mark3__s {
-  transform: scaleX(0.46);
+/* The wordmark: the headline serif, a little wider and heavier than the headline so it holds at
+   25 px (Cayden's pick, 2026-12-10, v3/docs/logo). Its own small cut, OCH Wordmark. */
+.mast__name {
+  /* No web font behind it: while the cut loads, a browser draws the next family in the list and
+     would fetch the 62 KB variable serif for that. */
+  font-family: 'OCH Wordmark', 'OCH display fallback', 'Times New Roman', Times, serif;
+  font-size: 1.5625rem;
+  font-weight: 430;
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
 }
 .mast__nav {
   display: flex;
@@ -107,8 +122,25 @@ button:focus-visible > .ul {
 .sound[hidden] {
   display: none;
 }
+/* The names of the list's two runs are for a phone, where the list is two narrow columns. */
+.cities__group {
+  display: none;
+}
+/* The sound switch in the footer is a finger's height, like the links above it. */
+.foot .sound:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
 /* A phone's masthead: the mark, the name, and one menu that holds the links. */
 @media (max-width: 40rem) {
+  .mast__home .ring {
+    width: 2rem;
+    height: 2rem;
+  }
+  .mast__name {
+    font-size: 1.4375rem;
+  }
   .js .mast__menu {
     display: inline-flex;
   }
@@ -336,12 +368,164 @@ button:focus-visible > .ul {
   align-items: center;
   gap: 0.7rem;
 }
+.foot__sign .ring {
+  width: 1.5rem;
+  height: 1.5rem;
+}
 @media (max-width: 40rem) {
   .foot__cols {
     grid-template-columns: 1fr;
   }
   .cities__meta > span:first-child {
     display: none;
+  }
+}
+
+/* ---------- The city index on a phone ----------
+   A hundred names in the display serif ran to six screens at the foot of every page. On a phone the
+   list is folded under a field that finds a city by name and a link that opens the whole list, and
+   the list itself is set small, in two columns, a finger's height a row. Opened from the masthead,
+   over the page, it is the same short list with the field at the top. */
+.foot__find,
+.foot__all,
+.cities__none {
+  display: none;
+}
+@media (max-width: 44rem) {
+  .foot__cities-head {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--s-4);
+    padding-bottom: var(--s-4);
+  }
+  .foot__close {
+    min-height: 2.75rem;
+  }
+  .js .foot__find:not([hidden]) {
+    display: block;
+    flex: 1 0 100%;
+    margin-top: var(--s-3);
+  }
+  .foot__q {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    /* 16 px and up: a phone's browser zooms into a smaller field and leaves the page zoomed. */
+    font-size: 1.0625rem;
+    color: var(--fg);
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .foot__q::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+  .foot__q:focus-visible {
+    outline: 1.5px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  .foot__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--t-small);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .foot__all .ul {
+    background-size: 100% 1px;
+  }
+  .foot__cities.is-open .foot__all,
+  .foot__cities.is-finding .foot__all {
+    display: none;
+  }
+  /* Folded: the list shows once it is asked for, by the link, by the field, or by its address. Folded
+     again by the link (script), it stays folded at that address too. */
+  .foot__cities:not(:target, .is-open, .is-unfolded, .is-finding) .cities,
+  .foot__cities.is-folded:not(.is-open, .is-finding) .cities {
+    display: none;
+  }
+  /* The list runs A to Z twice, so each run is named. Not while finding: the matches are one list. */
+  /* One row tall, so the rows of the two columns stay level. */
+  .cities .cities__group {
+    display: flex;
+    align-items: flex-end;
+    height: calc(2.75rem + 1px);
+    break-after: avoid;
+    border-bottom: 0;
+    padding: 0 0 var(--s-2);
+    color: var(--fg-3);
+  }
+  .foot__cities.is-finding .cities__group {
+    display: none;
+  }
+  .foot__cities.is-unfolded .foot__all {
+    margin-bottom: var(--s-3);
+  }
+  .cities__none:not([hidden]) {
+    display: block;
+    padding-block: var(--s-3) var(--s-4);
+    font-size: var(--t-small);
+    color: var(--fg-2);
+  }
+  .cities__none a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .cities,
+  .cities:has(li:nth-child(13)) {
+    columns: 2;
+    column-gap: var(--s-5);
+    contain-intrinsic-size: auto 2990px;
+  }
+  .cities a {
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 2.75rem;
+    padding: 0.45rem 0;
+  }
+  .cities .cities__name,
+  .cities:has(li:nth-child(13)) .cities__name {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-stretch: 100%;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .cities__voices {
+    gap: 3px;
+  }
+  .cities__voices .mark,
+  .cities a:hover .cities__voices .mark,
+  .cities a:focus-visible .cities__voices .mark {
+    width: 0.875rem;
+    border-top-width: 1.5px;
+  }
+  .cities__voices .mark--search {
+    border-top-width: 2px;
+  }
+  .js .foot__cities.is-open .foot__cities-head {
+    padding-bottom: var(--s-3);
+  }
+  /* The footer's own rhythm on a phone: a screen's worth of space was spread between its parts. */
+  .foot {
+    padding-top: var(--s-8);
+  }
+  .foot__site {
+    padding-bottom: var(--s-5);
+    margin-bottom: var(--s-6);
+  }
+  .foot__close-line {
+    margin-top: var(--s-8);
   }
 }
 
@@ -466,5 +650,19 @@ html.is-locked {
   }
   html:not(.js) .mast__nav a {
     white-space: nowrap;
+  }
+}
+/* The smallest phones, without script: the four links ran 32 px past a 320 px window. They set a
+   size smaller and closer together, and still fit a finger's height. */
+@media (max-width: 23rem) {
+  html:not(.js) .mast {
+    gap: var(--s-3);
+  }
+  html:not(.js) .mast__nav {
+    gap: 0.6rem;
+  }
+  html:not(.js) .mast__nav a {
+    font-size: var(--t-micro);
+    font-stretch: 100%;
   }
 }

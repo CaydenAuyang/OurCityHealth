@@ -30,7 +30,7 @@ jobs:
       github.event_name != 'push'
       || (github.ref_name != 'v3' && github.ref_name != 'main'
           && contains(github.event.head_commit.message, '[refresh]'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     outputs:
       merged: ${{ steps.publish.outputs.merged }}
@@ -89,7 +89,7 @@ jobs:
           (npm ci && npm run check && npm run build \
             && (cd ../pipeline && python -m och_pipeline validate \
                 && python -m och_pipeline trace --site ../site/dist) \
-            && npx playwright install --with-deps chromium \
+            && bash tools/install-browser.sh \
             && npm run share \
             && npm run links -- --share \
             && npm test \

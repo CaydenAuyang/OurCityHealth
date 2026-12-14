@@ -4,7 +4,7 @@ Versioned files written by `v3/pipeline` and read by `v3/site`. Nothing here is 
 
 The contract is `v3/docs/DATA_CONTRACT.md`. The JSON Schemas are in `schemas/`.
 
-Today this folder holds Hong Kong, New York and London, built from the published data of the fall 2026 study "Measuring What Matters" with no new data pulls and no model calls. `manifest.json` names the study commit and carries a hash of every file.
+Hong Kong, New York and London started from the published data of the fall 2026 study "Measuring What Matters". Official statistics for more cities, search figures and local news from the pipeline's own pulls were added since; `cities.json` lists every city and which voices it has, and `v3/docs/DATA_CONTRACT.md` says what is in the folder today. `manifest.json` names the study commit and carries a hash of every file.
 
 ```sh
 cd v3/pipeline

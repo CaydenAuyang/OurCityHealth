@@ -7,6 +7,12 @@
   padding: 0 var(--gutter) var(--s-9);
   --read: clamp(1.25rem, min(1.9vw, 3.1svh), 1.75rem);
 }
+/* A phone: the page's end and the footer's start had a screen's third of empty paper between them. */
+@media (max-width: 44rem) {
+  .pg {
+    padding-bottom: var(--s-7);
+  }
+}
 .pg-head {
   display: grid;
   row-gap: var(--s-5);
@@ -218,6 +224,23 @@
   margin-top: 0.15em;
 }
 
+/* On a phone a list's row is the link's target, not the words alone: a row is a finger's height.
+   A second link in the row (a ranking named under a city) stays its own target. */
+@media (max-width: 44rem) {
+  .pg-list li {
+    position: relative;
+  }
+  .pg-list li > a:first-child::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pg-list li > :not(a:first-child) a {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 /* Two-column facts: a term and what it is. */
 .pg-facts {
   display: grid;
@@ -297,4 +320,12 @@
   line-height: 1.45;
   color: var(--fg-3);
   max-width: 40em;
+}
+
+/* The words a link from another page points at are marked while they are its target, so a
+   reader who lands in the middle of a page sees which paragraph they came for. */
+.prose :target {
+  background: var(--wash);
+  box-shadow: 0 0 0 0.375rem var(--wash);
+  border-radius: 1px;
 }

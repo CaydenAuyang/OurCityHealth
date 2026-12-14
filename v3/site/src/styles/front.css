@@ -1,6 +1,7 @@
-/* The front door: the Earth at night fills the window. The headline ends in the search
-   field, and three lines run from its words to a city on the globe. Five things are on the
-   first screen and none of them moves by itself once the lights are on. */
+/* The front door: the Earth at night fills the window. A small key of the three voices sits
+   over one display line, which is the search field, and three lines run from the key to a city
+   on the globe. Five things are on the first screen and none of them moves by itself once the
+   lights are on. */
 .earth {
   position: relative;
   height: 100svh;
@@ -59,7 +60,7 @@
   }
 }
 
-/* ---------- The headline, and its last line, which is the search ---------- */
+/* ---------- The words: the key, and under it the display line, which is the search ---------- */
 .earth__words {
   position: absolute;
   left: var(--gutter);
@@ -96,39 +97,41 @@ html:not(.js) .earth__words::before {
   pointer-events: none;
 }
 /* Two classes, so these win over the display voice's own size and leading wherever the sheets land. */
-.earth .earth__say,
 .earth .earth__in {
   font-size: 1em;
   line-height: 1.06;
   margin-left: -0.03em;
   text-wrap: nowrap;
 }
+/* The key: the three voices in the reading size, each ending in a sample of its line. The samples
+   stand in one column, so the three lines leave the words together and the drawing carries each
+   on to the city. No rule runs under the words. */
+.earth .earth__key {
+  display: grid;
+  grid-template-columns: max-content var(--swatch);
+  column-gap: 0.7rem;
+  margin: 0 0 var(--s-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  font-stretch: 100%;
+  font-weight: 450;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--fg);
+  --swatch: 2.75rem;
+}
 .earth__line {
-  display: block;
-}
-/* Each line's rule is the line of its voice: solid, dashed, dotted. */
-.earth__say .v {
-  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
   white-space: nowrap;
-  text-decoration-line: underline;
-  text-decoration-thickness: 0.03em;
-  text-underline-offset: 0.085em;
-  text-decoration-skip-ink: auto;
-  text-decoration-color: var(--c-official);
 }
-.earth__say .v--news {
-  text-decoration-style: dashed;
-  text-decoration-color: var(--c-news);
-}
-.earth__say .v--search {
-  text-decoration-style: dotted;
-  text-decoration-thickness: 0.05em;
-  text-decoration-color: var(--c-search);
-}
-.v__base {
-  display: inline-block;
-  width: 0;
-  height: 0;
+.earth__swatch {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  overflow: visible;
 }
 .earth__in {
   pointer-events: auto;
@@ -151,7 +154,7 @@ html:not(.js) .earth__in--find {
   border: 0;
   border-radius: 0;
   padding: 0;
-  width: min(8.2em, calc(100vw - 2 * var(--gutter) - 1.2em));
+  width: min(6.6em, calc(100vw - 2 * var(--gutter) - 1.2em));
   height: 1.06em;
   /* The fourth rule is plain and waits to be written on. */
   background-image: linear-gradient(var(--fg-3), var(--fg-3));
@@ -296,7 +299,7 @@ html:not(.js) .earth__hint span {
 }
 /* While a name is being typed the headline steps out, so the matches are read on plain night
    and nothing hangs from words that are not there. The city found is named on the globe. */
-.earth.is-finding .earth__say,
+.earth.is-finding .earth__key,
 .earth.is-finding .earth__ties {
   visibility: hidden;
 }
@@ -316,7 +319,10 @@ html:not(.js) .earth__hint span {
   pointer-events: none;
   z-index: 2;
 }
-.tie {
+/* The key's samples are drawn exactly as the lines they start (no weight of their own, so each
+   voice's rule below sets the colour and the dashes). */
+.tie,
+:where(.earth__swatch line) {
   fill: none;
   stroke-width: 1.5;
   stroke: var(--c-official);
@@ -417,6 +423,14 @@ html:not(.js) .earth__hint span {
   .earth {
     --say: clamp(2.1rem, 10.6vw, 4rem);
   }
+  /* A phone keeps the key's rows close, so the words stay under a quarter of the screen. */
+  .earth .earth__key {
+    line-height: 1.4;
+    margin-bottom: var(--s-2);
+  }
+  .earth .earth__hint {
+    margin-top: 0.8rem;
+  }
   .earth__words {
     right: var(--gutter);
     bottom: var(--s-5);
@@ -446,5 +460,24 @@ html:not(.js) .earth__hint span {
   }
   .earth__tag b {
     font-size: 1.125rem;
+  }
+}
+
+/* A phone held sideways is wider than it is tall and well under 36rem high. With the floor at the
+   top of this sheet, the key and the search field began below the first screen and the page
+   opened on the Earth alone (the audit's second run, 2026-12-10). There the floor drops to
+   22.5rem. At that height the city's label has a place between the masthead and the words in
+   every window measured (at 21rem it has none in a narrow one and lands on the masthead), and the
+   search field is on the first screen of a window 305px high or more. A small phone on its side is also narrow enough for the phone's
+   headline, which grows with the width and would take a fifth of so short a window with its one
+   line, so it takes the smallest size of the wide layout's headline. */
+@media (orientation: landscape) and (max-height: 35.99rem) {
+  .earth {
+    min-height: 22.5rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) {
+  .earth {
+    --say: 2.5rem;
   }
 }

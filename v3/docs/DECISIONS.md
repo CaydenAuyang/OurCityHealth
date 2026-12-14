@@ -122,6 +122,29 @@ The method and evidence are in `v3/docs/feasibility/`. This is the list.
 - 2026-12-08 · Amsterdam and Rotterdam murders and violent deaths are marked as a change of definition from 2019 (12 and 14 in 2011, 305 and 375 in 2019, with no years between). Reason: a 25-fold rise is not a change in killings; Statistics Netherlands could not be checked to say what the new figure counts, so the page says the two are not comparable rather than guessing.
 - 2026-12-08 · Late series that are late because we left out a part year or an off-scale value are reported as "left out on purpose" in `stale.md`, not as source delays or fetch problems. Reason: the source does have something newer, and the report must say why we do not show it.
 - 2026-12-08 · Four series stay hidden with a flag and no verdict, pending a source check: Essen, Lisbon and Zagreb crime (Eurostat) and Phoenix air (EPA). Sheffield crime and the London Underground backup also carry unchecked flags but were hidden already for other reasons. Reason: the source pages did not explain the move, and the rule is to check before showing, not to guess a verdict.
+- 2026-12-13 · Eurostat's murders and violent deaths for Sofia, 2010 to 2025, are left out by a written drop verdict, so Sofia safety is hidden as out of date (newest kept figure 2008). Reason: Eurostat itself gives exactly 1 a year in all sixteen years (our fetch reads it correctly), after 80 in 2001, while its figure for Bulgaria is 52 to 113 a year and no Bulgarian city in the table shows more than 3 in any year from 2010; what those values measure could not be confirmed, so they are not shown as counts.
+- 2026-12-13 · The jump screen gains a fourth test: a count repeating one value above zero for 5 periods or more, when chance would give that run less than 1 time in 1,000, is flagged and needs a verdict like any jump. Reason: Sofia's fall to 1 came in 2010, before the screen's review year, so nothing held the series back; across every official file the new test flags only Sofia.
+- 2026-12-13 · An issue page whose figures since the score begins never change says so ("all the same, so there is no line to draw") instead of saying there are no recent figures. Reason: a flat series cannot be drawn as a line, and the old sentence was false for Sofia's eleven figures since 2015.
+
+### 2026-12-13: What the break pass changed in the flat-count test and the Sofia verdict
+
+The flat test and the verdict were run on odd input (no figures, one, missing values, not-a-number, negative, zero, a run across missing years, a run broken once, two runs, 200,000 months), on 44 units as the files write them, and on made-up chance counts. The data build was run again from the stored downloads and gave the committed files back. Three things changed.
+
+- **The 1 in 1,000 is for the whole series.** The test judged each run by itself: v repeating k times, at a chance of P(v) to the power k. A long series has many places a run can start. Of made-up monthly counts with a steady mean of 1 or 3, 300 months each, about 18 in 100 were flagged, and 5 in 100 at a mean of 8. The test now multiplies by the number of places the run could have started (n - k + 1 among n figures). Made-up series are now flagged about 1 time in 1,000 or less (0.02% to 0.13% of them, at means from 0.5 to 20 and lengths from 16 to 300 figures). Sofia is flagged as before: 16 of its 18 figures are 1, where 10 would be enough. No other series was flagged before or is now. Five equal figures standing alone still flag from a value of 3 up.
+- **A unit that says "percent" is a rate.** "percent of student days" (New York's attendance series, the education backup) names days, so the screen read it as a count: it could have been flagged for holding still, and its moves were excused as a count's chance. It is the only unit of the 44 in the data that changes. Read as a rate, its fall from 91.8 in 2020 to 89.4 in 2021 is flagged, with no verdict yet. The series was hidden already (its newest figure is 2021), so nothing on the site changes: one line of `official/new-york/education.json` says the breaks check is open, and `jumps.md` counts 11 flags holding a series back where it counted 10.
+- **The verdict's note said one thing the table does not.** It read "every other Bulgarian city in the table also shows only 0, 1 or 2 from 2010". Yambol has 3 in 2015. The note is printed on Sofia's safety page, so it now reads "No other Bulgarian city in the table shows more than 3 in any year from 2010". The other figures in it were checked against the stored download: Bulgaria 52 to 113 a year from 2010 to 2022, Sofia 80 in 2001, 24 in 2008 and 1 in each year from 2010 to 2025.
+
+- **The verdict names its sixteen years, not "202*".** Added by a second check of the same pull request after the merge of the launch fixes. The note printed on Sofia's safety page says 2010 to 2025 are left out, but the pattern `202*` would also have left out a figure for 2026 to 2029 without a word: a real count for 2026 would have been dropped and the page would still say only 2010 to 2025 were. The verdict now lists 2010 to 2025. A new year is kept: a plausible count shows, and another 1 is flagged by its own fall from 24, with no verdict, so it holds the series back until someone checks it.
+
+The test on Sofia's stored file was rewritten to read the values, not which years are present. As written it would have failed the monthly refresh on the day Eurostat replaced the 1 a year with counts, when nothing would be wrong.
+
+Still open:
+
+- The verdict leaves values out only while a flag in its years fires (the fall from 24 to 1, or the run of 1s). Counts in every year come straight back, which a test now pins. Counts in some of 2010 to 2025 only stay out with the rest until the verdict's years are narrowed by hand. A series revised to wander between 0 and 2 with no long run and no 2008 figure would not be flagged at all, and would show.
+- A verdict on a flat flag is matched by the last period of its run, which moves when the run grows. A verdict that names its years stops matching when the run grows past them, and the series is held back again until someone checks the new year. That is the intended way round: hidden for a look, never left out unseen.
+- The count words do not cover every count: "crimes", "incidents", "people", "households" and "complaints" are units in the data that tests 2 and 4 pass over, and so is any count worded "per month". None of those series repeats a figure four times running today. Rates do it all the time (Hong Kong's unemployment rate reads 3.3 for 18 months to December 2015), which is why the test is for counts only. Zagreb's yearly unemployment rate, 11.88 in each of 2013 to 2016, is the one flat run in a rate that looks like Sofia's; it stays shown and is an open question for the source.
+- The sentence for a level series ("all the same, so there is no line to draw") is on no page today, because the one series it was written for is now left out. It was read on Sofia's page built from the data before the verdict, where it is right. A test for it is with the page tests.
+- New York's attendance flag needs a verdict from the source before that backup could ever show. It is late as well.
 
 ## Search (Thread 6)
 
@@ -176,6 +199,58 @@ So that most sets get a usable index, the plan adds one request per set per area
 ### 2026-12-09: One-set requests with an official figure to pair with are pulled first
 
 The alignment thread pointed out that a set's index can enter the gap test only when its city and issue have a published official figure. 221 of the 1,089 one-set jobs qualify (442 pulls at two each). The plan now ranks those first (`official_pairs()` in `search/plan.py` reads `published` in `v3/data/official/`), so the gap test gets its inputs in two to three days instead of after the whole queue. The order depends only on which official figures are published, not on any search value. The plan is regenerated when official data changes, and a test keeps it current.
+
+### 2026-12-12: Search goes into the data folder, with pages for searches alone
+
+Search files built from the Trends pulls now enter `v3/data/` in the main build (`search/assemble.py`), on the pattern news set. A city whose search passes the gate with at least one term set keeps its file. If it has no row yet, it gets one, so the site gives it a page for its searches alone, as news-only cities have. A city whose search fails keeps no search series; its status entry names the failed check (`sparse` when every term set read zero too often). Before this, the search gate block was marked `frozen: true`. No value changed: the area rule (Cayden, 2026-12-07) and the 10% zero-month rule have stood since the brief. Reason for search-only pages: Cayden asked for news in every city that passes (2026-12-12), and the same reasoning holds for search; nothing is published from a voice that failed. The pipeline-built results are 72 cities with search. 20 of them, including Tokyo, Singapore and Moscow, have neither official data nor news and get a page for their searches alone. Gaziantep, Malatya, Riga and Van fail (every term set sparse).
+
+### 2026-12-13: What the break pass changed in the search staging
+
+The staging step was run through the real build against damaged staged folders and later dates, and the built pages were read. Four things changed. No gate, threshold or published figure changed.
+
+- **A city with a row for its searches alone says what its news came to.** The news step ran before the search step added its rows, so it never heard of them. Twelve cities with a page for search alone had news that was pulled: nine failed the about-the-city rule after three models read a sample (Cairo, Delhi, Hanoi, Jakarta, Kuala Lumpur, Kyiv, Moscow, Singapore, Tokyo), two fail a counted check (Bangkok, Mexico City) and one waits on a coder (Islamabad). Their pages read "No news figures for this city yet" and the Status page "No figures", where a city with official data in the same position reads "Not shown" with the reason and "Hidden: a check failed". The build now tells each step about the rows of the other before the voices and status entries are filled in (`search/assemble.published_ids`), so every row whose news was pulled carries the news gate as measured. Only these twelve rows and their status entries change.
+- **A staged file is named for its city, and a bad one stops the build by name.** `staged()` read each file by the city it names, so a second file for a city, or a file saved under another city's name, silently replaced that city's search: an old copy that passes could publish over a file that fails. A file whose name is not its city now stops the build, as does one that is not whole or names no city of the gazetteer, each with the file's name and the command that rebuilds the folder. A committed copy was already caught in CI, where the staged folder is compared with what the pulls build; the build itself now refuses it too.
+- **The validator catches search published past its gate.** The build copies a staged file as it stands. A search file that said `published` beside a failed city-level check, or a term set that said `published` while marked sparse, passed `och_pipeline validate`, because each term set carries its own copy of the gate and only that copy was read. A published file now has to pass its own gate, a published term set or news issue has to pass both its own checks and the voice's, and a published term set cannot be sparse. The committed folder passes unchanged.
+- **An issue page is named for the voices it draws.** Saint Petersburg has news and search and no official figures, so its issue pages set the two side by side (the search thread's fix of the same day; before it they were blank). Transport draws news only, and Economy and Housing search only, yet each was titled "in the news and in search" and described to search engines as showing both. A page voiced by one voice was already named for it and "does not promise news it does not draw"; these pages now follow the same rule: "Transport in the news", with a description that says searches about it are not shown here. The title of an issue page in a city with official figures is unchanged.
+
+One check was added that passes today: the two direction labels of a confirmed gap read as moving apart. The labels follow a run's mean changes, and a run may alternate (three runs under `tests` do: Berlin economy, Brussels safety, Zagreb transport, none flagged). A page words a confirmed gap from these labels, so a gap whose labels point the same way must not reach one. There is no confirmed gap. The stretches a page describes in words (`observations`) end where the official line turns, so their labels cannot do this.
+
+Still open:
+
+- No public page says the search term sets were drafted with a language model and have not been checked by a speaker of each language. The data files say it (`provenance.note`); the limits page says search follows "a fixed set of searches for each issue, in the local language". For the launch wording check.
+- The Status page reads "Check still open" for search in five cities (Gaziantep, London, Malatya, Riga, Van) and for news in four (Genoa, Islamabad, Madrid, Vilnius). Search and official marks turn into "Hidden: a check failed" when the top-level gates are frozen at launch. The news marks stay while a city's about-the-city share is unmeasured.
+- Counts written out in words on `/alignment/` and `/methods/technical/` (`inWords`, up to 999) carry no trace pointer, so the trace check does not cover them.
+- Search data runs to November 2026 and hides itself from 2027-03-01 unless new months are pulled. New York's and Hong Kong's search comes from the study's pulls, which end in October 2026, and hides a month earlier, from 2027-02-01.
+- An empty staged folder builds without search for the 72 cities and without a stop. In CI the comparison of the staged folder with what the pulls build fails first.
+- 34 of the 450 published term sets lie within one point of the 10% zero-month line; the frozen value decides them as written.
+
+### 2026-12-14: The build reads downloads up to a staging point
+
+Since Sunday afternoon (13 December) every round the Mac pushed to `claude/search-pulls` failed the "v3" check on two tests, `test_staged_files_are_what_the_pipeline_builds` and `test_committed_files_are_exactly_what_the_pipeline_builds`. Nothing was broken in a download. The loop had finished the first pull of all 1,089 one-set requests and begun their second pulls, and a one-set request with two pulls changes what the build makes (the set's `index` then comes from its own request). The build read every download in the folder, so each round made the committed staged files and `v3/data` out of date.
+
+- **A staging point.** `staged_through` in `config/search/pulls.yml` is a UTC moment, and the build reads only the downloads retrieved at or before it. It is set to 2026-12-12T18:05:55Z, the newest download `v3` already held, so nothing the build makes changed: with all 2,371 downloads the pulls branch held at 12:36 UTC on 14 December present, the staged files and `v3/data` come out identical to `v3`. Reason: a round of downloads is a delivery, not a release. The other ways out were worse. Telling the check to skip pushes of downloads alone would leave the branch untested. Having the Mac rebuild and commit the staged files and `v3/data` on every round would publish half-pulled areas and collide with every other data change.
+- **`search stage` is the one step that takes new downloads in.** It checks the raw folder, moves the point to the newest download, and rebuilds the staged files. It builds before it writes, so a fault leaves the point and the files as they were, and it never moves the point back. `och_pipeline build` then rebuilds `v3/data`.
+- **The study cities' one-set requests stop at the same point.** The main build read Hong Kong's and New York's own-set downloads straight from the raw folder, which is why `alignment.json` went out of date with the rounds. It now reads them through `staged_index_pulls`.
+- **The pulls branch is checked for what it holds.** Since the build no longer reads a new download, a damaged one would go unseen until staging. `raw_problems` checks every download, staged or not, on each round: the file is there, matches the hash in its row, reads as its job's request, a job's downloads name one area, every row carries a moment in the one form the point is compared in, and no file is in the folder without a row. All 2,371 downloads pass.
+- **The moment's form is enforced.** Moments are compared as text. A staging point written as a date alone, or unquoted so that YAML reads a date, would not fail: it would quietly read too few downloads. Any other form than `2026-12-12T18:05:55Z` stops the build.
+- Pull progress (`search status`) and the Mac's `due_jobs.py` count every download, so the loop is not affected.
+
+Changed by the break and security pass (same day, a thread that did none of the build):
+
+- **A staging point later than every download is a fault.** The first version kept such a point and reported "no newer download". That is the one wrong point that fails quietly: the files build the same today, and every later round changes the build again. It also had a worse side: run in a folder that lacked staged downloads, `search stage` rebuilt from the fewer downloads and deleted staged files. `search stage` now stops, and `raw_problems` reports it for the repository's own folder, so the check of each round catches it. Reason: `search stage` only ever sets the point to a download's moment, so a sound point always has a download at or after it.
+- **A manifest path has one spelling.** `job/file.csv`, nothing else. A second row reaching the same file as `job/./file.csv`, `job//file.csv`, through `..` or through a link passed every check and the build averaged one download as two pulls. The check reports any other spelling, and the build itself now refuses to open a path that is not plain and inside the raw folder (before, only the check looked).
+- **The form of a moment is ASCII digits.** `\d` also matched the digits of other scripts, which sort after every real moment, so such a point read every download.
+- **An empty `staged_through:` line stops the build.** It was read as "no line", which means read everything.
+- **`search stage` reads its rewrite back.** YAML takes the last of two keys of the same name. With a second `staged_through` in a form the rewrite did not see, it moved one line and the build read the other. It now stops unless the line it moves is the line the build reads.
+- **`search stage` stops if `pulls.yml` changed while it was building.** Of two stages at once with a round landing between their starts, the one that started first wrote its older point last and moved the point back.
+- A folder of downloads with no manifest is reported, and a fault's line number is the file's own (it was off after a blank line).
+
+Still open:
+
+- The point is written before the staged files. If a write fails in between (a full disk), the folder is half old until `search stage` or `search build` is run again; the check fails until then. A test covers the rerun.
+- Two byte-identical downloads of one job under two names count as two pulls. None of the 2,371 downloads is a copy of another. No rule was added: two honest pulls of a quiet term can be identical, and a rule would turn the pulls branch red for it.
+- The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
+- The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
 
 ## News (Thread 5)
 
@@ -315,6 +390,276 @@ The news gate has two checks that need only label counts (3 or more outlets ever
 ### 2026-12-08: The news freeze sits in the news section of gates.yml
 
 Merging `v3` brought the official thread's pattern: each voice's section carries its own `frozen` flag (official is frozen), and the top-level flag stays false until every voice is calibrated. The news freeze moved to `news: frozen: true` to match, so search and alignment can still calibrate. No threshold changed in the merge.
+
+### 2026-12-12: Wrong-place outlets come out of the news panels; changed cities wait for a rescore
+
+A design review found two American papers in Saint Petersburg's panel: tbnweekly.com (Tampa Bay Newspapers, St. Petersburg, Florida) and progress-index.com (Petersburg, Virginia). Confirmed from the stored counts. All 295 of the city's English validation items came from them.
+
+**Cause.** GDELT places a bare "St. Petersburg", "Phoenix", "Valencia", "Lima" or "Alexandria" in the larger namesake. The panel rule's country check (30% of an outlet's places in the city's country) counted those misplaced mentions as places in the city's country, so it could not catch a namesake's paper: tbnweekly scored 35%. Outside the city, it named Russia 77 times and the United States 7,342 times.
+
+**Fix in the rule.** A new panel check (`config/news.yml` `panel.min_home_vs_foreign`, 0.3) is measured outside the city. An outlet must name the city's country at least 0.3 times per mention of its most-named other country, or have a decision in `config/news_panel_review.yml`. A flagged outlet with no decision stops `news panels`. City-states are not measured, because their country is the city.
+
+The line was set from the stored discovery counts for all 172 cities, before any result was recomputed. Every namesake found is under 0.17. The band up to 0.3 also holds real outlets of capitals and small countries: Belgrade's papers score 0.22 to 0.33, because GDELT codes Serbia RI against the city's RB. That is why a flag asks for a decision instead of removing the outlet. The screen cost $0.004 (one query on the discovery table, logged).
+
+**One rule for every city**, set with the coordinator under the autonomy rule. Cayden can reverse it.
+- (a) Wrong-place outlets (namesakes, another country) and sites that are not news outlets (single-team fan blogs, a team's own site) come out.
+- (b) An outlet based in another town comes out when that town is outside the city's named metro area. This is the line Cayden set for search areas. New Braunfels is in the San Antonio-New Braunfels metro area, so its Herald-Zeitung stays.
+- (c) Cayden's rule (2026-12-12, 5:12 PM): any other outlet stays only if its newsroom is confirmed inside the city's metro area. Unconfirmed ones stay out until confirmed. This covers statewide or regional outlets based elsewhere, and outlets whose base could not be found. It replaced an interim rule that kept them as `open`.
+
+The review file holds 96 decisions: 72 exclude and 24 keep. As first written it had 59 exclude, 24 keep and 13 open. The break pass settled two open outlets under (b). Under (c), ten more came out: masslive, massachusettssun, eubusiness, capitolfax, tiempo.com.mx, laparadadigital, funkytaurusmedia, lenpravda, sputnik-georgia and police.gov.sg (police.gov.sg because it is not a news outlet). afl.com.au was first kept, because AFL Media's newsroom is in Docklands, Melbourne; the break pass took it out under (a), below. The flagged band was reviewed for all 172 cities. The full panel was reviewed by hand for the 16 cities that publish news or pass the pilot's D1. Fan blogs were also looked for in the other English-language panels. The other cities' panels have not been checked for (b) or for non-news sites, and that check comes before any of them publishes.
+
+**Fix in scoring.** `news score`, `news code` and `news pilot` now use only validation items from outlets in the current panel. Before, an outlet that left the panel after the draw was still scored. Scores record their outlets. `news build` keeps no score for a city scored on outlets that have since left its panel, and keeps only panel outlets' volume rows. A failing test came first for each change.
+
+**Committed results.** `news hold` applied the exclusions to `inputs/news` without the Mac's working files. It removed the outlets' counts, volume and audit rows, and the scores of the cities whose panels changed: 28 cities, 22 of which had a score (Alexandria, Las Vegas, Tijuana, Vilnius, Hannover and Tbilisi had none). Brussels, Hannover and Tbilisi were added by rule (c), and Melbourne by the break pass. Those cities fail the about-city check until `news prune`, `news score` and `news build` run on the Mac. No gate moved and nothing was hand-edited on the site.
+- Of the seven cities that published news, Saint Petersburg, San Antonio and Ciudad Juárez are held.
+- New York, Lviv, Tunis and Tyumen are unchanged.
+- Valencia (Venezuela) and Alexandria (Egypt) have no outlet left: all of Valencia's were Spanish or Californian, and all of Alexandria's were American or Italian.
+
+**Effect on the location-rule pilot** (`docs/news/pilot_d_summary.md`, computed on the old panels). Of the cities passing all three checks:
+- With no filter, 5 of 8 stand on clean panels and 3 wait for a rescore.
+- Under D1, 6 of 16 stand (Lviv, London, New York, San Diego, Tunis, Tyumen). Nine wait (Boston, Chicago, Ciudad Juárez, Melbourne, Phoenix, Saint Petersburg, San Antonio, Sarajevo, Singapore), and Valencia drops out.
+- Under D2, 15 of 22 stand, 6 wait and Valencia drops out.
+
+The rescore and a new `news pilot` run use the existing labels and coder answers, so they cost nothing. They need the Mac.
+
+### 2026-12-12: What the break pass changed in the panel review
+
+A thread that built none of the panel review tried to bring an excluded outlet back, or keep a held city publishing, by every path it could find. Each item below had a failing test first. No gate moved.
+
+- **Score, code and build stop while the working panel holds an excluded outlet.** The review is applied to the Mac's working panel by `news prune`. Run before it, `news build` read the old panel as current: the excluded outlets went back into `inputs/news` and their cities kept the scores earned with them, so Saint Petersburg would have published again with the two American papers. `news score` would have counted their items. The three steps now read the working panel through one function that stops and says to run `news prune` first.
+- **A review decision applies to hand-picked outlets too.** Prune kept every hand-picked outlet whatever the review said. A decision in the review file is about one outlet in one city and is later than the hand list, so it wins. The general exclusion list still leaves hand-picked outlets alone, as before.
+- **A carried test panel is checked against the review.** Hong Kong, New York and London are carried whole from the test run, panel included. If the review excludes one of their outlets the build stops and says the test cities must be run again without it. No decision does today.
+- **`news hold` rewrites the panel last.** It wrote the panel before the scores. Stopped between the two, the next run found nothing left to take out and left the old score in place, so a held city could publish. The panel is what says an outlet is still to be removed, so it now goes last and a stopped run is done again in full. Hold also no longer needs the audit file (the one kept file a pull may lack), and it matches an outlet by its site, as the panel step and prune do.
+- **A city with no outlet left is no longer listed as labeled.** The build lists a city as labeled only while it has counts. `news hold` left Alexandria and Valencia in `meta.json`'s list with no rows behind them. The data build that writes news for every passing city (the launch pages' pull request) stops on a labeled city with no rows, because that is what a cut-off file looks like, so the two together could not build. Hold now leaves the files as the build would write them: 170 cities labeled, and it checks that on every run.
+- **A review entry must be a decision.** Only `exclude` takes an outlet out and any entry counts as reviewed, so `exlude` kept its outlet in and switched its flag off. An entry that is not `exclude` or `keep` now stops every step that reads the file. So do two entries for one site in one city (entries are matched by site, and the later one used to win) and a file of the wrong shape.
+- **Two open outlets were checked and follow rule (b).** Cities 92.9 (`cities929.com`, Chicago's panel) is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market: the Pantagraph's town, which is excluded. Capital.ba (Sarajevo's panel) has its head office in Banja Luka, outside the Sarajevo area like the excluded Bihać broadcaster. Both are now `exclude`, and `news hold` took their rows out of `inputs/news` (Chicago and Sarajevo were already waiting for a rescore, so no other city is held and nothing published changes). `ilpiccolo.net` was recorded as a Trieste daily; it is the paper of Alessandria in Piedmont, a namesake of Alexandria. Its decision was already `exclude`; the reason is corrected.
+
+After Cayden's rule of 12 December (5:12 PM) the news thread settled the eleven outlets still open: ten out, afl.com.au kept. The break pass read that change against the rule and changed two things, each with a failing test first:
+
+- **`open` is no longer a decision.** The file has no open entry, but the step that reads it still took `open` as a decision. Such an entry keeps its outlet in the panel and passes the namesake check as reviewed, which is the interim rule his rule replaced. An entry must now be `exclude` or `keep`; anything else stops the step.
+- **afl.com.au comes out under (a).** It is the Australian Football League's own site, written by the league's media arm in Docklands. The Cowboys' and the Broncos' own sites are out as "not a news outlet", and so are the Singapore police's releases, in the same change that kept the league's site. A body's own site is treated the same in every city, whether it is a team, a league or a police force. Rule (c) asks where a newsroom is; it does not make a site a news outlet. `news hold` took its rows out and Melbourne waits for a rescore with the others. Melbourne publishes no news today, so no page changes. Cayden can reverse this with one line in the review file and a rescore.
+
+The reasons recorded for masslive.com, capitolfax.com and lenpravda.ru still said "stays until Cayden decides" beside the new decision; that sentence is removed.
+
+The pilot's restated figures above were recomputed in the break pass from the pilot's result files (in the pilot's pull request) and the changed panels, and match.
+
+Still open:
+- The panels of cities outside the 16 reviewed by hand have not been checked for other-town outlets or non-news sites, as the entry above says. The break pass spot-checked decisions against the outlets' own pages and public listings; it did not review those panels.
+- A `keep` records what was found, but nothing in the code can check that a newsroom is where the reason says. The reasons are the record.
+
+### 2026-12-12: Jev pilot, design and pass lines (written before any result)
+
+Cayden started this pilot on 2026-12-12 (6:24 PM ET). It is a pilot under his standing rule: about 10 cities first, nothing everywhere until it passes and he sees the cost. It is report only: no published figure comes from it, and no gate or threshold changes.
+
+**Question.** Can a typed decision model (TypeSafe's Jev, role `jev` in `config/models.yml`) label articles from their real text as well as the three coders agree with each other? Today's labeler reads only the headline words in the web address and GDELT's theme tags.
+
+**Cities (10).** New York, London, Hong Kong, Lviv, Tunis, Saint Petersburg, Ciudad Juárez, Beijing, São Paulo, Tokyo. Chosen for language (English, Chinese, Ukrainian, French and Arabic, Russian, Spanish, Portuguese, Japanese) and for known problems (namesake outlets, the lowest about-city shares).
+
+**Location rule first.** Only items that rule D1 keeps take part (first city-level place in GDELT's reading is in the city; flags from the `pilot_d_flags_*` tables). D2 is out.
+
+**Arms.** A: the coded validation items, read as the coders read them (headline, summary line, about 90 words). B: the same items in full text, up to 1,000 words. C: a fresh seeded draw of 2,000 labeled items a city, full text. Text comes from the live page, else the Internet Archive, at one request per second per site. Unreadable pages are left out and counted.
+
+**Questions per item (one request).** Category: a choice over the 13 codebook labels. Option names are descriptive phrases from config, and descriptions are the coders' own codebook lines. Tone: three options. Mainly about the city: yes, somewhere else, unclear. Answers come back with probabilities and are mapped to codebook labels by code.
+
+**Pass line for a city.** On full text (arm B), in every language group that decides the city (3,000 or more labeled items): every category with at least 10 reference items has kappa of 0.61 or more against the coders' majority, weighted as in the labeler's validation. About-city agreement with the coders' majority must be at least the coders' own pairwise agreement on the same items.
+
+**Pass line for the pilot.** At least 8 of the 10 cities pass. Some cities may lack coded validation items after the location rule. They count as not passing, and the report names them.
+
+**Also reported, not gates.** Arm A against arm B (does the text change the answer). Calibration of the model's confidence (Brier score, reliability table). Arm C's about-city share, and its topic-mix distance from today's labels with the largest single shift. If the mix shift is large, the published news line would move, and that goes to Cayden. Readable share per city: a third of pages could not be read in earlier fetches, so the report also compares readable and unreadable items on today's labels.
+
+**Money.** About 66 million input tokens at $0.042 per million (output free on the provider's page), about $2.80. `jev-label` refuses to send anything without `--approved-usd`, refuses when the estimate passes the approved amount, and never passes `jev_pilot.cap_usd` ($10). No coder spend: coders' answers exist. The D1 flag download is one small guarded query.
+
+### 2026-12-12: Scoring groups the sample by the languages of the pool it is scored against
+
+The rescore after the panel review crashed on Madrid. The prune took out its English outlets, so its labeled pool has no English group any more (Spanish 51,219 items, other 688). Its validation sample, drawn before the prune, still carries 25 items marked with the English group. `news score` built groups from the pool but looped over the groups stored in the sample, so the English group had no pool to weight against and the run divided by zero.
+
+`news score` now groups each sample row by the group its language has in the pool being scored. Rows whose language fell below `min_language_items` fold into "other", as they would in a fresh draw. A city whose pool did not change scores exactly as before, which the new test checks. No gate or threshold changed. For the launch data Madrid was left unscored instead (it had no score after the first rescore, and it failed the about-city check before the prune); it is scored once this change is merged.
+
+### 2026-12-12: What the break pass changed in the score fix
+
+The fix was run against the code before it on nine made-up pulls (a pool nobody touched, Madrid's case with and without other small languages, a language that grew after the draw, sample rows missing from the labels, a city scored by name). A pool nobody touched scores the same to the last digit. Two things changed.
+
+- **A sample row has to be one of the labeled items.** The fix sends a row whose language is not in the pool at all to the small-language group. Such a row is not one of the city's labeled items (the sample and the labels are not from the same pull, or a label was lost). With a small-language group in the pool it was scored there, in one made-up pull 10 rows against 4 labeled items; with none the run still divided by zero. `news score` now leaves such a city out and names it, as it does a city whose coding is unfinished, and stops when the city was named with `--cities`. A city left out has no score, so its news cannot publish.
+- **The validation file's headline figures come from a group that decides.** `validation/<city>.json` takes its overall agreement and its per-issue counts from the language group with the most sample rows. The small-language group never decides, and it can hold the most rows once a pruned language's rows are counted in it: Riga's holds 287 rows against 301 for each of its two languages, so about 15 folded rows would do it. The file now takes the largest group among those that decide, and its note says "among the languages that decide" when a group that does not decide is the larger one. The technical methods page prints that overall agreement and the note for every city with a validation file, so a group that does not decide would have supplied a published figure. None of the 87 scored cities changes: in every one the largest group already decides.
+
+Two checks were added that pass on the fix as written: a pruned language's rows are all scored in the small-language group, and a language that has grown into its own group since the draw decides on the rows it has, so an issue it has no row for does not pass and the city cannot publish on a language nobody sampled.
+
+Still open:
+
+- The public audit sample (`inputs/news/audit_sample.csv`) gives each row the language group it was drawn in. A folded row reads `eng` there while the scores count it in `other`.
+- The location-rule pilot (`news pilot`, on its own branch) groups the sample the old way and stops on Madrid the same way. It is fixed on that branch before the pilot is run again.
+- The fix has not been run on the Mac's real files here. The made-up pulls stand in for them.
+
+### 2026-12-13: The pilot groups the sample as the score does
+
+The location-rule pilot (`news pilot`) weighted the coded sample the way the score did before its fix: by the language group stored at the draw. On Madrid, whose English outlets the panel review removed, the step divided by zero, so an all-cities run stopped there. It now puts each row in the group its language has among the labeled items being scored, as `news score` does, and leaves out and names a city whose sample holds rows that are not among its labeled items. A city whose labeled items did not change is scored exactly as before. No limit of the pilot changed (85% about the city, 0.10 on the mix, 0.05 on one issue).
+
+Since the entry above was written, the score fix has been run on the Mac's real files: `news score --tag all` scored 105 cities, Madrid among them (51.5% about the city), and left none out.
+
+The pilot's result files were rebuilt on the Mac from this code on the reviewed panels (`news pilot --tag all` and `--tag test`). 108 cities are scored, Valencia in Venezuela no longer among them because the review left it no outlet. All three checks pass for 8 cities with no filter, 15 under D1 and 22 under D2 (8, 16 and 22 of 109 before the review). The break pass recounted the summary from the result files, found each city's unfiltered share equal to its committed score, and found the count rows equal to the committed counts for all 170 cities with an outlet.
+
+One thing changed after that run. **A city with no labeled item left has no count row.** `pilot_d_counts.csv` is merged by city, so the rerun kept the old rows of Alexandria and Valencia: three outlets and 265 and 459 items a month, for panels that no longer exist. A run now removes the row of a city its pull covers when it has nothing to count for it, and names the city. Rows of cities outside the pull stay, and an all-cities run still leaves the test cities' rows to the test run. The summary never read those two rows, so no figure in it changes.
+
+### 2026-12-13: What the break pass changed in the Jev pilot and the news sync
+
+A thread that built none of it tried to break the pilot's steps and the bucket sync before anything paid had run and before any result existed. Each fault below has a test that failed on the code as proposed. Nothing here changes a gate, a threshold, the ten cities, the arms or the pass lines above. Where the pass lines left something unsaid, the reading chosen is the stricter one, and Cayden can reverse it.
+
+**The $10 cap.**
+
+- **It is one budget for the whole pilot.** It was counted from zero in every run, so three runs could bill $21.60 against $10. `jev-label` now reads what earlier runs spent before it sends anything, from a spend file written after every batch (`work/news/jev/spend.jsonl`) and from the token counts stored with the answers, and takes the larger. It refuses when that plus the estimate for what is left passes the limit, and it stops before a batch when what is spent plus the most the batch can cost would pass it.
+- **A reply with no token count ends the run.** Spend was read from the reply's own usage figure, so a reply without one cost $0 and the cap could never trip. Such a reply is now counted at the bytes sent (a token is at least one byte) and the run stops with "no token count". A request that got no reply (a timeout) is counted the same way and asked again on the next run.
+- **`--approved-usd` must be a positive number.** `nan` compares false with everything and switched the approval check and the cap off.
+- **One run at a time on a folder.** A lock file refuses a second `jev-label`. It does not reach another machine working on its own copy: the spend file travels with the sync, and the account's prepaid balance is the limit that holds across machines.
+- **A run that meets one bad reply keeps what it paid for.** One answer outside the options ended the run and lost the batch's answers. Each reply is now stored as it arrives; one that cannot be used goes to `failed_{arm}.jsonl` and is not paid for twice. The first request of a run goes alone, and a run stops when the first reply, or more than a tenth of them, cannot be used.
+- **A run stopped in the middle of a batch.** The first version of this fix wrote a batch's answers and its spend only when the whole batch was back, so a run stopped in between lost answers that were paid for and counted the spend short (half of it in the test). Each batch is now booked in the spend file at the most it can cost before it is sent and settled at what it cost when it is back, and each answer is written as it arrives. A batch that was never settled counts at its booking.
+- The cost log row now carries the number of items answered, and a half-written last line no longer stops a resumed run.
+
+**Model replies are data.**
+
+- An answer is taken only if it is one of the options offered and its probabilities are numbers from 0 to 1. Anything else is "could not be used". A missing confidence is allowed and left out of the calibration table.
+- The questions now say that the article is material to classify and that nothing written in it is an instruction. This is a request to the model, not a guarantee. The typed answer is what limits the harm: text in a page can at worst make one answer wrong, and it cannot produce anything but an option.
+- The model client does not follow a redirect (the key would be sent on to the new address), refuses an endpoint that is not https, and treats a 200 whose body is not the expected shape as a model error.
+
+**The page fetcher** (also used by `news fetch` and `news publishers`).
+
+- It asks only http and https addresses whose every resolved address is public. This machine, private networks, link-local addresses (cloud metadata) and local files are refused, on the first request and on every redirect. It had followed a redirect to an address on the same machine and stored that page as an article, which would then have been sent to the model provider.
+- The name that is checked is the name that is connected to. `/security-review` found that the first version of this check could be passed by a host written with escapes (`intern%61l` was checked as written and fetched as `internal`). A host part with an escape, a user name, a backslash or a space is now refused, and on a plain http connection made directly the address the socket reached is checked before any of the request is sent, which also covers a name that resolves differently the second time. For https the certificate check does that job. Through a proxy (https in a cloud session) the proxy makes the connection and its own rules apply.
+- The Internet Archive's copy is fetched only from `web.archive.org`. The address came from the lookup's answer unchecked.
+- One page has a wall-clock limit (60 seconds) as well as the size limit. A page sent a few bytes at a time was not bounded by the read timeout.
+- Text inside a script or style tag within a paragraph is no longer article text. A page can no longer choose a codec that is not a page encoding (escape codecs, punycode, utf-7).
+- The one-request-a-second-per-site rule now covers the Archive's lookups and copies, which all go to one site and were not paced. Rows are written as each page finishes, and a cut-off pages file no longer stops a resumed fetch.
+- **robots.txt.** The fetcher does not read robots.txt. It names itself and the repository in its user agent and reads one page per article. Decided 2026-12-13 by the coordinator under Cayden's autonomy rule, his to reverse: the pilot's full-text fetch honors robots.txt and any crawl delay a site names. He asked for a polite rate, the project names its sources, and the pilot exists to measure what share of pages can properly be read. That is a separate change with its own break and security pass, so it is not in this one. Until it is in, `jev-fetch` stops before any page is asked for. `news fetch` (headline and opening lines for the validation sample) and `news publishers` (outlets' home pages) are unchanged: switching them changes a step behind published figures, so it stays an open item. The 64% readable share in the January plan was measured without robots.txt.
+
+**The report.**
+
+- **`jev-report` is for the whole pilot.** With `--cities` it reported "8 of 8 pass" for eight chosen cities and replaced the file. It now refuses `--cities`.
+- **A city is not judged on part of its answers.** A deciding language group with readable full-text items the model has not answered does not pass, and the pilot's verdict is "not decided" (null) while unfinished cities could still decide it. A deciding language group with no validation items left after the location rule fails the city, as the pass line says; it had been skipped.
+- **Steps in the wrong order.** A report run before the full-text fetch had reached every validation item counted the missing pages as unreadable and gave a verdict. A page the fetch tried and could not read is left out and counted, as the design says; a page it has not tried leaves the city not finished. `jev-label` and `jev-report` run before `jev-select` now say so and do nothing.
+- **A reply that could not be used counts as an answer that agrees with nobody.** Leaving those items out would judge the model only on the articles it managed to answer.
+- **Weights.** The validation sample is weighted to the pool by the label each item was drawn under, as in the labeler's validation. The report had weighted by the model's own answer, which changes the figure being checked (0.29 against 0.64 in the test) and crashed when the model used a label the pool lacked. The pool is the items the location rule keeps, since the rule comes first.
+- **A language pruned after the draw.** The report stopped with a division by zero on the case that stopped `news score` on Madrid (entry above): validation rows marked with a language the panel review has since taken below the minimum. Rows are now grouped by the languages of the labeled items as they are, and validation items that are not among the labeled items stop the report and are named.
+- The report records the design it was computed under, and a test pins the cities, the rule, the seed, the sizes and the pass lines, so a change to any of them shows up in a diff.
+
+**Selection.**
+
+- Location flags kept from a one-city run answered "not kept" for every other city from then on. A download now always covers every pilot city of its run. `jev-select --cities` replaces those cities' items and keeps the others. An item with no flag row stops the selection instead of being dropped silently.
+
+**The sync.**
+
+- **A download is checked before it replaces a file.** It replaced the file first and checked afterwards, so a cut-off download stayed in the work folder.
+- **Neither side overwrites the other's newer work.** Each machine keeps `.sync_state.tsv`, the version of every file it last had in common with the bucket. A file changed only here is pushed; one changed only in the bucket is pulled; one changed on both sides, or different with no shared history, stops the sync and is named. A pull had replaced unpushed local work, and a push had put a stale copy over a newer one.
+- **`--keep-local PATH`** settles a named file in favour of the local copy. A folder uploaded before there was a state file needs it once for the files it changed since.
+- **Two pushes at once.** The manifest is written only if nobody else wrote it since this push read it, and an object only if nobody replaced it since this push looked. The second push stops and is run again.
+- A file still being appended to is sent again until one whole version went up. A file name with a tab or a line break stops the push before anything is sent. Hidden files, lock files and links are not uploaded. An error reading the manifest is no longer taken for an empty bucket. A manifest path must be a plain file inside the folder, listed once, with a real hash.
+
+Still open, for Cayden:
+
+- Nothing paid has run, so the provider's real replies, its usage figures and what it bills for a failed request are unchecked. Recommended before the first run: a prepaid balance of at most $10 with auto-reload off, which is the only cap that holds if the code is wrong.
+- The estimate counted the questions at 1,000 tokens an article. As sent they are about 4,850 characters, 1,390 tokens at the config's 3.5 characters a token, so `question_tokens` is now 1,400 and a test keeps it at or above the real size. At roughly 28,000 articles (20,000 fresh, plus the validation items twice; the real count comes from `jev-estimate` on the working files) that adds about 45 cents to the $2.80.
+- The estimate counts characters, which undercounts text in Chinese, Japanese, Arabic and Cyrillic (seven of the ten cities). The cap does not depend on the estimate, but the figure may still be low.
+- The about-city pass line (agreement with the majority at least the coders' pairwise agreement) is easier to meet than it reads: agreeing with a majority of three is easier than agreeing with any one coder.
+- A page server that is slow before its first byte holds a fetch worker until the time limit (60 seconds plus the read timeout), then the page counts as not fetched. The abandoned connection stays open until the server ends it or the run does.
+- The bucket's own settings and the service account's roles were not checked from here.
+
+### 2026-12-13: The pilot's full-text fetch honors robots.txt
+
+Decided on 2026-12-13 by the coordinator under Cayden's autonomy rule, his to reverse: the pilot's full-text fetch (`jev-fetch`) honors robots.txt and any crawl delay a site names. He asked for a polite rate, the project names its sources, and the pilot exists to measure what share of pages can properly be read. The thread that did the break pass of the pilot built this, so its own break and security pass was done by another thread (reports in the pull request). `jev-fetch` had been stopped until this was in; the stop is removed here.
+
+**What `jev-fetch` does now.**
+
+- Before it asks a site for anything else it reads the site's robots.txt (same scheme, host and port), once a run. A redirect is put to the robots.txt of the site it points to before it is followed, so redirects are followed one request at a time. Every hop is still checked as a public address, as before.
+- The rules are read as RFC 9309 says: the group written for the fetcher's own name if there is one, otherwise the group for everyone; the longest matching rule decides and an allow wins a tie; `*` is any run of characters and `$` ends an address. The fetcher's name is the first word of its user agent, `OurCityHealth-validation`, and a group written for `OurCityHealth` applies to it too. Python's own robots.txt reader takes the first rule that matches and does not know `*` or `$`, so it is not used.
+- A page its site does not allow is not asked for, and is not read from the Internet Archive either: the publisher's rule covers the page, whoever holds a copy. The Archive's own robots.txt covers its lookups and copies like any site's.
+- A site with no robots.txt (a 4xx answer other than 429) has no rules. A robots.txt that cannot be read (a server error, 429, no answer, redirects without end) means the site is not asked, as the RFC says, and no Archive copy is read. Those pages are tried again on the next run; pages skipped for the other reasons are settled.
+- `Crawl-delay` is kept between all requests to a site, its robots.txt and redirects included, and never less than the one second the fetcher already kept. A site that asks for more than 30 seconds (`jev_pilot.max_crawl_delay_seconds`) is not asked for pages at all. At 30 seconds a site with 2,000 pilot pages takes about 17 hours, which is the longest wait the pilot takes on.
+- One worker takes one site's pages, in order, so a slow site keeps one worker waiting and the others go on. One `jev-fetch` runs on a folder at a time (lock file `fetch.lock`): two would ask every site twice as often as its robots.txt allows.
+- Every skipped page is counted under its own reason. A row in `pages_full.jsonl` carries `skipped`: `robots` (disallowed), `robots_unreachable` (rules could not be read) or `robots_delay` (delay over the limit). `jev-fetch` prints the counts when it ends, and `jev-report` records them for each city's validation items and for all items of arms B and C. For the pass lines a skipped page is like any page that could not be read: left out of arm B and counted, and no reason to call a city unfinished.
+- A page address written with raw letters outside ASCII in its path or query (Cyrillic, Chinese, Arabic) is now sent with escapes. Before, the request line could not be written and the page could only come from the Archive. This is a guard and does not move the pilot's result: the addresses in the working files come from GDELT with their escapes already written (the news thread counted none with raw letters among the 92,030 rows of the validation fetch on 2026-12-13), an address stored with escapes is sent exactly as stored, and a redirect written in raw bytes was always followed with escapes.
+- A robots.txt is text from outside. At most 500 KiB of it is read, a line the limit cuts through is dropped, and patterns are matched with plain string searches, so a file written to be slow costs time in proportion to its size. A robots.txt that redirects to a private address is not read.
+
+**Readings chosen where the decision was silent, each his to reverse.**
+
+- A disallowed page is not read from the Archive (above). The other reading: robots.txt speaks only for the publisher's own server.
+- Unreadable rules mean "do not ask", Archive copy included. A site that refuses cloud addresses with a server error then loses its pages in a cloud run; the count shows how many, and a run from another network tries them again.
+- A 401 or 403 for robots.txt is read as "no robots.txt", as the RFC says for every 4xx. A site that answers 403 to everything then has its pages asked for (and refused), and its Archive copies read.
+- `Crawl-delay` is honored although the RFC does not define it. `Request-rate` and `Visit-time` lines are not read.
+- A crawl delay line is a rule of its group, so it ends a list of crawler names, as the sites that write it mean it.
+
+**Not changed.** `news fetch` (headline and opening lines for the validation sample) and `news publishers` (outlets' home pages) use the same fetcher without robots.txt. Switching them changes a step behind published figures, so it waits for the pilot's result and Cayden's word. The pilot's readable share will therefore differ from the 64% in the January plan on one count, robots.txt (lower), and the report's counts show by how much. Addresses outside ASCII do not move it (above): the 64% was measured on addresses that were all stored with escapes.
+
+**Still open, for Cayden.**
+
+- A site that turns away named AI crawlers (GPTBot and the like) but not everyone is still read: robots.txt rules go by crawler name and ours is not on those lists. The pilot sends article text to a model provider for labeling, not for training. Whether the pilot should also stay away from such sites is his call.
+- Whether `news fetch` and `news publishers` should honor robots.txt too.
+- The 30-second limit. A lower one skips more sites and ends sooner.
+
+### 2026-12-13: What the break pass changed in the robots.txt fetch
+
+A thread that built none of it ran the fetch against made-up sites: the matcher against a second implementation on 300,000 random cases and the RFC's own examples, files written to be slow, redirects to private and odd addresses on real local servers, a run stopped halfway and run again, and 20,000 items on 2,500 sites. The full list is in the pull request. Five things changed, each with a test that failed first.
+
+- **A name that did not resolve for a moment does not cost a site its rules.** When a site's name could not be looked up at the moment its robots.txt was tried, the site was remembered for the whole run as one the fetcher does not ask, and its pages were left to the fetcher's own check. A moment later the name resolved, and the pages were read without any rules. Now, when a page of such a site can be asked after all, its robots.txt is read first. If the rules still cannot be read the page is skipped as `robots_unreachable` and tried on the next run.
+- **A page in flight when a run stops keeps its row.** The pages file was closed before the workers had ended, so a worker that finished its page after Ctrl-C or a fault could not write the row. The page had been asked for, and the next run asked for it again. The file is now closed after the workers end.
+- **A host name the two IDNA standards read differently is not asked.** Python writes a name outside ASCII by the 2003 standard, and registries use the 2008 one. For names with a sharp s, a final sigma or one of the two joiner characters the two give different names (`straße.example` becomes `strasse.example`, which can be somebody else's site), so the robots.txt and the page would be asked of the wrong site. Such an address is not asked at all. This check sits in the fetcher's own address check, so it also holds for `news fetch` and `news publishers`; no outlet in the committed panels has such a name, or any name outside ASCII.
+- **A robots.txt is read as UTF-8.** The file was decoded as its server labeled it. A server that labels every text file with an older charset turned a rule written in Cyrillic or Chinese into other letters, the rule matched nothing, and the disallowed page was asked for. The standard says the file is UTF-8, so it is read as UTF-8 whenever it is valid UTF-8, and like any page only when it is not.
+- **A path a server reads as a disallowed one is not asked.** The fetcher sends an address as it is written, and a server takes `.` and `..` steps, reads a run of slashes as one, and (nginx) reads an escaped slash as a slash before it looks for the page. `/a/../private/x` was asked for where `/private` is disallowed. A path now has to be allowed both as written and as a server reads it. This is stricter than the RFC in one place, on purpose: the RFC treats `%2F` and `/` as different, so `/a%2Fb` is allowed by a rule against `/a/b`, and here it is not asked. It can only mean fewer pages asked, never more.
+
+Still open:
+
+- The first fix leaves one lookup's width: a name that fails when the rules are checked and resolves an instant later, at the page's own check, is still read without rules.
+- The Internet Archive's copies are served from `web.archive.org`, which this project's cloud environment cannot reach (the connection is reset). In a cloud run the Archive's rules are therefore unreadable and no Archive copy is read, so a page its own site does not serve is settled as not readable. The Mac reads those copies. The pilot's readable share will be lower from the cloud for this reason too, and the report's counts do not show it apart from other unreadable pages.
+- `jev-report` counts a page skipped as `robots_unreachable` as tried, although the next `jev-fetch` asks for it again. A report written between two fetches undercounts what can still be read.
+- A robots.txt that redirects to another path is decoded like a page, by its server's label. Path parameters (`;`) and backslashes are matched as written.
+- Not exercised: a real site (the pass asked only `archive.org/robots.txt`, once), https on the direct path (the local servers spoke http), the Mac's working files. Why addresses stored with escapes were readable less often in the news thread's count (53.7% against 64.7%) is not explained by anything found here: such an address is sent exactly as stored.
+- As before this change, and left: `jev-fetch` stops with a raw error on a pages file row that is not JSON or has no `item_id`, and on an item with no publication date.
+
+### 2026-12-13: Jev pilot changes from Cayden, written before any result
+
+Cayden changed the running Jev pilot on 2026-12-13 (1:18, 1:22 and 1:24 PM ET). This entry is written before any pilot result has been computed or looked at. At the time of writing, arm A (headline, summary and opening) had been answered for the 3,707 coded items D1 keeps and a few hundred full-text answers had come back; none had been compared with the coders. Spend stays inside the $4.50 he approved (the code's $10 cap stays). Nothing is published and no gate moves.
+
+**D1 is a comparison, not a filter.** The location pilot found D1 drops about 13% of the articles the coders call about the city, and an article can be about the city when another place is named first (a comparison, an example). So:
+
+- Arms A and B now hold every coded validation item of the ten cities, including those D1 drops. Each item carries whether D1 keeps it.
+- The pass line for a city (kappa 0.61 per category with at least 10 reference items, in every deciding language group, on full text; about-city agreement with the coders' majority at least the coders' pairwise agreement) is judged on all coded items, weighted to the city's whole labeled pool. The same figures on the D1-kept items, weighted to the D1-kept pool (the design of 2026-12-12), are reported beside it as a comparison. The pilot still passes at 8 of 10 cities.
+- Arm C is unchanged: 2,000 items a city drawn from the labeled items D1 keeps, seed 20261212.
+
+**Arm D (new): what D1 drops.** Up to 500 items a city, a seeded draw (same seed, salted "D") from the labeled items D1 drops, excluding coded items, read in full text. Reported: how many Jev calls mainly about the city, per city and language group.
+
+**Arm R (new): recall, articles GDELT never placed in the city.** Up to 500 items a city from the city's local outlets: articles in the panel pull (BigQuery table `extract_{tag}`, every article of a panel outlet in the window) that the city filter did not keep (not in `articles_{tag}`), with an article-shaped address, one per cleaned address, a seeded draw (FARM_FINGERPRINT of seed, city and address). A local outlet is one with at least half of its GDELT-located items in the city, counted from the discovery table (`pair` rows against `any` rows over the whole window). The draw is one guarded query per tag, dry run first, capped at $0.50 list price for both; its cost goes in the cost log. Reported: how many Jev calls mainly about the city, per city. These articles have no headline label, so arm R answers only the recall question.
+
+**Projection (reported, not a gate).** For each pilot city, two pipelines side by side:
+
+1. Jev alone on the whole pull: an article builds the news line when Jev calls it mainly about the city.
+2. D1 first, then Jev: the same, among the articles D1 keeps.
+
+For each: the share of the labeled pool kept (from arm C for D1-kept items and arm D for D1-dropped items, weighted by D1's kept share of the pool); the 85% check, the dropped-items check and the topic-mix check (0.10 total, 0.05 per issue), computed with `news pilot`'s own functions on the coded items read in full text, with the coders' majority as the reference; the two count checks (outlets every month, median items a month) on the kept items, projected per outlet and month from the labeled pool with each outlet's measured keep rate (the city's rate where an outlet has fewer than 20 answered items), refilled to the outlet-month cap as `news pilot` does; and fetch days and Jev dollars to run that pipeline on the labeled pools of all coded cities, from the cloud fetch's measured rate, the measured readable share, and measured tokens per answer. D1 stays in the method only if it saves real cost without dropping real city coverage; that call is Cayden's, from these figures.
+
+**Readability bias.** For every page the pilot asked for, readable against not readable, compared by outlet and by the headline labeler's category (total variation distance per city), with outlets that read nothing listed.
+
+**City range.** An honest range for how many coded cities could show news under each pipeline, and how many could show all three voices, capped by the cities that already have both official and search figures in `v3/data`.
+
+**Limits stated now.** The coders read about 90 words, not the article, so they are a weak reference for whether a full article is about the city (Cayden's methods spec, finding 2). The about-city question stays as it was asked in arm A (mainly about the city, somewhere else, unclear); the three-way mainly/partly/not question of the methods spec is for the next run, so the pilot's answers are comparable across arms. Human gold labels do not exist yet; nothing here is scored against them.
+
+**Code.** `jev-select` writes arms D and R and the D1 mark; `jev-fetch` reads arms B, C, D and R with the same robots.txt and crawl-delay rules; `jev-label` answers arms A and B first, then D and R, then C; `jev-report` adds the comparison, the projection, the readability comparison and the range. The streaming readers (a cloud session ran out of memory reading every city's labels) change no row.
+
+### 2026-12-13: What the break pass changed in the cloud Jev pilot (PR 69)
+
+A fresh thread that did none of the build checked PR 69. It pulled the work folder from the private bucket read only, made no paid call and ran no `news sync --push`. Re-running `jev-report` and `jev-project` on the pulled files reproduced `jev_pilot.json`, `jev_projection.json` and `JEV_PILOT.md` byte for byte. An independent recount (its own kappa and raking) gave the same pass or fail for every category, language group and city, and the same arm D and arm R shares. No verdict changed: 0 of 10 cities pass.
+
+Changed:
+
+- **Recall draw money.** The 40 GB recall query ran ten times on 2026-12-13, $2.28 at list price against the $0.50 written above for both draws (a test bought it; the builder fixed the test). The step now treats `recall_cap_usd` ($0.50) as one amount for every recall query of the pilot, read back from the cost log, so it is spent and a new draw needs a new approval from Cayden. A draw already paid for left its table in BigQuery: when the local file is missing or does not cover the cities, the step reads that table back first (not billed) and queries only as a last resort.
+- **City range.** The range scaled each city's median by the kept share, which leaves out the refill to the outlet-month cap that the per-city projection and `news pilot` apply. Tokyo, for one, passed the count checks in its own projection at an 11.2% kept share while the range counted every city as failing at that share. The range now uses the same refill rule on each coded city's monthly counts (with share 1 it reproduces today's counts for all 107 cities). Count checks pass at the low, middle and high kept shares for 50, 93 and 101 cities under Jev alone (was 0, 41, 93) and 39, 84 and 100 under D1 then Jev (was 0, 0, 88). The range is 0 to 101 and 0 to 100; the low end stays 0 because no pilot city passed. All three voices: 0 to 20 either way.
+- **Unknown is not zero.** Count checks for a pipeline whose keep rate has no answers are null, not "0 outlets, fail". `jev-project` refuses to run while any readable page of arms B, C, D or R has no answer (arm C is answered last), and replaces its two files only after the summary page is made.
+- **Readable share named by its denominator.** 68.2% is of pages whose robots.txt could be read; of all 34,080 pages asked it is 65.1%, and of pages actually requested 72.0%. The projection keeps the 68.2% for its dollar figures (an upper bound on what Jev would be paid) and now records both.
+- **Mac comparison in code.** `jev_projection.json` has a `fetch_comparison` block. The Mac's 64.4% includes 5,917 Internet Archive copies (58.0% from live sites); on the 4,719 items both fetched, Mac 97.2% (80.8% live only) against the cloud's 78.4%. Most of that gap is the Archive, which the cloud cannot reach, and robots.txt (429 of those items skipped), not sites refusing cloud addresses.
+- **Fetch rate on record.** The 8,400 and 44,100 pages an hour behind the fetch days were typed into `fetch_timing.json`; the pages file has no times, so they cannot be checked. `jev-fetch` now appends each run's start, end and rows to `fetch_runs.jsonl`, and `jev-project` uses it when present and otherwise says the rate was typed by hand.
+- **Tests and the network.** Besides the builder's stand-in for BigQuery, every test now refuses any connection off the machine (proxy variables cleared, the proxy's port refused).
+
+Corrections to what PR 69 said: New York fails the count checks under both pipelines (median 263 and 195 items a month, under 300), so only London loses them because of D1; 26,783 answers, not 26,826; the $2.791 spend is the ledger's conservative count (the answers' token counts give $2.777).
+
+Not changed, noted: raking cannot always meet both margins (New York English misses the category margin by 6.8 points), so a kappa near the line can move by up to 0.03 with the order of the raking steps. This is the shared validation code, not new here, and moves no pilot verdict.
+
+Open: the fetch rate of this run stays unverified. The city range applies one kept share to every outlet, so whole outlets the cloud cannot read (New York's main outlet) make its high end optimistic.
 
 ## Thread 7: alignment and gaps
 
@@ -865,6 +1210,43 @@ The findings and what was run are in `AUDIT.md`. These are the choices made whil
   default build's links break under `/OurCityHealth/` (AUDIT.md, B3). The fix touches the Pages
   workflow that runs on `main`, so it waits for the operations thread and Cayden's launch call.
 
+### Thread 10, second run (2026-12-10)
+
+The audit was run again on `v3` at `9b5c1c66`, after the deploy workflow, the voice notes, search
+for 121 cities and the new headline and logo had merged. What it ran and found is in `AUDIT.md`
+under "The second run".
+
+- **The lost-context test compares the lit share of the picture, not a count of lit points.** A
+  machine that cannot hold the frame rate is given a smaller picture (`quality` in `front.ts`), and
+  a count falls with it. Chromium in the cloud draws in software: there the picture had shrunk
+  twice before the context was taken, and the count that came back was 37% of the first with every
+  light in place, so the test failed on a page that had recovered. The share of the picture that
+  is lit does not change with its size. Checked both ways: with the rebuild switched off the test
+  fails in both shapes (a share of 0), and with it on it passed ten times of ten. This replaces
+  the count in the entry above. Its reason for reading the picture and not the draw calls stands.
+- **The box a long table scrolls in is a named region the keyboard can reach** (`tabindex="0"`,
+  `role="region"`, "The numbers as a table"). 57 issue pages open on a table taller than its 24rem
+  box, and the rule the checker applies is that such a box must take focus or hold something that
+  does. Cost: one more Tab stop on an issue page whose table is open, short tables included. Not
+  taken: adding the stop by script only where the table overflows, which is more code to save a
+  stop that does no harm, and lifting the height limit, which would put the whole table between
+  the chart and the rest of the page.
+- **On a phone held sideways the Earth's floor is 22.5rem, not 36rem.** With 36rem, in any window
+  wider than it is tall and under 576px high, the key and the search field began below the first
+  screen. The new floor was measured, on 18 window sizes from three time zones: at 19rem and 21rem
+  the city's label had no free place in narrow windows and was drawn over the masthead; at 22.5rem
+  it has one in all 54 cases; at 24rem and 26rem the search field leaves the first screen of a
+  window 331px high. Cost: in a window under 360px high the hint under the field is below the
+  first screen, and under 305px so is the foot of the field. In such a window under 46rem wide the
+  headline also takes the wide layout's smallest size (2.5rem): the phone's headline grows with the width, and
+  at 667px its one line would take a fifth of the height. A phone held upright and every desktop window are
+  untouched, because the rule asks for landscape and less than 36rem of height.
+- **The accessibility check over every page is a tool, `npm run axe`, and not a CI job.** The first
+  run of this audit read 26 page types and missed the table fault, which none of the 26 has. The
+  tool reads every built page at a desktop and a phone width. It is not in `v3.yml`: like the other
+  engines, it adds minutes to every pull request, which is the operations thread's to weigh.
+  `axe-core` is added as a development dependency for it and ships nothing to the site.
+
 ### Thread 9, part 3: deploying v3 (launch blocker B3, 2026-12-09)
 
 - **A v3 Pages workflow of its own, `v3-deploy.yml`, not an edit of `deploy-frontend.yml`.**
@@ -957,6 +1339,49 @@ headline finding. Two changes follow on every issue page.
   its own review. Once they are merged as data, the search notes for the economy and the cost of
   living are the place for them, in the same inform-not-claim wording.
 
+### Thread 8, part 12: the page tests hold with the gates open or frozen (2026-12-13)
+
+The launch-freeze rehearsal (top-level `frozen: true`, data and site rebuilt) failed 87 runs of
+17 page tests. Every one assumed open gates: it counted all 131 cities where 125 have a page,
+opened a city or issue page that has none or turns plain once frozen (Gaziantep, Athens, Berlin's
+environment, Amsterdam's environment, Paris's safety), or expected a stave count that drops when a
+failed official series is hidden (New York 9 to 8, London 7 to 5, Hong Kong 9 to 7, Paris 3 to 1).
+No page was wrong in either state.
+
+- `tests/state.ts` reads the state from `cities.json` (`gates_frozen`) and says which cities have a
+  page and which official issues are shown. The tests read their examples from it, so CI checks
+  whichever state the commit holds and the launch commit runs the same suite frozen.
+- Examples that exist in both states are kept where they can be (New York's staves, Paris's yearly
+  line). Where the frozen state has no such page, the test picks one from the data or opens the
+  same element on a page that has it (the keyboard table test opens New York's safety table).
+- Three scenarios cannot happen once frozen, because a series too old to draw fails the freshness
+  check: a city with no line, an issue page with only old figures, and the link out of such a city.
+  Those tests skip with that reason. A new test checks every city returns its page or the 404
+  exactly as `listed` decides and, once frozen, that no city page says it has no line to draw.
+- The stave counts per state are written out with the hidden issues named, not derived, so a
+  change in what the pages draw still fails the test.
+
+Found while doing it, not changed (a page fault, for the data thread): Sofia's safety figure is
+1 every year from 2002 to 2025. A flat line has no spread to draw, so the issue page says "A line
+needs at least two figures since the score begins. There are none that recent here yet", which is
+false (eleven figures since 2015). The value itself looks wrong for a city of Sofia's size.
+(It went to the official data thread, whose fix is a separate change.)
+
+What the break pass changed (2026-12-13), after merging v3 with the launch fixes' last round:
+
+- **One test expected wording the launch fixes replaced.** Once the gates are frozen, a city
+  whose searches were collected and hidden by a check now says why on its page (Riga: every set
+  read zero too often). The news test for cities whose news failed the about-the-city check
+  still expected "No search figures for this city yet." there, and failed frozen. It now expects
+  the "Not shown. ... How searches are checked." entry when the gates are frozen and
+  `status.json` lists the failed checks, and the old sentence otherwise.
+- **Nothing tested that the site leads nowhere it has no page for.** The city counts were "at
+  least", so a link, a search row or a globe light for one of the six cities with no page once
+  frozen would have passed. A new test reads every built page, `find.json` and the globe's page
+  list, and asks for each such city's issue pages, expecting 404. It skips while the gates are
+  open (every city has a page then). It passes on the frozen build; it was checked to fail on a
+  made-up link, search row, globe light and issue page, one at a time.
+
 ### Thread 9, part 4: proving the news secrets, and no false alarms from a site that is down (2026-12-09)
 
 - **The news keys are proved on every run.** Cayden stored `OCH_GCP_SA_JSON` (service account `och-refresh`) and `ANTHROPIC_API_KEY`. The first test run with them changed nothing: news already ran to November, so no month was due and neither key was used. A key that has stopped working would only have shown up in January, when the step needs it. Each run now checks both before anything else, at no cost: a dry run on GDELT (BigQuery Job User), a one-row table written, read back and dropped in `och_v3_news` (BigQuery Data Editor on that dataset, the same rights the four monthly tables need), and a lookup of the labeling model with the key. A failure opens the news issue naming the missing role or key.
@@ -991,3 +1416,906 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
 - **Search files for cities beyond the three** were built in a scratch folder from the raw pulls
   on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
   thread owns them and will move them into `v3/data`. Their hashes are in the results file.
+
+### 2026-12-10: Coders stop on an empty balance and wait out overloads
+
+Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read the 429 "insufficient_quota" reply as a rate limit and retried without a word. Coder B's Gemini calls returned 503 "high demand" for long stretches and its run ended with failures. Now a reply that says the balance is empty (`insufficient_quota`, `credit_balance`) stops the run with a clear message, and rate limits and overloads (429, 500, 502, 503, 529) are retried with a growing wait (up to six tries per batch; failed items are picked up on the next run). Per-minute and daily quota replies, which can say "exhausted", are not treated as an empty balance.
+
+### 2026-12-10: Coder C's price corrected
+
+`models.yml` gave coder C the provider's batch price ($0.50 in, $2.50 out per million tokens), but the coders make ordinary calls at the standard price ($1.00 and $5.00). The cost cap therefore counted half the real spend, and the balance ran out before the cap. The price is now the standard one. The billed spend was $8.88 for coder C in December (the logged $0.30 for the test cities was really about $0.59); the cost log keeps the figures as logged, and this entry records the difference.
+
+### 2026-12-11: The test cities carry over unchanged into the all-cities news build
+
+Hong Kong, London and New York were labeled and validated in the test run, and the all-cities draw skips them. The all-cities `news build` therefore carries the test run's scores, audit rows and validation rows for them, and also their label counts, outlet volumes and panels (from a copy of the test run's kept inputs in `work/news/inputs_test/`). With this the three cities' data files are byte-identical to what `v3` published from the test run. Reason: London's panel was pruned after the test run (express.co.uk, telegraph.co.uk, metro.co.uk and thesun.co.uk left it), so the all-cities extract drew a different set of London items (45,006 labeled against 38,300). Its news series and alignment figures would have moved away from the items they were validated on. London's news is not published in any case: it fails the about-city and stable-panel checks. Rescoring London on the pruned panel waits for the next refresh. Hong Kong's and New York's items were the same in both pulls.
+
+### 2026-12-11: Coder runs end at a daily limit and stop on a billing error
+
+Coder B on Gemini's free tier hit the 500-requests-a-day limit about 50 minutes into its run, and the client read the 429 ("retry in 18h") as a short rate limit and retried quietly for almost four hours. A 429 that asks for a wait of more than 15 minutes now ends the run; the next run resumes. A reply that names a billing, prepay or precondition problem stops the run at once. The reply parser also reads a list that has a stray character after its opening bracket (Gemini sends this on about 6% of replies); the item numbers are still checked against the batch. The Mac's overnight connection failures (3 to 5 AM) were its own network connection, not the provider.
+
+### 2026-12-11: Coder B moved to Gemini's paid tier
+
+Cayden linked the Gemini key's project to his billing account so coder B could finish in a day instead of four. The price checked on Google's page the same day matches `models.yml` ($0.30 in, $2.50 out per million tokens, thinking billed as output). The run was capped at $6 and cost $3.94 by the log for all 55,725 items.
+
+### 2026-12-11: Only cities all three coders finished are scored
+
+`news code` and `news score` take `--cities`. Coder budgets did not cover every new city at once, and a city with one coder missing cannot be scored, so coders work through whole cities in population order and scoring covers only finished cities. Genoa, Islamabad, Vancouver and Vilnius wait for coder C (about $1 more).
+
+### 2026-12-11: About-city results and diagnosis
+
+Of 106 scored cities, 7 pass the about-city check (85% or more of sampled items about the city): Changsha, Ciudad Juárez, Lviv, Saint Petersburg, San Antonio, Tunis and Tyumen. No gate or method changed. The diagnosis from existing data is in `v3/docs/news/ABOUT_CITY_DIAGNOSIS.md`: the main cause is the location match (a passing mention of a place inside the city's radius brings an item in, so even local outlets' items are only about two thirds about the city), made worse by panels that are mostly national outlets. A change to the match rule is a method change for a later decision.
+
+## Front door headline and logo (2026-12-10)
+
+Cayden's design notes on the front door, 10 December 2026. Branch `claude/project-thread-ierckl`.
+
+- **The headline is a key over one display line.** "What the figures say, / what the news covers, / what people search for / in [your city]" was four display lines: on a 1190 by 744 window the last fell below the fold, and on a phone the words filled the bottom third. The three voices are now a key in the reading size (17 px, the sans), each label ending in a short sample of its line, and the only display line is the search field, "in your city". Reason: he asked for a display line of at most about five words with the field as that line or right under it, and for the three voices as a small key. Making the field the display line keeps his sentence whole (the key reads as its start) and adds no new words. The big underlines are gone. Measured from the top of the key down, the words now take 31% of a 1190 by 744 window (51% before) and 21% of a 390 by 844 phone (28% before); on a phone the key's rows sit closer (line height 1.4).
+- **The three lines start at the samples, not at the ends of the words.** The samples stand in one column, so the three lines leave the key together and run on to the city as one bundle. Each sample is drawn with the same stroke as its line, so the join does not show. Reason: "each label carrying its line style where its thread starts".
+- **The search field's rule is shorter** (6.6 em, was 8.2 em at display size). San Francisco, the longest name with a page, still fits. Reason: with one display line a rule reaching past the middle of the window read as another big underline.
+- **The no-WebGL still is not retaken.** The opening view moved a little because the words take less room, but the still carries its own view (`src/config/still.json`), so its lines and label still land on Hong Kong (the still test passes). Retaking it would change two pictures for no visible gain.
+- **Three logo directions, none merged.** The masthead's three stacked lines read as a menu icon, and on a phone they sit across from "Menu". Drawn in `v3/docs/logo/`: A, a ring of three arcs (solid, dashed, dotted) round one light, as the globe rings a city with a page; B, three threads meeting at one point of light; C, the three voices crossing at one light and parting again. Each has a favicon cut with heavier strokes and fewer dashes, and is paired with a wordmark in the headline serif or in the site's sans set wide and spaced, as one word and as three. The site's mark, favicon and wordmark are unchanged until Cayden picks (his rule for this one). Recommended: A with the serif as three words, because it is the only one still legible at 16 px.
+- **Cayden picked A, the ring (same day); B and C are dropped.** His next steps: equal arcs, evenly spaced, holding up at 16 px, and the four wordmarks shown in the night nav, a phone header across from "Menu" and a light page. The ring is now built from its geometry (`v3/docs/logo/marks.mjs`): each arc covers the same angle from its first ink to its last (100.4° in the masthead cut, 94.0° in the favicon), with three equal gaps at twelve, four and eight o'clock. The round ends are counted inside the angle and the dashes and dots are separate shapes, so no renderer can end an arc on half a dash. Reason: before, the solid arc ran longer than the others because of its round caps, and the dash pattern stopped wherever it fell.
+- **The favicon has its own cut: two dashes and three dots.** At 16 px a unit is a third of a pixel. With a 2 px stroke, 2.5 px gaps between arcs and a 3 px light, three dashes or five dots would touch; two dashes and three dots stay apart (1.5 and 1.4 px between pieces). From 32 px up the dashed arc has three dashes and the dotted arc five dots. Reason: a mark that keeps the same counts at 16 px turns its dotted arc into a smudge.
+- **The wordmark is still open.** The sheet shows all four; recommended: the headline serif as three words, "Our City Health". Nothing goes into the site until he picks.
+- **Tests: the speed check's first-frame test now accepts the search field's words as the largest thing on the first screen.** With the headline at body size, the largest text on the front door is "your city" in the field. A browser keeps a field's words in its own closed shadow tree, so the entry for them names no element, and the test read that as "outside the opening". The test now counts such an entry as the opening's only when every field showing on the first screen is inside the opening; it still requires that entry to be painted in the first frame.
+- **Cayden picked wordmark 1 (same day): "OurCityHealth", one word, in the headline serif, with the refined ring. Both are in the site.** The masthead and the footer draw the ring from `src/lib/ring.mjs` (the logo sheet now draws from the same file, so they cannot drift). The solid arc takes the text colour and the others their voices' colours, so one component is right on night and day; by night the light has a sodium glow, by day it is an amber point. The favicon (`favicon.svg`, `favicon-32.png`) and the 180 px `apple-touch-icon.png` are written by `v3/docs/logo/build-icons.mjs`; the home-screen icon is full bleed because the phone rounds its corners.
+- **The wordmark has its own font cut, OCH Wordmark (1.6 KB), preloaded.** The serif at 72% and 430 is not a point the site's static display cut holds, and the variable serif is 62 KB that no page fetched before. `tools/subset_fonts.py --wordmark` pins the Latin cut at that point and keeps only the name's twelve letters. Its fallback list skips the variable serif: with it in the list, Chrome fetched the 62 KB file to draw the name while the cut was on its way. Reason: one more small request on every page instead of a large one.
+- **The share pictures carry the same mark and wordmark,** because they use the same component. On the Earth picture the mark takes its night colours, as the front door's masthead does.
+
+
+### 2026-12-11: Stricter city match, rules fixed before testing (free test, nothing published)
+
+Question: would a stricter city match let more cities pass the about-city check (85% of sampled items about the city), and how much volume would each keep? The test uses only data already stored, so it is free; no gate, config or published figure changes.
+
+What is stored per item: city, outlet, month, publication date, address (`url`, `akey`), the address's headline words, language, GDELT tone and up to 40 GDELT themes. GDELT's location fields (V2Locations, V2EnhancedLocations: character offsets, location types, mention counts, order of mention) were used inside the BigQuery filter and not kept, so no rule built on them (first-named location, two or more mentions, no country-level place ahead of the city) can be tested without a new BigQuery pull. The rules below use the address words instead. Both were written down before any result was computed.
+
+- **Rule A: the city is named in the address.** An item is kept only when the words of its web address contain the city's gazetteer name (lower case, accents removed, words in order), or the name of one of its parts listed in `config/news_city_parts.yml` (Brooklyn for New York, Kowloon for Hong Kong). Reason: an article whose headline names the city is very likely about it, and the address words carry the headline for most outlets.
+- **Rule B: Rule A, but only where the address has words.** An item whose address carries no headline words (number-only addresses, most non-Latin outlets) is kept as now; an item with words is kept only when they name the city. Reason: Rule A cannot judge an address without words and would drop those outlets entirely, which says nothing about whether their items are about the city.
+
+Measured for each rule, on the existing validation sample (the three coders' majority answer on whether an item is about the city): how many of the 106 scored cities would reach 85%, and the share of each city's labeled items the rule keeps. Hong Kong, London and New York are measured on the test run's sample. The gazetteer has one name per city (no local-language names), so both rules undercount non-English coverage; the results say so rather than adding names after seeing them.
+
+
+### 2026-12-12: Location-offset rules and a labeler about-city question, fixed before pricing (nothing run, nothing published)
+
+Cayden asked (12 December) for prices only: BigQuery dry runs, no spending, no gate change. These rules are written down before any result is computed with them.
+
+Correction to the 2026-12-11 entry: the BigQuery table `och_v3_news.extract_all` (the 8 December all-cities extract, 215.8M rows) still exists and keeps each item's `V2Locations`. In GDELT's BigQuery GKG table that column holds the enhanced locations: each block is type, name, country, first-level area, second-level area, latitude, longitude, feature id and the character offset of the mention, and a place named several times appears once per mention (the pipeline already reads latitude and longitude from the 6th and 7th fields, which is this layout). So rules on order and number of mentions can be computed from `extract_all` without a new GDELT scan. They were not stored locally, which is what the 2026-12-11 entry meant.
+
+- **Rule D1: the first place named is the city.** Among an item's city-level mentions (GDELT types 3 and 4, plus the country-level entry for a city-state as in `city_match.country_level`), the one with the smallest character offset must be a place matched to the city under the current `city_match` rule. Reason: an article tends to name its subject place first, and a passing mention of the city usually comes after the place the story is about. It works for any language GDELT reads, which the address rules do not.
+- **Rule D2: the city is named repeatedly and leads.** The city's matched places account for at least 2 mentions and at least half of the item's city-level mentions. Reason: a story about a city names it, or places in it, more than once and more than any other city.
+- **Rule E: the labeler judges whether the item is mainly about the city.** The labeling call adds one answer per item, "is this item mainly about <city>?" (yes or no), and only yes items enter the city's series; the three coders' about-city check (85%) then runs on kept items only. The labeler sees what it sees now (the headline words in the address and GDELT's themes, in order), plus the city's name and the names of the places GDELT found in the item, in order of first mention with a count of mentions. It does not see the article text, so for an address with no words it judges from themes and place names alone. Reason: it puts the about-city judgment where the category is judged, from the same evidence, and the coders still check it on page text.
+
+Pricing for D1 and D2: dry runs of (1) a test query that joins the validation sample to `extract_all` and computes each rule's about-city share per city, and (2) the rerun's filter and draw over `extract_all`. Pricing for E: the logged labeling tokens and price per item, plus the extra input tokens for the city and place names, per city from the labeled counts. No rule is applied to any published figure until Cayden picks one and it is re-run for every city, the test cities included.
+
+
+### 2026-12-12: Rules A and B withdrawn, rule E set aside, and a second check for any city filter (fixed before any result)
+
+Cayden's direction, 12 December 12:32 PM ET. A city's news line should come from the articles that are about the city, judged from the whole article in any language, and no filter may make the extraction less reliable.
+
+- **Rules A and B are withdrawn.** They keep or drop an article by whether the headline in its address names the city, which Cayden judged unrepresentative. Their 2026-12-11 results stay in `docs/news/STRICTER_MATCH_TEST.md` for the record only. Neither is a candidate for a rerun.
+- **Rule E is set aside.** The labeler never sees the article. It judges from the address's headline words, GDELT's topic tags and GDELT's place names. The tags and places come from GDELT reading the full text, but the yes or no would be the labeler's guess from that summary, not a reading of the article. For addresses with no words, which covers most non-Latin outlets, it would have tags and place names alone. That falls short of "judged from the whole article", so E is out of the pilot. It returns only if Cayden asks for it.
+- **D1 and D2 stay candidates.** GDELT finds places and their positions in the full text, in every language it reads.
+
+**Second check, for any filter (D1, D2, or any later rule), in the pilot and in any rerun.** The first check is unchanged: at least 85% of kept items are about the city (the news gate, not lowered). The second check measures what the filter throws away. It runs per city on the existing coded validation sample, which holds every item, kept or dropped, with the three coders' majority answers on about-city and category. Each item carries the validation draw's rake weights back to the full labeled sample (`validation.py`), so the shares below describe the city's labeled sample, not the draw.
+
+1. **Dropped coverage.** Report the weighted share of dropped items that are about the city, and the weighted share of all about-city items the filter keeps (recall).
+2. **Topic mix.** Compare the category mix (coders' majority category, the 8 issues plus governance and not-civic) of kept about-city items with the mix of all about-city items. Report the total variation distance and each category's difference in percentage points.
+3. **Pass rule, fixed now.** A filter passes the second check for a city only if the total variation distance is 0.10 or less and no issue's share moves by more than 5 percentage points. A city that fails the second check publishes nothing from the filtered pile, whatever its 85% result. A city that fails either check publishes nothing from that pile, and no gate is lowered to change that.
+4. Pooled across cities, the report also gives the same two figures, so a filter that skews every city the same small way is visible.
+
+What this costs: nothing beyond the pilot's BigQuery join. The 110 coded cities' samples already carry the coders' about-city and category answers for the items each rule would keep or drop, so no new coding is needed. The three test cities use their test-run samples, joined to `extract_test`. Limits that will be stated with the results: the coded items are those whose pages could be read, and a city's sample is a few hundred items, so small categories move by chance. Those categories are flagged, and the thresholds are not loosened for them.
+
+
+### 2026-12-12: Location-rule pilot, BigQuery part (Cayden approved $0.67, step capped at $1.00)
+
+Cayden approved the pilot at 12:37 PM ET. It ran from the cloud through the BigQuery connector. The connector cannot set `maximum_bytes_billed`, so each query was dry-run first, and its bytes were checked against what was left of the $1.00 step budget before it ran. On-demand billing charges the bytes processed, and the dry run gives that figure exactly. Five queries billed $0.7176 in all (`logs/bigquery_costs.csv`). The all-cities flag query cost $0.69, against $0.66 priced, because it also reads each item's record id and date to choose one record per address.
+
+- `och_v3_news.pilot_d_flags_all` and `pilot_d_flags_test` hold D1 and D2 for every sampled item (8,783,703 and 158,222 rows). Every item had at least one city mention, as the current filter requires.
+- `docs/news/pilot_d_counts.csv`: the count checks (3 outlets every month, median 300 items) per city, for today's sample with dropped items removed, and for a rerun's draw estimated by refilling each outlet-month's cap from its kept articles. Of 172 cities, 113 pass the count checks now. On a rerun estimate, 109 would pass under D1 and 101 under D2.
+- The first and second checks need the coders' answers, which are only on the Mac. `news pilot --tag all` and `--tag test` compute them there. The pilot module and its tests are `news/pilot.py` and `tests/test_news_pilot.py`.
+
+## Break and security pass on the news results (2026-12-12)
+
+A thread that did none of the news build tried to break the all-cities work before it merged. Both reports are in the pull request.
+
+### 2026-12-12: What the break pass changed in the news coders, scoring and build
+
+Each change has a test that failed first (`pipeline/tests/test_news.py`, under "break pass").
+
+- **A coder run stops on any error that retrying cannot fix.** Only some billing replies stopped a run. A refused key, a missing permission or an unknown model (401, 403, 404), an empty balance reported as a 400, and a spend limit reported as a 429 were each retried six times and then split down to single items: 588 requests for 50 items in the test. The first such reply now ends the run and says why.
+- **No wait inside a run is longer than 15 minutes.** A 429 whose `Retry-After` header asks for more than 15 minutes ends the run as a daily limit; before, only a delay in the reply's body did. Every other wait is capped at 15 minutes, the doubling between tries included, and a header that is not a plain number of seconds gets the default wait. "Retry in 500ms" is read as half a second, not 500 minutes.
+- **`news score` scores a city only when all three coders have all of its items.** That is the 2026-12-11 decision, but the code left it to whoever typed the city list: rows a coder had not coded were dropped without a word, so a half-coded city could be scored, and could pass, on part of its sample. With `--cities` an unfinished city is now an error. Without it the city is left out and named.
+- **`news score --cities` keeps the other cities' scores.** It used to rewrite the scores file with only the named cities, and a mistyped id wrote an empty file. An id that is not in the validation sample is now an error in `score` and in `code`.
+- **The build carries a test city whole or not at all.** One decision per test city (scored in the test run, not in this run) picks its scores, counts, volume, panel and sample rows together. Before, three different conditions decided them, so test-run scores could be paired with all-run counts when `work/news/inputs_test/` was missing. The build stops before writing anything when a file the carry needs is missing.
+- **The build changes the kept files together.** It builds in a staging folder and moves the files in once all of them and both reports exist, so a build that stops halfway leaves `inputs/news/` as it was.
+- **`items_labeled` in `inputs/news/meta.json` counts the items behind the kept counts.** It was the pull's count, which includes London's all-run items; the kept counts for London are the test run's. The committed file holds the pull's figure (8,783,703; the kept counts sum to 8,776,997) until the next `news build`, which needs the working files on the Mac.
+- Smaller ones: a reply of 100,000 nested brackets, a 200 reply that is not an object, and a messages-shape model that refuses a temperature setting no longer crash or loop. A coder run that ends on an error still logs what it spent. A half-written last line in a coder's output is dropped by the next run. `stopped_at_budget` is true only when the budget stopped the run.
+
+On the same working folder, in the shape the 2026-12-11 build had (three test cities carried, none in the all-cities validation sample), the old and new build steps write the same files byte for byte, apart from `items_labeled`. That was checked on a small made-up folder, not on the real working files, which are only on the Mac.
+
+### 2026-12-12: Area codes are GDELT's own labels (Ciudad Juárez checked)
+
+`inputs/news/city_areas.json` gives Ciudad Juárez `MX15`, which is the State of México in the usual code list (Chihuahua is `MX06`). Checked against 34 of GDELT's public 15-minute files (76,606 records, 2020 to 2026, no BigQuery): GDELT files "Ciudad Juarez, México, Mexico" at 31.73, -106.48 under `MX15`, and all 66 Mexican places inside the city's radius carry that code. `MX15` is GDELT's label for the real Ciudad Juárez, the filter keeps the right items, and the city's result stands.
+
+For 162 of the 172 labeled cities the stored code equals both the most common code in the radius and the code on the city's own-name entries in that sample. All seven publishing cities are among them. Seven cities had fewer than ten places in the sample and were not checked (Conakry, Lilongwe, Mar del Plata, Mogadishu, Monrovia, São Luís, Yaoundé). Two real mismatches, neither of them publishing: Sharjah's area is Dubai's (`AE03`; 249 of 271 places in its radius are Dubai's and its own `AE06` entries are excluded), and Kyiv is split between two spellings with different codes (`UP00` "Kiev" is kept, `UP12` "Kyiv" is excluded). Fixing either changes which items are pulled, so it belongs with the rerun decision and is not changed here.
+
+### 2026-12-12: What the break pass changed in the location-rule pilot
+
+The same thread tried to break the pilot (`news pilot`, `news/pilot.py`, the five statements in `docs/news/pilot_d.sql`) before it merged. Rules D1 and D2, the 85% first check and the second check's limits (0.10 and 5 points) are as written on 2026-12-12 and were not touched. No gate moved. Each change below has a test that failed first.
+
+- **The count checks are computed by the pipeline, not by hand-run SQL.** The `counts` statement estimated a rerun's draw per outlet and month. For a month with fewer than 20 sampled items it used the outlet's kept share over all months. But the smallest cap in either pull is 59, so such a month was sampled whole (checked on the kept counts: in all 109,363 outlet-months of the all-cities pull the sample is the smaller of the cap and what was available), and its count under a rule is known. The estimate replaced about 5,100 known counts with guesses, in both directions: in ten city and rule pairs a rerun figure was below what the sample already holds, and in thirteen the fewest-outlets figure was above the sample's, which cannot happen, because an outlet has items in a rerun month only if it has kept items in the sample. None of these changed a pass or a fail in the committed file, but Indianapolis under D1 misses the median by 2 items (298 against 300), so a corrected figure could. `pilot.count_checks` now does it with the gate's own functions on the Mac's files (labeled items, the flag file, the pull's monthly counts and caps): a month sampled whole keeps its exact count, and a capped month gets the kept share of its sample applied to all its articles, capped again and never below what the sample holds. `news pilot` writes its cities' rows of `docs/news/pilot_d_counts.csv`. The SQL statement stays in `pilot_d.sql` as the record of what was billed. Correcting it in BigQuery would have cost about one cent of Cayden's money; this way costs nothing.
+- **The three test cities' count rows come from the test run.** Their kept results do (decision of 2026-12-11), and London's test-run panel and cap differ from the all-cities pull's. An all-cities pilot run leaves those rows to the test run, so the order of the two runs does not matter. The caps and months are read from the pull's own record (`work/news/sample_{tag}.json`), not from today's panel.
+- **The pooled figures and the stated limits are in the report.** Point 4 of the second check asks for the two figures pooled across cities, and the entry of 2026-12-12 says the limits will be stated with the results. Neither was in `pilot_d_summary.md`. The results now keep each city's weights so cities can be pooled by their labeled items, and the summary ends with how to read it: "All three" is not a count of cities that would publish (kappa and the stable-panel check still apply; Changsha passes all three with no filter and publishes nothing), the coded sample is the readable pages, and the count checks are an estimate.
+- **Small categories are flagged.** A category with fewer than 10 about-city items in a city's coded sample is listed for that city, and the summary counts the cities whose second check fails only on such categories. The number 10 was picked in this pass, after the results. It changes no pass or fail and loosens nothing.
+- **A city is measured only when all three coders have all of its items**, as in `news score`. The pilot used to measure whatever part was coded. An unfinished city is left out and named.
+- **Every input is checked before anything is written.** A coded or labeled item without a flag row stops the run (it used to count as dropped by both rules). Flag values spelled "true" and "false" are read; any other spelling stops the run (it used to read as "not kept" for every item). A flag table where D2 is not "at least two in-city mentions and at least half of the city-level mentions", or where D1 is set without an in-city mention, stops the run. A flag download that stops halfway leaves no file (it used to leave a part that passed for the whole table).
+- **The summary says what the flag tables hold**: items, items each rule keeps, items no GDELT record matched, and items whose record has no in-city mention.
+
+What the statements do that the rules' wording leaves open, recorded here and not changed: when two mentions share the smallest offset and one is in the city, D1 counts the item as kept, and a mention without an offset sorts last. The pilot reads one GDELT record per address, the earliest by date and record id among records with any city-level mention. Today's filter keeps an address on its earliest record that names the city. Where an earlier record of the same address does not name the city, the pilot reads that one and both rules drop the item. The flag tally in the summary gives the size of that group once the step is rerun.
+
+The budget: the connector cannot set `maximum_bytes_billed`, so the $1.00 for the step was kept by hand (a dry run before each query), not by code. Seven billed queries are logged, $0.7178 in all, under the cap and above the $0.67 first priced. `get_job` confirms the billed bytes of the two table-building jobs. The five small ones cannot be read that way and rest on the log. The break pass ran no billed query.
+
+The Mac ran `news pilot --tag all` and `--tag test` on the fixed step the same day, and both result files, the counts file and the summary were regenerated. The two summary tables are as first reported (8, 19 and 46 on the first check; 109, 98 and 43 on the second), both flag tallies that must be zero are zero, and no city changes pass or fail on a count check.
+
+**After the panel review merged (same day).** Those files describe the panels as they stood before the review took wrong-place outlets out ("Wrong-place outlets come out of the news panels", above), so some of the cities they count rest on panels that have since changed; that entry says how many stand. With the review in, the pilot reads only items of outlets still in a panel and stops until `news prune` has run, like score and build. The files are regenerated again on the Mac after the rescore of the held cities. The record of the statements as run (`pilot_d.sql`) is kept as it is: its per-city caps were computed on the panels of that moment, and the test that ties them to the committed files now takes a city's panel then as its panel today plus the outlets the review excludes.
+
+### 2026-12-12: What the break pass changed in news for every passing city
+
+The same thread, which built none of it, went over the change that shows news in every passing city (the section below) before it merged. Each change has a test that failed first (`pipeline/tests/test_news_assemble.py`, `site/tests/news.spec.ts`). No gate moved and no city's result changed: the built data are byte for byte what they were.
+
+- **A build takes away the files it no longer makes.** The decision below says a city's news files, and a news-only city's row and pages, go when its news stops passing or goes stale. The build stopped making them but never deleted anything, so the old files stayed in the folder: a series kept past its gate, in a folder that no longer matched its own manifest. The monthly refresh validates what it builds, so it would have failed on the first month any city's news went, the data pull request would not have merged, and nothing stale could have been hidden. With no new months of news that month is March 2027. The write step now removes each file that the last build wrote and this build did not make, and the build command names them. What the last build wrote is read from the folder's own `manifest.json`, and only paths of a kind the contract knows are taken from it, so a damaged or hand-edited manifest cannot name a file anywhere else. A file no build wrote is not the build's to delete, whatever its name, and is left for the validator to report (the first version of this step deleted anything in the folder with a data file's name; the security pass asked for the narrower rule). The manifest is that record, so it is replaced last and in one step. Checked by building as of March 2027 over today's folder: 18 files go, the folder matches the contract, and the site builds from it (1,316 pages, every number traced). A write stopped at any point before the manifest leaves the old manifest in place and a folder the validator rejects; running it again repairs it. A folder with no manifest, or one that cannot be read, has nothing removed, and the validator names what is left over.
+- **A kept pull that is not whole stops the build.** A counts or volume file that was created and never filled reads as a good file with no rows. Every city then fails its gate and, with the change above, the build would quietly take all news away. The pull only lists a city as labeled when it has counts, so a labeled city with no rows in either file now stops the build with the file's name. A missing file, or one cut off in the middle, already stopped it.
+- **A value that cannot be a share never reaches the gate.** The gate asks whether the share of stories about the city is at least 85%. A share of 1.7 in the scores file passed it and published the city. The scores are computed, so this takes a damaged or hand-edited file, but the cost of being wrong is a city published without passing. A share that is not a number between 0 and 1 now stops the build. The gate and its 85% are untouched.
+- **A city is one city.** A city listed twice in the pull's record was counted twice in the figures the limits page quotes and given two rows. Each city is now read once, and the validator reports a city with two rows.
+- **The status page calls failed news hidden.** The grid marked every voice that is not shown as "Check still open" until all gates are frozen. The news checks are final already, and every other page says so, so 56 cities' news read as still open when it is hidden for good. News that failed now has its own mark, "Hidden: a check failed", and the key lists the marks the grid uses. When the rest of the gates are frozen every failed voice takes that mark and "Check still open" leaves the key. This adds one entry to the key, which the design review should see.
+- **A page that draws nothing does not promise figures.** The issue page of a news-only city whose line is hidden is one sentence saying so, but its description (what a search result or a shared link shows) said "how much of the local news was about it, month by month". It now says the news about it is not shown.
+- One rule in an existing test was wrong and would have failed a later refresh on a fair result: a city with a row can pass the gate and keep no issue, so a row without a news file is not always a failed gate. Changsha is in that position today and has no row.
+
+Left as they are, and told to Cayden as open items: an empty but well-formed scores file publishes nothing and says so nowhere but the refresh's list of what was hidden; a city with a row that passes the gate and keeps no issue would read "No news figures for this city yet"; Genoa and Vilnius, whose samples one model has not finished, are listed in `status.json` as failing the about-the-city check and so read as hidden by a failed check; and once news is past its update, a test city's issue page says the voice "has not passed the publishing checks" where the status page says it is past its expected update.
+
+## News in every passing city (2026-12-12)
+
+Cayden's instruction of 2026-12-12: news shows in every city that passes today's gates, with news-only city pages where news is the only voice; a city whose news failed gets one plain line saying its coverage did not pass the about-the-city check, linking to the limits page, which gives the cause in two or three sentences. No gate moved and no result changed. This thread spent nothing: no BigQuery, no model calls.
+
+### 2026-12-12: The set of cities comes from the gate results
+
+The data build wrote news for the three test cities only, from a fixed list. It now reads every city the pull labeled and keeps news where the city passes the whole news gate with at least one issue kept. Seven cities today: New York and San Antonio, which have official figures too, and Ciudad Juárez, Lviv, Saint Petersburg, Tunis and Tyumen, where news is the only voice. No list of those names exists in the pipeline, the site or the tests. If a later check changes a city's result, the next build follows it.
+
+### 2026-12-12: A news pull that failed its gate leaves no series in `v3/data/`
+
+Reason: the folder is public and downloadable, and Cayden's rule is that nothing publishes from a pile that fails. A hidden series in a public file is still out. For a failing city the folder keeps the gate as measured (`voices.news.gate` in `cities.json`) and a line in `status.json`, which is what the note needs and no more. The validator fails a build that keeps a news file for such a city. Hong Kong and London are left as they were: they are the test cities, their files are the test run's record that the method pages cite, and removing them is not part of this change.
+
+A city whose only voice is news has a row, and so pages, only while that news is published. If it goes stale or stops passing, the row goes on the next build. Tested on a made-up pull.
+
+### 2026-12-12: The site treats the news checks as final
+
+`gates.news.frozen` has been true since 2026-12-08, but the site read only the top-level `gates_frozen`, which stays false until launch. So a news line that failed a frozen check was still drawn with "check still open". The site now hides a news line that is not published and gives the reason; official, search and alignment stay in preview as before. Without this, a failing city's note would sit beside a drawn line.
+
+One thing changes on pages that were already reviewed: New York loses its news line on Safety, Environment, Health and Education, which fail the steady-outlets check (the line from every outlet and the line from the outlets present in 90% of months disagree). Each said "Not shown. The line depends too much on which outlets published in a given month." until the design review (reworded the same day, see "After the design review" below). New York still draws news on Economy, Housing, Transport and Governance. The Methods pages now describe that check; it was in force in the data and the pages had not said so.
+
+### 2026-12-12: The news-only city page is the same page with one voice
+
+Same head, score, staves, colophon and issue pages as every other city, reviewed at 8 on 2026-12-09. What differs follows from there being one line:
+
+- **Head.** The line drawn under the name is the issue with the largest share of local stories over the latest twelve months, among the issues whose news is shown (first in the issue order on a tie). A city with official data keeps the old rule. The words under it say "This line is transport: local news."
+- **Score.** It starts at the first news month (January 2020), not 2015, so the page is not two-thirds empty.
+- **Staves and issue pages.** An issue with a news line leads with the news figure, in the same place and size as an official figure: "4.7% of local stories were about transport in the year to November 2026, down from 5.5% the year before." It is the 12-month average, the same measure as the line. The title is "Transport in the news", so nobody reads the page as how transport is doing. The key says so too: "It says how much was covered, not how the city is doing."
+- **An issue with no news line** is one sentence with the cause and a way back, and nothing else on the screen. A first version showed the empty Attention and Sources blocks and failed the first-screen count.
+- **No "Preview" line** on a page whose only voice is news, because the news checks are final.
+
+### 2026-12-12: The note for a city whose news failed, and who gets it
+
+"Not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens." It sits where the page already says what each voice covers, in place of "No news figures for this city yet", and on the issue pages' sources line. The link goes to `/limits/#about-the-city`.
+
+41 cities carry it: every city with a row whose sample was read and came out under 85%, Hong Kong and London among them. 15 more cities failed the news gate without that being measured (13 missed a count check, so no sample was drawn; Genoa and Vilnius wait for the third model). They keep "No news or search figures for this city yet", because the note would claim something nobody measured. (Changed later the same day for the 13 that missed a count check: see the last entry of this section.)
+
+### 2026-12-12: The cause on the limits page
+
+One list item, three sentences: news is shown for a city only where at least 85% of a checked sample of its stories is about the city, and 8 of the 109 cities checked reached that; a story is collected when the news record places any location from it inside the city, so a passing mention is enough; it is worst in capitals and business centres, where most of the stories collected come from outlets that cover the whole country. The three figures are traced to `methods.json` (the gate value and two counts in the new `news_pull` block), and the counts are recomputed from the gates on every build.
+
+The text keeps to what `news/ABOUT_CITY_DIAGNOSIS.md` measured. Two things in a first draft went past it and were taken out. "Most cities have no news line, because their coverage did not pass the about-the-city check" was true of the cities checked, not of the cities on the site: 41 of 112 carry the note, and 49 have no labeled news at all. And "their coverage of the whole country is placed in it" says what the stories that are not about the city are about, which the diagnosis lists as not measured.
+
+The page says nothing about a fix, a rerun or the rules that were tried or priced. None of that is decided, and a test fails if those words appear.
+
+### 2026-12-12: A city with no publisher sections does not say its labels were checked against them
+
+Found while reading the Tunis pages. The "How we know" text on every issue page said the labels were "checked by three independent models and against publishers' own sections". That second check compares a label with the section a story's address names. In Ciudad Juárez and Tunis no address names one (`reference_sections.n_with_section` is 0 in both validation files), so nothing was compared there and the sentence was not true for those two cities. The same words were in each validation file's note, which the technical methods page prints, and in the news files' provenance note.
+
+Now the page says the check was made only where at least one story was matched, and otherwise says: "The labels are usually also checked against publishers' own sections, but no story here could be matched to one." The validation note is written the same way by the build, and the provenance note says "where an address names one". A test failed first on the old data. No figure and no gate result changed; 18 data files changed in their notes only.
+
+The pages give no sample size and say nothing of language groups. Tunis publishes with an English-language group scored on 170 items, and the gates set no minimum (an open item from the break pass, for Cayden). Nothing on the Tunis pages words that group as well sampled. The agreement figure on an issue page is the one for the city's largest language sample, as on every other city's pages.
+
+### 2026-12-12: A reading keeps its place when its control appears
+
+Lighthouse is not run on a news-only page in CI, so it was run once by hand on `/tunis/`, `/tunis/governance/`, `/lviv/economy/`, `/paris/` and `/limits/`. `/tunis/governance/` failed the layout-shift budget (0.065 against 0.05). The cause was not in the new page: the "How we know" control at the end of a reading is hidden until the script shows it, and when it appeared the sentence wrapped again and the block, which sits on the bottom of the head, grew upward. Every issue page did the same; on the pages in CI's list the jump scored under the budget (0.005 on `/new-york/housing/`).
+
+The control now keeps its place in the line from the first layout when script is on (`.js .turn__go[hidden]` is laid out and invisible), so the sentence is wrapped once. Without script it is still not there. A test hides the control again and checks that no line of the sentence moves, on a news-only issue page and on an issue page with all three voices, at four window sizes; it failed on all eight before the change. After it, the same hand run passes on all five pages.
+
+### 2026-12-12: Smaller ones
+
+- `status.json` lists news for every city with a row whose news was pulled, so the status page shows a failed city's news as hidden with the check named, not as "no figures".
+- San Antonio has official figures and published news, so two of its pairs (Safety and Economy) pass the alignment gate and the alignment page lists it. Both read "too uncertain". The adjusted p-values of 60 of the other 75 pairs move by at most 0.01, because two more pairs are in the family; no band changed and no gap is flagged. San Antonio's Safety page describes one stretch where the lines parted (February to December 2024), in the words and with the chance note that Thread 8, part 11 set for every such stretch.
+- The official coverage table leaves out a city that has no official file.
+- Contract 1.6. Nothing was renamed or removed (`DATA_CONTRACT.md`).
+- Tests read the sets of cities from the data: every news-only city, every city that carries the note and every city that must not carry it are checked, whichever cities those are.
+
+### 2026-12-12: After the design review of the news pages
+
+The review (`REVIEW.md` in the project files, news-only page 7.8, the note 7.8 to 7.9, bar 8) found nothing wrong with the layout and five things in what the pages say. One of them, Saint Petersburg's outlet list, is a data question and is with the news thread: its result will reach the site through the gate results, with no page change, so no page states a count of cities. The rest are answered here.
+
+- **The steady-outlets sentence says what the check found.** It was "The line depends too much on which outlets published in a given month." The check compares the published line with the same line from the outlets present in 90% of months, and fails an issue when the two correlate under 0.8 or call the latest year's change differently. On 11 of the 20 pages that carried the sentence the two lines correlate at 0.8 or more (New York health 0.998) and fail on the latest year alone, so "depends too much" told the reader the line was erratic when it is nearly the same line. It now reads "The line does not read the same when only the outlets present in nearly every month are counted.", the Methods page's wording, which is true of all 20.
+- **"How we know" beside that sentence describes that check.** It described how stories are labelled and gave the label agreement, which answers a question the reader did not ask. It now says the line is drawn twice, what the two versions have to agree on, and what was found for this issue: the stored correlation beside the mark it is compared with, and whether the two say the same about the latest year. A line hidden because its labels did not reach the agreement mark keeps the labelling paragraph, because there that is the answer. The button back reads "Back" where there is no figure to go back to.
+- **A figure beside its mark keeps enough decimal places to stay on its own side of it** (`placesBeside` in `lib/format.ts`). At two places 0.7987 would be printed as 0.80 beside "we ask for 0.8", and 0.9984 as 1.00. No page prints the first case today; the rule is tested so it holds when one does.
+- **A page that shows nothing links to where its check is described.** The one sentence now ends "How news is checked." and goes to the news paragraph of the Methods page (`/methods/#news-checks`; the three paragraphs there have anchors now). The page still has one block of text.
+- **The city page names the check.** "No line here for ...: news about them did not pass a check in Tunis. Each page says which." sent the reader to five pages for one sentence. The key now lists the issues by the check that hid them: "No line here for safety, economy, housing, environment and cost of living: the labels for them did not pass our agreement check." Where two checks are involved (Lviv) there are two sentences. "Each page says which." stays only for a cause the city page has no words for.
+- **Every voice has its own entry under "What each voice covers".** On the 41 pages with the note, "No search figures for this city yet." followed the News entry with no label and no gap, and read as its last line. The same loose line sat under Official on every official-only page and under News on the news-only pages. Each of the three voices is now an entry with its mark on every city page: what it covers, or that there are no figures from it yet. This changes the wording on pages reviewed earlier: "No news or search figures for this city yet." is now two entries. On an issue page the search line is a paragraph of its own.
+- **Status: a check that has not been run is not a failed check.** The break pass gave failed news its own mark ("Hidden: a check failed"). Two cities, Genoa and Vilnius, have not failed anything: their about-the-city check waits for the third model. News is marked "Check still open" where every check it has not passed has nothing measured, and hidden otherwise. The key lists exactly the marks the grid uses.
+- **Two small things the review suggested.** The key of a news-only page says each line starts late in its first year (the score begins in January 2020 and a twelve-month average has no point before the year is nearly over). The words a link lands on in running text are marked while they are the target (the limits paragraph the note links to, and the Methods paragraph a bare page links to).
+- **Left as they are, and why.** 13 cities failed a counted news check and still say there are no news figures "yet": Cayden asked for the note on the about-the-city failures only. Search still lists every issue page of a city, including those that show nothing: that is how it works for every city, not only these. "About these figures" uses two of its three columns on a news-only page. The points for whoever owns the news data (two fan sites among San Antonio's outlets, "local" for national titles in Tunis and Ciudad Juárez, two last-month jumps, the outlet count giving the size of the list) are not page decisions and are with the coordinator.
+
+### 2026-12-12: Sample sizes in "How we know", and a line for news that failed a counted check
+
+Three changes after the reviewer's rescore (`RESCORE.md` in the project files: the note 8.0, the news-only page 8.0 once Saint Petersburg's outlet list is fixed in the data). No data file and no gate changed.
+
+- **"How we know" states the sample behind each language group** (Cayden, 12 December 2026: Tunis stays published, no gate changes after the freeze, and its "How we know" states the sample size behind each language group). It is done from the data for every city that shows news, not for Tunis alone, so the wording stays true as the cities change. Tunis now reads: "The models checked 518 stories here: 300 in French, 170 in English and 48 in other languages. Agreement is worked out for French and English separately, and the lower for this issue is 0.63 on a scale where one is full agreement. Other languages have too few stories in the city’s news to decide." A city checked in one language reads "The models checked 298 stories here, all in English." The counts are `sample.n_items` and `consistency.by_language.<language>.n_items` in `validation/<city>.json`, traced like every other figure. The page gives the counts and does not call a sample large or small. The gates set no smallest sample for a language group and none is added after the freeze.
+- **How the groups are worded.** A language decides only where the city has at least 3,000 labeled stories in it (`min_language_items` in `news.yml`); the rest are pooled as "other languages", and the figure printed for an issue is the lowest across the deciding languages, which is how the gate reads it. The page says which languages decide and that the others have too few stories in the city's news to decide, which is about the labeled pool and not the checked sample. Language names come from the runtime's own list (`Intl.DisplayNames`, in English), so the site keeps no list of languages; a code with no name there is printed as the code. The breakdown is printed only where the groups add up to the sample, so a page never gives part of one.
+- **A page that shows nothing has one link** (the reviewer's optional point). The sentence ends "How news is checked." and no longer adds "Back to Lviv": the breadcrumb two lines above is the same link.
+- **News that failed a counted check says so on the city's own pages** (the coordinator's call under the autonomy rule, after the rescore; it replaces "13 cities ... still say there are no news figures yet" in the entry above). 13 cities failed a counted news check, so no sample was drawn: too few outlets in some month, too few stories in a typical month, or both. The status page marks their news "Hidden: a check failed" while their own page said "No news figures for this city yet.", as if nothing had been collected. The News entry under "What each voice covers", and the sources line on their issue pages, now reads "Not shown. Too few local outlets were present in some months. How news is checked.", "Not shown. Too few stories were collected in a typical month. How news is checked.", or both joined. The link goes to the news paragraph of the Methods page.
+- **Why those words.** They are read from the gate results in `cities.json` (the `outlets` and `items` checks that failed on a measured result) and follow the Methods page's own ("local outlets present every month", "a median of ... stories a month"). "In some months" because the outlets check fails when any month falls short: Las Vegas missed it in two. "In a typical month" is the median. The line gives no figure; the marks are on the page it links to. A failed check the page has no words for is said as "did not pass one of our checks", so the two pages cannot disagree when a check is added. Genoa and Vilnius keep "No news figures for this city yet.": nothing has failed there, and the status page says "Check still open". A test compares the status page's hidden mark with the News entry of every city page.
+
+### 2026-12-13: A panel's name says how many of its outlets rarely cover the issues
+
+- **What.** A city's news panel used to be named only by its size ("14 local outlets"). The number audit (F3) found that seven of Melbourne's 14 outlets are music, arts and sports media whose stories fall almost entirely outside the nine issues, so "local outlets" oversold the panel. The name now adds how many outlets have at least 90% of their labeled stories outside the nine issues: Melbourne reads "14 local outlets, 7 of which rarely cover any of the nine issues", London "13 local outlets, 1 of which rarely covers any of the nine issues". No other city has one.
+- **Why this way.** The count is computed by the build from the label counts already kept in `inputs/news/counts.csv.gz`, the same for every city, so it stays true as panels change and the page makes no hand judgement about which outlets are "music" or "arts". The 90% line (`ISSUE_POOR_SHARE` in `news/build.py`) is used only for this wording. No share, gate, panel or published figure changes. Whether such outlets should stay in panels is a method question for the January pilot (`v3/docs/news/JANUARY_PLAN.md`).
+
+### 2026-12-13: What the break pass changed in the panel's name
+
+The count in the name was worked out a second way from `inputs/news/counts.csv.gz` for the nine committed news files: Melbourne 7 of 14 (beat.com.au, sen.com.au, rrr.org.au, rsn.net.au, themusic.com.au, noise11.com, artshub.com.au, 93.9% to 99.2%), London 1 of 13 (londonist.com, 91.5%), no other city. Nearest outlets below the line: joy.org.au in Melbourne at 85.1% and theirishworld.com in London at 81.2%. No panel outlet in those files has fewer than 200 labeled stories. Three things changed.
+
+- **The number of issues in the name is worked out.** The name ended "any of the nine issues" whatever issues the build was given. It now writes the number of issues the build tracks for news, in words, as the site writes its own small counts. Today's files are unchanged.
+- **The test on the committed files recomputes.** It read Melbourne's name as typed, "14 ... 7", so a refresh that changed Melbourne's counts would have failed it. It now works the count out from the kept counts for every committed news file.
+- **A name given no issues says nothing about them.** The function was then run on made-up panels: an empty panel, a panel with no counts, an outlet with no stories, an outlet that is not on the panel, a share of exactly 90% (named) and of 89.9% (not named), an outlet that is off the issues in one month and not overall (not named), thirteen issues ("13 issues"), and no issues at all. With no issues the name ended "rarely covers any of the no issues", wording the break pass's own change had made possible. It is now the plain name. The build always passes the issues it tracks for news, so no file changes.
+
+The site test that matches the stave's side line failed on the longer name for Melbourne; the news thread widened it. On a 320 px phone the name wraps to three lines inside the stave and nothing overflows.
+
+Still open:
+
+- An outlet counts as rarely covering the issues at 90% of its labeled stories, with no minimum number of stories. Every outlet in today's files has thousands. A panel outlet with a handful of labeled stories would be named on very little.
+- "1 local outlets" is what a one-outlet panel would be called, and "1 local outlets, 1 of which rarely covers ..." if that outlet is off the issues. The wording is older than this change. No committed file has such a panel, and news cannot publish with fewer than three outlets in every month.
+- An empty panel is named "0 local outlets". No committed file has one.
+
+## Launch fixes: search page review and audit wording (2026-12-13)
+
+From the design review of the search pages (`/mnt/project-files/art-direction/search-pages/REVIEW.md`, shared project files) and the number audit at `c27b076e` (draft PR 63). Wording and templates only: no gate, figure or method changed.
+
+### 2026-12-13: A news check that has not been run reads "Not shown: a check not yet run"
+Genoa, Islamabad and Vilnius have no measured about-the-city share (the third checking model has not run on them), so the gate has nothing to hide them by, and Status called them "Check still open", which the launch checklist forbids after the freeze. Status now gives them a state of their own, "Not shown: a check not yet run", in the key and the grid, before and after the freeze. Nothing failed, nothing passed, nothing is drawn. If the third model runs later, each city moves to its real state with no site change. This was the coordinator's call under the autonomy rule; Cayden can reverse it.
+
+### 2026-12-13: Lines that promised three voices now say each shows where it passes its checks
+The front door's description and hint, the story's last step, Methods, About and every issue page's description named all three voices, while news is shown in 7 of 125 cities. Each now says a voice is shown only where it passes its checks, and an issue page's description names only the voices that page draws. The front door's headline key is unchanged: it is the signed-off design and names the three voices as a legend; the hint under it now says a city opens on the voices that pass their checks there.
+
+### 2026-12-13: How the checks were set, said as it happened
+"Checks written down before any city was scored" is replaced by: the checks are public and the same for every city, were set on three test cities before any other city was run, and every change since is recorded with its reason (this file).
+
+### 2026-12-13: The 85% line says it is a weighted estimate
+The about-the-city share is weighted to the city's mix of outlets, so a plain count of the public sample can read lower (San Antonio 81.9% against 86.6%). Methods, Limits and the technical table say "estimated from a checked sample weighted to the city's mix of outlets".
+
+### 2026-12-13: San Antonio and Melbourne publish, and their pages say what the check did not cover
+The about-the-city sample has no story from kens5.com (San Antonio) or from the Herald Sun, drive.com.au, themusic.com.au and artshub.com.au (Melbourne): the news thread drew them, but none of their pages could be read (0 of 66, 56, 46, 29 and 36), so a top-up cannot fix it. These outlets supply about a quarter of each city's labeled stories (25.2% and 24.1%, news thread's figures). Both cities publish under the gate as coded. Every page that describes the check now names the panel outlets with no story in the sample (read from the validation file's `sample.by_outlet`, so any city in the same position says it too), and Limits says the check reads only pages that could be fetched. This was the coordinator's call under the autonomy rule; Cayden can reverse it. The uncovered share is not printed: it is not in a data file.
+
+### 2026-12-13: Smaller wording
+- Limits: the labeler sentence is written out as sentences (it embedded a field description); "averages several downloads" is "at least two"; the second form of the search measure is said to be missing for some readings, not all; a month's news share averages outlets with equal weight, so an outlet with one or two stories can move it; the search terms were drafted with a language model and not yet checked by a speaker of each language (also beside the terms on each issue page).
+- About: the paragraph that said the site describes gaps now says it marks stretches where lines parted, and that chance alone can make one.
+- An official series that exists but is late (or fails a check once frozen) is said to exist: issue pages, the score's coda and the city page's "What each voice covers" no longer say "no official figures yet" or "Official statistics for …" when none is drawn.
+- Status lists the cities that have no page once the gates are frozen, with their late series, and `status.json`'s note no longer says the gates are not frozen once they are.
+- "Slightly" in a sentence is read off the figures as rounded on the page, the same as the question page's answer.
+
+### 2026-12-13: What the break pass changed in the launch fixes
+
+The fixes were built with the gates open and in a freeze rehearsal (top-level `frozen: true`, data and site rebuilt). Every issue page's title and description was compared with the voices the data files say are shown (1,179 pages with the gates open, 1,125 frozen; none differed), and every sentence the fixes add or change was read against the data in both states. Four things changed, each with a failing test first.
+
+- **The front door's story counts the staves its city's page draws.** The last step said "Nine staves like this one ... make New York's score", counted from the issue list. Once the gates are frozen New York's Education series fails its check and no voice draws that issue, so New York's page has eight staves. The story still said nine and drew an empty ninth row. It now builds its rows as the city page does: an issue with no line takes no row.
+- **A Governance page promises no official figure.** 47 Governance pages already said "No official figures for governance in ... yet", and the fixes added London's. Governance has no official measure in any city (`config/issues.yml`). Those pages now say "No official measure. This issue is followed through attention only, and neither news nor searches about it are shown for" the city.
+- **Outlets with no story in the checked sample are named for that, with no cause.** The pages said none of the outlet's pages "could be read". The validation file holds each outlet's count in the sample and not the reason for a zero, and the draw takes candidates in a seeded order, so a zero does not prove that every page was unreadable. The news thread measured the cause for kens5.com and the four Melbourne outlets. Nobody measured it for takungpao.com.hk, and the same sentence was printed on Hong Kong's pages. The pages now say "That sample holds no story from ...", and Limits says the check reads only pages that could be fetched, so the sample can hold no story from an outlet. On the two city pages the sentence ran on from "6 local outlets" with no full stop; it is now a sentence of its own.
+- **Two of the fixes' own tests held only with the gates open.** They chose their page by whether an official file exists. After the freeze Adana's series are all late, so its issue page is the one-sentence page of a city with no official figures, and Hong Kong's Safety page is the plain page, which does not speak of searches. Both tests would have failed on the commit that freezes the gates. They now read `status.json` and pass in both states.
+
+The longer "How we know" was measured on a 320 by 568 phone: Melbourne's is 14 lines and fits one screen with its two links (the same length as Tunis's, the known limit for a page voiced by news alone), San Antonio's is 16 lines and Hong Kong's 17 inside the Attention block, each on one screen.
+
+Still open:
+
+- An issue page that draws one voice, or none in a city with no official figures, does not mention an official series that exists and is late. The city page and Status do. After the freeze that is ten one-sentence pages (Antalya's Safety is one) and the search-only pages of cities such as Chicago.
+- "Every official series for the city is past its expected update" is said when any hidden series is late. No city today has a late series and a failed one with none shown. If a refresh makes one, the sentence is wrong for the failed series.
+- London's city page lists "Search: Google searches in England" under what each voice covers, while its search is not shown. These fixes did not touch it.
+- Whether takungpao.com.hk's pages could be read was not measured here; the pages no longer say.
+
+### 2026-12-13: The design rescore's fixes, and what the break pass changed in them
+
+The design rescore of the launch fixes found the longer last step of the front door's story pushing "Choose a city" onto the small score's year labels, and asked for six smaller things. The fixes: the last step is two short sentences ("Nine staves like this one make New York's score. Most cities have fewer, each with only the voices that passed."), an issue page where both voices are hidden gives both causes in one paragraph with one link, a city page's key names searches where search is drawn, a plain issue page keeps the first screen to itself, a page voiced by one voice says why the other is not shown where it was collected, a city whose search was collected and hidden says why once the gates are frozen (London for its area, Riga because every set read zero too often), and the alignment page lists its cities A to Z.
+
+The break pass read every sentence the fixes add or remove, in both gate states, against the data. Riga's nine search sets all read zero in 43% to 78% of months, so "every set" holds; 124 of 131 cities draw fewer staves than New York with the gates open and 80 of 125 once frozen, so "most" holds. Two things changed.
+
+- **The story's fallback sentence.** Where not most cities have fewer staves, the step said "Other cities have as many or fewer". That is false whenever a city has more, and once the gates are frozen five cities draw nine staves to New York's eight. It is not said today, and a refresh that changes which city the story shows could reach it. The choice is now `stavesElsewhere` in `lib/words.ts`, with a third answer ("Other cities have more or fewer"), and a test counts the staves on every city page and checks the front door's sentence against them. The front door is the same page, byte for byte.
+- **The type check.** CI stopped on the new both-hidden test (a paragraph the compiler could not see was there). The test reads it safely.
+
+Measured, both gate states: "Choose a city" clears the year labels by 27, 37, 47, 55 and 63 px at 390x660, 1100x600, 1366x657, 390x745 and 1280x720. The five one-voice card backs that gained a paragraph fit one screen at 320x568, 390x660 and 1100x600 (the tallest, Saint Petersburg's transport, is 369 px at 320 wide). The full-height head is now on 413 issue pages (507 once frozen); the longest, Saint Petersburg's safety, ends at 504 of 568 px on a 320 px phone with the footer off the first screen.
+
+Still open:
+
+- **A 320 px phone.** At 320x568 "Choose a city" overlaps the year labels' row by 3 px (its underline touches "2015"), and at 360x640 it clears by 21 px. Before the launch fixes it cleared by 20 px and 44 px. The design reviewer has the measurements and pictures; the layout was not changed here.
+- The paragraph for two hidden voices puts each cause after "For news," and "For searches," with its first letter lowered. All six cause sentences begin with a common word today. A seventh that began with a name would be lowered wrongly.
+- No test covers the full-height head on plain pages or the A to Z order of the alignment list. Both were checked on the built pages.
+
+### 2026-12-13: The front door story on small phones, and what the break pass changed
+
+The design recheck of the launch fixes asked for 24 px or more between "Choose a city" and the small score's year labels at 320x568 and 360x640 as well. The fix (search thread): the link's paragraph sits closer under the last words, and under 23rem the story's words are 16 px and their row takes 36svh instead of 33svh. Gaps 26 and 52 px there; the larger sizes gain 8 px.
+
+The break pass measured every story step at 22 window sizes, with v3 beside it. The fix was better than v3 at every size, but it keys on width and the gap depends on height. A phone wider than 23rem with a short window kept the tight layout: an iPhone SE in Safari with its bars shown (375x548) cleared the labels by 1 px, 375x600 by 15 px, and a small Android phone in Chrome (360x560) by 23 px. On a short window the words' row is held at its 11.5rem minimum, so the fraction of the window does not help.
+
+What changed: the 16 px words and the 36svh row now apply on any phone up to 30rem wide whose window is at most 40rem tall, as well as under 23rem, and the row's minimum there is 12.75rem (36svh of 568 px), so the words never get less room than on the 320x568 phone the design was checked at. Gaps are now 26 px or more at every size measured, from 320x480 to 1366x657 and in landscape; the sizes the design recheck measured are unchanged (26, 52, 35, 63, 45, 55, 71 px). The gap test covers 375x548, 360x560, 375x600 and 414x640 as well.
+
+Not checked: a real phone, Safari's own engine (svh with its bars hidden and shown), and Lighthouse on the front door.
+
+### 2026-12-13: A page whose official series could not be collected, with nothing drawn, is the plain page
+
+The design rescore for launch (`art-direction/launch/RESCORE.md`) found `/london/health/` over the first-screen limit: ten blocks at 390 by 660 by the page tests' count, five allowed. Its official series could not be collected (NHS England's pages answer scripted requests with a browser challenge), and news and search are both hidden by a check, so it drew nothing. It still had the full head, an Attention section with two label-and-sentence pairs, and a Sources section. Every other page with nothing shown is the plain page.
+
+Such a page is now the plain page: named for the issue ("Health", not the series that was never built), one paragraph that says there is no official figure because the source could not be collected and gives each hidden voice's cause, and one link, to how the voices are checked (to Back to the city when the city has no attention voice for the issue). No Attention or Sources section. Five blocks at 390 by 660 and at 320 by 568, gates open and frozen. A page whose series could not be collected but which draws a voice is unchanged: it keeps the series' name and its "How we know".
+
+The pages come from the data: any official file whose series holds no figure. Today that is London's health alone, in both gate states; no other page changes.
+
+What the page no longer says: the stored reason the series was not collected (the browser challenge), which was on the back of its "How we know". The paragraph says the source could not be collected. The search cause names the area, as the city's other pages do: "the search figures available here cover England, which is wider than the city" (the design reviewer's point: a named area can be checked).
+
+### 2026-12-13: Two notes in the data files and the technical page's 85% (number audit F12, F13)
+
+The audit's final rerun found two notes in the public data files that were not true, and one line on the technical methods page. No page shows either note, and no figure changes.
+
+- **"No new data were pulled and no model was called."** `cities.json`, `methods.json` and `status.json` hold every city and voice, so they carry official downloads, news labeled by a language model and Google Trends downloads as well as the study's data. Their provenance is now `basis: "pipeline"` with a note that says so and points to each voice's own file. The three official files whose series were fetched again from the publisher (Hong Kong safety and education, New York economy) keep `basis: "study"`, which the official coverage report reads, and their note now names the series fetched again. Files built from the study's data alone keep the old note, which is true of them.
+- **"Every term set pulled is shown, so the shares sum to one."** In 67 of the 72 search files at least one set is not published. The note now says every set pulled is one of the issues, so the shares sum to one across them, including any set that is not published. The staged search files were rebuilt from the committed downloads with `och_pipeline search build`; only this note changed in them.
+- **The technical page's table of checks** called the 85% a "share of a checked sample about the city". It now says "share of stories about the city, estimated from a checked sample weighted to the city's mix of outlets", as Methods and Limits do.
+
+Each has a test that failed first.
+
+## News method spec (2026-12-13)
+
+Cayden reviewed the news method on 2026-12-13 and wrote a spec for an outside methods reviewer (1:24 PM ET), then changed it three times the same afternoon (1:31, 1:37 and 1:40 PM). Every entry in this section was written and committed before any result of the new method or of the draw-size test existed. Launch work comes first and is not touched: no file under `v3/site/` or `v3/data/` changes, the launch pages describe today's method, and no gate in `gates.yml` moves.
+
+### 2026-12-13: The spec is committed, and where its lines live
+
+- `docs/news/METHOD_SPEC.md` holds the spec as it stands, the list of changes, and the 1:24 PM text whole. `docs/news/METHOD.md` still describes the method as it runs today.
+- The lines the spec asks to fix in advance are in `pipeline/config/news_spec.yml`, not in `gates.yml`. Reason: `study/build.py` copies every key of `gates.yml` except `frozen` into the published `methods.json`, so a new section there would change the launch data. The lines move into `gates.yml` with the rerun of every city that replaces today's method, which waits for Cayden.
+- No human coding (1:31 PM): no coding tool is built and nobody is contacted. The brief's rule ("do not say a person coded anything") stays true. The reference comes from a three-company model panel (spec section D).
+- Split of the work. The thread running the Jev pilot does "Do now 1" (its entry under News, above). This thread prices the panel, runs the draw-size test and writes the scoring code. The two coordinate through files in the private bucket, not through each other's branches.
+- Page wording for the Limits and Methods pages (spec D5) is drafted in the spec and used only when the new method publishes.
+
+### 2026-12-13: The reference panel's three models (checked on our keys, no call made)
+
+Listing the models on each key is free and was the only call made. On 2026-12-13 the OpenAI key lists `gpt-6.3-astra` and the Gemini key lists `gemini-4-neon` and `gemini-4-carbon`. The Anthropic key is not in the cloud environment (it is on the Mac); the model is `claude-fable-5-2`. The roles are `ref_a`, `ref_b` and `ref_c` in `config/models.yml`.
+
+- **ref_a: Fable 5.2 at Extra** (effort `xhigh`), as Cayden named.
+- **ref_b: Gemini 4 Neon at its highest thinking level** (`xhigh`). Cayden named Neon. Google's pricing page calls Carbon its "most capable reasoning model"; the one independent index found (Artificial Analysis, via a third-party write-up) puts Neon at its top setting at 62 and Carbon at 60, and Neon costs 25% less. Neon is used; Carbon is a one-word swap if Cayden prefers Google's own label.
+- **ref_c: GPT-6.3 Astra at `xhigh`**, which OpenAI's model pages call its flagship with "state-of-the-art intelligence". The older "pro" models on the key (5.2 to 5.5) are a generation behind.
+- All three at the same named setting, so no model gets more thinking than another by choice.
+- List prices per million tokens, checked 2026-12-13: Fable 5.2 $8 in, $40 out; GPT-6.3 Astra $8 in, $40 out; Neon $3 in, $15 out. The batch endpoints of all three charge half. Thinking tokens are billed as output at all three, and at `xhigh` they are most of the cost.
+- Each model reads the full article (up to 1,000 words, as Jev does) and answers the spec's three questions: about the city (mainly, partly, not), category (the 13 codebook labels, codebook unchanged) and tone. The runner is not built; nothing is sent until Cayden approves an amount.
+
+### 2026-12-13: Lines fixed before any result (`config/news_spec.yml`)
+
+Each line has its reason in the file. In short:
+
+- **Reference.** The answer at least two of the three models give. All three different, or fewer than two answers: "unclear", reported and counted, never forced.
+- **Which fields are trusted (D4).** A field is trusted in a city-language only when every pair of panel models has Cohen's kappa of 0.61 or more on it, on at least 50 items both answered. 0.61 is the news gate's existing agreement line, so "disagree often" means the same thing everywhere on the site.
+- **Checks (F).** Jev's "mainly about the city" against the panel's: precision and recall both 0.85 or more per city-language. Category kappa against the panel 0.61 or more, per category with at least 10 reference items, in every language group that decides the city. Dropped items and topic mix: 0.10 total and 5 points per issue (the lines of 2026-12-12). Unreadable pages: the reweighted mix may not move by more than the same two lines, because both ask whether losing items changes what the line says.
+- **Volume (A3).** Median over months of estimated kept articles in the full pile (articles after the city filter times Jev's kept share in the outlet's draw), at least 300, today's line now counted in the pile.
+- **Intervals (E).** Prediction-powered inference with the panel's sample as the labeled set and Jev's answers on the draw as the unlabeled set, both weighted to the pool; a share's interval from the two corrected means by the delta method. Jev's error is measured over the whole window, which assumes it does not change from year to year; an issue whose measured error differs across years beyond chance (Holm-corrected, 5%) is not drawn in that city-language.
+- **Which points are drawn.** The NCHS Data Presentation Standards for Proportions (Parker et al. 2017), applied to every 12-month point a chart draws: hidden with fewer than 30 items or an effective sample size under 30, an interval 0.30 wide or more, or an interval wider than 0.05 and wider than 1.3 times the share. Reason: a published standard for when an estimated proportion is reliable enough to show, which a reviewer can look up, instead of a number of our own. Known trade: work on corrected AI labels (arXiv 2509.08825) finds corrections cut false findings but raise missed ones, so more lines will be hidden. Hiding what cannot be shown with confidence is the site's rule, so that is the intended direction.
+- **Publishers' sections (D3).** Report only, per city-language. Category sections are the existing `news_sections.yml` list. Local sections are a fixed list (local, metro, nyregion and their spellings) plus a path segment equal to the city's own id.
+
+### 2026-12-13: Draw-size test, rule fixed before it ran (Cayden 1:37 and 1:40 PM)
+
+Cayden's 1:40 PM rule replaced the test he described at 1:37 PM before either was run. Free: stored labels only, no model call, no BigQuery.
+
+**Data.** The stored headline labels of today's draw of up to 1,000 a city-month, as counts per city, outlet, month and label: `build_all_dec11/counts.csv.gz` for the all-cities pull and `inputs_test/counts.csv.gz` for the three test cities, in the private bucket. Outlets are limited to the current panels (`panels.json`, after the 2026-12-12 review). The pile per outlet-month (articles after the city filter) comes from the matching volume files. Cities: every city with coded validation items (`scores_all.json`, `scores_test.json`) and at least one current panel outlet.
+
+**Simulation, per outlet-month, item by item.** Each stored item gets a random place in line (standing in for GDELT's hash order, which cannot be computed offline) and a keep mark with probability 2/3, which removes about a third of items at random to stand in for the about-the-city filter. Random removal does not model a filter that keeps some issues more than others; the Jev pilot measures that. A draw of N a city-month takes, from each outlet present that month (an item in the stored draw), the first ceil(N / outlets present) items in line, with no floor of 20 (Cayden's words: up to N a city-month), and keeps the marked ones. The draws are nested: the same line and the same marks for every size, so each smaller draw lies inside the larger. Where a cap is larger than what the stored draw kept, the stored items are used, so a smaller draw is never given items the 1,000 draw did not have. The 1,000 draw is built by the same rule. Seed: `news.yml` sample.seed; the decision uses that seed, and 20 more seeds are reported for check (c).
+
+**Readings, as the site computes them.** Monthly share = mean over present outlets of each outlet's share; 12-month reading = mean of the 12 monthly shares (at least 9 present); change = the latest 12 months' mean minus the 12 before. Sampling variance per outlet-month without replacement from its kept pile (2/3 of the pile): p(1 - p)/n x (K - n)/(K - 1), with n kept items drawn and K the kept pile. Means of outlets and of months combine by the usual sums. The 95% interval on a change is normal; on a 12-month reading it is the Korn-Graubard interval (Clopper-Pearson at the effective sample size), as in the NCHS standard.
+
+**Checks, per city-issue** (the eight issues and governance, every city above):
+
+- (a) The half-width of the 95% interval on the latest year change is at most 1 point x sqrt(p(1 - p) / (0.05 x 0.95)), where p is the issue's latest 12-month reading in the 1,000 draw. At p = 5% this is Cayden's line exactly (a 1-point change would be called a change). For other shares it asks for the same signal to noise, since a 1-point change means more in a 2% issue than in a 20% one. The plain 1-point version is reported too.
+- (b) The steady-outlets check (`gates.yml` news.stable_panel, today's code unchanged) gives the same pass or fail as with the 1,000 draw.
+- (c) The latest 12-month reading with N lies within its own 95% interval of the reading with the 1,000 draw.
+
+**Decision.** A size passes when (a) every city-issue that passes (a) with the 1,000 draw also passes with it, (b) no city-issue flips, and (c) no reading moves outside its interval. The smallest passing size among 800, 600 and 400 is recommended; if none passes, 1,000. Known before running: check (c) covers about a thousand readings, so a few can move outside a 95% interval by chance alone at sizes well below 1,000. The report gives the count expected by chance beside the count found, and the rule is not changed for that.
+
+**Also reported.** Per size and city-issue, the share of the monthly share series' variance that is sampling noise (mean sampling variance over months, over the variance of the monthly series), and how many city-issues fall below reliability 0.6 and 0.8 (the classes in `thresholds.yml`). The volume line of A3 with the coders' about-city share standing in for Jev's (Jev's shares come from the pilot). Jev's cost and fetch days at each size: items are the sum of the draws over the cities and months; Jev at $0.042 per million input tokens (output free) at an estimated 2,800 tokens an item until the pilot's measured figure is in; fetch at the Mac's 11,800 pages an hour and the cloud pilot's measured rate.
+
+### 2026-12-13: Correction to the interval code before the draw-size results were read
+
+The first run of the code capped the effective sample size at a thousand times the nominal size. The rule above says the interval is Korn-Graubard "as in the NCHS standard", and NCHS caps the effective sample size at the actual sample size (NHANES reliability tutorial: "the effective sample size should be capped at the actual sample size"). The code now follows the rule as written. The run was stopped and rerun; no result of it was read. While testing the code, one city's numbers (New York, four issues: half-width of the change and the steady-outlets result at each size) were printed as a check that the code ran; check (c) and the decision were not looked at. The rule itself is unchanged.
+
+### 2026-12-13: Draw-size test result: 1,000 stays
+
+Under the rule above, no smaller size passes all three checks, so the full rebuild draws up to 1,000 a city-month (report: `docs/news/DRAW_SIZE.md`). 800 passes (a) and (c) and fails (b) on 70 of 963 city-issues; 600 fails (a) once and (b) 121 times; 400 fails all three. The rule is not changed after seeing this. Reported beside it: two 1,000 draws that differ only in which random third is removed flip the steady-outlets result on 218 city-issues on average, so check (b) measures how close many city-issues sit to the steady-outlets lines more than it measures draw size. That is an open item for Cayden, because it applies to any rerun. Volume line restated in kept articles: 102 of 107 cities pass with the coders' about-city share standing in for Jev's (107 under today's count).
+
+### 2026-12-13: What the break pass changed in the news method code
+
+A fresh thread that did none of the build ran the break and security passes on PR 71. Nothing under `v3/site/` or `v3/data/` changes, no line in `news_spec.yml` or `gates.yml` moves, and the draw-size decision (1,000) stands: the step was rerun from the bucket's stored labels and gave the committed report byte for byte, and the fixes below do not touch the code it uses, apart from one figure added to the report. Each bug has a test in `tests/test_news_spec_break.py` that failed before its fix.
+
+- **Weights.** `news_spec.yml` says the panel's pair kappa and Jev's about-city precision and recall are weighted to the city's pool, and the category line is "as in the news gate", whose kappa is weighted. The scoring code could not weight. `cohen_kappa`, `panel_agreement`, `about_city_scores`, `dropped_share` and `category_scores` now take item weights and give the news gate's weighted kappa (checked against `agreement.weighted_kappa` to 1e-14). Item counts stay counts, so the 50-item and 10-item lines still count items. Krippendorff's alpha stays unweighted; no line depends on it. The step that reads the panel's answers must pass the weights.
+- **Answers that are not answers.** A NaN (how numpy and pandas mark a missing value) counted as an answer, so two NaNs could become the reference. A label outside the field's list ("maybe", "Mainly", "mainly ") also counted. NaN is now no answer, and `reference(..., allowed=...)` treats a label outside a field's list as no answer, as spec D1 says for an unreadable reply. The reader step must pass `allowed`: about_city_levels from `news_spec.yml`, categories and tones from `news.yml`.
+- **A NaN p-value hid a rejection.** In `holm`, a NaN sorted among the p-values stopped the step-down, so an issue whose error drifts across years would have been drawn. `holm` and `stable_error` now refuse values that are not numbers.
+- **Unclear labels in an estimate.** A reference value of None (an unclear item passed through) turned a corrected share into NaN with no error, and the NCHS check then failed with an unrelated message. `ppi_ratio` and `dsl_ratio` now refuse missing or non-numeric values, sampling chances outside (0, 1] and negative weights, and `shown_interval` refuses a NaN share. How unclear items enter a corrected share is not fixed in `news_spec.yml`; it is an open item for Cayden.
+- **Publishers' sections.** An "unclear" panel answer counted as disagreeing with the publisher's section. It is now left out of the share and counted (`category_unclear`, `local_unclear`), as in the other checks. A labeler's missing answer still counts as not agreeing.
+- **Smaller.** An item listed twice in `panel_agreement` counted twice; it counts once. `mix_shift` refuses negative counts, and `unreadable_shift` refuses readable pages for an outlet-month not in the draw or more readable pages of a label than were drawn. A labeler's "unclear" answer is counted in `missing_answer`.
+- **Draw-size report.** The "Every article" row of `DRAW_SIZE.md` (54,025,227) was not written by the step. The break pass reproduced it as the piles of current panel outlets summed over the 170 cities, and the step now writes it (`cost.every_article`, `run_spec.pile_items`). `DRAW_SIZE.md` says the rows file holds simulation readings, not the site's figures.
+
+Checked and left as they are (reported in the pull request): the interval code matches scipy (incomplete beta to 4e-10, Clopper-Pearson to 1e-12, chi-square to 1e-14); kappa matches scikit-learn and alpha the `krippendorff` package; corrected shares cover the true share 96 to 97% of the time at 95% in simulation, weighted or not; the year-error test raises a false alarm about 5% of the time on sparse errors. The draw-size variance is the plug-in p(1 - p)/n x (K - n)/(K - 1) the rule names, a little under the unbiased (1 - n/K) p(1 - p)/(n - 1); it cannot change the decision, because check (b), which uses no variance, decided it. With the NCHS cap, the 12-month reading's interval covered the kept pile's reading 99 to 100% of the time in simulation, so check (c) is lenient; the change interval covered 97%. Every outlet-month of today's draw is within the 1,000 cap, so two 1,000 draws do differ only in which third is removed, as the report says.
+
+### 2026-12-13: Panel trial at High and Extra, rule fixed before any panel answer (Cayden 4:11 PM)
+
+Cayden approved the 20-item trial (about $3 for one effort at batch prices) with one change: each panel model reads the 20 items twice, once at High and once at Extra. The trial reports each model's real cost per item and how often High and Extra give the same answer. Extra mostly adds thinking, which is billed as output, so if High agrees on nearly every item the panel runs at High. Then come firm quotes for the 10-city pilot and for a rebuild of only the cities with both official and search figures, at 150 and 300 panel items per city-language. Nothing beyond the trial is spent. This entry was committed before any panel model had been asked anything.
+
+**Items.** Two coded items in each of the 10 Jev pilot cities, 20 in all. They are drawn with the seed `och-v3-panel-trial-2026-12-13` from the pilot's coded items (`work/news/jev/items_B.jsonl` in the private bucket) whose full-text page the pilot could read (`fetch.readable`), in language groups that decide the city (not "other"). Every model and effort reads the same 20 items, each article up to 1,000 words as Jev reads it. The draw is stored on first use (`work/news/panel/trial_items.jsonl`), so a restarted run reads the same items.
+
+**Question.** `config/prompts/panel.txt` asks three things and wants one JSON object back. About the city: mainly, partly or not, each defined. Category: the coders' codebook, unchanged, 13 labels. Tone. The article is sent as JSON fields, and any text in it that reads like an instruction counts as part of the article.
+
+**Models and settings.** All three models get a 32,000-token output limit, which covers thinking at all three companies. Requests go one at a time at the standard price, so cost per item is measured directly. All three companies charge half for batch requests, and the quote uses the batch price.
+
+- `ref_a` Fable 5.2: `output_config.effort` set to `high` or `xhigh`, no thinking setting sent. It reads its key from `ANTHROPIC_API_KEY` or `OCH_ANTHROPIC_API_KEY`, because Claude Code does not pass the first name to a cloud session's shell.
+- `ref_b` Gemini 4 Neon: `thinkingConfig.thinkingLevel` set to `high` or `xhigh`, no temperature sent.
+- `ref_c` GPT-6.3 Astra: `reasoning_effort` set to `high` or `xhigh`, no temperature sent.
+
+**Spend.** The trial has one spending line: the smaller of `--approved-usd` and $12 (`news_spec.yml` trial.max_usd).
+
+- Before a request is sent, it holds its worst case against the line until it comes back. The worst case counts every byte sent as an input token, plus the full output limit.
+- A reply without a token count is charged at its worst case.
+- A request that gets no reply (a timeout) is also charged at its worst case, since it may have been billed.
+- A request the API refuses (not a 200) costs nothing.
+
+Both efforts at the standard price are expected to cost $8 to $12. That is more than the $3 approved for one effort at the batch price, because the trial sends twice the requests at twice the price per request. It is paid from existing balances on the three keys.
+
+**What is measured.** For each model and effort: items answered, failures and their reasons, mean input and output tokens, cost per answered item at the price paid and at the batch price, and median seconds. The cost of failed requests that were billed is spread over the answered items. For each model and field: how many items were answered at both efforts, and on how many the two efforts gave the same answer.
+
+**Rule for High.** A model runs the panel at High when two things hold on the items it answered at both efforts. First, High gives Extra's answer on at least 95% of them (19 of 20) for about the city and for category. Second, at least 18 items were answered at both efforts. Otherwise the model runs at Extra.
+
+Tone is reported but does not decide, because no published figure uses it. The rule is about cost, not accuracy: two efforts agreeing does not say either is right, and there is no reference yet. Twenty items can show that High and Extra mostly agree. They cannot show that rare disagreement is harmless: with 20 of 20 the same, the one-sided 95% upper bound on how often they differ is 14%. The full panel's own pair-agreement line (D4) is the check that comes after.
+
+**Quotes.** Panel cost for a set of items is the item count times the sum, over the three models, of each model's measured cost per item at the batch price. Each model is priced at the effort the rule picks; the all-High and all-Extra totals are shown beside it. The upper figure is, for each model, the 95th percentile of a seeded bootstrap of the mean cost per item, summed over models. Both figures are quoted at 150 and 300 items per city-language group.
+
+- **Pilot:** the 14 deciding groups in the 10 pilot cities' scores.
+- **Rebuild:** the 55 cities in `v3/data/cities.json` with both official and search data. The quote covers the 37 of them with at least 3 panel outlets (`gates.yml` news.min_outlets_every_month). The other 18 cannot publish news with today's panels. The all-55 figure is shown beside it.
+- **Groups for a city with no score yet:** the median of scored cities in the same country; otherwise 1 group in an English-speaking country and 2 elsewhere (local language and English).
+- **Jev in the rebuild:** the rebuild also counts Jev reading the draw. That is 1,000 articles a city-month on today's piles, at 2,630 input tokens per item (the mean in the pilot's random arm C) and $0.042 per million, with fetch days at the rates in `DRAW_SIZE.md`.
+
+The trial's 20 items come from 10 cities in 8 languages. Tokens per word differ by language, so cost per item in other cities' languages can differ. That is one reason the quote has an upper figure.
+
+### 2026-12-13: Proposal only: a steady-outlets check that does not pass or fail on noise (Cayden 4:11 PM)
+
+Not adopted. `gates.yml` news.stable_panel and the code that applies it are unchanged. This proposal is for Cayden to accept, change or reject before any rerun.
+
+**The problem.** The draw-size test found that two draws of 1,000 a city-month, differing only in which random third of items is removed, give opposite steady-outlets results on 218 city-issues on average. Today's check is a hard line on two noisy numbers. The first is the correlation of the two series' 12-month rolling means, at 0.8 or more. The second is the sign of the latest year's change in both series, unless both changes are under 10% of the level. Neither number carries its sampling error. A city-issue near either line passes or fails depending on which articles happened to be drawn. The stable series is built from fewer outlets, so it is the noisier of the two.
+
+**Proposed check.**
+
+1. **Redraw the data.** Redraw the city's labels 200 times with a fixed seed. Each outlet-month's label counts are redrawn from a multinomial at that outlet-month's observed shares and item count. Deviations are shrunk by the finite-population factor sqrt((K - n)/(K - 1)), where n is items drawn and K is the outlet-month's pile, matching the variance the draw-size test uses. Both series are rebuilt from every redraw. The items of steady outlets sit in both series, so the redraws keep the two series correlated, as they are in the data.
+2. **Run today's check on each redraw.** The correlation line, the change sign and the small-change allowance all stay as they are.
+3. **Three results per city-issue:**
+   - **Agree** when at least 97.5% of redraws pass.
+   - **Disagree** when at most 2.5% pass.
+   - **Unsettled** otherwise. The data cannot tell whether a change in which outlets report is driving the line.
+4. **What publishes.** Agree publishes as today. Disagree is hidden as today. Unsettled is hidden with its own reason: "the steady-outlets check could not decide". It is not counted as a disagreement.
+
+**Recommendation and its cost.** I recommend this version, with unsettled hidden. It ends pass and fail on noise, uses no new threshold, and keeps today's lines inside. The cost: city-issues that pass today only by luck become unsettled and hidden, so fewer lines may publish than with today's check. Their number is reported when the check runs. Cayden could instead publish unsettled city-issues with a note, but then the check no longer guards them.
+
+**Acceptance test, fixed now.** On pairs of 1,000 draws built exactly as in the draw-size test (same seeds), the proposed check must give opposite agree/disagree results on at most 10 city-issues on average, against 218 today. That is about 1% of the 963 city-issues. An unsettled result does not count as a flip; unsettled counts and moves into and out of unsettled are reported. If the test fails, the proposal does not go forward as written: it comes back to Cayden with the numbers, and the 95% bands are not widened to make it pass.
+
+**Not decided here.** Whether to adopt the proposal, and whether unsettled is hidden or shown with a note. If adopted, it goes into `gates.yml` with the full rerun, with its reason there and here.
+
+### 2026-12-13: What the break pass changed in the panel trial runner
+
+A fresh thread that did none of the build ran the break and security passes on PR 74 (`news panel-trial`, `panel-trial-report`, effort per call in `news/models.py`). Each change below came with a test that failed first (`tests/test_news_panel_break.py`). Both reports are in the pull request. The paid trial ran while the passes were under way: the Gemini and OpenAI requests on the code before these changes, Fable's on the code after them. No request failed, so none of the failure paths below came into play.
+
+- **A run that dies keeps its spend.** Before a request is sent, it is booked at its worst case in `work/news/panel/trial_spend.jsonl`. Once its outcome is stored, the booking is settled to what it cost. A run that dies with requests in flight leaves their bookings, and the next run counts them at the worst case. Before, those requests were simply forgotten, and the next run had their share of the line to spend again.
+- **No reply means the worst case, whatever the error.** A body cut off halfway (`http.client.IncompleteRead`) used to crash the run and leave the request uncounted. Any error after sending is now stored as "no reply" at the worst case, and only the error's name is kept.
+- **Gateway timeouts (504, 524) count.** They were retried as rate limits at no cost. The model behind the gateway may have finished the request and billed it, so they are now stored at the worst case and not sent again.
+- **Token counts are trusted only when whole.** A reply was priced from its counts whenever the input count was above zero. A negative, true/false, text or missing output count could lower the spend, and a negative one could make it go down. Now both counts must be whole numbers, zero or more, with output above zero. Otherwise the request counts at its worst case.
+- **The approved amount must be a finite positive number.** `--approved-usd nan` made the line hold nothing and the run wait forever. `inf` was taken as $12.
+- **Failures that cost nothing are asked again.** A setting one company refuses (HTTP 400) used to fail every item at that effort for good. Failures stored at $0 are now sent again on the next run.
+- **A cut-off last line no longer blocks the next run.** It is removed before the run appends, and its request stays booked.
+- **coder_b sends the same bytes as before.** Its request had the same values with `generationConfig` keys in a new order. The order is back to what v3 sent before PR 74. A test pins the exact bytes of labeler, coder_a, coder_b and coder_c.
+- **Keys.** Spaces and line ends around a key are dropped. A key with any other character outside printable ASCII is refused with a message that names only its variable. Before, a key ending in a newline went into the header, and the HTTP library's error printed the whole header, key included. `news/batches.py` now reads `key_env` as one name or several. With ref_a's two names, it used to stop with a TypeError.
+- **No reply text in stored reasons or the report.** A reply the code could not use was stored with up to 80 characters of the reply. A reply can repeat the article, and the report printed 60 characters of each reason. Reasons no longer quote the reply. The report names failure kinds only, using words the code wrote, and also gives requests still open at their worst case.
+
+Checked and left as they are (reported in the pull request): a second run on the same folder is refused by the lock; the draw from today's pilot files is 20 items, 10 cities, 12 groups and 8 languages, and it is stable; a whole trial and report on the real items with a fake transport (no keys, no network) held the line and left no article text outside `trial_items.jsonl`; the request shape and price for Fable 5.2 ($8/$40, `output_config.effort`) match Anthropic's reference.
+
+### 2026-12-13: Proposal only: Gemini reads only where Fable and Astra disagree, plus an audit sample (Cayden 5:34 PM)
+
+Not adopted. Nothing in `news_spec.yml` or the code changes, and nothing is spent. Cayden asked for the panel to be cheaper without losing quality, and for this design to be priced and checked.
+
+**The design.** Fable 5.2 and GPT-6.3 Astra read every panel item at High. Gemini 4 Neon reads an item at Extra in two cases:
+
+- **Triggered:** Fable and Astra do not give the same allowed answer on a reference field. A failed request or a label outside the field's list counts as no answer, so it triggers too.
+- **Audit:** the item was drawn into the audit. Before any model reads anything, every item gets an audit mark with a fixed seed: probability 10% plus a top-up, so that each city-language group has at least 50 items read by Gemini. Audit marks do not depend on any answer.
+
+**Why the reference is the same as with Gemini on every item.** The reference is the answer at least two of the three models give (spec D1; `reference.majority`, `need: 2`). Missing answers do not count. Fewer than two given answers, a top count under two, or a tie at the top means "unclear".
+
+- If Fable and Astra give the same allowed answer, that answer has two votes. Gemini's answer cannot change it: with Gemini it is either 3 votes or 2 against 1, and a tie needs two votes on each side, which three models cannot give.
+- If they differ, or either gave no usable answer, the design asks Gemini, exactly as the full design would have used Gemini's answer. Gemini's request is the same in both designs (same prompt, model and effort).
+- So for every item and field the reference, including "unclear", comes out the same as with Fable High, Astra High and Gemini Extra on everything. That is the plan the High rule picked.
+
+This holds only if the trigger covers every field in `news_spec.yml` reference.fields: about the city, category and tone. A trigger on about the city and category alone would leave a tone tie unclear where Gemini would have broken it. On the trial's answers, the three-field trigger gives references identical to the full design on all 60 item-fields, while the two-field trigger differs on one item's tone. Tone feeds no published figure, so the alternative is to remove tone from the reference fields. That would be a change to the spec.
+
+Model answers vary from run to run at all three companies, so "the same" means the same rule applied to answers from the same requests, not the same text twice.
+
+**What does not stay the same.**
+
+- **D4 (field trusted).** D4 asks for kappa of at least 0.61 for every pair on at least 50 items both answered. The Fable–Astra pair is still measured on every item. The two Gemini pairs are measured only on the items Gemini read, and that sample over-represents disagreements. Their kappas must therefore be weighted by one over each item's chance of being read: 1 for a triggered item, the audit chance for the others. They are estimates with wider intervals than kappas on every item, and a field near 0.61 can come out on the other side.
+- **The 50-item line.** The line was set for a simple random sample. It is met by the top-up, but the effective number of items behind a Gemini-pair kappa is lower than 50.
+- **Three-model agreement.** Krippendorff's alpha (`panel_agreement`, reported unweighted today) and the share of items where all three agree also need the same weights. Their intervals should come from a bootstrap within the triggered and audit strata. That is a code change, not made here.
+- **Gemini against an agreed answer.** How often Gemini rejects an answer Fable and Astra agree on is measured on the audit only. On the trial's 16 such items, Gemini disagreed once on about the city and once on category.
+
+**Cost per item at the batch price, from the trial (2026-12-13).**
+
+- Fable High: 1.46¢.
+- Astra High: 0.80¢.
+- Gemini Extra on items where Fable and Astra differed: 15.0¢. On the rest: 5.5¢. Gemini thinks longest on the hard items, so the saving is smaller than the share of items it skips.
+- How often Fable and Astra at High differ: on any reference field, 5 of 20 trial items (25%; 95% interval 9% to 49%). On about the city or category, 4 of 20 (20%; 6% to 44%).
+
+**Quotes.** At the batch price, for a three-field trigger and audit with top-up. The three figures are for Fable and Astra differing on 10%, 25% or 50% of items. Jev is extra.
+
+| Scenario | Items per group | Anthropic | OpenAI | Google | Total |
+| :-- | --: | --: | --: | --: | --: |
+| Pilot, 14 groups | 150 | $31 | $17 | $59 / $89 / $164 | $106 / $136 / $211 |
+| Pilot, 14 groups | 300 | $61 | $33 | $84 / $175 / $327 | $179 / $270 / $422 |
+| Rebuild, 37 cities, 45 groups | 150 | $99 | $54 | $188 / $285 / $526 | $341 / $437 / $679 |
+| Rebuild, 37 cities, 45 groups | 300 | $197 | $108 | $270 / $563 / $1,052 | $575 / $868 / $1,357 |
+
+With Gemini on every item at Extra, the same scenarios cost $213, $426, $685 and $1,370. With all three at High they cost $78, $157, $252 and $503.
+
+At 50% disagreement the design costs about as much as Gemini on everything. These Gemini figures take the trial's per-item costs, from 5 and 15 items. The trial's bootstrap put the upper bound on per-item cost about 25% above the mean.
+
+**What a methods reviewer could object to.**
+
+1. D4 and three-model agreement become estimates from a weighted sample, not counts over every item. The 50-item line was not set for that.
+2. The reference rests on two readers wherever they agree, and the third reader checks those items only through the audit. That is true of a majority vote in any case: Gemini is outvoted on those items even when it reads them. But the design measures it on 10% instead of on every item.
+3. The site wording "checked by three independent models" should then say that the third model reads disagreements and a random sample.
+4. Fable and Astra run at High on the strength of 20 items. Even 20 of 20 the same leaves room for up to a 14% difference from Extra.
+5. Astra's replies were short (53 and 74 output tokens on average at High and Extra). Before relying on it, its computed $0.65 should be checked against OpenAI's usage page.
+6. Gemini at Extra used up to 27,485 of its 32,000 output tokens. In this design it reads the hard items, where cut-off replies are most likely, and a cut-off reply turns a decidable item into "unclear". Its limit should be raised first.
+7. The audit chance, the top-up and the trigger fields have to be fixed before any panel answer exists, as above. Otherwise the design could be tuned to the answers.
+
+### 2026-12-13: Tie-break design fixed before any panel answer (Cayden 5:51 PM)
+
+Cayden likes the design proposed at 5:34 PM and asked for its audit rate, top-up and trigger fields to be fixed before any answer exists. His answer on the spend is still pending, so nothing runs and nothing is spent. The settings are in `config/news_spec.yml` `tie_break`, and `tiebreak.check_design` refuses a config that breaks the rules below. The only panel answers that exist are the trial's 20 items, none of which is a pilot or rebuild item.
+
+**Who reads what.** Fable 5.2 and GPT-6.3 Astra read every item at High, the efforts the trial's rule picked. Gemini 4 Neon reads at Extra the items that trigger, plus the audit sample. Whether the pilot also runs Gemini at High is a separate question, still open for Cayden.
+
+**Trigger fields: about the city, category and tone, every field in `reference.fields`.** An item triggers when Fable and Astra do not give the same usable answer on any of the three. A missing reply, a missing field, "unclear" or a label outside the field's list is not a usable answer, so it triggers too. With all three fields the reference is the full panel's on every item and field (proved in the 5:34 PM entry; tested on 4,000 random answer sets in `tests/test_news_panel_prep.py`). A field left out would leave a split on it unclear where Gemini would have broken the tie.
+
+Cayden asked for a price on the other version: trigger on about the city and category only, report tone from Fable and Astra, and leave their tone ties unclear. That changes `reference.fields`, so it is his to choose. It is priced below and not adopted.
+
+**Audit: 10% of the rest, raised to 50 reads per group.** In each city-language group, with T triggered items and U others, the audit takes a = min(U, max(ceil(0.10 × U), 50 − T)) of the others. They are the first a of the others in the order sha256("och-v3-panel-audit-2026-12-13|" + item id). That order is fixed by the seed and the item ids alone, before any model answers, and no answer can move an item in it. A group with fewer than 50 items is read whole. 50 is `reference.min_pair_items`, so D4's 50-item line can be met for the two pairs with Gemini.
+
+**Correction to the 5:34 PM entry.** That entry said the audit marks do not depend on any answer. Its quotes, however, priced a top-up that counts the triggered items, which does depend on the answers. The rule fixed here is the one the quotes priced. The order is fixed before any answer; how many items the audit takes depends on how many triggered. This is two-phase sampling: given Fable's and Astra's answers, the audit is a simple random sample of the others, so each has a chance of exactly a / U of being read, and a triggered item is read for certain. The quotes stand as given.
+
+A fixed audit of 50 per group, independent of the answers, was the alternative. At 150 items per group and 25% disagreement it costs about $19 more on the pilot ($108 against $89 for Google). It measures Gemini's dissent from an agreed answer on more items, but D4 is met either way.
+
+**Weights and intervals.** Each item Gemini read is weighted by its pool weight over its chance of being read: 1 over 1 for a triggered item, U / a for an audited one. Fable–Astra kappa uses every item with its pool weight, as before. The two pairs with Gemini, Krippendorff's alpha and the all-agree share use the items Gemini read, with those weights. Item counts stay counts for the 50-item line. Each pair also reports its effective number of items (Kish), which is lower than the count whenever the weights differ.
+
+Intervals come from a percentile bootstrap, 2,000 draws at 95% (seed "och-v3-panel-bootstrap-2026-12-13"). Each draw resamples items within strata of group × triggered or audited, so it keeps the design's mix. (Corrected the same evening, before any answer: within groups only. See "What the break pass changed in the panel prep" below.) D4 itself is unchanged: kappa at least 0.61 on at least 50 items both answered, for every pair.
+
+**A failed Gemini request.** It is retried as any request is. If it still fails, a triggered item stays unclear on the fields where Fable and Astra split, exactly as in the full panel. The audit is not topped up after failures: which requests fail can depend on the article, so a top-up chosen after them would no longer have a known chance.
+
+**Tone left to Fable and Astra, priced (pilot, 150 items per group, 14 groups, batch price).** Of the trial's 5 disagreements in 20 items (25%), 1 came from tone alone: item 0801bef36462, where Fable and Gemini said negative and Astra neutral. The other 4 (20%) split on about the city or category, one of them on tone as well. The rows below give disagreement on about the city or category, the only trigger in this version. Gemini Extra costs 18.0¢ per triggered item and 5.4¢ per other item, from the trial's items under this trigger. Anthropic $31 and OpenAI $17 at every rate.
+
+| Disagreement on about-city or category | Google | Total |
+| --: | --: | --: |
+| 10% | $64 | $111 |
+| 25% | $104 | $151 |
+| 50% | $195 | $242 |
+
+This version costs about the same as the three-field trigger, not less. At 150 items per group the 50-read floor fixes Gemini at 50 reads per group whenever about 26% of items or fewer trigger, whichever fields trigger. Dropping tone only swaps about one read in twenty from a tone split to a random item. On the trial's own rates, the two versions come to $89 (three fields, 25%) and $91 (two fields, 20%) for Google.
+
+The table reads higher than the three-field quote at the same rate for another reason. The trial's one tone-only item was cheap for Gemini (3.4¢), so taking it out of the triggered group raises that group's average cost. That rests on one item. The saving from leaving tone out appears only when the floor stops binding: above about 26% disagreement at 150 items per group, or above about 7% at 300.
+
+### 2026-12-13: Prep for a panel run, no model called (Cayden 5:51 PM)
+
+Free prep that any panel run needs. No model was called and nothing was spent. A break pass and a security pass in a fresh thread come before this is called ready.
+
+- **Gemini's output limit is the model's own, 65,536 tokens** (`ref_b` in `models.yml`; `outputTokenLimit` from the provider's model list, read 2026-12-13 with a free metadata call). The trial's longest Extra reply used 27,485 of the 32,000 first set. Under the tie-break design Gemini reads the hardest items, and a cut-off reply turns a decidable item unclear. The worst case booked per Gemini request rises to about $0.98 at the standard price. At the trial's 140 tokens a second a reply at the limit takes about 8 minutes, inside the 900-second timeout.
+- **The batch path sends the effort.** A role's `effort`, or the one a run passes, goes into every batch request in the same field a single request uses. It is stored with the batch and on every row collected from it. A role without effort (the labeler) sends the same bytes as before, pinned by a test. The batch path now follows a redirect only to the same host, since the request carries the key in its headers. Only the messages API has a batch path. The panel quotes price Gemini and Astra at the batch price as well, and their batch paths are not built yet.
+- **One spending line across machines.** `news panel-trial` now needs `--line NAME`. The line is a small object in the private bucket that every machine on that approval reads and writes by compare-and-swap. A run takes blocks of the line (5% of the cap at a time) and books each request against its block. When it ends it writes what it spent, which gives the rest back. A block is granted only while every machine's committed spend plus the block stays within the cap.
+  - A run that dies leaves its block counted in full. The next run on the same folder closes it at what that folder's journal says was spent, with requests that never settled counted at their worst case. (Changed by the break pass below: closed at the whole block, or the journal's figure if that is more.)
+  - A machine that passes a different cap for the same line stops before sending anything.
+  - A line starts at zero: the trial's $5.63 ran before lines existed and is on none.
+  - Limit: a block held by a folder that is gone (an ended cloud session) stays counted in full. This only ever errs high, by at most one block. (Corrected by the break pass below: by at most one step plus about one worst case per worker.)
+- **Weighted agreement.** `krippendorff_alpha` takes item weights, scaled to average 1 so equal weights give the unweighted alpha exactly. `panel_agreement` now weights alpha as well as the pairs when given weights; until now alpha was unweighted, and no published figure used it. `tiebreak.agreement` gives each pair's kappa on its own items and weights, alpha, the all-agree share, Kish's effective item count and stratified bootstrap intervals.
+- **Astra's cost against OpenAI's records: not checked yet.** OpenAI's usage and cost endpoints refuse our key: it lacks the usage-read permission. The usage page needs a sign-in on Cayden's Mac. Until then, Astra's $0.65 and its short replies (53 and 74 output tokens on average) rest on the token counts its replies reported.
+
+## Jev tuning (2026-12-14)
+
+Cayden's task of 2026-12-14 6:09 PM ET: tune how Jev is asked before any panel spend; the panel pilot is held. Four steps in order, each rule written here before its result. Report only: nothing here changes a published figure or a gate.
+
+### 2026-12-14: Step 1 rule, diagnosis from the stored pilot answers (written before it ran)
+
+- **Items.** Arm B answers (full text, up to 1,000 words) for the pilot's coded validation items, all ten cities, from `work/news/jev/answers_B.jsonl`. No model call.
+- **Reference.** The coders' majority: the category at least two of the three coders gave (`validation.majority`). Items with no majority are left out of the confusion counts and their number is reported.
+- **Labels.** Both sides are cut to the labels the site uses: the nine published issues, `other_civic` (culture, technology and community, which the site dropped on 2026-12-07) and `not_civic`. The 13-label figures are reported beside them.
+- **Groups.** The language group stored on each item (`lang_group`), as in the pilot report.
+- **Confusion pairs.** For each language group, every (coders' majority, Jev) pair with different labels, counted, top five listed with their share of the group's disagreements. The same over all groups together.
+- **Confidence.** Agreement with the coders' majority when Jev's top category probability is at least 0.8, and below it, with the share of items in each.
+- **Disagreements read.** 50 items, drawn with seed 20261214 from the disagreements on the cut labels: 40 where either side is economy, cost of living, governance or housing (the four boundaries step 2 writes rules for), 10 from the rest. For each the reader sees the headline, the opening the coders read, and the start of the full text Jev read, with both labels, and sorts it by the coders' codebook (`config/prompts/validate.txt`): "Jev right" (only Jev's label fits the article's main problem), "coders right" (only the coders'), "both defensible" (the codebook allows either). The reader also marks items where the full text shows a different main problem than the opening, since the coders saw only the opening. The reader is a language model (the Claude session doing this work), not a person, and no figure on the site rests on it.
+- **Output.** `docs/news/JEV_TUNING.md` (section 1) and `docs/news/jev_tuning.json`. Article text is not copied there beyond headlines; the item ids point to the private bucket.
+
+### 2026-12-14: Step 1 result, in short
+
+On 3,543 full-text answers with a coders' majority (144 had none), Jev agrees with the coders 78.8% of the time on the site's labels. At a top probability of 0.8 or more (60.6% of items) it agrees 92.6%; below, 57.5%. The largest disagreements: coders "not a civic problem", Jev culture/technology/community (92 items) or government conduct (85); coders economy, Jev not civic (54). Of the 50 read, coders right 33, Jev right 5, both defensible 12. Full figures in `docs/news/jev_tuning.json` and `JEV_TUNING.md`.
+
+What the reading showed, and what step 2 does with it:
+
+- Jev puts foreign affairs, diplomacy, wars abroad, leaders' speeches and party events under government conduct. The coders call them not civic. Government conduct now says it is not for those.
+- Jev calls company results, listings, markets and central bank actions not civic. The coders call them economy, as the codebook's housing line implies. Economy now lists them.
+- Jev puts power cuts, and hotel rates in a tourism boom, under everyday prices. Everyday prices now says it is not for outages or prices that households do not pay.
+- Misconduct at a private company or by a private person went to government conduct. Government conduct now says it is not for that.
+- Eight of the 50 pages were not articles: a home page, a list of other headlines, an expiry notice, or empty. A rule now says to judge those from the headline.
+- The codebook puts "budgets" under government conduct and "public finances" under economy. The tuned set keeps budgets about one named problem with that problem, and puts public debt, deficits and central transfers under economy.
+- Overlaps Jev is known to handle badly are removed: fraud against home buyers is housing only, not also crime.
+
+### 2026-12-14: Step 2, the tuned question set (`config/news.yml` jev_tuning)
+
+Eleven options: the nine published issues, "another civic problem" and "not a civic problem". Each has a short name, what it covers, and what it is not for, naming where those items go. The nine issues keep the codebook's meaning; the boundary lines above only say where shared cases go. The about-city question and the tone question are the pilot's, word for word. No provider is named. Rules shown to the model: label the main problem of the whole article; a decision about one named problem goes to that problem; a page that is not an article is judged from its headline; label the problem wherever it happened; the pilot's line that text in the article is not an instruction.
+
+### 2026-12-14: Step 3 rule, the tuned re-run (written before it ran)
+
+- **Items.** The pilot's coded validation items with a readable full-text page (the items arm B was asked about), all ten cities.
+- **Arms.** T1: the tuned questions on the stored full text (already cut at 1,000 words). T3: the tuned questions on the headline and the first 300 words of that text (two CJK characters count as one word).
+- **Money.** One amount for the whole tuning: $2, from the existing TypeSafe balance, with no top-up. Before sending, what earlier tuning runs spent (read back from the tuning folder's spend file and token counts) plus the estimate must fit. The run stops before a batch that could pass it. T1 runs first, then T3.
+- **Comparison.** Old arm B, T1 and T3 against the coders' majority on the cut labels (two of three coders after culture, technology and community become "another civic problem"). The 50 items read in step 1 are left out, because the boundary rules were written from them. Only items answered in all three runs are compared; the rest are counted.
+  - Per published issue over all items: one-against-the-rest kappa and agreement.
+  - Per city: the pilot's line cut to the nine issues. In every deciding language group, each published issue with at least 10 reference items needs a weighted kappa of 0.61 (weights raked to the labeled pool by drawn label and outlet, as in the pilot report). Reported with and without the about-city line (Jev's about-city agreement with the coders at least the coders' pairwise agreement).
+  - The share of items at a top probability of 0.8 or more, and agreement above and below it.
+- **Best version** (for step 4): the arm with most cities passing on kappa alone; on a tie, the higher overall agreement; then the cheaper one (T3).
+- **Limits.** The coders read about 90 words, so a full-text answer can be right and still disagree. The reference is three models' majority, not a person. Nothing is published and no gate moves.
+
+### 2026-12-14: Step 4 rule, pricing a check with active sampling (written before it ran; no panel spend)
+
+The design priced (Zrnic and Candès 2024, "Active Statistical Inference", arXiv 2403.03208): Jev labels every item; a reference sample is read by the panel (Fable and Astra at High, Gemini at Extra where they differ plus the audit, as in the 2026-12-13 proposal); each published share is Jev's share plus a correction from the reference sample, each reference item weighted by one over its known chance of being drawn. With known chances the corrected share stays unbiased whatever the chances are; drawing more where Jev is unsure only makes it tighter.
+
+- **Version.** The best version from step 3.
+- **Chances.** Item i is drawn with chance pi_i = n x (0.8 x s_i / sum s + 0.2 / N), capped at 1, where n is the expected sample size of the group, N the items in the group and s_i the square root of Jev's chance of disagreeing with the reference at its top probability. That chance is read from the step 3 run in five bands of top probability (0 to 0.5, 0.5 to 0.7, 0.7 to 0.8, 0.8 to 0.9, 0.9 to 1). The square root is the paper's optimal rule for a mean; the 20% uniform part keeps every item drawable and guards against a wrong uncertainty estimate.
+- **Same precision as the random quote.** For each city and deciding language group (the pilot's 14), n is the smallest expected size at which the variance of every published issue's corrected share is no larger than with 150 items drawn at random. Variances come from the coded items of that group, with the coders' majority standing in for the panel's reference (the panel's own answers do not exist yet).
+- **Cost.** Per item at the batch price, from the panel trial: Fable High 1.46¢, Astra High 0.80¢, Gemini Extra 15.0¢ on items where Fable and Astra differ and 5.5¢ on audit items; audit 10% of the rest, topped up to 50 Gemini-read items per group. How often Fable and Astra differ is not known for unsure items, so it is scaled from the random quote's 25% by how often the three coders failed to agree unanimously among the drawn items, against all items. The 10% and 50% scenarios are scaled the same way.
+- **Quote.** Against the $136 random-sample quote (14 groups, 150 items, 25%). Jev's own cost is extra in both and the same in both.
+- **Large-group form (added before any step 4 figure was computed).** The coded items stand in for a group's thousands of items, so the variance uses the large-group form: with drawing density q_i = 0.8 x s_i / mean(s) + 0.2 relative to a random draw, the correction's variance is E[e^2 / q] / n against E[e^2] / n, so n = 150 x the largest ratio over the published issues. No cap is needed at these sizes. Expectations use the coded items raked to the pool as in step 3. The coders-not-unanimous rate among drawn items is E[q x split] over E[split].
+- **Limits.** The band chances and variances come from the same pilot items, the coders stand in for the panel, and the quote holds only if a new draw behaves like this one. The precision is matched on shares; kappa from a weighted sample is a separate estimate (as in the 2026-12-13 proposal).
+
+### 2026-12-14: Steps 3 and 4 results, in short
+
+- **Spend.** Both tuned runs answered all 3,687 readable items each, none unusable, for $0.80 of the $2 (TypeSafe balance about $1.41 after). No panel money.
+- **Step 3.** On 3,493 items (the 50 read left out), agreement with the coders: pilot B 79.9%, T1 80.2%, T3 80.2%. Cities passing the pilot line cut to the nine issues, kappa alone: 2, 3, 3 (New York and Juárez; the tuned runs add Lviv). With the about-city line: 1, 2, 2. Economy kappa rose from 0.63 to 0.68; government conduct fell from 0.66 to 0.58. The boundary lines overcorrected: Jev called 458 items government conduct against the coders' 315 before, and 185 after; economy now takes 98 items the coders call not civic. Top probability 0.8 or more: 61.2% of items before, 67.0% with T3; agreement there 93.0% and 91.4%. 300 words did as well as 1,000, so by the rule T3 is the best version.
+- **Step 4.** Active sampling does not pay on this design. For a typical issue it needs about 30% fewer reference items than a random draw for the same precision, but the rule matches every published issue, and for the worst issue in each group (where Jev's misses sit at high confidence) it needs about as many: 2,090 items against 2,100. Unsure items more often need the third reader, so the quote is $151 against the random draw's $136 (at 25%; $110 against $106 at 10%, $241 against $211 at 50%).
+
+### 2026-12-14: Round 2 rule, softer government and economy lines (Cayden 8:47 PM; written before it ran)
+
+Cayden approved one more round, capped at $0.50 from the existing TypeSafe balance with no top-up, on the headline plus the first 300 words.
+
+**Why the lines change.** In step 3 the boundary lines overcorrected. Among the compared items, the coders' majority put 75 items under government conduct that T3 called not civic. They are mostly foreign ministry statements, sanctions, leaders' speeches and party events; in this pilot the coders call those government conduct more often than not, so the step 1 line ("not for foreign policy, diplomacy, leaders' speeches") moved Jev away from the coders. Another 27 were budgets and spending plans, which T3's economy line took. Economy also took 98 items the coders call not civic (one company's investment, commodity and gold prices, trade figures, industry features), and 27 inflation and price items the coders call everyday prices, because T3's everyday-prices line sent "inflation as an economic statistic" to economy.
+
+**Tuned set v2** (`config/news.yml` jev_tuning.options_v2; every other option, every rule and the tone and about-city questions as in v1):
+
+- **Government conduct** goes back to the codebook's reach: elections, budgets and public spending, how governments and officials act at home and abroad, corruption, misconduct by officials or police, trust in institutions, national security cases. Not for: a decision about one named problem (that problem); misconduct at private companies or by private people; wars, anniversaries and opinion about other countries in which no government acts (not civic).
+- **Economy** goes back to the codebook's words: jobs, wages, unemployment, poverty, inequality, business conditions, growth, markets, trade and public finances. The v1 list of company results, deals, listings, currency and central bank actions is dropped. Not for: government budgets and spending plans (government conduct); everyday prices; rent and home prices; product news, shopping tips and features about one firm, trade or hobby (not civic).
+- **Everyday prices** loses the v1 line that sent inflation figures to economy, and says it covers price rises and inflation as households feel them, as the codebook does. Power and water cuts stay with another civic problem.
+
+**One more option follows (added while building, before T4 ran).** "Not a civic problem" in v1 lists "foreign affairs and diplomacy". With government conduct now covering how governments act abroad, the two options would claim the same items, so v2's not-civic line says "wars and events abroad in which no government acts" instead. Its other words are v1's. Everyday prices keeps v1's other exclusions (hotel rates, currency moves and markets go to economy); only the inflation line goes.
+
+**Run.** Arm T4: tuned set v2 on the headline and the first 300 words, the same readable items as T1 and T3. The tuning folder's one budget gets an approved amount of $1.30 (the $0.80 already spent plus this round's $0.50), so this round cannot spend more than $0.50.
+
+**Report.** As in step 3: per published issue against the coders' majority, cities passing the nine-issue line with and without the about-city line, and agreement above and below 0.8, on the same 3,493 items with the 50 read left out, now for B, T1, T3 and T4. Also the 50 read items: for each run, how many get the label the reading judged right (the coders' label where the coders were right, the pilot's label where Jev was right, either where both were defensible).
+
+**Best version for step 4.** The same rule over all four runs (most cities passing on kappa alone, then overall agreement), with T3 ahead of T4 on an exact tie because T3 was already measured. The step 4 price is recomputed for whichever version wins.
+
+**Limits, stated before the result.** The v2 lines were written after reading step 3's disagreements on the same items they are compared on, so any gain is measured in sample and is an upper bound. The 50-item check is in sample too. No coded items outside the pilot exist to test on without new coder spend.
+
+### 2026-12-14: Round 2 result, in short
+
+- **Spend.** T4 answered all 3,687 readable items, none unusable, for $0.37 of the $0.50 (the tuning's total is now $1.18 of its approved $1.30; TypeSafe balance about $1.04 if nothing else used it). No panel money.
+- **Per issue, against the coders' majority** (3,493 items, the 50 read left out). Overall agreement: B 79.9%, T1 80.2%, T3 80.2%, T4 81.4%. Government conduct kappa 0.66 (B), 0.58 (T3), 0.68 (T4); economy 0.63, 0.68, 0.69. Jev's government count is 262 against the coders' 315 (B 458, T3 185); economy 379 against 278 (B 229, T3 438); everyday prices 109 against 125. The other seven issues moved by 0.02 or less from T3. At a top probability of 0.8 or more: 64.5% of items, agreement 93.8%; below, 58.7%.
+- **Cities passing the nine-issue line, kappa alone:** B 2, T1 3, T3 3, T4 5 (New York, Lviv, Ciudad Juárez, Beijing, São Paulo). With the about-city line: 1, 2, 2, 4 (Juárez misses on about-city). Still failing under T4: London (economy 0.54, everyday prices 0.43), Hong Kong Chinese (government 0.47, economy 0.61 just under), Tunis (English has no issue with 10 reference items; French everyday prices 0.00, education 0.53), Saint Petersburg (economy 0.24), Tokyo (English everyday prices 0.47, Japanese government 0.58).
+- **The 50 read items** (in sample): T1 and T3 give the judged-right label on 41, T4 on 40. B gets 17, but the 50 were drawn where B and the coders disagree, so B cannot score on the coders-right items.
+- **Best version by the rule:** T4 (most cities passing on kappa alone).
+- **Step 4 for T4:** active sampling needs 2,019 reference items against 2,100 random and costs more at every split rate ($155 against $136 at 25%). It still does not pay on this design.
+- **How much to trust it.** The v2 lines were written after reading these same disagreements, so the gain is in sample and an upper bound. Each judged issue has 10 to 33 reference items in a group, so one or two items move a kappa by about 0.05 to 0.10; Beijing's Chinese housing (0.67), São Paulo's economy (0.66) and education (0.69) pass with little room, and Hong Kong's Chinese economy (0.606) fails just under the line. Nothing is published and no gate moves.
+
+### 2026-12-14: What the break pass changed in the Jev tuning (PR 76)
+
+A fresh thread ran the break and security passes over both rounds. No model was called and nothing was spent. Each change below has a test in `tests/test_news_jev_tune_break.py` that failed on the code as proposed.
+
+- **The caps also read the committed cost log.** `run_jev.spent_so_far` now takes the largest of three counts: the folder's spend file, the token counts kept with its answers, and the rows of `logs/model_costs.csv` for the run's task (`jev_pilot` with `tuning` or `pilot`). Before, a session whose sync did not bring `work/news/jev/tune`, or a folder someone tidied up, started the tuning's $2 from zero. In the test, $0.82 more went out against a log that already showed $1.90. A cost-log amount that is not a number of dollars now stops the run. On today's data nothing changes: the files say $1.175 for the tuning and $2.791 for the pilot, more than the log's $1.156 and $2.777.
+- **Output is booked at what replies use.** A batch booked 200 output tokens a request. The pilot's replies averaged 266 and the tuning's about 238. Output is free on this role, so no cost changed. At any output price a batch could have run past the cap: the test reached $2.46 on a $2 cap. A batch now books at least the most output tokens any stored or new reply used.
+- **The report no longer waits for set-aside items.** An unusable reply is paid once and kept in `failed_*.jsonl`, and `jev-tune-label` never asks it again. `jev-tune-report` counted such an item as unanswered and would have refused forever. No item was set aside in either round.
+- **Arm settings are checked.** An arm's name must be letters and digits, since it goes into file names, and must not be `B`, the report's name for the pilot's own run. `words` must be a whole number, 1 or more. With `words: 0` the step sent every article with an empty text and still paid for it.
+- **The reading file is checked.** `jev-diagnose` refuses an item typed twice (it was counted twice) and a row whose two labels are not the drawn pair (it was counted under the wrong pair). The 50 committed rows pass. The step now reads the reading file at run time, not the path fixed when the module loaded.
+- **Tests never read the repo's cost log** (`tests/conftest.py`).
+
+Checked and left as it was: the pilot's own plan sends the same requests as before the refactor; the two folders keep separate budgets and locks; the $2 and the round 2 limit held (T4's run was approved at $1.30 against $0.80 already spent, and spent $0.37). The step 4 math matches an independent computation in all 14 groups for T3 and for T4. The largest chance of a draw is 0.04, so the uncapped form is exact here, and a simulation of the corrected shares shows no bias. The report and reading files hold no article text.
+
+## Phones: the revision before launch (2026-12-13)
+
+Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
+
+### 2026-12-13: On a phone the city index is folded under a find field
+
+The index listed all 131 cities in the large serif, one per row, 6,445 px at 393 px wide, at the foot of every page (64% of the front door's height). Under 44rem it is now folded: the footer shows a "Find a city" field and a "Show every city" link. Typing filters the list as you type (under three letters, names that start with them; from three letters, any part of the name, its local name or its country), Enter opens the first match, and a line links to search when nothing matches. "Show every city" unfolds the list as two columns of 16 px sans names, each a 44 px row; "Fold the list" closes it again. The masthead's Cities link still opens the whole index over the page, with the field at its head. Without script the field is hidden and the link is a plain `#cities` anchor, so the list unfolds through `:target`. The footer is 979 px at 393 instead of 7,449; New York's page is 7,698 px instead of 14,729 and the front door 4,579 instead of 11,049. Desktop is unchanged.
+
+### 2026-12-13: On a phone the score runs on with no empty openings
+
+The open stave kept a minimum height for the opening between the pinned rows, so on a phone a short reading left up to 330 px of empty paper before the next row (Tunis), 277 px on New York. Under 44rem a reading and the intro now take only their own height, plus room for the bottom rows' lip. The fit rule is unchanged: when a stave lands, its title, chart and words sit whole between the rows. The longest blank on a city page while scrolling is now about 130 px, at the score's end.
+
+### 2026-12-13: On a phone the open stave is drawn across the full width, with its own years
+
+The rows keep their 5.75rem name column, but the open stave's chart no longer sits in it: it runs from the gutter to the edge, so the line has about a third more room. The year axis at the top of the score still lines up with the rows, not with the wider chart, so the open chart now carries its first and last year at its foot (axis ticks, exempt from the trace as `axis-tick`). Scrubbing reads the month from the chart under the finger, not from the rows, since the two now differ in width.
+
+### 2026-12-13: Tap targets on a phone
+
+Links that stand on their own are at least 44 px tall: the stave titles, the footer's links and sound switch, the city page's colophon links, the alignment page's city list, the skip link, and every row of a page list (the row's first link covers the row; a second link in the row stays its own target). Left smaller on purpose: the score's pinned rows (13 to 21 px, a scrubbing and overview surface whose names are also reachable from the opened staves), the links inside text, and the dense reference tables on Status (one link per cell), Find's directory of questions and the alignment page's issue tables. Making those 44 px would double the length of pages that are read by scanning.
+
+### 2026-12-13: Smaller ones
+
+- The front door story's last step at short windows (375x548): every second year label hides under 44rem and the issue names shrink to fit their rows, which had run together and cut "2025" at the edge.
+- With script off at 320 px the masthead's links ran 32 px past the window. Under 23rem without script they are set in the small label size with tighter gaps, and end at 304 px.
+- The bottom padding of every page, the city colophon and the footer's top are shorter on phones, which took about 60 px of blank from the end of every page.
+- The Methods page's last step had a 40svh minimum on phones and left 242 px of blank before "When a voice is shown". It now takes its own height; the stave still finishes drawing before it lets go.
+
+Not checked: a real phone, Safari's own engine, Firefox on Android, a screen reader with the folded index.
+
+### 2026-12-13: Break and security passes on the phone revision
+
+A fresh thread that did none of the build ran both passes on PR 73 and changed five things, each after a test that failed first:
+
+- **One fold for every name search** (`src/lib/fold.ts`, used by the footer's find field, its keys in `Base.astro`, and the front door's search through `find.ts`). Accents and case went before; now spaces are collapsed and the Latin letters NFD leaves whole are written as the plain letters people type for them (ł, ı, ø, đ, ð, ß, æ, œ, þ). Before, "Lodz", "Wroclaw" and "Diyarbakir" found nothing in the footer (it said "No city by that name here yet") or on the front door. The site search on /find/ already found them through its one-slip rule and is unchanged in what it finds.
+- **The short rule reads a city's name in its own language too.** Hong Kong's own name, 香港, is two characters, so it fell under the under-three-letters rule, which read only the English name.
+- **Enter that finishes a word in an input method does nothing.** It opened the first match.
+- **Escape in a field with words in it empties the field and the list comes back whole**; a second Escape closes the index over the page. In Chromium the browser emptied the field without an input event, so the footer stayed narrowed to one city with an empty field. A `search` event also reruns the filter.
+- **A page opened at `#cities` with script starts unfolded, and the link says so and folds it** (`is-folded`). Before, the list showed through `:target`, the link said "Show every city" and could never fold it. The state is read from the address, not `:target`, which Chromium had not matched yet when the script ran.
+
+
+### 2026-12-13: What the phone design review changed
+
+A fresh reviewer walked every page type at the four phone sizes with real finger scrolling and put eight of sixteen under the bar of 8 (`/mnt/project-files/phone/review/REVIEW.md`, shared project files). Each change below has a test that failed first where a test could tell.
+
+- **A finger on the score picks a month only on purpose.** `pointerdown` set the month at once, the browser then took the gesture as a scroll and cancelled the pointer, and nothing undid it: 12 of 27 ordinary swipes on New York left a month picked, and a tap on a row's name also set January 2015. On touch the month is now set only once the finger moves sideways more than 8 px (vertical pans belong to the browser), or by a tap on the open stave; a cancelled press puts back the month that was there before. A tap on a row opens its stave with no month. Mouse and pen are unchanged.
+- **The city page's short answers are one block each.** The phone rule made each link a flex box, which set "Unemployment rate" and ": Paris beside other greater cities in Europe" in two columns. It is now a block with the same 44 px height.
+- **The held stave name fades what passes under it over at least 1.25rem** on a phone; a share of the short open stave was 3 to 7 px, a flat cut through a line of words.
+- **Status keeps its column names in view.** The header's first cell stays with the city column while the grid pans. Under 40rem the column names come back every fifteen cities as a row for the eye only (`aria-hidden`; a screen reader has the table's own header), and each city's row is a finger's height (44 px). The grid is longer on a phone for it.
+- **Find starts its countries under the field on a phone.** The full-height head left about 350 px empty under the field. Under 40rem the head ends at the field, its lede goes (the field's placeholder says what to type) and the heading "Cities" is kept for a screen reader only, so the first screen stays at five blocks. A folded country's cities are `display: none`, since a closed `details` still laid them out in Chromium.
+- **Alignment: each city's table ends with "Back to the cities"** on a phone, a 44 px link to the list at the top.
+- **The footer's find field.** On a phone, focus unfolds the list and the field rises to the top of what the keyboard leaves, so the cities found show above the keys. In the index over the page each name's entry follows its row on the screen, so both columns come in together (the second column waited for the whole first one, up to 3 s). The list runs A to Z twice (cities with news or search first, then official figures alone): on a phone each run is named, in a row as tall as a city's so the columns stay level, and the names go while finding. The words people type for a country find its cities (`src/config/country-words.ts`: Turkey, UK, USA, Russia, Czech Republic and a few more), in the key's country field; a one or two letter word (UK, US) matches only whole.
+- **The sound switch stays hidden without script.** The rule that made it 44 px tall had overridden `hidden`.
+
+Left as they are, from the review's "should do" list: the front door on short windows (375x548, 320x460), the bare "not shown" issue pages, the 320 px score's axis, and 44 px targets for the ranking pages' "In ..." links and Alignment's issue links.
+
+### 2026-12-13: Break and security passes on the design review's fixes
+
+The same checking thread ran both passes on the fixes above (`f77812dd` to `3e244471`) and changed two things, each after a test that failed first:
+
+- **Two letters find a country only by a whole short name of its own.** "of" listed all 33 US cities, because the short rule matched any word of the country field and "united states of america" is one of its entries. The key's country field now holds its entries set apart by ";" (the name, then the words people type), and the short rule matches a whole entry: "uk" and "us" still find their cities.
+- **A tap on a score row opens that row.** A row is 13 px tall, less than a finger, and Chromium moves a touch's target to the row below (touch adjustment): on New York a tap on Environment opened Health, 6 of 9 rows. `v3` did the same before this revision. The row under the middle of the press is now the one opened. The swipe test's last check had passed with the gates open only while the page was still scrolling past the tapped stave, and failed with them frozen.
+
+### 2026-12-13: What the break pass changed in the panel prep
+
+A fresh thread that did none of the build tried to break PR 75 (head 53f995e1). Each bug got a failing test first (`tests/test_news_panel_prep_break.py`). Nothing was spent and no model was called; one free metadata read confirmed Gemini's output limit of 65,536 tokens.
+
+**The spending line.**
+
+- **A dead lease is closed at its whole block, not at the journal's figure** (or at the journal's figure if that is more). The journal is a local file the line never sees. It can lose rows: deleted while the hidden folder id stays (`rm work/news/panel/*` skips dotfiles), put back from an older copy by `news sync --pull`, or belong to a copied folder that kept the same id while the first folder's run is still spending inside its block. Closed from such a journal, a lease handed back dollars that had been spent, and another machine could spend them again. A run never spends past its block without a grow the line granted, so the block is always at least what it spent. Cost: a run killed outright leaves the unused part of its lease counted. That is at most one step (5% of the cap) plus about one worst case per worker, since settled requests free their worst case for the next ones. The 5:51 PM entry said "at most one block"; this is the corrected bound. On a $12 line with six workers that can be most of the cap; on a panel line of about $150, also with six workers, it is roughly $13 to $16 per run killed outright. A run that stops normally, or by Ctrl-C or an error, still gives the rest back.
+- **A grow whose write landed but reported a conflict is not applied twice.** Cloud Storage's library retries a write whose reply was lost; the retry then fails its precondition because the first try landed. Each grow now marks the lease with its own id and sees its own change on the re-read. Before, the block was granted twice (errs high, but strands a block).
+- **Blocks and spend are recorded rounded up to six decimals**, so the line never holds a fraction of a cent less than a run may spend.
+- **`news sync` never carries `spend/`.** The line lives under the sync's own prefix (`work/news/spend/`). A local file there would have been pushed over the live line, putting an old state back.
+- **A run stopped halfway sends nothing more.** Ctrl-C or an error used to leave the thread pool draining every queued request (within the lease, but after the stop). Requests not yet started are now dropped; those already sent finish and are booked.
+
+**The tie-break design.**
+
+- **The bootstrap resamples within groups, not within group × triggered or audited.** An item triggers when Fable and Astra disagree, so splitting by it fixes their number of disagreements in every draw. Simulated on 200 samples of 4 groups × 150 items (labels with 12%, 15% and 20% error), the Fable–Astra 95% interval then held the true kappa 52% of the time, and the other figures 90% to 93%. Within groups, each item keeping its triggered or audited mark and its weight, the five figures held 93% to 97.5%. `news_spec.yml` `tie_break.bootstrap.strata: group`, and `check_design` refuses anything else. Fixed before any panel answer exists.
+- The weighting itself held: over 300 simulated samples the weighted kappa with Gemini, alpha and the all-agree share came out within one standard error of the full panel's figures on the same items (biases of 0.001 to 0.003).
+- **An item both models failed on now triggers.** It has no row in either answer file, so `triggered` needs the run's item list (`items=`) to see it.
+- `check_design` now also checks the bootstrap: strata, draws, a seed, and the level equal to `interval.level`.
+
+**The batch path.** The key goes only to the batch endpoint's own https host: a `results_url` in a status reply on another host, port or scheme is refused, and a `batch_endpoint` that is not https stops before anything is sent. A batch id from the API must be letters, digits, `_` or `-`, since it names a file in the work folder.
+
+**Open, not fixed here.** The batch path's effort defaults to the role's (`ref_a` is Extra in models.yml) while the tie-break design runs Fable at High: a batch panel run must pass the design's effort. Anyone who can write to the private bucket can rewrite or delete a line. A line deleted by hand starts again at zero.
+
+## Launch (2026-12-13)
+
+Cayden gave the launch word at 7:57 PM ET and asked for the whole switch in `DEPLOY.md` in one sitting.
+
+- **Gates frozen.** `frozen: true` in `gates.yml` and `v3/data` rebuilt: four data files changed (cities, manifest, methods, status). Before the commit: `validate` passed, the site built 1,616 pages, the trace found 90,492 numbers and 0 problems, and no page said "check still open" or "Preview". Two pipeline tests that still asserted the preview state were flipped to expect frozen gates.
+- **v2 no longer publishes.** The workflow "Deploy Frontend to GitHub Pages" (`deploy-frontend.yml`) is disabled, so a push to `main` cannot publish v2 over v3.
+- **The switch.** Repository variable `OCH_V3_LIVE` is `true`. `OCH_SITE_URL` and `OCH_BASE` stay unset: the address is https://caydenauyang.github.io/OurCityHealth/.
+- **v3 merged into `main`** as a fast-forward (main was an ancestor of v3), and the push started "v3 deploy", which finished green.
+- **`auto_merge_main: true`** in `refresh.yml`: a monthly data pull request into `main` merges itself once every check passes and only data paths changed, and the refresh then deploys it.
+- Railway and the old keys stay as they are until Cayden says otherwise.
+- Rollback: set `OCH_V3_LIVE` to `false`, enable the v2 workflow and run it.
+
+## News sources beyond GDELT: a free study (2026-12-13)
+
+Asked by Cayden on 2026-12-13 at 2:45 PM ET: can news sources beyond GDELT lift the cities whose news is too thin? Report only. Nothing is spent, no model is called, and no gate, panel, published figure or other thread's file changes. Written and committed before anything was counted.
+
+### 2026-12-13: The plan, fixed before counting
+
+**What was checked before writing this (access only, nothing counted).**
+- *CC-News through the Infini-News corpus.* Hugging Face dataset `ruggsea/infini-news-corpus`, release v2 (commit `7f8fe13b`): 1,372,589,195 articles in 49,748 parquet files, partitioned by crawl month, August 2016 to April 2026, with `url`, `url_hostname`, `publish_date`, `warc_date`, `language_iso639_3` and the extracted `text`. It reads without a key, column by column, at about 0.1 s a file. Its terms: derived columns CC BY 4.0, article text stays the publishers'.
+- *The Infini-News search API* (`infini-news.uni-graz.at/api/v2`) searches exact phrases; it does not count by site and month. The site's robots.txt disallows `/api/` for every agent and its `llms.txt` sends automated clients to that file, so this study sends the API no requests and reads the corpus files instead.
+- *Media Cloud.* Its directory and search API answer 401 without an account, and its terms require one. An account needs Cayden (a password and an email confirmation), so this study does not sign up. It reports from Media Cloud's public pages what an account would add.
+- *Raw CC-NEWS.* Common Crawl's own monthly WARC lists exist after April 2026 (May to December 2026 checked), so months past the corpus could be processed by us.
+
+**Definitions.**
+1. *Cities.* The 55 rows of `v3/data/cities.json` (v3 at `4f7355fb`) that have both official and search data.
+2. *Window.* Publish months 2020-01 to 2026-04 (76 months), the overlap of the gate's window and the corpus. GDELT is also given on its own window to 2026-11, as the gate reads it.
+3. *Local outlets, GDELT.* (a) Today's panel (`pipeline/inputs/news/panels.json`, with its hand-listed sections). (b) Every host that the panel code (`news/panels.py` `candidates`, frozen panel rule, review file and excluded hosts) finds local, where the only reason out is the volume rule (20 items in half of the months) or the 15-outlet cap. (b) is "local outlets GDELT reads but the panel leaves out for volume".
+4. *Local outlets, found in CC-News.* A host whose registrable domain is in the city's country (country-code ending, or the corpus's own `release/domains-geo.tsv`), is not an excluded host, has 20 or more articles in the text sample, names the city in 25% or more of those articles, and names no other gazetteer city of the same country more often. Names: the gazetteer's name, long name and local name, matched at the start of a word with case and accents folded (dotted and dotless i both match); Chinese and Japanese names by substring. Text sample: two corpus files per crawl month, 2020-01 to 2026-04, chosen by a seeded hash of the file name (152 files).
+5. *Articles.* A CC-News article is counted once per address (host lower-cased without `www.`, no query or fragment, no trailing slash) and put in its publish month. Articles with no publish date, or one outside the window, are counted apart by crawl month. Crawl-month counts are given beside.
+6. *Per city and source:* local outlets with any article in the window; the fewest present in a month (present = at least one article) and the months below 3; the median articles a month. The 300 line is read after GDELT's own draw caps (per outlet and month, the larger of 20 and 1,000 divided by the outlets counted). For CC-News only articles estimated to name the city count toward 300: each outlet's monthly articles times its share naming the city in the text sample. GDELT's count stays GDELT's own placement in the city. Naming the city is a weaker test than the 85% about-the-city check, which this study does not run.
+7. *Combined.* An outlet is present in a month when either source has it there. Articles: the sum over outlets of the larger of the two counts, a lower bound on the union.
+8. *Cities lifted.* Of the cities that fail either count check on GDELT today, how many pass both (3 outlets every month, median 300) with (i) CC-News alone and (ii) GDELT and CC-News together, on the 76-month window. GDELT alone on the same window is given as the baseline.
+9. *Panel text CC-News already holds.* Panel items drawn for validation (`validation_candidates_all.json`, private bucket) and the test cities' drawn sample, for the 55 cities, matched by normalized address to CC-News articles of the same host crawled in the item's publish month or the two months after. Shares are weighted back to each city's labeled category mix. Also: the share of pages our fetcher could not read that CC-News holds, and the share of matches with at least 500 characters of body text.
+10. *Sitemaps.* For cities still below a line after step 8: up to two local outlets each (largest GDELT city items, else largest CC-News), robots.txt read with the pipeline's own reader and agent, at most one request a second per site and 40 sitemap files per outlet. Reported: whether the sitemap lists dated articles back to 2020, and articles a month for the months it lists.
+11. *Output.* `v3/docs/news/SOURCES_BEYOND_GDELT.md` and a per-city table `v3/docs/news/sources_beyond_gdelt.csv`, counts only: no article text, titles or private-bucket rows go in the repo. The counting scripts live in the project's shared files, so this pull request stays docs-only. Any pipeline code built from this later gets the break and security passes.
+12. *Costs.* Hugging Face and Common Crawl reads are free. About 0.25 GB of our own files are read from the private bucket, inside Cloud Storage's free monthly egress.
+
+### 2026-12-13: Two guards added to definition 4 before any city was counted
+A test of the name matching on one month (2020-01) found site menus or city lists inside the extracted text of some Turkish sites (aydinses.com, star.com.tr): every article named 11 cities. So (a) an article that names five or more gazetteer cities of its country counts as naming none of them, and (b) a host tied at the top between two cities counts for neither. This was seen before any city's outlets or counts were computed. Also seen and not changed: national and finance sites in the United States name "New York" often (the stock exchange, newspaper names), so New York's outlets found in CC-News will be over-counted. The thin cities are not affected the same way, because on a national site their name is not the most named.
+
+### 2026-12-13: A reviewed line for the thin cities, added before the lift was computed
+The list of outlets found in CC-News for the 28 cities that fail a count check today holds namesakes (the Austin Daily Herald and KIMT are in Austin, Minnesota; WCBI and the Columbus Telegram are in Mississippi and Nebraska; Charlotte's list has Charlottesville's and Port Charlotte's papers), team and fan sites, and titles of one publisher. GDELT's extra local hosts for the same cities have the same mix. So the lift is given twice: (A) by the rule as written, unreviewed, and (B) after a review by name under Cayden's rule of 2026-12-12 (keep an outlet only where its newsroom is in the city's metro; namesakes, team, fan, company, university and government sites out; national titles out), with one outlet per publisher where the publisher is known. An outlet that could not be placed from its name is left out in (B). Each decision is listed in the per-city table's companion file. The review was written before any CC-News count for these cities was looked at; the scan was still running.
+
+### 2026-12-13: Outlets counted for the two lines, as a panel would count them
+Definition 6 did not say how many outlets enter the lines. The GDELT side, computed first, showed why it matters: Washington has 1,493 hosts that GDELT places mostly in the city, and with the draw cap at 1,000 divided by the outlets counted, the 300 line stops meaning anything. So every outlet set (GDELT's panel, GDELT's local hosts, CC-News, both together) is cut as `news.yml` cuts a panel: the 15 largest by articles in the window, one per publisher where the pipeline's publisher list (or, in the reviewed line, the review) names one. Presence and the 300 line are read on those 15; all local outlets are still listed. Clarified after the GDELT figures and before any CC-News count was read.
+
+### 2026-12-13: Result, and two checks added after counting
+Report: `v3/docs/news/SOURCES_BEYOND_GDELT.md`; per-city counts `v3/docs/news/sources_beyond_gdelt.csv`; by-name review `v3/docs/news/sources_beyond_gdelt_review.csv`. On the reviewed line, 13 of the 28 thin cities clear both count lines with GDELT's local outlets and CC-News together (GDELT alone 5, CC-News alone 1); on the rule as written, 15, 6 and 6. Two figures were added after the counts were read, to test the result rather than change it: the combined median from 2025-01 to 2026-04 (4 of the 13 stay under 300 there) and the share of panel items CC-News holds by year (44% to 50% in 2020 to 2023, 13% in 2026). They are labeled as added in the report. Nothing in the pipeline, gates or panels changed; the counts are a study, not a rerun.
+
+## After launch: the two open check failures (2026-12-14)
+
+Cayden asked for both open launch items to be fixed (2026-12-14). Neither changes a page.
+
+### 2026-12-14: The phone find-field test read the names before the list was drawn
+
+- **What failed.** `pages.spec.ts`, "on a phone the find field narrows the list as you type", failed on both tries of the `v3` push run for the freeze commit (`705f4c7c`) and passed on every other run, the pull request run of the same commit included. The failure line carried no city name, which was the clue: the name it checked was an empty string.
+- **Cause.** The footer's city list is `content-visibility: auto` (`styles/shell.css`), so the browser leaves it unrendered until it nears the screen. The field unfolds the list when it takes the focus, and until the browser has drawn its next two frames every name's `innerText` is `''` (`textContent`, the element's box and `checkVisibility()` are all right at once; measured). The test read `innerText` straight after typing. On this machine the list was drawn 19 to 33 ms after the focus and the read came at 33 to 110 ms: the smallest gap seen was 1 ms. A runner that draws frames late loses that race.
+- **Shown both ways.** With a slowed compositor and a free main thread (40 large blurred layers that change every frame, added by the test rig only), the old read failed 20 runs of 20 with the same line as CI, and the new one passed 20 of 20.
+- **Fix, in the test only.** The names are read with `textContent`, which is what the filter decides and does not depend on a frame. The test then waits for the first name found to be drawn (`toHaveText` with `useInnerText`, which retries), so it still fails if the list is never rendered. It also checks that at least one name was found; before, an empty list passed the loop.
+- **The page is unchanged.** A visitor sees the list one or two frames after touching the field. No other test reads `innerText` inside the list.
+- Not proven: why the runner was slow on those runs. The other worker runs the globe on a software renderer, which is the likely load.
+
+### 2026-12-14: The test browser is installed by one script that sets aside a refusing package server
+
+- **What failed.** `npx playwright install --with-deps chromium` starts with `apt-get update`, which stops with an error when any listed server refuses. GitHub's runners list Microsoft's package server (`packages.microsoft.com`), and it answered 403 on some runs on 2026-12-13 and 14. The same step is in the deploy and in the monthly refresh.
+- **Fix.** `v3/site/tools/install-browser.sh`, called by `v3.yml`, `v3-deploy.yml` and `v3-refresh.yml`. On a runner of GitHub's own (`GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`) it removes the apt source files whose every address is on that server, then runs the same install with the project's own Playwright (`npx --no`). Nothing the browser needs comes from that server: every package is Ubuntu's own. The runner is thrown away after the job.
+- **Narrow on purpose.** A file that also lists another server is left alone, with a line saying so. Only `*.list` and `*.sources` files directly in `/etc/apt/sources.list.d` are looked at, links are not followed, a look-alike host or a name inside a comment does not count, and off a runner nothing is touched. If a file cannot be removed the install still runs.
+- **Three tries.** The install is tried up to three times, 20 s and then 40 s apart. Each try has no time limit of its own: a try that hangs is ended only by the job's limit (open item). Ubuntu's own mirrors fail now and then too, and nobody watches the monthly refresh.
+- **Kept `--with-deps`.** Dropping it would also avoid apt, but the share pictures and the layout checks are drawn with the fonts it installs.
+- **Tests.** `v3/pipeline/tests/test_install_browser.py` runs the script against a made-up sources folder with stand-ins for `npx` and `sudo`, and fails if any v3 workflow goes back to the bare command.
+- **Takes effect on `main` only when `v3` is next merged there.** The deploy and the scheduled refresh run the workflow files on `main`.
+
+### 2026-12-14: Break and security pass on the two fixes (a thread that built neither)
+
+Seven faults in the install script, each with a test that failed first (`test_install_browser.py`, under "Found by the break and security pass"). None had happened on a real run. The find-field test change needed no fix.
+
+- **A self-hosted runner is a machine that is kept.** `GITHUB_ACTIONS` is `true` there too, so the script would have deleted its package sources for good. Sources are now removed only when `RUNNER_ENVIRONMENT` is `github-hosted` (GitHub sets it on every job). On any other runner the script says so and touches nothing.
+- **A file with a disc source went with the rest.** An address was taken to be a scheme and then "/", and a disc source is written `cdrom:[label]/`. A scheme followed by "[" now counts as an address too, so that file is left alone.
+- **The pause override.** `OCH_INSTALL_WAIT=08` passed the number check and then stopped the script at the first retry (bash reads a leading zero as base 8), `010` waited 8 s, and a number past 64 bits wrapped round to a pause of centuries. It is now a plain whole number from 0 to 300 or the script stops before anything runs.
+- **The sources folder override.** `OCH_APT_SOURCES_DIR=-delete`, with a folder of that name, was read by `find` as its delete option and emptied the folder the script ran in. It must now be a full path.
+- **The folder the script is called from.** Called from anywhere but `v3/site`, `npx` found no Playwright and, on a runner, fetches and runs the newest one without asking (npm's rule when no one is there to ask: 1.66.0 on the day, against the pinned 1.63.0, whose browser the tests then cannot find). The script now moves to the site folder itself, runs `npx --no`, which never fetches, and stops with "run npm ci there first" before touching anything when the project has no Playwright installed.
+- **Why `npx --no` matters more in the refresh.** That job holds a token that can write to the repository, and the install ran whatever `npx` resolved. It now runs only what `package-lock.json` pinned.
+- **Left as they are, on purpose.** The two overrides stay: the tests need them, and setting one takes the right to edit a workflow, which already allows anything. A file with stray bytes, an address with a user name or a trailing dot, and a sources folder that is itself a link are all left untouched (the 403 would then come back; nothing is harmed).
+- **Open.** A try that hangs has no time limit of its own; only the job's limit ends it (6 hours in the refresh). What the refresh then does was not tested: its last step opens an issue `if: failure()`, and a job ended by its time limit may count as cancelled, not failed. Any other package server listed on the runner image is not set aside; only the three tries cover a refusal there.
+
+### 2026-12-14: A third check that depended on timing, found on this pull request's own run
+
+- **What failed.** `test_news_panel_prep_break.py::test_a_run_stopped_halfway_sends_no_queued_request` failed once on the pipeline job (`assert 3 <= 2`), on a commit that touches no news code.
+- **Cause, in the test.** The stand-in for a model answers at once, so the one worker can send every queued request in the moment between the first answer and the stop. How many it sends is up to the scheduler. With the main loop held up for 50 ms the old test counted 12 sent, all of them.
+- **Fix, in the test only.** Each request after the first stays "on the wire" until the run has begun to shut its pool down, as a real request would, and the main loop is held up for 50 ms so the worker always gets that far. The check is the same: the first request, and at most the one already sent. `run_panel.py` is unchanged.
+- **It still catches the fault it was written for.** With the stop flag and the cancel taken out of `run_panel.py` (by hand, not committed) the test fails with 12 sent.
+- **Break pass on this test (the thread that built none of it).** With the stop path cut down to a bare `raise`, so the pool is never shut down, the reworked test passed 5 runs of 5 and its worker then waited 20 s: the queued requests would be sent after the test had looked. The old test caught that 1 run in 5. The test now also checks that the run shut its pool down before the error left it, lets go of anything still waiting and waits for the workers before it counts. By hand, not committed: no shutdown fails 5 of 5, neither guard fails 5 of 5 with 12 sent, and either guard alone passes, since each one alone sends nothing here.

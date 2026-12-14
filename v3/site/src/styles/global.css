@@ -4,6 +4,7 @@
 @import './fonts-latin.css';
 @import './fonts-names.css';
 @import './fonts-display.css';
+@import './fonts-wordmark.css';
 
 *,
 *::before,
@@ -110,6 +111,9 @@ data {
   left: var(--s-4);
   top: -4rem;
   z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   background: var(--fg);
   color: var(--bg);
   padding: var(--s-2) var(--s-4);

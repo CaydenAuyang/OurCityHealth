@@ -50,6 +50,12 @@ const { id } = Astro.props;
   .turn__go[hidden] {
     display: none;
   }
+  /* With script on, the control keeps its place in the line before the script shows it, so
+     the sentence is wrapped once and does not move when the control appears. */
+  .js .turn__go[hidden] {
+    display: inline;
+    visibility: hidden;
+  }
   html:not(.js) .turn {
     display: block;
   }

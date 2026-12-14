@@ -38,7 +38,16 @@ const tested = listedCities().flatMap((c) => {
 const againstOfficial = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing !== 'news_search')));
 const testedShown = againstOfficial.filter((p) => p.gapTest?.tested).length;
 const shownCount = againstOfficial.length;
-const testedWords = tested.map(({ c, by }) => `${by.map((x) => `${x.v === 'news' ? 'news' : 'searches'} on ${say(x.n)} ${x.n === 1 ? 'issue' : 'issues'}`).join(' and ')} in ${c.name}`);
+const onIssues = (v: 'news' | 'search', n: number) => `${v === 'news' ? 'news' : 'searches'} on ${say(n)} ${n === 1 ? 'issue' : 'issues'}`;
+// Cities with tested news are named one by one; once searches were tested in many cities, the
+// rest are counted, so the sentence stays readable as cities are added.
+const named = tested.length > 6 ? tested.filter(({ by }) => by.some((x) => x.v === 'news')) : tested;
+const counted = tested.filter((t) => !named.includes(t));
+const countedIssues = counted.reduce((s, { by }) => s + by.reduce((a, x) => a + x.n, 0), 0);
+const testedWords = [
+  ...named.map(({ c, by }) => `${by.map((x) => onIssues(x.v, x.n)).join(' and ')} in ${c.name}`),
+  ...(counted.length ? [`${onIssues('search', countedIssues)} across ${say(counted.length)} more ${counted.length === 1 ? 'city' : 'cities'}`] : []),
+];
 const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const searchReadings = cities.flatMap(({ rows }) => rows.flatMap((i) => shownPairs(i).filter((p) => p.pairing === 'search' && p.band !== 'unclear')));
 const singleSearch = searchReadings.filter((p) => p.singleForm).length;
@@ -51,9 +60,38 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
       For each city with news or searches, how attention moved with the official figure, issue by issue. Each reading is taken from the likely range of a correlation, so it says how sure the measure is as well as which way. It says what moved with what. It never says why.
     </PageHead>
 
+    {/* With forty cities the page is long, so it lists them first and each name jumps to its table (review, 2026-12-13). */}
+    <nav class="al-jump" id="cities-here" aria-label="Cities on this page">
+      <ul>
+        {[...cities].sort((x, y) => x.c.name.localeCompare(y.c.name)).map(({ c }) => (
+          <li><a href={`#${c.id}`}><span class="ul">{c.name}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <section class="pg-block pg-block--first" aria-labelledby="key-h">
+      <h2 id="key-h">What each reading means</h2>
+      <dl class="al-key">
+        {used.map((b) => (
+          <div>
+            <dt><span class={`al-band al-band--${b}`}>{BAND_NAME[b]}</span></dt>
+            <dd>{BAND_MEANS[b]}</dd>
+          </div>
+        ))}
+      </dl>
+      {singleSearch > 0 && (
+        <p class="pg-note">
+          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
+        </p>
+      )}
+      <p class="pg-note">
+        "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
+      </p>
+    </section>
+
     {
-      cities.map(({ c, rows, cols }, k) => (
-        <section class:list={['pg-block', { 'pg-block--first': k === 0 }]} aria-labelledby={`${c.id}-h`} id={c.id}>
+      cities.map(({ c, rows, cols }) => (
+        <section class="pg-block" aria-labelledby={`${c.id}-h`} id={c.id}>
           <h2 id={`${c.id}-h`}><a href={`${base}/${c.id}/`}><span class="ul">{c.name}</span></a></h2>
           <div class="al-body">
             {c.cityLevel.map((l) => (
@@ -98,30 +136,11 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
                 </table>
               </div>
             </figure>
+            <p class="al-back"><a href="#cities-here"><span class="ul">Back to the cities</span></a></p>
           </div>
         </section>
       ))
     }
-
-    <section class="pg-block" aria-labelledby="key-h">
-      <h2 id="key-h">What each reading means</h2>
-      <dl class="al-key">
-        {used.map((b) => (
-          <div>
-            <dt><span class={`al-band al-band--${b}`}>{BAND_NAME[b]}</span></dt>
-            <dd>{BAND_MEANS[b]}</dd>
-          </div>
-        ))}
-      </dl>
-      {singleSearch > 0 && (
-        <p class="pg-note">
-          {singleSearch === searchReadings.length ? 'Every search reading on this page comes' : 'Some search readings on this page come'} from the share of tracked searches alone. A share can move because searches on other issues moved, with no change in these. A second form of the measure, which could take a reading away and never add one, is not yet available for {singleSearch === searchReadings.length ? 'them, so none has' : 'those, so they have not'} had that check.
-        </p>
-      )}
-      <p class="pg-note">
-        "Not shown" means the pair did not pass its checks, for example because one of the voices is not shown for that city, so no reading is given. A place in order among cities is given only where cities are measured the same way and their likely ranges do not overlap.
-      </p>
-    </section>
 
     <section class="pg-block" aria-labelledby="parted-h">
       <h2 id="parted-h">Stretches where they parted</h2>
@@ -234,5 +253,39 @@ const used = BAND_ORDER.filter((b) => cities.some(({ rows }) => rows.some((i) =>
   .al-key dd {
     margin: var(--s-1) 0 0;
     color: var(--fg-2);
+  }
+  .al-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .al-back {
+    display: none;
+  }
+  /* A phone: each name is a finger's height. */
+  @media (max-width: 44rem) {
+    .al-jump ul {
+      row-gap: 0;
+    }
+    .al-jump a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
+    /* Forty cities make a long page: each city's table ends with the way back to the list. */
+    .al-back {
+      display: block;
+      margin-top: var(--s-2);
+      font-size: var(--t-small);
+    }
+    .al-back a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      color: var(--fg);
+    }
   }
 </style>

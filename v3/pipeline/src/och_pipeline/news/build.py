@@ -18,7 +18,8 @@ from .coding import LABELS
 SOURCE = "GDELT Global Knowledge Graph 2.0"
 BASIS_NOTE = (
     "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and "
-    "checked by three independent models and against publishers' own sections."
+    "checked by three independent models and, where an address names one, against publishers' "
+    "own sections."
 )
 
 
@@ -287,6 +288,43 @@ def category_validation(city_val: Mapping | None, issue: str, threshold: float) 
     }
 
 
+# An outlet whose labeled stories fall outside the nine issues this often is named in the
+# panel's description, so "local outlets" does not oversell a panel that is half music, arts
+# or sports media (number audit F3, 2026-12-13). Wording only: no share or gate uses it.
+ISSUE_POOR_SHARE = 0.9
+# Small counts in words, worked out and never typed, as the site writes its own.
+_COUNT_WORDS = "no one two three four five six seven eight nine ten eleven twelve".split()
+
+
+def panel_area_name(panel: Sequence[Mapping], counts: Counts, issue_ids: Sequence[str]) -> str:
+    """How a city page names its outlet panel."""
+    names = [o["name"] for o in panel]
+    n = len(panel)
+    area = (
+        f"{n} local outlets: {', '.join(names[:-1])} and {names[-1]}"
+        if 1 < n <= 4
+        else f"{n} local outlets"
+    )
+    totals: dict[str, Counter] = defaultdict(Counter)
+    for (outlet, _month), c in counts.items():
+        totals[outlet].update(c)
+    issues = set(issue_ids)
+    if not issues:
+        return area  # nothing to compare an outlet's stories against
+    n_issues = _COUNT_WORDS[len(issues)] if len(issues) < len(_COUNT_WORDS) else str(len(issues))
+    poor = 0
+    for o in panel:
+        c = totals.get(o["id"])
+        total = sum(c.values()) if c else 0
+        if total and sum(v for k, v in c.items() if k not in issues) / total >= ISSUE_POOR_SHARE:
+            poor += 1
+    if poor == 1:
+        area += f", 1 of which rarely covers any of the {n_issues} issues"
+    elif poor > 1:
+        area += f", {poor} of which rarely cover any of the {n_issues} issues"
+    return area
+
+
 def build_news(
     *,
     city_id: str,
@@ -353,12 +391,7 @@ def build_news(
             "facts": f,
         }
     rest = [k for k in LABELS if k not in issue_ids]
-    labeled_names = [o["name"] for o in panel]
-    area = (
-        f"{len(panel)} local outlets: {', '.join(labeled_names[:-1])} and {labeled_names[-1]}"
-        if 1 < len(panel) <= 4
-        else f"{len(panel)} local outlets"
-    )
+    area = panel_area_name(panel, counts, issue_ids)
     hand = [o["name"] for o in panel if o.get("selected_by") == "hand"]
     note = "Outlets were chosen by rule from GDELT (config/news.yml)." + (
         f" Hand-listed sections: {', '.join(hand)}." if hand else ""
@@ -433,8 +466,12 @@ def build_validation(
     stability: Mapping | None = None,
 ) -> dict:
     langs = city_val["by_language"]
-    main = max(langs, key=lambda k: langs[k]["n_items"])
+    # The headline figures are those of the largest sample among the language groups that
+    # decide. The small-language group does not decide, and it can hold the most rows once a
+    # pruned language's rows are counted in it (DECISIONS.md, News, 2026-12-12).
+    main = max(langs, key=lambda k: (bool(langs[k].get("decides", True)), langs[k]["n_items"]))
     m = langs[main]
+    main_is_largest = m["n_items"] == max(v["n_items"] for v in langs.values())
     by_outlet: dict[str, list] = defaultdict(list)
     for r in sample_rows:
         by_outlet[r["outlet"]].append(r.get("not_about_city", False))
@@ -455,10 +492,19 @@ def build_validation(
             "headline and opening lines. The reference is the label at least two of the three "
             "gave."
         ),
+        # The second check needs an address that names a section. A city where none does
+        # must not say the check was made (reference_sections.n_with_section).
         "note": (
-            "Checked by three independent models and against publishers' own sections. "
-            f"Figures above are for the largest language sample ({main}); "
-            "consistency.by_language has every language."
+            (
+                "Checked by three independent models and against publishers' own sections. "
+                if (sections or {}).get("n_with_section")
+                else "Checked by three independent models. No story here could be matched to "
+                "a section of its publisher, so the labels could not be checked against "
+                "publishers' own sections. "
+            )
+            + "Figures above are for the largest language sample"
+            + ("" if main_is_largest else " among the languages that decide")
+            + f" ({main}); consistency.by_language has every language."
         ),
         "threshold": threshold,
         "coders": list(coders),

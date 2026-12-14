@@ -1,1 +1,3 @@
 work/
+# staging folder of a news build that was killed before it could clean up
+inputs/.news-build-*/

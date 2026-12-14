@@ -9,7 +9,9 @@ Run it with ``python -m och_pipeline build``.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,10 +22,12 @@ from ..alignment import build as alignment_build
 from ..alignment import calibrate as alignment_calibrate
 from ..alignment import rules as alignment_rules
 from ..jsonio import dumps, num
+from ..news import assemble as news_assemble
 from ..news import publish as news_publish
 from ..official import build as official_build
 from ..official import jumps, licenses, study_refetch
 from ..periods import add_months, month_index, month_text
+from ..search import assemble as search_assemble
 from ..search import build as search_build
 from ..search import config as search_config
 from ..search import plan as search_plan
@@ -35,6 +39,21 @@ BASIS = "study"
 BASIS_NOTE = (
     "Built from the published data of the fall 2026 study Measuring What Matters. "
     "No new data were pulled and no model was called."
+)
+# A study series whose values were fetched again from the publisher's open copy (Thread 4) is
+# no longer the study's data alone (number audit F12).
+REFETCH_NOTE = (
+    "Built from the published data of the fall 2026 study Measuring What Matters, except the "
+    "values of {which}, which were fetched again from the publisher (each series' "
+    "source.retrieved_between says when). No model was called."
+)
+# cities.json, methods.json and status.json hold every city and voice, so they carry the
+# pipeline's own pulls as well as the study's data (number audit F12).
+COMBINED_NOTE = (
+    "Built by the pipeline from the published data of the fall 2026 study Measuring What "
+    "Matters and from its own work since: official series downloaded from their publishers, "
+    "news labeled by a language model, and Google Trends downloads. Each voice's own file "
+    "says which of these it rests on."
 )
 STEP_MONTHS = {"M": 1, "Q": 3, "A": 12}
 
@@ -62,6 +81,10 @@ class Context:
 
     def provenance(self, *files: str) -> dict:
         return {"basis": BASIS, "note": BASIS_NOTE, "inputs": list(files)}
+
+    def combined_provenance(self, *files: str) -> dict:
+        """For the files that hold every city: the study's data and the pipeline's pulls."""
+        return {"basis": "pipeline", "note": COMBINED_NOTE, "inputs": list(files)}
 
 
 # ------------------------------------------------------------------ official
@@ -272,8 +295,24 @@ def build_official(ctx: Context, code: str, issue: str) -> dict:
         "gate": gate,
         **main,
         "backup": backup,
-        "provenance": ctx.provenance("official_series.csv", "official_series_meta.json"),
+        "provenance": _official_provenance(ctx, code, issue),
     }
+
+
+def _official_provenance(ctx: Context, code: str, issue: str) -> dict:
+    out = ctx.provenance("official_series.csv", "official_series_meta.json")
+    again = [
+        sid
+        for sid in (f"{code}_{issue}_main", f"{code}_{issue}_backup")
+        if study_refetch.active(sid)
+    ]
+    if again:
+        which = " and ".join(
+            "the backup series" if sid.endswith("_backup") else "the main series" for sid in again
+        )
+        out["note"] = REFETCH_NOTE.format(which=which)
+        out["inputs"].append("pipeline/inputs/official/study_refetch/")
+    return out
 
 
 # ------------------------------------------------------------------ news
@@ -511,9 +550,7 @@ def build_search(ctx: Context, code: str) -> dict:
     index = {}
     for k in issues:
         first = request[k].split("+")[0]
-        solo = (
-            search_build.index_pulls(own[0], k, own[2][k], search_config.RAW_DIR) if own else None
-        )
+        solo = search_build.staged_index_pulls(own[0], k, own[2][k]) if own else None
         index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k)
     categories = {}
     for k in issues:
@@ -694,6 +731,7 @@ def _refresh_block() -> dict | None:
 def build_all() -> dict[str, str]:
     """Every data file as canonical text, keyed by its path under ``v3/data/``."""
     ctx = Context()
+    news_publish.clear_cache()  # the kept news pull is read once per build
     docs: dict[str, dict] = {}
     published: dict[tuple[str, str, str], bool] = {}
     status_cities: dict = {}
@@ -780,6 +818,7 @@ def build_all() -> dict[str, str]:
                         ],
                         "issues_with_data": list(news["categories"]),
                         "area": news["area"]["name"],
+                        "gate": news["gate"],
                     },
                     "search": {
                         "published": search["published"],
@@ -799,6 +838,40 @@ def build_all() -> dict[str, str]:
     docs.update(extra["docs"])
     city_rows.extend(extra["rows"])
     status_cities.update(extra["status"])
+    # News and search beyond the study's cities (news/assemble.py, search/assemble.py): the
+    # files of every city whose news or search passes its gate, a row for a passing city that
+    # has no row yet, and the gate as measured for a city with a row whose voice did not pass.
+    # A row can come from either voice, so each step is told about the rows of the other
+    # before the voices and status entries are filled in: a city with a row for its searches
+    # alone still says what its news came to, and the other way round.
+    official_ids = {row["id"] for row in extra["rows"]}
+    beyond = {
+        "contract_version": ctx.contract,
+        "gates_cfg": ctx.gates,
+        "as_of": ctx.as_of,
+        "study_ids": {c["id"] for c in ctx.cities},
+    }
+    pulled_news = news_assemble.build_all(
+        with_rows=official_ids | search_assemble.published_ids(**beyond), **beyond
+    )
+    pulled_search = search_assemble.build_all(
+        with_rows=official_ids | {city.id for city in pulled_news["new_cities"]}, **beyond
+    )
+    docs.update(pulled_news["docs"])
+    docs.update(pulled_search["docs"])
+    country_names = official_build.country_names()
+    for city in [*pulled_news["new_cities"], *pulled_search["new_cities"]]:
+        city_rows.append(official_build.city_row(city, country_names, {}))
+        status_cities[city.id] = {"official": {}}
+    for row in city_rows:
+        if row["id"] in pulled_news["voices"]:
+            row["voices"]["news"] = pulled_news["voices"][row["id"]]
+        if row["id"] in pulled_search["voices"]:
+            row["voices"]["search"] = pulled_search["voices"][row["id"]]
+    for cid, entry in pulled_news["status"].items():
+        status_cities[cid]["news"] = entry
+    for cid, entry in pulled_search["status"].items():
+        status_cities[cid]["search"] = entry
     # Alignment and gaps (Thread 7) are computed from the voice files built above, whatever
     # their basis, for every city that has a news or a search file.
     aligned = alignment_build.build(
@@ -815,7 +888,7 @@ def build_all() -> dict[str, str]:
         "contract_version": ctx.contract,
         "gates_frozen": bool(ctx.gates["frozen"]),
         "cities": city_rows,
-        "provenance": ctx.provenance("outlets.csv", "search_term_sets.json"),
+        "provenance": ctx.combined_provenance("outlets.csv", "search_term_sets.json"),
     }
     docs["status.json"] = {
         "contract_version": ctx.contract,
@@ -824,16 +897,29 @@ def build_all() -> dict[str, str]:
         "gates_frozen": bool(ctx.gates["frozen"]),
         "note": (
             "A series is stale when as_of is past the day its next value was expected. "
-            "The gates are the brief's starting values and are not frozen, so `published` "
-            "here is provisional."
+            + (
+                "The gates are frozen, so `published` here is final until the next data version."
+                if ctx.gates["frozen"]
+                else "The gates are the brief's starting values and are not frozen, so "
+                "`published` here is provisional."
+            )
         ),
         "cities": status_cities,
-        "provenance": ctx.provenance(),
+        "provenance": ctx.combined_provenance(),
     }
     refresh = _refresh_block()
     if refresh is not None:
+        # Search is pulled on the Mac, not by the refresh run, so the run's state cannot know
+        # when it was last brought up to date: that is the newest download in the search files.
+        pulled = [
+            d["method"]["retrieved_between"][1] for p, d in docs.items() if p.startswith("search/")
+        ]
+        if pulled and "search" in refresh["voices"]:
+            refresh["voices"]["search"]["last_updated"] = max(pulled)
         docs["status.json"]["refresh"] = refresh
     docs["methods.json"] = build_methods(ctx)
+    if pulled_news["summary"] is not None:
+        docs["methods.json"]["news_pull"] = pulled_news["summary"]
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()
     manifest = {
@@ -915,18 +1001,71 @@ def build_methods(ctx: Context) -> dict:
                 if k in ("thresholds_values_sha256", "draws", "block_reps", "trials", "summary")
             },
         },
-        "provenance": ctx.provenance("yearly_changes.csv", "results.json", "model_versions.json"),
+        "provenance": ctx.combined_provenance(
+            "yearly_changes.csv", "results.json", "model_versions.json"
+        ),
     }
 
 
+def written_before(out_dir: Path) -> list[str]:
+    """The files the last build wrote to ``out_dir`` and that are still there.
+
+    Read from the folder's own manifest, which lists every file a build wrote. A path the
+    contract does not know is left out, so a damaged or hand-edited manifest cannot name a
+    file anywhere else. No manifest, or one that cannot be read, means nothing is known to
+    be the build's.
+    """
+    from .. import contract
+
+    try:
+        listed = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    if not isinstance(listed, dict):
+        return []
+    known = (rel for rel in listed if isinstance(rel, str) and contract.kind_of(rel))
+    return sorted(rel for rel in known if (out_dir / rel).is_file())
+
+
 def write_all(out_dir: Path) -> list[str]:
-    """Build and write every file. Returns the paths written, relative to out_dir."""
+    """Build and write every file. Returns the paths written, relative to out_dir.
+
+    A build goes over the folder the last one left. A file the last build wrote and this
+    one no longer makes (the news of a city that stopped passing its gate, or went past
+    its update) is removed: left in place it would be a series kept past its gate, and the
+    folder would not match its own manifest. Nothing else is removed. A file no build
+    wrote is not the build's to delete, whatever its name, and the validator names it.
+
+    The manifest is the record of what a build wrote, so it is replaced last and in one
+    step. A run that stops anywhere before that leaves the old record for the next run.
+    """
+    from .. import contract
+
     texts = build_all()
+    stale = [rel for rel in written_before(out_dir) if rel not in texts]
     for name, text in texts.items():
+        if name == "manifest.json":
+            continue
         path = out_dir / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-    from .. import contract
-
     schemas = [f"schemas/{n}" for n in contract.write_schemas(out_dir)]
+    for rel in stale:
+        path = out_dir / rel
+        path.unlink(missing_ok=True)  # another build over the same folder may have been first
+        # A city's folder of official files goes with its last file.
+        if path.parent != out_dir:
+            try:
+                path.parent.rmdir()
+            except OSError:
+                pass  # not empty, or already gone
+    if "manifest.json" in texts:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        # Its own name for each run, so two builds over one folder do not take each other's.
+        fresh = out_dir / f"manifest.json.{os.getpid()}.part"
+        try:
+            fresh.write_text(texts["manifest.json"], encoding="utf-8")
+            os.replace(fresh, out_dir / "manifest.json")
+        finally:
+            fresh.unlink(missing_ok=True)
     return sorted(texts) + schemas

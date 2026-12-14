@@ -12,7 +12,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Vienna | AT | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Antwerp | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Brussels | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Sofia | BG | shown (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
+| Sofia | BG | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
 | Prague | CZ | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Berlin | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
 | Bremen | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
@@ -118,7 +118,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
-| Safety | 107 | 59 |
+| Safety | 107 | 58 |
 | Economy | 98 | 77 |
 | Housing | 73 | 42 |
 | Transport | 92 | 74 |

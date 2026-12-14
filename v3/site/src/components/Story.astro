@@ -5,7 +5,7 @@
 import '../styles/story.css';
 import { listedCities } from '../lib/data';
 import { BOX, STAFF_LINES, scoreVoices, yearTicks } from '../lib/score';
-import { capital, countWord } from '../lib/words';
+import { capital, countWord, stavesElsewhere } from '../lib/words';
 import Traced from './Traced.astro';
 
 // The stave shown: the first issue, in data order, that has an official line, the most
@@ -22,19 +22,27 @@ const gaps = pick ? pick.i.gaps.filter((g) => pick.i[g.voice]?.drawn) : [];
 const pct = (t: number) => (pick ? ((t - pick.c.t0) / (pick.c.t1 - pick.c.t0)) * 100 : 0);
 // The last step sets this stave back among the city's others: the whole score, one row each.
 // A closed stave draws one line: the official figure, or the first voice where there is none.
+// An issue with no line to draw takes no row here, as on the city's own page, so the count in the
+// last step is the number of staves that page draws (break pass, 2026-12-13: once the gates are
+// frozen New York's Education has no line).
 const rows = pick
-  ? pick.c.issues.map((i, row) => {
-      const vs = scoreVoices(i, pick.c.t0, pick.c.t1);
-      return { i, row, line: vs.find((v) => v.id === 'official') ?? vs[0] };
-    })
+  ? pick.c.issues
+      .map((i) => ({ i, vs: scoreVoices(i, pick.c.t0, pick.c.t1) }))
+      .filter((r) => r.vs.length > 0)
+      .map((r, row) => ({ i: r.i, row, line: r.vs.find((v) => v.id === 'official') ?? r.vs[0] }))
   : [];
 const mine = rows.find((r) => r.i === pick?.i)?.row ?? 0;
+// Whether most cities have fewer staves than this one: counted the same way, from every city with a page.
+const staveCount = (c: (typeof options)[number]['c']) => c.issues.filter((i) => scoreVoices(i, c.t0, c.t1).length > 0).length;
+// Said only as far as the counts go: "as many or fewer" would be false with a city that has more (break pass, 2026-12-13).
+const elsewhere = stavesElsewhere(rows.length, listedCities().map(staveCount));
 const steps = [
   { id: 'official', say: ['Start with what is', 'measured.'], more: 'The solid line is an official statistic for the city, drawn against its own average. Higher means worse than usual.' },
   has('news') && { id: 'news', say: ['Add what is', 'reported.'], more: 'The dashed line is the share of local news stories about the same issue.' },
   has('search') && { id: 'search', say: ['Add what people', 'look for.'], more: 'The dotted line is the share of tracked searches about it.' },
   gaps.length > 0 && { id: 'gap', say: ['Where they part, there is', 'a gap.'], more: 'A shaded band marks months in which the official figure and attention moved in opposite directions. It says what moved, never why.' },
-  { id: 'all', say: ['Every city is read', 'the same way.'], more: pick ? `${capital(countWord(pick.c.issues.length))} staves like this one, on one line of time, make a city's score.` : '' },
+  // Not every city has as many staves, or as many lines on each, as this one (number audit B3).
+  { id: 'all', say: ['Every city is read', 'the same way.'], more: pick ? `${capital(countWord(rows.length))} staves like this one make ${pick.c.name}'s score. ${elsewhere}, each with only the voices that passed.` : '' },
 ].filter(Boolean) as { id: string; say: [string, string]; more: string }[];
 ---
 
@@ -66,7 +74,7 @@ const steps = [
         </ol>
         <div class="story__stave" aria-hidden="true">
           <div class="story__axis label" data-trace-exempt="axis-tick">
-            {yearTicks(pick.c.t0, pick.c.t1).map((t, i) => <span class:list={{ alt: i % 2 === 1 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
+            {yearTicks(pick.c.t0, pick.c.t1).map((t, i) => <span class:list={{ alt: i % 2 === 1, far: i % 4 !== 0 }} style={`left:${t.x.toFixed(3)}%`}>{t.year}</span>)}
           </div>
           <div class="story__area" style={`--n:${rows.length};--k:${mine}`}>
           {rows.filter((r) => r.row !== mine).map((r) => (

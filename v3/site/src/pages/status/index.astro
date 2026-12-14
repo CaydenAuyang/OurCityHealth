@@ -5,8 +5,9 @@ import '../../styles/page.css';
 import PageHead from '../../components/PageHead.astro';
 import Traced from '../../components/Traced.astro';
 import Base from '../../layouts/Base.astro';
-import { loadStatus, type StatusCell } from '../../lib/data';
+import { loadMethods, loadStatus, type StatusCell } from '../../lib/data';
 import { periodLabel } from '../../lib/format';
+import { listOf } from '../../lib/words';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const s = loadStatus();
@@ -14,57 +15,82 @@ const s = loadStatus();
 const full = (c: (typeof s.cities)[number]) => c.city.issues.some((i) => i.news?.drawn || i.search?.drawn);
 s.cities.sort((a, b) => Number(full(b)) - Number(full(a)) || a.city.name.localeCompare(b.city.name));
 const issues = s.cities[0]?.city.issues.map((i) => ({ id: i.id, name: i.name })) ?? [];
-const stale = s.cities.flatMap((c) => c.official.filter((x) => x.stale).map((x) => ({ c, x })));
+const stale = [...s.cities.map((c) => ({ c, page: true })), ...s.unlisted.map((c) => ({ c, page: false }))].flatMap(({ c, page }) => c.official.filter((x) => x.stale).map((x) => ({ c, x, page })));
 const day = (t: { text: string }) => {
   const [y, mo, d] = t.text.split('-').map(Number);
   return d ? `${Number(d)} ${periodLabel(`${y}-${String(mo).padStart(2, '0')}`)}` : periodLabel(t.text);
 };
 const voiceName: Record<string, string> = { official: 'Official figures', news: 'Local news', search: 'Searches' };
-const mark = (x?: StatusCell) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : 'open');
-const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: s.gatesFrozen ? 'Hidden: a check failed' : 'Check still open' };
+// A voice that is not shown is hidden for good once its checks are final, and still open until
+// then. The checks on news are final ahead of the rest (methods.json gates.news.frozen), so news
+// that failed one is never called open. News whose checks have not all been run has not failed
+// and has not passed either: it is not shown, and the grid says the check has not been run
+// (lib/data.ts newsCheckOpen). That holds after the freeze too, so the launch page never says
+// "check still open" for it (DECISIONS.md, 2026-12-13).
+const newsFinal = s.gatesFrozen || loadMethods().newsFrozen;
+const mark = (x?: StatusCell, final = s.gatesFrozen) => (!x ? 'none' : x.stale ? 'stale' : x.published ? 'shown' : final ? 'hidden' : 'open');
+const newsMark = (c: (typeof s.cities)[number]) => (c.news && !c.news.stale && !c.news.published && c.city.newsCheckOpen ? 'unrun' : mark(c.news, newsFinal));
+const word: Record<string, string> = { none: 'No figures', stale: 'Past its expected update', shown: 'Shown', open: 'Check still open', unrun: 'Not shown: a check not yet run', hidden: 'Hidden: a check failed' };
+// The key names the marks the grid uses, and no others.
+const cols = issues.filter((i) => s.cities.some((c) => c.official.some((x) => x.issue === i.id)));
+const used = new Set(s.cities.flatMap((c) => [...cols.map((i) => mark(c.official.find((x) => x.issue === i.id))), newsMark(c), mark(c.search)]));
+const keyed = ['shown', 'open', 'unrun', 'hidden', 'stale', 'none'].filter((k) => used.has(k));
 ---
 
-<Base title="Status" description="Which voices are shown for each city, which checks are still open, and which official series are past their expected update.">
+<Base title="Status" description="Which voices are shown for each city, why the others are not, and which official series are past their expected update.">
   <div class="pg">
     {/* The page opens on its own grid: the head is the title and one paragraph that is also the grid's key. */}
     <PageHead title="Status" lines={false} fill={false}>
       {s.asOf ? (<>Figures as of <span data-trace={s.asOf.ptr}>{day(s.asOf)}</span>{s.dataVersion && (<>, data version <Traced t={s.dataVersion} /></>)}. </>) : ''}
       What is shown for each city: official figures by issue, then news and search for the city as a whole.{' '}
-      <span class="st-key"><span class="st st--shown">Shown</span> <span class="st st--open">{word.open}</span> <span class="st st--stale">Past its expected update</span> <span class="st st--none">No figures</span></span>
+      <span class="st-key">{keyed.map((k, i) => (<>{i > 0 && ' '}<span class={`st st--${k}`}>{word[k]}</span></>))}</span>
     </PageHead>
 
     <section class="st-all" aria-labelledby="all-h">
-      <h2 id="all-h" class="visually-hidden">Every city</h2>
+      <h2 id="all-h" class="visually-hidden">Every city with a page</h2>
       {/* The grid is one picture of the whole: a figure, read as one thing on the first screen. */}
       <figure class="st-fig">
-      <div class="pg-scroll st-scroll" tabindex="0" role="region" aria-label="Every city's status. Use the arrow keys to see more columns.">
+      <div class="pg-scroll st-scroll" tabindex="0" role="region" aria-label="The status of every city with a page. Use the arrow keys to see more columns.">
         <table class="pg-table st-table">
           <thead>
             <tr>
               <th scope="col">City</th>
-              {issues.filter((i) => s.cities.some((c) => c.official.some((x) => x.issue === i.id))).map((i) => <th scope="col">{i.name}</th>)}
+              {cols.map((i) => <th scope="col">{i.name}</th>)}
               <th scope="col">News</th>
               <th scope="col">Search</th>
             </tr>
           </thead>
           <tbody>
-            {s.cities.map((c) => (
+            {s.cities.map((c, n) => (
+              <>
+              {n > 0 && n % 15 === 0 && (
+                <tr class="st-again" aria-hidden="true">
+                  <td></td>
+                  {cols.map((i) => <td>{i.name}</td>)}
+                  <td>News</td>
+                  <td>Search</td>
+                </tr>
+              )}
               <tr>
                 <th scope="row"><a href={`${base}/${c.city.id}/`}>{c.city.name}</a></th>
-                {issues
-                  .filter((i) => s.cities.some((cc) => cc.official.some((x) => x.issue === i.id)))
-                  .map((i) => {
+                {cols.map((i) => {
                     const k = mark(c.official.find((x) => x.issue === i.id));
                     return <td><span class={`st st--${k}`}><span class="visually-hidden">{word[k]}</span></span></td>;
                   })}
-                <td><span class={`st st--${mark(c.news)}`}><span class="visually-hidden">{word[mark(c.news)]}</span></span></td>
+                <td><span class={`st st--${newsMark(c)}`}><span class="visually-hidden">{word[newsMark(c)]}</span></span></td>
                 <td><span class={`st st--${mark(c.search)}`}><span class="visually-hidden">{word[mark(c.search)]}</span></span></td>
               </tr>
+              </>
             ))}
           </tbody>
         </table>
       </div>
       </figure>
+      {s.unlisted.length > 0 && (
+        <p class="pg-note" data-unlisted>
+          Not on the site: {listOf(s.unlisted.map((c) => c.city.name))}. Figures were collected for {s.unlisted.length === 1 ? 'this city' : 'these cities'}, but no voice there both passes its checks and is up to date, so {s.unlisted.length === 1 ? 'it has' : 'they have'} no page. Any late official series {s.unlisted.length === 1 ? 'it has is' : 'they have are'} listed below.
+        </p>
+      )}
     </section>
 
     <section class="pg-block" aria-labelledby="stale-h">
@@ -80,9 +106,9 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
                 <tr><th scope="col">City</th><th scope="col">Issue</th><th scope="col">Newest figure ends</th><th scope="col">Next was expected by</th></tr>
               </thead>
               <tbody>
-                {stale.map(({ c, x }) => (
+                {stale.map(({ c, x, page }) => (
                   <tr>
-                    <th scope="row"><a href={`${base}/${c.city.id}/${x.issue}/`}>{c.city.name}</a></th>
+                    <th scope="row">{page ? <a href={`${base}/${c.city.id}/${x.issue}/`}>{c.city.name}</a> : c.city.name}</th>
                     <td>{issues.find((i) => i.id === x.issue)?.name}</td>
                     <td>{x.last && <span data-trace={x.last.ptr}>{day(x.last)}</span>}</td>
                     <td>{x.expected && <span data-trace={x.expected.ptr}>{day(x.expected)}</span>}</td>
@@ -132,10 +158,10 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
       // A tab stop that says to use the arrow keys only where there is something to pan.
       if (pans) {
         sc.setAttribute('tabindex', '0');
-        sc.setAttribute('aria-label', "Every city's status. Use the arrow keys to see more columns.");
+        sc.setAttribute('aria-label', "The status of every city with a page. Use the arrow keys to see more columns.");
       } else {
         sc.removeAttribute('tabindex');
-        sc.setAttribute('aria-label', "Every city's status.");
+        sc.setAttribute('aria-label', "The status of every city with a page.");
       }
     };
     sc?.addEventListener('scroll', end, { passive: true });
@@ -156,12 +182,42 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
     margin-top: var(--s-3);
     font-size: var(--t-small);
   }
-  /* The city stays in place while the grid pans, and the edge fades where more columns wait. */
-  .st-table th[scope='row'] {
+  /* The city stays in place while the grid pans, and the edge fades where more columns wait. The
+     header's first cell stays with it. */
+  .st-table th[scope='row'],
+  .st-table thead th:first-child,
+  .st-again td:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
     background: var(--bg);
+  }
+  /* On a phone the column names scroll away after two screens: they come back every fifteen cities,
+     for the eye only (a screen reader has them from the table's own header). */
+  .st-again {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .st-again {
+      display: table-row;
+    }
+    .st-table .st-again td {
+      padding-block: 0.9rem 0.4rem;
+      font-weight: 600;
+      color: var(--fg);
+      vertical-align: bottom;
+    }
+    /* A city's name is a finger-height row, and its marks sit in the middle of it. */
+    .st-table th[scope='row'],
+    .st-table td {
+      padding-block: 0;
+      vertical-align: middle;
+    }
+    .st-table th[scope='row'] a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
   }
   @media (max-width: 48rem) {
     .st-scroll {
@@ -231,6 +287,14 @@ const word: Record<string, string> = { none: 'No figures', stale: 'Past its expe
   }
   .st--open::before {
     background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+  }
+  /* Not shown because a check has not been run: an empty ring with a dot, nothing failed. */
+  .st--unrun::before {
+    background: radial-gradient(circle, var(--ink) 0 22%, transparent 24%);
+  }
+  /* Hidden by a failed check: an empty ring with a bar through it. */
+  .st--hidden::before {
+    background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat;
   }
   .st--stale::before {
     border-color: var(--gap-text);

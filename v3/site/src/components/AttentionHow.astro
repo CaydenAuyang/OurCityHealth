@@ -1,0 +1,88 @@
+---
+// How an attention voice's figure is made, in one paragraph: the back of its reading on an
+// issue page. One place for the words, so the head of a news-only page and the Attention block
+// of every other page say the same thing.
+import type { AttentionVM, CityVM, IssueVM } from '../lib/data';
+import { unsampledOutlets } from '../lib/data';
+import { placesBeside } from '../lib/format';
+import { capital, languageName, listOf } from '../lib/words';
+import Num from './Num.astro';
+import Traced from './Traced.astro';
+
+interface Props {
+  a: AttentionVM;
+  issue: IssueVM;
+  city: CityVM;
+}
+const { a, issue, city } = Astro.props;
+// A line hidden by the steady-outlets check: the reader's question is what that check is and
+// what it found here, not how stories are labelled. The measured figure keeps enough places to
+// stay on its own side of the mark it is compared with (lib/format placesBeside).
+const st = a.steady;
+const corrN = st?.corr && { v: st.corr.v, from: [st.corr.ptr], derive: 'identity' as const, decimals: placesBeside(st.corr.v, st.minCorr?.v) };
+const minN = st?.minCorr && { v: st.minCorr.v, from: [st.minCorr.ptr], derive: 'identity' as const, decimals: 1 };
+const measured = corrN && minN;
+// The sample the three models checked, by language group (Cayden, 2026-12-12: the page states the
+// sample size behind each group, for every city, so a small group is seen for what it is).
+const groups = a.sample?.groups ?? [];
+const inWords = (lang: string, n: number) => (lang === 'other' ? (n === 1 ? 'another language' : 'other languages') : (languageName(lang) ?? `the language coded “${lang}”`));
+const count = (f: { v: number; ptr: string }) => ({ v: f.v, from: [f.ptr], derive: 'identity' as const, decimals: 0 });
+const deciding = groups.filter((g) => g.decides);
+const aside = groups.filter((g) => !g.decides);
+// A retest of one issue replaces the first figure and is not the lowest of the language groups.
+const firstTest = !!a.kappa && a.kappa.ptr.endsWith('/kappa');
+const kappaN = a.kappa && { v: a.kappa.v, from: [a.kappa.ptr], derive: 'identity' as const, decimals: 2 };
+// Outlets with no story in that sample: neither check covers them, and the page says so. It says what the
+// validation file holds, the count, and gives no cause: the file has none (DECISIONS.md, 2026-12-13).
+const unread = a.kind === 'news' ? unsampledOutlets(city.id) : [];
+---
+
+{
+  st ? (
+    <p>
+      We draw this line twice: once from every outlet on the panel, and once from only the outlets present in {st.months ? <>at least <Num n={{ v: st.months.v, from: [st.months.ptr], derive: 'identity', scale: 100, decimals: 0, suffix: '%' }} /> of</> : 'nearly all'} months. It is shown where the two rise and fall together and say the same about the latest year: up, down or no change.{' '}
+      {!st.corr ? (
+        <>Here they do not.</>
+      ) : st.close ? (
+        <>Here they rise and fall together closely{measured && (<> (a correlation of <Num n={corrN} />, where we ask for <Num n={minN} />)</>)}, but they do not say the same about the latest year.</>
+      ) : (
+        <>Here they do not rise and fall together closely enough{measured && (<> (a correlation of <Num n={corrN} />, where we ask for <Num n={minN} />)</>)}{st.sameWay ? '.' : ', and they do not say the same about the latest year.'}</>
+      )}
+    </p>
+  ) : a.kind === 'news' ? (
+    <p>
+      Each month we take the stories from the local outlet panel and work out what share are about {issue.about}. A language model labels each story, and a sample is checked by three independent models{a.sections ? ' and against publishers’ own sections.' : '.'}
+      {a.sample && (
+        <>
+          {' '}The models checked <Num n={count(a.sample.total)} /> stories here{groups.length === 1 ? (
+            <>{groups[0].lang !== 'other' && <>, all in {inWords(groups[0].lang, groups[0].n.v)}</>}.</>
+          ) : (
+            <>: {groups.map((g, i) => (<>{i > 0 && (i === groups.length - 1 ? ' and ' : ', ')}<Num n={count(g.n)} /> in {inWords(g.lang, g.n.v)}</>))}.</>
+          )}
+        </>
+      )}
+      {unread.length > 0 && (
+        <span data-unread>
+          {' '}That sample holds no story from {unread.map((t, i) => (<>{i > 0 && (i === unread.length - 1 ? ' or ' : ', ')}<Traced t={t} /></>))}, so its checks, including whether the stories are about the city, do not cover {unread.length === 1 ? 'that outlet' : 'those outlets'}.
+        </span>
+      )}
+      {kappaN && (
+        <>
+          {' '}{firstTest && deciding.length > 1 ? (
+            <>Agreement is worked out for {listOf(deciding.map((g) => inWords(g.lang, g.n.v)))} separately, and the {deciding.length === 2 ? 'lower' : 'lowest'} for this issue is <Num n={kappaN} /> on a scale where one is full agreement.</>
+          ) : firstTest && deciding.length === 1 && aside.length > 0 ? (
+            <>Agreement is worked out on the stories in {inWords(deciding[0].lang, deciding[0].n.v)}, and for this issue it is <Num n={kappaN} /> on a scale where one is full agreement.</>
+          ) : (
+            <>Their agreement for this issue here is <Num n={kappaN} /> on a scale where one is full agreement.</>
+          )}
+          {firstTest && deciding.length > 0 && aside.length > 0 && <> {aside.every((g) => g.lang === 'other') ? 'Other languages have' : `${capital(listOf(aside.map((g) => inWords(g.lang, g.n.v))))} ${aside.length === 1 ? 'has' : 'have'}`} too few stories in the city’s news to decide.</>}
+        </>
+      )}
+      {!a.sections && <> The labels are usually also checked against publishers’ own sections, but no story here could be matched to one.</>}
+    </p>
+  ) : (
+    <p>
+      Google Trends interest in a fixed set of searches about {issue.about}, as a share of all the sets we track.{a.drawn && city.areas.search && <> <Traced t={city.areas.search} />.</>}
+    </p>
+  )
+}

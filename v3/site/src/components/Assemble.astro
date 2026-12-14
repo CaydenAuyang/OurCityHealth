@@ -304,5 +304,15 @@ const n = 1 + (news ? 1 : 0) + (search ? 1 : 0);
     .asm__step {
       min-height: 55svh;
     }
+    /* The last step is read with the whole stave pinned above it: it needs no screen of its own, and
+       a tall one left a blank band before the next section. */
+    .asm__step--end {
+      min-height: 0;
+    }
+    .asm__more a {
+      display: inline-block;
+      padding-block: 0.7rem;
+      margin-block: -0.7rem;
+    }
   }
 </style>

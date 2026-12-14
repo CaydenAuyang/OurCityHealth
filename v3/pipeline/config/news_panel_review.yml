@@ -1,0 +1,479 @@
+# Panel review (DECISIONS.md, News, 2026-12-12: wrong-place outlets). One rule for every city:
+#
+# (a) An outlet comes out when it is in the wrong place (a namesake city, such as St. Petersburg,
+#     Florida for Saint Petersburg, or another country) or is not a news outlet (a single-team
+#     fan blog or a team's own site).
+# (b) An outlet based in another town comes out when that town is outside the city's named metro
+#     area (the line Cayden set for search areas); one inside the metro area stays.
+# (c) Any other outlet whose newsroom is not confirmed inside the city's metro area (a statewide
+#     or regional outlet based elsewhere, or one whose base could not be confirmed) stays out
+#     until it is confirmed (Cayden, 2026-12-12; this replaced an interim rule that kept them).
+#
+# decision: exclude (kept out of the city's panel) or keep (checked, stays). why: namesake,
+# another country, not a news outlet, another town or regional.
+#
+# What was reviewed: every panel outlet in all 172 cities that the namesake check flags
+# (config/news.yml panel.min_home_vs_foreign), from the stored discovery counts; and by hand,
+# every outlet of the 16 cities that publish news or pass the location-rule pilot's D1 (Boston,
+# Chicago, Ciudad Juarez, London, Lviv, Melbourne, New York, Phoenix, Saint Petersburg, San
+# Antonio, San Diego, Sarajevo, Singapore, Tunis, Tyumen, Valencia), plus fan blogs seen in the
+# panels of the other English-language cities. Other cities' panels have not been checked for
+# (b) or for sites that are not news outlets; that check comes before any of them can publish.
+# Outlets are named by host, as in panels.json.
+
+outlets:
+  alexandria:
+    alextimes.com:
+      decision: exclude
+      why: namesake
+      reason: Alexandria Times, Alexandria, Virginia (US); outside the city it names the US 1,610 times
+        and Egypt 0 times.
+    connectionnewspapers.com:
+      decision: exclude
+      why: namesake
+      reason: 'Connection Newspapers, northern Virginia (US): Alexandria, Virginia.'
+    echopress.com:
+      decision: exclude
+      why: namesake
+      reason: Echo Press, Alexandria, Minnesota (US).
+    ilpiccolo.net:
+      decision: exclude
+      why: namesake
+      reason: Il Piccolo, the paper of Alessandria in Piedmont (Italy), which GDELT reads as Alexandria;
+        its places outside the city are Italian, 4,014 against Egypt's 3.
+    kalb.com:
+      decision: exclude
+      why: namesake
+      reason: KALB-TV, Alexandria, Louisiana (US).
+  amsterdam:
+    deaandeelhouder.nl:
+      decision: keep
+      why: namesake
+      reason: De Aandeelhouder, a Dutch investors' magazine; the US is its most-named other country, but
+        it is Dutch.
+    groene.nl:
+      decision: keep
+      why: namesake
+      reason: De Groene Amsterdammer, an Amsterdam weekly; flagged because most Dutch places it names
+        are Amsterdam.
+  belgrade:
+    alo.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    blic.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    danas.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    glas-javnosti.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    krstarica.com:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    kurir.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    naslovi.net:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    novimagazin.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    rts.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    tanjug.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+    telegraf.rs:
+      decision: keep
+      why: namesake
+      reason: Serbian outlet. GDELT codes Serbia RI while Belgrade's area is RB, so Serbian places outside
+        the city count as foreign here.
+  bishkek:
+    timesca.com:
+      decision: keep
+      why: namesake
+      reason: The Times of Central Asia, Bishkek; names Kazakhstan often.
+  boston:
+    gazettenet.com:
+      decision: exclude
+      why: another town
+      reason: Daily Hampshire Gazette, Northampton, Massachusetts, outside the Boston metro area.
+    massachusettssun.com:
+      decision: exclude
+      why: another town
+      reason: Base not confirmed. Newsroom not confirmed inside the city's metro area, so it stays out
+        until confirmed (Cayden, 2026-12-12).
+    masslive.com:
+      decision: exclude
+      why: regional
+      reason: MassLive, statewide, based in Springfield, Massachusetts. Newsroom not confirmed inside
+        the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
+  brussels:
+    eubusiness.com:
+      decision: exclude
+      why: namesake
+      reason: EU business news site; base not confirmed. Newsroom not confirmed inside the city's metro
+        area, so it stays out until confirmed (Cayden, 2026-12-12).
+    politico.eu:
+      decision: keep
+      why: namesake
+      reason: Politico Europe is based in Brussels; it covers EU institutions, which sit in the city.
+  chicago:
+    bleachernation.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Bleacher Nation, a Cubs and Chicago sports fan site.
+    bleedcubbieblue.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Bleed Cubbie Blue, a Chicago Cubs fan blog.
+    capitolfax.com:
+      decision: exclude
+      why: regional
+      reason: Capitol Fax, Illinois state politics from Springfield. Newsroom not confirmed inside the
+        city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
+    cities929.com:
+      decision: exclude
+      why: another town
+      reason: Cities 92.9 is WRPW, licensed to Colfax, Illinois, in the Bloomington-Normal market, outside
+        the Chicago metro area (the Pantagraph's town). Checked in the break pass, 12 December.
+    cubbiescrib.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Cubbies Crib, a Chicago Cubs fan blog.
+    pantagraph.com:
+      decision: exclude
+      why: another town
+      reason: The Pantagraph, Bloomington, Illinois, outside the Chicago metro area.
+    thesouthern.com:
+      decision: exclude
+      why: another town
+      reason: The Southern Illinoisan, Carbondale, Illinois, outside the Chicago metro area.
+  ciudad-juarez:
+    eldiariodechihuahua.mx:
+      decision: exclude
+      why: another town
+      reason: El Diario de Chihuahua, the Chihuahua city edition of El Diario; Chihuahua city is about
+        350 km from Juárez.
+    elheraldodechihuahua.com.mx:
+      decision: exclude
+      why: another town
+      reason: El Heraldo de Chihuahua, Chihuahua city's daily.
+    entrelineas.com.mx:
+      decision: exclude
+      why: another town
+      reason: Entrelíneas, Chihuahua city; its local section is the city of Chihuahua.
+    laparadadigital.com:
+      decision: exclude
+      why: regional
+      reason: La Parada Digital, Chihuahua news; base not confirmed. Newsroom not confirmed inside the
+        city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
+    tiempo.com.mx:
+      decision: exclude
+      why: regional
+      reason: Tiempo, Chihuahua state news; base not confirmed (Chihuahua city or statewide). Newsroom
+        not confirmed inside the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
+  dallas:
+    bigblueview.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Big Blue View, a New York Giants fan blog.
+    bloggingtheboys.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Blogging The Boys, a Dallas Cowboys fan blog.
+    dallascowboys.com:
+      decision: exclude
+      why: not a news outlet
+      reason: The Dallas Cowboys' own team site.
+    mavsmoneyball.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Mavs Moneyball, a Dallas Mavericks fan blog.
+    thelandryhat.com:
+      decision: exclude
+      why: not a news outlet
+      reason: The Landry Hat, a Dallas Cowboys fan blog.
+  denver:
+    denverbroncos.com:
+      decision: exclude
+      why: not a news outlet
+      reason: The Denver Broncos' own team site.
+    milehighreport.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Mile High Report, a Denver Broncos fan blog.
+    predominantlyorange.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Predominantly Orange, a Denver Broncos fan blog.
+  hannover:
+    funkytaurusmedia.com:
+      decision: exclude
+      why: namesake
+      reason: Site not identified; names the US 98,133 times outside the city. Newsroom not confirmed
+        inside the city's metro area, so it stays out until confirmed (Cayden, 2026-12-12).
+  harare:
+    bulawayo24.com:
+      decision: exclude
+      why: another town
+      reason: Bulawayo24, Bulawayo, Zimbabwe's second city, about 440 km from Harare.
+    chronicle.co.zw:
+      decision: exclude
+      why: another town
+      reason: The Chronicle, Bulawayo's daily.
+    sundaynews.co.zw:
+      decision: exclude
+      why: another town
+      reason: Sunday News, Bulawayo.
+    wmdt.com:
+      decision: exclude
+      why: another country
+      reason: WMDT, a TV station in Salisbury, Maryland (US); Harare was called Salisbury until 1982.
+  havana:
+    havanatimes.org:
+      decision: keep
+      why: namesake
+      reason: Havana Times covers Havana and Cuba; it names few Cuban places outside the city, but it
+        is the city's outlet.
+  houston:
+    climbingtalshill.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Climbing Tal's Hill, a Houston Astros fan blog.
+  las-vegas:
+    silverandblackpride.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Silver and Black Pride, a Raiders fan blog.
+  libreville:
+    infosplusgabon.com:
+      decision: keep
+      why: namesake
+      reason: Infos Plus Gabon, a Gabonese news site.
+  lima:
+    aliran.com:
+      decision: exclude
+      why: another country
+      reason: Aliran, a Malaysian reform movement's site; its places outside the city are Malaysian.
+    limaohio.com:
+      decision: exclude
+      why: namesake
+      reason: The Lima News, Lima, Ohio (US).
+  london:
+    theirishworld.com:
+      decision: keep
+      why: namesake
+      reason: The Irish World, London's Irish community paper; names Ireland often.
+  madrid:
+    estadiodeportivo.com:
+      decision: exclude
+      why: another town
+      reason: Estadio Deportivo, a Seville sports daily.
+    fotbolti.net:
+      decision: exclude
+      why: another country
+      reason: Fótbolti.net, an Icelandic football site.
+    managingmadrid.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Managing Madrid, a Real Madrid fan blog.
+    teamtalk.com:
+      decision: exclude
+      why: another country
+      reason: TEAMtalk, a UK football site.
+  melbourne:
+    afl.com.au:
+      decision: exclude
+      why: not a news outlet
+      reason: The Australian Football League's own site, written by its media arm at AFL House, Docklands,
+        Melbourne. A body's own site, like a team's own site or a police force's releases, so (a) takes
+        it out. Checked in the break pass, 12 December.
+  paris:
+    wwd.com:
+      decision: exclude
+      why: another country
+      reason: Women's Wear Daily, a New York (US) fashion trade paper.
+  philadelphia:
+    bleedinggreennation.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Bleeding Green Nation, a Philadelphia Eagles fan blog.
+    insidetheiggles.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Inside the Iggles, a Philadelphia Eagles fan blog.
+  phoenix:
+    brightsideofthesun.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Bright Side of the Sun, a Phoenix Suns fan blog.
+    ifeng.com:
+      decision: exclude
+      why: namesake
+      reason: Phoenix New Media (ifeng), Beijing and Hong Kong; GDELT reads its name as Phoenix, Arizona.
+        Its largest outlet, 390,181 items.
+    valleyofthesuns.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Valley of the Suns, a Phoenix Suns fan blog.
+  saint-petersburg:
+    lenpravda.ru:
+      decision: exclude
+      why: regional
+      reason: Leningradskaya Pravda, the Leningrad Oblast paper (the oblast around the city). Newsroom
+        not confirmed inside the city's metro area, so it stays out until confirmed (Cayden,
+        2026-12-12).
+    progress-index.com:
+      decision: exclude
+      why: namesake
+      reason: The Progress-Index, Petersburg, Virginia (US); outside the city it names the US 3,561 times
+        and Russia 131 times.
+    tbnweekly.com:
+      decision: exclude
+      why: namesake
+      reason: Tampa Bay Newspapers, St. Petersburg, Florida (US); outside the city it names the US 7,342
+        times and Russia 77 times.
+  san-antonio:
+    airalamo.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Air Alamo, a San Antonio Spurs fan blog.
+    herald-zeitung.com:
+      decision: keep
+      why: another town
+      reason: New Braunfels Herald-Zeitung. New Braunfels is in the San Antonio-New Braunfels metro area,
+        so it stays.
+    poundingtherock.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Pounding The Rock, a San Antonio Spurs fan blog.
+  san-diego:
+    voiceofsandiego.org:
+      decision: keep
+      why: namesake
+      reason: Voice of San Diego, the city's nonprofit newsroom; names Mexico more than other US places.
+  san-francisco:
+    ninernoise.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Niner Noise, a San Francisco 49ers fan blog.
+    ninersnation.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Niners Nation, a San Francisco 49ers fan blog.
+  sarajevo:
+    capital.ba:
+      decision: exclude
+      why: another town
+      reason: Capital.ba, a business news site with its head office in Banja Luka, outside the Sarajevo
+        area. Checked in the break pass, 12 December.
+    rtvusk.ba:
+      decision: exclude
+      why: another town
+      reason: RTV USK, the Una-Sana Canton broadcaster in Bihać, outside the Sarajevo area.
+  sharjah:
+    arabianbusiness.com:
+      decision: keep
+      why: namesake
+      reason: Arabian Business, Dubai, inside the Dubai-Sharjah metro area.
+    thenationalnews.com:
+      decision: exclude
+      why: another town
+      reason: The National, Abu Dhabi, about 150 km away, outside the Dubai-Sharjah metro area.
+  singapore:
+    police.gov.sg:
+      decision: exclude
+      why: not a news outlet
+      reason: 'Singapore Police Force news releases: a government source, not a news outlet.'
+    ttrweekly.com:
+      decision: exclude
+      why: another country
+      reason: TTR Weekly, a travel-trade paper published in Bangkok.
+  tbilisi:
+    agenda.ge:
+      decision: keep
+      why: namesake
+      reason: Agenda.ge, Georgian news agency in Tbilisi.
+    sputnik-georgia.com:
+      decision: exclude
+      why: namesake
+      reason: Sputnik Georgia, the Georgian service of Russian state media; flagged for naming Russia.
+        Newsroom not confirmed inside the city's metro area, so it stays out until confirmed (Cayden,
+        2026-12-12).
+  tijuana:
+    arainfo.org:
+      decision: exclude
+      why: another country
+      reason: AraInfo, an Aragon (Spain) news site.
+    elperiodicodearagon.com:
+      decision: exclude
+      why: another country
+      reason: El Periódico de Aragón, Zaragoza, Spain.
+    ensenada.net:
+      decision: exclude
+      why: another town
+      reason: Ensenada, Baja California, about 100 km south, outside Tijuana's metro area.
+    sandiegored.com:
+      decision: exclude
+      why: another country
+      reason: San Diego Red, a San Diego (US) Spanish-language site; the US is another country.
+  toronto:
+    jaysjournal.com:
+      decision: exclude
+      why: not a news outlet
+      reason: Jays Journal, a Toronto Blue Jays fan blog.
+    torontosun.com:
+      decision: keep
+      why: namesake
+      reason: Toronto Sun, Toronto's tabloid; names the US often.
+  valencia-ve:
+    elperiodic.com:
+      decision: exclude
+      why: namesake
+      reason: El Periòdic, Valencia, Spain.
+    eltemps.cat:
+      decision: exclude
+      why: namesake
+      reason: El Temps, a Catalan-language weekly in Spain (Valencia, Spain).
+    levante-emv.com:
+      decision: exclude
+      why: namesake
+      reason: Levante-EMV, the daily of Valencia, Spain.
+    scvnews.com:
+      decision: exclude
+      why: namesake
+      reason: SCV News, Santa Clarita Valley, California, which includes Valencia, California.
+  vilnius:
+    baltictimes.com:
+      decision: exclude
+      why: another country
+      reason: The Baltic Times is published in Riga, Latvia.
+    bns.lt:
+      decision: keep
+      why: namesake
+      reason: Baltic News Service, Lithuanian desk, Vilnius.

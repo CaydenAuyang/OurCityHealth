@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
-    s.add_argument("action", choices=["areas", "plan", "build", "status"])
+    s.add_argument("action", choices=["areas", "plan", "build", "stage", "status"])
     o = sub.add_parser(
         "official",
         help="official statistics: probe, fetch, check, coverage, keys, names, stale, jumps",
@@ -67,8 +67,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "build":
         from .study import build
 
+        before = build.written_before(args.out)
         written = build.write_all(args.out)
         print(f"wrote {len(written)} files to {args.out}")
+        # Named in the log, so a refresh says what a build took away.
+        gone = sorted(set(before) - set(written))
+        if gone:
+            print(f"removed {len(gone)} file(s) this build no longer makes: {', '.join(gone)}")
         return 0
     if args.cmd == "news":
         return news_run.main(args)

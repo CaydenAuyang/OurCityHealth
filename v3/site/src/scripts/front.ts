@@ -1,4 +1,4 @@
-// The front door: the night globe, the three lines that run from the headline to a city,
+// The front door: the night globe, the three lines that run from the key of voices to a city,
 // the drop of liquid under the pointer, finding a city by name, and the fall into a city's
 // light. One thing moves by itself, once: the lights coming on. Everything after that moves
 // because the visitor moved it (DESIGN.md section 20).
@@ -95,13 +95,8 @@ const begin = (): void => {
   const status = q<HTMLElement>('[data-earth-status]');
   const ties = VOICES.map((v) => q<SVGPathElement>(`[data-tie="${v}"]`));
   const lineEls = VOICES.map((v) => q<HTMLElement>(`[data-earth-line="${v}"]`));
-  // A zero-size box in each headline line marks its baseline, which is where its rule sits.
-  const probes = lineEls.map((s) => {
-    const i = document.createElement('i');
-    i.className = 'v__base';
-    s.append(i);
-    return i;
-  });
+  // Each voice in the key ends in a short sample of its line. The drawing carries that line on from its end.
+  const swatches = lineEls.map((s) => s.querySelector<SVGSVGElement>('.earth__swatch')!);
 
   let lights: Place[] = [];
   let pages: PageRef[] = [];
@@ -164,10 +159,9 @@ const begin = (): void => {
   const tall = (): boolean => w < 740 || w < h * 0.8;
   const measure = (): void => {
     const box = host.getBoundingClientRect();
-    anchors = lineEls.map((s, i) => {
+    anchors = swatches.map((s) => {
       const r = s.getBoundingClientRect();
-      const size = parseFloat(getComputedStyle(s).fontSize);
-      return { x: r.right - box.left + size * 0.1, y: probes[i].getBoundingClientRect().bottom - box.top + size * 0.1 };
+      return { x: r.right - box.left, y: (r.top + r.bottom) / 2 - box.top };
     });
     const f = form.getBoundingClientRect();
     words = { right: f.right - box.left, top: (lineEls[0]?.getBoundingClientRect().top ?? f.top) - box.top };
@@ -418,7 +412,7 @@ const begin = (): void => {
   };
 
   /* ---------- The three lines ---------- */
-  // From the end of each line of the headline to the city at (ex, ey).
+  // From the end of each voice's sample in the key to the city at (ex, ey).
   /** The three lines as drawn: each a curve from (0, 1) by way of (2, 3) and (4, 5) to (6, 7). */
   let curves: number[][] = [];
   const drawTies = (shown: boolean): void => {

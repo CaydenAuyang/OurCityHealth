@@ -6,6 +6,7 @@ import type { AttentionVM, Fact, GapVM, OfficialComponent, OfficialVM, Text } fr
 import { periodEndLabel, periodLabel, roundHalfAway } from './format';
 import type { Derived } from './series';
 import { answerFor, breakAcross, decimalsOf } from './compare';
+import { countUnit } from './words';
 
 export interface NumPart {
   v: number;
@@ -108,9 +109,11 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   const counted = !pct && !short && countedUnit(o);
   const unitWords = pct ? o.unit.replace(/^percent\s*/, '') : short ? o.unitShort : o.unit;
   // A stored unit can carry digits ("aged 16 to 64"), so the words keep their pointer.
-  const unitPart: Part[] = counted
-    ? [{ text: o.unitShort, from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
-    : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
+  // A count of 1 takes the singular unit ("1 death a year").
+  const unitPart = (v: number): Part[] =>
+    counted
+      ? [{ text: countUnit(o.unitShort, v, dec), from: [o.unitShortT.ptr] }, o.unit.replace(/^number/, '')]
+      : [{ text: unitWords, from: [(short ? o.unitShortT : o.unitT).ptr] }];
   // A twelve-month average made with a month the publisher left out says so (lib/series.ts).
   const WORDS = ['', 'one', 'two'];
   const unpublished = (x: { missing?: number }): string =>
@@ -124,7 +127,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (opts.phrase) rest.push(...opts.phrase, ' on average over the year to ', dWhen);
     else {
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart(d.v));
     // "The monthly average" reads correctly for a count in a month, a number of people and a rate alike.
     // A bare rate reads "6.9% on average over the year to ...". With a unit after the figure it reads "..., the monthly average over the year to ...".
     rest.push(rest.length ? `, the ${o.frequency === 'Q' ? 'quarterly' : 'monthly'} average over the year to ` : ' on average over the year to ', dWhen);
@@ -134,7 +137,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
     if (before) {
       if (roundHalfAway(d.v, dec) === roundHalfAway(before.v, dec) && !neutral) rest.push(', the same as the year before', unpublished(before));
       else {
-        const slight = direction(d.v, before.v) === 'same' ? ' slightly' : '';
+        // Read off the figures as the page rounds them, as the question page's answer is (number audit F10).
+        const slight = direction(roundHalfAway(d.v, dec), roundHalfAway(before.v, dec)) === 'same' ? ' slightly' : '';
         // Where no rise or fall is called, the two figures stand side by side with no direction word.
         if (neutral) rest.push(', against ', avg(before), ' the year before', unpublished(before));
         else rest.push(`, ${d.v > before.v ? 'up' : 'down'}${slight} from `, avg(before), ' the year before', unpublished(before));
@@ -149,7 +153,7 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   if (opts.phrase) rest.push(...opts.phrase);
   else {
     if (k.nameT) rest.push(' ', { text: k.nameT.text, from: [k.nameT.ptr] });
-    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart);
+    if (unitWords) rest.push(k.nameT ? ', ' : ' ', ...unitPart(k.latest.v));
   }
   // A value that already covers twelve months reads as the twelve months to its last month.
   if (o.windowed) rest.push(' over the twelve months to ', { text: periodEndLabel(k.latest.period.text), from: [k.latest.period.ptr] });
@@ -158,7 +162,8 @@ export function officialReading(o: OfficialVM, k: OfficialComponent, opts: { phr
   if (k.yearAgo && !cut) {
     if (roundHalfAway(k.latest.v, dec) === roundHalfAway(k.yearAgo.v, dec) && !neutral) rest.push(`, the same as${earlier}`);
     else {
-      const slight = direction(k.latest.v, k.yearAgo.v) === 'same' ? ' slightly' : '';
+      // Read off the figures as the page rounds them, as the question page's answer is (number audit F10).
+      const slight = direction(roundHalfAway(k.latest.v, dec), roundHalfAway(k.yearAgo.v, dec)) === 'same' ? ' slightly' : '';
       if (neutral) rest.push(', against ', num(k.yearAgo, { decimals: dec, suffix }), earlier);
       else rest.push(`, ${k.latest.v > k.yearAgo.v ? 'up' : 'down'}${slight} from `, num(k.yearAgo, { decimals: dec, suffix }), earlier);
     }
@@ -181,6 +186,24 @@ export function attentionSentence(a: AttentionVM): Part[] {
   }
   parts.push('.');
   return parts;
+}
+
+/**
+ * An attention voice as a stave's or a page's own reading, where it is the only voice there (a
+ * city shown for its news alone). The same measure as the line beside it: the share over the
+ * latest 12 months, against the 12 months before.
+ */
+export function attentionReading(a: AttentionVM, about: string): Reading | undefined {
+  if (!a.drawn || !a.latest12) return undefined;
+  const pct = (f: Fact): NumPart => num(f, { scale: 100, decimals: 1, suffix: '%' });
+  const rest: Part[] = [` of ${a.kind === 'news' ? 'local stories' : 'tracked searches'} were about ${about} in the year to `, period(a.latest12.month)];
+  if (a.prior12) {
+    const dir = direction(a.latest12.v, a.prior12.v);
+    if (dir === 'same') rest.push(', about the same as the year before');
+    else rest.push(`, ${dir} from `, pct(a.prior12), ' the year before');
+  }
+  rest.push('.');
+  return { figure: [pct(a.latest12)], rest };
 }
 
 /** A gap in its parts, for a page that sets them in columns: when it ran, what the official figure did, which voice, and which way it went. */

@@ -217,9 +217,11 @@ export class ScoreView {
     if (this.month !== undefined) this.place();
   }
 
-  /** The month under a horizontal position in the window. */
-  monthAt(clientX: number): number {
-    const r = this.field()?.getBoundingClientRect();
+  /** The month under a horizontal position in the window, read on the lines the pointer is on: on a
+   *  phone the open stave is wider than the rows. */
+  monthAt(clientX: number, on?: EventTarget | null): number {
+    const lines = (on as Element | null)?.closest?.('.stave__open, .stave__plot');
+    const r = (lines?.querySelector<HTMLElement>('.stave__field') ?? this.field())?.getBoundingClientRect();
     if (!r || !r.width) return this.t1;
     return Math.round(this.t0 + clamp((clientX - r.left) / r.width, 0, 1) * (this.t1 - this.t0));
   }
@@ -385,17 +387,46 @@ export class ScoreView {
     const onLines = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot, .stave__open')) && staveOf(e) >= 0;
     const onRow = (e: Event): boolean => Boolean((e.target as Element).closest?.('.stave__plot')) && staveOf(e) >= 0;
 
+    // A finger on the lines is most often a scroll on its way past. It picks a month only once it
+    // moves sideways (the lines leave vertical pans to the browser, which then cancels the pointer),
+    // or with a tap on the open stave. A cancelled press puts back the month that was there before.
+    let finger: { id: number; x: number; y: number; before: number | undefined; scrub: boolean } | undefined;
+    const touch = (e: PointerEvent): boolean => e.pointerType === 'touch';
     system.addEventListener('pointermove', (e) => {
+      if (touch(e)) {
+        if (!finger || finger.id !== e.pointerId) return;
+        const dx = Math.abs(e.clientX - finger.x);
+        if (!finger.scrub && dx > 8 && dx > Math.abs(e.clientY - finger.y)) finger.scrub = true;
+        if (finger.scrub) this.set(this.monthAt(e.clientX, e.target));
+        return;
+      }
       if (!onLines(e)) {
         if (e.pointerType === 'mouse') this.set(undefined);
         return;
       }
-      this.set(this.monthAt(e.clientX));
+      this.set(this.monthAt(e.clientX, e.target));
     });
     system.addEventListener('pointerdown', (e) => {
       if (!onLines(e)) return;
       pressed = { x: e.clientX, y: e.clientY };
-      this.set(this.monthAt(e.clientX));
+      if (touch(e)) {
+        finger = { id: e.pointerId, x: e.clientX, y: e.clientY, before: this.month, scrub: false };
+        return;
+      }
+      this.set(this.monthAt(e.clientX, e.target));
+    });
+    system.addEventListener('pointerup', (e) => {
+      if (!finger || finger.id !== e.pointerId) return;
+      const tap = !finger.scrub && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 8;
+      finger = undefined;
+      if (tap && (e.target as Element).closest?.('.stave__open')) this.set(this.monthAt(e.clientX, e.target));
+    });
+    system.addEventListener('pointercancel', (e) => {
+      if (!finger || finger.id !== e.pointerId) return;
+      const { before } = finger;
+      finger = undefined;
+      pressed = undefined;
+      if (this.month !== before) this.set(before);
     });
     system.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'mouse') this.set(undefined);
@@ -403,8 +434,14 @@ export class ScoreView {
     // On a touch screen the playhead stays where it was left; a tap on the words puts it away.
     system.addEventListener('click', (e) => {
       if (!onLines(e) && this.month !== undefined && !(e.target as Element).closest('a')) this.set(undefined);
-      // A press on a row, without a drag along it, opens the score at that stave.
-      if (onRow(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) this.goTo(staveOf(e));
+      // A press on a row, without a drag along it, opens the score at that stave: the row under the
+      // middle of the press. A row is thinner than a finger, and Chromium moves a touch's target to
+      // the row below (touch adjustment), so a tap on one row opened the next.
+      if (onRow(e) && pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 8) {
+        const under = document.elementFromPoint(pressed.x, pressed.y);
+        const k = under?.closest('.stave__plot') ? this.staves.findIndex((s) => s.el.contains(under)) : -1;
+        this.goTo(k >= 0 ? k : staveOf(e));
+      }
     });
 
     this.staves.forEach((s, i) => {

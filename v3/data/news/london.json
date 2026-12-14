@@ -1,5 +1,5 @@
 {
- "contract_version": "1.5",
+ "contract_version": "1.6",
  "city": "london",
  "voice": "news",
  "published": false,
@@ -22,7 +22,7 @@
   ]
  },
  "area": {
-  "name": "13 local outlets",
+  "name": "13 local outlets, 1 of which rarely covers any of the nine issues",
   "scope": "panel"
  },
  "panel": {
@@ -487,7 +487,7 @@
  },
  "provenance": {
   "basis": "pipeline",
-  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and against publishers' own sections.",
+  "note": "Pulled from GDELT by the v3 pipeline, labeled by the model named in method.labeling, and checked by three independent models and, where an address names one, against publishers' own sections.",
   "inputs": ["news_items_labeled", "news_monthly_counts", "news_validation"]
  }
 }

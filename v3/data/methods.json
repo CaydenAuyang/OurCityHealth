@@ -1,5 +1,5 @@
 {
- "contract_version": "1.5",
+ "contract_version": "1.6",
  "gates": {
   "official": {
    "frozen": true,
@@ -25,6 +25,7 @@
    "release_lag_months": 1
   },
   "search": {
+   "frozen": true,
    "area_scopes_that_match": ["city", "metro"],
    "max_zero_month_share": 0.1,
    "release_lag_months": 1
@@ -35,7 +36,7 @@
    "min_matched_periods": 8
   }
  },
- "gates_frozen": false,
+ "gates_frozen": true,
  "issues": [
   {"id": "safety", "name": "Safety", "voices": ["official", "news", "search"]},
   {"id": "economy", "name": "Economy", "voices": ["official", "news", "search"]},
@@ -364,8 +365,19 @@
   }
  },
  "provenance": {
-  "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "basis": "pipeline",
+  "note": "Built by the pipeline from the published data of the fall 2026 study Measuring What Matters and from its own work since: official series downloaded from their publishers, news labeled by a language model, and Google Trends downloads. Each voice's own file says which of these it rests on.",
   "inputs": ["yearly_changes.csv", "results.json", "model_versions.json"]
+ },
+ "news_pull": {
+  "window": ["2020-01", "2026-11"],
+  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "cities_with_a_panel": 291,
+  "cities_labeled": 170,
+  "cities_checked": 108,
+  "cities_passing_about_city": 9,
+  "cities_published": 7,
+  "published": ["lviv", "melbourne", "new-york", "saint-petersburg", "san-antonio", "tunis", "tyumen"],
+  "note": "cities_with_a_panel: cities where at least one outlet met the panel rule. cities_labeled: those whose items were pulled and labeled. cities_checked: those where three independent models read a sample of items and said whether each is about the city. cities_passing_about_city: those where the share about the city met the gate. cities_published: those that pass the whole news gate with at least one issue kept; `published` lists them. A city the pipeline built that is not published keeps no news series in this folder."
  }
 }

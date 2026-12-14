@@ -57,10 +57,11 @@ def test_search_and_alignment_checks():
     assert not gates.alignment_gate(None, None)["passes"]
 
 
-def test_gates_are_the_briefs_starting_values_and_news_and_alignment_are_frozen():
-    """News frozen 2026-12-08 after the test cities, with no news threshold moved."""
+def test_gates_are_the_briefs_starting_values_and_every_gate_is_frozen():
+    """News frozen 2026-12-08 after the test cities, with no news threshold moved. The top-level
+    switch was frozen at launch (2026-12-13), so a voice that fails a gate is hidden."""
     t = gates.thresholds()
-    assert t["frozen"] is False and t["official"]["frozen"] is True
+    assert t["frozen"] is True and t["official"]["frozen"] is True
     assert t["news"]["frozen"] is True
     assert t["official"]["min_history_years"] == 5
     assert (t["news"]["min_outlets_every_month"], t["news"]["outlets_since"]) == (3, "2020-01")

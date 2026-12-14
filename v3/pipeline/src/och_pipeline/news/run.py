@@ -33,6 +33,7 @@ import json
 import math
 import random
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 
 import yaml
@@ -68,15 +69,28 @@ def window(c: dict) -> tuple[str, str]:
 
 
 def read_csv_gz(path: Path) -> list[dict]:
+    return list(iter_csv_gz(path))
+
+
+def iter_csv_gz(path: Path):
+    """The rows of a gzipped CSV one at a time (sample_all.csv.gz is about 1.3 GB packed)."""
     with gzip.open(path, "rt", encoding="utf-8", newline="") as fh:
-        return list(csv.DictReader(fh))
+        yield from csv.DictReader(fh)
 
 
 def read_jsonl(path: Path) -> list[dict]:
+    return list(iter_jsonl(path))
+
+
+def iter_jsonl(path: Path):
+    """The rows of a JSON-lines file one at a time, so a large file (labels_all.jsonl is
+    about 1.9 GB) is never held whole in memory."""
     if not path.exists():
-        return []
+        return
     with path.open(encoding="utf-8") as fh:
-        return [json.loads(x) for x in fh if x.strip()]
+        for x in fh:
+            if x.strip():
+                yield json.loads(x)
 
 
 def exclude_hosts(c: dict) -> set[str]:
@@ -87,6 +101,92 @@ def exclude_hosts(c: dict) -> set[str]:
         if h:
             out.add(h)
     return out
+
+
+# `open` was a third decision until 2026-12-12. Cayden's rule: an outlet stays only if its
+# newsroom is confirmed inside the city's metro area, so an unsettled entry is not a decision.
+REVIEW_DECISIONS = ("exclude", "keep")
+
+
+def panel_review(c: dict) -> dict[str, dict[str, dict]]:
+    """City -> site -> decision, from the panel review file (DECISIONS.md, News, 2026-12-12).
+
+    Only ``exclude`` takes an outlet out, and any entry at all counts as reviewed. So an entry
+    that is not one of the two decisions (a misspelt word, an empty entry, one left open)
+    would keep its outlet in and switch its flag off without a word: it stops the step
+    instead."""
+    f = c["panel"].get("review_file")
+    if not f:
+        return {}
+    data = yaml.safe_load((PIPELINE / f).read_text(encoding="utf-8")) or {}
+    cities = data.get("outlets") if isinstance(data, dict) else None
+    if not isinstance(cities or {}, dict) or not isinstance(data, dict):
+        raise SystemExit(f"{f}: expected `outlets:` with one entry per city. Nothing was changed.")
+    out: dict[str, dict[str, dict]] = {}
+    bad, twice = [], []
+    for city, outs in (cities or {}).items():
+        if not isinstance(outs or {}, dict):
+            raise SystemExit(
+                f"{f}: {city} must list its outlets as `host:` entries. Nothing was changed."
+            )
+        out[city] = {}
+        for h, d in (outs or {}).items():
+            site = panels.domain(str(h))
+            if not isinstance(d, dict) or d.get("decision") not in REVIEW_DECISIONS:
+                bad.append(f"{city} {h}")
+            elif site in out[city]:
+                twice.append(f"{city} {h}")
+            else:
+                out[city][site] = d
+    if bad:
+        raise SystemExit(
+            f"{f}: each entry needs a decision of {' or '.join(REVIEW_DECISIONS)}. Not one: "
+            + ", ".join(bad)
+            + ". Nothing was changed."
+        )
+    if twice:
+        # Entries are matched by site, so two hosts of one site are one outlet.
+        raise SystemExit(
+            f"{f}: more than one entry for the same site in a city: "
+            + ", ".join(twice)
+            + ". Nothing was changed."
+        )
+    return out
+
+
+def excluded_on_review(review: dict, city: str, host: str) -> bool:
+    """Whether the review takes this outlet out of this city's panel. Matched by the outlet's
+    site, as the panel step matches it."""
+    return ((review.get(city) or {}).get(panels.domain(host)) or {}).get("decision") == "exclude"
+
+
+def check_reviewed(chosen: dict, review: dict, *, where: str, fix: str) -> None:
+    """Stop when a panel holds an outlet the review excludes. The steps that score, code and
+    build read a panel as the city's outlets; one the review has not been applied to would
+    put an excluded outlet back and keep the score its city earned with it."""
+    left = sorted(
+        f"{city} {o['host']}"
+        for city, outs in chosen.items()
+        for o in outs
+        if excluded_on_review(review, city, o["host"])
+    )
+    if left:
+        raise SystemExit(
+            f"{where} holds outlets the panel review excludes: {', '.join(left)}. {fix} "
+            "Nothing was written."
+        )
+
+
+def working_panels(c: dict | None = None) -> dict:
+    """The working panels, for a step that scores, codes or builds from them."""
+    chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
+    check_reviewed(
+        chosen,
+        panel_review(c or cfg()),
+        where="work/news/panels.json",
+        fix="Run `news prune` first.",
+    )
+    return chosen
 
 
 def section_outlets(c: dict) -> dict:
@@ -263,6 +363,7 @@ def step_panels(args) -> None:
     first, last = window(c)
     months = panels.months_between(first, last)
     rows = read_csv_gz(WORK / "discovery.csv.gz")
+    review = panel_review(c)
     cands = panels.candidates(
         rows,
         months=months,
@@ -270,6 +371,7 @@ def step_panels(args) -> None:
         exclude_hosts=exclude_hosts(c),
         city_countries=country_level(c),
         city_iso={x.id: x.country_code for x in C.load()},
+        review=review,
     )
     chosen = panels.select(
         cands,
@@ -277,6 +379,14 @@ def step_panels(args) -> None:
         section_outlets=section_outlets(c),
         publishers=publisher_map(c),
     )
+    flagged = panels.unreviewed(chosen, cands, rule=c["panel"], review=review)
+    if flagged:
+        raise SystemExit(
+            "panel outlets that name another country far more than the city's own, with no "
+            f"decision in {c['panel']['review_file']}: "
+            + ", ".join(f"{city} {host}" for city, host in flagged)
+            + ". Nothing was written."
+        )
     for outs in chosen.values():
         for o in outs:
             o["name"] = o.get("name") or o["host"]
@@ -334,13 +444,17 @@ def step_prune(args) -> None:
     extracted."""
     c = cfg()
     excluded = {panels.domain(h) for h in exclude_hosts(c)}
+    review = panel_review(c)
     chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
     dropped = {}
     for city, outs in chosen.items():
+        # The exclusion list is general, so an outlet picked by hand for its city stays. A
+        # review decision is about this outlet in this city, so it applies to every outlet.
         keep = [
             o
             for o in outs
-            if o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded
+            if not excluded_on_review(review, city, o["host"])
+            and (o["selected_by"] == "hand" or panels.domain(o["host"]) not in excluded)
         ]
         if len(keep) != len(outs):
             dropped[city] = sorted({o["host"] for o in outs} - {o["host"] for o in keep})
@@ -415,12 +529,17 @@ def step_extract(args) -> None:
     print(f"sample: {n} items for {len(ids)} cities")
 
 
-def _label_items(tag: str) -> list[dict]:
+def _label_items(tag: str, cities: Iterable[str] | None = None) -> list[dict]:
+    """The pulled items of the panels' outlets. ``cities``: only these cities' items (the
+    same rows as filtering the whole list afterwards, without holding every city in memory)."""
     chosen = json.loads((WORK / "panels.json").read_text(encoding="utf-8"))
     names = {(k, o["id"]): o["name"] for k, v in chosen.items() for o in v}
     city_names = {x.id: x.name for x in C.load()}
+    only = None if cities is None else set(cities)
     out = []
-    for r in read_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+    for r in iter_csv_gz(WORK / f"sample_{tag}.csv.gz"):
+        if only is not None and r["city"] not in only:
+            continue
         if (r["city"], r["outlet"]) not in names:
             continue  # the outlet left the panel after the pull (panels.json is the record)
         out.append(
@@ -701,10 +820,12 @@ def _log_model_cost(job: str, tag: str, role_cfg: dict, stats: dict) -> None:
         )
 
 
-def _labeled(tag: str) -> list[dict]:
-    items = {it["item_id"]: it for it in _label_items(tag)}
+def _labeled(tag: str, cities: Iterable[str] | None = None) -> list[dict]:
+    """Labeled items with their label. ``cities``: only these cities' items, as
+    ``_label_items`` takes them."""
+    items = {it["item_id"]: it for it in _label_items(tag, cities)}
     out = []
-    for r in read_jsonl(WORK / f"labels_{tag}.jsonl"):
+    for r in iter_jsonl(WORK / f"labels_{tag}.jsonl"):
         if r["item_id"] in items:
             out.append({**items[r["item_id"]], "category": r["category"], "tone": r["tone"]})
     return out
@@ -800,10 +921,23 @@ def step_fetch(args) -> None:
     print(f"fetched {n} pages; run again to top up labels whose pages could not be read")
 
 
-def _validation_sample(tag: str) -> list[dict]:
+def panel_outlets(chosen: dict) -> dict[str, set[str]]:
+    return {city: {o["id"] for o in outs} for city, outs in chosen.items()}
+
+
+def _validation_sample(tag: str, outlets: dict[str, set[str]] | None = None) -> list[dict]:
+    """The readable validation items of outlets in the panel (``outlets``: city -> outlet ids;
+    default the current ``panels.json``). An outlet that left the panel after the draw is not
+    the city's news, so its items are not scored (DECISIONS.md, News, 2026-12-12)."""
     from .fetch import readable  # noqa: PLC0415
 
-    cands = json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
+    if outlets is None:
+        outlets = panel_outlets(working_panels())
+    cands = [
+        x
+        for x in json.loads((WORK / f"validation_candidates_{tag}.json").read_text("utf-8"))
+        if x["outlet"] in outlets.get(x["city"], ())
+    ]
     pages = {r["item_id"]: r for r in read_jsonl(WORK / f"pages_{tag}.jsonl")}
     ok = {k for k, r in pages.items() if readable(r)}
     out = []
@@ -817,13 +951,34 @@ def _validation_sample(tag: str) -> list[dict]:
     return out
 
 
+def _only_cities(sample: list[dict], cities: list[str] | None, tag: str) -> list[dict]:
+    """The sample's rows for the named cities. A name that is not in the sample is an error:
+    a mistyped id (ids are lower case, like ``new-york``) must not turn into an empty run."""
+    if not cities:
+        return sample
+    unknown = sorted(set(cities) - {x["city"] for x in sample})
+    if unknown:
+        raise SystemExit(f"--cities: not in the {tag} validation sample: {', '.join(unknown)}")
+    return [x for x in sample if x["city"] in set(cities)]
+
+
+# What to do about each reason a coder run can stop for.
+STOP_ADVICE = {
+    "out of credit": "Add balance, then run again.",
+    "daily limit": "Run again after the limit resets.",
+    "request refused": "Check the key and the model name in config/models.yml, then run again.",
+}
+
+
 def step_code(args) -> None:
     from .models import Client, role  # noqa: PLC0415
 
     v = cfg()["validation"]
     if args.role not in v["roles"]:
         raise SystemExit(f"--role must be one of {v['roles']}")
-    sample = _validation_sample(args.tag)
+    # Code whole cities when the budget cannot cover the sample: a city is scored only once
+    # all three coders have its items.
+    sample = _only_cities(_validation_sample(args.tag), getattr(args, "cities", None), args.tag)
     r = role(args.role)
     cl = Client(r)
     system = (PIPELINE / v["prompt"]).read_text(encoding="utf-8")
@@ -836,45 +991,93 @@ def step_code(args) -> None:
         for x in sample
     ]
     random.Random(v["seed"]).shuffle(blind)
-    stats = coding.run(
-        cl,
-        blind,
-        system=system,
-        fmt=coding.fmt_validate_item,
-        parse=coding.parse_validate,
-        out=WORK / f"coder_{args.role}_{args.tag}.jsonl",
-        batch=25,
-        max_usd=args.max_usd,
-        tag={"role": args.role, "prompt_version": v["prompt_version"]},
-    )
-    _log_model_cost("validate", args.tag, cl.cfg, stats)
+    stats = None
+    try:
+        stats = coding.run(
+            cl,
+            blind,
+            system=system,
+            fmt=coding.fmt_validate_item,
+            parse=coding.parse_validate,
+            out=WORK / f"coder_{args.role}_{args.tag}.jsonl",
+            batch=25,
+            max_usd=args.max_usd,
+            tag={"role": args.role, "prompt_version": v["prompt_version"]},
+        )
+    finally:
+        # A run that ends on an error (a dropped connection, a full disk) has still spent
+        # money: log what the client counted, with no item count.
+        if stats is not None or cl.usage["requests"]:
+            _log_model_cost(
+                "validate", args.tag, cl.cfg, stats or {**cl.usage, "cost_usd": cl.cost_usd()}
+            )
     print(json.dumps(stats, indent=1))
+    if stats.get("stopped"):
+        why = stats["stopped"]
+        raise SystemExit(f"{args.role} stopped: {why}. {STOP_ADVICE.get(why, 'Run again.')}")
 
 
 def step_score(args) -> None:
     v = cfg()["validation"]
     min_kappa = config.load("gates")["news"]["min_kappa"]
-    sample = _validation_sample(args.tag)
+    named = getattr(args, "cities", None)
+    sample = _only_cities(_validation_sample(args.tag), named, args.tag)
     coder_rows = {
         role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
         for role in v["roles"]
     }
+    # Rows a coder has not coded are dropped by the scoring, so a half-coded city would be
+    # scored on part of its sample. Only cities all three coders finished are scored.
+    missing: dict[str, Counter] = defaultdict(Counter)
     for row in sample:
         for role, rows in coder_rows.items():
             got = rows.get(row["item_id"], {})
             row[f"{role}_category"] = got.get("category")
             row[f"{role}_about_city"] = got.get("about_city")
+            if not got.get("category"):
+                missing[row["city"]][role] += 1
+    if missing:
+        waiting = "; ".join(
+            f"{city} ({', '.join(f'{role} lacks {n}' for role, n in sorted(k.items()))})"
+            for city, k in sorted(missing.items())
+        )
+        if named:
+            raise SystemExit(f"not scored, coding is unfinished: {waiting}")
+        print(f"left out, coding is unfinished: {waiting}")
+        sample = [x for x in sample if x["city"] not in missing]
     labeled = _labeled(args.tag)
+    # A sample row is weighted back to the labeled items of its language group, so it has to
+    # be one of them. A row that is not (the sample and the labels are not from the same
+    # pull, or a label was lost) would be scored against items it was not drawn from.
+    known = {x["item_id"] for x in labeled}
+    stray = Counter(x["city"] for x in sample if x["item_id"] not in known)
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        if named:
+            raise SystemExit(
+                f"not scored, the sample holds items that are not among the labeled items: {which}"
+            )
+        print(f"left out, the sample holds items that are not among the labeled items: {which}")
+        sample = [x for x in sample if x["city"] not in stray]
     out = {}
     for city in sorted({x["city"] for x in sample}):
         pool = [x for x in labeled if x["city"] == city]
         groups = validation.language_groups(pool, v["min_language_items"])
         lang_n = Counter(groups[x["lang"]] for x in pool)
+        # Group the sample by the languages of the pool being scored, not the group stored
+        # at the draw. A prune can take a language below min_language_items after the draw
+        # (Madrid lost its English outlets); its items then fold into "other", as they would
+        # in a fresh draw, instead of forming a group with no pool to weight against.
+        rows = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in sample
+            if x["city"] == city
+        ]
         by_lang = {}
-        for lang in sorted({x["lang_group"] for x in sample if x["city"] == city}):
+        for lang in sorted({x["lang_group"] for x in rows}):
             lp = [x for x in pool if groups[x["lang"]] == lang]
             by_lang[lang] = validation.score(
-                [x for x in sample if x["city"] == city and x["lang_group"] == lang],
+                [x for x in rows if x["lang_group"] == lang],
                 pool_category_counts=Counter(x["category"] for x in lp),
                 pool_outlet_counts=Counter(x["outlet"] for x in lp),
                 min_kappa=min_kappa,
@@ -887,13 +1090,272 @@ def step_score(args) -> None:
             by_lang[lang]["decides"] = lang_n[lang] >= v["min_language_items"]
         sections = yaml.safe_load((PIPELINE / v["sections_file"]).read_text("utf-8"))["sections"]
         out[city] = {
+            "outlets": sorted({x["outlet"] for x in sample if x["city"] == city}),
             "by_language": by_lang,
             "decision": validation.city_decision(by_lang),
             "share_about_city": validation.share_about_city(by_lang, lang_n),
             "sections": validation.section_reference(pool, sections),
         }
-    (WORK / f"scores_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
-    print(f"scored {len(out)} cities")
+    path = WORK / f"scores_{args.tag}.json"
+    if named and path.exists():
+        # Named cities are scored again; every other city's scores stay as they were.
+        kept = json.loads(path.read_text(encoding="utf-8"))
+        print(f"scored {len(out)} cities; the other cities in {path.name} are unchanged")
+        out = dict(sorted({**kept, **out}.items()))
+    else:
+        print(f"scored {len(out)} cities")
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(dumps(out), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _fetch_once(c: dict, name: str) -> Path:
+    """A BigQuery table as a file in the working folder, downloaded once (listing rows is not
+    billed). It is written beside the final name and moved in when complete: a download that
+    stops halfway closes its file cleanly, and part of a table must not pass for all of it."""
+    path = WORK / f"{name}.csv.gz"
+    if not path.exists():
+        part = path.with_name(path.name + ".part")
+        try:
+            n = bq_client(c).download(table(c, name), part)
+            part.replace(path)
+        finally:
+            part.unlink(missing_ok=True)
+        print(f"downloaded {n} rows of {name}")
+    return path
+
+
+def _flag_rows(path: Path, flags: dict):
+    """Reads a flag file row by row: fills ``flags`` with (D1, D2) per (city, item id) and
+    yields each row's numbers for ``pilot.tally_flags``."""
+    spelled = {"true": True, "1": True, "false": False, "0": False}
+    for r in read_csv_gz(path):
+        vals = []
+        for col in ("d1", "d2", "no_match"):
+            word = str(r[col]).strip().lower()
+            if word not in spelled:
+                raise SystemExit(
+                    f"{path.name}: {col} is {r[col]!r} for {r['city']}; expected True or False"
+                )
+            vals.append(spelled[word])
+        # Items are named by city and address, as step_extract names them.
+        flags[(r["city"], item_id(f"{r['city']}|{r['akey']}"))] = (vals[0], vals[1])
+        yield int(r["n_city_level"]), int(r["n_in_city"]), *vals
+
+
+def _by_city(counter: Counter) -> str:
+    return ", ".join(f"{city}: {n}" for city, n in sorted(counter.items()))
+
+
+def step_pilot(args) -> None:
+    """The location-rule pilot (DECISIONS.md, News, 2026-12-12): both checks for rules D1 and
+    D2 on the coded validation sample, and the gate's count checks under each rule. Reads the
+    flags BigQuery wrote (``pilot_d_flags_{tag}``) and the pull's monthly counts, each
+    downloaded once, and the coders' answers in ``work/news``. Writes
+    ``docs/news/pilot_d_{tag}.json``, this run's rows of ``pilot_d_counts.csv`` and the summary
+    (counts only). Every input is checked before anything is written."""
+    from . import pilot  # noqa: PLC0415
+
+    c, v = cfg(), cfg()["validation"]
+    g = config.load("gates")["news"]
+    flags_path = _fetch_once(c, f"pilot_d_flags_{args.tag}")
+    flags: dict = {}
+    tally = pilot.tally_flags(_flag_rows(flags_path, flags))
+    if tally["d1_without_in_city"] or tally["d2_not_as_written"]:
+        raise SystemExit(
+            f"{flags_path.name} does not follow the rules as written: "
+            f"{tally['d2_not_as_written']} rows where d2 is not 'at least two in-city mentions "
+            f"and at least half of the city-level mentions', {tally['d1_without_in_city']} rows "
+            "where d1 is set without an in-city mention. Nothing was written."
+        )
+    sample = _validation_sample(args.tag)
+    coder_rows = {
+        role: {r["item_id"]: r for r in read_jsonl(WORK / f"coder_{role}_{args.tag}.jsonl")}
+        for role in v["roles"]
+    }
+    # As in step_score: a city is measured only when all three coders have all of its items.
+    unfinished: dict[str, Counter] = defaultdict(Counter)
+    for row in sample:
+        for role, rows in coder_rows.items():
+            got = rows.get(row["item_id"], {})
+            row[f"{role}_category"] = got.get("category")
+            row[f"{role}_about_city"] = got.get("about_city")
+            if not got.get("category"):
+                unfinished[row["city"]][role] += 1
+    if unfinished:
+        waiting = "; ".join(
+            f"{city} ({', '.join(f'{role} lacks {n}' for role, n in sorted(k.items()))})"
+            for city, k in sorted(unfinished.items())
+        )
+        print(f"left out, coding is unfinished: {waiting}")
+    # Every sampled item has a flag row, so a coded item without one means the join is wrong
+    # or the flags file is incomplete. Counting it as dropped would bend every share.
+    no_flag = Counter(
+        x["city"]
+        for x in sample
+        if x["city"] not in unfinished and (x["city"], x["item_id"]) not in flags
+    )
+    if no_flag:
+        raise SystemExit(
+            f"coded items without a flag row ({_by_city(no_flag)}). "
+            f"Check {flags_path.name}; nothing was written."
+        )
+    labeled = _labeled(args.tag)
+    # The count checks, on the items the gate counts. The test cities' kept results come from
+    # the test run (decision of 2026-12-11), so an all-cities run leaves their rows to it.
+    counted = [x for x in labeled if args.tag == "test" or x["city"] not in TEST_CITIES]
+    no_flag = Counter(x["city"] for x in counted if (x["city"], x["item_id"]) not in flags)
+    if no_flag:
+        raise SystemExit(
+            f"labeled items without a flag row ({_by_city(no_flag)}). "
+            f"Check {flags_path.name}; nothing was written."
+        )
+    meta_path = WORK / f"sample_{args.tag}.json"
+    if not meta_path.exists():
+        raise SystemExit(
+            f"{meta_path.name} is missing: it records the caps and the months of the pull, which "
+            "the count checks need. Nothing was written."
+        )
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    available = {
+        (r["city"], r["outlet"], r["month"]): int(r["n_after_filter"])
+        for r in read_csv_gz(_fetch_once(c, f"monthly_{args.tag}"))
+    }
+    caps = meta.get("caps", {})
+    # The pull's months: its own record, or else the months its monthly counts cover.
+    first, last = meta.get("window") or (
+        min(k[2] for k in available),
+        max(k[2] for k in available),
+    )
+    no_cap = sorted({x["city"] for x in counted} - set(caps))
+    no_volume = Counter(
+        x["city"] for x in counted if (x["city"], x["outlet"], x["month"]) not in available
+    )
+    if no_cap or no_volume:
+        raise SystemExit(
+            f"the pull's record does not cover the labeled items: no cap for {no_cap}, items in "
+            f"an outlet-month without a monthly count ({_by_city(no_volume)}). "
+            "Nothing was written."
+        )
+    count_rows = pilot.count_checks(
+        counted,
+        flags,
+        available,
+        caps,
+        panels.months_between(first, last),
+        g["outlets_since"],
+    )
+    # As in step_score: a sample row is weighted back to the labeled items of its language
+    # group, so it has to be one of them. A city whose sample holds other rows is left out
+    # and named.
+    known = {x["item_id"] for x in labeled}
+    stray = Counter(
+        x["city"] for x in sample if x["city"] not in unfinished and x["item_id"] not in known
+    )
+    if stray:
+        which = "; ".join(f"{city} ({n} items)" for city, n in sorted(stray.items()))
+        print(f"left out, the sample holds items that are not among the labeled items: {which}")
+    coded = {x["city"] for x in sample} - set(unfinished) - set(stray)
+    limits = {
+        "min_share": g["min_share_about_city"],
+        "max_tvd": 0.10,  # fixed before any result (DECISIONS.md, News, 2026-12-12)
+        "max_issue_diff": 0.05,
+    }
+    out: dict = {"limits": limits, "flags": tally, "cities": {}}
+    for city in sorted(coded):
+        pool = [x for x in labeled if x["city"] == city]
+        groups = validation.language_groups(pool, v["min_language_items"])
+        # As in step_score: each row in the group its language has among the labeled items
+        # now, not the group stored at the draw. A language a prune took below
+        # min_language_items after the draw (Madrid's English) counts in "other".
+        sub = [
+            {**x, "lang_group": groups.get(x["lang"], validation.OTHER_LANGUAGE)}
+            for x in sample
+            if x["city"] == city
+        ]
+        rows, w = pilot.city_rows(sub, pool, groups, v["roles"])
+        missing = sum(1 for r in rows if (city, r["item_id"]) not in flags)
+        res = {"n_without_flags": missing}
+        for i, rule in enumerate(("d1", "d2")):
+            kept = [flags.get((city, r["item_id"]), (False, False))[i] for r in rows]
+            res[rule] = pilot.evaluate(rows, w, kept, v["roles"], **limits)
+        res["none"] = pilot.evaluate(rows, w, [True] * len(rows), v["roles"], **limits)
+        out["cities"][city] = res
+    DOCS.mkdir(parents=True, exist_ok=True)
+    (DOCS / f"pilot_d_{args.tag}.json").write_text(dumps(out), encoding="utf-8")
+    print(f"pilot: {len(out['cities'])} cities scored")
+    # This run's count rows replace the rows of the cities its pull covers (the cities with a
+    # cap in the pull's record; an all-cities run leaves the test cities to the test run).
+    # Rows of other cities stay. A city of this pull with no labeled item left, because the
+    # panel review took all its outlets, has nothing to count: its old row would describe a
+    # panel that no longer exists, so it goes and the city is named.
+    counts_file = DOCS / "pilot_d_counts.csv"
+    counts: dict = {}
+    if counts_file.exists():
+        with counts_file.open(encoding="utf-8", newline="") as fh:
+            counts = {r["city"]: r for r in csv.DictReader(fh)}
+    mine = {city for city in caps if args.tag == "test" or city not in TEST_CITIES}
+    gone = sorted(city for city in counts if city in mine and city not in count_rows)
+    if gone:
+        print(f"count rows removed, no labeled item left: {', '.join(gone)}")
+    counts = {city: row for city, row in counts.items() if city not in gone}
+    counts.update(count_rows)
+    tmp = counts_file.with_name(counts_file.name + ".part")
+    with tmp.open("w", encoding="utf-8", newline="") as fh:
+        w_ = csv.DictWriter(fh, fieldnames=pilot.COUNT_FIELDS, extrasaction="ignore")
+        w_.writeheader()
+        w_.writerows(counts[city] for city in sorted(counts))
+    tmp.replace(counts_file)
+    print(f"count checks: {len(count_rows)} cities")
+    merged: dict = {}
+    tallies: dict = {}
+    for f in sorted(DOCS.glob("pilot_d_*.json")):
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        merged.update(doc["cities"])
+        if "flags" in doc:
+            tallies[f.stem.removeprefix("pilot_d_")] = doc["flags"]
+    with counts_file.open(encoding="utf-8", newline="") as fh:
+        counts = {r["city"]: r for r in csv.DictReader(fh)}
+    (DOCS / "pilot_d_summary.md").write_text(
+        pilot.report(
+            merged,
+            counts,
+            flags=tallies,
+            min_outlets=g["min_outlets_every_month"],
+            min_median_items=g["min_median_items_per_month"],
+        ),
+        encoding="utf-8",
+    )
+
+
+def step_sync(args) -> None:
+    """Download work/news from the private bucket (or upload it with --push), checked
+    against its manifest. See ``store``."""
+    from . import store  # noqa: PLC0415
+
+    s = cfg()["store"]
+    keep = list(getattr(args, "keep_local", None) or [])
+    if getattr(args, "push", False):
+        got = store.push(s["bucket"], s["prefix"], WORK, keep_local=keep)
+    elif keep:
+        raise SystemExit("--keep-local goes with --push")
+    else:
+        got = store.pull(s["bucket"], s["prefix"], WORK)
+    print(dumps(got))
+
+
+def step_hold(args) -> None:
+    """Apply the panel review's exclusions to the committed files (``inputs/news``) without the
+    working files: the changed cities keep no score, so their news waits for ``news prune``,
+    ``news score`` and ``news build`` on the Mac (DECISIONS.md, News, 2026-12-12)."""
+    from . import publish  # noqa: PLC0415
+
+    excludes = {
+        city: {h for h, d in outs.items() if d.get("decision") == "exclude"}
+        for city, outs in panel_review(cfg()).items()
+    }
+    changed = publish.hold_inputs(publish.INPUTS, {k: v for k, v in excludes.items() if v})
+    print(f"held for rescoring: {', '.join(changed) or 'nothing'}")
 
 
 STEP_NAMES = [
@@ -901,6 +1363,7 @@ STEP_NAMES = [
     "publishers",
     "panels",
     "prune",
+    "hold",
     "extract",
     "estimate",
     "label",
@@ -910,6 +1373,21 @@ STEP_NAMES = [
     "code",
     "score",
     "build",
+    "pilot",
+    "sync",
+    "jev-select",
+    "jev-fetch",
+    "jev-estimate",
+    "jev-label",
+    "jev-report",
+    "jev-project",
+    "draw-size",
+    "panel-trial",
+    "panel-trial-report",
+    "jev-diagnose",
+    "jev-tune-estimate",
+    "jev-tune-label",
+    "jev-tune-report",
 ]
 
 
@@ -923,6 +1401,12 @@ def add_parser(sub) -> None:
     p.add_argument("--tag", default="test", help="test (three test cities) or all")
     p.add_argument("--role", default=None)
     p.add_argument("--approved-usd", type=float, default=None)
+    p.add_argument(
+        "--line",
+        default=None,
+        help="panel-trial: the spending line in the private bucket that every machine on this "
+        "approval shares (lower-case letters, digits, '-')",
+    )
     p.add_argument("--max-usd", type=float, default=10.0)
     p.add_argument(
         "--cap-usd",
@@ -932,6 +1416,19 @@ def add_parser(sub) -> None:
     )
     p.add_argument(
         "--retry-unreadable", action="store_true", help="fetch: read unreadable pages again"
+    )
+    p.add_argument(
+        "--push",
+        action="store_true",
+        help="sync: upload work/news to the private bucket (default: download it)",
+    )
+    p.add_argument(
+        "--keep-local",
+        nargs="+",
+        default=None,
+        metavar="PATH",
+        help="sync --push: for these files (paths inside work/news) the local copy replaces "
+        "the bucket's, though the bucket's copy changed too or the two have no shared history",
     )
     p.add_argument(
         "--workers",
@@ -948,6 +1445,7 @@ def main(args: argparse.Namespace) -> int:
         "discover": step_discover,
         "panels": step_panels,
         "prune": step_prune,
+        "hold": step_hold,
         "publishers": step_publishers,
         "extract": step_extract,
         "estimate": step_estimate,
@@ -958,7 +1456,21 @@ def main(args: argparse.Namespace) -> int:
         "code": step_code,
         "score": step_score,
         "build": publish.step_build,
+        "pilot": step_pilot,
     }
+    from .run_jev import STEPS as JEV_STEPS  # noqa: PLC0415
+
+    steps.update(JEV_STEPS)
+    from .run_spec import STEPS as SPEC_STEPS  # noqa: PLC0415
+
+    steps.update(SPEC_STEPS)
+    from .run_panel import STEPS as PANEL_STEPS  # noqa: PLC0415
+
+    steps.update(PANEL_STEPS)
+    from .run_jev_tune import STEPS as TUNE_STEPS  # noqa: PLC0415
+
+    steps.update(TUNE_STEPS)
+    steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
     return 0

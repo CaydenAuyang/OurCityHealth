@@ -23,7 +23,15 @@ import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
-from .models import Client, ModelError, RateLimited
+from .models import (
+    MAX_WAIT_S,
+    Client,
+    DailyLimit,
+    ModelError,
+    OutOfCredit,
+    RateLimited,
+    Refused,
+)
 
 LABELS = [
     "safety",
@@ -74,16 +82,46 @@ def parse_array(text: str) -> list:
     """The reply's JSON array of "n:label:tone" strings. A reply that gives the same
     entries one per line without the array (the labeler does this on some requests) is
     read line by line."""
+    try:
+        return _parse_array(text)
+    except RecursionError:
+        # Thousands of nested brackets: not a label array, and not a reason to end the run.
+        raise ValueError(f"no JSON array in reply: {text[:80]!r}") from None
+
+
+def _parse_array(text: str) -> list:
     a, b = text.find("["), text.rfind("]")
-    if a < 0 or b <= a:
-        lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
-        if lines:
-            return lines
-        raise ValueError("no JSON array in reply")
-    arr = json.loads(text[a : b + 1])
-    if not isinstance(arr, list):
-        raise ValueError("reply is not a list")
-    return arr
+    if a >= 0 and b > a:
+        try:
+            arr = json.loads(text[a : b + 1])
+            if isinstance(arr, list):
+                return arr
+        except ValueError:
+            pass
+        # A stray "[" before the real array (some replies carry one): take the first
+        # bracket that opens a JSON list of strings.
+        dec = json.JSONDecoder()
+        for m in re.finditer(r"\[", text):
+            try:
+                arr, _ = dec.raw_decode(text, m.start())
+            except ValueError:
+                continue
+            if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
+                return arr
+        # Junk between "[" and the first quoted item (e.g. '[ج\n  "1:...'): drop it and read
+        # the rest. The caller still checks the item numbers against the batch.
+        q = text.find('"', a)
+        if q > a:
+            try:
+                arr = json.loads("[" + text[q : b + 1])
+            except ValueError:
+                arr = None
+            if isinstance(arr, list) and arr and all(isinstance(x, str) for x in arr):
+                return arr
+    lines = [x.strip() for x in text.splitlines() if _LINE.match(x)]
+    if lines:
+        return lines
+    raise ValueError(f"no JSON array in reply: {text[:80]!r}")
 
 
 def parse_label(s: str) -> tuple[int, dict]:
@@ -101,6 +139,28 @@ def parse_validate(s: str) -> tuple[int, dict]:
 
 
 # -- the run ----------------------------------------------------------------------------------
+def drop_half_line(out: Path) -> bool:
+    """A run killed while writing can leave half a line at the end of ``out``. Cut it off, so
+    the file reads again and the next line is not glued to it. True when something was cut."""
+    if not out.exists() or out.stat().st_size == 0:
+        return False
+    with out.open("r+b") as fh:
+        pos = fh.seek(0, 2)
+        fh.seek(pos - 1)
+        if fh.read(1) == b"\n":
+            return False
+        while pos > 0:  # back to the last line end, a block at a time
+            step = min(65536, pos)
+            fh.seek(pos - step)
+            cut = fh.read(step).rfind(b"\n")
+            if cut >= 0:
+                fh.truncate(pos - step + cut + 1)
+                return True
+            pos -= step
+        fh.truncate(0)
+    return True
+
+
 def done_ids(out: Path) -> set[str]:
     if not out.exists():
         return set()
@@ -120,7 +180,7 @@ def run(
     max_usd: float,
     tag: Mapping[str, str],
     workers: int = 8,
-    max_attempts: int = 4,
+    max_attempts: int = 6,
     log: Callable[[str], None] = print,
 ) -> dict:
     """Label every item not already in ``out``. Returns a summary.
@@ -130,12 +190,15 @@ def run(
     is retried, then split, so one bad item cannot block the rest. The run stops before the
     model's cost passes ``max_usd``.
     """
+    if drop_half_line(out):
+        log(f"{out.name}: dropped a half-written last line; that item is coded again")
     have = done_ids(out)
     todo = [it for it in items if it["item_id"] not in have]
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     stats = {"labeled": 0, "failed": 0, "batches": 0}
     stop = threading.Event()
+    budget = threading.Event()  # the stop was the cost cap, not a limit or a refusal
 
     def write(rows: Iterable[dict]) -> None:
         with lock, out.open("a", encoding="utf-8") as fh:
@@ -146,6 +209,7 @@ def run(
         if stop.is_set():
             return
         if client.cost_usd() >= max_usd:
+            budget.set()
             stop.set()
             return
         text = "ITEMS\n" + "\n".join(fmt(i + 1, r) for i, r in enumerate(rows))
@@ -159,9 +223,33 @@ def run(
                     continue
                 if 1 <= n <= len(rows) and n not in got:
                     got[n] = fields
+        except OutOfCredit as e:
+            # No balance left: stop the whole run and say so, instead of retrying quietly.
+            if not stop.is_set():
+                log(f"stopped: out of credit ({str(e)[:120]})")
+            stats["stopped"] = "out of credit"
+            stop.set()
+            return
+        except Refused as e:
+            # A wrong key or model name fails every batch the same way: one request is enough.
+            if not stop.is_set():
+                log(f"stopped: request refused ({str(e)[:120]})")
+            stats["stopped"] = "request refused"
+            stop.set()
+            return
+        except DailyLimit as e:
+            # A per-day quota: nothing more can be coded until it resets. End the run.
+            if not stop.is_set():
+                log(f"stopped: daily limit ({str(e)[:120]})")
+            stats["stopped"] = "daily limit"
+            stats["retry_after_s"] = round(e.retry_after)
+            stop.set()
+            return
         except RateLimited as e:
-            client.sleep(e.retry_after + 1)
+            # Back off longer on each retry (overloads can last minutes), never more than
+            # MAX_WAIT_S at a time, and not at all once there is no try left to wait for.
             if attempt + 1 < max_attempts:
+                client.sleep(min(e.retry_after * (2 ** min(attempt, 4)), MAX_WAIT_S) + 1)
                 one(rows, attempt + 1)
             else:
                 with lock:
@@ -209,7 +297,7 @@ def run(
             "input_tokens": client.usage["input_tokens"],
             "output_tokens": client.usage["output_tokens"],
             "cost_usd": client.cost_usd(),
-            "stopped_at_budget": stop.is_set(),
+            "stopped_at_budget": budget.is_set(),
         }
     )
     return stats

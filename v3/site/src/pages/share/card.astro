@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <g data-card-lines></g>
         </svg>
       </div>
-      <p class="card__mast"><Mark /> <span>OurCityHealth</span></p>
+      <p class="card__mast"><Mark place="card" /> <span class="card__name">OurCityHealth</span></p>
       <p class="card__kicker" data-card-kicker></p>
       <p class="card__title display" data-card-title></p>
       <p class="card__sub" data-card-sub></p>
@@ -217,9 +217,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 26px;
-    font-weight: 600;
+    gap: 14px;
+  }
+  .card__mast :global(.ring) {
+    width: 44px;
+    height: 44px;
+  }
+  /* On the Earth the mark takes its night colours, as the front door's masthead does. */
+  .card--earth .card__mast {
+    --c-news: var(--night-news);
+    --c-search: var(--night-search);
+  }
+  .card--earth .card__mast :global(.ring__core) {
+    fill: var(--light-core);
+  }
+  /* The masthead's wordmark (shell.css), at the card's scale. */
+  .card__name {
+    font-family: 'OCH Wordmark', 'OCH display fallback', serif;
+    font-size: 36px;
+    font-weight: 430;
+    font-stretch: 72%;
+    line-height: 1;
+    letter-spacing: -0.003em;
   }
   .card__kicker {
     position: relative;
