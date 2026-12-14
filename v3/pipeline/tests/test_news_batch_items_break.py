@@ -567,3 +567,28 @@ def test_an_error_reply_that_repeats_the_request_does_not_put_the_key_in_the_err
             else:
                 B.collect_items(cfg=c, work=tmp_path, send=api, key=KEY)
     assert KEY not in str(e.value) and "key removed" in str(e.value)
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "https://user@api.example.test/r",
+        "https://x%2f@api.example.test/r",
+        "https://evil.test\\@api.example.test/r",
+        "https://api.example.test/r\n",
+        "https://api.example.test:x/r",
+        "https://[api.example.test/r",
+    ],
+)
+def test_a_redirect_that_is_not_plainly_to_the_same_host_is_not_followed(location):
+    """The redirect check read the new address with one reader and the request is sent by
+    another. It now holds a redirect to the rule a results address is held to: an address
+    with a name before an "@", a backslash or a line break is not followed, and one that
+    cannot be read is not followed either (it raised from inside the request)."""
+    import urllib.request
+
+    h = B._SameHostRedirect()
+    req = urllib.request.Request(
+        "https://api.example.test/v1/batches", headers={"x-api-key": KEY}, method="GET"
+    )
+    assert h.redirect_request(req, None, 302, "Found", {}, location) is None
