@@ -701,6 +701,27 @@ def step_jev_check_freeze(args) -> None:
             f"news_spec.yml sets aside {stray[0]!r}, which is not a group of the frozen line. "
             "Nothing frozen."
         )
+    # The second ask's file may hold a page only where the rule allows a second ask: for an
+    # article of a group asked twice, and never for one a site's robots.txt refused on the
+    # first ask. The fetch keeps to both; a file from another run, or one changed by hand,
+    # would otherwise go into a sample here (break pass, 2026-12-14).
+    group_of = {r["item_id"]: g for g, line in lines.items() for r in line if r["item_id"]}
+    for i in _rows_of(PAGES_AGAIN):
+        g = group_of.get(i)
+        if g is None:
+            continue  # not an article of any line: it cannot be sampled
+        if g not in again:
+            raise SystemExit(
+                f"pages_again.jsonl holds a page for an article of {g}, which was not asked "
+                "for a second time. Only a group whose line ran out is (DECISIONS.md, "
+                '"Two lines ran out on the Mac"). Nothing frozen.'
+            )
+        if first.get(i) == _REFUSED:
+            raise SystemExit(
+                f"pages_again.jsonl holds a page for an article of {g} that its site's "
+                "robots.txt refused on the first ask. Such a page is not asked for again. "
+                "Nothing frozen."
+            )
     words = f["jev"]["words"]
     rows, groups, open_, waits, aside = [], {}, [], False, {}
     for g, line in lines.items():
