@@ -235,8 +235,19 @@ Since Sunday afternoon (13 December) every round the Mac pushed to `claude/searc
 - **The moment's form is enforced.** Moments are compared as text. A staging point written as a date alone, or unquoted so that YAML reads a date, would not fail: it would quietly read too few downloads. Any other form than `2026-12-12T18:05:55Z` stops the build.
 - Pull progress (`search status`) and the Mac's `due_jobs.py` count every download, so the loop is not affected.
 
+Changed by the break and security pass (same day, a thread that did none of the build):
+
+- **A staging point later than every download is a fault.** The first version kept such a point and reported "no newer download". That is the one wrong point that fails quietly: the files build the same today, and every later round changes the build again. It also had a worse side: run in a folder that lacked staged downloads, `search stage` rebuilt from the fewer downloads and deleted staged files. `search stage` now stops, and `raw_problems` reports it for the repository's own folder, so the check of each round catches it. Reason: `search stage` only ever sets the point to a download's moment, so a sound point always has a download at or after it.
+- **A manifest path has one spelling.** `job/file.csv`, nothing else. A second row reaching the same file as `job/./file.csv`, `job//file.csv`, through `..` or through a link passed every check and the build averaged one download as two pulls. The check reports any other spelling, and the build itself now refuses to open a path that is not plain and inside the raw folder (before, only the check looked).
+- **The form of a moment is ASCII digits.** `\d` also matched the digits of other scripts, which sort after every real moment, so such a point read every download.
+- **An empty `staged_through:` line stops the build.** It was read as "no line", which means read everything.
+- **`search stage` reads its rewrite back.** YAML takes the last of two keys of the same name. With a second `staged_through` in a form the rewrite did not see, it moved one line and the build read the other. It now stops unless the line it moves is the line the build reads.
+- A folder of downloads with no manifest is reported, and a fault's line number is the file's own (it was off after a blank line).
+
 Still open:
 
+- The point is written before the staged files. If a write fails in between (a full disk), the folder is half old until `search stage` or `search build` is run again; the check fails until then. A test covers the rerun.
+- Two byte-identical downloads of one job under two names count as two pulls. None of the 2,371 downloads is a copy of another. No rule was added: two honest pulls of a quiet term can be identical, and a rule would turn the pulls branch red for it.
 - The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
 - The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
 

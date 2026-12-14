@@ -63,7 +63,8 @@ changes nothing until it is staged:
 1. Bring the downloads in (merge `claude/search-pulls`).
 2. `python -m och_pipeline search stage` checks the raw folder, moves the staging point to the
    newest download and rebuilds `staged/search/`. If a download is at fault it stops and
-   changes nothing. The point never moves back.
+   changes nothing. The point never moves back: if it is later than every download in the
+   folder, the line is wrong or staged downloads are missing, and the step stops.
 3. `python -m och_pipeline build` rebuilds `v3/data/` (Hong Kong's and New York's one-set
    requests are read by this step, up to the same point).
 
@@ -72,8 +73,9 @@ changes nothing until it is staged:
 every download, staged or not. On the pulls branch, where the build no longer reads a new
 download, each round is checked by `raw_problems` instead (the test
 `test_the_raw_folder_is_sound`): a row marked ok must name a file that is there, matches its
-hash and reads as its job's request, a job's downloads all name one area, and no file is in the
-folder without a row.
+hash and reads as its job's request, its path is written the one plain way (`job/file.csv`), a
+job's downloads all name one area, no file is in the folder without a row, and the staging
+point is not later than the newest download.
 
 ### Each set's own index
 

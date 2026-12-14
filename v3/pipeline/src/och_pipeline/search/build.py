@@ -60,7 +60,8 @@ def read_manifest(raw_dir: Path) -> list[dict]:
         return [r for r in csv.DictReader(fh) if r["status"] == "ok"]
 
 
-_MOMENT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+# [0-9], not \d: \d also matches the digits of other scripts, which sort after every ASCII moment.
+_MOMENT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 
 
 def moment(value: object, what: str) -> str:
@@ -81,10 +82,27 @@ def moment(value: object, what: str) -> str:
 def staged_through() -> str | None:
     """The staging point: the build reads the repository's downloads retrieved up to it.
 
-    None (no line in pulls.yml) means every download is read.
+    None (no line in pulls.yml) means every download is read. A line with nothing after it is
+    not that: it is a point in no form at all, and stops the build like any other.
     """
-    value = config.pulls().get("staged_through")
-    return None if value is None else moment(value, "staged_through in config/search/pulls.yml")
+    cfg = config.pulls()
+    if "staged_through" not in cfg:
+        return None
+    return moment(cfg["staged_through"], "staged_through in config/search/pulls.yml")
+
+
+def plain_path(raw_dir: Path, rel: str) -> str | None:
+    """The one plain spelling of a manifest path (``job/file.csv``), or None when the path
+    leaves the raw folder.
+
+    A row's path must equal this. Any other spelling (``./``, ``..``, a doubled or trailing
+    slash, a link) can list one file twice or name a file somewhere else.
+    """
+    root = raw_dir.resolve()
+    target = (raw_dir / rel).resolve()
+    if not rel or target == root or not target.is_relative_to(root):
+        return None
+    return target.relative_to(root).as_posix()
 
 
 def load_pulls(job: dict, raw_dir: Path, through: str | None = None) -> list[Pull]:
@@ -99,6 +117,11 @@ def load_pulls(job: dict, raw_dir: Path, through: str | None = None) -> list[Pul
             and moment(row["retrieved_utc"], f"{row['path']}: retrieved_utc") > through
         ):
             continue
+        if plain_path(raw_dir, row["path"]) != row["path"]:
+            raise ValueError(
+                f"manifest.csv: path {row['path']!r} of job {job['id']} is not a plain path "
+                "inside the raw folder"
+            )
         text = (raw_dir / row["path"]).read_text(encoding="utf-8")
         out.append(
             Pull(
@@ -294,8 +317,9 @@ def build_all(raw_dir: Path | None = None, through: str | None = None) -> dict[s
     """
     if raw_dir is None:
         raw_dir = config.RAW_DIR
-        through = through or staged_through()
-    elif through is not None:
+        if through is None:
+            through = staged_through()
+    if through is not None:
         moment(through, "through")
     plan = P.build_plan()
     jobs = {j["id"]: j for j in plan["jobs"]}
@@ -328,23 +352,26 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     The Mac's branch of downloads is checked with this on every round, because the build no
     longer reads a download before it is staged. A row marked ok must name a file that is
     there, whose bytes match the row's hash and which reads as its job's request for one area;
+    its path is written the one plain way, so no file is listed twice under two spellings;
     every row carries a moment the staging point can be compared with; a job's downloads all
-    name the same area; and no file sits in the folder without a row.
+    name the same area; and no file sits in the folder without a row. For the repository's own
+    folder the staging point is checked too: it is never later than the newest download.
     """
+    own = raw_dir is None
     raw_dir = raw_dir or config.RAW_DIR
     path = raw_dir / "manifest.csv"
-    if not path.exists():
-        return []
     jobs = {j["id"]: j for j in P.build_plan()["jobs"]}
     problems: list[str] = []
     listed: set[str] = set()
     labels: dict[str, set[str]] = {}
-    with path.open(encoding="utf-8", newline="") as fh:
-        reader = csv.DictReader(fh)
-        if reader.fieldnames != MANIFEST_FIELDS:
-            return [f"manifest.csv: columns are {reader.fieldnames}, not {MANIFEST_FIELDS}"]
-        rows = list(reader)
-    for n, row in enumerate(rows, start=2):
+    rows: list[tuple[int, dict]] = []
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            if reader.fieldnames != MANIFEST_FIELDS:
+                return [f"manifest.csv: columns are {reader.fieldnames}, not {MANIFEST_FIELDS}"]
+            rows = [(reader.line_num, row) for row in reader]
+    for n, row in rows:
         where = f"manifest.csv line {n}"
         if None in row or None in row.values():
             problems.append(f"{where}: not {len(MANIFEST_FIELDS)} columns")
@@ -359,10 +386,14 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
         if row["status"] != "ok":
             continue
         rel = row["path"]
-        target = (raw_dir / rel).resolve()
-        if not rel or not target.is_relative_to(raw_dir.resolve()):
+        plain = plain_path(raw_dir, rel)
+        if plain is None:
             problems.append(f"{where}: path {rel!r} is not a file inside the raw folder")
             continue
+        if plain != rel:
+            problems.append(f"{where}: path {rel!r} must be written as {plain!r}")
+            continue
+        target = raw_dir / rel
         if rel in listed:
             problems.append(f"{where}: {rel} is listed twice")
             continue
@@ -389,7 +420,30 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     on_disk = {p.relative_to(raw_dir).as_posix() for p in raw_dir.rglob("*") if p.is_file()}
     for rel in sorted(on_disk - listed - {"manifest.csv"}):
         problems.append(f"{rel}: in the raw folder but not marked ok in manifest.csv")
+    if own:
+        problems += point_problems(raw_dir)
     return problems
+
+
+def point_problems(raw_dir: Path | None = None) -> list[str]:
+    """What is wrong with the staging point, given the downloads in the folder.
+
+    ``search stage`` sets the point to a download's moment and never moves it back, so a sound
+    point is never later than the newest download. One that is (a slip in the year, a merge
+    that kept the wrong line, a folder that lacks staged downloads) builds the same files
+    today, and then every later round changes the build again.
+    """
+    try:
+        through = staged_through()
+        newest = newest_download(raw_dir)
+    except ValueError as e:
+        return [str(e)]
+    if through is None or newest is None or through <= newest:
+        return []
+    return [
+        f"staged_through in config/search/pulls.yml is {through}, later than the newest "
+        f"download ({newest})"
+    ]
 
 
 def newest_download(raw_dir: Path | None = None) -> str | None:

@@ -6,6 +6,8 @@ import os
 import re
 from pathlib import Path
 
+import yaml
+
 from . import areas as A
 from . import build as B
 from . import config
@@ -40,7 +42,13 @@ def stage() -> str:
 
     The raw folder is checked first and the new files are built before anything is written, so
     a fault in a download leaves the point and the staged files as they were. The point never
-    moves back. Returns the staging point.
+    moves back: one that is later than every download in the folder is a fault (the line is
+    wrong, or staged downloads are missing), and nothing is rebuilt from it. The rewritten
+    pulls.yml is read back before it replaces the old one, so the line that moved is the line
+    the build reads. Returns the staging point.
+
+    The point is written before the staged files. If a write fails after it, run the step
+    again (or ``search build``): both finish the folder from the point as written.
     """
     problems = B.raw_problems()
     if problems:
@@ -60,11 +68,19 @@ def stage() -> str:
             f"it holds {len(found)}"
         )
     current = B.staged_through()
-    point = max(newest, current) if current else newest
+    if found[0] != current:
+        raise ValueError(
+            f"{pulls_file.name}: the staged_through line says {found[0]!r} but the build reads "
+            f"{current!r}; keep one staged_through line"
+        )
+    point = B.moment(max(newest, current), "the staging point")
+    new_text = _POINT.sub(f'staged_through: "{point}"', text)
+    if yaml.safe_load(new_text).get("staged_through") != point:
+        raise ValueError(f"{pulls_file.name}: rewriting the staged_through line would not move it")
     texts = B.build_all(through=point)
     fresh = pulls_file.with_name(f"{pulls_file.name}.{os.getpid()}.part")
     try:
-        fresh.write_text(_POINT.sub(f'staged_through: "{point}"', text), encoding="utf-8")
+        fresh.write_text(new_text, encoding="utf-8")
         os.replace(fresh, pulls_file)
     finally:
         fresh.unlink(missing_ok=True)
