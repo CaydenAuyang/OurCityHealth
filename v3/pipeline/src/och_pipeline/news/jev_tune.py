@@ -408,3 +408,98 @@ def best_run(
         return (n, table[name]["agreement"] or 0, order)
 
     return max(runs, key=key)
+
+
+# -- step 4: pricing a check with active sampling ----------------------------------------------
+BANDS = (0.5, 0.7, 0.8, 0.9)  # top-probability band edges: [0,.5) [.5,.7) [.7,.8) [.8,.9) [.9,1]
+UNIFORM_SHARE = 0.2
+
+
+def band(p: float | None) -> int:
+    """The top-probability band of an answer (an answer with no probability is the lowest)."""
+    if p is None:
+        return 0
+    return sum(p >= e for e in BANDS)
+
+
+def band_error_rates(rs: Sequence[Mapping], run: str) -> list[float]:
+    """Jev's chance of disagreeing with the reference in each band. A band with no items
+    takes the overall rate."""
+    n = [0] * (len(BANDS) + 1)
+    wrong = [0] * (len(BANDS) + 1)
+    for r in rs:
+        b = band(r[f"{run}_p"])
+        n[b] += 1
+        wrong[b] += r[run] != r["ref"]
+    overall = sum(wrong) / sum(n) if sum(n) else 0.0
+    return [wrong[i] / n[i] if n[i] else overall for i in range(len(n))]
+
+
+def density(
+    scores: Sequence[float], weights: Sequence[float], uniform_share: float = UNIFORM_SHARE
+) -> list[float]:
+    """Each item's chance of being drawn relative to a random draw: (1 - u) x s_i / mean(s) +
+    u, the mean taken with ``weights``. A group has thousands of items and draws a few
+    hundred, so chances are far from 1 and no cap is needed (DECISIONS.md, step 4 rule)."""
+    tw = sum(weights)
+    mean_s = sum(w * s for w, s in zip(weights, scores, strict=True)) / tw if tw else 0.0
+    return [(1 - uniform_share) * (s / mean_s if mean_s else 1.0) + uniform_share for s in scores]
+
+
+def active_size(
+    rs: Sequence[Mapping],
+    run: str,
+    rates: Sequence[float],
+    weights: Sequence[float],
+    *,
+    random_n: int,
+    issues: Sequence[str] = ISSUES,
+) -> dict:
+    """For one group: the expected sample size at which every published issue's corrected
+    share is as tight as with ``random_n`` items drawn at random. With drawing density q_i,
+    the variance of the correction is E[e^2 / q] / n against E[e^2] / n for a random draw, e
+    being the reference's indicator minus Jev's. The rows, raked to the pool by ``weights``,
+    stand in for the group's items, and their reference for the panel's."""
+    if not rs:
+        return {"items": 0, "active_n": None}
+    s = [math.sqrt(rates[band(r[f"{run}_p"])]) for r in rs]
+    q = density(s, weights)
+    tw = sum(weights)
+    per = {}
+    for k in issues:
+        e2 = [(float(r["ref"] == k) - float(r[run] == k)) ** 2 for r in rs]
+        plain = sum(w * x for w, x in zip(weights, e2, strict=True)) / tw
+        if plain == 0:
+            continue
+        active = sum(w * x / qi for w, x, qi in zip(weights, e2, q, strict=True)) / tw
+        per[k] = round(active / plain, 4)
+    ratio = max(per.values()) if per else 1.0
+    split = [len({r.get(f"{c}_category") for c in CODERS}) > 1 for r in rs]
+    base = sum(w for w, x in zip(weights, split, strict=True) if x) / tw
+    drawn = sum(w * qi for w, qi, x in zip(weights, q, split, strict=True) if x) / tw
+    return {
+        "items": len(rs),
+        "variance_ratio_by_issue": per,
+        "worst_issue": max(per, key=per.get) if per else None,
+        "active_n": math.ceil(random_n * ratio),
+        "coders_split_share_random": round(base, 4),
+        "coders_split_ratio_active": round(drawn / base, 4) if base else 1.0,
+    }
+
+
+def group_cost_usd(n: float, differ: float, cost: Mapping[str, float]) -> dict:
+    """The panel for one group at the batch price: the first two readers on every item; the
+    third on items where they differ, and on an audit of the rest (``audit_share``) topped
+    up to ``audit_min`` items it reads."""
+    differ = min(1.0, max(0.0, differ))
+    triggered = n * differ
+    rest = n - triggered
+    audit = min(rest, max(cost["audit_share"] * rest, cost["audit_min"] - triggered))
+    audit = max(0.0, audit)
+    first_two = n * (cost["first_usd"] + cost["second_usd"])
+    third = triggered * cost["third_hard_usd"] + audit * cost["third_easy_usd"]
+    return {
+        "items": round(n, 1),
+        "third_reads": round(triggered + audit, 1),
+        "usd": first_two + third,
+    }

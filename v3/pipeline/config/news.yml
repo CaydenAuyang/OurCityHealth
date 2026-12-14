@@ -188,6 +188,19 @@ jev_tuning:
   arms:
     T1: {words: 1000}
     T3: {words: 300}
+  # Step 4: pricing a check with active sampling (DECISIONS.md, step 4 rule). Costs per item
+  # at the batch price from the panel trial (2026-12-13): the first two readers on every item,
+  # the third on items where they differ (hard) and on audit items (easy); audit 10% of the
+  # rest, topped up to 50 third reads per group. The random quote is 150 items a group.
+  price:
+    random_n: 150
+    differ: [0.10, 0.25, 0.50]
+    first_usd: 0.0146
+    second_usd: 0.0080
+    third_hard_usd: 0.150
+    third_easy_usd: 0.055
+    audit_share: 0.10
+    audit_min: 50
   rules:
     - "Label the main problem of the article as a whole, not every topic it mentions."
     - "A government decision, plan, budget line or failure about one named problem goes to that problem, not to government conduct."
