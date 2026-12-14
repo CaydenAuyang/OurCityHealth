@@ -22,6 +22,8 @@ from och_pipeline.refresh import runner
 SCRIPT = runner.V3 / "site" / "tools" / "install-browser.sh"
 WORKFLOWS = runner.V3.parent / ".github" / "workflows"
 CALL = "bash tools/install-browser.sh"
+# What the script runs: the project's own Playwright, never one fetched for the occasion.
+INSTALL = "npx playwright install --with-deps chromium"
 
 MS_LIST = (
     "deb [arch=amd64,arm64,armhf signed-by=/usr/share/keyrings/microsoft-prod.gpg] "
@@ -46,8 +48,16 @@ def _stub(path: Path, body: str) -> None:
 
 @pytest.fixture
 def box(tmp_path):
-    """A sources folder, and stand-ins on PATH: ``npx`` fails its first $FAILS calls, ``sudo`` runs
-    what it is given. Both write what they were asked to a log."""
+    """A made-up site folder holding a copy of the script and a Playwright of its own, a sources
+    folder, and stand-ins on PATH: ``npx`` fails its first $FAILS calls, ``sudo`` runs what it is
+    given. All write what they were asked to a log. The runner is GitHub's own unless a test says
+    otherwise."""
+    site = tmp_path / "site"
+    (site / "tools").mkdir(parents=True)
+    script = site / "tools" / "install-browser.sh"
+    shutil.copy(SCRIPT, script)
+    (site / "node_modules" / ".bin").mkdir(parents=True)
+    _stub(site / "node_modules" / ".bin" / "playwright", "exit 0\n")
     sources = tmp_path / "sources.list.d"
     sources.mkdir()
     (sources / "microsoft-prod.list").write_text(MS_LIST)
@@ -59,6 +69,7 @@ def box(tmp_path):
     _stub(
         bin_ / "npx",
         f'echo "npx $*" >> "{log}"\n'
+        f'echo "folder at install: $PWD" >> "{log}"\n'
         f'echo "sources at install: $(ls "{sources}" 2>/dev/null | tr "\\n" " ")" >> "{log}"\n'
         f'n=$(grep -c "^npx " "{log}")\n'
         '[ "$n" -gt "${FAILS:-0}" ]\n',
@@ -66,22 +77,31 @@ def box(tmp_path):
     _stub(bin_ / "sudo", f'echo "sudo $*" >> "{log}"\n[ "$1" = "-n" ] && shift\nexec "$@"\n')
     _stub(bin_ / "sleep", f'echo "sleep $*" >> "{log}"\n')
 
-    def run(**env):
+    def run(cwd=None, **env):
         full = {
             "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
             "HOME": str(tmp_path),
             "OCH_APT_SOURCES_DIR": str(sources),
             "GITHUB_ACTIONS": "true",
+            "RUNNER_ENVIRONMENT": "github-hosted",
             **env,
         }
         full = {k: v for k, v in full.items() if v is not None}
+        log.unlink(missing_ok=True)  # each run's calls on their own
         done = subprocess.run(
-            ["bash", str(SCRIPT)], env=full, capture_output=True, text=True, timeout=60, check=False
+            ["bash", str(script)],
+            env=full,
+            cwd=cwd or site,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
         )
         calls = log.read_text().splitlines() if log.exists() else []
         return done, calls
 
     run.sources = sources
+    run.site = site
     return run
 
 
@@ -96,7 +116,7 @@ def test_on_a_runner_the_refusing_servers_sources_go_and_the_rest_stay(box):
     assert (box.sources / "ubuntu.sources").read_text() == UBUNTU
     # the sources go before the install starts, and the install is the usual one
     installs = [c for c in calls if c.startswith("npx ")]
-    assert installs == ["npx playwright install --with-deps chromium"]
+    assert installs == [INSTALL]
     assert "sources at install: ubuntu.sources " in calls
     assert "set aside" in done.stdout and "microsoft-prod.list" in done.stdout
 
@@ -167,9 +187,7 @@ def test_no_sources_folder_is_not_an_error(box):
     shutil.rmtree(box.sources)
     done, calls = box()
     assert done.returncode == 0, done.stderr
-    assert [c for c in calls if c.startswith("npx ")] == [
-        "npx playwright install --with-deps chromium"
-    ]
+    assert [c for c in calls if c.startswith("npx ")] == [INSTALL]
 
 
 def test_a_source_that_cannot_be_removed_does_not_stop_the_install(box, tmp_path):
@@ -180,17 +198,13 @@ def test_a_source_that_cannot_be_removed_does_not_stop_the_install(box, tmp_path
     done, calls = box()
     assert done.returncode == 0, done.stderr
     assert "could not remove" in done.stderr
-    assert [c for c in calls if c.startswith("npx ")] == [
-        "npx playwright install --with-deps chromium"
-    ]
+    assert [c for c in calls if c.startswith("npx ")] == [INSTALL]
 
 
 def test_a_failed_install_is_tried_again_and_the_pause_grows(box):
     done, calls = box(FAILS="2", OCH_INSTALL_WAIT="7")
     assert done.returncode == 0, done.stderr
-    assert [c for c in calls if c.startswith("npx ")] == [
-        "npx playwright install --with-deps chromium"
-    ] * 3
+    assert [c for c in calls if c.startswith("npx ")] == [INSTALL] * 3
     assert [c for c in calls if c.startswith("sleep ")] == ["sleep 7", "sleep 14"]
 
 
@@ -206,6 +220,98 @@ def test_a_pause_that_is_not_a_number_is_refused_before_anything_runs(box):
         done, calls = box(OCH_INSTALL_WAIT=bad)
         assert done.returncode == 2, bad
         assert calls == [], bad
+    assert _names(box.sources) == ["azure-cli.sources", "microsoft-prod.list", "ubuntu.sources"]
+
+
+# --- Found by the break and security pass (2026-12-14) ---
+
+
+def test_only_a_runner_of_githubs_own_has_its_sources_removed(box):
+    """GITHUB_ACTIONS is also true on a self-hosted runner, a machine that is kept after the job."""
+    for where in ("self-hosted", None, "", "GitHub-Hosted"):
+        done, calls = box(RUNNER_ENVIRONMENT=where)
+        assert done.returncode == 0, done.stderr
+        assert _names(box.sources) == [
+            "azure-cli.sources",
+            "microsoft-prod.list",
+            "ubuntu.sources",
+        ], where
+        assert not [c for c in calls if "rm" in c.split()], where
+        assert "no package source touched" in done.stderr, where
+        assert [c for c in calls if c.startswith("npx ")] == [INSTALL], where
+
+
+def test_a_file_with_a_source_that_is_not_a_web_address_is_left_alone(box):
+    """A disc source has no "://", and its file went with the rest."""
+    mixed = "deb cdrom:[Ubuntu 24.04 LTS _Noble_]/ noble main\n" + MS_LIST
+    (box.sources / "disc.list").write_text(mixed)
+    done, _ = box()
+    assert done.returncode == 0, done.stderr
+    assert (box.sources / "disc.list").read_text() == mixed
+    assert "left" in done.stderr and "disc.list" in done.stderr
+    assert not (box.sources / "microsoft-prod.list").exists()
+
+
+def test_a_pause_that_bash_would_misread_or_that_never_ends_is_refused(box):
+    """ "08" stopped the script at the first retry, "010" waited 8 s, and a number past 64 bits
+    wrapped round to a pause of centuries."""
+    for bad in ("08", "09", "010", "00", "301", "9999", "99999999999999999999"):
+        done, calls = box(FAILS="1", OCH_INSTALL_WAIT=bad)
+        assert done.returncode == 2, bad
+        assert calls == [], bad
+        assert "OCH_INSTALL_WAIT" in done.stderr, bad
+    assert _names(box.sources) == ["azure-cli.sources", "microsoft-prod.list", "ubuntu.sources"]
+    for good, pauses in (("0", ["sleep 0", "sleep 0"]), ("300", ["sleep 300", "sleep 600"])):
+        done, calls = box(FAILS="2", OCH_INSTALL_WAIT=good)
+        assert done.returncode == 0, done.stderr
+        assert [c for c in calls if c.startswith("sleep ")] == pauses
+
+
+def test_the_sources_folder_must_be_a_full_path(box, tmp_path):
+    """A folder named like an option of ``find`` ("-delete") emptied the folder it was run in."""
+    work = tmp_path / "work"
+    (work / "-delete").mkdir(parents=True)
+    (work / "-delete" / "microsoft-prod.list").write_text(MS_LIST)
+    (work / "rel").mkdir()
+    (work / "rel" / "microsoft-prod.list").write_text(MS_LIST)
+    (work / "keep.txt").write_text("kept")
+    for bad in ("-delete", "rel", "./rel", "~/x"):
+        done, calls = box(cwd=work, OCH_APT_SOURCES_DIR=bad)
+        assert done.returncode == 2, bad
+        assert calls == [], bad
+        assert "OCH_APT_SOURCES_DIR" in done.stderr, bad
+    assert sorted(p.name for p in work.rglob("*")) == [
+        "-delete",
+        "keep.txt",
+        "microsoft-prod.list",
+        "microsoft-prod.list",
+        "rel",
+    ]
+
+
+def test_the_install_runs_in_the_site_folder_whatever_folder_it_is_called_from(box, tmp_path):
+    """Called from another folder, npx found no Playwright there and would fetch the newest one."""
+    done, calls = box(cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert f"folder at install: {box.site}" in calls
+
+
+def test_only_the_projects_own_playwright_is_run(box):
+    """Without ``--no``, npx on a runner fetches and runs whatever version is newest when the
+    project has none installed (npm's rule when no one is there to ask)."""
+    done, calls = box()
+    assert done.returncode == 0, done.stderr
+    assert [c for c in calls if c.startswith("npx ")] == [
+        "npx --no -- playwright install --with-deps chromium"
+    ]
+
+
+def test_before_npm_ci_nothing_is_installed_and_no_source_is_touched(box):
+    shutil.rmtree(box.site / "node_modules")
+    done, calls = box()
+    assert done.returncode == 2
+    assert calls == []
+    assert "npm ci" in done.stderr
     assert _names(box.sources) == ["azure-cli.sources", "microsoft-prod.list", "ubuntu.sources"]
 
 
