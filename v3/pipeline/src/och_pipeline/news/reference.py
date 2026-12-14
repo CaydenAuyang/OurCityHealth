@@ -140,22 +140,42 @@ def cohen_kappa(
     return (po - pe) / (1 - pe), n
 
 
-def krippendorff_alpha(units: Iterable[Sequence]) -> float | None:
+def krippendorff_alpha(
+    units: Iterable[Sequence], weights: Sequence[float] | None = None
+) -> float | None:
     """Krippendorff's alpha for nominal data (Krippendorff 2011, coincidence matrix). Each unit
     is the answers of every rater; missing answers are left out, units with fewer than two
-    answers do not count. None when there is no variation to judge."""
-    o: Counter = Counter()
-    for unit in units:
+    answers do not count. None when there is no variation to judge.
+
+    ``weights`` (one per unit) weight each unit's pairs in the coincidence matrix, for a sample
+    whose items were drawn with unequal chances (the tie-break design) or weighted to a pool.
+    They are scaled to average 1 over the units that count, so equal weights give the
+    unweighted alpha exactly and the small-sample term (n - 1) keeps its meaning; a unit of
+    weight 0 is left out like a unit with one answer."""
+    units = list(units)
+    if weights is not None and len(weights) != len(units):
+        raise ValueError("one weight per unit")
+    w_in = [1.0] * len(units) if weights is None else [float(x) for x in weights]
+    if any(not math.isfinite(x) or x < 0 for x in w_in):
+        raise ValueError("a weight is negative or not a number")
+    kept = []
+    for unit, wu in zip(units, w_in, strict=True):
         vals = [v for v in unit if _given(v)]
+        if len(vals) >= 2 and wu > 0:  # a unit of weight 0 is not in the sample
+            kept.append((vals, wu))
+    tot = sum(wu for _, wu in kept)
+    if not kept or tot <= 0:
+        return None
+    scale = len(kept) / tot
+    o: Counter = Counter()
+    for vals, wu in kept:
         m = len(vals)
-        if m < 2:
-            continue
         cu = Counter(vals)
         for c, nc in cu.items():
             for k, nk in cu.items():
                 pairs = nc * (nk - 1) if c == k else nc * nk
                 if pairs:
-                    o[(c, k)] += pairs / (m - 1)
+                    o[(c, k)] += wu * scale * pairs / (m - 1)
     n_c: Counter = Counter()
     for (c, _k), v in o.items():
         n_c[c] += v
@@ -183,7 +203,8 @@ def panel_agreement(
     """Pairwise Cohen's kappa for every pair of panel models, and Krippendorff's alpha over
     all three, on one field over ``items`` (default: every item; an item listed twice counts
     once). ``weights`` (item -> weight) weight each pair's kappa to the city's pool, as
-    ``news_spec.yml`` reference.min_pair_kappa asks; alpha is reported unweighted."""
+    ``news_spec.yml`` reference.min_pair_kappa asks, and alpha the same way. When every model
+    read every item; under the tie-break design use ``tiebreak.agreement``."""
     ids = sorted(set(panel if items is None else items), key=str)
     w = None if weights is None else _item_weights(weights, ids)
     pairs = {}
@@ -195,7 +216,7 @@ def panel_agreement(
                 w,
             )
             pairs[f"{r1}|{r2}"] = {"kappa": k, "items": n}
-    alpha = krippendorff_alpha([[_answer(panel, it, r, field) for r in roles] for it in ids])
+    alpha = krippendorff_alpha([[_answer(panel, it, r, field) for r in roles] for it in ids], w)
     return {"field": field, "items": len(ids), "pairs": pairs, "alpha": alpha}
 
 

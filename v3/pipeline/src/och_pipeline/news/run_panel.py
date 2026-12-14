@@ -1,19 +1,24 @@
 """Steps for the reference panel's trial (news method spec D; DECISIONS.md, News method spec,
 "Panel trial at High and Extra", written before any panel answer existed).
 
-``news panel-trial --approved-usd N``: each panel model (models.yml ``ref_a``, ``ref_b``,
-``ref_c``) reads the same trial items once at each effort in news_spec.yml ``trial.efforts``.
+``news panel-trial --approved-usd N --line NAME``: each panel model (models.yml ``ref_a``,
+``ref_b``, ``ref_c``) reads the same trial items once at each effort in news_spec.yml
+``trial.efforts``.
 Items: ``trial.items_per_city`` coded items a pilot city, drawn with a fixed seed from those
 whose full text the Jev pilot could read (``work/news/jev/items_B.jsonl`` and
-``pages_full.jsonl``, pulled from the private bucket). Spend: one line for the whole trial,
-the smaller of ``--approved-usd`` and ``trial.max_usd``, read back from what earlier runs
-stored before anything is sent. Each request holds its worst case against the line while it
-is in flight, and is booked at that worst case in ``trial_spend.jsonl`` before it is sent; the
-booking is settled to what the request cost once its outcome is stored, so a run that dies
-with requests in flight leaves them counted at their worst case. A run that stops can be
-started again: items already answered, or failed at a cost, are not asked again; a failure
-that cost nothing (a refused request, a rate limit) is. The line counts runs in this folder
-only: a second machine running other roles needs its own share of the approved amount.
+``pages_full.jsonl``, pulled from the private bucket). Spend: one line, the smaller of
+``--approved-usd`` and ``trial.max_usd``, kept in the private bucket under ``--line`` and
+shared by every machine that runs with that name (``ledger``), so the cap counts spend on all
+of them. A run leases blocks of the line and books each request against its lease at its worst
+case in ``trial_spend.jsonl`` before it is sent; the booking is settled to what the request
+cost once its outcome is stored, so a run that dies with requests in flight leaves them
+counted at their worst case. When a run ends it writes what it spent, which gives the rest of
+its lease back; a lease left open by a run that died stays counted at its whole block (the
+next run on the same folder marks it closed at that block). A run stopped halfway (Ctrl-C, an
+error) sends no request that had not started. A run that stops can be started again: items already
+answered, or failed at a cost, are not asked again; a failure that cost nothing (a refused
+request, a rate limit) is. Spend from runs that used no line (before 2026-12-14) is on no
+line: a line starts at zero.
 Answers and failures go to ``work/news/panel/`` (git-ignored); they hold labels, token counts
 and failure reasons, never article or reply text. ``trial_items.jsonl`` there holds the
 articles sent.
@@ -38,6 +43,7 @@ from collections import Counter
 
 from .. import config
 from ..jsonio import dumps
+from . import ledger as L
 from . import panel as P
 from . import run as R
 from .models import (
@@ -212,9 +218,51 @@ class _Writer:
             fh.flush()
 
 
+def _line_store(name: str):
+    """The shared spending line's object in the private bucket (tests put a fake here)."""
+    return L.bucket_store(name)
+
+
+# A run's lease on the shared line grows by this share of the line's cap at a time: small
+# enough that an idle block held by one machine does not stop another for long, large enough
+# that the line's object is written a few dozen times a run, not once per request.
+LEASE_SHARE = 0.05
+
+
+def close_dead_leases(line, spend_rows) -> list[tuple[str, float]]:
+    """Close this folder's leases left open by runs that died, each at its whole block, or at
+    what this folder's journal says it spent if that is more.
+
+    Not at the journal's figure alone (break pass, 2026-12-13): the journal is a local file
+    that can lose rows the line never saw. It can be deleted while the hidden folder id stays
+    (``rm work/news/panel/*``), put back from an older copy by ``news sync --pull``, or belong
+    to a copied folder that kept the same id while the first folder's run is still spending
+    inside its block. Closed from such a journal, a lease would hand back dollars that were
+    spent. A run never spends past its block without a grow the line granted, so the whole
+    block is always at least what it spent. The cost: a run killed outright leaves the unused
+    part of its block counted: at most one step of the line (``LEASE_SHARE`` of the cap) plus
+    the worst cases of about one request per worker."""
+    state = line.state()
+    out = []
+    for lease in state["leases"]:
+        if lease["folder"] != line.folder or lease.get("spent") is not None:
+            continue
+        usd = max(float(lease["usd"]), P.lease_spend(spend_rows, lease["id"]))
+        line.close(lease["id"], usd)
+        out.append((lease["id"], usd))
+    return out
+
+
 def step_panel_trial(args) -> None:
     t = trial_cfg()
     approved = _amount(args.approved_usd)
+    line_name = getattr(args, "line", None)
+    if not line_name:
+        raise SystemExit(
+            "panel-trial needs --line NAME: the spending line in the private bucket that every "
+            "machine on this approval shares, so the cap counts spend on all of them. Nothing "
+            "sent."
+        )
     max_usd = float(t["max_usd"])
     if not math.isfinite(max_usd) or max_usd <= 0:
         raise SystemExit("news_spec.yml trial.max_usd must be a positive number. Nothing sent.")
@@ -228,6 +276,9 @@ def step_panel_trial(args) -> None:
             _repair(path)
         items = trial_items(t)
         answers, failed = _rows(ANSWERS), _rows(FAILED)
+        line = L.SharedLine(_line_store(line_name), line_name, cap, L.folder_id(PANEL_DIR))
+        for lease, usd in close_dead_leases(line, _rows(SPEND)):
+            print(f"  closed lease {lease[:8]} of a run on this folder that died: ${usd:.4f}")
         # A failure that cost nothing (refused before it was answered) is asked again.
         done = {(r["role"], r["effort"], r["item_id"]) for r in answers}
         done |= {
@@ -236,7 +287,8 @@ def step_panel_trial(args) -> None:
             if float(r.get("cost_usd") or 0) > 0
         }
         lost_n, lost_usd = open_bookings(_rows(SPEND))
-        budget = P.Budget(cap, _spent(answers + failed) + lost_usd)
+        state = line.state()
+        budget = P.SharedBudget(line, uuid.uuid4().hex, LEASE_SHARE * cap)
         clients: dict[tuple, Client] = {}
         stopped: dict[str, str] = {}
         for r in roles:
@@ -253,10 +305,16 @@ def step_panel_trial(args) -> None:
             for e in efforts
             if r not in stopped and (r, e, it["item_id"]) not in done
         ]
+        others = sum(
+            float(x["usd"])
+            for x in state["leases"]
+            if x.get("spent") is None and x["folder"] != line.folder
+        )
         print(
             f"panel-trial: {len(items)} items, roles {', '.join(roles)}, efforts "
-            f"{', '.join(efforts)}; {len(todo)} requests to send; spent so far "
-            f"${budget.spent:.4f} of ${cap:.2f} (this folder's runs only)"
+            f"{', '.join(efforts)}; {len(todo)} requests to send; line {line_name}: "
+            f"${state['committed_usd']:.4f} of ${cap:.2f} committed on every machine"
+            + (f" (${others:.4f} held by runs on other folders)" if others else "")
         )
         if lost_n:
             print(
@@ -268,10 +326,13 @@ def step_panel_trial(args) -> None:
         out = _Writer()
         flags = {"budget": False}
         stop_lock = threading.Lock()
+        # Set when the run stops halfway (Ctrl-C, or an error in any request): no request that
+        # has not started is sent after it (break pass, 2026-12-13).
+        halt = threading.Event()
 
         def one(r: str, e: str, it: dict) -> None:
             with stop_lock:
-                if r in stopped or flags["budget"]:
+                if r in stopped or flags["budget"] or halt.is_set():
                     return
             client = clients[(r, e)]
             user = P.user_message(it)
@@ -279,6 +340,9 @@ def step_panel_trial(args) -> None:
             if not budget.reserve(worst):
                 with stop_lock:
                     flags["budget"] = True
+                return
+            if halt.is_set():
+                budget.settle(worst, 0.0)
                 return
             base = {
                 "item_id": it["item_id"],
@@ -291,7 +355,17 @@ def step_panel_trial(args) -> None:
             # request counts at that worst case, here and in any later run.
             booking = uuid.uuid4().hex
             try:
-                out.add(SPEND, {"id": booking, "state": "sent", **base, "usd": round(worst, 6)})
+                out.add(
+                    SPEND,
+                    {
+                        "id": booking,
+                        "state": "sent",
+                        **base,
+                        "usd": round(worst, 6),
+                        "line": line_name,
+                        "lease": budget.lease,
+                    },
+                )
             except BaseException:
                 # Not booked, so not sent: give the reservation back, or the other requests
                 # would wait for it forever.
@@ -372,9 +446,22 @@ def step_panel_trial(args) -> None:
                     out.add(SPEND, {"id": booking, "state": "settled", "usd": round(cost, 6)})
                 budget.settle(worst, cost)
 
-        with cf.ThreadPoolExecutor(max_workers=int(t.get("workers") or 6)) as pool:
-            for f in cf.as_completed([pool.submit(one, *task) for task in todo]):
-                f.result()
+        pool = cf.ThreadPoolExecutor(max_workers=int(t.get("workers") or 6))
+        try:
+            try:
+                for f in cf.as_completed([pool.submit(one, *task) for task in todo]):
+                    f.result()
+            except BaseException:
+                # Stopped halfway: requests not started are dropped; those already sent finish
+                # and are booked. Leaving the pool without this would send every queued one.
+                halt.set()
+                pool.shutdown(wait=True, cancel_futures=True)
+                raise
+            pool.shutdown(wait=True)
+        finally:
+            # Gives the unused part of this run's lease back to the line. If this write fails
+            # the lease stays open at its whole block until the next run on this folder.
+            budget.close()
         answers, failed = _rows(ANSWERS), _rows(FAILED)
         got = Counter((r["role"], r["effort"]) for r in answers)
         bad = Counter((r["role"], r["effort"]) for r in failed)
@@ -383,8 +470,11 @@ def step_panel_trial(args) -> None:
                 print(f"  {r} {e}: {got[(r, e)]} answered, {bad[(r, e)]} failed")
         for r, why in stopped.items():
             print(f"  {r}: stopped ({why})")
-        lost_n, lost_usd = open_bookings(_rows(SPEND))
-        print(f"spent ${_spent(answers + failed) + lost_usd:.4f} of ${cap:.2f}")
+        after = line.state()
+        print(
+            f"this run spent ${budget.spent:.4f}; line {line_name}: "
+            f"${after['committed_usd']:.4f} of ${cap:.2f} committed on every machine"
+        )
         if flags["budget"]:
             print("stopped: budget reached. A larger amount is Cayden's to approve.")
 

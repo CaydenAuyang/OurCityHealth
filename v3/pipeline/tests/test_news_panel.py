@@ -4,6 +4,7 @@ trial step end to end with a fake transport (no network)."""
 
 from __future__ import annotations
 
+import copy
 import json
 import threading
 import types
@@ -309,6 +310,24 @@ def _reply(api, text, tin=900, tout=300, usage=True):
 GOOD = '{"about_city": "mainly", "category": "housing", "tone": "negative"}'
 
 
+class MemoryStore:
+    """The shared spending line's object, in memory: versions and compare-and-swap like the
+    bucket's."""
+
+    def __init__(self):
+        self.doc, self.version, self.writes = None, 0, 0
+
+    def read(self):
+        return copy.deepcopy(self.doc), self.version
+
+    def write(self, doc, version):
+        if version != self.version:
+            return False
+        self.doc, self.version = copy.deepcopy(doc), self.version + 1
+        self.writes += 1
+        return True
+
+
 def _folder(tmp_path, monkeypatch, behave=None, cities=("a", "b", "c")):
     panel_dir, jev_dir = tmp_path / "panel", tmp_path / "jev"
     jev_dir.mkdir()
@@ -324,6 +343,8 @@ def _folder(tmp_path, monkeypatch, behave=None, cities=("a", "b", "c")):
     monkeypatch.setattr(RP, "FAILED", panel_dir / "trial_failed.jsonl")
     monkeypatch.setattr(RP, "LOCK", panel_dir / "trial.lock")
     monkeypatch.setattr(RP, "SPEND", panel_dir / "trial_spend.jsonl")
+    store = MemoryStore()
+    monkeypatch.setattr(RP, "_line_store", lambda name: store)
     for k in ("ANTHROPIC_API_KEY", "OCH_ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.setenv(k, "k")
     sent = []
@@ -356,7 +377,7 @@ def _folder(tmp_path, monkeypatch, behave=None, cities=("a", "b", "c")):
 
 
 def _args(**kw):
-    return types.SimpleNamespace(**{"approved_usd": 12.0, "role": None, **kw})
+    return types.SimpleNamespace(**{"approved_usd": 12.0, "role": None, "line": "t-line", **kw})
 
 
 def test_the_trial_asks_every_model_at_both_efforts_once(tmp_path, monkeypatch):
