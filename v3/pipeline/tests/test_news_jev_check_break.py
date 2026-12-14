@@ -215,6 +215,19 @@ def test_the_quote_reads_only_the_frozen_text(folder, monkeypatch):  # noqa: F81
     assert _report(folder)["quote"]["articles"] == 40
 
 
+def test_a_quote_without_the_panel_trial_stops_in_words(folder, monkeypatch):  # noqa: F811
+    """The trial's answers are what the panel is priced from. Without them the step ended in
+    a traceback from deep inside the pricing."""
+    from och_pipeline.news import run_panel as RP
+
+    _trial_files(folder, monkeypatch)
+    _through_freeze(folder, monkeypatch)
+    RP.ANSWERS.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="panel trial"):
+        RC.step_jev_check_quote(_Args())
+    assert "quote" not in _report(folder)
+
+
 def test_a_line_that_ran_out_is_not_told_to_fetch_again(folder, monkeypatch, capsys):  # noqa: F811
     """18 readable articles in a group that needs 20: no fetch can settle it, and both steps
     said to run the fetch again."""
