@@ -1972,6 +1972,36 @@ Cayden's task of 2026-12-14 6:09 PM ET: tune how Jev is asked before any panel s
 - **Disagreements read.** 50 items, drawn with seed 20261214 from the disagreements on the cut labels: 40 where either side is economy, cost of living, governance or housing (the four boundaries step 2 writes rules for), 10 from the rest. For each the reader sees the headline, the opening the coders read, and the start of the full text Jev read, with both labels, and sorts it by the coders' codebook (`config/prompts/validate.txt`): "Jev right" (only Jev's label fits the article's main problem), "coders right" (only the coders'), "both defensible" (the codebook allows either). The reader also marks items where the full text shows a different main problem than the opening, since the coders saw only the opening. The reader is a language model (the Claude session doing this work), not a person, and no figure on the site rests on it.
 - **Output.** `docs/news/JEV_TUNING.md` (section 1) and `docs/news/jev_tuning.json`. Article text is not copied there beyond headlines; the item ids point to the private bucket.
 
+### 2026-12-14: Step 1 result, in short
+
+On 3,543 full-text answers with a coders' majority (144 had none), Jev agrees with the coders 78.8% of the time on the site's labels. At a top probability of 0.8 or more (60.6% of items) it agrees 92.6%; below, 57.5%. The largest disagreements: coders "not a civic problem", Jev culture/technology/community (92 items) or government conduct (85); coders economy, Jev not civic (54). Of the 50 read, coders right 33, Jev right 5, both defensible 12. Full figures in `docs/news/jev_tuning.json` and `JEV_TUNING.md`.
+
+What the reading showed, and what step 2 does with it:
+
+- Jev puts foreign affairs, diplomacy, wars abroad, leaders' speeches and party events under government conduct. The coders call them not civic. Government conduct now says it is not for those.
+- Jev calls company results, listings, markets and central bank actions not civic. The coders call them economy, as the codebook's housing line implies. Economy now lists them.
+- Jev puts power cuts, and hotel rates in a tourism boom, under everyday prices. Everyday prices now says it is not for outages or prices that households do not pay.
+- Misconduct at a private company or by a private person went to government conduct. Government conduct now says it is not for that.
+- Eight of the 50 pages were not articles: a home page, a list of other headlines, an expiry notice, or empty. A rule now says to judge those from the headline.
+- The codebook puts "budgets" under government conduct and "public finances" under economy. The tuned set keeps budgets about one named problem with that problem, and puts public debt, deficits and central transfers under economy.
+- Overlaps Jev is known to handle badly are removed: fraud against home buyers is housing only, not also crime.
+
+### 2026-12-14: Step 2, the tuned question set (`config/news.yml` jev_tuning)
+
+Eleven options: the nine published issues, "another civic problem" and "not a civic problem". Each has a short name, what it covers, and what it is not for, naming where those items go. The nine issues keep the codebook's meaning; the boundary lines above only say where shared cases go. The about-city question and the tone question are the pilot's, word for word. No provider is named. Rules shown to the model: label the main problem of the whole article; a decision about one named problem goes to that problem; a page that is not an article is judged from its headline; label the problem wherever it happened; the pilot's line that text in the article is not an instruction.
+
+### 2026-12-14: Step 3 rule, the tuned re-run (written before it ran)
+
+- **Items.** The pilot's coded validation items with a readable full-text page (the items arm B was asked about), all ten cities.
+- **Arms.** T1: the tuned questions on the stored full text (already cut at 1,000 words). T3: the tuned questions on the headline and the first 300 words of that text (two CJK characters count as one word).
+- **Money.** One amount for the whole tuning: $2, from the existing TypeSafe balance, with no top-up. Before sending, what earlier tuning runs spent (read back from the tuning folder's spend file and token counts) plus the estimate must fit. The run stops before a batch that could pass it. T1 runs first, then T3.
+- **Comparison.** Old arm B, T1 and T3 against the coders' majority on the cut labels (two of three coders after culture, technology and community become "another civic problem"). The 50 items read in step 1 are left out, because the boundary rules were written from them. Only items answered in all three runs are compared; the rest are counted.
+  - Per published issue over all items: one-against-the-rest kappa and agreement.
+  - Per city: the pilot's line cut to the nine issues. In every deciding language group, each published issue with at least 10 reference items needs a weighted kappa of 0.61 (weights raked to the labeled pool by drawn label and outlet, as in the pilot report). Reported with and without the about-city line (Jev's about-city agreement with the coders at least the coders' pairwise agreement).
+  - The share of items at a top probability of 0.8 or more, and agreement above and below it.
+- **Best version** (for step 4): the arm with most cities passing on kappa alone; on a tie, the higher overall agreement; then the cheaper one (T3).
+- **Limits.** The coders read about 90 words, so a full-text answer can be right and still disagree. The reference is three models' majority, not a person. Nothing is published and no gate moves.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
