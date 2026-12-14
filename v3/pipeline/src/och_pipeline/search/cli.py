@@ -78,6 +78,9 @@ def stage() -> str:
     if yaml.safe_load(new_text).get("staged_through") != point:
         raise ValueError(f"{pulls_file.name}: rewriting the staged_through line would not move it")
     texts = B.build_all(through=point)
+    if pulls_file.read_text(encoding="utf-8") != text:
+        # another stage finished during the build; writing now could move its point back
+        raise ValueError(f"{pulls_file.name} changed while staging, nothing staged: run it again")
     fresh = pulls_file.with_name(f"{pulls_file.name}.{os.getpid()}.part")
     try:
         fresh.write_text(new_text, encoding="utf-8")

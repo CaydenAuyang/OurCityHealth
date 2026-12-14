@@ -242,6 +242,7 @@ Changed by the break and security pass (same day, a thread that did none of the 
 - **The form of a moment is ASCII digits.** `\d` also matched the digits of other scripts, which sort after every real moment, so such a point read every download.
 - **An empty `staged_through:` line stops the build.** It was read as "no line", which means read everything.
 - **`search stage` reads its rewrite back.** YAML takes the last of two keys of the same name. With a second `staged_through` in a form the rewrite did not see, it moved one line and the build read the other. It now stops unless the line it moves is the line the build reads.
+- **`search stage` stops if `pulls.yml` changed while it was building.** Of two stages at once with a round landing between their starts, the one that started first wrote its older point last and moved the point back.
 - A folder of downloads with no manifest is reported, and a fault's line number is the file's own (it was off after a blank line).
 
 Still open:
