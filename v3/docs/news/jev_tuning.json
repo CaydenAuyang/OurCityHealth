@@ -358,6 +358,2326 @@
     }
    }
   }
+ },
+ "tuned_rerun": {
+  "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 3 rule",
+  "runs": {
+   "B": "pilot questions, full text up to 1,000 words (2026-12-13)",
+   "T1": "tuned questions, 1000 words",
+   "T3": "tuned questions, 300 words"
+  },
+  "counts": {
+   "not_answered_in_every_run": 893,
+   "left_out_read_in_step_1": 50,
+   "no_coders_majority": 144,
+   "compared": 3493
+  },
+  "issues": {
+   "B": {
+    "items": 3493,
+    "agreement": 0.7987,
+    "issues": {
+     "safety": {
+      "kappa": 0.8552,
+      "coders": 214,
+      "jev": 244
+     },
+     "economy": {
+      "kappa": 0.6323,
+      "coders": 278,
+      "jev": 229
+     },
+     "housing": {
+      "kappa": 0.8676,
+      "coders": 191,
+      "jev": 184
+     },
+     "transport": {
+      "kappa": 0.9074,
+      "coders": 214,
+      "jev": 224
+     },
+     "environment": {
+      "kappa": 0.8609,
+      "coders": 213,
+      "jev": 224
+     },
+     "health": {
+      "kappa": 0.8946,
+      "coders": 251,
+      "jev": 283
+     },
+     "education": {
+      "kappa": 0.7564,
+      "coders": 122,
+      "jev": 116
+     },
+     "cost_of_living": {
+      "kappa": 0.7843,
+      "coders": 125,
+      "jev": 135
+     },
+     "governance": {
+      "kappa": 0.6625,
+      "coders": 315,
+      "jev": 458
+     }
+    }
+   },
+   "T1": {
+    "items": 3493,
+    "agreement": 0.8022,
+    "issues": {
+     "safety": {
+      "kappa": 0.8337,
+      "coders": 214,
+      "jev": 229
+     },
+     "economy": {
+      "kappa": 0.6714,
+      "coders": 278,
+      "jev": 444
+     },
+     "housing": {
+      "kappa": 0.8751,
+      "coders": 191,
+      "jev": 181
+     },
+     "transport": {
+      "kappa": 0.9157,
+      "coders": 214,
+      "jev": 229
+     },
+     "environment": {
+      "kappa": 0.8413,
+      "coders": 213,
+      "jev": 224
+     },
+     "health": {
+      "kappa": 0.8975,
+      "coders": 251,
+      "jev": 288
+     },
+     "education": {
+      "kappa": 0.807,
+      "coders": 122,
+      "jev": 114
+     },
+     "cost_of_living": {
+      "kappa": 0.7823,
+      "coders": 125,
+      "jev": 88
+     },
+     "governance": {
+      "kappa": 0.5828,
+      "coders": 315,
+      "jev": 186
+     }
+    }
+   },
+   "T3": {
+    "items": 3493,
+    "agreement": 0.8022,
+    "issues": {
+     "safety": {
+      "kappa": 0.8503,
+      "coders": 214,
+      "jev": 228
+     },
+     "economy": {
+      "kappa": 0.6751,
+      "coders": 278,
+      "jev": 438
+     },
+     "housing": {
+      "kappa": 0.8789,
+      "coders": 191,
+      "jev": 175
+     },
+     "transport": {
+      "kappa": 0.9003,
+      "coders": 214,
+      "jev": 236
+     },
+     "environment": {
+      "kappa": 0.8372,
+      "coders": 213,
+      "jev": 219
+     },
+     "health": {
+      "kappa": 0.8993,
+      "coders": 251,
+      "jev": 287
+     },
+     "education": {
+      "kappa": 0.7773,
+      "coders": 122,
+      "jev": 115
+     },
+     "cost_of_living": {
+      "kappa": 0.7688,
+      "coders": 125,
+      "jev": 89
+     },
+     "governance": {
+      "kappa": 0.58,
+      "coders": 315,
+      "jev": 185
+     }
+    }
+   }
+  },
+  "confidence": {
+   "B": {
+    "threshold": 0.8,
+    "items": 3493,
+    "no_probability": 0,
+    "share_at_or_above": 0.6121,
+    "agreement_at_or_above": 0.9298,
+    "agreement_below": 0.5919
+   },
+   "T1": {
+    "threshold": 0.8,
+    "items": 3493,
+    "no_probability": 0,
+    "share_at_or_above": 0.6762,
+    "agreement_at_or_above": 0.9086,
+    "agreement_below": 0.58
+   },
+   "T3": {
+    "threshold": 0.8,
+    "items": 3493,
+    "no_probability": 0,
+    "share_at_or_above": 0.6705,
+    "agreement_at_or_above": 0.9137,
+    "agreement_below": 0.5752
+   }
+  },
+  "cities_passing": {
+   "B": {
+    "kappa_only": 2,
+    "with_about_city": 1
+   },
+   "T1": {
+    "kappa_only": 3,
+    "with_about_city": 2
+   },
+   "T3": {
+    "kappa_only": 3,
+    "with_about_city": 2
+   }
+  },
+  "cities": {
+   "new-york": {
+    "B": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "T1": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "T3": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "groups": {
+     "eng": {
+      "items": 220,
+      "about_city_coders_pairwise": 0.9455,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8886,
+         "coders": 18
+        },
+        "economy": {
+         "kappa": 0.9489,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.8804,
+         "coders": 18
+        },
+        "transport": {
+         "kappa": 0.8776,
+         "coders": 20
+        },
+        "environment": {
+         "kappa": 0.9604,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9849,
+         "coders": 22
+        },
+        "governance": {
+         "kappa": 0.8186,
+         "coders": 23
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9633,
+       "passes_with_about": true
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.786,
+         "coders": 18
+        },
+        "economy": {
+         "kappa": 0.7602,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.7855,
+         "coders": 18
+        },
+        "transport": {
+         "kappa": 0.8878,
+         "coders": 20
+        },
+        "environment": {
+         "kappa": 0.9541,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9374,
+         "coders": 22
+        },
+        "governance": {
+         "kappa": 0.7505,
+         "coders": 23
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9633,
+       "passes_with_about": true
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8405,
+         "coders": 18
+        },
+        "economy": {
+         "kappa": 0.7633,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.8182,
+         "coders": 18
+        },
+        "transport": {
+         "kappa": 0.8551,
+         "coders": 20
+        },
+        "environment": {
+         "kappa": 0.9239,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9396,
+         "coders": 22
+        },
+        "governance": {
+         "kappa": 0.7828,
+         "coders": 23
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9587,
+       "passes_with_about": true
+      },
+      "decides": true
+     }
+    }
+   },
+   "london": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "eng": {
+      "items": 234,
+      "about_city_coders_pairwise": 0.7707,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9079,
+         "coders": 22
+        },
+        "economy": {
+         "kappa": 0.6374,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.6518,
+         "coders": 17
+        },
+        "transport": {
+         "kappa": 0.9043,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7824,
+         "coders": 12
+        },
+        "health": {
+         "kappa": 0.8567,
+         "coders": 16
+        },
+        "cost_of_living": {
+         "kappa": 0.4068,
+         "coders": 16
+        },
+        "governance": {
+         "kappa": 0.862,
+         "coders": 19
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.81,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9212,
+         "coders": 22
+        },
+        "economy": {
+         "kappa": 0.5046,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.7764,
+         "coders": 17
+        },
+        "transport": {
+         "kappa": 0.8972,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7208,
+         "coders": 12
+        },
+        "health": {
+         "kappa": 0.9207,
+         "coders": 16
+        },
+        "cost_of_living": {
+         "kappa": 0.4346,
+         "coders": 16
+        },
+        "governance": {
+         "kappa": 0.8154,
+         "coders": 19
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.8145,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9739,
+         "coders": 22
+        },
+        "economy": {
+         "kappa": 0.5351,
+         "coders": 13
+        },
+        "housing": {
+         "kappa": 0.7964,
+         "coders": 17
+        },
+        "transport": {
+         "kappa": 0.9021,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7803,
+         "coders": 12
+        },
+        "health": {
+         "kappa": 0.9207,
+         "coders": 16
+        },
+        "cost_of_living": {
+         "kappa": 0.4346,
+         "coders": 16
+        },
+        "governance": {
+         "kappa": 0.7776,
+         "coders": 19
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.81,
+       "passes_with_about": false
+      },
+      "decides": true
+     },
+     "other": {
+      "items": 270,
+      "about_city_coders_pairwise": 0.8346,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9204,
+         "coders": 23
+        },
+        "economy": {
+         "kappa": 0.7086,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.6436,
+         "coders": 20
+        },
+        "transport": {
+         "kappa": 0.8816,
+         "coders": 28
+        },
+        "environment": {
+         "kappa": 0.8867,
+         "coders": 21
+        },
+        "health": {
+         "kappa": 0.9733,
+         "coders": 19
+        },
+        "education": {
+         "kappa": 0.7986,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.6997,
+         "coders": 14
+        },
+        "governance": {
+         "kappa": 0.863,
+         "coders": 14
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8808,
+       "passes_with_about": true
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8958,
+         "coders": 23
+        },
+        "economy": {
+         "kappa": 0.7121,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.7339,
+         "coders": 20
+        },
+        "transport": {
+         "kappa": 0.84,
+         "coders": 28
+        },
+        "environment": {
+         "kappa": 0.9371,
+         "coders": 21
+        },
+        "health": {
+         "kappa": 0.9733,
+         "coders": 19
+        },
+        "education": {
+         "kappa": 0.9085,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.7479,
+         "coders": 14
+        },
+        "governance": {
+         "kappa": 0.6296,
+         "coders": 14
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8769,
+       "passes_with_about": true
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8958,
+         "coders": 23
+        },
+        "economy": {
+         "kappa": 0.7171,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.8774,
+         "coders": 20
+        },
+        "transport": {
+         "kappa": 0.84,
+         "coders": 28
+        },
+        "environment": {
+         "kappa": 0.9371,
+         "coders": 21
+        },
+        "health": {
+         "kappa": 0.9733,
+         "coders": 19
+        },
+        "education": {
+         "kappa": 0.817,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.7933,
+         "coders": 14
+        },
+        "governance": {
+         "kappa": 0.6296,
+         "coders": 14
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8731,
+       "passes_with_about": true
+      },
+      "decides": false
+     }
+    }
+   },
+   "hong-kong": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "eng": {
+      "items": 256,
+      "about_city_coders_pairwise": 0.8672,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.895,
+         "coders": 14
+        },
+        "economy": {
+         "kappa": 0.891,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 0.9745,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.8576,
+         "coders": 15
+        },
+        "environment": {
+         "kappa": 0.8809,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8896,
+         "coders": 27
+        },
+        "education": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.8681,
+         "coders": 16
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9531,
+       "passes_with_about": true
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9351,
+         "coders": 14
+        },
+        "economy": {
+         "kappa": 0.8434,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 1.0,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.9377,
+         "coders": 15
+        },
+        "environment": {
+         "kappa": 0.9095,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.887,
+         "coders": 27
+        },
+        "education": {
+         "kappa": 0.9908,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.8032,
+         "coders": 16
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9531,
+       "passes_with_about": true
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9351,
+         "coders": 14
+        },
+        "economy": {
+         "kappa": 0.8806,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 1.0,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.9377,
+         "coders": 15
+        },
+        "environment": {
+         "kappa": 0.9095,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8896,
+         "coders": 27
+        },
+        "education": {
+         "kappa": 0.9908,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.8524,
+         "coders": 16
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.957,
+       "passes_with_about": true
+      },
+      "decides": true
+     },
+     "zho": {
+      "items": 192,
+      "about_city_coders_pairwise": 0.8924,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.4948,
+         "coders": 14
+        },
+        "housing": {
+         "kappa": 1.0,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9919,
+         "coders": 19
+        },
+        "governance": {
+         "kappa": 0.7448,
+         "coders": 24
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9263,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.654,
+         "coders": 14
+        },
+        "housing": {
+         "kappa": 0.9196,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9294,
+         "coders": 19
+        },
+        "governance": {
+         "kappa": 0.3879,
+         "coders": 24
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9316,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.654,
+         "coders": 14
+        },
+        "housing": {
+         "kappa": 0.9196,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9294,
+         "coders": 19
+        },
+        "governance": {
+         "kappa": 0.3935,
+         "coders": 24
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9263,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   },
+   "lviv": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "T3": {
+     "passes_kappa": true,
+     "passes_with_about": true
+    },
+    "groups": {
+     "ukr": {
+      "items": 206,
+      "about_city_coders_pairwise": 0.7605,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8969,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.5623,
+         "coders": 10
+        },
+        "transport": {
+         "kappa": 0.9553,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.8791,
+         "coders": 18
+        },
+        "health": {
+         "kappa": 0.9245,
+         "coders": 23
+        },
+        "education": {
+         "kappa": 0.8661,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.7912,
+         "coders": 22
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.8578,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8544,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.7477,
+         "coders": 10
+        },
+        "transport": {
+         "kappa": 0.9515,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.7966,
+         "coders": 18
+        },
+        "health": {
+         "kappa": 0.8971,
+         "coders": 23
+        },
+        "education": {
+         "kappa": 0.8134,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.7244,
+         "coders": 22
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8578,
+       "passes_with_about": true
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8904,
+         "coders": 22
+        },
+        "housing": {
+         "kappa": 0.7683,
+         "coders": 10
+        },
+        "transport": {
+         "kappa": 0.9323,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.8152,
+         "coders": 18
+        },
+        "health": {
+         "kappa": 0.8971,
+         "coders": 23
+        },
+        "education": {
+         "kappa": 0.8134,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.6828,
+         "coders": 22
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8676,
+       "passes_with_about": true
+      },
+      "decides": true
+     }
+    }
+   },
+   "tunis": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "eng": {
+      "items": 15,
+      "about_city_coders_pairwise": 0.5111,
+      "B": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.5333,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.5333,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.5333,
+       "passes_with_about": false
+      },
+      "decides": true
+     },
+     "fra": {
+      "items": 262,
+      "about_city_coders_pairwise": 0.5178,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.1375,
+         "coders": 17
+        },
+        "economy": {
+         "kappa": 0.8363,
+         "coders": 19
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 1.0,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9931,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.5087,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.6613,
+         "coders": 32
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.5179,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8361,
+         "coders": 17
+        },
+        "economy": {
+         "kappa": 0.8611,
+         "coders": 19
+        },
+        "transport": {
+         "kappa": 0.9924,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 1.0,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9931,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.5364,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7184,
+         "coders": 32
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.5219,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8361,
+         "coders": 17
+        },
+        "economy": {
+         "kappa": 0.7273,
+         "coders": 19
+        },
+        "transport": {
+         "kappa": 0.9924,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 1.0,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9931,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.5364,
+         "coders": 11
+        },
+        "cost_of_living": {
+         "kappa": 0.0,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7264,
+         "coders": 32
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.5339,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   },
+   "saint-petersburg": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "rus": {
+      "items": 225,
+      "about_city_coders_pairwise": 0.8741,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9083,
+         "coders": 24
+        },
+        "economy": {
+         "kappa": 0.4471,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 0.657,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9645,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.6621,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8042,
+         "coders": 12
+        },
+        "education": {
+         "kappa": 0.7966,
+         "coders": 10
+        },
+        "cost_of_living": {
+         "kappa": 0.808,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.39,
+         "coders": 15
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9099,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8861,
+         "coders": 24
+        },
+        "economy": {
+         "kappa": 0.2157,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 0.6637,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9663,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7399,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8487,
+         "coders": 12
+        },
+        "education": {
+         "kappa": 0.7144,
+         "coders": 10
+        },
+        "cost_of_living": {
+         "kappa": 0.7629,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.5387,
+         "coders": 15
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9144,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8861,
+         "coders": 24
+        },
+        "economy": {
+         "kappa": 0.353,
+         "coders": 18
+        },
+        "housing": {
+         "kappa": 0.6637,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9663,
+         "coders": 17
+        },
+        "environment": {
+         "kappa": 0.7399,
+         "coders": 14
+        },
+        "health": {
+         "kappa": 0.8487,
+         "coders": 12
+        },
+        "education": {
+         "kappa": 0.7552,
+         "coders": 10
+        },
+        "cost_of_living": {
+         "kappa": 0.7629,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.6684,
+         "coders": 15
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9144,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   },
+   "ciudad-juarez": {
+    "B": {
+     "passes_kappa": true,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": true,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": true,
+     "passes_with_about": false
+    },
+    "groups": {
+     "other": {
+      "items": 3,
+      "about_city_coders_pairwise": 0.7778,
+      "B": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.3333,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.3333,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.3333,
+       "passes_with_about": false
+      },
+      "decides": false
+     },
+     "spa": {
+      "items": 124,
+      "about_city_coders_pairwise": 0.8737,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.932,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9893,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.8368,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.9492,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.8684,
+         "coders": 15
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8699,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9996,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 1.0,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.775,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.996,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.7365,
+         "coders": 15
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8699,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.9996,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9736,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.8205,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.996,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.7431,
+         "coders": 15
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.8455,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   },
+   "beijing": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "eng": {
+      "items": 240,
+      "about_city_coders_pairwise": 0.7736,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.4985,
+         "coders": 33
+        },
+        "housing": {
+         "kappa": 0.9716,
+         "coders": 14
+        },
+        "environment": {
+         "kappa": 0.8785,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.8791,
+         "coders": 12
+        },
+        "governance": {
+         "kappa": 0.5062,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9234,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.8335,
+         "coders": 33
+        },
+        "housing": {
+         "kappa": 0.9356,
+         "coders": 14
+        },
+        "environment": {
+         "kappa": 0.9875,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.8791,
+         "coders": 12
+        },
+        "governance": {
+         "kappa": 0.237,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9277,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.855,
+         "coders": 33
+        },
+        "housing": {
+         "kappa": 0.9003,
+         "coders": 14
+        },
+        "environment": {
+         "kappa": 0.9384,
+         "coders": 10
+        },
+        "health": {
+         "kappa": 0.8733,
+         "coders": 12
+        },
+        "governance": {
+         "kappa": 0.237,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9404,
+       "passes_with_about": false
+      },
+      "decides": true
+     },
+     "other": {
+      "items": 231,
+      "about_city_coders_pairwise": 0.824,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6987,
+         "coders": 31
+        },
+        "transport": {
+         "kappa": 0.8097,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.9667,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9224,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.6677,
+         "coders": 25
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9476,
+       "passes_with_about": true
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6043,
+         "coders": 31
+        },
+        "transport": {
+         "kappa": 0.8369,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.8769,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9846,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.0169,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9476,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6148,
+         "coders": 31
+        },
+        "transport": {
+         "kappa": 0.8175,
+         "coders": 11
+        },
+        "environment": {
+         "kappa": 0.8769,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 1.0,
+         "coders": 13
+        },
+        "governance": {
+         "kappa": 0.0169,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9476,
+       "passes_with_about": false
+      },
+      "decides": false
+     },
+     "zho": {
+      "items": 218,
+      "about_city_coders_pairwise": 0.7446,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.386,
+         "coders": 19
+        },
+        "housing": {
+         "kappa": 0.6738,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.8682,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9791,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.4761,
+         "coders": 17
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.9078,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6777,
+         "coders": 19
+        },
+        "housing": {
+         "kappa": 0.6671,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.8682,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9791,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.6915,
+         "coders": 17
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9032,
+       "passes_with_about": true
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.6306,
+         "coders": 19
+        },
+        "housing": {
+         "kappa": 0.6472,
+         "coders": 14
+        },
+        "transport": {
+         "kappa": 0.8682,
+         "coders": 11
+        },
+        "health": {
+         "kappa": 0.9762,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.6839,
+         "coders": 17
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.9078,
+       "passes_with_about": true
+      },
+      "decides": true
+     }
+    }
+   },
+   "sao-paulo": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "other": {
+      "items": 3,
+      "about_city_coders_pairwise": 0.5556,
+      "B": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.6667,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.6667,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {},
+       "passes_kappa": false,
+       "about_city_agreement": 0.6667,
+       "passes_with_about": false
+      },
+      "decides": false
+     },
+     "por": {
+      "items": 260,
+      "about_city_coders_pairwise": 0.5987,
+      "B": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.8613,
+         "coders": 21
+        },
+        "economy": {
+         "kappa": 0.448,
+         "coders": 20
+        },
+        "housing": {
+         "kappa": 0.8681,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.945,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.8584,
+         "coders": 23
+        },
+        "health": {
+         "kappa": 0.8727,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.7102,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.8266,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7882,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.823,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.7874,
+         "coders": 21
+        },
+        "economy": {
+         "kappa": 0.5235,
+         "coders": 20
+        },
+        "housing": {
+         "kappa": 0.9817,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.939,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.9077,
+         "coders": 23
+        },
+        "health": {
+         "kappa": 0.9365,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.7345,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.8128,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7247,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.823,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "safety": {
+         "kappa": 0.7756,
+         "coders": 21
+        },
+        "economy": {
+         "kappa": 0.5245,
+         "coders": 20
+        },
+        "housing": {
+         "kappa": 0.9817,
+         "coders": 16
+        },
+        "transport": {
+         "kappa": 0.9417,
+         "coders": 16
+        },
+        "environment": {
+         "kappa": 0.8576,
+         "coders": 23
+        },
+        "health": {
+         "kappa": 0.9365,
+         "coders": 20
+        },
+        "education": {
+         "kappa": 0.7102,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.8273,
+         "coders": 11
+        },
+        "governance": {
+         "kappa": 0.7488,
+         "coders": 25
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.8395,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   },
+   "tokyo": {
+    "B": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T1": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "T3": {
+     "passes_kappa": false,
+     "passes_with_about": false
+    },
+    "groups": {
+     "eng": {
+      "items": 270,
+      "about_city_coders_pairwise": 0.6037,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.5704,
+         "coders": 24
+        },
+        "housing": {
+         "kappa": 0.887,
+         "coders": 13
+        },
+        "transport": {
+         "kappa": 0.9598,
+         "coders": 12
+        },
+        "environment": {
+         "kappa": 0.9579,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9171,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.3389,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.7679,
+         "coders": 27
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.6834,
+       "passes_with_about": false
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.5514,
+         "coders": 24
+        },
+        "housing": {
+         "kappa": 0.887,
+         "coders": 13
+        },
+        "transport": {
+         "kappa": 0.9598,
+         "coders": 12
+        },
+        "environment": {
+         "kappa": 0.9045,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9947,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.4596,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.3508,
+         "coders": 27
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.6795,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.565,
+         "coders": 24
+        },
+        "housing": {
+         "kappa": 0.887,
+         "coders": 13
+        },
+        "transport": {
+         "kappa": 0.9598,
+         "coders": 12
+        },
+        "environment": {
+         "kappa": 0.9229,
+         "coders": 17
+        },
+        "health": {
+         "kappa": 0.9947,
+         "coders": 13
+        },
+        "cost_of_living": {
+         "kappa": 0.4596,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.3489,
+         "coders": 27
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.6718,
+       "passes_with_about": false
+      },
+      "decides": true
+     },
+     "jpn": {
+      "items": 264,
+      "about_city_coders_pairwise": 0.596,
+      "B": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.7369,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.8616,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.7684,
+         "coders": 13
+        }
+       },
+       "passes_kappa": true,
+       "about_city_agreement": 0.7698,
+       "passes_with_about": true
+      },
+      "T1": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.7333,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9145,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.5268,
+         "coders": 13
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.7659,
+       "passes_with_about": false
+      },
+      "T3": {
+       "issues_judged": {
+        "economy": {
+         "kappa": 0.757,
+         "coders": 15
+        },
+        "health": {
+         "kappa": 0.9145,
+         "coders": 10
+        },
+        "governance": {
+         "kappa": 0.5301,
+         "coders": 13
+        }
+       },
+       "passes_kappa": false,
+       "about_city_agreement": 0.7738,
+       "passes_with_about": false
+      },
+      "decides": true
+     }
+    }
+   }
+  },
+  "best": "T3"
+ },
+ "active_sampling_price": {
+  "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 4 rule",
+  "version": "T3",
+  "band_edges": [0.5, 0.7, 0.8, 0.9],
+  "band_disagreement_rates": [0.5699, 0.4051, 0.3333, 0.193, 0.0622],
+  "groups": [
+   {
+    "items": 220,
+    "variance_ratio_by_issue": {
+     "safety": 0.7046,
+     "economy": 0.6457,
+     "housing": 0.6819,
+     "transport": 0.7625,
+     "environment": 0.6962,
+     "health": 0.6224,
+     "education": 0.6103,
+     "cost_of_living": 0.6893,
+     "governance": 0.6936
+    },
+    "worst_issue": "transport",
+    "active_n": 115,
+    "coders_split_share_random": 0.1883,
+    "coders_split_ratio_active": 1.2928,
+    "city": "new-york",
+    "language_group": "eng"
+   },
+   {
+    "items": 234,
+    "variance_ratio_by_issue": {
+     "safety": 0.6972,
+     "economy": 0.6722,
+     "housing": 0.5879,
+     "transport": 0.6635,
+     "environment": 0.6407,
+     "health": 0.8256,
+     "education": 0.653,
+     "cost_of_living": 0.6429,
+     "governance": 0.6335
+    },
+    "worst_issue": "health",
+    "active_n": 124,
+    "coders_split_share_random": 0.2985,
+    "coders_split_ratio_active": 1.2544,
+    "city": "london",
+    "language_group": "eng"
+   },
+   {
+    "items": 256,
+    "variance_ratio_by_issue": {
+     "safety": 0.6753,
+     "economy": 0.725,
+     "transport": 0.6468,
+     "environment": 0.6998,
+     "health": 0.9833,
+     "education": 0.7038,
+     "cost_of_living": 0.5567,
+     "governance": 0.9559
+    },
+    "worst_issue": "health",
+    "active_n": 148,
+    "coders_split_share_random": 0.2375,
+    "coders_split_ratio_active": 1.269,
+    "city": "hong-kong",
+    "language_group": "eng"
+   },
+   {
+    "items": 192,
+    "variance_ratio_by_issue": {
+     "safety": 0.6654,
+     "economy": 0.8127,
+     "housing": 0.8905,
+     "environment": 1.0568,
+     "health": 0.5846,
+     "education": 0.8116,
+     "cost_of_living": 0.5885,
+     "governance": 0.7653
+    },
+    "worst_issue": "environment",
+    "active_n": 159,
+    "coders_split_share_random": 0.3179,
+    "coders_split_ratio_active": 1.2644,
+    "city": "hong-kong",
+    "language_group": "zho"
+   },
+   {
+    "items": 206,
+    "variance_ratio_by_issue": {
+     "safety": 0.7428,
+     "economy": 0.7119,
+     "housing": 0.6782,
+     "transport": 0.6821,
+     "environment": 0.8442,
+     "health": 0.6968,
+     "education": 0.606,
+     "cost_of_living": 1.0009,
+     "governance": 0.8879
+    },
+    "worst_issue": "cost_of_living",
+    "active_n": 151,
+    "coders_split_share_random": 0.3754,
+    "coders_split_ratio_active": 1.1173,
+    "city": "lviv",
+    "language_group": "ukr"
+   },
+   {
+    "items": 15,
+    "variance_ratio_by_issue": {
+     "economy": 0.7755
+    },
+    "worst_issue": "economy",
+    "active_n": 117,
+    "coders_split_share_random": 0.563,
+    "coders_split_ratio_active": 1.2468,
+    "city": "tunis",
+    "language_group": "eng"
+   },
+   {
+    "items": 262,
+    "variance_ratio_by_issue": {
+     "safety": 0.6273,
+     "economy": 0.6449,
+     "housing": 1.2426,
+     "transport": 0.6773,
+     "environment": 0.874,
+     "health": 1.4279,
+     "education": 1.029,
+     "cost_of_living": 0.5834,
+     "governance": 0.8266
+    },
+    "worst_issue": "health",
+    "active_n": 215,
+    "coders_split_share_random": 0.2531,
+    "coders_split_ratio_active": 1.0623,
+    "city": "tunis",
+    "language_group": "fra"
+   },
+   {
+    "items": 225,
+    "variance_ratio_by_issue": {
+     "safety": 0.7,
+     "economy": 0.8414,
+     "housing": 0.7145,
+     "transport": 0.6451,
+     "environment": 0.7647,
+     "health": 0.7341,
+     "education": 0.8749,
+     "cost_of_living": 0.7009,
+     "governance": 0.8961
+    },
+    "worst_issue": "governance",
+    "active_n": 135,
+    "coders_split_share_random": 0.4122,
+    "coders_split_ratio_active": 1.2003,
+    "city": "saint-petersburg",
+    "language_group": "rus"
+   },
+   {
+    "items": 124,
+    "variance_ratio_by_issue": {
+     "safety": 0.6238,
+     "economy": 0.8179,
+     "housing": 0.6688,
+     "transport": 0.5364,
+     "environment": 0.7142,
+     "health": 0.679,
+     "education": 0.6173,
+     "cost_of_living": 0.6238,
+     "governance": 0.6686
+    },
+    "worst_issue": "economy",
+    "active_n": 123,
+    "coders_split_share_random": 0.2052,
+    "coders_split_ratio_active": 1.4158,
+    "city": "ciudad-juarez",
+    "language_group": "spa"
+   },
+   {
+    "items": 240,
+    "variance_ratio_by_issue": {
+     "safety": 1.052,
+     "economy": 0.8395,
+     "housing": 0.8689,
+     "transport": 0.713,
+     "environment": 0.6011,
+     "health": 0.7279,
+     "education": 0.6768,
+     "cost_of_living": 0.685,
+     "governance": 1.3057
+    },
+    "worst_issue": "governance",
+    "active_n": 196,
+    "coders_split_share_random": 0.4837,
+    "coders_split_ratio_active": 1.0897,
+    "city": "beijing",
+    "language_group": "eng"
+   },
+   {
+    "items": 218,
+    "variance_ratio_by_issue": {
+     "safety": 0.7266,
+     "economy": 0.8511,
+     "housing": 0.7135,
+     "transport": 0.7177,
+     "environment": 0.8578,
+     "health": 0.7601,
+     "education": 0.6995,
+     "cost_of_living": 0.6662,
+     "governance": 1.0252
+    },
+    "worst_issue": "governance",
+    "active_n": 154,
+    "coders_split_share_random": 0.4427,
+    "coders_split_ratio_active": 1.139,
+    "city": "beijing",
+    "language_group": "zho"
+   },
+   {
+    "items": 260,
+    "variance_ratio_by_issue": {
+     "safety": 0.7912,
+     "economy": 0.8023,
+     "housing": 0.8777,
+     "transport": 0.5512,
+     "environment": 0.7023,
+     "health": 0.7777,
+     "education": 0.7007,
+     "cost_of_living": 0.6017,
+     "governance": 0.7814
+    },
+    "worst_issue": "housing",
+    "active_n": 132,
+    "coders_split_share_random": 0.3075,
+    "coders_split_ratio_active": 1.254,
+    "city": "sao-paulo",
+    "language_group": "por"
+   },
+   {
+    "items": 270,
+    "variance_ratio_by_issue": {
+     "safety": 0.6114,
+     "economy": 0.9688,
+     "housing": 0.9152,
+     "transport": 0.5454,
+     "environment": 0.6638,
+     "health": 0.5609,
+     "cost_of_living": 0.7382,
+     "governance": 1.1439
+    },
+    "worst_issue": "governance",
+    "active_n": 172,
+    "coders_split_share_random": 0.3238,
+    "coders_split_ratio_active": 1.0849,
+    "city": "tokyo",
+    "language_group": "eng"
+   },
+   {
+    "items": 264,
+    "variance_ratio_by_issue": {
+     "economy": 0.8754,
+     "housing": 0.5824,
+     "transport": 0.6345,
+     "environment": 0.9927,
+     "health": 0.6987,
+     "education": 0.5814,
+     "governance": 0.6501
+    },
+    "worst_issue": "environment",
+    "active_n": 149,
+    "coders_split_share_random": 0.1765,
+    "coders_split_ratio_active": 1.4433,
+    "city": "tokyo",
+    "language_group": "jpn"
+   }
+  ],
+  "items_random": 2100,
+  "items_active": 2090,
+  "usd": {
+   "random": {
+    "10%": 105.91,
+    "25%": 135.84,
+    "50%": 210.74
+   },
+   "active": {
+    "10%": 109.75,
+    "25%": 150.79,
+    "50%": 241.41
+   }
+  }
  }
 }
 
