@@ -1388,6 +1388,11 @@ STEP_NAMES = [
     "jev-tune-estimate",
     "jev-tune-label",
     "jev-tune-report",
+    "jev-check-draw",
+    "jev-check-fetch",
+    "jev-check-freeze",
+    "jev-check-power",
+    "jev-check-quote",
 ]
 
 
@@ -1431,6 +1436,14 @@ def add_parser(sub) -> None:
         "the bucket's, though the bucket's copy changed too or the two have no shared history",
     )
     p.add_argument(
+        "--again",
+        nargs="+",
+        default=None,
+        metavar="GROUP",
+        help="jev-check-fetch: ask once more, from this machine, for the unread articles of "
+        "a group (city|language) whose line ran out on the first ask",
+    )
+    p.add_argument(
         "--workers",
         type=int,
         default=24,
@@ -1470,6 +1483,9 @@ def main(args: argparse.Namespace) -> int:
     from .run_jev_tune import STEPS as TUNE_STEPS  # noqa: PLC0415
 
     steps.update(TUNE_STEPS)
+    from .run_jev_check import STEPS as CHECK_STEPS  # noqa: PLC0415
+
+    steps.update(CHECK_STEPS)
     steps["sync"] = step_sync
     assert set(steps) == set(STEP_NAMES)
     steps[args.step](args)
