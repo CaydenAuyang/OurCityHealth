@@ -45,6 +45,8 @@ SPEND = "spend.jsonl"
 # of a run goes alone: a reply shape the client cannot read, or a reply with no token count,
 # then costs one request and not forty.
 WORKERS = 4
+# Output tokens booked for each request before any reply has shown more.
+OUTPUT_BOOKED = 200
 BATCH = 40
 # A run ends when more replies than this could not be used: a few odd articles are set aside,
 # a provider that answers in another shape is not paid to do it thousands of times.
@@ -512,11 +514,44 @@ def step_jev_estimate(args) -> None:
     print(dumps(est))
 
 
-def spent_so_far(price_in: float, price_out: float, folder=None, arms=None) -> float:
-    """Dollars the pilot's model calls have cost in every run so far. The larger of two
-    counts: the spend file, written after every batch of requests, and the token counts kept
-    with the stored answers. Either one can be behind the other (a run killed between the
-    two writes, a spend file that was not synced), and the cap has to hold in both cases."""
+# The committed cost log. Every labeling run adds one row when it ends (``job`` jev_pilot,
+# ``tag`` the plan's task). It is in git, so it outlives a work folder that was lost, tidied
+# up or not brought by a sync (break pass, 2026-12-14).
+COST_LOG = R.PIPELINE / "logs" / "model_costs.csv"
+COST_JOB = "jev_pilot"
+
+
+def logged_usd(task: str) -> float:
+    """Dollars the committed cost log records for this job and ``task``. A row whose amount is
+    not a number of dollars stops the run: a cap read from it would be no cap."""
+    if not COST_LOG.exists():
+        return 0.0
+    total = 0.0
+    with COST_LOG.open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("job") != COST_JOB or r.get("tag") != task:
+                continue
+            try:
+                usd = float(r.get("usd") or 0)
+            except ValueError:
+                usd = float("nan")
+            if not math.isfinite(usd) or usd < 0:
+                raise SystemExit(
+                    f"{COST_LOG.name}: a {COST_JOB}/{task} row has no usable amount "
+                    f"({r.get('usd')!r}). Nothing sent."
+                )
+            total += usd
+    return total
+
+
+def spent_so_far(
+    price_in: float, price_out: float, folder=None, arms=None, task: str | None = None
+) -> float:
+    """Dollars the folder's model calls have cost in every run so far. The largest of three
+    counts: the spend file, written after every batch of requests; the token counts kept
+    with the stored answers; and, given ``task``, the committed cost log's rows for it. Any
+    one can be behind the others (a run killed between two writes, a spend file that was not
+    synced, a folder that is gone), and the cap has to hold in each case."""
     # A batch is booked at the most it can cost when it is sent and settled at what it cost
     # when it is back. One that was never settled (the run died) counts at its booking.
     booked: dict[str, float] = {}
@@ -539,7 +574,8 @@ def spent_so_far(price_in: float, price_out: float, folder=None, arms=None) -> f
             for r in _rows(folder / name):
                 tok_in += int(r.get("input_tokens") or 0)
                 tok_out += int(r.get("output_tokens") or 0)
-    return max(ledger, tok_in / 1e6 * price_in + tok_out / 1e6 * price_out)
+    logged = logged_usd(task) if task is not None else 0.0
+    return max(ledger, tok_in / 1e6 * price_in + tok_out / 1e6 * price_out, logged)
 
 
 @contextlib.contextmanager
@@ -656,7 +692,16 @@ def _label(limit: float, plan: LabelPlan | None = None) -> None:
         done |= {r["item_id"] for r in _rows(folder / f"failed_{arm}.jsonl")}
         todo[arm] = [it for it in plan.items(arm) if it["item_id"] not in done]
     # One budget for the whole folder: what every earlier run spent counts against it.
-    before = spent_so_far(price_in, price_out, folder, plan.arms)
+    before = spent_so_far(price_in, price_out, folder, plan.arms, plan.task)
+    # The most output tokens a stored reply used. A batch books output at no less than this.
+    seen_out = max(
+        (
+            int(r.get("output_tokens") or 0)
+            for arm in plan.arms
+            for r in _rows(folder / f"answers_{arm}.jsonl")
+        ),
+        default=0,
+    )
     est = plan.estimate(todo)
     if before + est["total_usd"] > limit:
         raise SystemExit(
@@ -708,13 +753,26 @@ def _label(limit: float, plan: LabelPlan | None = None) -> None:
 
     # What the run has seen so far. ``lost_usd``: requests with no reply, at the most they
     # can have cost. ``peak``: the most input tokens one reply reported.
-    s = {"stopped": None, "done": 0, "failed": 0, "lost": 0, "lost_usd": 0.0, "peak": 0}
+    # ``peak_out``: the most output tokens one reply used, here or in a stored answer.
+    s = {
+        "stopped": None,
+        "done": 0,
+        "failed": 0,
+        "lost": 0,
+        "lost_usd": 0.0,
+        "peak": 0,
+        "peak_out": seen_out,
+    }
 
     def reserve(reqs) -> float:
         """The most a batch can cost. A token is at least one byte of what is sent, so the
-        bytes bound it; if a reply ever reported more tokens than that, its count is used."""
+        bytes bound it; if a reply ever reported more tokens than that, its count is used.
+        Output is booked at 200 tokens a request or the most a reply has used, if more: the
+        pilot's replies averaged 266 (break pass, 2026-12-14). Output is free on the role
+        today, so this only matters if its price changes."""
         tokens = sum(max(sent_bytes(qs, st), s["peak"]) for _, qs, st in reqs)
-        return tokens / 1e6 * price_in + len(reqs) * 200 / 1e6 * price_out
+        out = max(OUTPUT_BOOKED, s["peak_out"])
+        return tokens / 1e6 * price_in + len(reqs) * out / 1e6 * price_out
 
     def now() -> str:
         return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -747,6 +805,7 @@ def _label(limit: float, plan: LabelPlan | None = None) -> None:
                 line(fh, row)
                 s["done"] += 1
                 s["peak"] = max(s["peak"], int(row["input_tokens"]))
+                s["peak_out"] = max(s["peak_out"], int(row.get("output_tokens") or 0))
 
     try:
         for arm in plan.arms:

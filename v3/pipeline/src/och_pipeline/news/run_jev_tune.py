@@ -14,7 +14,9 @@ from __future__ import annotations
 import csv
 import json
 import math
+import re
 from collections import Counter
+from collections.abc import Mapping
 
 from ..jsonio import dumps
 from . import jev_tune as T
@@ -60,7 +62,8 @@ def coded_rows(arm: str = "B") -> tuple[list[dict], int, list[dict]]:
     return rs, no_ref, items
 
 
-def read_verdicts(path=READING) -> list[dict]:
+def read_verdicts(path=None) -> list[dict]:
+    path = READING if path is None else path
     if not path.exists():
         return []
     with path.open(encoding="utf-8", newline="") as fh:
@@ -106,6 +109,23 @@ def step_jev_diagnose(args) -> None:
         raise SystemExit(
             f"{READING.name} has items that are not in the draw: {stray[:5]}. Nothing was written."
         )
+    # A verdict typed twice would be counted twice; one typed under another pair of labels
+    # would be summed under the wrong pair (break pass, 2026-12-14).
+    twice = sorted(i for i, n in Counter(v["item_id"] for v in verdicts).items() if n > 1)
+    if twice:
+        raise SystemExit(f"{READING.name} has items typed twice: {twice[:5]}. Nothing was written.")
+    by_draw = {r["item_id"]: r for r in draw}
+    off = [
+        v["item_id"]
+        for v in verdicts
+        if (v.get("coders"), v.get("jev"))
+        != (by_draw[v["item_id"]]["ref"], by_draw[v["item_id"]]["jev"])
+    ]
+    if off:
+        raise SystemExit(
+            f"{READING.name}: the labels typed for {off[:5]} are not the drawn pair (coders' "
+            "majority, Jev). Nothing was written."
+        )
     rep = _report()
     rep["diagnosis"] = {
         "rule": "DECISIONS.md, Jev tuning, 2026-12-14: Step 1 rule",
@@ -141,10 +161,37 @@ def _tcfg() -> dict:
     return R.cfg()["jev_tuning"]
 
 
+_ARM_NAME = re.compile(r"[A-Za-z0-9]{1,16}")
+
+
+def check_arms(arms: object) -> dict[str, int]:
+    """arm -> words, after checking ``jev_tuning.arms`` (break pass, 2026-12-14). At least one
+    arm; each name a short plain word (it goes into file names) other than ``B``, the report's
+    name for the pilot's own run; each with a whole number of words, 1 or more. ``words: 0``
+    would send every article with an empty text and still pay for it."""
+    if not isinstance(arms, Mapping) or not arms:
+        raise SystemExit("jev_tuning.arms must name at least one arm. Nothing sent.")
+    out = {}
+    for name, a in arms.items():
+        if not isinstance(name, str) or not _ARM_NAME.fullmatch(name) or name in RUNS[:1]:
+            raise SystemExit(
+                f"jev_tuning.arms: {name!r} cannot name an arm (letters and digits only, not "
+                f"{RUNS[0]!r}, the pilot's own run). Nothing sent."
+            )
+        w = a.get("words") if isinstance(a, Mapping) else None
+        if isinstance(w, bool) or not isinstance(w, int) or w < 1:
+            raise SystemExit(
+                f"jev_tuning.arms.{name}.words must be a whole number of words, 1 or more, not "
+                f"{w!r}. Nothing sent."
+            )
+        out[name] = w
+    return out
+
+
 def tune_items(arm: str) -> list[dict]:
     """The readable coded items (what arm B was asked about), with the text arm ``arm``
     reads: the stored full text (T1, already cut at 1,000 words) or its first words."""
-    words = int(_tcfg()["arms"][arm]["words"])
+    words = check_arms(_tcfg()["arms"])[arm]
     out = []
     for it in J._with_text("B"):
         out.append({**it, "text": T.first_words(it.get("text") or "", words)})
@@ -156,7 +203,7 @@ def tune_plan() -> J.LabelPlan:
     from . import jev  # noqa: PLC0415
 
     book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
-    arms = tuple(t["arms"])
+    arms = tuple(check_arms(t["arms"]))
     names = T.check_tuned_options(t["options"])
     _, price_in, price_out = J._prices()
     cpt = float(j["chars_per_token"])
@@ -229,7 +276,9 @@ def step_jev_tune_estimate(args) -> None:
         done |= {r["item_id"] for r in J._rows(TUNE_DIR / f"failed_{arm}.jsonl")}
         todo[arm] = [it for it in plan.items(arm) if it["item_id"] not in done]
     est = plan.estimate(todo)
-    est["spent_so_far_usd"] = round(J.spent_so_far(price_in, price_out, TUNE_DIR, plan.arms), 4)
+    est["spent_so_far_usd"] = round(
+        J.spent_so_far(price_in, price_out, TUNE_DIR, plan.arms, plan.task), 4
+    )
     est["cap_usd"] = float(_tcfg()["cap_usd"])
     print(dumps(est))
 
@@ -263,10 +312,17 @@ def step_jev_tune_report(args) -> None:
         )
     leave_out = set(diag["reading_draw"]["item_ids"])
     items = R.read_jsonl(J.JEV_DIR / "items_A.jsonl")
-    runs = {"B": _answers(J.JEV_DIR, "B"), **{a: _answers(TUNE_DIR, a) for a in t["arms"]}}
+    arms = tuple(check_arms(t["arms"]))
+    runs = {"B": _answers(J.JEV_DIR, "B"), **{a: _answers(TUNE_DIR, a) for a in arms}}
     names = tuple(runs)
     readable = {x["item_id"] for x in J._with_text("B")}
-    unanswered = {a: sum(i not in runs[a] for i in readable) for a in t["arms"]}
+    # An unusable reply was paid once and set aside; the labeler never asks it again, so the
+    # report does not wait for it (break pass, 2026-12-14). It is among the items counted
+    # as not answered in every run.
+    set_aside = {a: {r["item_id"] for r in J._rows(TUNE_DIR / f"failed_{a}.jsonl")} for a in arms}
+    unanswered = {
+        a: sum(i not in runs[a] and i not in set_aside[a] for i in readable) for a in arms
+    }
     if any(unanswered.values()):
         raise SystemExit(
             f"the tuned runs have not answered every readable item ({unanswered}): run "
