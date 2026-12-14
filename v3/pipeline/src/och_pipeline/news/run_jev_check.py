@@ -1,0 +1,646 @@
+"""Steps that prepare one check of the tuned Jev against the model panel (DECISIONS.md, "One
+check of the tuned Jev (2026-12-14)"; config/news_spec.yml ``jev_check``).
+
+None of these steps calls a model or spends money. Asking Jev and the panel about the frozen
+sample is a separate step that is not built yet and runs only on Cayden's word.
+
+* ``jev-check-draw`` (free, needs the labeled pool from ``news sync``): the frozen line of
+  draws for every deciding language group of the pilot cities. The line holds article
+  addresses, so it stays in ``work/news/jev/check``; its hash and the counts go into
+  ``docs/news/jev_check.json``. Once a hash is committed the step only rebuilds the same
+  line and refuses any other.
+* ``jev-check-fetch`` (free, meant for the Mac, which reads more pages than the cloud):
+  fetches the articles the line needs, in order, honoring robots.txt, until every group has
+  its articles or the line runs out.
+* ``jev-check-freeze`` (free): the sample (the first ``items_per_group`` different readable
+  articles of each line), its hash, and what the fetch found on the way.
+* ``jev-check-power`` (free): how often a labeler of a known quality would pass the category
+  part of the line at 150 and 300 articles a group.
+* ``jev-check-quote`` (free): what asking Jev and the panel about the frozen sample would
+  cost, by company, at the batch and the standard price.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+from collections import Counter, defaultdict
+from collections.abc import Mapping
+
+from .. import config
+from ..jsonio import dumps
+from . import jev, tiebreak, validation
+from . import jev_check as C
+from . import jev_tune as T
+from . import reference as REF
+from . import run as R
+from . import run_jev as J
+from . import run_jev_tune as TUNE
+
+CHECK_DIR = J.JEV_DIR / "check"
+ORDER = "order.jsonl"
+CANDIDATES = "candidates.jsonl"
+PAGES = "pages.jsonl"
+SAMPLE = "sample.jsonl"
+FETCH_LOCK = "check_fetch.lock"
+REPORT = R.DOCS / "jev_check.json"
+PAGE = R.DOCS / "JEV_CHECK.md"
+# A fetch run asks again for pages whose site rules could not be read. It stops after this
+# many rounds whatever is still open; running the step again goes on from there.
+MAX_ROUNDS = 8
+# What the tuned Jev reads about one article (``jev.state``).
+INPUT_FIELDS = ("city", "outlet", "headline", "summary", "text")
+_SKIPPED = {
+    "robots": "robots_disallowed",
+    "robots_unreachable": "robots_rules_unreadable",
+    "robots_delay": "robots_delay_over_limit",
+}
+
+
+def _spec() -> dict:
+    return config.load("news_spec")
+
+
+def _report() -> dict:
+    return json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else {}
+
+
+def _write_report(rep: dict) -> None:
+    REPORT.write_text(dumps(rep) + "\n", encoding="utf-8")
+    PAGE.write_text(render(rep), encoding="utf-8")
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# -- (1) the version under check -------------------------------------------------------------
+def version_now() -> dict:
+    """The version the config describes now: the tuned arm's option set and words, the
+    questions as sent (with ``{city}`` for the city's name), the model, and the fingerprint
+    of all of it."""
+    from .models import role  # noqa: PLC0415
+
+    spec, t, j = _spec()["jev_check"], TUNE._tcfg(), J._cfg()
+    arm = spec["version"]["arm"]
+    words = TUNE.check_arms(t["arms"]).get(arm)
+    if words is None:
+        raise SystemExit(f"jev_check.version.arm {arm!r} is not an arm of jev_tuning")
+    oset = TUNE.arm_sets(t)[arm]
+    book = jev.codebook((R.PIPELINE / R.cfg()["validation"]["prompt"]).read_text("utf-8"))
+    pilot = jev.questions("{city}", j["options"], j["tones"], book)
+    questions = T.tuned_questions(pilot, TUNE.option_sets(t)[oset], t["rules"], jev.DATA_RULE)
+    r = role(t["role"])
+    parts = C.version_parts(questions=questions, words=words, input_fields=INPUT_FIELDS, model=r)
+    return {
+        "arm": arm,
+        "option_set": oset,
+        "words": words,
+        "role": t["role"],
+        "model": r["model"],
+        "fingerprint": C.fingerprint(parts),
+        "parts": parts,
+    }
+
+
+def panel_now() -> dict:
+    """The reference as the config describes it now: the panel's prompt file, its models
+    and efforts under the tie-break design, the trigger fields and how much of an article
+    the panel reads."""
+    from .models import role  # noqa: PLC0415
+
+    spec = _spec()
+    tb = tiebreak.check_design(spec)
+    prompt = (R.PIPELINE / spec["jev_check"]["panel"]["prompt"]).read_bytes()
+    readers = {**tb["always"], **tb["tie_breaker"]}
+    parts = {
+        "prompt_sha256": hashlib.sha256(prompt).hexdigest(),
+        "models": {k: {"model": role(k)["model"], "effort": e} for k, e in readers.items()},
+        "reads_all": sorted(tb["always"]),
+        "tie_breaker": sorted(tb["tie_breaker"]),
+        "trigger_fields": sorted(tb["trigger_fields"]),
+        "audit": {k: tb["audit"][k] for k in ("rate", "min_reads_per_group", "seed")},
+        "words": int(J._cfg()["full_text_words"]),
+        "labels": "the codebook's 13, cut to the site's 11 before the majority",
+    }
+    return {"fingerprint": C.fingerprint(parts), "parts": parts}
+
+
+def frozen_version() -> dict:
+    """``version_now`` and ``panel_now``, after checking both against the fingerprints
+    committed in news_spec.yml. A change to the tuned options, the rules, the tone or
+    about-city wording, the words read, the model, the panel's prompt, its models or its
+    efforts stops here: what would be checked is no longer the version that was frozen."""
+    spec = _spec()["jev_check"]
+    v, p = version_now(), panel_now()
+    if v["fingerprint"] != spec["version"]["fingerprint"]:
+        raise SystemExit(
+            "the tuned Jev in the config is not the frozen version (news_spec.yml "
+            f"jev_check.version.fingerprint): the config gives {v['fingerprint'][:16]}..., "
+            f"frozen is {str(spec['version']['fingerprint'])[:16]}... Nothing done."
+        )
+    if p["fingerprint"] != spec["panel"]["fingerprint"]:
+        raise SystemExit(
+            "the panel in the config is not the frozen reference (news_spec.yml "
+            f"jev_check.panel.fingerprint): the config gives {p['fingerprint'][:16]}..., "
+            f"frozen is {str(spec['panel']['fingerprint'])[:16]}... Nothing done."
+        )
+    return {"jev": v, "panel": p}
+
+
+def jev_item(item: Mapping, page: Mapping, words: int) -> dict:
+    """A sampled article with what the tuned Jev reads about it: the page's title as the
+    headline, the page's own summary line, and the first ``words`` words of its text. The
+    same fields, cut the same way, as the tuning's run of this arm (``tune_items``)."""
+    return {
+        **item,
+        "page_title": page["title"],
+        "summary": page["summary"],
+        "text": T.first_words(page.get("opening") or "", words),
+        "page_source": page["source"],
+    }
+
+
+# -- (2) the sample ----------------------------------------------------------------------------
+def pool_groups() -> dict[str, dict]:
+    """group -> its city, language group and labeled pool, for every language group that
+    decides one of the pilot cities (a language with at least ``min_language_items`` labeled
+    items in the city, as everywhere in the news method)."""
+    j, v = J._cfg(), R.cfg()["validation"]
+    out: dict[str, dict] = {}
+    for tag in sorted({J._tag(c) for c in j["cities"]}):
+        names = [c for c in j["cities"] if J._tag(c) == tag]
+        by_city: dict[str, list] = defaultdict(list)
+        for it in R._labeled(tag, names):
+            if it["city"] in names:
+                by_city[it["city"]].append(it)
+        for city in names:
+            pool = by_city.get(city) or []
+            groups = validation.language_groups(pool, v["min_language_items"])
+            by_lang: dict[str, list] = defaultdict(list)
+            for it in pool:
+                g = groups[it["lang"]]
+                if g != validation.OTHER_LANGUAGE:
+                    by_lang[g].append(it)
+            for lang, items in sorted(by_lang.items()):
+                out[C.group_key(city, lang)] = {"city": city, "lang_group": lang, "items": items}
+    return dict(sorted(out.items()))
+
+
+def used_before(arms) -> set[str]:
+    """Every item an earlier Jev run or coder was given: the pilot's arms named in
+    ``jev_check.sample.exclude_arms``. The tuning read arm B, which holds the same items as
+    arm A; the trial's 20 items are among them."""
+    out: set[str] = set()
+    for a in arms:
+        path = J.JEV_DIR / f"items_{a}.jsonl"
+        if not path.exists():
+            raise SystemExit(
+                f"work/news/jev/items_{a}.jsonl is missing: run `news sync` first, so the "
+                "items already used can be left out. Nothing drawn."
+            )
+        out |= {r["item_id"] for r in R.read_jsonl(path)}
+    return out
+
+
+def _lines() -> dict[str, list[dict]]:
+    """The frozen lines from the work folder, checked against the committed hash."""
+    rep = _report()
+    want = (rep.get("sample") or {}).get("order_sha256")
+    if not want:
+        raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
+    path = CHECK_DIR / ORDER
+    rows = R.read_jsonl(path)
+    if not rows:
+        raise SystemExit(
+            "work/news/jev/check/order.jsonl is missing: run `news sync`, or `news "
+            "jev-check-draw` where the labeled pool is"
+        )
+    got = C.order_hash(rows)
+    if got != want:
+        raise SystemExit(
+            f"the line in work/news/jev/check is not the frozen one (its hash is "
+            f"{got[:16]}..., frozen is {want[:16]}...). Nothing done."
+        )
+    out: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        out[r["group"]].append(r)
+    for g in out:
+        out[g].sort(key=lambda r: r["t"])
+    return dict(sorted(out.items()))
+
+
+def step_jev_check_draw(args) -> None:
+    frozen_version()
+    s = _spec()["jev_check"]["sample"]
+    groups = pool_groups()
+    if not groups:
+        raise SystemExit("no labeled pool for the pilot cities: run `news sync` first")
+    used = used_before(s["exclude_arms"])
+    rows, cands, summary = [], {}, {}
+    for g, grp in groups.items():
+        items = grp["items"]
+        eligible = {it["item_id"] for it in items} - used
+        line = C.draw_order(
+            items, eligible, seed=s["seed"], group=g, draws=int(s["draws_per_group"])
+        )
+        rows += line
+        by_id = {it["item_id"]: it for it in items}
+        cells = {(it["month"], it["outlet"]) for it in items}
+        open_cells = {(it["month"], it["outlet"]) for it in items if it["item_id"] in eligible}
+        for r in line:
+            i = r["item_id"]
+            if i is not None and i not in cands:
+                it = by_id[i]
+                cands[i] = {
+                    **{
+                        k: it[k]
+                        for k in (
+                            "item_id",
+                            "city",
+                            "city_name",
+                            "outlet",
+                            "outlet_name",
+                            "month",
+                            "pdate",
+                            "url",
+                            "lang",
+                            "category",
+                        )
+                    },
+                    "group": g,
+                    "lang_group": grp["lang_group"],
+                }
+        drawn = [r["item_id"] for r in line if r["item_id"] is not None]
+        summary[g] = {
+            "city": grp["city"],
+            "lang_group": grp["lang_group"],
+            "pool_items": len(items),
+            "used_before": len(items) - len(eligible),
+            "eligible_items": len(eligible),
+            "outlets": len({it["outlet"] for it in items}),
+            "months": len({it["month"] for it in items}),
+            "outlet_months": len(cells),
+            "outlet_months_with_no_eligible_item": len(cells - open_cells),
+            "plain_sample_effective_share": round(C.plain_effective_share(items, eligible), 4),
+            "void_draws_in_line": len(line) - len(drawn),
+            "different_articles_in_line": len(set(drawn)),
+            # The site-weighted mix of the labeler's own labels over the line, for the
+            # power figures. Known before any answer.
+            "label_mix": {
+                k: round(v, 6)
+                for k, v in C.mix((T.cut(by_id[i]["category"]), 1.0) for i in drawn).items()
+            },
+        }
+    digest = C.order_hash(rows)
+    rep = _report()
+    old = (rep.get("sample") or {}).get("order_sha256")
+    if old and old != digest:
+        raise SystemExit(
+            f"a line is already frozen (hash {old[:16]}...) and the pool files here give "
+            f"another ({digest[:16]}...): the labels, panels or item files differ from the "
+            "ones it was drawn from. Nothing written."
+        )
+    J._write_jsonl(CHECK_DIR / ORDER, rows)
+    J._write_jsonl(CHECK_DIR / CANDIDATES, [cands[i] for i in sorted(cands)])
+    if not old:
+        rep["version"] = _version_block()
+        rep["sample"] = {
+            "seed": s["seed"],
+            "items_per_group": int(s["items_per_group"]),
+            "draws_per_group": int(s["draws_per_group"]),
+            "exclude_arms": list(s["exclude_arms"]),
+            "order_sha256": digest,
+            "drawn_utc": _now(),
+            "groups": summary,
+        }
+        _write_report(rep)
+    print(dumps({"groups": len(groups), "order_sha256": digest, "frozen_before": bool(old)}))
+
+
+def _version_block() -> dict:
+    f = frozen_version()
+    v, p = f["jev"], f["panel"]
+    return {
+        "jev": {k: v[k] for k in ("arm", "option_set", "words", "role", "model", "fingerprint")},
+        "jev_reads": list(INPUT_FIELDS),
+        "panel": {"fingerprint": p["fingerprint"], **p["parts"]},
+    }
+
+
+def _state(pages_path) -> dict[str, str]:
+    """article -> ``READABLE`` or why it is not, for every page the fetch has a row for."""
+    from .fetch import readable  # noqa: PLC0415
+
+    out = {}
+    for p in J._rows(pages_path):
+        out[p["item_id"]] = (
+            C.READABLE if readable(p) else _SKIPPED.get(p.get("skipped"), "not_readable")
+        )
+    return out
+
+
+def step_jev_check_fetch(args) -> None:
+    from .fetch import fetch_all  # noqa: PLC0415
+    from .robots import Robots  # noqa: PLC0415
+
+    frozen_version()
+    s, j = _spec()["jev_check"]["sample"], J._cfg()
+    lines = _lines()
+    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    pages = CHECK_DIR / PAGES
+    need, share = int(s["items_per_group"]), float(s["assumed_readable"])
+    total = 0
+    with J._one_run(FETCH_LOCK, "jev-check-fetch", "Nothing was fetched."):
+        for _ in range(MAX_ROUNDS):
+            state = _state(pages)
+            queue, seen = [], set()
+            for line in lines.values():
+                for i in C.to_fetch(line, state, need=need, assumed_readable=share):
+                    if i not in seen:
+                        seen.add(i)
+                        c = cands[i]
+                        queue.append({"item_id": i, "url": c["url"], "pdate": c["pdate"]})
+            if not queue:
+                break
+            n = fetch_all(
+                queue,
+                pages,
+                workers=args.workers,
+                words=int(j["full_text_words"]),
+                robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+            )
+            total += int(n or 0)
+            if not n:
+                break
+    state = _state(pages)
+    status = {}
+    for g, line in lines.items():
+        res = C.take(line, state, need=need)
+        status[g] = {
+            "articles": len(res["hits"]),
+            "complete": res["complete"],
+            "draws_used": res["draws_used"],
+            "waiting": len(res["waiting"]),
+            "short": res["short"],
+        }
+    print(dumps({"fetched_this_run": total, "groups": status}))
+    left = [g for g, v in status.items() if not v["complete"]]
+    if left:
+        print(f"not settled yet: {', '.join(left)}; run the step again")
+    else:
+        print("every group has its articles: run `news jev-check-freeze`")
+
+
+def step_jev_check_freeze(args) -> None:
+    f = frozen_version()
+    spec = _spec()
+    s = spec["jev_check"]["sample"]
+    need = int(s["items_per_group"])
+    lines = _lines()
+    cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
+    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
+    state = _state(CHECK_DIR / PAGES)
+    words = f["jev"]["words"]
+    rows, groups, open_ = [], {}, []
+    for g, line in lines.items():
+        res = C.take(line, state, need=need)
+        if not res["complete"]:
+            open_.append(
+                f"{g} ({len(res['hits'])} of {need}; {len(res['waiting'])} not asked for yet"
+                + (", the line ran out" if res["short"] and not res["waiting"] else "")
+                + ")"
+            )
+            continue
+        used = [r for r in line if r["t"] < res["draws_used"] and r["item_id"] is not None]
+        drawn_mix = C.mix((T.cut(cands[r["item_id"]]["category"]), 1.0) for r in used)
+        read_mix = C.mix((T.cut(cands[i]["category"]), float(h)) for i, h in res["hits"].items())
+        shift = REF.mix_shift(drawn_mix, read_mix, spec["checks"]["unreadable_shift"])
+        src = Counter(pages[i]["source"] for i in res["hits"])
+        jev_words, panel_words = [], []
+        for i, h in sorted(res["hits"].items()):
+            p, c = pages[i], cands[i]
+            jev_words.append(_units(T.first_words(p.get("opening") or "", words)))
+            panel_words.append(_units(p.get("opening") or ""))
+            rows.append(
+                {
+                    "group": g,
+                    "item_id": i,
+                    "hits": int(h),
+                    "first_draw": res["first_draw"][i],
+                    "city": c["city"],
+                    "lang_group": c["lang_group"],
+                    "outlet": c["outlet"],
+                    "month": c["month"],
+                    "page_source": p["source"],
+                    "text_sha256": C.text_hash(p["title"], p["summary"], p["opening"]),
+                }
+            )
+        groups[g] = {
+            "articles": len(res["hits"]),
+            "draws_used": res["draws_used"],
+            "void_draws": res["void_draws"],
+            "unreadable_draws": res["unreadable_draws"],
+            "unreadable_articles": res["unreadable_articles"],
+            "readable_draws": res["readable_draws"],
+            "repeat_draws": res["repeat_draws"],
+            "kish_n": round(res["kish_n"], 1),
+            "read_live": src.get("live", 0),
+            "read_from_archive": src.get("archive", 0),
+            "outlets_in_sample": len({cands[i]["outlet"] for i in res["hits"]}),
+            "mean_words_jev_reads": round(sum(jev_words) / len(jev_words), 1),
+            "mean_words_panel_reads": round(sum(panel_words) / len(panel_words), 1),
+            # Report only (spec F): the labeler's label mix over every article drawn against
+            # the mix over the readable ones.
+            "unreadable_shift": {
+                "tvd": None if shift["tvd"] is None else round(shift["tvd"], 4),
+                "largest_move": None if shift["max_move"] is None else round(shift["max_move"], 4),
+                "label": shift["issue"],
+                "within_lines": shift["passes"],
+            },
+        }
+    if open_:
+        raise SystemExit(
+            "not frozen: " + "; ".join(open_) + ". Run `news jev-check-fetch` until every group "
+            "is settled."
+        )
+    digest = C.sample_hash(rows)
+    rep = _report()
+    old = (rep.get("frozen") or {}).get("sample_sha256")
+    if old and old != digest:
+        raise SystemExit(
+            f"a sample is already frozen (hash {old[:16]}...) and the pages here give another "
+            f"({digest[:16]}...): a page was fetched again or the files differ. Nothing written."
+        )
+    J._write_jsonl(CHECK_DIR / SAMPLE, rows)
+    if not old:
+        rep["frozen"] = {
+            "sample_sha256": digest,
+            "frozen_utc": _now(),
+            "articles": len(rows),
+            "draws": sum(r["hits"] for r in rows),
+            "groups": groups,
+        }
+        _write_report(rep)
+    print(dumps({"articles": len(rows), "sample_sha256": digest, "frozen_before": bool(old)}))
+
+
+def _units(text: str) -> float:
+    from .fetch import units  # noqa: PLC0415
+
+    return units(text)
+
+
+# -- (4) what the line can show ----------------------------------------------------------------
+def step_jev_check_power(args) -> None:
+    spec = _spec()
+    pw = spec["jev_check"]["power"]
+    rep = _report()
+    groups = (rep.get("sample") or {}).get("groups")
+    if not groups:
+        raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
+    mixes = {g: v["label_mix"] for g, v in groups.items()}
+    cities: dict[str, list] = defaultdict(list)
+    for g, v in groups.items():
+        cities[v["city"]].append(g)
+    rows = []
+    for n in pw["items_per_group"]:
+        for k in pw["kappas"]:
+            r = C.power(
+                mixes,
+                cities,
+                kappa=float(k),
+                items=int(n),
+                rule=spec["checks"]["category"],
+                min_cities=int(spec["jev_check"]["pass"]["min_cities"]),
+                sims=int(pw["sims"]),
+                seed=str(pw["seed"]),
+            )
+            gp = sorted(r["group_passes"].values())
+            rows.append(
+                {
+                    "items_per_group": int(n),
+                    "true_kappa": float(k),
+                    "check_passes": round(r["check_passes"], 3),
+                    "mean_cities_passing": round(r["mean_cities_passing"], 2),
+                    "group_passes_lowest": round(gp[0], 3),
+                    "group_passes_median": round(gp[len(gp) // 2], 3),
+                    "mean_issues_judged_per_group": round(
+                        sum(r["mean_issues_judged"].values()) / len(r["mean_issues_judged"]), 2
+                    ),
+                }
+            )
+    rep["power"] = {"sims": int(pw["sims"]), "seed": pw["seed"], "rows": rows}
+    _write_report(rep)
+    print(dumps(rows))
+
+
+# -- the page ----------------------------------------------------------------------------------
+def _pct(x) -> str:
+    return "n/a" if x is None else f"{100 * float(x):.0f}%"
+
+
+def render(rep: Mapping) -> str:
+    """``JEV_CHECK.md`` from ``jev_check.json``: every number on the page is in the file."""
+    out = [
+        "# One check of the tuned Jev: what is frozen",
+        "",
+        "Written by `news jev-check-*` from `jev_check.json`. The rules are in "
+        '`v3/docs/DECISIONS.md`, "One check of the tuned Jev (2026-12-14)", and '
+        "`v3/pipeline/config/news_spec.yml` `jev_check`. No model was asked anything to make "
+        "this page, and no article text or address is in it.",
+        "",
+    ]
+    v = rep.get("version")
+    if v:
+        j, p = v["jev"], v["panel"]
+        models = ", ".join(f"{m['model']} at {m['effort']}" for m in p["models"].values())
+        out += [
+            "## The version under check",
+            "",
+            f"- Jev: tuning arm {j['arm']} (option set {j['option_set']}), model `{j['model']}`. "
+            f"It reads: {', '.join(v['jev_reads'])}, with the text cut at {j['words']} words.",
+            f"- Fingerprint of the questions, the input rule and the model: `{j['fingerprint']}`.",
+            f"- Reference: the panel ({models}) reading up to {p['words']} words with the "
+            f"trial's prompt (sha256 `{p['prompt_sha256']}`), under the tie-break design. "
+            f"Fingerprint: `{p['fingerprint']}`.",
+            "",
+        ]
+    s = rep.get("sample")
+    if s:
+        out += [
+            "## The line of draws",
+            "",
+            f"Seed `{s['seed']}`, {s['draws_per_group']} draws a group, drawn "
+            f"{s['drawn_utc']}. Hash of the whole line: `{s['order_sha256']}`. Items of the "
+            f"pilot's arms {', '.join(s['exclude_arms'])} are left out.",
+            "",
+            "| Group | Pool | Used before | Outlets | Outlet-months | With none left | "
+            "Void draws |",
+            "| :-- | --: | --: | --: | --: | --: | --: |",
+        ]
+        for g, x in s["groups"].items():
+            out.append(
+                f"| {g} | {x['pool_items']} | {x['used_before']} | {x['outlets']} | "
+                f"{x['outlet_months']} | {x['outlet_months_with_no_eligible_item']} | "
+                f"{x['void_draws_in_line']} |"
+            )
+        out.append("")
+    f = rep.get("frozen")
+    if f:
+        out += [
+            "## The frozen sample",
+            "",
+            f"{f['articles']} articles ({f['draws']} draws), frozen {f['frozen_utc']}. Hash: "
+            f"`{f['sample_sha256']}`.",
+            "",
+            "| Group | Articles | Draws used | Void | Unreadable | Repeats | Effective | "
+            "Live | Archive | Mix shift |",
+            "| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
+        ]
+        for g, x in f["groups"].items():
+            unread = sum(x["unreadable_draws"].values())
+            sh = x["unreadable_shift"]["tvd"]
+            out.append(
+                f"| {g} | {x['articles']} | {x['draws_used']} | {x['void_draws']} | {unread} | "
+                f"{x['repeat_draws']} | {x['kish_n']} | {x['read_live']} | "
+                f"{x['read_from_archive']} | {'n/a' if sh is None else f'{sh:.3f}'} |"
+            )
+        out.append("")
+    pw = rep.get("power")
+    if pw:
+        out += [
+            "## What the category line can show",
+            "",
+            f"Simulated, {pw['sims']} samples a row: a labeler whose true kappa is the same on "
+            "every label, against each group's own label mix. About-city and the panel's own "
+            "agreement are taken as passed, so real chances are lower.",
+            "",
+            "| Articles a group | True kappa | Check passes | Cities passing (mean) | "
+            "A group passes (lowest) | A group passes (median) |",
+            "| --: | --: | --: | --: | --: | --: |",
+        ]
+        for r in pw["rows"]:
+            out.append(
+                f"| {r['items_per_group']} | {r['true_kappa']:.2f} | {_pct(r['check_passes'])} | "
+                f"{r['mean_cities_passing']:.1f} | {_pct(r['group_passes_lowest'])} | "
+                f"{_pct(r['group_passes_median'])} |"
+            )
+        out.append("")
+    q = rep.get("quote")
+    if q:
+        out += render_quote(q)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def render_quote(q: Mapping) -> list[str]:
+    return []
+
+
+STEPS = {
+    "jev-check-draw": step_jev_check_draw,
+    "jev-check-fetch": step_jev_check_fetch,
+    "jev-check-freeze": step_jev_check_freeze,
+    "jev-check-power": step_jev_check_power,
+}

@@ -1,0 +1,626 @@
+"""One check of the tuned Jev against the model panel (DECISIONS.md, "One check of the tuned
+Jev (2026-12-14)"; config/news_spec.yml ``jev_check``).
+
+Everything here was written before any panel answer, and before any answer of the tuned Jev,
+existed on an item of the check's sample. Pure functions: no model call, no file or network
+access. The steps that read the pool, fetch pages and write files are in ``run_jev_check.py``.
+
+1. **The version under check** is frozen by a fingerprint: the sha256 of the questions as
+   sent, the rule for what the model reads, and the model. ``fingerprint`` gives it;
+   the steps refuse to go on when the config no longer gives the committed one.
+2. **The sample.** Per city and language group, a fixed line of draws. Each draw picks a
+   month, then one of the outlets present that month, then one of that outlet's articles of
+   that month, each at random from a hash of the seed, the group and the draw's number. That
+   is how the site's line weights articles (every outlet present counts the same within a
+   month, every month the same), so each draw counts the same in every figure and no weights
+   are estimated afterwards. The sample is the first ``need`` different readable articles in
+   the line; an article drawn again before the sample is full counts as often as it was
+   drawn (``hits``).
+3. **The pass line**: ``group_result``, ``city_passes`` and ``check_passes``.
+4. **What the line can show** at a given sample size: ``power``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+from collections import Counter, defaultdict
+from collections.abc import Hashable, Iterable, Mapping, Sequence
+
+import numpy as np
+
+from . import reference as REF
+from . import tiebreak
+from .jev_tune import CUT_LABELS, ISSUES, cut
+
+READABLE = "readable"
+# What Jev's about-city answers are called once parsed (``jev.parse``): "yes" is "mainly
+# about the city". The panel's levels are in news_spec.yml reference.about_city_levels.
+JEV_MAINLY = ("yes",)
+PANEL_MAINLY = ("mainly",)
+NO_ANSWER = "(no usable answer)"
+
+
+# -- (1) the version under check -------------------------------------------------------------
+def fingerprint(parts: object) -> str:
+    """sha256 of ``parts`` written as JSON with sorted keys and no spacing, so the same
+    content gives the same fingerprint on every machine."""
+    text = json.dumps(parts, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def version_parts(
+    *, questions: Mapping, words: int, input_fields: Sequence[str], model: Mapping
+) -> dict:
+    """What makes the version: the three questions as the API takes them (built with
+    ``{city}`` in place of the city's name), what the model reads about an article, and the
+    model. A change to any of them changes the fingerprint."""
+    if isinstance(words, bool) or not isinstance(words, int) or words < 1:
+        raise ValueError("the version reads a whole number of words, 1 or more")
+    return {
+        "questions": questions,
+        "input": {
+            "fields": list(input_fields),
+            "text": "the page's text from its start, cut at `words` words; two CJK "
+            "characters count as one word",
+            "words": words,
+        },
+        "model": {k: model[k] for k in ("role", "api", "endpoint", "model")},
+    }
+
+
+# -- (2) the sample ----------------------------------------------------------------------------
+def group_key(city: str, lang_group: str) -> str:
+    return f"{city}|{lang_group}"
+
+
+def _pick(seed: str, group: str, t: int, what: str, n: int) -> int:
+    """A place in a list of ``n``, from the seed, the group, the draw's number and which
+    choice this is. A 256-bit hash taken modulo ``n``: with lists of at most a few hundred
+    thousand entries the chances differ from equal by less than 1 in 10^70."""
+    h = hashlib.sha256(f"{seed}|{group}|{t}|{what}".encode()).digest()
+    return int.from_bytes(h, "big") % n
+
+
+def draw_order(
+    pool: Iterable[Mapping],
+    eligible: Iterable[Hashable],
+    *,
+    seed: str,
+    group: str,
+    draws: int,
+) -> list[dict]:
+    """The group's line of draws. ``pool``: every labeled item of the group (``item_id``,
+    ``outlet``, ``month``); ``eligible``: the ids that may be sampled (the pool without the
+    items an earlier run used). Months and the outlets present in each come from the whole
+    pool, so an outlet-month keeps its place in the line even when some of its articles were
+    used before; a draw that lands on an outlet-month with no eligible article left is void
+    (``item_id`` None) and is counted.
+
+    The line depends only on the seed, the group's name and the pool: the same files give
+    the same line on any machine and any Python."""
+    if isinstance(draws, bool) or not isinstance(draws, int) or draws < 1:
+        raise ValueError("draws must be a whole number, 1 or more")
+    if not str(seed).strip():
+        raise ValueError("the sample seed is empty")
+    ok = set(eligible)
+    present: dict[str, set] = defaultdict(set)
+    cell: dict[tuple, list] = defaultdict(list)
+    seen: set = set()
+    for it in pool:
+        i, o, m = it["item_id"], str(it["outlet"]), str(it["month"])
+        if i in seen:
+            raise ValueError(f"item {i!r} is in the pool twice")
+        seen.add(i)
+        present[m].add(o)
+        if i in ok:
+            cell[(m, o)].append(i)
+    if not present:
+        raise ValueError(f"group {group!r} has no pool items")
+    months = sorted(present)
+    outlets = {m: sorted(present[m]) for m in months}
+    for ids in cell.values():
+        ids.sort(key=str)
+    rows = []
+    for t in range(draws):
+        m = months[_pick(seed, group, t, "month", len(months))]
+        o = outlets[m][_pick(seed, group, t, "outlet", len(outlets[m]))]
+        ids = cell.get((m, o)) or []
+        i = ids[_pick(seed, group, t, "article", len(ids))] if ids else None
+        rows.append({"group": group, "t": t, "month": m, "outlet": o, "item_id": i})
+    return rows
+
+
+def plain_effective_share(pool: Iterable[Mapping], eligible: Iterable[Hashable]) -> float | None:
+    """What a plain random sample of the group's eligible articles would be worth once it is
+    weighted to the site's line: the share of its articles that its weighted figures would
+    effectively rest on (Kish: 1 / (1 + the squared relative spread of the weights)). Each
+    article's weight is 1 / (eligible articles of its outlet-month x outlets present that
+    month); months count the same. 1.0 when every article would weigh the same."""
+    ok = set(eligible)
+    present: dict[str, set] = defaultdict(set)
+    cell: Counter = Counter()
+    for it in pool:
+        present[str(it["month"])].add(str(it["outlet"]))
+        if it["item_id"] in ok:
+            cell[(str(it["month"]), str(it["outlet"]))] += 1
+    n = sum(cell.values())
+    if not n:
+        return None
+    # Every article of a cell has the weight 1 / (k x outlets): k articles add 1 / outlets to
+    # the sum of weights and 1 / (k x outlets^2) to the sum of their squares.
+    s1 = sum(1.0 / len(present[m]) for (m, _o) in cell)
+    s2 = sum(1.0 / (k * len(present[m]) ** 2) for (m, _o), k in cell.items())
+    return s1 * s1 / (n * s2)
+
+
+def order_hash(rows: Iterable[Mapping]) -> str:
+    """sha256 over the draws of every group (group, number, month, outlet, article), in
+    group and draw order. It names the frozen line without showing an article."""
+    h = hashlib.sha256()
+    for r in sorted(rows, key=lambda r: (str(r["group"]), int(r["t"]))):
+        h.update(
+            f"{r['group']}\t{r['t']}\t{r['month']}\t{r['outlet']}\t{r['item_id'] or ''}\n".encode()
+        )
+    return h.hexdigest()
+
+
+def _checked_line(order: Sequence[Mapping]) -> None:
+    for k, r in enumerate(order):
+        if int(r["t"]) != k:
+            raise ValueError("the draws of a group must be given whole and in order, from 0")
+
+
+def to_fetch(
+    order: Sequence[Mapping],
+    state: Mapping[Hashable, str],
+    *,
+    need: int,
+    assumed_readable: float,
+) -> list:
+    """The articles to ask for next, in the line's order. ``state``: article -> ``READABLE``
+    or the reason it is not (an article with no entry has not been asked for yet).
+
+    Walks the line until the readable articles found so far, plus ``assumed_readable`` of
+    those not asked for yet, reach ``need``. Asking for a few more than turn out to be needed
+    is harmless: the sample is the first ``need`` readable in the line whatever was fetched
+    beyond them. Empty when the sample is already settled or the line has run out."""
+    if not (0 < assumed_readable <= 1):
+        raise ValueError("assumed_readable must be above 0 and at most 1")
+    _checked_line(order)
+    got: set = set()
+    unknown: list = []
+    seen_unknown: set = set()
+    for r in order:
+        i = r["item_id"]
+        if i is None:
+            continue
+        s = state.get(i)
+        if s is None:
+            if i not in seen_unknown:
+                seen_unknown.add(i)
+                unknown.append(i)
+        elif s == READABLE:
+            got.add(i)
+            if len(got) >= need and not unknown:
+                return []
+        if unknown and len(got) + assumed_readable * len(unknown) >= need:
+            break
+    return unknown
+
+
+def take(order: Sequence[Mapping], state: Mapping[Hashable, str], *, need: int) -> dict:
+    """The group's sample from its line and what the fetch found.
+
+    Walks the line. A void draw and a draw of an unreadable article are counted and passed
+    over. The walk ends at the draw where the ``need``-th different readable article first
+    appears. ``hits`` counts how often each sampled article was drawn up to there: every draw
+    is one unit of the site's weighting, so an article drawn twice counts twice.
+
+    ``complete`` is False when the line ran out first (``short``: how many are missing) or
+    when the walk met an article that has not been asked for yet (``waiting``: those met
+    before the sample could be settled); nothing may be frozen then."""
+    if isinstance(need, bool) or not isinstance(need, int) or need < 1:
+        raise ValueError("need must be a whole number, 1 or more")
+    _checked_line(order)
+    hits: Counter = Counter()
+    first: dict = {}
+    reasons: Counter = Counter()
+    unreadable: set = set()
+    void = used = 0
+    waiting: list = []
+    done = False
+    for r in order:
+        used = int(r["t"]) + 1
+        i = r["item_id"]
+        if i is None:
+            void += 1
+            continue
+        s = state.get(i)
+        if s is None:
+            if i not in waiting:
+                waiting.append(i)
+            continue
+        if s != READABLE:
+            reasons[s] += 1
+            unreadable.add(i)
+            continue
+        hits[i] += 1
+        first.setdefault(i, int(r["t"]))
+        if len(hits) >= need:
+            done = True
+            break
+    complete = done and not waiting
+    readable_draws = sum(hits.values())
+    return {
+        "complete": complete,
+        "hits": dict(hits),
+        "first_draw": first,
+        "draws_used": used,
+        "void_draws": void,
+        "unreadable_draws": dict(sorted(reasons.items())),
+        "unreadable_articles": len(unreadable),
+        "readable_draws": readable_draws,
+        "repeat_draws": readable_draws - len(hits),
+        "kish_n": tiebreak.kish_n(hits.values()) if hits else None,
+        "short": 0 if done else need - len(hits),
+        "waiting": waiting,
+    }
+
+
+def text_hash(title: str, summary: str, text: str) -> str:
+    """sha256 of what was read from one page: its title, its own summary line and its text."""
+    h = hashlib.sha256()
+    for part in (title, summary, text):
+        b = (part or "").encode("utf-8")
+        h.update(len(b).to_bytes(8, "big"))
+        h.update(b)
+    return h.hexdigest()
+
+
+def sample_hash(rows: Iterable[Mapping]) -> str:
+    """sha256 over the frozen sample: every article's group, id, hits and text hash, sorted.
+    A sample with one article swapped, one count changed or one page fetched again with
+    other text gives another hash."""
+    h = hashlib.sha256()
+    for r in sorted(rows, key=lambda r: (str(r["group"]), str(r["item_id"]))):
+        h.update(f"{r['group']}\t{r['item_id']}\t{int(r['hits'])}\t{r['text_sha256']}\n".encode())
+    return h.hexdigest()
+
+
+def mix(rows: Iterable[tuple[str, float]], labels: Sequence[str] = CUT_LABELS) -> dict[str, float]:
+    """Shares of ``labels`` over (label, weight) rows; labels outside the list are refused."""
+    tot: Counter = Counter()
+    for lab, w in rows:
+        if lab not in labels:
+            raise ValueError(f"unknown label {lab!r}")
+        tot[lab] += float(w)
+    s = sum(tot.values())
+    return {lab: (tot[lab] / s if s else 0.0) for lab in labels}
+
+
+# -- (3) the pass line -------------------------------------------------------------------------
+def cut_panel(panel: Mapping[Hashable, Mapping[str, Mapping | None]]) -> dict:
+    """The panel's answers with the category cut to the site's labels (the 13 codebook labels
+    to the nine published issues, ``other_civic`` and ``not_civic``), before any majority. A
+    category outside the codebook stays as it is, so it counts as no answer downstream."""
+    out: dict = {}
+    for item, by_role in panel.items():
+        out[item] = {}
+        for role, row in by_role.items():
+            if not row:
+                out[item][role] = row
+                continue
+            try:
+                c = cut(row.get("category"))
+            except ValueError:
+                c = row.get("category")
+            out[item][role] = {**row, "category": c}
+    return out
+
+
+def _interval(values: list, level: float, draws: int) -> list | None:
+    """Percentile interval; none when the figure was undefined in more than half the draws."""
+    if not values or len(values) < draws / 2:
+        return None
+    values = sorted(values)
+    last = len(values) - 1
+    return [
+        values[math.floor((1 - level) / 2 * last)],
+        values[math.ceil((1 + level) / 2 * last)],
+    ]
+
+
+def _reading(value: float | None, interval: list | None, line: float) -> str:
+    """How a figure stands against its line once its interval is looked at: ``clear pass``
+    (the whole interval at or over the line), ``clear fail`` (the whole interval under it),
+    else ``within noise``. The verdict itself uses the figure alone, as every gate does."""
+    if value is None or interval is None:
+        return "not measured"
+    if interval[0] >= line:
+        return "clear pass"
+    if interval[1] < line:
+        return "clear fail"
+    return "within noise"
+
+
+def _usable(row: Mapping | None, field: str, ok: Sequence[str]):
+    """A panel model's answer on ``field`` when it is one of the field's labels, else None."""
+    v = (row or {}).get(field)
+    return v if v in ok else None
+
+
+def _jev_scores(hits, jev, ref, rules) -> dict:
+    """Jev against the reference on one list of articles with their hits as weights."""
+    w = {i: float(h) for i, h in hits.items()}
+    about = REF.about_city_scores(
+        {i: (jev.get(i) or {}).get("about_city") for i in hits},
+        {i: ref[i]["about_city"] for i in hits},
+        positive_pred=JEV_MAINLY,
+        positive_ref=PANEL_MAINLY,
+        weights=w,
+    )
+    cat = REF.category_scores(
+        {i: (jev.get(i) or {}).get("category") for i in hits},
+        {i: ref[i]["category"] for i in hits},
+        CUT_LABELS,
+        rules["category"],
+        weights=w,
+    )
+    return {"about_city": about, "category": cat}
+
+
+def group_result(
+    *,
+    hits: Mapping[Hashable, int],
+    jev: Mapping[Hashable, Mapping | None],
+    panel: Mapping[Hashable, Mapping[str, Mapping | None]],
+    read: Iterable[Hashable],
+    chance: Mapping[Hashable, float],
+    spec: Mapping,
+    group: str = "",
+) -> dict:
+    """One city-language group against the pass line (DECISIONS.md, "The pass line").
+
+    ``hits``: the group's frozen sample, article -> times drawn. ``jev``: article -> the
+    tuned Jev's parsed answer (``category`` on the site's 11 labels, ``about_city`` as
+    ``jev.parse`` gives it); an article whose reply could not be used has a row with
+    ``category`` and ``about_city`` set to ``NO_ANSWER``; an article with no row has not been
+    asked yet. ``panel``: article -> role -> the panel model's answer row (None where it did
+    not read the article or gave no usable reply). ``read`` and ``chance``: which articles
+    the tie-breaker read and each article's chance of that (``tiebreak.audit``).
+
+    The group passes when all of these hold:
+
+    - it is finished: every sampled article has a Jev row and the two models that read
+      everything were asked about it;
+    - the panel is trusted there on about-city and on category (D4: every pair of panel
+      models at kappa ``min_pair_kappa`` or more on at least ``min_pair_items`` articles both
+      answered), with the category on the site's 11 labels;
+    - Jev's "mainly about the city" has precision and recall of ``checks.about_city`` or
+      more against the panel's reference;
+    - every published issue with at least ``min_reference_items`` reference articles has a
+      one-against-the-rest kappa of ``min_kappa`` or more, and at least one issue is judged.
+
+    Each figure also carries a bootstrap interval (articles resampled with their hits and
+    their panel answers) and how it reads against its line. Those do not decide."""
+    jc = spec["jev_check"]
+    roles = [*spec["tie_break"]["always"], *spec["tie_break"]["tie_breaker"]]
+    rules = spec["checks"]
+    ids = sorted(hits, key=str)
+    if not ids:
+        raise ValueError(f"group {group!r} has no sample")
+    cutp = cut_panel({i: panel.get(i) or {} for i in ids})
+    read = set(read) & set(ids)
+    unasked = [i for i in ids if jev.get(i) is None]
+    unread = [i for i in ids if any(r not in (panel.get(i) or {}) for r in roles[:2])]
+    levels = spec["reference"]["about_city_levels"]
+    allowed = {"about_city": levels, "category": CUT_LABELS}
+    ref = REF.reference(cutp, roles, ["about_city", "category"], allowed=allowed)
+    w = {i: float(hits[i]) for i in ids}
+    b = jc["pass"]["bootstrap"]
+    trust = {}
+    for field in ("about_city", "category"):
+        ans = {i: {r: _usable(cutp[i].get(r), field, allowed[field]) for r in roles} for i in ids}
+        agr = tiebreak.agreement(
+            ans,
+            roles,
+            read=read,
+            chance=chance,
+            groups={i: group for i in ids},
+            pool=w,
+            draws=int(b["draws"]),
+            level=float(b["level"]),
+            seed=f"{b['seed']}|{group}|{field}|panel",
+        )
+        ok, why = REF.field_trusted(agr, spec["reference"])
+        trust[field] = {"trusted": ok, "why": why, "pairs": agr["pairs"]}
+    scores = _jev_scores(hits, jev, ref, rules)
+    # Intervals: resample articles with replacement; each keeps its hits and its answers.
+    rng = random.Random(f"{b['seed']}|{group}|jev")
+    boot: dict[str, list] = defaultdict(list)
+    for _ in range(int(b["draws"])):
+        pick = Counter(rng.choices(ids, k=len(ids)))
+        s = _jev_scores({i: hits[i] * k for i, k in pick.items()}, jev, ref, rules)
+        for k in ("precision", "recall"):
+            if s["about_city"][k] is not None:
+                boot[k].append(s["about_city"][k])
+        for lab, v in s["category"]["by_category"].items():
+            if v["kappa"] is not None:
+                boot[lab].append(v["kappa"])
+    level, draws = float(b["level"]), int(b["draws"])
+    a = scores["about_city"]
+    about = {}
+    for k in ("precision", "recall"):
+        ci, at = _interval(boot[k], level, draws), float(rules["about_city"][f"min_{k}"])
+        about[k] = {"value": a[k], "interval": ci, "line": at, "reading": _reading(a[k], ci, at)}
+    about_ok = REF.about_city_passes(a, rules["about_city"])
+    line = float(rules["category"]["min_kappa"])
+    issues = {}
+    for lab in ISSUES:
+        v = scores["category"]["by_category"].get(lab)
+        if v is None:
+            continue  # under min_reference_items reference articles: not judged, reported so
+        ci = _interval(boot[lab], level, draws)
+        issues[lab] = {
+            "reference_items": v["reference_items"],
+            "kappa": v["kappa"],
+            "interval": ci,
+            "passes": v["kappa"] is not None and v["kappa"] >= line,
+            "reading": _reading(v["kappa"], ci, line),
+        }
+    issues_ok = bool(issues) and all(v["passes"] for v in issues.values())
+    finished = not unasked and not unread
+    trusted = trust["about_city"]["trusted"] and trust["category"]["trusted"]
+    return {
+        "group": group,
+        "articles": len(ids),
+        "draws": int(sum(hits.values())),
+        "kish_n": tiebreak.kish_n(hits.values()),
+        "finished": finished,
+        "jev_not_asked": len(unasked),
+        "panel_not_asked": len(unread),
+        "jev_unusable_replies": sum(
+            1 for i in ids if (jev.get(i) or {}).get("category") == NO_ANSWER
+        ),
+        "tie_breaker_read": len(read),
+        "panel_trust": trust,
+        "panel_trusted": trusted,
+        "about_city": {
+            **about,
+            "passes": about_ok,
+            "counts": {k: a[k] for k in ("items", "unclear_reference", "tp", "fp", "fn", "tn")},
+        },
+        "issues": issues,
+        "issues_not_judged": [lab for lab in ISSUES if lab not in issues],
+        "issues_pass": issues_ok,
+        "category_kappa_all_labels": scores["category"]["kappa"],
+        "category_unclear_reference": scores["category"]["unclear_reference"],
+        "judged": finished and trusted,
+        "passes": finished and trusted and about_ok and issues_ok,
+    }
+
+
+def city_passes(groups: Sequence[Mapping]) -> bool:
+    """A city passes when it has at least one deciding language group and every one of them
+    passes. ``groups``: the ``group_result`` of each deciding group of the city."""
+    return bool(groups) and all(g["passes"] for g in groups)
+
+
+def check_passes(by_city: Mapping[str, Sequence[Mapping]], min_cities: int) -> dict:
+    """The check's line: at least ``min_cities`` cities pass. ``verdict`` is None while
+    cities that are not finished could still decide it either way. A city whose panel is not
+    trusted in a group is not judged; it does not count as passing and is listed apart, so a
+    failed reference is not read as a failed labeler."""
+    passing = sorted(c for c, gs in by_city.items() if city_passes(gs))
+    open_ = sorted(
+        c for c, gs in by_city.items() if c not in passing and any(not g["finished"] for g in gs)
+    )
+    not_judged = sorted(
+        c
+        for c, gs in by_city.items()
+        if c not in passing and c not in open_ and any(not g["panel_trusted"] for g in gs)
+    )
+    if len(passing) >= min_cities:
+        verdict: bool | None = True
+    elif len(passing) + len(open_) >= min_cities:
+        verdict = None
+    else:
+        verdict = False
+    return {
+        "cities": len(by_city),
+        "min_cities": int(min_cities),
+        "passing": passing,
+        "unfinished": open_,
+        "not_judged": not_judged,
+        "verdict": verdict,
+    }
+
+
+# -- (4) what the line can show ----------------------------------------------------------------
+def _kappa_rows(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Cohen's kappa of two yes/no answers, one figure per row (a simulated sample); NaN
+    where it is undefined (both always the same answer)."""
+    po = (a == b).mean(axis=1)
+    pa, pb = a.mean(axis=1), b.mean(axis=1)
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(pe < 1, (po - pe) / (1 - pe), np.nan)
+
+
+def power(
+    mixes: Mapping[str, Mapping[str, float]],
+    cities: Mapping[str, Sequence[str]],
+    *,
+    kappa: float,
+    items: int,
+    rule: Mapping,
+    min_cities: int,
+    sims: int,
+    seed: str,
+) -> dict:
+    """How often a labeler of a known quality would pass the category part of the line.
+
+    ``mixes``: group -> the share of each of the site's 11 labels among its articles.
+    ``cities``: city -> its deciding groups. In each simulated sample of ``items`` articles a
+    group, the reference labels are drawn from the group's mix, and the labeler gives the
+    reference label with probability ``kappa`` and otherwise a label drawn from the same mix.
+    Such a labeler's true one-against-the-rest kappa is ``kappa`` on every label. The line is
+    then applied as written: every published issue with at least ``min_reference_items``
+    reference articles at ``min_kappa`` or more, every deciding group of a city, at least
+    ``min_cities`` cities.
+
+    About-city and the panel's own agreement are left out (taken as passed), so the real
+    chances of passing are lower than these."""
+    if not (0 <= kappa <= 1):
+        raise ValueError("kappa must be between 0 and 1")
+    if items < 1 or sims < 1:
+        raise ValueError("items and sims must be 1 or more")
+    labels = list(CUT_LABELS)
+    line, floor = float(rule["min_kappa"]), int(rule["min_reference_items"])
+    ok: dict[str, np.ndarray] = {}
+    judged: dict[str, float] = {}
+    for g in sorted(mixes):
+        p = np.array([float(mixes[g].get(lab, 0.0)) for lab in labels])
+        if p.sum() <= 0 or np.any(p < 0):
+            raise ValueError(f"group {g!r}: the label mix must be shares that sum above zero")
+        p = p / p.sum()
+        key = hashlib.sha256(f"{seed}|{kappa}|{items}|{g}".encode()).digest()
+        rng = np.random.default_rng(int.from_bytes(key[:8], "big"))
+        ref = rng.choice(len(labels), size=(sims, items), p=p)
+        other = rng.choice(len(labels), size=(sims, items), p=p)
+        got = np.where(rng.random((sims, items)) < kappa, ref, other)
+        good = np.ones(sims, dtype=bool)
+        n_judged = np.zeros(sims)
+        for lab in ISSUES:
+            k = labels.index(lab)
+            b = ref == k
+            counts = b.sum(axis=1) >= floor
+            kap = _kappa_rows(got == k, b)
+            good &= ~counts | (np.nan_to_num(kap, nan=-1.0) >= line)
+            n_judged += counts
+        ok[g] = good & (n_judged > 0)
+        judged[g] = float(n_judged.mean())
+    n_city = np.zeros(sims)
+    city_share = {}
+    for c, gs in cities.items():
+        if not gs:
+            city_share[c] = 0.0
+            continue
+        both = np.ones(sims, dtype=bool)
+        for g in gs:
+            both &= ok[g]
+        city_share[c] = float(both.mean())
+        n_city += both
+    return {
+        "kappa": kappa,
+        "items_per_group": items,
+        "sims": sims,
+        "check_passes": float((n_city >= min_cities).mean()),
+        "mean_cities_passing": float(n_city.mean()),
+        "group_passes": {g: float(v.mean()) for g, v in ok.items()},
+        "city_passes": city_share,
+        "mean_issues_judged": judged,
+    }
