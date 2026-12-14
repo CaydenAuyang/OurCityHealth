@@ -42,8 +42,8 @@
    "bytes": 2387456
   },
   "cities.json": {
-   "sha256": "6a11f5730be32bceb55584be97dc8c72679f710a8ceb864741df368733c16d3f",
-   "bytes": 198919
+   "sha256": "8a53b19745769983617b1cfd7c6e3e7f20608dcf1394dd875695070bf1ac9967",
+   "bytes": 198918
   },
   "gaps/adana.json": {
    "sha256": "cfed2d27ff6b71cb1ce1a98cce498f625f671379dee7aa872e11924a42c9ef90",
@@ -362,8 +362,8 @@
    "bytes": 4807
   },
   "methods.json": {
-   "sha256": "4447885af6829a666d4f667c0a000c944c37ddb11e5e777084c3a311cd6a52aa",
-   "bytes": 10018
+   "sha256": "0a98859e252a6c2e96588b3dc5f5517d7bf15f28f3ceb58c37a66e889d4abec8",
+   "bytes": 10017
   },
   "news/hong-kong.json": {
    "sha256": "e3555fd3c6e7ccd611a9bc82ba86befd07fbeeb41dc3febc4d2f28875d6eea12",
@@ -2834,8 +2834,8 @@
    "bytes": 86265
   },
   "status.json": {
-   "sha256": "f54d132070385a9f1b1fbd750dd86b437d1706cf347d9ee2c5c54cdf941db201",
-   "bytes": 186968
+   "sha256": "10bcc85342d03de6e83b27d1db0fa85808fe913c294f48163eaf79abdd024f68",
+   "bytes": 186949
   },
   "validation/hong-kong.json": {
    "sha256": "9290cf95f52e9ef119e2ad2bea7cc129b63f7e0a7d2847c550160d460c340352",

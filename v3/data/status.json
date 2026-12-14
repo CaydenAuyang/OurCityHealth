@@ -2,8 +2,8 @@
  "contract_version": "1.6",
  "data_version": "2026.12.0",
  "as_of": "2026-12-07",
- "gates_frozen": false,
- "note": "A series is stale when as_of is past the day its next value was expected. The gates are the brief's starting values and are not frozen, so `published` here is provisional.",
+ "gates_frozen": true,
+ "note": "A series is stale when as_of is past the day its next value was expected. The gates are frozen, so `published` here is final until the next data version.",
  "cities": {
   "hong-kong": {
    "official": {
