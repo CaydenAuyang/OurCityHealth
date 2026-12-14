@@ -2299,6 +2299,30 @@ Gemini's own agreement with the other two is taken as good enough, and each figu
 
 The cost under each outcome is in the result entry below.
 
+### 2026-12-14: Tunis (English) is short after both asks and is set aside; the other 13 groups are frozen (written before the freeze)
+
+**What the second ask found.**
+
+- **Saint Petersburg (Russian).** The cloud read 184 of the 250 articles it asked for. The group has its 150 articles within the first 202 draws of the line, and all 150 were read on the second ask, from the live page.
+- **Tunis (English).** After both asks, 3 of the line's 810 different articles are readable. 804 of the 810 are from one outlet, the TAP agency's English site. On the second ask that site's robots.txt could not be reached for 803 articles, as in the pilot, and 4 other pages could not be read. The Mac had asked for the live page and then the archived copy. Every article of the line has now been asked for. The line used all 1,000 draws and the group is 147 articles short.
+
+A fault in the fetch step was found on the way and fixed with a test that fails without the fix: a line whose site's robots.txt never answers kept reading as "not asked for yet" from one run to the next, because each round dropped the earlier rounds' rows for that site. It could not change which articles are readable.
+
+**Why no third ask and no longer line.** The line is drawn the way the site weighs news: months count equally, and outlets equally within a month. This group's pool is 7 outlets over 83 months but only 103 outlet-months, so in most months the one outlet is the only one present. A longer line draws the same site. Its pages are unreadable from both machines and from the archive. Nothing free is left to try.
+
+**The options.**
+
+1. *Set the group aside and leave the pass line as written.* The 13 full groups are frozen. Tunis is decided by its French and its English group, the pass line asks for every deciding group, and one of the two has no sample, so Tunis cannot pass. The check then passes only if 8 of the other 9 cities do. Tunis's French group is run and reported, and Tunis is reported as not judged in English.
+2. *Judge Tunis on French alone.* This changes which groups decide a city after the line was drawn, for one city, because of what could be read. It is defensible (the published Tunis news voice would then also have to rest on French alone, or be hidden), but it moves the line for one city.
+3. *Hold the freeze.* Nothing else is waiting on a fetch, so this only delays.
+4. *Fill the group from somewhere else* (articles outside the line, another outlet mix, fewer than 150). Not considered further: each one replaces the sample rule with a choice made after seeing what could be read.
+
+**Taken: option 1.** It moves no line and lets no city pass that the written rule would not. It makes the check harder to pass, not easier: `jev-check-power` is run again after the freeze and reports the chance of a pass with Tunis never passing beside the figures for ten cities. The choice between 1 and 2 was put to Cayden on a card at 10:48 AM and is his. The freeze goes ahead on option 1 while the card is open because the frozen sample is the same 13 groups under both. If he picks 2, only how Tunis is judged changes, and that entry is written here before any answer exists. If he picks 3, the frozen block is taken out again; no model has been asked anything.
+
+**In the code.** `news_spec.yml` `jev_check.sample.set_aside` names the group. `news jev-check-freeze` accepts a group there only when it was asked for twice, its line ran out, and no article of it is waiting. A full group, or one asked only once, is refused. `jev_check.check_passes` and `jev_check.stop_decision` take the set-aside groups: such a city is listed as not sampled, never as passing and never as still open, so the verdict and the stop rule count it as a city that cannot pass. The run step must pass `run_jev_check.set_aside_groups()` to both.
+
+**What this does to the two-stage rule above.** Nothing in the rule changes. With Tunis unable to pass, the check stops after Stage 1 as soon as two of the other nine cities cannot pass.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.

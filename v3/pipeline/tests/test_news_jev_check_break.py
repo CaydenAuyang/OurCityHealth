@@ -83,7 +83,8 @@ def test_every_table_row_on_the_page_has_as_many_cells_as_its_header(folder, mon
     RC.step_jev_check_quote(_Args())
     page = (folder["docs"] / "JEV_CHECK.md").read_text()
     tables = _tables(page)
-    assert len(tables) == 5  # the line, the sample, the power table and the two price tables
+    # The line, the sample, the power table, the two price tables and the two stages.
+    assert len(tables) == 6
     for rows in tables:
         assert {_cells(r) for r in rows} == {_cells(rows[0])}, rows[0]
     assert "| lviv\\|ukr |" in page  # the group's name is still there, as one cell

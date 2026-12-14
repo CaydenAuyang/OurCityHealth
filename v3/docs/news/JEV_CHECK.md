@@ -29,6 +29,13 @@ Seed `och-v3-jev-check-2026-12-14`, 1000 draws a group, drawn 2026-12-14T14:04:2
 | tunis\|eng | 8246 | 614 | 7 | 103 | 14 | 81 |
 | tunis\|fra | 39381 | 2349 | 8 | 500 | 2 | 1 |
 
+A line that ran out on the first ask was asked for once more from the other machine (the second ask covers the articles the first could not read). What the first ask found:
+
+| Group | Different articles in the line | Asked for | Readable |
+| :-- | --: | --: | --: |
+| saint-petersburg\|rus | 987 | 914 | 0 |
+| tunis\|eng | 810 | 716 | 3 |
+
 ## What the category line can show
 
 Simulated, 4000 samples a row: a labeler whose true kappa is the same on every label, against each group's own label mix. About-city and the panel's own agreement are taken as passed, so real chances are lower.

@@ -17,6 +17,8 @@ access. The steps that read the pool, fetch pages and write files are in ``run_j
    the line; an article drawn again before the sample is full counts as often as it was
    drawn (``hits``).
 3. **The pass line**: ``group_result``, ``city_passes`` and ``check_passes``.
+   ``stage_one`` and ``stop_decision``: the same line read after the first of two stages,
+   to see whether the check can still pass before the tie-breaker is paid for.
 4. **What the line can show** at a given sample size: ``power``.
 """
 
@@ -554,6 +556,7 @@ def check_passes(
     by_city: Mapping[str, Sequence[Mapping]],
     min_cities: int,
     deciding: Mapping[str, Sequence[str]],
+    set_aside: Iterable[str] = (),
 ) -> dict:
     """The check's line: at least ``min_cities`` cities pass. ``by_city``: city -> the
     ``group_result`` of its groups, as far as there are any yet. ``deciding``: city -> the
@@ -566,34 +569,50 @@ def check_passes(
     the verdict open and is never counted as failed. A result for a city or a group that is
     not in the frozen list, or two results for one group, is refused.
 
+    ``set_aside``: deciding groups that are not in the sample because their pages could not
+    be read (``run_jev_check.set_aside_groups``). The pass line asks for every deciding
+    group, so a city with such a group cannot pass. It is listed under ``not_sampled`` and
+    is never unfinished: nothing that is still to come could change it. Its other groups
+    are run and reported like any others.
+
     ``verdict`` is None while cities that are not finished could still decide it either way.
     A city whose panel is not trusted in a group is not judged; it does not count as passing
     and is listed apart, so a failed reference is not read as a failed labeler."""
     stray = sorted(set(by_city) - set(deciding))
     if stray:
         raise ValueError(f"{stray[0]!r} is not a city of the frozen sample")
+    aside = _aside(deciding, set_aside)
     results: dict[str, list] = {}
     whole: dict[str, bool] = {}
     for c, want in deciding.items():
+        run = set(want) - aside
         got = list(by_city.get(c) or [])
         names = [g.get("group") for g in got]
-        if len(set(names)) != len(names) or not set(names) <= set(want):
+        if len(set(names)) != len(names) or not set(names) <= run:
             raise ValueError(
-                f"{c!r}: the results handed in are not of its deciding groups, one for each "
-                f"({', '.join(sorted(want))})"
+                f"{c!r}: the results handed in are not of its sampled deciding groups, one "
+                f"for each ({', '.join(sorted(run))})"
             )
         results[c] = got
-        whole[c] = len(names) == len(set(want))
-    passing = sorted(c for c, gs in results.items() if whole[c] and city_passes(gs))
+        whole[c] = len(names) == len(run)
+    not_sampled = sorted(c for c, want in deciding.items() if aside & set(want))
+    passing = sorted(
+        c for c, gs in results.items() if c not in not_sampled and whole[c] and city_passes(gs)
+    )
     open_ = sorted(
         c
         for c, gs in results.items()
-        if c not in passing and (not whole[c] or any(not g["finished"] for g in gs))
+        if c not in passing
+        and c not in not_sampled
+        and (not whole[c] or any(not g["finished"] for g in gs))
     )
     not_judged = sorted(
         c
         for c, gs in results.items()
-        if c not in passing and c not in open_ and any(not g["panel_trusted"] for g in gs)
+        if c not in passing
+        and c not in open_
+        and c not in not_sampled
+        and any(not g["panel_trusted"] for g in gs)
     )
     if len(passing) >= min_cities:
         verdict: bool | None = True
@@ -607,7 +626,247 @@ def check_passes(
         "passing": passing,
         "unfinished": open_,
         "not_judged": not_judged,
+        "not_sampled": not_sampled,
         "verdict": verdict,
+    }
+
+
+def _aside(deciding: Mapping[str, Sequence[str]], set_aside: Iterable[str]) -> set:
+    aside = set(set_aside)
+    stray = sorted(aside - {g for want in deciding.values() for g in want})
+    if stray:
+        raise ValueError(f"{stray[0]!r} is set aside but is not a deciding group")
+    return aside
+
+
+# -- (3b) two stages: what the first one settles, and the stop rule ----------------------------
+def _open_or_settled(row_a, row_b, field: str, ok: Sequence[str]) -> tuple[str | None, tuple]:
+    """One article and field after the two models that read everything have answered:
+    (the settled reference label or None, the usable labels the two gave).
+
+    Settled when both give the same usable label: ``reference.majority`` then returns it
+    whatever a third model answers. Otherwise the reference is still open, and a third answer
+    can only make it one of the labels given here, or leave it unclear."""
+    a, b = _usable(row_a, field, ok), _usable(row_b, field, ok)
+    if a is not None and a == b:
+        return a, (a,)
+    return None, tuple(x for x in dict.fromkeys((a, b)) if x is not None)
+
+
+def stage_one(
+    *,
+    hits: Mapping[Hashable, int],
+    jev: Mapping[Hashable, Mapping | None],
+    panel: Mapping[Hashable, Mapping[str, Mapping | None]],
+    spec: Mapping,
+    group: str = "",
+) -> dict:
+    """One group after stage 1 (the tuned Jev and the two models that read everything have
+    answered; the tie-breaker has not): can it still pass, whatever the tie-breaker answers?
+    DECISIONS.md, "A two-stage run with a stop rule". Arguments as for ``group_result``; any
+    answer of the tie-breaker in ``panel`` is ignored.
+
+    Each of Jev's figures is taken at the highest value any answers of the tie-breaker could
+    give it. The best case is built as a reference the tie-breaker could really produce, and
+    scored by the functions the pass line uses:
+
+    - about-city: an open article Jev keeps becomes "mainly" when one of the two models said
+      so; every other open article stays unclear, which leaves it out;
+    - an issue: an open article becomes the issue when Jev names it and one of the two did,
+      becomes another label one of the two gave when Jev names something else, and stays
+      unclear otherwise.
+
+    ``can_still_pass`` is False only when no answers of the tie-breaker could make the
+    group pass; ``why_not`` then says which part of the line is out of reach. True says
+    nothing about how likely a pass is. ``on_settled_articles`` are Jev's figures on the
+    articles whose reference is already final. Those are the easier articles: the figures
+    are not ones to hold against the pass line, and no group passes on them."""
+    roles = [*spec["tie_break"]["always"], *spec["tie_break"]["tie_breaker"]]
+    first, second, _third = roles
+    rules = spec["checks"]
+    ids = sorted(hits, key=str)
+    if not ids:
+        raise ValueError(f"group {group!r} has no sample")
+    unasked = [i for i in ids if jev.get(i) is None]
+    unread = [i for i in ids if any(r not in (panel.get(i) or {}) for r in (first, second))]
+    out: dict = {
+        "group": group,
+        "articles": len(ids),
+        "ready": not unasked and not unread,
+        "jev_not_asked": len(unasked),
+        "panel_not_asked": len(unread),
+    }
+    if not out["ready"]:
+        return out
+    two = cut_panel({i: {r: (panel.get(i) or {}).get(r) for r in (first, second)} for i in ids})
+    allowed = {"about_city": spec["reference"]["about_city_levels"], "category": CUT_LABELS}
+    w = {i: float(hits[i]) for i in ids}
+    state = {
+        f: {i: _open_or_settled(two[i].get(first), two[i].get(second), f, ok) for i in ids}
+        for f, ok in allowed.items()
+    }
+    settled = {
+        f: {i: (s if s is not None else REF.UNCLEAR) for i, (s, _) in by.items()}
+        for f, by in state.items()
+    }
+    # 1. The two models' own agreement: final, and the same figure D4 holds this pair to.
+    trust = {}
+    for f, ok in allowed.items():
+        k, n = REF.cohen_kappa(
+            [_usable(two[i].get(first), f, ok) for i in ids],
+            [_usable(two[i].get(second), f, ok) for i in ids],
+            [w[i] for i in ids],
+        )
+        pair = {"pairs": {f"{first}|{second}": {"kappa": k, "items": n}}}
+        good, why = REF.field_trusted(pair, spec["reference"])
+        trust[f] = {"trusted": good, "why": why, "kappa": k, "items": n}
+    # 2. About-city at its best.
+    keeps = {i: (jev.get(i) or {}).get("about_city") for i in ids}
+    best_about = dict(settled["about_city"])
+    for i in ids:
+        s, given = state["about_city"][i]
+        if s is None and keeps[i] in JEV_MAINLY and any(x in PANEL_MAINLY for x in given):
+            best_about[i] = PANEL_MAINLY[0]
+    about = REF.about_city_scores(
+        keeps, best_about, positive_pred=JEV_MAINLY, positive_ref=PANEL_MAINLY, weights=w
+    )
+    about_ok = REF.about_city_passes(about, rules["about_city"])
+    # 3 and 4. Each published issue at its best.
+    says = {i: (jev.get(i) or {}).get("category") for i in ids}
+    need = int(rules["category"]["min_reference_items"])
+    line = float(rules["category"]["min_kappa"])
+    any_count = {**rules["category"], "min_reference_items": 1}
+    issues = {}
+    for lab in ISSUES:
+        best = dict(settled["category"])
+        for i in ids:
+            s, given = state["category"][i]
+            if s is not None:
+                continue
+            if says[i] == lab:
+                if lab in given:
+                    best[i] = lab
+            else:
+                other = [x for x in given if x != lab]
+                if other:
+                    best[i] = other[0]
+        got = REF.category_scores(says, best, CUT_LABELS, any_count, weights=w)
+        kappa = (got["by_category"].get(lab) or {}).get("kappa")
+        have = sum(1 for i in ids if state["category"][i][0] == lab)
+        most = have + sum(
+            1 for i in ids if state["category"][i][0] is None and lab in state["category"][i][1]
+        )
+        reaches = kappa is not None and kappa >= line
+        issues[lab] = {
+            "settled_reference_items": have,
+            "most_reference_items": most,
+            "judged_for_certain": have >= need,
+            "best_kappa": kappa,
+            "out_of_reach": have >= need and not reaches,
+            "can_be_judged_and_pass": most >= need and reaches,
+        }
+    why_not = [f"panel:{f}" for f, v in trust.items() if not v["trusted"]]
+    if not about_ok:
+        why_not.append("about_city")
+    why_not += [f"issue:{lab}" for lab, v in issues.items() if v["out_of_reach"]]
+    if not any(v["can_be_judged_and_pass"] for v in issues.values()):
+        why_not.append("no_issue_can_be_judged_and_pass")
+    # What stage 2 would read, and Jev on the settled articles alone.
+    tb = tiebreak.check_design(spec)
+    trig = tiebreak.triggered(
+        {i: (panel.get(i) or {}).get(first) for i in ids},
+        {i: (panel.get(i) or {}).get(second) for i in ids},
+        tb["trigger_fields"],
+        PANEL_CHOICES,
+        items=ids,
+    )
+    design = tiebreak.audit(
+        {group: ids},
+        trig,
+        rate=float(tb["audit"]["rate"]),
+        min_reads=int(tb["audit"]["min_reads_per_group"]),
+        seed=str(tb["audit"]["seed"]),
+    )
+    easy = _jev_scores(hits, jev, {i: {f: settled[f][i] for f in allowed} for i in ids}, rules)
+    out.update(
+        {
+            "can_still_pass": not why_not,
+            "why_not": why_not,
+            "panel_first_pair": trust,
+            "open_articles": {
+                f: sum(1 for s, _ in by.values() if s is None) for f, by in state.items()
+            },
+            "stage_two_reads": len(design["read"]),
+            "best_case": {
+                "about_city": {
+                    "precision": about["precision"],
+                    "recall": about["recall"],
+                    "passes": about_ok,
+                },
+                "issues": issues,
+            },
+            "on_settled_articles": {
+                "about_city": {
+                    k: easy["about_city"][k]
+                    for k in ("items", "precision", "recall", "tp", "fp", "fn", "tn")
+                },
+                "issues": {
+                    lab: easy["category"]["by_category"][lab]
+                    for lab in ISSUES
+                    if lab in easy["category"]["by_category"]
+                },
+                "category_items": easy["category"]["items"],
+            },
+        }
+    )
+    return out
+
+
+def stop_decision(
+    stage: Mapping[str, Mapping],
+    min_cities: int,
+    deciding: Mapping[str, Sequence[str]],
+    set_aside: Iterable[str] = (),
+) -> dict:
+    """The stop rule, applied once when stage 1 is complete: stop when fewer than
+    ``min_cities`` cities can still pass. ``stage``: group -> its ``stage_one``, for every
+    sampled deciding group. ``deciding`` and ``set_aside`` as for ``check_passes``.
+
+    A city can still pass when none of its deciding groups is set aside and every one of
+    them can still pass. ``stop`` True means the check has failed whatever the tie-breaker
+    would answer, so ``verdict`` is False; otherwise the verdict is open and stage 2 runs
+    for every group. A group with no stage-1 result, or one whose stage 1 is not complete,
+    is refused: the rule is not applied to part of a run."""
+    aside = _aside(deciding, set_aside)
+    want = {g for groups in deciding.values() for g in groups} - aside
+    stray = sorted(set(stage) - want)
+    if stray:
+        raise ValueError(f"{stray[0]!r} is not a sampled deciding group")
+    waiting = sorted(g for g in want if g not in stage or not stage[g].get("ready"))
+    if waiting:
+        raise ValueError(
+            f"stage 1 is not complete for {', '.join(waiting)}: the stop rule is applied "
+            "once, to the whole run"
+        )
+    can, cannot, not_sampled = [], {}, []
+    for c, groups in sorted(deciding.items()):
+        if aside & set(groups):
+            not_sampled.append(c)
+            continue
+        why = {g: list(stage[g]["why_not"]) for g in groups if not stage[g]["can_still_pass"]}
+        if why:
+            cannot[c] = why
+        else:
+            can.append(c)
+    stop = len(can) < int(min_cities)
+    return {
+        "cities": len(deciding),
+        "min_cities": int(min_cities),
+        "can_still_pass": can,
+        "cannot_pass": cannot,
+        "not_sampled": not_sampled,
+        "stop": stop,
+        "verdict": False if stop else None,
     }
 
 
@@ -780,7 +1039,10 @@ def panel_quote(
     Input tokens are the bytes to send times the trial's tokens per byte for that model;
     output tokens are the trial's mean an item (for the tie-breaker, its mean on triggered
     items for the triggered reads and on the others for the audit reads). ``*_upper`` is the
-    ``level`` quantile of the same sum over ``draws`` resamples of the trial's items."""
+    ``level`` quantile of the same sum over ``draws`` resamples of the trial's items.
+
+    Beside the roles each share carries ``total`` (every model) and ``stage_one`` (the models
+    that read every article), each with its own bound."""
     if not trial:
         raise ValueError("no trial rows to price from")
     roles = [*always, third]
@@ -805,5 +1067,10 @@ def panel_quote(
             totals = sorted(sum(b[r][kind] for r in roles) for b in boots)
             point.setdefault("total", {})[kind] = sum(point[r][kind] for r in roles)
             point["total"][f"{kind}_upper"] = totals[at]
+            # Stage 1 of a two-stage run: the models that read every article. It does not
+            # depend on how often they differ; stage 2 is the tie-breaker's own line.
+            first = sorted(sum(b[r][kind] for r in always) for b in boots)
+            point.setdefault("stage_one", {})[kind] = sum(point[r][kind] for r in always)
+            point["stage_one"][f"{kind}_upper"] = first[at]
         out[f"{d:.2f}"] = point
     return out

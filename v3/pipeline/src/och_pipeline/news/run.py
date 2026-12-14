@@ -1436,6 +1436,14 @@ def add_parser(sub) -> None:
         "the bucket's, though the bucket's copy changed too or the two have no shared history",
     )
     p.add_argument(
+        "--again",
+        nargs="+",
+        default=None,
+        metavar="GROUP",
+        help="jev-check-fetch: ask once more, from this machine, for the unread articles of "
+        "a group (city|language) whose line ran out on the first ask",
+    )
+    p.add_argument(
         "--workers",
         type=int,
         default=24,

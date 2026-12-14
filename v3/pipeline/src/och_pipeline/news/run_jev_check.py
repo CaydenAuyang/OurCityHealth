@@ -11,7 +11,9 @@ sample is a separate step that is not built yet and runs only on Cayden's word.
   line and refuses any other.
 * ``jev-check-fetch`` (free, meant for the Mac, which reads more pages than the cloud):
   fetches the articles the line needs, in order, honoring robots.txt, until every group has
-  its articles or the line runs out.
+  its articles or the line runs out. ``--again <group>`` (from the other machine) asks once
+  more for the unread articles of a group whose line ran out; that second ask has its own
+  file, so what the first ask found stays on record.
 * ``jev-check-freeze`` (free): the sample (the first ``items_per_group`` different readable
   articles of each line), its hash, and what the fetch found on the way.
 * ``jev-check-power`` (free): how often a labeler of a known quality would pass the category
@@ -46,6 +48,8 @@ CHECK_DIR = J.JEV_DIR / "check"
 ORDER = "order.jsonl"
 CANDIDATES = "candidates.jsonl"
 PAGES = "pages.jsonl"
+# The second ask of a group whose line ran out (DECISIONS.md, "Two lines ran out on the Mac").
+PAGES_AGAIN = "pages_again.jsonl"
 SAMPLE = "sample.jsonl"
 FETCH_LOCK = "check_fetch.lock"
 REPORT = R.DOCS / "jev_check.json"
@@ -54,9 +58,11 @@ PAGE = R.DOCS / "JEV_CHECK.md"
 # many rounds whatever is still open; running the step again goes on from there.
 MAX_ROUNDS = 8
 _RAN_OUT = (
-    "By the sample rule a short group is not filled from elsewhere and nothing is frozen "
-    'until every group is settled (DECISIONS.md, "The sample rule"), so what happens next '
-    "is a decision, not a step."
+    "By the sample rule a short group is not filled from elsewhere. A line that ran out on "
+    "one machine may be asked for once more from the other (`news jev-check-fetch --again "
+    '<group>`; DECISIONS.md, "Two lines ran out on the Mac"). A group that is short after '
+    "both asks is frozen without only when news_spec.yml jev_check.sample.set_aside names "
+    "it, and that is a decision, not a step."
 )
 # What the tuned Jev reads about one article (``jev.state``).
 INPUT_FIELDS = ("city", "outlet", "headline", "summary", "text")
@@ -65,6 +71,8 @@ _SKIPPED = {
     "robots_unreachable": "robots_rules_unreadable",
     "robots_delay": "robots_delay_over_limit",
 }
+# What a site's robots.txt refuses is refused from every machine: never asked for again.
+_REFUSED = "robots_disallowed"
 
 
 def _spec() -> dict:
@@ -335,6 +343,11 @@ def frozen_sample() -> dict:
     if not frozen:
         raise SystemExit("no frozen sample yet: run `news jev-check-freeze` first")
     _same_check(rep)
+    if _set_aside_now() != sorted(frozen.get("set_aside") or {}):
+        raise SystemExit(
+            "news_spec.yml jev_check.sample.set_aside no longer names the groups the frozen "
+            "sample left out. Which groups are sampled is frozen with the sample. Nothing done."
+        )
     sample = R.read_jsonl(CHECK_DIR / SAMPLE)
     if C.sample_hash(sample) != frozen["sample_sha256"]:
         raise SystemExit(
@@ -342,7 +355,7 @@ def frozen_sample() -> dict:
             "`news jev-check-freeze`. Nothing written."
         )
     cands = {r["item_id"]: r for r in R.read_jsonl(CHECK_DIR / CANDIDATES)}
-    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
+    pages = _pages()
     for r in sample:
         p = pages.get(r["item_id"])
         if (
@@ -465,52 +478,161 @@ def _version_block() -> dict:
     }
 
 
-def _state(pages_path) -> dict[str, str]:
-    """article -> ``READABLE`` or why it is not, for every page the fetch has a row for."""
+def _row_state(page: Mapping) -> str:
+    """``READABLE`` or why the page is not."""
     from .fetch import readable  # noqa: PLC0415
 
-    out = {}
-    for p in J._rows(pages_path):
-        out[p["item_id"]] = (
-            C.READABLE if readable(p) else _SKIPPED.get(p.get("skipped"), "not_readable")
-        )
+    return C.READABLE if readable(page) else _SKIPPED.get(page.get("skipped"), "not_readable")
+
+
+def _rows_of(name: str) -> dict[str, dict]:
+    """article -> its row in one of the two page files (none when the file is not there)."""
+    path = CHECK_DIR / name
+    return {p["item_id"]: p for p in J._rows(path)} if path.exists() else {}
+
+
+def _pages() -> dict[str, dict]:
+    """article -> the page row that counts: the first ask's when that page could be read,
+    otherwise the second ask's when there is one. A second ask can therefore add a readable
+    page and never take one away or swap its text."""
+    out = _rows_of(PAGES)
+    for i, p in _rows_of(PAGES_AGAIN).items():
+        if i not in out or _row_state(out[i]) != C.READABLE:
+            out[i] = p
     return out
+
+
+def _state(pages: Mapping[str, Mapping] | None = None) -> dict[str, str]:
+    """article -> ``READABLE`` or why it is not, for every article with a page row (the
+    rows that count, unless ``pages`` gives others)."""
+    return {i: _row_state(p) for i, p in (_pages() if pages is None else pages).items()}
+
+
+def _ran_out(res: Mapping, need: int) -> bool:
+    """True when a line cannot give ``need`` readable articles even if every article it has
+    not been asked for yet could be read (``res``: ``jev_check.take``)."""
+    return not res["complete"] and len(res["hits"]) + len(res["waiting"]) < need
+
+
+def asked_again() -> dict[str, dict]:
+    """group -> what its first ask found, for every group asked for a second time."""
+    return dict((_report().get("sample") or {}).get("asked_again") or {})
+
+
+def _set_aside_now() -> list[str]:
+    """The groups news_spec.yml leaves out of the sample (``jev_check.sample.set_aside``)."""
+    return sorted(_spec()["jev_check"]["sample"].get("set_aside") or [])
+
+
+def set_aside_groups() -> list[str]:
+    """The deciding groups the frozen sample leaves out because their pages could not be
+    read on either ask. Their cities cannot pass (``jev_check.check_passes``)."""
+    return sorted((_report().get("frozen") or {}).get("set_aside") or {})
+
+
+def _first_ask(line: list[dict], state: Mapping[str, str]) -> dict:
+    ids = list(dict.fromkeys(r["item_id"] for r in line if r["item_id"] is not None))
+    by = Counter(state.get(i, "no_page_row") for i in ids)
+    return {
+        "articles_in_line": len(ids),
+        "asked_for": len(ids) - by["no_page_row"],
+        "readable": by[C.READABLE],
+        "not_readable_by_reason": {k: v for k, v in sorted(by.items()) if k != C.READABLE},
+    }
+
+
+def _ask_again(groups: list[str], lines: Mapping[str, list[dict]], need: int) -> None:
+    """Record that ``groups`` are asked for a second time. Only a group whose line ran out
+    on the first ask, and only while nothing is frozen. Saying it twice changes nothing: the
+    first ask's file is never written by a second ask, so the record comes out the same."""
+    rep = _report()
+    if rep.get("frozen"):
+        raise SystemExit(
+            "a sample is already frozen: no group can be asked for again. Nothing done."
+        )
+    first = _state(_rows_of(PAGES))
+    again = dict((rep.get("sample") or {}).get("asked_again") or {})
+    for g in groups:
+        if g not in lines:
+            raise SystemExit(f"{g!r} is not a group of the frozen line. Nothing done.")
+        res = C.take(lines[g], first, need=need)
+        if not _ran_out(res, need):
+            raise SystemExit(
+                f"{g}: its line has not run out on the first ask ({len(res['hits'])} of "
+                f"{need} readable, {len(res['waiting'])} not asked for yet). Only a group "
+                'whose line ran out is asked for again (DECISIONS.md, "Two lines ran out '
+                'on the Mac"). Nothing done.'
+            )
+        again[g] = {"first_ask": _first_ask(lines[g], first)}
+    rep["sample"]["asked_again"] = dict(sorted(again.items()))
+    _write_report(rep)
 
 
 def step_jev_check_fetch(args) -> None:
     from .fetch import fetch_all  # noqa: PLC0415
-    from .robots import Robots  # noqa: PLC0415
+    from .robots import UNREADABLE, Robots  # noqa: PLC0415
 
     frozen_version()
     s, j = _spec()["jev_check"]["sample"], J._cfg()
     lines = _lines()
     cands = _candidates(lines)
-    pages = CHECK_DIR / PAGES
     need, share = int(s["items_per_group"]), float(s["assumed_readable"])
     total = 0
     with J._one_run(FETCH_LOCK, "jev-check-fetch", "Nothing was fetched."):
+        named = list(getattr(args, "again", None) or [])
+        if named:
+            _ask_again(named, lines, need)
+        again = set(asked_again())
         for _ in range(MAX_ROUNDS):
-            state = _state(pages)
-            queue, seen = [], set()
-            for line in lines.values():
-                for i in C.to_fetch(line, state, need=need, assumed_readable=share):
+            rows = {PAGES: _rows_of(PAGES), PAGES_AGAIN: _rows_of(PAGES_AGAIN)}
+            state = _state()
+            # In a group asked for a second time, an article the first ask could not read
+            # counts as not asked for yet until the second ask has a row for it.
+            second = {
+                i: st
+                for i, st in state.items()
+                if st in (C.READABLE, _REFUSED) or i in rows[PAGES_AGAIN]
+            }
+            queues: dict[str, list[str]] = {PAGES: [], PAGES_AGAIN: []}
+            seen: set[str] = set()
+            for g, line in lines.items():
+                name, known = (PAGES_AGAIN, second) if g in again else (PAGES, state)
+                for i in C.to_fetch(line, known, need=need, assumed_readable=share):
                     if i not in seen:
                         seen.add(i)
-                        c = cands[i]
-                        queue.append({"item_id": i, "url": c["url"], "pdate": c["pdate"]})
-            if not queue:
+                        queues[name].append(i)
+            if not seen:
                 break
-            n = fetch_all(
-                queue,
-                pages,
-                workers=args.workers,
-                words=int(j["full_text_words"]),
-                robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
-            )
-            total += int(n or 0)
+            n = 0
+            for name, ids in queues.items():
+                if not ids:
+                    continue
+                # ``fetch_all`` takes every row whose site's rules could not be read out of
+                # its file and asks again only for what it is handed. So those articles are
+                # handed back too: left out, they would lose their row, read as not asked
+                # for yet, and a line whose site never answers would never settle.
+                held = [
+                    i
+                    for i, p in rows[name].items()
+                    if p.get("skipped") == UNREADABLE and i not in seen and i in cands
+                ]
+                n += int(
+                    fetch_all(
+                        [
+                            {"item_id": i, "url": cands[i]["url"], "pdate": cands[i]["pdate"]}
+                            for i in [*ids, *held]
+                        ],
+                        CHECK_DIR / name,
+                        workers=args.workers,
+                        words=int(j["full_text_words"]),
+                        robots=Robots(max_delay=float(j["max_crawl_delay_seconds"])),
+                    )
+                    or 0
+                )
+            total += n
             if not n:
                 break
-    state = _state(pages)
+    state = _state()
     status = {}
     for g, line in lines.items():
         res = C.take(line, state, need=need)
@@ -544,12 +666,40 @@ def step_jev_check_freeze(args) -> None:
     need = int(s["items_per_group"])
     lines = _lines()
     cands = _candidates(lines)
-    pages = {p["item_id"]: p for p in J._rows(CHECK_DIR / PAGES)}
-    state = _state(CHECK_DIR / PAGES)
+    pages = _pages()
+    state = _state(pages)
+    again, first = asked_again(), _state(_rows_of(PAGES))
+    aside_names = _set_aside_now()
+    stray = [g for g in aside_names if g not in lines]
+    if stray:
+        raise SystemExit(
+            f"news_spec.yml sets aside {stray[0]!r}, which is not a group of the frozen line. "
+            "Nothing frozen."
+        )
     words = f["jev"]["words"]
-    rows, groups, open_, waits = [], {}, [], False
+    rows, groups, open_, waits, aside = [], {}, [], False, {}
     for g, line in lines.items():
         res = C.take(line, state, need=need)
+        if g in aside_names:
+            # Only a group that both asks left short, with every article of its line asked
+            # for: setting a group aside is never a way round a fetch that is not finished.
+            if g not in again or not _ran_out(res, need) or res["waiting"]:
+                raise SystemExit(
+                    f"news_spec.yml sets aside {g}, but its line has not run out on both "
+                    f"asks ({len(res['hits'])} of {need} readable, {len(res['waiting'])} not "
+                    f"asked for yet, asked twice: {'yes' if g in again else 'no'}). Nothing "
+                    "frozen."
+                )
+            aside[g] = {
+                "different_articles_in_line": len(
+                    {r["item_id"] for r in line if r["item_id"] is not None}
+                ),
+                "readable_articles": len(res["hits"]),
+                "unreadable_articles": res["unreadable_articles"],
+                "unreadable_draws": res["unreadable_draws"],
+                "void_draws": res["void_draws"],
+            }
+            continue
         if not res["complete"]:
             waits = waits or bool(res["waiting"])
             open_.append(
@@ -593,6 +743,8 @@ def step_jev_check_freeze(args) -> None:
             "kish_n": round(res["kish_n"], 1),
             "read_live": src.get("live", 0),
             "read_from_archive": src.get("archive", 0),
+            # Sampled articles whose page the first ask could not read and the second did.
+            "read_on_second_ask": sum(1 for i in res["hits"] if first.get(i) != C.READABLE),
             "outlets_in_sample": len({cands[i]["outlet"] for i in res["hits"]}),
             "mean_words_jev_reads": round(sum(jev_words) / len(jev_words), 1),
             "mean_words_panel_reads": round(sum(panel_words) / len(panel_words), 1),
@@ -628,8 +780,14 @@ def step_jev_check_freeze(args) -> None:
             "articles": len(rows),
             "draws": sum(r["hits"] for r in rows),
             "groups": groups,
+            "set_aside": aside,
         }
         _write_report(rep)
+    elif sorted(rep["frozen"].get("set_aside") or {}) != sorted(aside):
+        raise SystemExit(
+            "a sample is already frozen with other groups set aside than news_spec.yml "
+            "names now. Nothing written."
+        )
     print(dumps({"articles": len(rows), "sample_sha256": digest, "frozen_before": bool(old)}))
 
 
@@ -640,15 +798,8 @@ def _units(text: str) -> float:
 
 
 # -- (4) what the line can show ----------------------------------------------------------------
-def step_jev_check_power(args) -> None:
-    spec = _spec()
+def _power_rows(spec: Mapping, mixes: Mapping, cities: Mapping) -> list[dict]:
     pw = spec["jev_check"]["power"]
-    rep = _report()
-    groups = (rep.get("sample") or {}).get("groups")
-    if not groups:
-        raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
-    mixes = {g: v["label_mix"] for g, v in groups.items()}
-    cities = deciding_groups()
     rows = []
     for n in pw["items_per_group"]:
         for k in pw["kappas"]:
@@ -676,9 +827,47 @@ def step_jev_check_power(args) -> None:
                     ),
                 }
             )
-    rep["power"] = {"sims": int(pw["sims"]), "seed": pw["seed"], "rows": rows}
+    return rows
+
+
+def step_jev_check_power(args) -> None:
+    spec = _spec()
+    pw = spec["jev_check"]["power"]
+    rep = _report()
+    groups = (rep.get("sample") or {}).get("groups")
+    if not groups:
+        raise SystemExit("no frozen line yet: run `news jev-check-draw` first")
+    mixes = {g: v["label_mix"] for g, v in groups.items()}
+    cities = deciding_groups()
+    rows = _power_rows(spec, mixes, cities)
+    block = {"sims": int(pw["sims"]), "seed": pw["seed"], "rows": rows}
+    aside = set_aside_groups()
+    if aside:
+        # A city with a group set aside cannot pass, so the same line asks more of the rest:
+        # the same simulated samples, with that city never counted.
+        cannot = sorted(c for c, gs in cities.items() if set(gs) & set(aside))
+        left = {c: ([] if c in cannot else gs) for c, gs in cities.items()}
+        block["with_groups_set_aside"] = {
+            "groups": aside,
+            "cities_that_cannot_pass": cannot,
+            "cities_left": len(cities) - len(cannot),
+            "min_cities": int(spec["jev_check"]["pass"]["min_cities"]),
+            "rows": [
+                {
+                    k: r[k]
+                    for k in (
+                        "items_per_group",
+                        "true_kappa",
+                        "check_passes",
+                        "mean_cities_passing",
+                    )
+                }
+                for r in _power_rows(spec, mixes, left)
+            ],
+        }
+    rep["power"] = block
     _write_report(rep)
-    print(dumps(rows))
+    print(dumps(block))
 
 
 # -- (5) the quote ---------------------------------------------------------------------------
@@ -850,7 +1039,7 @@ def step_jev_check_quote(args) -> None:
                     "output_tokens": int(round(x["output_tokens"])),
                     **{k: money(x[k]) for k in x if k.endswith("usd") or k.endswith("upper")},
                 }
-                if role != "total"
+                if role not in ("total", "stage_one")
                 else {k: money(val) for k, val in x.items()}
                 for role, x in by.items()
             }
@@ -934,6 +1123,21 @@ def render(rep: Mapping) -> str:
                 f"{x['void_draws_in_line']} |"
             )
         out.append("")
+        if s.get("asked_again"):
+            out += [
+                "A line that ran out on the first ask was asked for once more from the other "
+                "machine (the second ask covers the articles the first could not read). What "
+                "the first ask found:",
+                "",
+                "| Group | Different articles in the line | Asked for | Readable |",
+                "| :-- | --: | --: | --: |",
+            ]
+            for g, x in s["asked_again"].items():
+                a = x["first_ask"]
+                out.append(
+                    f"| {_cell(g)} | {a['articles_in_line']} | {a['asked_for']} | {a['readable']} |"
+                )
+            out.append("")
     f = rep.get("frozen")
     if f:
         out += [
@@ -956,6 +1160,27 @@ def render(rep: Mapping) -> str:
                 f"{x['read_from_archive']} | {'n/a' if sh is None else f'{sh:.3f}'} |"
             )
         out.append("")
+        twice = {
+            g: x["read_on_second_ask"]
+            for g, x in f["groups"].items()
+            if x.get("read_on_second_ask")
+        }
+        if twice:
+            out += [
+                "Read on the second ask: "
+                + "; ".join(f"{g}, {n} of its articles" for g, n in twice.items())
+                + ".",
+                "",
+            ]
+        for g, x in (f.get("set_aside") or {}).items():
+            out += [
+                f"**Set aside: {g}.** Its line ran out on both asks: "
+                f"{x['readable_articles']} of {x['different_articles_in_line']} different "
+                "articles could be read. It is not in the sample. The pass line asks for "
+                "every deciding group, so its city cannot pass; the city's other groups are "
+                "run and reported.",
+                "",
+            ]
     pw = rep.get("power")
     if pw:
         out += [
@@ -976,6 +1201,23 @@ def render(rep: Mapping) -> str:
                 f"{_pct(r['group_passes_median'])} |"
             )
         out.append("")
+        wa = pw.get("with_groups_set_aside")
+        if wa:
+            out += [
+                f"With {', '.join(wa['groups'])} set aside, "
+                f"{', '.join(wa['cities_that_cannot_pass'])} cannot pass, so the check passes "
+                f"only when {wa['min_cities']} of the other {wa['cities_left']} cities do. The "
+                "same simulated samples, read that way:",
+                "",
+                "| Articles a group | True kappa | Check passes | Cities passing (mean) |",
+                "| --: | --: | --: | --: |",
+            ]
+            for r in wa["rows"]:
+                out.append(
+                    f"| {r['items_per_group']} | {r['true_kappa']:.2f} | "
+                    f"{_pct(r['check_passes'])} | {r['mean_cities_passing']:.1f} |"
+                )
+            out.append("")
     q = rep.get("quote")
     if q:
         out += render_quote(q)
@@ -1031,6 +1273,46 @@ def render_quote(q: Mapping) -> list[str]:
             )
             + " |"
         )
+        out.append("")
+    if all("stage_one" in q["panel"][d] for d in shares):
+        one = q["panel"][shares[0]]["stage_one"]
+        out += [
+            "### In two stages",
+            "",
+            'The run is in two stages with a stop rule (DECISIONS.md, "A two-stage run with a '
+            'stop rule"). Stage 1 is '
+            + ", ".join(f"`{m[r]['model']}`" for r in always)
+            + f" and `{j['model']}` on every article, and costs the same whatever they answer. "
+            f"Stage 2 is `{m[third]['model']}` on the disagreements and the audit, and runs "
+            "only if enough cities can still pass. A stop costs Stage 1 alone. Going on costs "
+            "both, which is the total above: the tie-breaker never read more than the first "
+            "two leave open.",
+            "",
+            "| | " + " | ".join(f"Differ on {_pct(d)}" for d in shares) + " |",
+            "| :-- | " + " | ".join("--:" for _ in shares) + " |",
+        ]
+        for kind, title in (("batch_usd", "batch price"), ("standard_usd", "standard price")):
+            up = kind + "_upper"
+            out += [
+                f"| Stage 1, {title} | "
+                + " | ".join(
+                    f"${one[kind] + j['usd']:,.2f} (${one[up] + j['usd']:,.2f})" for _ in shares
+                )
+                + " |",
+                f"| Stage 2, {title} | "
+                + " | ".join(
+                    f"${q['panel'][d][third][kind]:,.2f} (${q['panel'][d][third][up]:,.2f})"
+                    for d in shares
+                )
+                + " |",
+                f"| **Both, {title}** | "
+                + " | ".join(
+                    f"**${q['panel'][d]['total'][kind] + j['usd']:,.2f}** "
+                    f"(${q['panel'][d]['total'][up] + j['usd']:,.2f})"
+                    for d in shares
+                )
+                + " |",
+            ]
         out.append("")
     for role, kinds in q["if_cache_writes_are_billed"].items():
         base = q["panel"][shares[0]][role]

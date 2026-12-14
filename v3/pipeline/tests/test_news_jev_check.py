@@ -531,7 +531,8 @@ def folder(tmp_path, monkeypatch):
         R, "cfg", lambda: {**real, "validation": {**real["validation"], "min_language_items": 100}}
     )
     spec = copy.deepcopy(config.load("news_spec"))
-    spec["jev_check"]["sample"].update(items_per_group=20, draws_per_group=120)
+    # The folder's line has its own two groups, so no group of the real line is set aside.
+    spec["jev_check"]["sample"].update(items_per_group=20, draws_per_group=120, set_aside=[])
     spec["jev_check"]["power"].update(sims=50, kappas=[0.7], items_per_group=[150])
     monkeypatch.setattr(RC, "_spec", lambda: spec)
     used = [pool["lviv"][0], pool["lviv"][1]]
@@ -641,6 +642,215 @@ def test_draw_fetch_and_freeze_on_a_small_pool(folder, monkeypatch, capsys):
         RC.step_jev_check_freeze(_Args())
 
 
+def test_the_committed_report_and_the_spec_name_the_same_groups_set_aside():
+    """A guard on the committed files: a group the spec sets aside is a group of the frozen
+    line that was asked for twice, and once a sample is frozen the two lists are the same."""
+    rep = json.loads(RC.REPORT.read_text(encoding="utf-8"))
+    named = sorted(config.load("news_spec")["jev_check"]["sample"].get("set_aside") or [])
+    assert set(named) <= set(rep["sample"]["groups"])
+    assert set(named) <= set(rep["sample"].get("asked_again") or {})
+    if rep.get("frozen"):
+        assert named == sorted(rep["frozen"].get("set_aside") or {})
+        assert not set(named) & set(rep["frozen"]["groups"])
+
+
+# -- a line that runs out: the second ask, and a group set aside -------------------------------
+def _fetch_like_the_real_one(kind):
+    """A stand-in for ``fetch.fetch_all`` that keeps its habit with a site whose rules could
+    not be read: at the start of every call those rows are taken out of the file, and only
+    the articles handed in are asked for. ``kind(item_id)`` says what an article's page
+    does: "ok", "bad" (asked for, no text) or "norules"."""
+    calls = []
+
+    def fetch_all(items, out, **kw):
+        calls.append([it["item_id"] for it in items])
+        rows = [json.loads(x) for x in out.read_text().splitlines()] if out.exists() else []
+        rows = [r for r in rows if r.get("skipped") != "robots_unreachable"]
+        have = {r["item_id"] for r in rows}
+        n = 0
+        for it in items:
+            i = it["item_id"]
+            if i in have:
+                continue
+            k = kind(i)
+            row = {
+                "item_id": i,
+                "source": "live" if k == "ok" else "none",
+                "title": f"A headline for {i}" if k == "ok" else "",
+                "summary": "",
+                "opening": f"text of {i} " * 50 if k == "ok" else "",
+            }
+            if k == "norules":
+                row["skipped"] = "robots_unreachable"
+            rows.append(row)
+            n += 1
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        return n
+
+    return fetch_all, calls
+
+
+class _Again(_Args):
+    def __init__(self, *groups):
+        self.again = list(groups)
+
+
+def _line_ids(folder, group):
+    order = R.read_jsonl(folder["work"] / "jev" / "check" / "order.jsonl")
+    return {r["item_id"] for r in order if r["group"] == group and r["item_id"]}
+
+
+def test_a_site_whose_rules_cannot_be_read_does_not_keep_its_line_open(folder, monkeypatch, capsys):
+    """Found on the real fetch: Tunis's English line, nearly all from one site whose
+    robots.txt never answered, kept coming back "not asked for yet". Each round took the
+    earlier rounds' rows for that site out of the file and wrote back only its own."""
+    from och_pipeline.news import fetch
+
+    RC.step_jev_check_draw(_Args())
+    fake, _calls = _fetch_like_the_real_one(lambda i: "norules" if "tunis" in i else "ok")
+    monkeypatch.setattr(fetch, "fetch_all", fake)
+    RC.step_jev_check_fetch(_Args())
+    said = capsys.readouterr().out
+    assert "the line ran out" in said and "tunis|fra (0 of 20)" in said
+    assert "not settled yet" not in said
+    rows = RC._rows_of(RC.PAGES)
+    assert _line_ids(folder, "tunis|fra") <= set(rows)  # every article of it has its row
+    with pytest.raises(SystemExit, match=r"tunis\|fra \(0 of 20; 0 not asked for yet"):
+        RC.step_jev_check_freeze(_Args())
+
+
+def test_a_line_that_ran_out_is_asked_for_once_more_and_the_first_ask_stays_on_record(
+    folder, monkeypatch, capsys
+):
+    from och_pipeline.news import fetch
+
+    RC.step_jev_check_draw(_Args())
+    first, _ = _fetch_like_the_real_one(lambda i: "bad" if "tunis" in i else "ok")
+    monkeypatch.setattr(fetch, "fetch_all", first)
+    RC.step_jev_check_fetch(_Args())
+    assert "the line ran out" in capsys.readouterr().out
+    pages = folder["work"] / "jev" / "check" / "pages.jsonl"
+    before = pages.read_bytes()
+
+    # Only a line that ran out, and only a group of the frozen line.
+    with pytest.raises(SystemExit, match="has not run out"):
+        RC.step_jev_check_fetch(_Again("lviv|ukr"))
+    with pytest.raises(SystemExit, match="not a group of the frozen line"):
+        RC.step_jev_check_fetch(_Again("tunis|ara"))
+    assert not (folder["work"] / "jev" / "check" / "pages_again.jsonl").exists()
+
+    second, calls = _fetch_like_the_real_one(lambda i: "bad" if i.endswith(ODD) else "ok")
+    monkeypatch.setattr(fetch, "fetch_all", second)
+    RC.step_jev_check_fetch(_Again("tunis|fra"))
+    assert "every group has its articles" in capsys.readouterr().out
+    asked = {i for c in calls for i in c}
+    assert asked <= _line_ids(folder, "tunis|fra")  # nothing of the full group is asked again
+    assert pages.read_bytes() == before  # the first ask's file is not written by the second
+    rep = json.loads((folder["docs"] / "jev_check.json").read_text())
+    record = rep["sample"]["asked_again"]["tunis|fra"]["first_ask"]
+    assert record["readable"] == 0 and record["asked_for"] == record["articles_in_line"]
+    assert record["not_readable_by_reason"] == {"not_readable": record["asked_for"]}
+    # Saying it again changes nothing, and a plain run goes on with the second ask.
+    RC.step_jev_check_fetch(_Again("tunis|fra"))
+    RC.step_jev_check_fetch(_Args())
+    assert json.loads((folder["docs"] / "jev_check.json").read_text()) == rep
+
+    RC.step_jev_check_freeze(_Args())
+    rep = json.loads((folder["docs"] / "jev_check.json").read_text())
+    f = rep["frozen"]
+    assert f["articles"] == 40 and f["set_aside"] == {}
+    assert f["groups"]["tunis|fra"]["read_on_second_ask"] == 20
+    assert f["groups"]["lviv|ukr"]["read_on_second_ask"] == 0
+    got = RC.frozen_sample()  # the text is read from whichever ask read it
+    assert len(got["pages"]) == 40 and all(p["opening"] for p in got["pages"].values())
+    page = (folder["docs"] / "JEV_CHECK.md").read_text()
+    assert "asked for once more" in page and "Read on the second ask: tunis|fra, 20" in page
+    assert page == RC.render(rep)
+    with pytest.raises(SystemExit, match="already frozen"):
+        RC.step_jev_check_fetch(_Again("tunis|fra"))
+
+
+def test_a_second_ask_never_replaces_a_page_the_first_ask_read(folder):
+    check = folder["work"] / "jev" / "check"
+    check.mkdir(parents=True)
+    good = {"item_id": "a", "source": "live", "title": "A headline for a", "opening": "first"}
+    bad = {"item_id": "b", "source": "none", "title": "", "opening": ""}
+    (check / "pages.jsonl").write_text(json.dumps(good) + "\n" + json.dumps(bad) + "\n")
+    (check / "pages_again.jsonl").write_text(
+        json.dumps({**good, "opening": "other text"})
+        + "\n"
+        + json.dumps({**bad, "title": "A headline for b", "opening": "second", "source": "live"})
+        + "\n"
+    )
+    pages = RC._pages()
+    assert pages["a"]["opening"] == "first" and pages["b"]["opening"] == "second"
+    assert RC._state() == {"a": C.READABLE, "b": C.READABLE}
+
+
+def test_a_group_short_after_both_asks_is_frozen_without_only_when_the_spec_names_it(
+    folder, monkeypatch, capsys
+):
+    from och_pipeline.news import fetch
+
+    RC.step_jev_check_draw(_Args())
+    nothing, _ = _fetch_like_the_real_one(lambda i: "norules" if "tunis" in i else "ok")
+    monkeypatch.setattr(fetch, "fetch_all", nothing)
+    RC.step_jev_check_fetch(_Args())
+    sample_rule = RC._spec()["jev_check"]["sample"]
+    # Named after one ask only: refused. Setting aside is not a way round the second ask.
+    sample_rule["set_aside"] = ["tunis|fra"]
+    with pytest.raises(SystemExit, match="asked twice: no"):
+        RC.step_jev_check_freeze(_Args())
+    sample_rule["set_aside"] = []
+    RC.step_jev_check_fetch(_Again("tunis|fra"))
+    assert "the line ran out" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="not frozen: tunis"):
+        RC.step_jev_check_freeze(_Args())  # short after both asks, and not named: no freeze
+    sample_rule["set_aside"] = ["lviv|ukr"]
+    with pytest.raises(SystemExit, match="has not run out on both asks"):
+        RC.step_jev_check_freeze(_Args())  # a full group cannot be set aside
+    sample_rule["set_aside"] = ["tunis|ara"]
+    with pytest.raises(SystemExit, match="not a group of the frozen line"):
+        RC.step_jev_check_freeze(_Args())
+
+    sample_rule["set_aside"] = ["tunis|fra"]
+    RC.step_jev_check_freeze(_Args())
+    rep = json.loads((folder["docs"] / "jev_check.json").read_text())
+    f = rep["frozen"]
+    assert f["articles"] == 20 and sorted(f["groups"]) == ["lviv|ukr"]
+    aside = f["set_aside"]["tunis|fra"]
+    assert aside["readable_articles"] == 0 and aside["unreadable_articles"] > 20
+    assert RC.set_aside_groups() == ["tunis|fra"]
+    assert RC.deciding_groups() == {"lviv": ["lviv|ukr"], "tunis": ["tunis|fra"]}
+    assert "**Set aside: tunis|fra.**" in (folder["docs"] / "JEV_CHECK.md").read_text()
+    assert len(RC.frozen_sample()["sample"]) == 20
+    # The verdict then counts Tunis as a city that cannot pass, not as one still open.
+    out = C.check_passes({}, 2, RC.deciding_groups(), set_aside=RC.set_aside_groups())
+    assert out["not_sampled"] == ["tunis"] and out["verdict"] is False
+    # What the line can show is then worked out with Tunis never passing.
+    RC._spec()["jev_check"]["pass"]["min_cities"] = 1
+    RC.step_jev_check_power(_Args())
+    rep = json.loads((folder["docs"] / "jev_check.json").read_text())
+    pw = rep["power"]
+    wa = pw["with_groups_set_aside"]
+    assert wa["groups"] == ["tunis|fra"] and wa["cities_that_cannot_pass"] == ["tunis"]
+    assert wa["cities_left"] == 1 and wa["min_cities"] == 1
+    assert len(wa["rows"]) == len(pw["rows"])
+    for whole, less in zip(pw["rows"], wa["rows"], strict=True):
+        assert less["true_kappa"] == whole["true_kappa"]
+        assert less["check_passes"] <= whole["check_passes"]
+        assert less["mean_cities_passing"] <= whole["mean_cities_passing"] <= 2
+    page = (folder["docs"] / "JEV_CHECK.md").read_text()
+    assert "only when 1 of the other 1 cities do" in page and page == RC.render(rep)
+    # Which groups are sampled is frozen with the sample.
+    sample_rule["set_aside"] = []
+    with pytest.raises(SystemExit, match="set_aside no longer names"):
+        RC.frozen_sample()
+    with pytest.raises(SystemExit, match="not frozen: tunis"):
+        RC.step_jev_check_freeze(_Args())
+
+
 def test_the_fetch_refuses_a_line_that_is_not_the_frozen_one(folder, monkeypatch):
     RC.step_jev_check_draw(_Args())
     path = folder["work"] / "jev" / "check" / "order.jsonl"
@@ -732,6 +942,15 @@ def test_the_panel_quote_is_the_trial_s_tokens_on_the_sample_s_bytes():
     assert low["b"]["output_tokens"] == pytest.approx(tout)
     assert low["b"]["batch_usd"] == pytest.approx((tin * 3 + tout * 15) / 1e6 / 2)
     assert low["total"]["batch_usd"] == pytest.approx(sum(low[r]["batch_usd"] for r in "acb"))
+    # In two stages: stage 1 is the two that read everything, the same at every share, with
+    # its own bound; stage 2 is the tie-breaker's line; the two make the total.
+    for kind in ("batch_usd", "standard_usd"):
+        one = low["stage_one"]
+        assert one[kind] == pytest.approx(low["a"][kind] + low["c"][kind])
+        assert one[kind] + low["b"][kind] == pytest.approx(low["total"][kind])
+        assert one[kind + "_upper"] >= one[kind] - 1e-9
+        assert one[kind + "_upper"] <= low["total"][kind + "_upper"] + 1e-9
+    assert q["0.50"]["stage_one"] == low["stage_one"]
     # The two models that read everything cost the same whatever the share.
     assert q["0.50"]["a"] == low["a"] and q["0.50"]["c"] == low["c"]
     assert q["0.50"]["b"]["batch_usd"] > low["b"]["batch_usd"]
@@ -854,6 +1073,8 @@ def test_the_quote_step_prices_the_frozen_sample_and_shows_no_text(folder, monke
         for kind in ("batch_usd", "standard_usd"):
             parts = sum(by[r][kind] for r in ("ref_a", "ref_c", "ref_b"))
             assert by["total"][kind] == pytest.approx(parts, abs=0.02)
+            first = by["ref_a"][kind] + by["ref_c"][kind]
+            assert by["stage_one"][kind] == pytest.approx(first, abs=0.02)
         assert by["ref_a"]["batch_usd"] == pytest.approx(by["ref_a"]["standard_usd"] / 2, abs=0.01)
     # The role that prices cache writes costs more if the setting does not take effect.
     wr = q["if_cache_writes_are_billed"]["ref_c"]
@@ -869,6 +1090,20 @@ def test_the_quote_step_prices_the_frozen_sample_and_shows_no_text(folder, monke
         folder["docs"] / "JEV_CHECK.md"
     ).read_text()
     assert "What the check would cost" in text and "Batch price" in text
+    # The two stages are on the page: stage 1 is one figure at every share, and the last
+    # row is the total above.
+    page = (folder["docs"] / "JEV_CHECK.md").read_text().splitlines()
+    assert "### In two stages" in page
+    (one,) = [ln for ln in page if ln.startswith("| Stage 1, batch price |")]
+    cells = [c.strip() for c in one.strip("|").split("|")][1:]
+    assert len(cells) == 3 and len(set(cells)) == 1
+    money = q["panel"]["0.10"]["stage_one"]["batch_usd"] + j["usd"]
+    assert cells[0].startswith(f"${money:,.2f} (")
+    (both,) = [ln for ln in page if ln.startswith("| **Both, batch price** |")]
+    (total,) = [
+        ln for ln in page[: page.index("### Standard price")] if ln.startswith("| **Total** |")
+    ]
+    assert both.split("|")[2:] == total.split("|")[2:]
     for private in ("example", "text of", "A headline for", "trial words", "Trial headline"):
         assert private not in text
     # A sample file that is not the frozen one is refused.

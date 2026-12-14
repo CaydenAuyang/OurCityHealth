@@ -258,6 +258,11 @@ jev_check:
     # Fetch planning only: how many articles to ask for at a time. It cannot change which
     # articles are in the sample.
     assumed_readable: 0.6
+    # Deciding groups left out of the sample because their line ran out on both asks (the
+    # Mac's and the cloud's) with every article asked for. The freeze step refuses any other
+    # group here. The pass line is not changed: a city with a group set aside cannot pass
+    # (DECISIONS.md, "Tunis (English) is short after both asks and is set aside").
+    set_aside: ["tunis|eng"]
   # (3) The pass line. The lines themselves are the ones already fixed above: reference
   # (D4: min_pair_kappa, min_pair_items), checks.about_city and checks.category. A city
   # passes when every language group that decides it passes; the check passes at

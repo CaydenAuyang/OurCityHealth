@@ -424,6 +424,32 @@
      "not_civic": 0.318318
     }
    }
+  },
+  "asked_again": {
+   "saint-petersburg|rus": {
+    "first_ask": {
+     "articles_in_line": 987,
+     "asked_for": 914,
+     "readable": 0,
+     "not_readable_by_reason": {
+      "no_page_row": 73,
+      "not_readable": 872,
+      "robots_rules_unreadable": 42
+     }
+    }
+   },
+   "tunis|eng": {
+    "first_ask": {
+     "articles_in_line": 810,
+     "asked_for": 716,
+     "readable": 3,
+     "not_readable_by_reason": {
+      "no_page_row": 94,
+      "not_readable": 650,
+      "robots_rules_unreadable": 63
+     }
+    }
+   }
   }
  },
  "power": {
