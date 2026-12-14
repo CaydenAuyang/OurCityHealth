@@ -24,14 +24,28 @@ and not divided by any other set, with the spread between pulls. It is not in th
 
 from __future__ import annotations
 
+import re
 import statistics
 from collections.abc import Mapping, Sequence
 
+# [0-9], not \d or float(): those also read digits of other scripts, "1_0", "nan" and "-3".
+_WHOLE = re.compile(r"[0-9]{1,3}")
+
 
 def cell_value(cell: str) -> float:
-    """A Trends cell as a number. '<1' is 0.5."""
+    """A Trends cell as a number. '<1' is 0.5.
+
+    Trends writes "<1" or a whole number from 0 to 100, and nothing else is read. One cell can
+    decide a city under the start-month rule: the first cell above zero is where its series
+    starts, and a cell that is neither a reading nor a zero (not a number, below zero) would
+    not be counted as a zero month.
+    """
     cell = cell.strip()
-    return 0.5 if cell == "<1" else float(cell)
+    if cell == "<1":
+        return 0.5
+    if not _WHOLE.fullmatch(cell) or int(cell) > 100:
+        raise ValueError(f'cell {cell!r} is not "<1" or a whole number from 0 to 100')
+    return float(cell)
 
 
 def ratios_to_reference(
