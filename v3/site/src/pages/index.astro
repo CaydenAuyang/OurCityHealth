@@ -86,9 +86,15 @@ const lines = [
             and the words do not move when the Earth's own turn brings it up or takes it away. */}
         <span class="earth__hint-none"><span class="earth__hint-wide">No city with a page in this view yet. The nearest is</span><span class="earth__hint-narrow">No page here yet. Nearest:</span> <button type="button" class="ul" data-earth-nearest></button>.</span>
         <span class="earth__hint-still">Type a city's name, or open Cities for the whole list.</span>
-        {/* The Earth turns by itself, so the visitor can stop it: shown only where it turns (script, WebGL, no reduced
-            motion). It has a line to itself under the instruction, so no change of the instruction moves it. */}
-        <button type="button" class="ul earth__turn" data-earth-turn data-stop="Hold it still" data-go="Let it turn">Hold it still</button>
+        {/* The Earth turns by itself, so the visitor sets how fast, and can stop it: a dial of three steps, shown
+            only where it turns (script, WebGL, no reduced motion). It has a line to itself under the instruction,
+            so no change of the instruction moves it. One step is always chosen; the script keeps the keyboard's
+            one stop on it, and the arrow keys go from step to step. */}
+        <i class="earth__dial" data-earth-dial role="radiogroup" aria-label="How fast the Earth turns">
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speed="still">Still</button>
+          <button type="button" role="radio" aria-checked="true" tabindex="0" data-speed="slow">Slow</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speed="fast">Fast</button>
+        </i>
       </p>
       <p class="visually-hidden" id="earth-find-help">Type a city's name. The up and down arrow keys move through the matches. Enter opens the one selected.</p>
       <p class="visually-hidden" aria-live="polite" data-earth-status></p>

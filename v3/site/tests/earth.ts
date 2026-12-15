@@ -1,0 +1,361 @@
+import { expect, type Page } from '@playwright/test';
+
+// What the tests of the front door's turning Earth share (turn.spec.ts, and dial.spec.ts for the
+// speed dial, the long exposure, first light on the limb and the stars).
+//
+// The turn is read from the picture itself: each time the globe is drawn it hands the graphics
+// card the Earth's rotation (the uniform u_inv in scripts/globe.ts), and the watch below keeps
+// every one with its time. The angle between two of them is how far the Earth turned between
+// two draws, whatever the window or the machine's speed. The long exposure is read the same way:
+// the length every light is drawn out to goes to the graphics card as u_trail (0 for no line at
+// all), and first light and the stars as u_dawn and u_stars. Run `npm run build` first.
+
+export const RATE = 360 / 300;
+/** `OCH_SLOW=250 npx playwright test tests/turn.spec.ts` runs every test here as a machine that
+    wastes that many milliseconds on each frame it draws would: GitHub's draws the globe that slowly, and
+    two faults showed only there. */
+export const DRAG = Number(process.env.OCH_SLOW) || 0;
+/** A view of the South Pacific: no city with a page is in sight, so a press on the Earth opens nothing. */
+export const PACIFIC = { lat: -58, lon: -130 };
+
+export type Sample = { t: number; m: number[] };
+/** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
+    a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
+    pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
+/** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
+    round the Earth (0 is no line), with its time. `sky`: first light and the stars as last drawn, 0 to 1,
+    and how far the stars had drifted, in squares of sky. `arc`: the same length as the point lights were
+    last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time. */
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
+/** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
+export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
+
+/** Before any of the page's script runs: count frames asked for and draws, and keep every rotation drawn. */
+export const watch = (page: Page, opts: Opts = {}) =>
+  page.addInitScript((o) => {
+    const w = window as unknown as { ochTurn?: number; ochView?: { lat: number; lon: number }; ochStill?: boolean; ochWatch: Watch };
+    if (o.turn !== undefined) w.ochTurn = o.turn;
+    if (o.view) w.ochView = o.view;
+    if (o.still) w.ochStill = true;
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
+    // Heard before the page's own listeners, so a wait is timed from where it starts.
+    addEventListener(
+      'pointermove',
+      () => {
+        rec.move = performance.now();
+        rec.first ||= rec.move;
+      },
+      { capture: true },
+    );
+    addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
+    addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
+    const slow = o.slow ?? o.drag;
+    let fresh = false;
+    w.ochWatch = rec;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) =>
+      raf((t) => {
+        rec.frames++;
+        fresh = true;
+        cb(t);
+      });
+    const names = new WeakMap<WebGLUniformLocation, string>();
+    for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+      if (!C) continue;
+      const find = C.prototype.getUniformLocation;
+      C.prototype.getUniformLocation = function (program, name) {
+        const at = find.call(this, program, name);
+        if (at) names.set(at, name);
+        return at;
+      };
+      const put = C.prototype.uniformMatrix3fv as (this: unknown, at: WebGLUniformLocation | null, t: boolean, v: Iterable<number>) => void;
+      (C.prototype as unknown as { uniformMatrix3fv: typeof put }).uniformMatrix3fv = function (at, t, v) {
+        if (at && names.get(at) === 'u_inv') {
+          rec.s.push({ t: performance.now(), m: Array.from(v) });
+          if (rec.s.length > 6000) rec.s.splice(0, 2000);
+        }
+        return put.call(this, at, t, v);
+      };
+      const one = C.prototype.uniform1f;
+      C.prototype.uniform1f = function (at, v) {
+        const name = at && names.get(at);
+        if (name === 'u_trail') {
+          rec.trail.push({ t: performance.now(), v });
+          if (rec.trail.length > 6000) rec.trail.splice(0, 2000);
+        } else if (name === 'u_dawn') rec.sky.dawn = v;
+        else if (name === 'u_stars') rec.sky.stars = v;
+        return one.call(this, at, v);
+      };
+      const two = C.prototype.uniform2f;
+      C.prototype.uniform2f = function (at, x, y) {
+        const name = at && names.get(at);
+        if (name === 'u_arc') rec.arc = y;
+        else if (name === 'u_sky') [rec.sky.x, rec.sky.y] = [x, y];
+        return two.call(this, at, x, y);
+      };
+      const draw = C.prototype.drawArrays;
+      C.prototype.drawArrays = function (...a) {
+        rec.draws++;
+        // A slow machine is slow to draw: a frame that draws nothing costs it nothing.
+        if (slow && fresh) for (const until = performance.now() + slow; performance.now() < until; );
+        fresh = false;
+        return draw.apply(this, a);
+      };
+    }
+    if (o.noWebGL) {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return kind.includes('webgl') ? null : (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+      } as typeof original;
+    }
+    // When the lights begin to come on, and when they are all on.
+    new MutationObserver(() => {
+      if (!rec.live && document.querySelector('[data-earth].is-live')) rec.live = performance.now();
+      if (!rec.lit && Number(document.querySelector<HTMLElement>('[data-earth]')?.style.getPropertyValue('--lit')) >= 1) rec.lit = performance.now();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    // Each step of the dial as it is chosen.
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const el = m.target as Element;
+        if (el.matches('[data-earth-dial] [data-speed]') && el.getAttribute('aria-checked') === 'true') rec.dial.push({ t: performance.now(), to: el.getAttribute('data-speed') ?? '' });
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['aria-checked'] });
+    // Layout shifts the visitor did not cause.
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) rec.shift += e.value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch {}
+    // A tab that says it is hidden, for the test of that.
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (rec.hidden ? 'hidden' : 'visible') });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => rec.hidden });
+  }, { ...opts, drag: DRAG });
+
+/** Degrees between two rotations: the turn that takes one to the other, read from its sine so a small turn is not lost in rounding. */
+export const angle = (a: number[], b: number[]): number => {
+  // r = a times b transposed, both stored by columns.
+  const r = (i: number, j: number): number => a[i] * b[j] + a[i + 3] * b[j + 3] + a[i + 6] * b[j + 6];
+  const sin = Math.hypot(r(2, 1) - r(1, 2), r(0, 2) - r(2, 0), r(1, 0) - r(0, 1)) / 2;
+  const cos = (r(0, 0) + r(1, 1) + r(2, 2) - 1) / 2;
+  return (Math.atan2(sin, cos) * 180) / Math.PI;
+};
+
+export const read = (page: Page): Promise<Watch & { now: number }> => page.evaluate(() => ({ ...(window as unknown as { ochWatch: Watch }).ochWatch, now: performance.now() }));
+export const now = (page: Page): Promise<number> => page.evaluate(() => performance.now());
+/** The rotation on the screen at a time: the last one drawn at or before it. */
+export const at = (s: Sample[], t: number): number[] | undefined => {
+  let hit: number[] | undefined;
+  for (const x of s) {
+    if (x.t > t) break;
+    hit = x.m;
+  }
+  return hit ?? s[0]?.m;
+};
+/** Degrees the Earth has turned since a time. */
+export const turnedSince = async (page: Page, t: number): Promise<number> => {
+  const w = await read(page);
+  const from = at(w.s, t);
+  const to = w.s[w.s.length - 1]?.m;
+  return from && to ? angle(from, to) : 0;
+};
+/** How long after a time the Earth first moved, in milliseconds, or null if it has not. */
+export const movedAfter = async (page: Page, t: number): Promise<number | null> => {
+  const w = await read(page);
+  const from = at(w.s, t);
+  if (!from) return null;
+  for (const x of w.s) if (x.t > t && angle(from, x.m) > 0.002) return x.t - t;
+  return null;
+};
+
+/** Degrees a second over a run of draws, from the first to the last by their own times. */
+/** Where the lines end once they have stopped moving (two looks half a second apart agree). */
+export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
+  let a = await end(page);
+  await expect
+    .poll(
+      async () => {
+        const was = a;
+        await page.waitForTimeout(500);
+        a = await end(page);
+        return Math.hypot(a[0] - was[0], a[1] - was[1]);
+      },
+      { message: 'pixels the lines’ end moved in half a second', timeout },
+    )
+    .toBeLessThan(0.2);
+  return a;
+};
+export const speed = (steps: Sample[]): number => {
+  const [a, b] = [steps[0], steps[steps.length - 1]];
+  return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
+};
+/** Degrees a run of draws should cover at `rate`: by the clock, with half a second at most counted for one frame. */
+export const due = (steps: Sample[], rate: number): number => steps.slice(1).reduce((sum, x, i) => sum + (rate * Math.min(500, x.t - steps[i].t)) / 1000, 0);
+/** Degrees a run of draws did cover, over what was due: 1 is one turn in five minutes by the clock. */
+export const kept = (steps: Sample[], rate: number): number => (steps.length > 1 ? angle(steps[0].m, steps[steps.length - 1].m) / due(steps, rate) : 0);
+/** Every draw moved the Earth on, by no more than its share of the time since the one before (half a second's worth at most). */
+export const smooth = (steps: Sample[], rate: number): void => {
+  for (let i = 1; i < steps.length; i++) {
+    const step = angle(steps[i - 1].m, steps[i].m);
+    const ms = Math.min(500, steps[i].t - steps[i - 1].t + 30);
+    expect(step, 'degrees between two draws').toBeGreaterThan(0);
+    expect(step, `degrees between two draws ${(steps[i].t - steps[i - 1].t).toFixed(0)} ms apart`).toBeLessThanOrEqual(((rate * ms) / 1000) * 1.1);
+  }
+};
+
+export const open = async (page: Page, opts: Opts = {}): Promise<void> => {
+  await watch(page, opts);
+  await page.goto('/', { waitUntil: 'networkidle' });
+  if (!opts.noWebGL) await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+};
+/** Waits until the Earth is turning by itself. */
+export const turning = (page: Page, timeout = 25000): Promise<void> =>
+  expect
+    .poll(
+      async () => {
+        const t = await now(page);
+        await page.waitForTimeout(400);
+        return turnedSince(page, t);
+      },
+      { message: 'degrees turned in the last 0.4 s', timeout },
+    )
+    .toBeGreaterThan(0.02);
+/** The Earth does not turn at all for this long. */
+export const still = async (page: Page, ms: number, why: string): Promise<void> => {
+  const t = await now(page);
+  await page.waitForTimeout(ms);
+  expect(await turnedSince(page, t), `${why}: degrees turned in ${ms} ms`).toBe(0);
+};
+/** After a hold ends at `t`, the Earth stays still and sets off again about six seconds later:
+    or about two, after a mouse that was only moved (`wait`). */
+export const startsAgain = async (page: Page, t: number, why: string, wait = 6000): Promise<void> => {
+  await expect.poll(() => movedAfter(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
+  const after = (await movedAfter(page, t))!;
+  // The wait, and a little more for the first of the turn to show. A slow machine adds to it,
+  // and is slow to tell the test the time the hold ended, which takes up to half a second off.
+  // The two seconds are timed from the page's own note of the last move, and their most is
+  // under the six seconds' least, so neither wait can pass for the other.
+  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(wait - 700);
+  expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
+};
+/** Waits until the page has asked for no frame for 0.7 s: whatever was settling has settled, on a machine of any speed. */
+export const asleep = (page: Page, timeout = 40000): Promise<void> =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            new Promise<number>((done) => {
+              const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+              const was = w.frames;
+              setTimeout(() => done(w.frames - was), 700);
+            }),
+        ),
+      { message: 'frames asked for in 0.7 s', timeout },
+    )
+    .toBe(0);
+/** Brings the mouse to rest on the city's label and says where. The Earth may still be turning
+    when the label is read, and a slow machine is slow to say where it stands, so the mouse goes
+    straight to the label's middle, with no light passed on the way, until it is found lying on it. */
+export const ontoLabel = async (page: Page): Promise<[number, number]> => {
+  const tag = page.locator('[data-earth-tag]');
+  let at: [number, number] = [0, 0];
+  await expect
+    .poll(
+      async () => {
+        at = await tag.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] as [number, number];
+        });
+        await page.mouse.move(at[0], at[1]);
+        return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), at);
+      },
+      { message: 'the mouse lies on the label', timeout: 20000 },
+    )
+    .toBe(true);
+  return at;
+};
+export const end = (page: Page): Promise<number[]> =>
+  page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
+    if (!p.getAttribute('d')) return [NaN, NaN];
+    const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+    return [q.x, q.y];
+  });
+
+export type Scouted = { x: number; y: number; opens: boolean; note: string };
+/** Where a place `by` pixels from New York's light lies as the page opens in this window, read
+    from a page of its own with the Earth held still. `opens`: a click there would open a city by
+    the ringed lights' own targets (a press and its release in one breath, before the page has
+    heard of any pointer, so the drop has chosen nothing). `note`: what the drop's note says once
+    the pointer is there ("Toronto. No page yet" beside an unringed light). */
+export const scout = async (page: Page, by: readonly [number, number]): Promise<Scouted> => {
+  const look = await page.context().newPage();
+  await look.setViewportSize(page.viewportSize()!);
+  await open(look, { turn: 0 });
+  const tag = look.locator('[data-earth-tag]');
+  await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+  expect(await tag.getAttribute('href')).toBe('/new-york/');
+  const end = await settledEnd(look);
+  const [x, y] = [Math.round(end[0] + by[0]), Math.round(end[1] + by[1])];
+  const opens = await look.evaluate(
+    ([px, py]) => {
+      const canvas = document.querySelector('[data-earth-canvas]')!;
+      for (const kind of ['pointerdown', 'pointerup'])
+        canvas.dispatchEvent(new PointerEvent(kind, { pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, buttons: kind === 'pointerdown' ? 1 : 0, clientX: px, clientY: py, bubbles: true }));
+      return document.querySelector('[data-earth]')!.classList.contains('is-diving');
+    },
+    [x, y],
+  );
+  let note = '';
+  if (!opens) {
+    await look.mouse.move(x - 4, y - 30);
+    await look.mouse.move(x, y, { steps: 3 });
+    await look.waitForTimeout(700);
+    note = await look.locator('[data-earth-note]').evaluate((el) => (el.classList.contains('is-on') ? (el.textContent ?? '') : ''));
+  }
+  await look.close();
+  return { x, y, opens, note };
+};
+/** Opens the page with the mouse already lying at a place, and never moves it. Playwright's
+    mouse tells a new page nothing until it is next asked to move, where a visitor's browser
+    tells the page where the pointer lies: so the page is told, as soon as it is there and again
+    as the lights begin. `told` is how. 'a move': the mouse is "moved" to the place it is already
+    at. 'over': only the browser's word that something has come under the pointer, with no move
+    at all, which is what a browser sends when a page arrives under a mouse left lying. */
+export const openParked = async (page: Page, x: number, y: number, told: 'a move' | 'over' = 'a move'): Promise<void> => {
+  // The mouse comes to rest on the page before, as a visitor's does on the link or the tab they
+  // came by. (Parked on an empty tab instead, the test's browser sends the new page a move at the
+  // window's corner, which no mouse made.)
+  await watch(page);
+  await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+  await page.mouse.move(x, y);
+  const tell = (): Promise<void> =>
+    told === 'a move'
+      ? page.mouse.move(x, y)
+      : page.evaluate(([px, py]) => void document.elementFromPoint(px, py)?.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', pointerId: 1, isPrimary: true, clientX: px, clientY: py, bubbles: true })), [x, y]);
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await tell();
+  await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+  await tell();
+};
+
+export type Step = 'still' | 'slow' | 'fast';
+const STEPS: Step[] = ['still', 'slow', 'fast'];
+/** The step of the dial that is chosen. */
+export const chosen = (page: Page): Promise<Step> => page.locator('[data-earth-dial] [aria-checked="true"]').getAttribute('data-speed') as Promise<Step>;
+/** Sets the Earth's speed on its dial by keyboard, as a visitor would: focus on the step chosen,
+    then the arrow keys. The dial is the turn's own control, so nothing done on it stops the Earth
+    the way a key anywhere else does, and the Earth takes about a second to reach its new speed
+    (Still included: wait for `settledEnd` before reading where anything stands). */
+export const gear = async (page: Page, to: Step): Promise<void> => {
+  const from = STEPS.indexOf(await chosen(page));
+  await page.locator('[data-earth-dial] [aria-checked="true"]').focus();
+  const by = STEPS.indexOf(to) - from;
+  for (let i = 0; i < Math.abs(by); i++) await page.keyboard.press(by > 0 ? 'ArrowRight' : 'ArrowLeft');
+  await expect(page.locator(`[data-earth-dial] [data-speed="${to}"]`)).toHaveAttribute('aria-checked', 'true');
+};
+/** The length the lights were drawn out to in every draw since a time: the longest, the last, and how many draws. */
+export const trailSince = async (page: Page, t: number): Promise<{ most: number; last: number; draws: number }> => {
+  const w = await read(page);
+  const seen = w.trail.filter((x) => x.t > t);
+  return { most: Math.max(0, ...seen.map((x) => x.v)), last: seen[seen.length - 1]?.v ?? 0, draws: seen.length };
+};

@@ -1,0 +1,491 @@
+import { expect, test, type Page } from '@playwright/test';
+import { RATE, angle, asleep, at, chosen, end, gear, kept, movedAfter, now, open, read, settledEnd, still, trailSince, turnedSince, turning, type Sample, type Step, type Watch } from './earth';
+
+// The front door's speed dial and what comes with it (Cayden, 15 December 2026). Beside the
+// instruction a dial of three steps sets how fast the Earth turns: Still, Slow, Fast. Slow is the
+// turn as it was, one turn in five minutes. Fast is one turn in forty-five seconds, and only the
+// visitor picks it. At Fast the picture is a long exposure: every light is drawn out into a line
+// along the way it travels, its length scaling with the speed, and there is none at Slow or at
+// rest. While the lines show, the three lines and the city's label step aside. On the limb the
+// cities are carried towards there is first light, faint at Slow and stronger at Fast, and behind
+// the Earth a few stars that drift a little with the turn. Nothing is stored and nothing fetched.
+//
+// How the turn and the long exposure are read from the picture is in tests/earth.ts.
+// Run `npm run build` first.
+
+/** Degrees a second at Fast: one turn in forty-five seconds. */
+const FAST = 360 / 45;
+/** Seconds the shutter is open (EXPOSURE in scripts/front.ts): a light is drawn out as far as the
+    Earth turns in that time, less what it turns at Slow. */
+const EXPOSURE = 0.45;
+const NAMES: Record<Step, string> = { still: 'Still', slow: 'Slow', fast: 'Fast' };
+const step = (page: Page, s: Step) => page.locator(`[data-earth-dial] [data-speed="${s}"]`);
+const between = (w: Watch, a: number, b: number): Sample[] => w.s.filter((x) => x.t > a && x.t <= b);
+/** When the dial last came to a step, by the page's clock. */
+const cameTo = async (page: Page, s: Step): Promise<number> => {
+  const hit = (await read(page)).dial.filter((d) => d.to === s).pop();
+  expect(hit, `the dial came to ${s}`).toBeTruthy();
+  return hit!.t;
+};
+/** Waits until the page's clock has passed a time. */
+const until = (page: Page, t: number): Promise<void> => expect.poll(() => now(page), { timeout: 60000 }).toBeGreaterThan(t);
+/** The share of a speed the Earth kept over a stretch of its own clock (1 is exactly that speed). */
+const keptOver = async (page: Page, a: number, b: number, rate: number): Promise<number> => {
+  await until(page, b + 200);
+  return kept(between(await read(page), a, b), rate);
+};
+/** Chooses a step with the pointer: a mouse on a desktop, a finger on a phone. */
+const press = async (page: Page, s: Step, phone: boolean): Promise<void> => {
+  if (phone) await step(page, s).tap();
+  else await step(page, s).click();
+  await expect(step(page, s)).toHaveAttribute('aria-checked', 'true');
+};
+const lines = (page: Page): Promise<{ ties: number; tag: number; on: boolean; trailing: boolean }> =>
+  page.locator('[data-earth]').evaluate((el) => ({
+    ties: Number(getComputedStyle(el.querySelector('[data-earth-ties]')!).opacity),
+    tag: Number(getComputedStyle(el.querySelector('[data-earth-tag]')!).opacity),
+    on: el.querySelector('[data-earth-tag]')!.classList.contains('is-on'),
+    trailing: el.classList.contains('is-trailing'),
+  }));
+
+test.describe('/ the speed dial', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('it is a group of three steps with a spoken name, Slow is the one chosen as the page opens, and the keyboard has one stop on it', async ({ page }, info) => {
+    await open(page);
+    const dial = page.getByRole('radiogroup', { name: 'How fast the Earth turns' });
+    await expect(dial).toBeVisible();
+    // Three steps, each spoken by its own word, one of them chosen.
+    for (const s of ['still', 'slow', 'fast'] as Step[]) {
+      const radio = dial.getByRole('radio', { name: NAMES[s], exact: true });
+      await expect(radio).toBeVisible();
+      await expect(radio).toHaveAttribute('aria-checked', String(s === 'slow'));
+      await expect(radio).toHaveAttribute('tabindex', s === 'slow' ? '0' : '-1');
+      // A finger's size: at least 44 pixels each way, and no step under another.
+      const box = (await radio.boundingBox())!;
+      expect(box.width, `${s}: width of its target`).toBeGreaterThanOrEqual(44);
+      expect(box.height, `${s}: height of its target`).toBeGreaterThanOrEqual(44);
+    }
+    const boxes = await dial.getByRole('radio').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    expect(boxes[0][1], 'Still ends before Slow begins').toBeLessThanOrEqual(boxes[1][0] + 0.5);
+    expect(boxes[1][1], 'Slow ends before Fast begins').toBeLessThanOrEqual(boxes[2][0] + 0.5);
+    // The page never picks Fast: left alone, it is still at Slow well after the turn has begun.
+    await turning(page);
+    await page.waitForTimeout(3000);
+    expect(await chosen(page)).toBe('slow');
+    expect((await trailSince(page, 0)).most, 'the longest any light was drawn out with the page left alone').toBe(0);
+    if (info.project.name !== 'desktop') return;
+    // One stop for the Tab key: from the search field to the step chosen, then on to the globe.
+    await page.locator('#earth-find').focus();
+    await page.keyboard.press('Tab');
+    await expect(step(page, 'slow')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.earth__globe')).toBeFocused();
+  });
+
+  for (const by of ['pointer', 'key'] as const) {
+    test(`each step chosen by ${by}: Fast is one turn in forty-five seconds, Slow one in five minutes, Still stops it for good, and it sets off again without the wait`, async ({ page }, info) => {
+      test.setTimeout(180000);
+      const phone = info.project.name === 'phone';
+      await open(page);
+      await turning(page);
+      const asked: string[] = [];
+      page.on('request', (r) => asked.push(r.url()));
+      const choose = (s: Step): Promise<void> => (by === 'pointer' ? press(page, s, phone) : gear(page, s));
+      // Fast. (A mouse on its way to the dial stops the Earth like any mouse that moves, and the
+      // turn eases in again from rest over three seconds; a finger and a key do not stop it.)
+      await choose('fast');
+      let t = await cameTo(page, 'fast');
+      expect((await movedAfter(page, t)) ?? 9999, 'milliseconds before it was turning after Fast was chosen').toBeLessThan(3000);
+      let share = await keptOver(page, t + 3600, t + 6100, FAST);
+      expect(share, 'share of one turn in forty-five seconds kept at Fast').toBeGreaterThanOrEqual(0.9);
+      expect(share, 'share of one turn in forty-five seconds kept at Fast').toBeLessThanOrEqual(1.08);
+      // Slow again.
+      await choose('slow');
+      t = await cameTo(page, 'slow');
+      share = await keptOver(page, t + 3600, t + 6100, RATE);
+      expect(share, 'share of one turn in five minutes kept at Slow').toBeGreaterThanOrEqual(0.9);
+      expect(share, 'share of one turn in five minutes kept at Slow').toBeLessThanOrEqual(1.08);
+      // Still: it comes to rest within about a second and stays there, well past the six seconds
+      // any other stop lasts, and the page asks for nothing.
+      await choose('still');
+      t = await cameTo(page, 'still');
+      await until(page, t + 1500);
+      await still(page, 8000, 'at Still');
+      await asleep(page);
+      const a = await read(page);
+      await page.waitForTimeout(1500);
+      const b = await read(page);
+      expect(b.frames - a.frames, 'frames asked for at Still').toBeLessThanOrEqual(1);
+      expect(b.draws - a.draws, 'draws at Still').toBe(0);
+      // Asked to turn again, it sets off without the six seconds.
+      await choose('slow');
+      t = await cameTo(page, 'slow');
+      await expect.poll(() => movedAfter(page, t), { timeout: 15000 }).not.toBeNull();
+      expect((await movedAfter(page, t))!, 'milliseconds before it moved after Still').toBeLessThan(3000);
+      // The step lasts for the visit and is kept nowhere; choosing one fetches nothing.
+      expect(asked, 'requests made while the dial was used').toEqual([]);
+      expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
+    });
+  }
+
+  test('the arrow keys go from step to step and stop at the ends, Home and End go to the ends, and Space and Enter choose the step in focus', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    await open(page);
+    await step(page, 'slow').focus();
+    const after = async (key: string, s: Step): Promise<void> => {
+      await page.keyboard.press(key);
+      await expect(step(page, s), `after ${key}`).toHaveAttribute('aria-checked', 'true');
+      await expect(step(page, s), `after ${key}`).toBeFocused();
+      // One step chosen, one stop for the Tab key.
+      expect(await page.locator('[data-earth-dial] [aria-checked="true"]').count()).toBe(1);
+      expect(await page.locator('[data-earth-dial] [tabindex="0"]').count()).toBe(1);
+    };
+    await after('ArrowRight', 'fast');
+    await after('ArrowRight', 'fast');
+    await after('ArrowLeft', 'slow');
+    await after('ArrowLeft', 'still');
+    await after('ArrowLeft', 'still');
+    await after('ArrowDown', 'slow');
+    await after('ArrowUp', 'still');
+    await after('End', 'fast');
+    await after('Home', 'still');
+    // A step that has focus without being chosen (a screen reader's own cursor can leave it there) is chosen by Space or Enter.
+    await step(page, 'fast').focus();
+    await page.keyboard.press('Space');
+    await expect(step(page, 'fast')).toHaveAttribute('aria-checked', 'true');
+    await step(page, 'slow').focus();
+    await page.keyboard.press('Enter');
+    await expect(step(page, 'slow')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('focus from the keyboard shows as a ring in the caret’s colour around the step, and the step chosen is told apart by more than colour', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    await open(page, { turn: 0 });
+    await page.locator('#earth-find').focus();
+    await page.keyboard.press('Tab');
+    const look = (s: Step) =>
+      step(page, s).evaluate((el) => {
+        const ring = getComputedStyle(el, '::after');
+        const dot = getComputedStyle(el, '::before');
+        const own = getComputedStyle(el);
+        return { ring: ring.content !== 'none' && ring.borderTopStyle === 'solid' ? `${ring.borderTopWidth} ${ring.borderTopColor}` : '', dot: dot.content !== 'none' && parseFloat(dot.width) > 3, line: own.textDecorationLine };
+      });
+    const sodium = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--sodium)';
+      document.querySelector('[data-earth]')!.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    expect(await look('slow'), 'Slow, chosen and in focus').toEqual({ ring: `2px ${sodium}`, dot: true, line: 'none' });
+    expect(await look('fast'), 'Fast, neither').toEqual({ ring: '', dot: false, line: 'underline' });
+    await page.keyboard.press('ArrowRight');
+    expect(await look('fast'), 'Fast, chosen and in focus').toEqual({ ring: `2px ${sodium}`, dot: true, line: 'none' });
+    expect(await look('slow'), 'Slow, neither').toEqual({ ring: '', dot: false, line: 'underline' });
+  });
+
+  test('between Slow and Fast the Earth takes about a second to change its speed and never stops: a key on the dial is not a key anywhere else', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    test.setTimeout(120000);
+    await open(page);
+    await turning(page);
+    // Up to its own speed first.
+    await page.waitForTimeout(3500);
+    await gear(page, 'fast');
+    const up = await cameTo(page, 'fast');
+    await until(page, up + 2600);
+    await gear(page, 'slow');
+    const down = await cameTo(page, 'slow');
+    await until(page, down + 2600);
+    const w = await read(page);
+    const mean = (a: number, b: number): number => {
+      const s = between(w, a, b);
+      return s.length > 1 ? angle(s[0].m, s[s.length - 1].m) / ((s[s.length - 1].t - s[0].t) / 1000) : NaN;
+    };
+    // Never stopped: every draw from just before the change to well after it moved the Earth on.
+    for (const [name, t] of [['Slow to Fast', up], ['Fast to Slow', down]] as const) {
+      const run = between(w, t - 400, t + 2400);
+      expect(run.length, `${name}: draws around the change`).toBeGreaterThan(3);
+      for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeGreaterThan(0);
+      // And no draw jumped: none by more than Fast allows for its share of the time.
+      for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeLessThanOrEqual(((FAST * Math.min(500, run[i].t - run[i - 1].t + 30)) / 1000) * 1.1);
+    }
+    // Eased: over the second of the change the Earth goes at neither speed but between them, and after it at the new one.
+    expect(mean(up, up + 1000), 'degrees a second over the second after Fast was chosen').toBeGreaterThan(RATE * 1.6);
+    expect(mean(up, up + 1000), 'degrees a second over the second after Fast was chosen').toBeLessThan(FAST * 0.82);
+    expect(kept(between(w, up + 1300, up + 2500), FAST), 'share of Fast kept once the second is over').toBeGreaterThan(0.9);
+    expect(mean(down, down + 1000), 'degrees a second over the second after Slow was chosen').toBeGreaterThan(RATE * 1.6);
+    expect(mean(down, down + 1000), 'degrees a second over the second after Slow was chosen').toBeLessThan(FAST * 0.82);
+    expect(kept(between(w, down + 1300, down + 2500), RATE), 'share of Slow kept once the second is over').toBeLessThan(1.1);
+  });
+
+  test('at Fast the Earth gives way as it does at Slow: a key stops it at once and it comes back, to Fast, about six seconds later', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    test.setTimeout(120000);
+    await open(page);
+    await turning(page);
+    await gear(page, 'fast');
+    const t = await cameTo(page, 'fast');
+    await until(page, t + 2000);
+    // A key that is not the dial's: focus leaves the dial first, to nothing in particular.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.press('x');
+    const pressed = await now(page);
+    await page.waitForTimeout(300);
+    await still(page, 3500, 'after a key at Fast');
+    await expect.poll(() => movedAfter(page, pressed), { timeout: 20000 }).not.toBeNull();
+    const after = (await movedAfter(page, pressed))!;
+    expect(after, 'milliseconds before it moved again').toBeGreaterThanOrEqual(5300);
+    expect(after, 'milliseconds before it moved again').toBeLessThanOrEqual(9500);
+    expect(await chosen(page)).toBe('fast');
+    const share = await keptOver(page, pressed + after + 3600, pressed + after + 5600, FAST);
+    expect(share, 'share of Fast kept once it is back').toBeGreaterThan(0.9);
+  });
+
+  // The dial takes the line the "Hold it still" switch had. Whichever step is chosen, nothing on
+  // the first screen moves, at any width from a small phone to a wide desktop.
+  for (const [w, h] of [[320, 568], [360, 672], [393, 852], [768, 1024], [1024, 768], [1440, 900]]) {
+    test(`at ${w} by ${h} the dial has one line under the instruction, and choosing a step moves nothing on the first screen`, async ({ page }, info) => {
+      test.skip((info.project.name === 'phone') !== w < 700, 'phones for the narrow windows, the desktop for the wide ones');
+      test.setTimeout(120000);
+      await page.setViewportSize({ width: w, height: h });
+      await open(page);
+      await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+      const boxes = (): Promise<Record<string, number[]>> =>
+        page.evaluate(() =>
+          Object.fromEntries(
+            ['.mast', '.earth__key', '.earth__in--find', '[data-earth-hint]', '[data-earth-dial]', '[data-speed="still"]', '[data-speed="slow"]', '[data-speed="fast"]'].map((q) => {
+              const r = document.querySelector(q)!.getBoundingClientRect();
+              return [q, [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10)];
+            }),
+          ),
+        );
+      const first = await boxes();
+      // One line of the instruction's own size, inside the instruction, in the window, starting where the instruction starts.
+      const [dial, hint] = [first['[data-earth-dial]'], first['[data-earth-hint]']];
+      expect(dial[3], 'height of the dial’s line').toBeLessThan(24);
+      expect(dial[1] + dial[3], 'the dial ends with the instruction').toBeLessThanOrEqual(hint[1] + hint[3] + 0.5);
+      expect(dial[0] + dial[2], 'the dial’s right edge').toBeLessThanOrEqual(w);
+      expect(first['[data-speed="still"]'][0], 'the first step’s target is in the window').toBeGreaterThanOrEqual(0);
+      const text = await step(page, 'still').evaluate((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return r.getBoundingClientRect().left;
+      });
+      expect(Math.abs(text - hint[0]), 'pixels between the instruction’s left edge and the first step’s word').toBeLessThan(1);
+      const shift0 = (await read(page)).shift;
+      for (const s of ['fast', 'still', 'slow', 'fast', 'slow'] as Step[]) {
+        await press(page, s, w < 700);
+        // Through the second the change takes and a little more, with whatever it brings (at Fast the label steps aside).
+        for (const wait of [150, 600, 900]) {
+          await page.waitForTimeout(wait);
+          expect(await boxes(), `with ${s} chosen`).toEqual(first);
+        }
+      }
+      // What the browser itself counts as a shift nobody caused. The label's words change as cities pass (see the turn's own test).
+      expect((await read(page)).shift - shift0, 'layout shift while the dial was used').toBeLessThan(0.02);
+    });
+  }
+});
+
+test.describe('/ the long exposure', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('at Slow and at Still no light is drawn out: every draw of the globe has a line of no length, and the three lines and the label are there', async ({ page }) => {
+    test.setTimeout(120000);
+    await open(page);
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await turning(page);
+    // Six seconds of the turn at Slow, up to its full speed.
+    await page.waitForTimeout(6000);
+    const slow = await trailSince(page, 0);
+    expect(slow.draws, 'draws of the globe at Slow').toBeGreaterThan(5);
+    expect(slow.most, 'the longest any light was drawn out at Slow').toBe(0);
+    expect((await read(page)).arc, 'the point lights’ own line at Slow').toBe(0);
+    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
+    await gear(page, 'still');
+    const t = await cameTo(page, 'still');
+    await until(page, t + 1500);
+    const rest = await trailSince(page, t);
+    expect(rest.draws, 'draws of the globe as it came to rest').toBeGreaterThan(1);
+    expect(rest.most, 'the longest any light was drawn out on the way to Still and at it').toBe(0);
+    expect((await read(page)).arc, 'the point lights’ own line at Still').toBe(0);
+    await settledEnd(page);
+    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, on: true, trailing: false });
+  });
+
+  test('at Fast every light is drawn out, as far as the Earth turns past Slow with the shutter open; the three lines and the label step aside, and come back to a city at Slow', async ({ page }) => {
+    test.setTimeout(150000);
+    await open(page);
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await turning(page);
+    await page.waitForTimeout(3500);
+    await gear(page, 'fast');
+    const t = await cameTo(page, 'fast');
+    await until(page, t + 2600);
+    const w = await read(page);
+    // It grows with the speed, from nothing: over the second the Earth takes to reach Fast no
+    // draw has a shorter line than the one before it.
+    const rise = w.trail.filter((x) => x.t > t && x.t <= t + 1000);
+    for (let i = 1; i < rise.length; i++) expect(rise[i].v, 'the line’s length, draw after draw, as the Earth speeds up').toBeGreaterThanOrEqual(rise[i - 1].v);
+    // At Fast: the shutter's time at the speed past Slow, as a share of the way round.
+    const full = w.trail.filter((x) => x.t > t + 1300);
+    expect(full.length, 'draws at Fast').toBeGreaterThan(2);
+    for (const x of full) {
+      expect(x.v * 360, 'degrees every light is drawn out at Fast').toBeGreaterThan(EXPOSURE * (FAST - RATE) * 0.97);
+      expect(x.v * 360, 'degrees every light is drawn out at Fast').toBeLessThan(EXPOSURE * (FAST - RATE) * 1.03);
+    }
+    expect(Math.asin(w.arc) * (180 / Math.PI), 'degrees the point lights are drawn out at Fast').toBeCloseTo(EXPOSURE * (FAST - RATE), 1);
+    // The lines and the label have stepped aside: faded out, and the label out of reach.
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(0);
+    expect(await lines(page)).toMatchObject({ ties: 0, tag: 0, on: false, trailing: true });
+    // The instruction keeps its own words while they are away, whatever part of the Earth goes by.
+    await expect(page.locator('[data-earth]')).not.toHaveClass(/is-empty/);
+    // Back to Slow: within about a second no light is drawn out, and the lines are back on a city.
+    await gear(page, 'slow');
+    const back = await cameTo(page, 'slow');
+    await until(page, back + 1300);
+    expect((await trailSince(page, back + 1100)).most, 'the longest any light was drawn out once back at Slow').toBe(0);
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
+    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, on: true, trailing: false });
+    expect((await end(page)).every((n) => Number.isFinite(n)), 'the lines run to a city again').toBe(true);
+  });
+
+  test('at Fast, the moment anything holds the Earth no light is drawn out and the label is back to be pressed; the lines come again when the Earth is let go', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    test.setTimeout(150000);
+    await open(page);
+    const tag = page.locator('[data-earth-tag]');
+    await turning(page);
+    await gear(page, 'fast');
+    const t = await cameTo(page, 'fast');
+    await until(page, t + 2500);
+    expect((await trailSince(page, t + 1500)).last, 'the line’s length at Fast').toBeGreaterThan(0);
+    // Focus comes to the globe by the Tab key: a keyboard's choice holds the Earth for as long as it stays.
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.earth__globe')).toBeFocused();
+    const held = await now(page);
+    await page.waitForTimeout(600);
+    expect((await trailSince(page, held + 300)).most, 'the longest any light was drawn out with the Earth held').toBe(0);
+    // Somewhere on the way round there may be no city in view: step to one, as a keyboard does.
+    await page.keyboard.press('ArrowLeft');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
+    await settledEnd(page);
+    await still(page, 1500, 'with the globe in focus at Fast');
+    // Focus leaves: six seconds later the Earth is off again at Fast, and the lights are lines again.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    const left = await now(page);
+    await expect.poll(async () => (await trailSince(page, left)).last, { timeout: 30000 }).toBeGreaterThan(0);
+    expect(await turnedSince(page, left)).toBeGreaterThan(0);
+    await expect.poll(async () => (await lines(page)).on, { timeout: 5000 }).toBe(false);
+  });
+});
+
+test.describe('/ first light on the limb, and the stars', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('first light is faint at Slow and at its strongest at Fast, the stars are behind the Earth at both, and at Still both are gone', async ({ page }) => {
+    test.setTimeout(120000);
+    await open(page);
+    await turning(page);
+    const slow = (await read(page)).sky;
+    expect(slow.dawn, 'first light at Slow').toBeGreaterThan(0.2);
+    expect(slow.dawn, 'first light at Slow').toBeLessThan(0.6);
+    expect(slow.stars, 'the stars at Slow').toBe(1);
+    await gear(page, 'fast');
+    let t = await cameTo(page, 'fast');
+    await until(page, t + 1500);
+    const fast = (await read(page)).sky;
+    expect(fast.dawn, 'first light at Fast').toBe(1);
+    expect(fast.stars, 'the stars at Fast').toBe(1);
+    await gear(page, 'still');
+    t = await cameTo(page, 'still');
+    await until(page, t + 1500);
+    await asleep(page);
+    const rest = (await read(page)).sky;
+    expect(rest.dawn, 'first light at Still').toBe(0);
+    expect(rest.stars, 'the stars at Still').toBe(0);
+  });
+
+  test('the stars drift with the turn, the same way as the ground and far more slowly, and nothing else moves them', async ({ page }) => {
+    test.setTimeout(120000);
+    await open(page);
+    await turning(page);
+    await gear(page, 'fast');
+    const t = await cameTo(page, 'fast');
+    await until(page, t + 1500);
+    const a = await read(page);
+    await until(page, a.now + 4000);
+    const b = await read(page);
+    const turned = angle(a.s[a.s.length - 1].m, b.s[b.s.length - 1].m);
+    expect(turned, 'degrees the Earth turned in four seconds at Fast').toBeGreaterThan(8);
+    // In squares of sky (38 pixels each). The sky's pattern comes round every 64 squares.
+    const moved = (((a.sky.x - b.sky.x) % 64) + 64) % 64;
+    const { ground, f } = await page.evaluate(() => {
+      const host = document.querySelector<HTMLElement>('[data-earth]')!;
+      const [w, h] = [host.clientWidth, host.clientHeight];
+      const r = w < 740 || w < h * 0.8 ? Math.max(h * 0.62, w * 0.95) : Math.max(w * 0.85, h * 1.25);
+      const f = r * Math.sqrt(2.5 * 2.5 - 1);
+      // Pixels the ground under the camera moves for a degree of turn.
+      return { ground: ((f / 1.5) * Math.PI) / 180, f };
+    });
+    expect(f).toBeGreaterThan(0);
+    const share = (moved * 38) / (turned * ground);
+    expect(moved, 'squares of sky the stars drifted').toBeGreaterThan(0);
+    expect(share, 'the stars’ drift as a share of the ground’s').toBeGreaterThan(0.03);
+    expect(share, 'the stars’ drift as a share of the ground’s').toBeLessThan(0.05);
+    // Held, the Earth is not drawn at all, so no star can move or change: the page is at rest.
+    await gear(page, 'still');
+    const s = await cameTo(page, 'still');
+    await until(page, s + 1500);
+    await asleep(page);
+    const c = await read(page);
+    await page.waitForTimeout(1500);
+    expect((await read(page)).draws - c.draws, 'draws at rest').toBe(0);
+  });
+
+  test('with reduced motion the Earth is still and the picture is the plain one: no first light, no stars, no light drawn out, and no dial', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await page.waitForTimeout(4000);
+    await asleep(page);
+    const w = await read(page);
+    expect(w.draws, 'the globe was drawn').toBeGreaterThan(0);
+    expect(w.sky.dawn, 'first light').toBe(0);
+    expect(w.sky.stars, 'the stars').toBe(0);
+    expect(Math.max(...w.trail.map((x) => x.v)), 'the longest any light was drawn out').toBe(0);
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
+    // Switched on while the Earth is turning with both showing: they go with the turn.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await turning(page);
+    expect((await read(page)).sky.stars).toBe(1);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForTimeout(300);
+    await asleep(page);
+    const off = (await read(page)).sky;
+    expect([off.dawn, off.stars], 'first light and the stars once reduced motion is on').toEqual([0, 0]);
+  });
+
+  test('the still picture is as it was: its own screenshot is taken with no first light, no stars and no light drawn out, and without WebGL the page shows that picture', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'tools/still.mjs opens its own windows');
+    await open(page, { still: true });
+    const earth = page.locator('[data-earth]');
+    await expect.poll(() => earth.getAttribute('data-view'), { timeout: 30000 }).toBeTruthy();
+    const w = await read(page);
+    expect(w.draws, 'the globe was drawn').toBeGreaterThan(0);
+    expect([w.sky.dawn, w.sky.stars, Math.max(...w.trail.map((x) => x.v))], 'first light, the stars and the longest line in the picture the still is taken from').toEqual([0, 0, 0]);
+    const plain = await page.context().newPage();
+    await open(plain, { noWebGL: true });
+    await expect(plain.locator('.earth__still img')).toBeVisible({ timeout: 15000 });
+    expect(await plain.locator('.earth__still img').evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname)).toMatch(/\/globe\/still-(wide|tall)\.webp$/);
+    await expect(plain.locator('[data-earth-dial]')).toBeHidden();
+    expect((await read(plain)).draws, 'draws without WebGL').toBe(0);
+    await plain.close();
+  });
+});

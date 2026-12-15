@@ -1,7 +1,9 @@
 /* The front door: the Earth at night fills the window. A small key of the three voices sits
    over one display line, which is the search field, and three lines run from the key to a city
    on the globe. Five things are on the first screen. Once the lights are on the Earth turns
-   slowly by itself, and stops for anything the visitor does (scripts/front.ts, "The turn"). */
+   slowly by itself, and stops for anything the visitor does (scripts/front.ts, "The turn"). The
+   visitor sets its speed on a dial of three steps that ends the instruction; at Fast the lights
+   are drawn out into lines and the three lines and the label step aside. */
 .earth {
   position: relative;
   height: 100svh;
@@ -235,17 +237,66 @@ html:not(.js) .earth__hint span {
   outline: 2px solid var(--sodium);
   outline-offset: 3px;
 }
-/* The switch for the Earth's own slow turn ends the instruction. It is in the page only where the
-   Earth turns: with script, on the live globe, and not for a visitor who asked for less motion.
-   Decided here and not by the script, so the instruction has its full length at first paint. */
-.earth__hint .earth__turn {
+/* The dial for the Earth's own turn ends the instruction: Still, Slow, Fast. It is in the page only
+   where the Earth turns: with script, on the live globe, and not for a visitor who asked for less
+   motion. Decided here and not by the script, so the instruction has its full length at first paint.
+   It takes the one line the "Hold it still" switch had before it, and the same height.
+   The step chosen is where the visitor is, not somewhere to go: plain white, with a point of light
+   before it. The other two are underlined like every other thing here that can be pressed. The
+   point has its place before each word whether it shows or not, so choosing a step moves nothing. */
+.earth__hint .earth__dial {
   display: none;
+  font-style: normal;
+  --dial-gap: 0.55rem;
+  --dial-dot: 0.7em;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.js .earth:not(.is-still) .earth__hint .earth__turn {
-    display: block;
+  html.js .earth:not(.is-still) .earth__hint .earth__dial {
+    display: flex;
     width: fit-content;
+    /* The first word starts where the instruction does; its point hangs in the margin. */
+    margin-left: calc(-1 * (var(--dial-gap) + var(--dial-dot)));
   }
+}
+/* Each step is a finger's height and more than a finger's width, with no gap between them to miss. */
+.earth__hint .earth__dial button {
+  position: relative;
+  padding: 0.8rem var(--dial-gap) 0.8rem calc(var(--dial-gap) + var(--dial-dot));
+  margin: -0.8rem 0;
+  color: var(--fg-2);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.earth__hint .earth__dial button:hover {
+  color: var(--fg);
+}
+.earth__hint .earth__dial button[aria-checked='true'] {
+  color: var(--fg);
+  text-decoration: none;
+  cursor: default;
+}
+.earth__hint .earth__dial button[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  left: var(--dial-gap);
+  top: 50%;
+  width: 0.34em;
+  height: 0.34em;
+  margin-top: -0.17em;
+  border-radius: 50%;
+  background: var(--sodium);
+}
+/* Focus: a ring close around the word and its point, not around the whole of the finger's target. */
+.earth__hint .earth__dial button:focus-visible {
+  outline: none;
+}
+.earth__hint .earth__dial button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: calc(0.8rem - 3px) calc(var(--dial-gap) - 6px) calc(0.8rem - 4px) calc(var(--dial-gap) - 5px);
+  border: 2px solid var(--sodium);
+  border-radius: 3px;
+  pointer-events: none;
 }
 /* The instruction for a view with no page has two wordings, the short one for a phone. */
 .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-wide {
@@ -260,7 +311,7 @@ html:not(.js) .earth__hint span {
   }
 }
 @media print {
-  .earth .earth__hint .earth__turn {
+  .earth .earth__hint .earth__dial {
     display: none !important;
   }
 }
@@ -338,6 +389,23 @@ html:not(.js) .earth__hint span {
 .earth__ties,
 .earth__tag {
   opacity: var(--lit, 0);
+}
+/* While the lights are drawn out into lines (the long exposure, at Fast) the three lines and the
+   label step aside, and they come back to a city when the Earth is no faster than Slow. They
+   fade both ways (is-exposed: once the lights have been drawn out for the first time, so the
+   opening is as it was); the script takes the label out of reach meanwhile. */
+.earth.is-exposed .earth__ties,
+.earth.is-exposed .earth__tag {
+  transition: opacity 0.45s linear;
+}
+.earth.is-trailing .earth__ties,
+.earth.is-trailing .earth__tag {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+.earth.is-diving .earth__ties,
+.earth.is-diving .earth__tag {
+  transition: none;
 }
 .earth__ties {
   position: absolute;
@@ -510,8 +578,8 @@ html:not(.js) .earth__hint span {
     --say: 2.5rem;
   }
 }
-/* That window has no height for the switch's own line either (with it the label stood on the
-   masthead), so there the switch ends the instruction's line, held at the right edge: the words
+/* That window has no height for the dial's own line either (with a line there the label stood on
+   the masthead), so there the dial ends the instruction's line, held at the right edge: the words
    change length and it does not move. */
 @media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) and (prefers-reduced-motion: no-preference) {
   html.js .earth:not(.is-still) .earth__hint {
@@ -520,7 +588,9 @@ html:not(.js) .earth__hint span {
     justify-content: space-between;
     gap: var(--s-3);
   }
-  html.js .earth:not(.is-still) .earth__hint .earth__turn {
+  html.js .earth:not(.is-still) .earth__hint .earth__dial {
     flex: none;
+    /* At the right edge the last word ends where the words' column does. */
+    margin-right: calc(-1 * var(--dial-gap));
   }
 }
