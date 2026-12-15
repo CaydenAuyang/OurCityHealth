@@ -8,6 +8,7 @@ import gzip
 import json
 import math
 import shutil
+from collections import Counter
 
 import pytest
 
@@ -277,7 +278,21 @@ def test_alignment_entries_follow_the_committed_rules(built):
                     # A search gap is tested only where the file carries the set's own index.
                     cat = doc(built, f"search/{cid}.json")["categories"][issue]
                     assert e["single_form"] == ("index" not in cat), where
-                    assert e["gap_test"]["tested"] == (not e["single_form"]), where
+                g = e["gap_test"]
+                if g is None:
+                    continue
+                if e["single_form"]:
+                    # No second form, no gap test, and the reason says so.
+                    assert not g["tested"] and "no second form" in g["why_not"], where
+                elif not g["tested"]:
+                    # Two forms and still no test: only where the official figure comes too
+                    # seldom for the rule's 12-month averages (it needs nine months of each
+                    # twelve). The reason says that and never that a second form is missing.
+                    assert "second form" not in g["why_not"], where
+                    assert "official figure has too few months" in g["why_not"], where
+                    off = doc(built, f"official/{cid}/{issue}.json")
+                    by_year = Counter(y["month"][:4] for y in off["yearly_change"])
+                    assert off["indicator"]["frequency"] == "M" and max(by_year.values()) < 9, where
     assert seen >= 30
 
 

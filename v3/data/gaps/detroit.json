@@ -72,7 +72,7 @@
     {"start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.388303, "mean_attention_change_sd": -3.001488, "size": 1.388303, "score": 16.659636, "p": 0.203398}
    ]
   },
-  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
  ],
  "gaps": [],
  "observations": [

@@ -57,7 +57,7 @@
   },
   {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
   {"issue": "health", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
-  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
  ],
  "gaps": [],
  "observations": [

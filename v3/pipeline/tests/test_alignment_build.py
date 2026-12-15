@@ -329,6 +329,54 @@ def test_search_is_tested_once_its_files_carry_an_index(world):
     assert out["gaps/alpha.json"]["method"]["pairs_tested"] == 16
 
 
+def test_two_forms_are_not_enough_when_the_official_figure_comes_every_other_month(world):
+    """The gap rule reads 12-month averages and needs nine of each twelve months. A figure
+    published every other month has six, so no gap can be looked for, and the reason given is
+    that one and not a missing second form. Ten cities' Cost of Living pairs are this case."""
+    docs = dict(world["docs"])
+    old = docs["search/alpha.json"]
+    rng = np.random.default_rng(9)
+    index = {
+        k: 40 + 400 * (np.array(c["share"]) - 0.2) + rng.normal(0, 0.5, MONTHS)
+        for k, c in old["categories"].items()
+    }
+    shares = {k: np.array(c["share"]) for k, c in old["categories"].items()}
+    docs["search/alpha.json"] = search_doc(
+        "alpha",
+        shares,
+        published=[k for k, c in old["categories"].items() if c["published"]],
+        index=index,
+    )
+    sparse = copy.deepcopy(docs["official/alpha/economy.json"])
+    sparse["yearly_change"] = sparse["yearly_change"][::2]
+    docs["official/alpha/economy.json"] = sparse
+    out = B.build(docs, ["alpha"], ISSUES, gates.thresholds(), contract.VERSION, thresholds())
+    e = out["alignment.json"]["cities"]["alpha"]["economy"]["search"]
+    assert e["excluded"] is None and e["single_form"] is False and "index" in e["forms"]
+    g = e["gap_test"]
+    assert g["tested"] is False and g["flagged"] is False and g["p"] is None
+    assert "second form" not in g["why_not"]
+    assert g["why_not"] == (
+        "The gap rule reads 12-month averages, and this official figure has too few months "
+        "in each to make one."
+    )
+    row = next(
+        t
+        for t in out["gaps/alpha.json"]["tests"]
+        if (t["issue"], t["voice"]) == ("economy", "search")
+    )
+    assert row["tested"] is False and row["why_not"] == g["why_not"]
+    # The news pair on the same figure is the same case, and says the same.
+    n = out["alignment.json"]["cities"]["alpha"]["economy"]["news"]
+    assert n["single_form"] is False and n["gap_test"]["tested"] is False
+    assert n["gap_test"]["why_not"] == g["why_not"]
+    # Every other pair of the city is tested as before: 16 with a monthly figure, now 14.
+    assert out["alignment.json"]["cities"]["alpha"]["safety"]["search"]["gap_test"]["tested"]
+    assert out["gaps/alpha.json"]["method"]["pairs_tested"] == 14
+    for rel, doc in out.items():
+        assert contract._schema_problems(rel, doc, contract.kind_of(rel)) == []
+
+
 def test_ranks_need_the_same_indicator_and_separate_intervals(world):
     c = world["out"]["alignment.json"]["cities"]
     a, b = c["alpha"]["economy"]["news"], c["beta"]["economy"]["news"]

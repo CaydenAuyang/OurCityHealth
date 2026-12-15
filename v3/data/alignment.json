@@ -7109,7 +7109,7 @@
      "rank": null,
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -8098,7 +8098,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -11197,7 +11197,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -12313,7 +12313,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -13519,7 +13519,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -15026,7 +15026,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -20168,7 +20168,7 @@
      "rank": null,
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -24335,7 +24335,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -25402,7 +25402,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -27083,7 +27083,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,

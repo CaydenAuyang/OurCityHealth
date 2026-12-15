@@ -34,8 +34,8 @@
  },
  "files": {
   "alignment.json": {
-   "sha256": "6ab6386a39c3213ff6245aac4656ba33413454ca4e5096527c1200e42f8995d0",
-   "bytes": 768414
+   "sha256": "42f43455ea5fcb1db9daa8ee13205044465cd542b4c29b94110a9ecb4c7f9d46",
+   "bytes": 768764
   },
   "baseline.json": {
    "sha256": "7816b057d46592ed8f23502e0d3be0a938251891582f9899733a308e53a180f3",
@@ -74,8 +74,8 @@
    "bytes": 7184
   },
   "gaps/baltimore.json": {
-   "sha256": "645eea74d09df66a842a33c9e99254ac186db811d55ea7093383c451102fbd80",
-   "bytes": 9092
+   "sha256": "5f6c483b74ca731ff00cf73cfc76fdc23e768f299e969da869c33f7018eebfe8",
+   "bytes": 9127
   },
   "gaps/bamako.json": {
    "sha256": "bbd9a3e527cf91baaf6fee299ab5e38322ffdb1568ee16a63b3d3ec1c77b9d79",
@@ -90,8 +90,8 @@
    "bytes": 7175
   },
   "gaps/boston.json": {
-   "sha256": "27d23c7649505ca924c05635331ab69d676d78011c0057286ee8b4b69234ce5f",
-   "bytes": 7228
+   "sha256": "01cf82439b72f8fedbef1257abf07edff450fc6122416adce5b7945af31efec0",
+   "bytes": 7263
   },
   "gaps/brazzaville.json": {
    "sha256": "bdb0560f447113f21ec2d5af59c1790da4151f21a449f50b8149d1e09975cad9",
@@ -138,8 +138,8 @@
    "bytes": 7210
   },
   "gaps/dallas.json": {
-   "sha256": "d998d1fd073ffe3353bc375a8ee645ed1910b29c92135f8a684944d5da37abc3",
-   "bytes": 8128
+   "sha256": "99940e91ba03ae51b80e5dd669820025af4396f7b264357ba3e13ecd810fd195",
+   "bytes": 8163
   },
   "gaps/damascus.json": {
    "sha256": "fe8cb0888e6f28a80d5ba1b93dc7e275f0f51349fbb46c70b327f14ac16146be",
@@ -154,8 +154,8 @@
    "bytes": 6570
   },
   "gaps/detroit.json": {
-   "sha256": "63c5d5a11c5ad11d559a941b717892645600f5c38797c029797e576648241391",
-   "bytes": 6674
+   "sha256": "6cc3a9fd2764570f36cc44ad8cfc2c2dfab39c249351d30b11289e2d7923a429",
+   "bytes": 6709
   },
   "gaps/diyarbakir.json": {
    "sha256": "f67f0ee7c4cb5d4e76cb8d1f727c17397bb8435e33de085d650aee6a3d05993b",
@@ -174,8 +174,8 @@
    "bytes": 2782
   },
   "gaps/fort-worth.json": {
-   "sha256": "36eea7f1a089447ad49e34a6da5efa7805cca28ce9830be9bc2c17d96be8e12c",
-   "bytes": 9998
+   "sha256": "95e7b1f0bb0d5870f845e41106ad05bf135f14e39d4e27d9ece2870b1323e68d",
+   "bytes": 10033
   },
   "gaps/fresno.json": {
    "sha256": "187d362d96bb2c6be0d53912166a258cb0beb38fbfed498d5caca7f4513130ad",
@@ -198,8 +198,8 @@
    "bytes": 15218
   },
   "gaps/houston.json": {
-   "sha256": "2abc90d95bfb1f1cba426c1b914d94cc9def033e25c9dfe50370dfdf45ec5414",
-   "bytes": 7829
+   "sha256": "25ef536ceb9d804accf6c8a9bf6c6e2228bd5b25ef3d48c5f58270405a071d0b",
+   "bytes": 7864
   },
   "gaps/incheon.json": {
    "sha256": "8f1b955003f3d55ed8d73290fac0aec9513268422e04d22e9d59b0c617f71f3c",
@@ -318,8 +318,8 @@
    "bytes": 3621
   },
   "gaps/philadelphia.json": {
-   "sha256": "779cf86eaa103d830f6bad32093af8f703775953ef9a3702ba400e7d3cc418d5",
-   "bytes": 6673
+   "sha256": "63fc5d8cb5fffd15ab895217e6e7ae2daf70425aecf76db7b4782adae7289b97",
+   "bytes": 6708
   },
   "gaps/phoenix.json": {
    "sha256": "9530fb244366e5fcab24e500f44523e912ba3760ab927d8d837d98276bde7842",
@@ -354,8 +354,8 @@
    "bytes": 6553
   },
   "gaps/san-francisco.json": {
-   "sha256": "7a88bed1b6ceb6c0157585f839775d109aa255924518e765e58a31dd6a66c723",
-   "bytes": 6984
+   "sha256": "d826653b9f478b295cdbc8e9b154bb2ff7a4d6c420fdb0740d55d0c001e90030",
+   "bytes": 7019
   },
   "gaps/san-jose.json": {
    "sha256": "13b833c5f1847919d3117552b5d3bdcc3d17c5cf6a3f40dcc4e061f7fdc29ca7",
@@ -366,8 +366,8 @@
    "bytes": 2224
   },
   "gaps/seattle.json": {
-   "sha256": "9471a429267a335fc9c72fd5cda363f65371a6884b3b44fc7f528c32df09d0b8",
-   "bytes": 7883
+   "sha256": "2343e8c17f82aeec15813c6b46f7eed3710804acb8a406bb0be72b85c934cb5c",
+   "bytes": 7918
   },
   "gaps/seoul.json": {
    "sha256": "dc697c4499f3536b90bce6ed0afc51c32c3a3c4326692de731573155b851cd16",
@@ -414,8 +414,8 @@
    "bytes": 3623
   },
   "gaps/washington.json": {
-   "sha256": "259f1b56698030a2481d0437fabb39c0b1043739ed8d56248052116f6c75d595",
-   "bytes": 8112
+   "sha256": "05ca5e55c07caad44f0511943b080a2c5404be88ac4545f0ce673386a5c68311",
+   "bytes": 8147
   },
   "gaps/zagreb.json": {
    "sha256": "8614f3b001fe9e244614ab6d9a5a634c0794a2956d26212a89b6169e7343c5ca",

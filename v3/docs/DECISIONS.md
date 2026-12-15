@@ -437,7 +437,7 @@ On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw che
 
 ### 2026-12-15: The finished second pulls, staged: no city gains search, Bangui and Mersin lose it
 
-The staging the ask of 2026-12-14 was waiting for, run on 2026-12-15 with `python -m och_pipeline search stage` and then `python -m och_pipeline build`. No rule, gate value or line of code changes here: the pull request adds downloads, moves the staging point and commits what the build makes of them.
+The staging the ask of 2026-12-14 was waiting for, run on 2026-12-15 with `python -m och_pipeline search stage` and then `python -m och_pipeline build`. No rule and no gate value changes here: the pull request adds downloads, moves the staging point and commits what the build makes of them. One sentence the build writes was wrong on the new data and is corrected, with its test (below).
 
 **Why now.** Every request has had its second attempt. 1,324 of the 1,327 requests in the plan have two downloads. Google answered "not enough data" for the other three: Bangui's Environment set (twice, no download at all), Bangui's Housing set (one download on Dec 13, no data on Dec 15) and N'Djamena's Transport set (no data, one download, no data). Those three stay at one download or none and are staged as they are.
 
@@ -460,6 +460,13 @@ Bangui was expected (entry above, and Cayden had it on the card). Mersin was not
 - Pairs with two forms of the series: 164, from 68 (41 cities, from 34).
 - Pairs the gap test could run on: 191, from 75 (44 cities, from 37). No gap is flagged, before or after, and no city's gaps file gains or loses a gap or a test run.
 - Nine pairs change band, all toward weaker or unclear: Berlin Safety, Indianapolis Transport, Las Vegas Environment and New York Health from low to unclear; Nashville Environment, Portland Transport, San Jose Transport and Seattle Safety from middle to unclear; San Jose Economy from high to middle. No city-level band changes.
+
+**A wrong sentence the staged data brought out, fixed here (the one code change).** `test_alignment_entries_follow_the_committed_rules` failed on the staged data: it held that a search pair with two forms is always gap-tested. Ten published pairs now have an index and still cannot be tested: the Cost of Living pair of Baltimore, Boston, Dallas, Detroit, Fort Worth, Houston, Philadelphia, San Francisco, Seattle and Washington. BLS collects those cities' consumer prices every other month, the gap rule reads 12-month averages and needs nine months of each twelve, and six cannot make one. The build had one sentence for every untested pair, so those ten issue pages would have said "This series has no second form (index)", which was no longer true. Before the staging the ten sets had no index, so the sentence was true and the case never came up.
+
+- Failing test first (`test_two_forms_are_not_enough_when_the_official_figure_comes_every_other_month`), then the fix: `core.analyse` records why a pair with both forms could not be read (`gaps_unread`), and the build words it. The ten pages now say "No gap was looked for. The gap rule reads 12-month averages, and this official figure has too few months in each to make one."
+- No figure, band, gate, p-value or gap changes. Rebuilt and compared file by file: 11 files differ from the first staged build (`alignment.json` and those ten cities' gaps files), in `why_not` and nothing else.
+- The data test now holds what is true: one form means no test and the reason says so; two forms and no test is allowed only where the official file has fewer than nine values in every year, and the reason must not claim a missing second form.
+- Not done, and not this thread's to do: testing those ten pairs. It would take a change to the gap rule (fewer months per average, or a rule for figures that come every other month), and a third version of the rule needs Cayden.
 
 **The original question, answered.** "How many more cities gain search" from staging the new areas: none. The new downloads are term sets' own requests, which give a set its own line and cannot add a city. The 17 cities that gained search on 2026-12-14 gained it from the start-month rule, on downloads already staged. Staging then took two of those 17 away again, so 15 of them remain.
 
