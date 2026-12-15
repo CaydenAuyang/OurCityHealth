@@ -146,6 +146,10 @@ const speed = (steps: Sample[]): number => {
   const [a, b] = [steps[0], steps[steps.length - 1]];
   return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
 };
+/** Degrees a run of draws should cover at `rate`: by the clock, with half a second at most counted for one frame. */
+const due = (steps: Sample[], rate: number): number => steps.slice(1).reduce((sum, x, i) => sum + (rate * Math.min(500, x.t - steps[i].t)) / 1000, 0);
+/** Degrees a run of draws did cover, over what was due: 1 is one turn in five minutes by the clock. */
+const kept = (steps: Sample[], rate: number): number => (steps.length > 1 ? angle(steps[0].m, steps[steps.length - 1].m) / due(steps, rate) : 0);
 /** Every draw moved the Earth on, by no more than its share of the time since the one before (half a second's worth at most). */
 const smooth = (steps: Sample[], rate: number): void => {
   for (let i = 1; i < steps.length; i++) {
@@ -245,8 +249,9 @@ test.describe('/ the Earth turns by itself', () => {
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
     const gap = gaps[Math.floor(gaps.length / 2)] ?? 0;
     expect(deg(0, 1000), 'degrees in its first second').toBeLessThan(full * 0.4);
-    expect(full, `degrees a second at speed (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(RATE * 1.08);
-    expect(full, `degrees a second at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(RATE * 0.9);
+    // (A frame that takes longer than half a second counts for half a second: `kept` allows for it.)
+    expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(1.08);
+    expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(0.9);
     // Smooth: every draw moved it on, and none by more than its share of time.
     smooth(steps, RATE);
   });
@@ -258,7 +263,7 @@ test.describe('/ the Earth turns by itself', () => {
   test('a machine that draws a few frames a second still goes round in five minutes, and a stall is not a jump', async ({ page }) => {
     test.slow();
     // Every frame drawn wastes 150 ms: about six frames a second.
-    await open(page, { slow: 150, view: PACIFIC });
+    await open(page, { slow: Math.max(150, DRAG), view: PACIFIC });
     await turning(page);
     // Up to speed (three seconds by the clock), then six seconds of it.
     await page.waitForTimeout(3600);
@@ -267,9 +272,14 @@ test.describe('/ the Earth turns by itself', () => {
     const w = await read(page);
     const steps = w.s.filter((x) => x.t > t && x.t <= t + 6000);
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
-    expect(gaps[Math.floor(gaps.length / 2)], 'milliseconds between draws: the machine is slow').toBeGreaterThan(100);
-    expect(speed(steps), 'degrees a second at speed, six frames a second').toBeGreaterThanOrEqual(RATE * 0.9);
-    expect(speed(steps), 'degrees a second at speed, six frames a second').toBeLessThanOrEqual(RATE * 1.08);
+    const gap = gaps[Math.floor(gaps.length / 2)];
+    expect(gap, 'milliseconds between draws: the machine is slow').toBeGreaterThan(100);
+    // By the clock, where the old count gave four tenths of it at six frames a second. A machine
+    // slower still (GitHub's phone profile with this test's 150 ms on top: a draw every half
+    // second and more) is held to half a second a frame, which `kept` allows for.
+    expect(kept(steps, RATE), `share of one turn in five minutes kept (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(0.9);
+    expect(kept(steps, RATE), `share of one turn in five minutes kept (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(1.08);
+    if (gap < 400) expect(speed(steps), 'degrees a second at speed, six frames a second').toBeGreaterThanOrEqual(RATE * 0.9);
     smooth(steps, RATE);
     // The page does nothing at all for two seconds (a stall): the Earth is not thrown forward by them.
     const before = (await read(page)).s.length;
@@ -854,15 +864,30 @@ test.describe('/ the turn when things go wrong', () => {
     const asked: string[] = [];
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
     // A little to the right of the label, on its row: the ground goes from left to right and brings
-    // the label to the pointer. Watched from inside the page, so a slow machine does not miss the
-    // few seconds the label spends there. On a light the pointer would hold the Earth, and the lines
-    // may leave for another city first: then the next place along is tried, from where the label is by then.
+    // the label to the pointer. The Earth is held with the switch, by keyboard, while the pointer is
+    // put down: on a slow machine the label had reached the place before the pointer did, the pointer
+    // moved onto it, and its page was fetched for that honest reason. Then the Earth is let go and the
+    // label's coming is watched from inside the page, so a slow machine does not miss the few seconds
+    // it spends there. On a light the pointer would hold the Earth, and the lines may leave for
+    // another city first: then the next place along is tried, from where the label is by then.
+    const button = page.locator('[data-earth-turn]');
     let [x, y, came] = [0, 0, false];
     for (const dx of [24, 60, 100]) {
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await expect(button).toHaveText('Let it turn');
+      await settledEnd(page);
+      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
       const box = (await tag.boundingBox())!;
       [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
       await page.mouse.move(x - 3, y - 90);
       await page.mouse.move(x, y, { steps: 3 });
+      expect(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), 'the pointer was put down on the label').toBe(false);
+      // Nothing the pointer did on its way counts: from here on it lies still.
+      await page.waitForTimeout(300);
+      asked.length = 0;
+      await page.keyboard.press('Enter');
+      await expect(button).toHaveText('Hold it still');
       came = await page.evaluate(
         ([px, py]) =>
           new Promise<boolean>((done) => {
@@ -883,12 +908,21 @@ test.describe('/ the turn when things go wrong', () => {
     // The browser tells the page a link has come under the pointer, and the shell fetches a link's
     // page ahead when a pointer comes to it. Here the link came to the pointer: nobody asked.
     expect(asked, 'pages fetched with the pointer lying still').toEqual([]);
-    // The pointer moves on the label: that is the visitor's doing, the Earth holds, and the page is fetched ahead.
+    // The pointer moves on the label: that is the visitor's doing, and the page is fetched ahead.
+    // The Earth is held again while the pointer is on its way, so the label is where it was read.
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveText('Let it turn');
+    await settledEnd(page);
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     const on = (await tag.boundingBox())!;
     await page.mouse.move(on.x + on.width / 2, on.y + on.height / 2, { steps: 3 });
     const href = (await tag.getAttribute('href'))!;
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the pointer moves on it', timeout: 10000 }).toContain(href);
-    await still(page, 2000, 'with the pointer moved onto the label');
+    // Let go again, the Earth holds for the pointer on its label.
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveText('Hold it still');
+    await page.waitForTimeout(300);
+    await still(page, 2500, 'with the pointer moved onto the label');
   });
 
   test('a mouse that moves onto any link still has its page fetched ahead, and so does a finger that comes down on one', async ({ page }, info) => {
