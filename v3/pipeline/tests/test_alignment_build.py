@@ -1,6 +1,7 @@
 """The alignment and gaps files, built for made-up cities where the answers are known."""
 
 import copy
+import math
 
 import numpy as np
 import pytest
@@ -375,6 +376,89 @@ def test_two_forms_are_not_enough_when_the_official_figure_comes_every_other_mon
     assert out["gaps/alpha.json"]["method"]["pairs_tested"] == 14
     for rel, doc in out.items():
         assert contract._schema_problems(rel, doc, contract.kind_of(rel)) == []
+
+
+def _with_index(docs, change=None):
+    """The made-up city with an index for every search set; ``change`` edits them first."""
+    docs = dict(docs)
+    old = docs["search/alpha.json"]
+    rng = np.random.default_rng(9)
+    index = {
+        k: 40 + 400 * (np.array(c["share"]) - 0.2) + rng.normal(0, 0.5, MONTHS)
+        for k, c in old["categories"].items()
+    }
+    if change:
+        change(index)
+    shares = {k: np.array(c["share"]) for k, c in old["categories"].items()}
+    doc = search_doc(
+        "alpha",
+        shares,
+        published=[k for k, c in old["categories"].items() if c["published"]],
+        index=index,
+    )
+    for c in doc["categories"].values():
+        c["index"] = [None if math.isnan(v) else v for v in c["index"]]
+    docs["search/alpha.json"] = doc
+    return docs
+
+
+def _built(docs):
+    out = B.build(docs, ["alpha"], ISSUES, gates.thresholds(), contract.VERSION, thresholds())
+    for rel, doc in out.items():
+        assert contract._schema_problems(rel, doc, contract.kind_of(rel)) == []
+    return out
+
+
+def test_an_index_that_never_moves_is_not_called_a_missing_second_form(world):
+    """A set's index that stands still over every period the official figure has cannot check
+    the share, so the pair is read on the share alone. The file does carry the second form,
+    though, and the reason no gap was looked for has to be the true one."""
+
+    def still(index):
+        v = np.full(MONTHS, 40.0)
+        v[:3] = [40, 55, 41]  # it moves only before the official figure begins
+        index["economy"] = v
+
+    docs = _with_index(world["docs"], still)
+    late = copy.deepcopy(docs["official/alpha/economy.json"])
+    late["yearly_change"] = late["yearly_change"][30:]
+    docs["official/alpha/economy.json"] = late
+    out = _built(docs)
+    e = out["alignment.json"]["cities"]["alpha"]["economy"]["search"]
+    assert e["excluded"] is None and e["single_form"] is True
+    assert "index" in docs["search/alpha.json"]["categories"]["economy"]
+    g = e["gap_test"]
+    assert g["tested"] is False
+    assert "no second form" not in g["why_not"]
+    assert g["why_not"] == "One of the series does not move over the periods the gap rule reads."
+    # A set with no index at all still says that it has none.
+    plain = B.build(
+        world["docs"], ["alpha"], ISSUES, gates.thresholds(), contract.VERSION, thresholds()
+    )
+    p = plain["alignment.json"]["cities"]["alpha"]["economy"]["search"]
+    assert p["single_form"] is True
+    assert p["gap_test"]["why_not"] == (
+        "This series has no second form (index), and a gap must show in two."
+    )
+
+
+def test_two_forms_with_too_few_periods_to_average_say_so(world):
+    """The index is there in eight months of each year. Month by month the pair has plenty of
+    periods; the gap rule's 12-month averages need nine months of twelve and have none."""
+
+    def eight(index):
+        v = index["economy"].copy()
+        v[np.arange(MONTHS) % 12 >= 8] = np.nan
+        index["economy"] = v
+
+    out = _built(_with_index(world["docs"], eight))
+    e = out["alignment.json"]["cities"]["alpha"]["economy"]["search"]
+    assert e["excluded"] is None and e["single_form"] is False
+    g = e["gap_test"]
+    assert g["tested"] is False and g["flagged"] is False
+    assert g["why_not"] == (
+        "Fewer than four periods of this pair have every figure the gap rule reads."
+    )
 
 
 def test_ranks_need_the_same_indicator_and_separate_intervals(world):

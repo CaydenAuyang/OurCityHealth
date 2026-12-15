@@ -408,10 +408,13 @@ def _why_no_gap_test(entry: Mapping, res: Mapping | None, pairing: str, th: Mapp
     """
     if entry["excluded"]:
         return f"Not computed: {entry['excluded']}."
-    if entry["single_form"]:
+    # `gaps_unread` is set only where the file carries the second form and the rule was tried,
+    # so it is read first: such a pair can still be marked single-form (a second form that
+    # stands still over the matched periods gives no reading), and it has not "no second form".
+    unread = (res or {}).get("gaps_unread")
+    if entry["single_form"] and unread is None:
         level = th["forms"][pairing]["level"]
         return f"This series has no second form ({level}), and a gap must show in two."
-    unread = (res or {}).get("gaps_unread")
     if unread == "official_average":
         months = settings(th).gap_smooth_months
         return (
