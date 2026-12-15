@@ -3,8 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 // The front door's Earth turns slowly by itself (Cayden, 14 December 2026): it opens where the
 // visitor's time zone puts it, then the view drifts from east to west, one turn in five minutes.
 // It gives way to the visitor at once and starts again about six seconds after the last press,
-// key, typed letter, focus or light under the pointer. It stays off with reduced motion, without
-// WebGL, for the still picture's own screenshot, in print, in a hidden tab and out of view.
+// key, typed letter or focus, and two seconds after a mouse that was only moved comes to rest. A
+// mouse lying still holds it only where a click would open a city: on a ringed light's own
+// target, on the city's label or on the nearest-city button (Cayden, 15 December 2026). It stays
+// off with reduced motion, without WebGL, for the still picture's own screenshot, in print, in a
+// hidden tab and out of view.
 //
 // The turn is read from the picture itself: each time the globe is drawn it hands the graphics
 // card the Earth's rotation (the uniform u_inv in scripts/globe.ts), and the watch below keeps
@@ -20,7 +23,8 @@ const DRAG = Number(process.env.OCH_SLOW) || 0;
 const PACIFIC = { lat: -58, lon: -130 };
 
 type Sample = { t: number; m: number[] };
-type Watch = { live: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean };
+/** `move`, `first`, `down` and `up`: the page's own time at the last pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
+type Watch = { live: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -31,7 +35,18 @@ const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false };
+    const rec: Watch = { live: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
+    // Heard before the page's own listeners, so a wait is timed from where it starts.
+    addEventListener(
+      'pointermove',
+      () => {
+        rec.move = performance.now();
+        rec.first ||= rec.move;
+      },
+      { capture: true },
+    );
+    addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
+    addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
     let fresh = false;
     w.ochWatch = rec;
@@ -183,14 +198,17 @@ const still = async (page: Page, ms: number, why: string): Promise<void> => {
   await page.waitForTimeout(ms);
   expect(await turnedSince(page, t), `${why}: degrees turned in ${ms} ms`).toBe(0);
 };
-/** After a hold ends at `t`, the Earth stays still and sets off again about six seconds later. */
-const startsAgain = async (page: Page, t: number, why: string): Promise<void> => {
+/** After a hold ends at `t`, the Earth stays still and sets off again about six seconds later:
+    or about two, after a mouse that was only moved (`wait`). */
+const startsAgain = async (page: Page, t: number, why: string, wait = 6000): Promise<void> => {
   await expect.poll(() => movedAfter(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
   const after = (await movedAfter(page, t))!;
-  // Six seconds, and a little more for the first of the turn to show. A slow machine adds to it,
+  // The wait, and a little more for the first of the turn to show. A slow machine adds to it,
   // and is slow to tell the test the time the hold ended, which takes up to half a second off.
-  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(5300);
-  expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(9500);
+  // The two seconds are timed from the page's own note of the last move, and their most is
+  // under the six seconds' least, so neither wait can pass for the other.
+  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(wait - 700);
+  expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
 };
 /** Waits until the page has asked for no frame for 0.7 s: whatever was settling has settled, on a machine of any speed. */
 const asleep = (page: Page, timeout = 40000): Promise<void> =>
@@ -441,7 +459,7 @@ test.describe('/ the Earth turns by itself', () => {
     await page.waitForURL(`**${href}`, { timeout: 15000 });
   });
 
-  test('a pointer on a ringed light stops it at once, the light stays under the pointer, and it starts again six seconds after the pointer leaves', async ({ page }, info) => {
+  test('a pointer on a ringed light stops it at once, the light stays under the pointer, and it starts again two seconds after the pointer leaves', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
     test.setTimeout(120000);
     await open(page);
@@ -465,11 +483,12 @@ test.describe('/ the Earth turns by itself', () => {
     // The label holds it too.
     await tag.hover();
     await still(page, 7000, 'with the pointer on the city’s label');
-    // Out to the sky above the Earth, where there is no light.
+    // Out to the sky above the Earth, where there is no light. The pointer was only moved, never
+    // pressed: the turn comes back two seconds after it stops, timed from the page's own note of
+    // the last move.
     await page.mouse.move(page.viewportSize()!.width * 0.04, 110, { steps: 8 });
     await page.waitForTimeout(300);
-    const t = await now(page);
-    await startsAgain(page, t, 'after the pointer left');
+    await startsAgain(page, (await read(page)).move, 'after the pointer left', 2000);
   });
 
   test('the turn alone never puts a light under a resting pointer: it takes one only when the pointer moves', async ({ page }, info) => {
@@ -491,11 +510,12 @@ test.describe('/ the Earth turns by itself', () => {
       expect(await turnedSince(page, t), `degrees turned in second ${i + 1} with the pointer lying still`).toBeGreaterThan(4);
       await expect(page.locator('[data-earth-note]')).not.toHaveClass(/is-on/);
     }
-    // The pointer stirs: now the nearest light under the drop is taken, and the Earth stops for it.
+    // The pointer stirs, by more than the three pixels a trembling mouse is allowed: its moving
+    // stops the Earth at once, and now the nearest light under the drop is taken.
     await expect
       .poll(
         async () => {
-          await page.mouse.move(x + 3, y);
+          await page.mouse.move(x + 6, y);
           await page.mouse.move(x, y);
           await page.waitForTimeout(250);
           const t = await now(page);
@@ -764,6 +784,232 @@ test.describe('/ the Earth turns by itself', () => {
       expect([b.hint, b.turn, b.field, b.mast], `with ${b.state}`).toEqual([first.hint, first.turn, first.field, first.mast]);
     }
     expect([...seen].sort(), 'both states of the instruction went by').toEqual(['a city labelled', 'no page in view']);
+  });
+});
+
+// A mouse usually comes to rest on the globe, which fills the first screen. While the Earth was
+// still the page looked every frame for a light near a pointer that was not moving, and any light
+// within reach of the drop, ringed or not, held the turn: so most visitors with a mouse never saw
+// it start (Cayden, 15 December 2026). Now a pointer lying still holds the turn only where a click
+// would open a city, and a mouse that was only moved gives the turn back two seconds after it stops.
+test.describe('/ the turn under a resting mouse', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  type Scouted = { x: number; y: number; opens: boolean; note: string; tag: { x: number; y: number; width: number; height: number } };
+  /** Where a place `by` pixels from New York's light lies as the page opens in this window, read
+      from a page of its own with the Earth held still. `opens`: a click there would open a city by
+      the ringed lights' own targets (a press and its release in one breath, before the page has
+      heard of any pointer, so the drop has chosen nothing). `note`: what the drop's note says once
+      the pointer is there ("Toronto. No page yet" beside an unringed light). */
+  const scout = async (page: Page, by: readonly [number, number]): Promise<Scouted> => {
+    const look = await page.context().newPage();
+    await look.setViewportSize(page.viewportSize()!);
+    await open(look, { turn: 0 });
+    const tag = look.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    expect(await tag.getAttribute('href')).toBe('/new-york/');
+    const end = await settledEnd(look);
+    const [x, y] = [Math.round(end[0] + by[0]), Math.round(end[1] + by[1])];
+    const box = (await tag.boundingBox())!;
+    const opens = await look.evaluate(
+      ([px, py]) => {
+        const canvas = document.querySelector('[data-earth-canvas]')!;
+        for (const kind of ['pointerdown', 'pointerup'])
+          canvas.dispatchEvent(new PointerEvent(kind, { pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, buttons: kind === 'pointerdown' ? 1 : 0, clientX: px, clientY: py, bubbles: true }));
+        return document.querySelector('[data-earth]')!.classList.contains('is-diving');
+      },
+      [x, y],
+    );
+    let note = '';
+    if (!opens) {
+      await look.mouse.move(x - 4, y - 30);
+      await look.mouse.move(x, y, { steps: 3 });
+      await look.waitForTimeout(700);
+      note = await look.locator('[data-earth-note]').evaluate((el) => (el.classList.contains('is-on') ? (el.textContent ?? '') : ''));
+    }
+    await look.close();
+    return { x, y, opens, note, tag: box };
+  };
+  /** Opens the page with the mouse already lying at a place, and never moves it. Playwright's
+      mouse tells a new page nothing until it is next asked to move, where a visitor's browser
+      tells the page where the pointer lies: so the page is told, as soon as it is there and again
+      as the lights begin. `told` is how. 'a move': the mouse is "moved" to the place it is already
+      at. 'over': only the browser's word that something has come under the pointer, with no move
+      at all, which is what a browser sends when a page arrives under a mouse left lying. */
+  const openParked = async (page: Page, x: number, y: number, told: 'a move' | 'over' = 'a move'): Promise<void> => {
+    // The mouse comes to rest on the page before, as a visitor's does on the link or the tab they
+    // came by. (Parked on an empty tab instead, the test's browser sends the new page a move at the
+    // window's corner, which no mouse made.)
+    await watch(page);
+    await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+    await page.mouse.move(x, y);
+    const tell = (): Promise<void> =>
+      told === 'a move'
+        ? page.mouse.move(x, y)
+        : page.evaluate(([px, py]) => void document.elementFromPoint(px, py)?.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', pointerId: 1, isPrimary: true, clientX: px, clientY: py, bubbles: true })), [x, y]);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await tell();
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    await tell();
+  };
+
+  // Every light in the United States has a page, so the whole country is within the drop's reach
+  // of a ringed light (86 pixels on a wide window): the place is between their targets, not on one.
+  for (const [w, h, by, where] of [
+    [1440, 900, [-106, -7], 'over the lit United States (Pennsylvania, between Columbus and Baltimore)'],
+    [390, 844, [-152, 73], 'over the lit United States (Mississippi, in reach of Memphis)'],
+    [1440, 900, [-108, -61], 'beside an unringed light (Toronto)'],
+  ] as const) {
+    test(`at ${w} by ${h}, with the mouse parked ${where} from before the page loads, the turn sets off within five seconds of the lights coming on`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+      test.setTimeout(120000);
+      await page.setViewportSize({ width: w, height: h });
+      const at = await scout(page, by);
+      expect(at.opens, `a click at ${at.x}, ${at.y} would open a city: the place is on a ringed light’s target (if a new page has come to it, move the place)`).toBe(false);
+      if (where.includes('unringed')) expect(at.note, 'the drop’s note at the place').toMatch(/No page yet/);
+      await openParked(page, at.x, at.y);
+      const live = (await read(page)).live;
+      await expect.poll(() => movedAfter(page, live), { message: 'the turn sets off with the mouse lying still on the globe', timeout: 20000 }).not.toBeNull();
+      const after = (await movedAfter(page, live))!;
+      // The lights take a second and a half to come on, and the opening view is held a moment more.
+      expect(after, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
+      expect(after - 1500, 'milliseconds from the lights being on to the first of the turn').toBeLessThanOrEqual(5000);
+      // And it goes on turning under the mouse: lights pass under the drop, ringed ones among
+      // them at this latitude, and none of them stops it.
+      await page.waitForTimeout(3400);
+      const t = await now(page);
+      await page.waitForTimeout(4000);
+      const steps = (await read(page)).s.filter((x) => x.t > t);
+      expect(kept(steps, RATE), 'share of one turn in five minutes kept over four seconds under the resting mouse').toBeGreaterThanOrEqual(0.9);
+      expect(new URL(page.url()).pathname).toBe('/');
+    });
+  }
+
+  for (const [on, told] of [
+    ['a ringed light', 'a move'],
+    ['a ringed light', 'over'],
+    ['the city’s label', 'a move'],
+  ] as const) {
+    test(`with the mouse parked on ${on} from before the page loads${told === 'over' ? ', and the page told of it by no move at all,' : ''} the Earth stays put, and a click there opens that city`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+      test.setTimeout(120000);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const at = await scout(page, [2, 2]);
+      expect(at.opens, 'a click two pixels from New York’s light opens a city').toBe(true);
+      const [x, y] = on === 'a ringed light' ? [at.x, at.y] : [Math.round(at.tag.x + at.tag.width / 2), Math.round(at.tag.y + at.tag.height / 2)];
+      await openParked(page, x, y, told);
+      // Through the lights' coming on, the moment the turn would set off, and well past the six seconds.
+      await still(page, 11000, `with the mouse parked on ${on}`);
+      await expect(page.locator('[data-earth-tag]')).toHaveAttribute('href', '/new-york/');
+      // The press comes where the mouse lies: it has still not moved.
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.waitForURL('**/new-york/', { timeout: 15000 });
+    });
+  }
+
+  // "On the label" was only ever learned from a move. A mouse lying on the label when the lines
+  // left for another city went on holding the turn from a label that was no longer under it.
+  test('the label carried away from under a mouse lying still no longer holds the turn', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await open(page);
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await turning(page);
+    // The mouse goes to the label and lies there: the Earth holds for it. (Its first move stops
+    // the turn, so the label is where it is read.)
+    await page.mouse.move(page.viewportSize()!.width * 0.5, 130);
+    const [px, py] = await tag.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+    });
+    await page.mouse.move(px, py, { steps: 3 });
+    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [px, py]), 'the mouse lies on the label').toBe(true);
+    await still(page, 3500, 'with the mouse on the label');
+    // A city across the world is asked for by name, with the keyboard only: the Earth turns to it
+    // and the label goes with the lines.
+    await page.locator('#earth-find').pressSequentially('Tokyo');
+    await expect(page.locator('[data-earth-tag-name]')).toHaveText('Tokyo', { timeout: 15000 });
+    await settledEnd(page);
+    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [px, py]), 'the label is still under the mouse').toBe(false);
+    // The name is cleared. Nothing is in hand now, and the mouse has not moved since it lay on the label.
+    await page.keyboard.press('Escape');
+    const t = await now(page);
+    await startsAgain(page, t, 'after the name was cleared');
+  });
+
+  test('a mouse moved across the Earth without a press stops the turn only while it moves: it comes back two seconds after the mouse stops, and six after a press', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a mouse can move with no button down; a finger cannot');
+    test.setTimeout(150000);
+    // The South Pacific: no light in reach and no city to open, so nothing but the moving is in play.
+    await open(page, { view: PACIFIC });
+    await turning(page);
+    const { width, height } = page.viewportSize()!;
+    const [x, y] = [Math.round(width * 0.4), Math.round(height * 0.3)];
+    await page.evaluate(() => ((window as unknown as { ochWatch: Watch }).ochWatch.first = 0));
+    // A second and more of moving, a step every eighty milliseconds.
+    for (let i = 0; i <= 14; i++) {
+      await page.mouse.move(x + i * 24, y + i * 3);
+      await page.waitForTimeout(80);
+    }
+    const moved = await read(page);
+    expect(moved.move - moved.first, 'milliseconds the mouse was moving').toBeGreaterThan(1000);
+    // From the first move the page heard to the last, and after, the Earth did not turn at all.
+    expect(angle(at(moved.s, moved.first)!, moved.s[moved.s.length - 1].m), 'degrees turned while the mouse moved').toBe(0);
+    await startsAgain(page, moved.move, 'after the mouse stopped', 2000);
+    // Timed inside the page, the two seconds are whole.
+    expect((await movedAfter(page, moved.move))!, 'milliseconds from the last move to the first of the turn').toBeGreaterThanOrEqual(1950);
+    await turning(page);
+    // A press where the mouse lies (it opens nothing here): six seconds from its release.
+    await page.mouse.down();
+    await page.mouse.up();
+    const pressed = await read(page);
+    await startsAgain(page, pressed.up, 'after a press');
+    expect(pressed.move, 'the press moved nothing').toBe(moved.move);
+    await turning(page);
+    // And a move during the six seconds does not cut them short.
+    await page.mouse.down();
+    await page.mouse.up();
+    const again = (await read(page)).up;
+    await page.waitForTimeout(1000);
+    await page.mouse.move(x + 200, y + 60, { steps: 4 });
+    await startsAgain(page, again, 'after a press and then a move');
+  });
+
+  // A mouse on a desk is not perfectly still, and some trackpads send moves that go nowhere. A
+  // move counts once the pointer is more than three pixels from where it last counted.
+  test('a mouse that trembles by a pixel, or reports a move without moving, is a mouse at rest: the turn sets off under it and goes on', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await open(page, { view: PACIFIC });
+    await turning(page);
+    const { width, height } = page.viewportSize()!;
+    const [x, y] = [Math.round(width * 0.5), Math.round(height * 0.3)];
+    // One real move, which stops the turn. Then the mouse trembles where it lies, without a pause.
+    await page.mouse.move(x - 80, y - 20);
+    await page.mouse.move(x, y, { steps: 4 });
+    const real = (await read(page)).move;
+    const tremble = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 0], [-1, -1], [0, 0], [0, 0]];
+    let k = 0;
+    const shake = async (ms: number): Promise<void> => {
+      for (const until = Date.now() + ms; Date.now() < until; k++) {
+        await page.mouse.move(x + tremble[k % 8][0], y + tremble[k % 8][1]);
+        await page.waitForTimeout(60);
+      }
+    };
+    await shake(5500);
+    expect((await read(page)).move, 'the page was sent the trembling as moves').toBeGreaterThan(real + 4000);
+    const after = await movedAfter(page, real);
+    expect(after, 'the turn set off under the trembling mouse').not.toBeNull();
+    expect(after!, 'milliseconds from the last real move to the first of the turn').toBeGreaterThanOrEqual(1950);
+    expect(after!, 'milliseconds from the last real move to the first of the turn').toBeLessThanOrEqual(4800);
+    // Up to speed, and four more seconds of trembling: it keeps the clock's time.
+    await shake(1500);
+    const t = await now(page);
+    await shake(4000);
+    const steps = (await read(page)).s.filter((s) => s.t > t);
+    expect(kept(steps, RATE), 'share of one turn in five minutes kept under the trembling mouse').toBeGreaterThanOrEqual(0.9);
   });
 });
 
