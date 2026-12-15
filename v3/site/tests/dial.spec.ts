@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { RATE, angle, asleep, chosen, end, gear, kept, movedAfter, now, open, read, settledEnd, still, trailSince, turnedSince, turning, type Sample, type Step, type Watch } from './earth';
+import { DRAG, RATE, angle, asleep, chosen, end, gear, kept, movedAfter, now, open, read, settledEnd, still, trailSince, turnedSince, turning, type Sample, type Step, type Watch } from './earth';
 
 // The front door's speed dial and what comes with it (Cayden, 15 December 2026). Beside the
 // instruction a dial of three steps sets how fast the Earth turns: Still, Slow, Fast. Slow is the
@@ -338,6 +338,8 @@ test.describe('/ the long exposure', () => {
     await gear(page, 'fast');
     const t = await cameTo(page, 'fast');
     await until(page, t + 2600);
+    // A machine that takes most of a second over a draw at Fast is given the time for three of them.
+    await expect.poll(async () => (await trailSince(page, t + 1300)).draws, { message: 'draws at Fast', timeout: 30000 }).toBeGreaterThan(2);
     const w = await read(page);
     // It grows with the speed, from nothing: over the second the Earth takes to reach Fast no
     // draw has a shorter line than the one before it.
@@ -375,6 +377,35 @@ test.describe('/ the long exposure', () => {
     }
     await expect.poll(tied, { timeout: 5000, message: 'the lines run to a city again' }).toBe(true);
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
+  });
+
+  // Reading every lamp's path again is the dearest thing the globe draws: with no graphics card a
+  // frame at Fast took more than twice as long as a frame at Slow, and a machine that could not
+  // keep its frames paid for Fast with the size of its picture, which it does not get back at
+  // Slow. Now the readings go first, and the picture is made smaller only once they are down to four.
+  test('a machine that cannot keep its frames at Fast reads each light’s way fewer times, down to four, before its picture is made any smaller', async ({ page }, info) => {
+    test.setTimeout(150000);
+    // Every frame this machine draws takes 60 ms and more: none is in time.
+    await open(page, { slow: Math.max(60, DRAG) });
+    await turning(page);
+    await gear(page, 'fast');
+    const t = await cameTo(page, 'fast');
+    await expect.poll(async () => (await trailSince(page, t)).most, { message: 'the lights are drawn out', timeout: 30000 }).toBeGreaterThan(0);
+    await expect.poll(async () => (await read(page)).reads.pop()?.n, { message: 'readings of each light’s way, once frames have run long at Fast', timeout: 60000 }).toBe(4);
+    const w = await read(page);
+    // The first picture, in time or not, is whole: 12 readings on a wide window, 8 on a phone.
+    expect(w.reads[0].n, 'readings before any frame has run long').toBe(info.project.name === 'phone' ? 8 : 12);
+    // From the first line drawn: the readings only come down, and the picture is never made
+    // smaller while there are more than four of them.
+    const from = w.trail.find((x) => x.t > t && x.v > 0)!.t;
+    const at = w.reads.filter((r) => r.t <= from).pop()!;
+    const since = [at, ...w.reads.filter((r) => r.t > from)];
+    for (let i = 1; i < since.length; i++) {
+      expect(since[i].n, 'readings, change after change at Fast').toBeLessThanOrEqual(since[i - 1].n);
+      if (since[i].w < since[i - 1].w) expect(since[i - 1].n, `readings when the picture went from ${since[i - 1].w} to ${since[i].w} pixels wide`).toBe(4);
+    }
+    // The line is as long as ever: fewer readings of it, not less of it.
+    expect((await trailSince(page, (await now(page)) - 1500)).last * 360, 'degrees every light is drawn out, at four readings').toBeGreaterThan(EXPOSURE * (FAST - RATE) * 0.97);
   });
 
   test('at Fast, the moment anything holds the Earth no light is drawn out and the label is back to be pressed; the lines come again when the Earth is let go', async ({ page }, info) => {

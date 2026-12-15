@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, open, turning, still, startsAgain, asleep, ontoLabel, end, scout, openParked, gear, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, open, turning, still, startsAgain, asleep, ontoLabel, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -837,7 +837,7 @@ test.describe('/ the turn when things go wrong', () => {
 
   test('a pointer lying still fetches nothing when the turn carries the city’s label under it; a pointer that moves onto the label still fetches its page ahead', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     await open(page);
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
@@ -845,38 +845,21 @@ test.describe('/ the turn when things go wrong', () => {
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
     // A little to the right of the label, on its row: the ground goes from left to right and brings
     // the label to the pointer. The Earth is held with the dial (Still), by keyboard, while the pointer is
-    // put down: on a slow machine the label had reached the place before the pointer did, the pointer
-    // moved onto it, and its page was fetched for that honest reason. Then the Earth is let go and the
-    // label's coming is watched from inside the page, so a slow machine does not miss the few seconds
-    // it spends there. On a light the pointer would hold the Earth, and the lines may leave for
-    // another city first: then the next place along is tried, from where the label is by then.
+    // put down (`beside`): on a slow machine the label had reached the place before the pointer did, the
+    // pointer moved onto it, and its page was fetched for that honest reason. Then the Earth is let go and
+    // the label's coming is watched from inside the page, so a slow machine does not miss the few seconds
+    // it spends there. On a ringed light the pointer holds the Earth, and no label comes: then the next
+    // place along is tried, from where the label is by then.
     let [x, y, came] = [0, 0, false];
-    for (const dx of [24, 60, 100]) {
-      await gear(page, 'still');
-      await settledEnd(page);
-      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-      const box = (await tag.boundingBox())!;
-      [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
-      await page.mouse.move(x - 3, y - 90);
-      await page.mouse.move(x, y, { steps: 3 });
+    for (const dx of [24, 60, 100, 140]) {
+      const at = await beside(page, dx);
+      if (!at) continue;
+      [x, y] = at;
       expect(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), 'the pointer was put down on the label').toBe(false);
       // Nothing the pointer did on its way counts: from here on it lies still.
-      await page.waitForTimeout(300);
       asked.length = 0;
       await gear(page, 'slow');
-      came = await page.evaluate(
-        ([px, py]) =>
-          new Promise<boolean>((done) => {
-            const from = performance.now();
-            const look = (): void => {
-              if (document.elementFromPoint(px, py)?.closest('[data-earth-tag]')) done(true);
-              else if (performance.now() - from > 12000) done(false);
-              else setTimeout(look, 50);
-            };
-            look();
-          }),
-        [x, y],
-      );
+      came = await page.evaluate(labelComes, [x, y, 0]);
       if (came) break;
     }
     expect(came, 'the turn carries the label under the pointer').toBe(true);
@@ -889,13 +872,18 @@ test.describe('/ the turn when things go wrong', () => {
     await gear(page, 'still');
     await settledEnd(page);
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-    const on = (await tag.boundingBox())!;
-    await page.mouse.move(on.x + on.width / 2, on.y + on.height / 2, { steps: 3 });
+    // Straight onto the label, read again until the pointer lies on it (on its way the drop may
+    // take a light and the label go to it), then a move on the label itself that counts as one.
+    const [lx, ly] = await ontoLabel(page);
+    await page.mouse.move(lx + 8, ly);
+    await page.mouse.move(lx, ly);
     const href = (await tag.getAttribute('href'))!;
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the pointer moves on it', timeout: 10000 }).toContain(href);
     // Let go again, the Earth holds for the pointer on its label.
     await gear(page, 'slow');
     await page.waitForTimeout(300);
+    expect.soft(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [lx, ly]), 'the pointer lies on the label as the Earth is let go').toBe(true);
+    expect.soft(await tag.getAttribute('href'), 'the label is the same city’s as the Earth is let go').toBe(href);
     await still(page, 2500, 'with the pointer moved onto the label');
   });
 
@@ -1012,36 +1000,17 @@ test.describe('/ the resting mouse when things go wrong', () => {
     };
     // As in the test of the still pointer above: the Earth is held with the dial (Still), by keyboard,
     // while the mouse is put down a little to the right of the label, then let go. The mouse
-    // trembles from then on, and the label's coming is watched from inside the page.
-    for (const dx of [24, 60, 100]) {
-      await gear(page, 'still');
-      await settledEnd(page);
-      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-      const box = (await tag.boundingBox())!;
-      [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
-      await page.mouse.move(x - 3, y - 90);
-      await page.mouse.move(x, y, { steps: 3 });
+    // trembles from then on, and the label's coming is watched from inside the page: under the
+    // mouse's place and the pixel beside it, so anywhere the trembling takes it.
+    for (const dx of [24, 60, 100, 140]) {
+      const at = await beside(page, dx);
+      if (!at) continue;
+      [x, y] = at;
       expect(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), 'the mouse was put down on the label').toBe(false);
-      await page.waitForTimeout(300);
       asked.length = 0;
       await gear(page, 'slow');
       let seen: boolean | undefined;
-      void page
-        .evaluate(
-          ([px, py]) =>
-            new Promise<boolean>((done) => {
-              const from = performance.now();
-              const look = (): void => {
-                // Anywhere the trembling takes the mouse.
-                if (document.elementFromPoint(px, py)?.closest('[data-earth-tag]') && document.elementFromPoint(px + 1, py)?.closest('[data-earth-tag]')) done(true);
-                else if (performance.now() - from > 12000) done(false);
-                else setTimeout(look, 50);
-              };
-              look();
-            }),
-          [x, y],
-        )
-        .then((v) => (seen = v));
+      void page.evaluate(labelComes, [x, y, 1]).then((v) => (seen = v));
       while (seen === undefined) await shake();
       came = seen;
       if (came) break;
@@ -1065,6 +1034,10 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the mouse really moves on it', timeout: 10000 }).toContain(href);
     await gear(page, 'slow');
     await page.waitForTimeout(300);
+    // What the Earth is held by, said first, so a turn here names its cause: the label gone from
+    // under the mouse, or the mouse's place no longer its own.
+    expect.soft(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [lx, ly]), 'the mouse lies on the label as the Earth is let go').toBe(true);
+    expect.soft(await tag.getAttribute('href'), 'the label is the same city’s as the Earth is let go').toBe(href);
     await still(page, 2500, 'with the mouse moved onto the label');
   });
 
@@ -1109,9 +1082,13 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await openParked(page, at.x, at.y);
     await still(page, 6000, 'with the mouse parked on a ringed light');
     // A notch or two of the wheel: most of the first screen is still in the window.
+    // The two seconds are timed from the page's own note of the scroll: a machine that is slow
+    // to tell the test the page has scrolled took a second off them (GitHub's did).
+    await page.evaluate(() => void ((window as unknown as { ochWatch: Watch }).ochWatch.scrolled = 0));
     await page.mouse.wheel(0, 160);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThanOrEqual(150);
-    const t = await now(page);
+    const t = (await read(page)).scrolled;
+    expect(t, 'the page’s own time when it scrolled').toBeGreaterThan(0);
     await startsAgain(page, t, 'after the light was scrolled out from under the mouse', 2000);
     expect(new URL(page.url()).pathname).toBe('/');
   });
@@ -1125,9 +1102,18 @@ test.describe('/ the resting mouse when things go wrong', () => {
     expect(at.opens, `a click at ${at.x}, ${at.y} would open a city: the place is on a ringed light’s target (move the place)`).toBe(false);
     expect(at.y, 'the place is below the masthead').toBeGreaterThan(72);
     await openParked(page, at.x, at.y);
-    // While the lights are still coming on, before the turn would set off.
+    // The wheel has to turn while the Earth is not turning: a place the turn has had a hand in is
+    // no longer the mouse's own. The test used to turn it in the second or so between the lights
+    // and the turn's setting off, and a machine that was slow to hear the wheel lost that race
+    // (GitHub's did; held to one processor, so did this one, on the build before). So the Earth
+    // is held with the dial (Still), by keyboard, the mouse comes to its place on an Earth at
+    // rest (a few pixels off and back, a move that counts), the wheel turns, and the Earth is let go.
+    await gear(page, 'still');
+    await page.mouse.move(at.x + 7, at.y);
+    await page.mouse.move(at.x, at.y);
     await page.mouse.wheel(0, 160);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThanOrEqual(150);
+    await gear(page, 'slow');
     await still(page, 9000, 'with New York’s light scrolled under the mouse');
     await page.mouse.down();
     await page.mouse.up();

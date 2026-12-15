@@ -309,6 +309,15 @@ const begin = (): void => {
   let slow = 0;
   const pixels = (): number => Math.min(devicePixelRatio || 1, w * h > 1.6e6 ? 1.5 : 2) * quality;
   const tall = (): boolean => w < 740 || w < h * 0.8;
+  // The long exposure is the dearest thing the globe draws: every lamp's path is read again at
+  // several places. Where frames run long while lights are drawn out, the readings go first (to
+  // six tenths, twice at most) and the picture's size only after them, because the picture stays
+  // smaller for the rest of the visit and the readings are missed only at Fast. A smaller picture
+  // has a shorter line in its own pixels and needs fewer readings for the same line: a phone
+  // starts from 8, a wide window from 12, and no line has fewer than 4.
+  let lean = 1;
+  const READS_LEAST = 4;
+  const reads = (): number => Math.max(READS_LEAST, Math.round((tall() ? 8 : 12) * quality * lean));
   const measure = (): void => {
     const box = host.getBoundingClientRect();
     anchors = swatches.map((s) => {
@@ -777,10 +786,11 @@ const begin = (): void => {
     }
     if (!spun) turnAt = speed = 0;
     // The long exposure follows the Earth's own speed, frame by frame: the faster past Slow, the
-    // longer the lines, and the moment anything holds the Earth there are none. A phone, and a
-    // machine that has had to take a smaller picture, read each lamp's path fewer times.
+    // longer the lines, and the moment anything holds the Earth there are none. A phone, a
+    // machine that has had to take a smaller picture and one that cannot keep its frames at
+    // Fast read each lamp's path fewer times (`reads`).
     globe.trail = EXPOSURE * Math.max(0, speed - TURN);
-    globe.taps = tall() || quality < 1 ? 8 : 12;
+    globe.taps = reads();
     const trailing = globe.trail > 0;
     if (trailing !== host.classList.contains('is-trailing')) {
       host.classList.toggle('is-trailing', trailing);
@@ -1011,7 +1021,10 @@ const begin = (): void => {
     quiet = 0;
     drawn = now;
     slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 20 && quality > 0.45) {
+    if (slow > 20 && globe.trail > 0 && reads() > READS_LEAST) {
+      lean *= 0.6;
+      slow = 0;
+    } else if (slow > 20 && quality > 0.45) {
       quality = Math.max(0.45, quality * 0.78);
       slow = 0;
       globe.resize(w, h, pixels(), home.f);

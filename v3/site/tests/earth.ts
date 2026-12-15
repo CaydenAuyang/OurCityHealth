@@ -21,12 +21,15 @@ export const PACIFIC = { lat: -58, lon: -130 };
 export type Sample = { t: number; m: number[] };
 /** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
     a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
-    pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
+    pointer move it was sent, at the first since `first` was set to 0, and at the last press and release.
+    `scrolled`: its time when the window first scrolled since `scrolled` was set to 0. */
 /** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
     round the Earth (0 is no line), with its time. `sky`: first light and the stars as last drawn, 0 to 1,
     and how far the stars had drifted, in squares of sky. `arc`: the same length as the point lights were
-    last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
+    last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time.
+    `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
+    each time either changes. */
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; reads: { t: number; n: number; w: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -37,7 +40,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -47,6 +50,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
       },
       { capture: true },
     );
+    addEventListener('scroll', () => (rec.scrolled ||= performance.now()), { capture: true });
     addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
     addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
@@ -82,6 +86,10 @@ export const watch = (page: Page, opts: Opts = {}) =>
         if (name === 'u_trail') {
           rec.trail.push({ t: performance.now(), v });
           if (rec.trail.length > 6000) rec.trail.splice(0, 2000);
+        } else if (name === 'u_taps') {
+          const [was, w] = [rec.reads[rec.reads.length - 1], (this.canvas as HTMLCanvasElement).width];
+          if (!was || was.n !== v || was.w !== w) rec.reads.push({ t: performance.now(), n: v, w });
+          if (rec.reads.length > 600) rec.reads.splice(0, 200);
         } else if (name === 'u_dawn') rec.sky.dawn = v;
         else if (name === 'u_stars') rec.sky.stars = v;
         return one.call(this, at, v);
@@ -274,6 +282,53 @@ export const ontoLabel = async (page: Page): Promise<[number, number]> => {
     .toBe(true);
   return at;
 };
+/** Puts a mouse down `dx` pixels to the right of the city's label, on its row, with the Earth
+    held at Still on its dial, and says where: the turn, let go, carries the label to it. A mouse
+    that comes to rest on an Earth at rest has a place of its own, and the page answers it: the
+    drop takes the light nearest it, and the lines and the label may leave for that light's city.
+    So the label is read again once all of that has settled, and if it has gone elsewhere the
+    mouse is put beside it where it stands now. Undefined when four tries found no label that
+    stayed: the caller tries another distance. (Before the dial the tests put the mouse down
+    half a second after the switch had stopped the Earth dead, which on this page was before the
+    lights were all on and the drop awake: they passed by being early.) */
+export const beside = async (page: Page, dx: number): Promise<[number, number] | undefined> => {
+  const tag = page.locator('[data-earth-tag]');
+  const seat = async (): Promise<{ x: number; y: number; width: number; height: number; href: string | null }> => ({ ...(await tag.boundingBox())!, href: await tag.getAttribute('href') });
+  await gear(page, 'still');
+  for (let n = 0; n < 4; n++) {
+    await settledEnd(page);
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    const was = await seat();
+    const [x, y] = [Math.round(was.x + was.width + dx), Math.round(was.y + was.height / 2)];
+    await page.mouse.move(x - 3, y - 90);
+    await page.mouse.move(x, y, { steps: 3 });
+    await page.waitForTimeout(400);
+    await settledEnd(page);
+    if (!(await tag.evaluate((el) => el.classList.contains('is-on')))) continue;
+    const is = await seat();
+    if (is.href === was.href && Math.abs(is.x - was.x) < 1 && Math.abs(is.y - was.y) < 1) return [x, y];
+  }
+  return undefined;
+};
+/** For the page itself to run, once the Earth has been let go with a mouse lying still at a
+    place: does the label come under it (and under the pixel beside it, `wide`, for a mouse that
+    trembles)? False after twelve seconds, or after four if the Earth has not turned at all: then
+    the mouse lies on a ringed light and holds it, and another place is tried. */
+export const labelComes = ([px, py, wide]: number[]): Promise<boolean> =>
+  new Promise<boolean>((done) => {
+    const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+    const from = performance.now();
+    const drawn = (): string => w.s[w.s.length - 1]?.m.join() ?? '';
+    const first = drawn();
+    const on = (x: number): boolean => Boolean(document.elementFromPoint(x, py)?.closest('[data-earth-tag]'));
+    const look = (): void => {
+      const t = performance.now() - from;
+      if (on(px) && (!wide || on(px + wide))) done(true);
+      else if (t > 12000 || (t > 4000 && drawn() === first)) done(false);
+      else setTimeout(look, 50);
+    };
+    look();
+  });
 export const end = (page: Page): Promise<number[]> =>
   page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
     if (!p.getAttribute('d')) return [NaN, NaN];
@@ -344,14 +399,20 @@ const STEPS: Step[] = ['still', 'slow', 'fast'];
 export const chosen = (page: Page): Promise<Step> => page.locator('[data-earth-dial] [aria-checked="true"]').getAttribute('data-speed') as Promise<Step>;
 /** Sets the Earth's speed on its dial by keyboard, as a visitor would: focus on the step chosen,
     then the arrow keys. The dial is the turn's own control, so nothing done on it stops the Earth
-    the way a key anywhere else does, and the Earth takes about a second to reach its new speed
-    (Still included: wait for `settledEnd` before reading where anything stands). */
+    the way a key anywhere else does, and the Earth takes about a second to reach its new speed.
+    Set to Still, this waits that second out by the page's own clock: the Earth is at rest when
+    it returns, on a machine of any speed. (Two looks at the lines half a second apart agree on a
+    machine that drew nothing between them, with the Earth still slowing: a mouse put down then
+    is put down on an Earth that is turning.) */
 export const gear = async (page: Page, to: Step): Promise<void> => {
   const from = STEPS.indexOf(await chosen(page));
   await page.locator('[data-earth-dial] [aria-checked="true"]').focus();
   const by = STEPS.indexOf(to) - from;
   for (let i = 0; i < Math.abs(by); i++) await page.keyboard.press(by > 0 ? 'ArrowRight' : 'ArrowLeft');
   await expect(page.locator(`[data-earth-dial] [data-speed="${to}"]`)).toHaveAttribute('aria-checked', 'true');
+  if (to !== 'still' || !by) return;
+  const at = (await read(page)).dial.filter((d) => d.to === 'still').pop()?.t ?? (await now(page));
+  await expect.poll(() => now(page), { message: 'the page’s clock, a second and a little after Still was chosen', timeout: 30000 }).toBeGreaterThan(at + 1150);
 };
 /** The length the lights were drawn out to in every draw since a time: the longest, the last, and how many draws. */
 export const trailSince = async (page: Page, t: number): Promise<{ most: number; last: number; draws: number }> => {
