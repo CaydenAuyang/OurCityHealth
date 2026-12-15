@@ -23,8 +23,10 @@ const DRAG = Number(process.env.OCH_SLOW) || 0;
 const PACIFIC = { lat: -58, lon: -130 };
 
 type Sample = { t: number; m: number[] };
-/** `move`, `first`, `down` and `up`: the page's own time at the last pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
-type Watch = { live: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
+/** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
+    a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
+    pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
+type Watch = { live: number; lit: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -35,7 +37,7 @@ const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -89,10 +91,11 @@ const watch = (page: Page, opts: Opts = {}) =>
         return kind.includes('webgl') ? null : (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
       } as typeof original;
     }
-    // When the lights begin to come on.
+    // When the lights begin to come on, and when they are all on.
     new MutationObserver(() => {
       if (!rec.live && document.querySelector('[data-earth].is-live')) rec.live = performance.now();
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      if (!rec.lit && Number(document.querySelector<HTMLElement>('[data-earth]')?.style.getPropertyValue('--lit')) >= 1) rec.lit = performance.now();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     // Layout shifts the visitor did not cause.
     try {
       new PerformanceObserver((list) => {
@@ -911,9 +914,14 @@ test.describe('/ the turn under a resting mouse', () => {
       const live = (await read(page)).live;
       await expect.poll(() => movedAfter(page, live), { message: 'the turn sets off with the mouse lying still on the globe', timeout: 20000 }).not.toBeNull();
       const after = (await movedAfter(page, live))!;
+      const lit = (await read(page)).lit;
       // The lights take a second and a half to come on, and the opening view is held a moment more.
       expect(after, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
-      expect(after - 1500, 'milliseconds from the lights being on to the first of the turn').toBeLessThanOrEqual(5000);
+      // Timed from the lights being on by the page's own clock, not from a second and a half after
+      // they began: a machine that draws a few frames a second is slower to bring them on (GitHub's
+      // took about five seconds over it, and the turn with no pointer at all is given seven there).
+      expect(lit, 'the lights were seen to be on').toBeGreaterThan(live);
+      expect(live + after - lit, 'milliseconds from the lights being on to the first of the turn').toBeLessThanOrEqual(5000);
       // And it goes on turning under the mouse: lights pass under the drop, ringed ones among
       // them at this latitude, and none of them stops it.
       await page.waitForTimeout(3400);
