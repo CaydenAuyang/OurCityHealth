@@ -435,6 +435,41 @@ On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw che
 - Hong Kong's and New York's own downloads are not held to an area by the study's build, which has no area label to compare them with. They cannot move those cities' start month (it has to be January 2004 or the build stops), but a mislabeled one could give a set its index. The raw check now compares them with each other.
 - Macau shows its one set at 9.9%, and four other cities show a set at 9.8% (El Paso, Kyiv, Moscow, Zagreb). One more zero month in a later download hides such a set.
 
+### 2026-12-15: The finished second pulls, staged: no city gains search, Bangui and Mersin lose it
+
+The staging the ask of 2026-12-14 was waiting for, run on 2026-12-15 with `python -m och_pipeline search stage` and then `python -m och_pipeline build`. No rule, gate value or line of code changes here: the pull request adds downloads, moves the staging point and commits what the build makes of them.
+
+**Why now.** Every request has had its second attempt. 1,324 of the 1,327 requests in the plan have two downloads. Google answered "not enough data" for the other three: Bangui's Environment set (twice, no download at all), Bangui's Housing set (one download on Dec 13, no data on Dec 15) and N'Djamena's Transport set (no data, one download, no data). Those three stay at one download or none and are staged as they are.
+
+**What is staged.** The staging point moves from 2026-12-12T18:05:55Z to 2026-12-15T04:31:49Z, the newest download in the folder. That adds 1,175 downloads, every one of them a term set's own request; no shared request was pulled again. The Mac's loop had already begun third pulls when this ran, so seven requests (six of Hong Kong, one of New York) are staged with three downloads and their index is the mean of three. `search stage` has no way to stop short of the newest download, and none was added for this.
+
+**The count.** Search is shown for 89 cities, from 91. No city gains it. Two lose it, both under the start-month rule as amended on 2026-12-14, each by one reading in one download:
+
+| City | Start month before | Start month now | Where the earlier reading is | Its one set |
+| :-- | :-- | :-- | :-- | :-- |
+| Bangui | July 2014 | October 2010 | the Housing set's one download (Dec 13) | Economy reads zero in 28.9% of months, from 7.4% |
+| Mersin | June 2004 | March 2004 | the Safety set's second download (Dec 15) | Transport reads zero in 10.3% of months, from 9.3% |
+
+Bangui was expected (entry above, and Cayden had it on the card). Mersin was not: the break pass's trial on the downloads to 17:50 UTC on Dec 14 did not have the Dec 15 download that moves it. Mersin's Transport set is over the line by one month (28 zero months of 273; 27 would pass). Both cities had a page for search alone, so 139 cities have a page, from 141, and the site builds 1,756 pages, from 1,776. Term sets shown: 546, from 548.
+
+**What `search stage` printed.** Fifteen lines, pasted in the pull request. Thirteen start months moved earlier: Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Cotonou, Erzurum, Gaziantep, Harare, Kinshasa, Mersin, Van. Of the cities shown before and after, three begin a few months earlier (Alexandria by two months, Bamako by four, Erzurum by four) and show the same term sets. In every other city shown, no share, zero-month figure or gate changes.
+
+**What the staging was for: each set's own line.** 602 term sets now carry their own index, from 256, in 90 cities, from 85. Of the sets shown, 467 have one, from 222. This is what feeds the alignment page:
+
+- Search pairs published: 202 before and after.
+- Pairs with two forms of the series: 164, from 68 (41 cities, from 34).
+- Pairs the gap test could run on: 191, from 75 (44 cities, from 37). No gap is flagged, before or after, and no city's gaps file gains or loses a gap or a test run.
+- Nine pairs change band, all toward weaker or unclear: Berlin Safety, Indianapolis Transport, Las Vegas Environment and New York Health from low to unclear; Nashville Environment, Portland Transport, San Jose Transport and Seattle Safety from middle to unclear; San Jose Economy from high to middle. No city-level band changes.
+
+**The original question, answered.** "How many more cities gain search" from staging the new areas: none. The new downloads are term sets' own requests, which give a set its own line and cannot add a city. The 17 cities that gained search on 2026-12-14 gained it from the start-month rule, on downloads already staged. Staging then took two of those 17 away again, so 15 of them remain.
+
+**Open, for Cayden.**
+
+- The start month is the earliest first reading in any download of an area, and a first reading is noisy: Mersin's 22 downloads put it anywhere from March 2004 to April 2011. Each new download can only move a start month earlier, so each staging can hide a city and none can bring one back. That is the rule as chosen (it errs toward hiding), reported here because it has now happened to a city nobody expected.
+- Sets one zero month from the line: Macau's Economy (9.9%), and El Paso, Kyiv, Moscow and Zagreb each show a set at 9.8%. Macau's start month is exposed the same way Mersin's was.
+- The Mac's loop cannot meet its stop rule (three requests will never have two downloads) and has gone on to third pulls. Third pulls add nothing a page needs and can hide more cities at the next staging. Nothing was stopped from here.
+- PR 61 (the monthly job) still needs what the entries above list: contract 1.8, a call to `search stage` after its pulls, and a progress count that reads every download.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

@@ -12,7 +12,7 @@ hl: en-US
 # until it is staged: `python -m och_pipeline search stage` moves this line to the newest
 # download in the manifest and rebuilds staged/search/; `python -m och_pipeline build` then
 # rebuilds v3/data. It never moves back.
-staged_through: "2026-12-12T18:05:55Z"
+staged_through: "2026-12-15T04:31:49Z"
 # Each request compares five term sets (Trends' limit). Every request carries the reference
 # set, and each set's value is divided by the reference in the same request (the study's
 # Appendix B). Every search issue appears in exactly one request besides the reference.
