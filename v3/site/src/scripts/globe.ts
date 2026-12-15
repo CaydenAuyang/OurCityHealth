@@ -202,7 +202,9 @@ float lamp(vec3 t) { return smoothstep(0.01, 0.3, min(t.r, t.g) - 0.62 * t.b); }
 // with north up east is the right of the picture. The sun is fixed and behind the Earth, so the
 // first light is on the right-hand limb and never on the left, which the cities come in from
 // out of the evening.
-float morning(vec3 n) { return smoothstep(0.02, 0.5, n.x); }
+// A phone's window shows the limb only a third of the way round to the right, so the light
+// is whole by then.
+float morning(vec3 n) { return smoothstep(0.02, 0.36, n.x); }
 // A few stars behind the Earth. Each has a fixed place in a square of sky and a fixed
 // brightness: nothing here changes with time, so none of them twinkles. A star is a soft round
 // a little under a pixel across, so drifting from one pixel to the next it does not flicker

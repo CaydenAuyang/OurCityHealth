@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { RATE, angle, asleep, at, chosen, end, gear, kept, movedAfter, now, open, read, settledEnd, still, trailSince, turnedSince, turning, type Sample, type Step, type Watch } from './earth';
+import { RATE, angle, asleep, chosen, end, gear, kept, movedAfter, now, open, read, settledEnd, still, trailSince, turnedSince, turning, type Sample, type Step, type Watch } from './earth';
 
 // The front door's speed dial and what comes with it (Cayden, 15 December 2026). Beside the
 // instruction a dial of three steps sets how fast the Earth turns: Still, Slow, Fast. Slow is the

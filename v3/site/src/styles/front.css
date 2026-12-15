@@ -255,17 +255,22 @@ html:not(.js) .earth__hint span {
     display: flex;
     width: fit-content;
     /* The first word starts where the instruction does; its point hangs in the margin. */
-    margin-left: calc(-1 * (var(--dial-gap) + var(--dial-dot)));
+    margin-left: calc(-1 * var(--dial-dot));
   }
 }
 /* Each step is a finger's height and more than a finger's width, with no gap between them to miss. */
 .earth__hint .earth__dial button {
   position: relative;
-  padding: 0.8rem var(--dial-gap) 0.8rem calc(var(--dial-gap) + var(--dial-dot));
+  --pad: calc(var(--dial-gap) + var(--dial-dot));
+  padding: 0.8rem var(--dial-gap) 0.8rem var(--pad);
   margin: -0.8rem 0;
   color: var(--fg-2);
   white-space: nowrap;
   transition: color 0.2s;
+}
+/* The first step keeps inside a phone's narrow margin: room for its point and no more. */
+.earth__hint .earth__dial button:first-child {
+  --pad: var(--dial-dot);
 }
 .earth__hint .earth__dial button:hover {
   color: var(--fg);
@@ -278,7 +283,7 @@ html:not(.js) .earth__hint span {
 .earth__hint .earth__dial button[aria-checked='true']::before {
   content: '';
   position: absolute;
-  left: var(--dial-gap);
+  left: calc(var(--pad) - var(--dial-dot));
   top: 50%;
   width: 0.34em;
   height: 0.34em;
@@ -293,7 +298,7 @@ html:not(.js) .earth__hint span {
 .earth__hint .earth__dial button:focus-visible::after {
   content: '';
   position: absolute;
-  inset: calc(0.8rem - 3px) calc(var(--dial-gap) - 6px) calc(0.8rem - 4px) calc(var(--dial-gap) - 5px);
+  inset: calc(0.8rem - 3px) calc(var(--dial-gap) - 6px) calc(0.8rem - 4px) calc(var(--pad) - var(--dial-dot) - 5px);
   border: 2px solid var(--sodium);
   border-radius: 3px;
   pointer-events: none;

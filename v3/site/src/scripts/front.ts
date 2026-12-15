@@ -181,9 +181,10 @@ const begin = (): void => {
      The dial is the turn's own control, so a press, a tap or a key on it does not stop the Earth
      as one anywhere else does: only then can the speed ease from one step to the next. */
   /** Degrees a second at Fast: one turn in forty-five seconds. Cayden's starting point, kept after
-      looking at 30, 45 and 60: at 30 a city crosses a desktop window in under four seconds and
-      the eye cannot rest on it, and at 60 the lines are too short to read as a long exposure on a
-      phone. Never slower than Slow, whatever a test sets Slow to. */
+      looking at stills of 30, 45 and 60 seconds at a desktop's and a phone's size: at 30 a city
+      crosses a desktop window in under six seconds, too quick to rest the eye on or to press a
+      ringed light, and at 60 the lines are stubs (some 45 px on a desktop, 20 on a phone) that
+      read as a smear, not as a long exposure. Never slower than Slow, whatever a test sets Slow to. */
   const FAST = Math.max(360 / 45, TURN);
   /** The three steps' speeds, and the step chosen. */
   const RATES = [0, TURN, FAST];
@@ -208,7 +209,7 @@ const begin = (): void => {
   /** The long exposure: seconds the shutter is held open. A light is drawn out as far as the
       Earth turns in that time, less what it turns at Slow, so the line grows from nothing as the
       Earth speeds up from Slow and there is none at Slow or at rest. At Fast that is about three
-      degrees of the Earth: some hundred pixels in the middle of a desktop's picture, forty on a phone. */
+      degrees of the Earth: about 65 px in the middle of a desktop's picture, 30 on a phone. */
   const EXPOSURE = 0.45;
   /** How far the stars drift, as a share of how far the ground under the camera moves. */
   const DRIFT = 0.04;
@@ -787,7 +788,7 @@ const begin = (): void => {
     // speed, so a hand on the Earth does not make them blink. Where the Earth never turns by
     // itself (reduced motion, the still picture's own screenshot) the picture is the plain one.
     const set = TURN > 0 && !probing && !calm.matches ? pace() : 0;
-    globe.dawn = set <= TURN || FAST <= TURN ? (TURN > 0 ? (0.42 * set) / TURN : 0) : lerp(0.42, 1, (set - TURN) / (FAST - TURN));
+    globe.dawn = set <= TURN || FAST <= TURN ? (TURN > 0 ? (0.5 * set) / TURN : 0) : lerp(0.5, 1, (set - TURN) / (FAST - TURN));
     globe.stars = TURN > 0 ? clamp(set / TURN, 0, 1) : 0;
     // The stars drift a little with the turn, the same way as the ground and far more slowly.
     skyLon += skyFrom === undefined ? 0 : ((((view.lon - skyFrom) % 360) + 540) % 360) - 180;
