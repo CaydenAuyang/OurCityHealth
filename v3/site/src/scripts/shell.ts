@@ -46,15 +46,19 @@ function pageTurns(): void {
   // A hand resting on a mouse sends moves of a pixel, and some trackpads moves that go nowhere:
   // those are no coming to a link, and the label that slid under such a mouse had its page
   // fetched all the same. A move counts once the mouse is more than three pixels from where it
-  // last counted, the front door's own measure of a mouse at rest.
-  let at = { x: -999, y: -999 };
+  // last counted, the front door's own measure of a mouse at rest. The first the page hears of a
+  // mouse only says where it lies: a mouse left on a link since before the page opened has not
+  // come to it, and its first tremble fetched that link's page.
+  let at: { x: number; y: number } | undefined;
   document.addEventListener('pointerenter', (e) => (e as PointerEvent).pointerType !== 'mouse' && ahead(e), true);
   document.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerType !== 'mouse' || Math.hypot(e.clientX - at.x, e.clientY - at.y) <= 3) return;
+      if (e.pointerType !== 'mouse') return;
+      const was = at;
+      if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) <= 3) return;
       at = { x: e.clientX, y: e.clientY };
-      ahead(e);
+      if (was) ahead(e);
     },
     { capture: true, passive: true },
   );

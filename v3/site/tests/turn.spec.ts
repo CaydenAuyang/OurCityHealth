@@ -1301,7 +1301,7 @@ test.describe('/ the turn when things go wrong', () => {
 });
 
 // The break pass on the resting mouse (a thread that built none of it, 15 December 2026). Each of
-// the first six failed on the build as it was handed over and passes with its fix; the last is a
+// the first seven failed on the build as it was handed over and passes with its fix; the last is a
 // guard on the fixes themselves.
 test.describe('/ the resting mouse when things go wrong', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -1382,14 +1382,47 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await expect(button).toHaveText('Let it turn');
     await settledEnd(page);
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-    const on = (await tag.boundingBox())!;
-    await page.mouse.move(on.x + on.width / 2, on.y + on.height / 2, { steps: 3 });
+    // Straight onto the label, read again until the mouse lies on it (a path there passes lights,
+    // the drop takes one and the label goes to it), then a move on the label itself that is no
+    // tremble: the label's middle may lie within three pixels of where the mouse last counted.
+    const [lx, ly] = await ontoLabel(page);
+    await page.mouse.move(lx + 8, ly);
+    await page.mouse.move(lx, ly);
     const href = (await tag.getAttribute('href'))!;
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the mouse really moves on it', timeout: 10000 }).toContain(href);
     await page.keyboard.press('Enter');
     await expect(button).toHaveText('Hold it still');
     await page.waitForTimeout(300);
     await still(page, 2500, 'with the mouse moved onto the label');
+  });
+
+  // The shell fetches a link's page ahead when a mouse moves on it. The first move a page hears
+  // from a mouse left lying on a link since before the page opened is a hand's tremble, a pixel:
+  // the mouse has not come to the link, and the link's page was fetched all the same.
+  test('a mouse left lying on a masthead link since before the page opened, and trembling there, fetches nothing: the link’s page is fetched once the mouse really moves on it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await watch(page);
+    // The masthead is the same on the page before, so the link's place is read there.
+    await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+    const box = (await page.locator('.mast__nav a[href="/rankings/"]').boundingBox())!;
+    const [x, y] = [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
+    await page.mouse.move(x, y);
+    const asked: string[] = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
+    expect(await page.evaluate(([px, py]) => (document.elementFromPoint(px, py)?.closest('a') as HTMLAnchorElement | null)?.pathname, [x, y]), 'the mouse lies on the Rankings link').toBe('/rankings/');
+    await page.waitForTimeout(1500);
+    asked.length = 0;
+    for (let k = 0, until = Date.now() + 2500; Date.now() < until; k++) {
+      await page.mouse.move(x + TREMBLE[k % 8][0], y + TREMBLE[k % 8][1]);
+      await page.waitForTimeout(60);
+    }
+    expect.soft(asked, 'pages fetched while the mouse only trembles on the link').toEqual([]);
+    // The hand takes the mouse and moves it along the link.
+    await page.mouse.move(x + 8, y, { steps: 2 });
+    await expect.poll(() => asked, { message: 'the link’s page is fetched ahead once the mouse really moves on it', timeout: 10000 }).toContain('/rankings/');
   });
 
   // The pointer's place on the Earth was kept from its last move. A page scrolled under a mouse
