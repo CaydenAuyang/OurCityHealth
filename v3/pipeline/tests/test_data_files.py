@@ -8,6 +8,7 @@ import gzip
 import json
 import math
 import shutil
+from collections import Counter
 
 import pytest
 
@@ -277,7 +278,21 @@ def test_alignment_entries_follow_the_committed_rules(built):
                     # A search gap is tested only where the file carries the set's own index.
                     cat = doc(built, f"search/{cid}.json")["categories"][issue]
                     assert e["single_form"] == ("index" not in cat), where
-                    assert e["gap_test"]["tested"] == (not e["single_form"]), where
+                g = e["gap_test"]
+                if g is None:
+                    continue
+                if e["single_form"]:
+                    # No second form, no gap test, and the reason says so.
+                    assert not g["tested"] and "no second form" in g["why_not"], where
+                elif not g["tested"]:
+                    # Two forms and still no test: only where the official figure comes too
+                    # seldom for the rule's 12-month averages (it needs nine months of each
+                    # twelve). The reason says that and never that a second form is missing.
+                    assert "second form" not in g["why_not"], where
+                    assert "official figure has too few months" in g["why_not"], where
+                    off = doc(built, f"official/{cid}/{issue}.json")
+                    by_year = Counter(y["month"][:4] for y in off["yearly_change"])
+                    assert off["indicator"]["frequency"] == "M" and max(by_year.values()) < 9, where
     assert seen >= 30
 
 
@@ -455,6 +470,33 @@ def test_canonical_text_round_trips(built, name):
 
 # Number audit, final rerun (F12): two notes in the public data files were not true.
 STUDY_ONLY = "No new data were pulled"
+
+
+def test_a_study_search_file_with_an_index_of_its_own_request_says_so(built):
+    """Hong Kong's and New York's term sets have one-set Trends requests pulled for v3. From
+    the staging that gives a set its index from them, the city's search file holds figures the
+    study did not have (break pass on the staging of 2026-12-15: both files still said that
+    no new data were pulled). Such a file names those sets, lists the downloads, and does not
+    say the study's line; a file with no such download still does."""
+    from och_pipeline.search import config as search_config
+
+    raw_dir = search_config.RAW_DIR
+    for cid in CODES:
+        d = doc(built, f"search/{cid}.json")
+        p = d["provenance"]
+        own = [
+            c["name"] for c in d["categories"].values() if c.get("index_request", "")[:2] == "S-"
+        ]
+        raw = [i for i in p["inputs"] if i.startswith("pipeline/inputs/search/raw/")]
+        assert (STUDY_ONLY in p["note"]) == (not raw), cid
+        assert p["basis"] == "study", cid
+        if own:
+            assert raw, cid
+            assert "downloaded for v3" in p["note"], cid
+            for name in own:
+                assert name in p["note"], (cid, name)
+        for i in raw:
+            assert (raw_dir / i.removeprefix("pipeline/inputs/search/raw/")).is_file(), i
 
 
 def test_files_holding_the_pipelines_own_pulls_do_not_say_nothing_was_pulled(built):

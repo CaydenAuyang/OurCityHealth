@@ -11,7 +11,7 @@
   "ranks": "A pair has a rank only among published pairs for the same issue, measured by the same indicator from the same source, in the same reliability class, and only when its whole interval is above or below every other's.",
   "city_level": "A city's own figure for a voice is the mean correlation across its published pairs, with an interval that allows for the issues sharing their months. It needs 3 or more published pairs.",
   "pairs_computed": 308,
-  "gap_tests": 93,
+  "gap_tests": 209,
   "thresholds_file": "v3/pipeline/config/thresholds.yml",
   "thresholds_sha256": "d9f8043b3a11ab75280d67f7c2d46d2c13724e9c14358ec4e1e846df0cd8637a",
   "thresholds_committed": "2026-12-08"
@@ -106,7 +106,7 @@
      "opposite_n": 9,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8752,
      "reliability_class": "high",
      "forms": {
@@ -116,6 +116,13 @@
        "r_ci_high": 0.6258,
        "band": "unclear",
        "reliability": 0.8752
+      },
+      "index": {
+       "r": 0.201695,
+       "r_ci_low": -0.6493,
+       "r_ci_high": 0.8284,
+       "band": "unclear",
+       "reliability": 0.8863
       },
       "ratio_to_reference": {
        "r": -0.16119,
@@ -134,14 +141,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -543,7 +550,7 @@
      "opposite_n": 243,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4767,
      "reliability_class": "low",
      "forms": {
@@ -553,6 +560,13 @@
        "r_ci_high": 0.4262,
        "band": "low",
        "reliability": 0.4767
+      },
+      "index": {
+       "r": 0.252446,
+       "r_ci_low": -0.033,
+       "r_ci_high": 0.4998,
+       "band": "low",
+       "reliability": 0.489
       },
       "ratio_to_reference": {
        "r": 0.381039,
@@ -571,14 +585,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.830585,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -765,7 +779,7 @@
      "opposite_n": 151,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4359,
      "reliability_class": "low",
      "forms": {
@@ -775,6 +789,13 @@
        "r_ci_high": 0.4566,
        "band": "low",
        "reliability": 0.4359
+      },
+      "index": {
+       "r": 0.135659,
+       "r_ci_low": -0.129,
+       "r_ci_high": 0.3823,
+       "band": "low",
+       "reliability": 0.3522
       },
       "ratio_to_reference": {
        "r": 0.113717,
@@ -793,14 +814,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.172914,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -987,7 +1008,7 @@
      "opposite_n": 255,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3074,
      "reliability_class": "low",
      "forms": {
@@ -997,6 +1018,13 @@
        "r_ci_high": 0.3317,
        "band": "middle",
        "reliability": 0.3074
+      },
+      "index": {
+       "r": 0.34751,
+       "r_ci_low": 0.2044,
+       "r_ci_high": 0.4761,
+       "band": "middle",
+       "reliability": 0.1458
       },
       "ratio_to_reference": {
        "r": 0.282194,
@@ -1015,14 +1043,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.677161,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -1036,8 +1064,8 @@
       "r": -0.548876,
       "r_ci_low": -0.7946,
       "r_ci_high": -0.1487,
-      "band": "opposite",
-      "band_reason": null
+      "band": "unclear",
+      "band_reason": "The two forms of the attention measure do not agree."
      }
     },
     "news_search": {
@@ -1609,7 +1637,7 @@
      "opposite_n": 240,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7029,
      "reliability_class": "moderate",
      "forms": {
@@ -1619,6 +1647,13 @@
        "r_ci_high": 0.7523,
        "band": "middle",
        "reliability": 0.7029
+      },
+      "index": {
+       "r": 0.504246,
+       "r_ci_low": 0.1375,
+       "r_ci_high": 0.7494,
+       "band": "middle",
+       "reliability": 0.7866
       },
       "ratio_to_reference": {
        "r": 0.615182,
@@ -1637,14 +1672,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -1893,7 +1928,7 @@
      "opposite_n": 235,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5895,
      "reliability_class": "low",
      "forms": {
@@ -1903,6 +1938,13 @@
        "r_ci_high": 0.6504,
        "band": "middle",
        "reliability": 0.5895
+      },
+      "index": {
+       "r": 0.208814,
+       "r_ci_low": 0.0154,
+       "r_ci_high": 0.3872,
+       "band": "middle",
+       "reliability": 0.3908
       },
       "ratio_to_reference": {
        "r": 0.49482,
@@ -1921,14 +1963,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -1942,8 +1984,8 @@
       "r": -0.335003,
       "r_ci_low": -0.5306,
       "r_ci_high": -0.1055,
-      "band": "opposite",
-      "band_reason": null
+      "band": "unclear",
+      "band_reason": "The two forms of the attention measure do not agree."
      }
     },
     "news_search": {
@@ -2308,7 +2350,7 @@
      "opposite_n": 201,
      "band": "low",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.635,
      "reliability_class": "moderate",
      "forms": {
@@ -2318,6 +2360,13 @@
        "r_ci_high": 0.203,
        "band": "low",
        "reliability": 0.635
+      },
+      "index": {
+       "r": -0.20462,
+       "r_ci_low": -0.4842,
+       "r_ci_high": 0.1128,
+       "band": "low",
+       "reliability": 0.5294
       },
       "ratio_to_reference": {
        "r": 0.016411,
@@ -2336,14 +2385,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.356322,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -2530,7 +2579,7 @@
      "opposite_n": 179,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5478,
      "reliability_class": "low",
      "forms": {
@@ -2540,6 +2589,13 @@
        "r_ci_high": 0.6199,
        "band": "middle",
        "reliability": 0.5478
+      },
+      "index": {
+       "r": 0.446906,
+       "r_ci_low": 0.1912,
+       "r_ci_high": 0.6458,
+       "band": "middle",
+       "reliability": 0.3793
       },
       "ratio_to_reference": {
        "r": 0.391508,
@@ -2558,14 +2614,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -2972,9 +3028,9 @@
      "p_adjusted": 0.883,
      "opposite_share": 0.428571,
      "opposite_n": 70,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.6881,
      "reliability_class": "moderate",
      "forms": {
@@ -2984,6 +3040,13 @@
        "r_ci_high": 0.1801,
        "band": "low",
        "reliability": 0.6881
+      },
+      "index": {
+       "r": 0.256372,
+       "r_ci_low": 0.0228,
+       "r_ci_high": 0.4634,
+       "band": "middle",
+       "reliability": 0.6531
       },
       "ratio_to_reference": {
        "r": -0.112468,
@@ -3002,14 +3065,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -3174,7 +3237,7 @@
      "opposite_n": 11,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8837,
      "reliability_class": "high",
      "forms": {
@@ -3184,6 +3247,13 @@
        "r_ci_high": 0.2194,
        "band": "unclear",
        "reliability": 0.8837
+      },
+      "index": {
+       "r": -0.341006,
+       "r_ci_low": -0.7811,
+       "r_ci_high": 0.3254,
+       "band": "unclear",
+       "reliability": 0.829
       },
       "ratio_to_reference": {
        "r": -0.443078,
@@ -3202,14 +3272,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.04048,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -3396,7 +3466,7 @@
      "opposite_n": 233,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7229,
      "reliability_class": "moderate",
      "forms": {
@@ -3406,6 +3476,13 @@
        "r_ci_high": 0.7987,
        "band": "middle",
        "reliability": 0.7229
+      },
+      "index": {
+       "r": 0.549644,
+       "r_ci_low": 0.2746,
+       "r_ci_high": 0.7415,
+       "band": "middle",
+       "reliability": 0.6816
       },
       "ratio_to_reference": {
        "r": 0.566222,
@@ -3424,14 +3501,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -5364,11 +5441,11 @@
        "reliability": 0.5074
       },
       "index": {
-       "r": 0.148057,
-       "r_ci_low": -0.0408,
-       "r_ci_high": 0.3267,
+       "r": 0.159783,
+       "r_ci_low": -0.0271,
+       "r_ci_high": 0.3359,
        "band": "low",
-       "reliability": 0.1728
+       "reliability": 0.193
       },
       "ratio_to_reference": {
        "r": 0.100014,
@@ -5390,7 +5467,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.685657,
+      "p": 0.721139,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -5502,7 +5579,7 @@
      "opposite_n": 12,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7073,
      "reliability_class": "moderate",
      "forms": {
@@ -5512,6 +5589,13 @@
        "r_ci_high": 0.789,
        "band": "unclear",
        "reliability": 0.7073
+      },
+      "index": {
+       "r": 0.134663,
+       "r_ci_low": -0.476,
+       "r_ci_high": 0.6577,
+       "band": "unclear",
+       "reliability": 0.5473
       },
       "ratio_to_reference": {
        "r": 0.268771,
@@ -5530,14 +5614,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -5571,7 +5655,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8461,
      "reliability_class": "high",
      "forms": {
@@ -5581,6 +5665,13 @@
        "r_ci_high": 0.6762,
        "band": "unclear",
        "reliability": 0.8461
+      },
+      "index": {
+       "r": 0.071081,
+       "r_ci_low": -0.4477,
+       "r_ci_high": 0.554,
+       "band": "unclear",
+       "reliability": 0.6793
       },
       "ratio_to_reference": {
        "r": 0.081065,
@@ -5611,14 +5702,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.266367,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -5652,7 +5743,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6028,
      "reliability_class": "moderate",
      "forms": {
@@ -5662,6 +5753,13 @@
        "r_ci_high": 0.6367,
        "band": "unclear",
        "reliability": 0.6028
+      },
+      "index": {
+       "r": 0.133181,
+       "r_ci_low": -0.3558,
+       "r_ci_high": 0.5649,
+       "band": "unclear",
+       "reliability": 0.2836
       },
       "ratio_to_reference": {
        "r": 0.014843,
@@ -5680,14 +5778,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -5721,7 +5819,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8676,
      "reliability_class": "high",
      "forms": {
@@ -5731,6 +5829,13 @@
        "r_ci_high": 0.5662,
        "band": "unclear",
        "reliability": 0.8676
+      },
+      "index": {
+       "r": 0.110678,
+       "r_ci_low": -0.4461,
+       "r_ci_high": 0.6057,
+       "band": "unclear",
+       "reliability": 0.8837
       },
       "ratio_to_reference": {
        "r": 0.000519,
@@ -5761,14 +5866,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -6008,11 +6113,11 @@
        "reliability": 0.3641
       },
       "index": {
-       "r": -0.059078,
-       "r_ci_low": -0.242,
-       "r_ci_high": 0.1279,
+       "r": -0.059406,
+       "r_ci_low": -0.2426,
+       "r_ci_high": 0.1278,
        "band": "low",
-       "reliability": 0.2058
+       "reliability": 0.1879
       },
       "ratio_to_reference": {
        "r": -0.055548,
@@ -6034,7 +6139,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.66017,
+      "p": 0.475262,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -6084,11 +6189,11 @@
        "reliability": 0.7889
       },
       "index": {
-       "r": 0.876594,
-       "r_ci_low": 0.7841,
-       "r_ci_high": 0.931,
+       "r": 0.871089,
+       "r_ci_low": 0.7752,
+       "r_ci_high": 0.9277,
        "band": "high",
-       "reliability": 0.7862
+       "reliability": 0.7847
       },
       "log_ratio": {
        "r": 0.730575,
@@ -6153,7 +6258,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8125,
      "reliability_class": "high",
      "forms": {
@@ -6163,6 +6268,13 @@
        "r_ci_high": 0.5959,
        "band": "unclear",
        "reliability": 0.8125
+      },
+      "index": {
+       "r": 0.169685,
+       "r_ci_low": -0.4199,
+       "r_ci_high": 0.6585,
+       "band": "unclear",
+       "reliability": 0.521
       },
       "ratio_to_reference": {
        "r": 0.062396,
@@ -6181,14 +6293,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.408796,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -6234,11 +6346,11 @@
        "reliability": 0.8164
       },
       "index": {
-       "r": 0.096109,
-       "r_ci_low": -0.4032,
-       "r_ci_high": 0.5513,
+       "r": 0.076749,
+       "r_ci_low": -0.4194,
+       "r_ci_high": 0.5376,
        "band": "unclear",
-       "reliability": 0.4924
+       "reliability": 0.5104
       },
       "ratio_to_reference": {
        "r": 0.019176,
@@ -6272,7 +6384,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.522239,
+      "p": 0.511744,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -6310,7 +6422,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4139,
      "reliability_class": "low",
      "forms": {
@@ -6320,6 +6432,13 @@
        "r_ci_high": 0.1909,
        "band": "unclear",
        "reliability": 0.4139
+      },
+      "index": {
+       "r": 0.030158,
+       "r_ci_low": -0.4068,
+       "r_ci_high": 0.4559,
+       "band": "low",
+       "reliability": 0.5321
       },
       "ratio_to_reference": {
        "r": -0.019335,
@@ -6338,14 +6457,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -6391,11 +6510,11 @@
        "reliability": 0.8661
       },
       "index": {
-       "r": 0.208667,
-       "r_ci_low": -0.362,
-       "r_ci_high": 0.6656,
+       "r": 0.204835,
+       "r_ci_low": -0.3655,
+       "r_ci_high": 0.6633,
        "band": "unclear",
-       "reliability": 0.8637
+       "reliability": 0.863
       },
       "ratio_to_reference": {
        "r": 0.145199,
@@ -6429,7 +6548,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.962519,
+      "p": 0.956522,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -6481,11 +6600,11 @@
        "reliability": 0.4207
       },
       "index": {
-       "r": 0.010066,
-       "r_ci_low": -0.2012,
-       "r_ci_high": 0.2204,
+       "r": 0.013388,
+       "r_ci_low": -0.2005,
+       "r_ci_high": 0.2261,
        "band": "low",
-       "reliability": 0.1119
+       "reliability": 0.1337
       },
       "ratio_to_reference": {
        "r": 0.148657,
@@ -6507,7 +6626,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.584208,
+      "p": 0.577211,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -6619,7 +6738,7 @@
      "opposite_n": 228,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4175,
      "reliability_class": "low",
      "forms": {
@@ -6629,6 +6748,13 @@
        "r_ci_high": 0.3612,
        "band": "low",
        "reliability": 0.4175
+      },
+      "index": {
+       "r": 0.064827,
+       "r_ci_low": -0.1407,
+       "r_ci_high": 0.265,
+       "band": "low",
+       "reliability": 0.173
       },
       "ratio_to_reference": {
        "r": 0.307571,
@@ -6647,14 +6773,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.928036,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -6702,7 +6828,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8708,
      "reliability_class": "high",
      "forms": {
@@ -6712,6 +6838,13 @@
        "r_ci_high": 0.6816,
        "band": "unclear",
        "reliability": 0.8708
+      },
+      "index": {
+       "r": 0.150623,
+       "r_ci_low": -0.3558,
+       "r_ci_high": 0.5887,
+       "band": "unclear",
+       "reliability": 0.704
       },
       "ratio_to_reference": {
        "r": 0.407023,
@@ -6742,14 +6875,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.206397,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -6852,7 +6985,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8923,
      "reliability_class": "high",
      "forms": {
@@ -6862,6 +6995,13 @@
        "r_ci_high": 0.6512,
        "band": "unclear",
        "reliability": 0.8923
+      },
+      "index": {
+       "r": 0.189103,
+       "r_ci_low": -0.3796,
+       "r_ci_high": 0.6541,
+       "band": "unclear",
+       "reliability": 0.889
       },
       "ratio_to_reference": {
        "r": 0.108797,
@@ -6892,14 +7032,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.849575,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -6933,7 +7073,7 @@
      "opposite_n": 105,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.573,
      "reliability_class": "low",
      "forms": {
@@ -6943,6 +7083,13 @@
        "r_ci_high": 0.7952,
        "band": "middle",
        "reliability": 0.573
+      },
+      "index": {
+       "r": 0.552236,
+       "r_ci_low": 0.2808,
+       "r_ci_high": 0.7419,
+       "band": "middle",
+       "reliability": 0.5895
       },
       "ratio_to_reference": {
        "r": 0.59107,
@@ -6962,7 +7109,7 @@
      "rank": null,
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -7002,9 +7149,9 @@
      "p_adjusted": 0.953,
      "opposite_share": 0.45,
      "opposite_n": 20,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.8414,
      "reliability_class": "high",
      "forms": {
@@ -7014,6 +7161,13 @@
        "r_ci_high": 0.3913,
        "band": "low",
        "reliability": 0.8414
+      },
+      "index": {
+       "r": -0.116013,
+       "r_ci_low": -0.5313,
+       "r_ci_high": 0.3442,
+       "band": "unclear",
+       "reliability": 0.8981
       },
       "ratio_to_reference": {
        "r": 0.009389,
@@ -7044,14 +7198,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.315842,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 3
      },
      "backup": null
     }
@@ -7097,11 +7251,11 @@
        "reliability": 0.9068
       },
       "index": {
-       "r": 0.18274,
-       "r_ci_low": -0.3877,
-       "r_ci_high": 0.652,
+       "r": 0.1896,
+       "r_ci_low": -0.3872,
+       "r_ci_high": 0.6597,
        "band": "unclear",
-       "reliability": 0.9474
+       "reliability": 0.9509
       },
       "log_ratio": {
        "r": 0.205247,
@@ -7128,7 +7282,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.792604,
+      "p": 0.789105,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -7225,11 +7379,11 @@
        "reliability": 0.9027
       },
       "index": {
-       "r": 0.135498,
-       "r_ci_low": -0.3396,
-       "r_ci_high": 0.5555,
+       "r": 0.145441,
+       "r_ci_low": -0.3306,
+       "r_ci_high": 0.5625,
        "band": "unclear",
-       "reliability": 0.8187
+       "reliability": 0.8136
       },
       "ratio_to_reference": {
        "r": 0.159143,
@@ -7263,7 +7417,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.154923,
+      "p": 0.134933,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -7423,11 +7577,11 @@
        "reliability": 0.434
       },
       "index": {
-       "r": 0.027085,
-       "r_ci_low": -0.1835,
-       "r_ci_high": 0.2353,
+       "r": 0.03007,
+       "r_ci_low": -0.1811,
+       "r_ci_high": 0.2386,
        "band": "low",
-       "reliability": 0.1905
+       "reliability": 0.1884
       },
       "ratio_to_reference": {
        "r": 0.070885,
@@ -7449,7 +7603,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.827086,
+      "p": 0.821089,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -7561,7 +7715,7 @@
      "opposite_n": 233,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5294,
      "reliability_class": "low",
      "forms": {
@@ -7571,6 +7725,13 @@
        "r_ci_high": 0.3024,
        "band": "low",
        "reliability": 0.5294
+      },
+      "index": {
+       "r": 0.032669,
+       "r_ci_low": -0.1757,
+       "r_ci_high": 0.2383,
+       "band": "low",
+       "reliability": 0.298
       },
       "ratio_to_reference": {
        "r": -0.013249,
@@ -7589,14 +7750,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.477261,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -7644,7 +7805,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9063,
      "reliability_class": "high",
      "forms": {
@@ -7654,6 +7815,13 @@
        "r_ci_high": 0.7469,
        "band": "unclear",
        "reliability": 0.9063
+      },
+      "index": {
+       "r": 0.144615,
+       "r_ci_low": -0.3611,
+       "r_ci_high": 0.5846,
+       "band": "unclear",
+       "reliability": 0.8723
       },
       "ratio_to_reference": {
        "r": 0.467497,
@@ -7684,14 +7852,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -7794,7 +7962,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9008,
      "reliability_class": "high",
      "forms": {
@@ -7804,6 +7972,13 @@
        "r_ci_high": 0.6092,
        "band": "unclear",
        "reliability": 0.9008
+      },
+      "index": {
+       "r": 0.008603,
+       "r_ci_low": -0.5244,
+       "r_ci_high": 0.5367,
+       "band": "unclear",
+       "reliability": 0.9048
       },
       "ratio_to_reference": {
        "r": -0.070367,
@@ -7834,14 +8009,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -7875,7 +8050,7 @@
      "opposite_n": 119,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6437,
      "reliability_class": "moderate",
      "forms": {
@@ -7885,6 +8060,13 @@
        "r_ci_high": 0.7747,
        "band": "middle",
        "reliability": 0.6437
+      },
+      "index": {
+       "r": 0.529553,
+       "r_ci_low": 0.2447,
+       "r_ci_high": 0.7302,
+       "band": "middle",
+       "reliability": 0.648
       },
       "ratio_to_reference": {
        "r": 0.58864,
@@ -7916,7 +8098,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -7970,11 +8152,11 @@
        "reliability": 0.9487
       },
       "index": {
-       "r": 0.018256,
-       "r_ci_low": -0.6185,
-       "r_ci_high": 0.6405,
+       "r": 0.020952,
+       "r_ci_low": -0.6168,
+       "r_ci_high": 0.6421,
        "band": "unclear",
-       "reliability": 0.9716
+       "reliability": 0.9709
       },
       "ratio_to_reference": {
        "r": 0.406817,
@@ -8008,7 +8190,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.376812,
+      "p": 0.381809,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -8058,11 +8240,11 @@
        "reliability": 0.9724
       },
       "index": {
-       "r": 0.126772,
-       "r_ci_low": -0.5036,
-       "r_ci_high": 0.6691,
+       "r": 0.126722,
+       "r_ci_low": -0.5083,
+       "r_ci_high": 0.6725,
        "band": "unclear",
-       "reliability": 0.9608
+       "reliability": 0.9592
       },
       "log_ratio": {
        "r": 0.2279,
@@ -8089,7 +8271,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.776612,
+      "p": 0.776112,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -8186,11 +8368,11 @@
        "reliability": 0.8627
       },
       "index": {
-       "r": 0.410221,
-       "r_ci_low": -0.0541,
-       "r_ci_high": 0.7287,
+       "r": 0.390955,
+       "r_ci_low": -0.0769,
+       "r_ci_high": 0.7177,
        "band": "unclear",
-       "reliability": 0.8411
+       "reliability": 0.846
       },
       "ratio_to_reference": {
        "r": 0.13617,
@@ -8262,7 +8444,7 @@
      "opposite_n": 9,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7683,
      "reliability_class": "moderate",
      "forms": {
@@ -8272,6 +8454,13 @@
        "r_ci_high": 0.6815,
        "band": "unclear",
        "reliability": 0.7683
+      },
+      "index": {
+       "r": -0.304904,
+       "r_ci_low": -0.8297,
+       "r_ci_high": 0.5059,
+       "band": "unclear",
+       "reliability": 0.8536
       },
       "ratio_to_reference": {
        "r": -0.495554,
@@ -8290,14 +8479,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -8488,7 +8677,7 @@
      "opposite_n": 8,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.871,
      "reliability_class": "high",
      "forms": {
@@ -8498,6 +8687,13 @@
        "r_ci_high": 0.6217,
        "band": "unclear",
        "reliability": 0.871
+      },
+      "index": {
+       "r": -0.148552,
+       "r_ci_low": -0.8132,
+       "r_ci_high": 0.6843,
+       "band": "unclear",
+       "reliability": 0.9057
       },
       "ratio_to_reference": {
        "r": -0.183316,
@@ -8516,14 +8712,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -8679,11 +8875,11 @@
        "reliability": 0.9281
       },
       "index": {
-       "r": -0.54527,
-       "r_ci_low": -0.8129,
-       "r_ci_high": -0.0876,
+       "r": -0.539605,
+       "r_ci_low": -0.8101,
+       "r_ci_high": -0.0796,
        "band": "opposite",
-       "reliability": 0.8699
+       "reliability": 0.8681
       },
       "ratio_to_reference": {
        "r": 0.137442,
@@ -8717,7 +8913,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.242879,
+      "p": 0.241879,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -8926,11 +9122,11 @@
        "reliability": 0.5317
       },
       "index": {
-       "r": -0.043774,
-       "r_ci_low": -0.2282,
-       "r_ci_high": 0.1437,
+       "r": -0.047177,
+       "r_ci_low": -0.2327,
+       "r_ci_high": 0.1416,
        "band": "low",
-       "reliability": 0.1276
+       "reliability": 0.1204
       },
       "ratio_to_reference": {
        "r": -0.148064,
@@ -8952,7 +9148,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.301349,
+      "p": 0.294853,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -9064,7 +9260,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8388,
      "reliability_class": "high",
      "forms": {
@@ -9074,6 +9270,13 @@
        "r_ci_high": 0.1843,
        "band": "unclear",
        "reliability": 0.8388
+      },
+      "index": {
+       "r": -0.472395,
+       "r_ci_low": -0.7844,
+       "r_ci_high": 0.0304,
+       "band": "unclear",
+       "reliability": 0.789
       },
       "ratio_to_reference": {
        "r": 0.402376,
@@ -9092,14 +9295,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.129435,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -9133,7 +9336,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8865,
      "reliability_class": "high",
      "forms": {
@@ -9143,6 +9346,13 @@
        "r_ci_high": 0.5227,
        "band": "unclear",
        "reliability": 0.8865
+      },
+      "index": {
+       "r": 0.01023,
+       "r_ci_low": -0.4727,
+       "r_ci_high": 0.4885,
+       "band": "low",
+       "reliability": 0.8084
       },
       "ratio_to_reference": {
        "r": -0.00487,
@@ -9173,14 +9383,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -9214,7 +9424,7 @@
      "opposite_n": 18,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6175,
      "reliability_class": "moderate",
      "forms": {
@@ -9224,6 +9434,13 @@
        "r_ci_high": 0.7133,
        "band": "unclear",
        "reliability": 0.6175
+      },
+      "index": {
+       "r": 0.008033,
+       "r_ci_low": -0.5529,
+       "r_ci_high": 0.5639,
+       "band": "unclear",
+       "reliability": 0.618
       },
       "ratio_to_reference": {
        "r": 0.345807,
@@ -9254,14 +9471,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.87906,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -9295,7 +9512,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8698,
      "reliability_class": "high",
      "forms": {
@@ -9305,6 +9522,13 @@
        "r_ci_high": 0.4316,
        "band": "unclear",
        "reliability": 0.8698
+      },
+      "index": {
+       "r": -0.095158,
+       "r_ci_low": -0.5957,
+       "r_ci_high": 0.4586,
+       "band": "unclear",
+       "reliability": 0.8683
       },
       "ratio_to_reference": {
        "r": -0.242377,
@@ -9335,14 +9559,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -9390,11 +9614,11 @@
        "reliability": 0.4614
       },
       "index": {
-       "r": -0.058554,
-       "r_ci_low": -0.3202,
-       "r_ci_high": 0.2114,
+       "r": -0.058887,
+       "r_ci_low": -0.319,
+       "r_ci_high": 0.2095,
        "band": "low",
-       "reliability": 0.1703
+       "reliability": 0.1727
       },
       "ratio_to_reference": {
        "r": -0.113152,
@@ -9416,7 +9640,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.358321,
+      "p": 0.344328,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -9466,11 +9690,11 @@
        "reliability": 0.8596
       },
       "index": {
-       "r": 0.886277,
-       "r_ci_low": 0.7941,
-       "r_ci_high": 0.9386,
+       "r": 0.885196,
+       "r_ci_low": 0.7924,
+       "r_ci_high": 0.938,
        "band": "high",
-       "reliability": 0.8658
+       "reliability": 0.8643
       },
       "log_ratio": {
        "r": 0.74915,
@@ -9535,7 +9759,7 @@
      "opposite_n": 236,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3957,
      "reliability_class": "low",
      "forms": {
@@ -9545,6 +9769,13 @@
        "r_ci_high": 0.2796,
        "band": "low",
        "reliability": 0.3957
+      },
+      "index": {
+       "r": 0.104803,
+       "r_ci_low": -0.0983,
+       "r_ci_high": 0.2995,
+       "band": "low",
+       "reliability": 0.4035
       },
       "ratio_to_reference": {
        "r": 0.185342,
@@ -9563,14 +9794,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -9630,11 +9861,11 @@
        "reliability": 0.8844
       },
       "index": {
-       "r": 0.263522,
-       "r_ci_low": -0.2486,
-       "r_ci_high": 0.6605,
+       "r": 0.250584,
+       "r_ci_low": -0.2616,
+       "r_ci_high": 0.6526,
        "band": "unclear",
-       "reliability": 0.7286
+       "reliability": 0.7345
       },
       "ratio_to_reference": {
        "r": 0.493651,
@@ -9668,7 +9899,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.657671,
+      "p": 0.68016,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -9787,11 +10018,11 @@
        "reliability": 0.8984
       },
       "index": {
-       "r": -0.186256,
-       "r_ci_low": -0.6524,
-       "r_ci_high": 0.3821,
+       "r": -0.182249,
+       "r_ci_low": -0.65,
+       "r_ci_high": 0.3856,
        "band": "unclear",
-       "reliability": 0.886
+       "reliability": 0.8843
       },
       "ratio_to_reference": {
        "r": -0.107696,
@@ -9863,7 +10094,7 @@
      "opposite_n": 236,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6231,
      "reliability_class": "moderate",
      "forms": {
@@ -9873,6 +10104,13 @@
        "r_ci_high": 0.7652,
        "band": "middle",
        "reliability": 0.6231
+      },
+      "index": {
+       "r": 0.523024,
+       "r_ci_low": 0.2082,
+       "r_ci_high": 0.7397,
+       "band": "middle",
+       "reliability": 0.6701
       },
       "ratio_to_reference": {
        "r": 0.535611,
@@ -9903,14 +10141,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -9958,11 +10196,11 @@
        "reliability": 0.4221
       },
       "index": {
-       "r": 0.035728,
-       "r_ci_low": -0.1574,
-       "r_ci_high": 0.2263,
+       "r": 0.04225,
+       "r_ci_low": -0.1536,
+       "r_ci_high": 0.2349,
        "band": "low",
-       "reliability": 0.1151
+       "reliability": 0.1254
       },
       "ratio_to_reference": {
        "r": -0.294314,
@@ -9984,11 +10222,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.135932,
+      "p": 0.131934,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 1
+      "runs_found": 2
      },
      "backup": null
     }
@@ -10094,9 +10332,9 @@
      "p_adjusted": 0.998,
      "opposite_share": 0.5,
      "opposite_n": 16,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.8696,
      "reliability_class": "high",
      "forms": {
@@ -10106,6 +10344,13 @@
        "r_ci_high": 0.4972,
        "band": "low",
        "reliability": 0.8696
+      },
+      "index": {
+       "r": 0.125613,
+       "r_ci_low": -0.3947,
+       "r_ci_high": 0.5849,
+       "band": "unclear",
+       "reliability": 0.6143
       },
       "ratio_to_reference": {
        "r": 0.334076,
@@ -10124,14 +10369,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.713643,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -10165,7 +10410,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8769,
      "reliability_class": "high",
      "forms": {
@@ -10175,6 +10420,13 @@
        "r_ci_high": 0.5259,
        "band": "unclear",
        "reliability": 0.8769
+      },
+      "index": {
+       "r": -0.283869,
+       "r_ci_low": -0.6727,
+       "r_ci_high": 0.2279,
+       "band": "unclear",
+       "reliability": 0.8205
       },
       "ratio_to_reference": {
        "r": -0.09909,
@@ -10205,14 +10457,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -10315,7 +10567,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8917,
      "reliability_class": "high",
      "forms": {
@@ -10325,6 +10577,13 @@
        "r_ci_high": 0.6933,
        "band": "unclear",
        "reliability": 0.8917
+      },
+      "index": {
+       "r": 0.305408,
+       "r_ci_low": -0.2687,
+       "r_ci_high": 0.7194,
+       "band": "unclear",
+       "reliability": 0.8855
       },
       "ratio_to_reference": {
        "r": -0.006472,
@@ -10355,14 +10614,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -10410,11 +10669,11 @@
        "reliability": 0.4488
       },
       "index": {
-       "r": -0.042594,
-       "r_ci_low": -0.2459,
-       "r_ci_high": 0.1643,
+       "r": -0.041294,
+       "r_ci_low": -0.2444,
+       "r_ci_high": 0.1653,
        "band": "low",
-       "reliability": 0.2258
+       "reliability": 0.2345
       },
       "ratio_to_reference": {
        "r": -0.046216,
@@ -10436,7 +10695,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.153923,
+      "p": 0.156922,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -10474,7 +10733,7 @@
      "opposite_n": 230,
      "band": "high",
      "band_reason": null,
-     "single_form": false,
+     "single_form": true,
      "reliability": 0.8642,
      "reliability_class": "high",
      "forms": {
@@ -10484,13 +10743,6 @@
        "r_ci_high": 0.8961,
        "band": "high",
        "reliability": 0.8642
-      },
-      "index": {
-       "r": 0.879841,
-       "r_ci_low": 0.7833,
-       "r_ci_high": 0.9349,
-       "band": "high",
-       "reliability": 0.865
       },
       "log_ratio": {
        "r": 0.772519,
@@ -10514,14 +10766,14 @@
       }
      },
      "gap_test": {
-      "tested": true,
-      "why_not": null,
-      "forms": ["share", "index"],
-      "p": 1.0,
-      "p_adjusted": 1.0,
+      "tested": false,
+      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "forms": null,
+      "p": null,
+      "p_adjusted": null,
       "flagged": false,
-      "draws": 2000,
-      "runs_found": 0
+      "draws": null,
+      "runs_found": null
      },
      "backup": null
     }
@@ -10555,7 +10807,7 @@
      "opposite_n": 236,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4385,
      "reliability_class": "low",
      "forms": {
@@ -10565,6 +10817,13 @@
        "r_ci_high": 0.1667,
        "band": "low",
        "reliability": 0.4385
+      },
+      "index": {
+       "r": 0.178159,
+       "r_ci_low": -0.0704,
+       "r_ci_high": 0.4059,
+       "band": "low",
+       "reliability": 0.306
       },
       "ratio_to_reference": {
        "r": 0.050975,
@@ -10583,14 +10842,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -10650,11 +10909,11 @@
        "reliability": 0.8697
       },
       "index": {
-       "r": 0.192887,
-       "r_ci_low": -0.3487,
-       "r_ci_high": 0.6379,
+       "r": 0.165522,
+       "r_ci_low": -0.3729,
+       "r_ci_high": 0.6206,
        "band": "unclear",
-       "reliability": 0.7442
+       "reliability": 0.7325
       },
       "ratio_to_reference": {
        "r": 0.358838,
@@ -10688,7 +10947,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.74013,
+      "p": 0.731634,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -10726,7 +10985,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5727,
      "reliability_class": "low",
      "forms": {
@@ -10736,6 +10995,13 @@
        "r_ci_high": 0.5229,
        "band": "unclear",
        "reliability": 0.5727
+      },
+      "index": {
+       "r": 0.144786,
+       "r_ci_low": -0.306,
+       "r_ci_high": 0.5426,
+       "band": "unclear",
+       "reliability": 0.808
       },
       "ratio_to_reference": {
        "r": 0.356366,
@@ -10754,14 +11020,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.182409,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -10795,7 +11061,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8766,
      "reliability_class": "high",
      "forms": {
@@ -10805,6 +11071,13 @@
        "r_ci_high": 0.6284,
        "band": "unclear",
        "reliability": 0.8766
+      },
+      "index": {
+       "r": 0.167466,
+       "r_ci_low": -0.3985,
+       "r_ci_high": 0.6411,
+       "band": "unclear",
+       "reliability": 0.8844
       },
       "ratio_to_reference": {
        "r": 0.138451,
@@ -10835,14 +11108,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -10876,7 +11149,7 @@
      "opposite_n": 119,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6901,
      "reliability_class": "moderate",
      "forms": {
@@ -10886,6 +11159,13 @@
        "r_ci_high": 0.8001,
        "band": "middle",
        "reliability": 0.6901
+      },
+      "index": {
+       "r": 0.559171,
+       "r_ci_low": 0.2999,
+       "r_ci_high": 0.7415,
+       "band": "middle",
+       "reliability": 0.6856
       },
       "ratio_to_reference": {
        "r": 0.556516,
@@ -10917,7 +11197,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -10971,11 +11251,11 @@
        "reliability": 0.4204
       },
       "index": {
-       "r": 0.023937,
-       "r_ci_low": -0.1489,
-       "r_ci_high": 0.1953,
+       "r": 0.026296,
+       "r_ci_low": -0.1466,
+       "r_ci_high": 0.1976,
        "band": "low",
-       "reliability": 0.2268
+       "reliability": 0.2257
       },
       "ratio_to_reference": {
        "r": -0.051045,
@@ -10997,7 +11277,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.564218,
+      "p": 0.576712,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -11047,11 +11327,11 @@
        "reliability": 0.8089
       },
       "index": {
-       "r": 0.804241,
-       "r_ci_low": 0.6635,
-       "r_ci_high": 0.89,
+       "r": 0.809304,
+       "r_ci_low": 0.6701,
+       "r_ci_high": 0.8935,
        "band": "high",
-       "reliability": 0.8186
+       "reliability": 0.8273
       },
       "log_ratio": {
        "r": 0.752083,
@@ -11116,7 +11396,7 @@
      "opposite_n": 81,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.2931,
      "reliability_class": "low",
      "forms": {
@@ -11126,6 +11406,13 @@
        "r_ci_high": 0.4104,
        "band": "low",
        "reliability": 0.2931
+      },
+      "index": {
+       "r": -0.065872,
+       "r_ci_low": -0.4491,
+       "r_ci_high": 0.3378,
+       "band": "low",
+       "reliability": 0.5607
       },
       "ratio_to_reference": {
        "r": 0.321807,
@@ -11144,14 +11431,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -11165,8 +11452,8 @@
       "r": -0.025667,
       "r_ci_low": -0.4867,
       "r_ci_high": 0.4466,
-      "band": "low",
-      "band_reason": null
+      "band": "unclear",
+      "band_reason": "The two forms of the attention measure do not agree."
      }
     }
    },
@@ -11211,11 +11498,11 @@
        "reliability": 0.8042
       },
       "index": {
-       "r": 0.213346,
-       "r_ci_low": -0.3018,
-       "r_ci_high": 0.6321,
+       "r": 0.218822,
+       "r_ci_low": -0.2987,
+       "r_ci_high": 0.6369,
        "band": "unclear",
-       "reliability": 0.3671
+       "reliability": 0.4045
       },
       "ratio_to_reference": {
        "r": 0.103382,
@@ -11368,11 +11655,11 @@
        "reliability": 0.8731
       },
       "index": {
-       "r": 0.104206,
-       "r_ci_low": -0.4513,
-       "r_ci_high": 0.6015,
+       "r": 0.11347,
+       "r_ci_low": -0.4438,
+       "r_ci_high": 0.6075,
        "band": "unclear",
-       "reliability": 0.9
+       "reliability": 0.9018
       },
       "ratio_to_reference": {
        "r": -0.301553,
@@ -11493,7 +11780,7 @@
      "opposite_n": 129,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4926,
      "reliability_class": "low",
      "forms": {
@@ -11503,6 +11790,13 @@
        "r_ci_high": 0.1089,
        "band": "low",
        "reliability": 0.4926
+      },
+      "index": {
+       "r": -0.01538,
+       "r_ci_low": -0.211,
+       "r_ci_high": 0.1814,
+       "band": "low",
+       "reliability": 0.2404
       },
       "ratio_to_reference": {
        "r": -0.17609,
@@ -11521,14 +11815,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.018991,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -11636,7 +11930,7 @@
      "opposite_n": 231,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3564,
      "reliability_class": "low",
      "forms": {
@@ -11646,6 +11940,13 @@
        "r_ci_high": 0.4569,
        "band": "low",
        "reliability": 0.3564
+      },
+      "index": {
+       "r": -0.118355,
+       "r_ci_low": -0.3325,
+       "r_ci_high": 0.1074,
+       "band": "low",
+       "reliability": 0.4059
       },
       "ratio_to_reference": {
        "r": 0.212791,
@@ -11664,14 +11965,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -11719,7 +12020,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9125,
      "reliability_class": "high",
      "forms": {
@@ -11729,6 +12030,13 @@
        "r_ci_high": 0.5567,
        "band": "unclear",
        "reliability": 0.9125
+      },
+      "index": {
+       "r": 0.359581,
+       "r_ci_low": -0.1464,
+       "r_ci_high": 0.7164,
+       "band": "unclear",
+       "reliability": 0.7987
       },
       "ratio_to_reference": {
        "r": 0.152853,
@@ -11759,14 +12067,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.78061,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -11869,7 +12177,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8915,
      "reliability_class": "high",
      "forms": {
@@ -11879,6 +12187,13 @@
        "r_ci_high": 0.2627,
        "band": "unclear",
        "reliability": 0.8915
+      },
+      "index": {
+       "r": -0.353746,
+       "r_ci_low": -0.7446,
+       "r_ci_high": 0.2177,
+       "band": "unclear",
+       "reliability": 0.9006
       },
       "ratio_to_reference": {
        "r": -0.30605,
@@ -11909,14 +12224,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.203398,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -11950,7 +12265,7 @@
      "opposite_n": 117,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6634,
      "reliability_class": "moderate",
      "forms": {
@@ -11960,6 +12275,13 @@
        "r_ci_high": 0.6774,
        "band": "middle",
        "reliability": 0.6634
+      },
+      "index": {
+       "r": 0.483455,
+       "r_ci_low": 0.2515,
+       "r_ci_high": 0.6629,
+       "band": "middle",
+       "reliability": 0.5854
       },
       "ratio_to_reference": {
        "r": 0.466925,
@@ -11991,7 +12313,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -12141,11 +12463,11 @@
        "reliability": 0.4372
       },
       "index": {
-       "r": 0.139179,
-       "r_ci_low": -0.0926,
-       "r_ci_high": 0.3566,
+       "r": 0.142485,
+       "r_ci_low": -0.0903,
+       "r_ci_high": 0.3605,
        "band": "low",
-       "reliability": 0.1723
+       "reliability": 0.1617
       },
       "ratio_to_reference": {
        "r": 0.19665,
@@ -12326,7 +12648,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.834,
      "reliability_class": "high",
      "forms": {
@@ -12336,6 +12658,13 @@
        "r_ci_high": 0.4331,
        "band": "unclear",
        "reliability": 0.834
+      },
+      "index": {
+       "r": 0.218795,
+       "r_ci_low": -0.2926,
+       "r_ci_high": 0.6329,
+       "band": "unclear",
+       "reliability": 0.8057
       },
       "ratio_to_reference": {
        "r": 0.071825,
@@ -12366,14 +12695,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.36032,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -12407,7 +12736,7 @@
      "opposite_n": 9,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5435,
      "reliability_class": "low",
      "forms": {
@@ -12417,6 +12746,13 @@
        "r_ci_high": 0.7648,
        "band": "unclear",
        "reliability": 0.5435
+      },
+      "index": {
+       "r": 0.580442,
+       "r_ci_low": -0.0482,
+       "r_ci_high": 0.8797,
+       "band": "unclear",
+       "reliability": 0.5144
       },
       "ratio_to_reference": {
        "r": -0.119582,
@@ -12435,14 +12771,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.526737,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -12655,11 +12991,11 @@
        "reliability": 0.4488
       },
       "index": {
-       "r": -0.169525,
-       "r_ci_low": -0.3729,
-       "r_ci_high": 0.0493,
+       "r": -0.17028,
+       "r_ci_low": -0.3733,
+       "r_ci_high": 0.0483,
        "band": "low",
-       "reliability": 0.2258
+       "reliability": 0.2345
       },
       "ratio_to_reference": {
        "r": -0.307662,
@@ -12681,7 +13017,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.189405,
+      "p": 0.188906,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -12719,7 +13055,7 @@
      "opposite_n": 231,
      "band": "high",
      "band_reason": null,
-     "single_form": false,
+     "single_form": true,
      "reliability": 0.8642,
      "reliability_class": "high",
      "forms": {
@@ -12729,13 +13065,6 @@
        "r_ci_high": 0.8867,
        "band": "high",
        "reliability": 0.8642
-      },
-      "index": {
-       "r": 0.874045,
-       "r_ci_low": 0.7701,
-       "r_ci_high": 0.9328,
-       "band": "high",
-       "reliability": 0.865
       },
       "log_ratio": {
        "r": 0.756108,
@@ -12759,14 +13088,14 @@
       }
      },
      "gap_test": {
-      "tested": true,
-      "why_not": null,
-      "forms": ["share", "index"],
-      "p": 1.0,
-      "p_adjusted": 1.0,
+      "tested": false,
+      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "forms": null,
+      "p": null,
+      "p_adjusted": null,
       "flagged": false,
-      "draws": 2000,
-      "runs_found": 0
+      "draws": null,
+      "runs_found": null
      },
      "backup": null
     }
@@ -12800,7 +13129,7 @@
      "opposite_n": 236,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4385,
      "reliability_class": "low",
      "forms": {
@@ -12810,6 +13139,13 @@
        "r_ci_high": 0.1586,
        "band": "low",
        "reliability": 0.4385
+      },
+      "index": {
+       "r": 0.178159,
+       "r_ci_low": -0.0685,
+       "r_ci_high": 0.4043,
+       "band": "low",
+       "reliability": 0.306
       },
       "ratio_to_reference": {
        "r": 0.050975,
@@ -12828,14 +13164,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -12849,8 +13185,8 @@
       "r": 0.007222,
       "r_ci_low": -0.4612,
       "r_ci_high": 0.4725,
-      "band": "low",
-      "band_reason": null
+      "band": "unclear",
+      "band_reason": "The two forms of the attention measure do not agree."
      }
     }
    },
@@ -12895,11 +13231,11 @@
        "reliability": 0.8697
       },
       "index": {
-       "r": -0.236616,
-       "r_ci_low": -0.7256,
-       "r_ci_high": 0.4112,
+       "r": -0.26596,
+       "r_ci_low": -0.7257,
+       "r_ci_high": 0.3581,
        "band": "unclear",
-       "reliability": 0.7442
+       "reliability": 0.7325
       },
       "ratio_to_reference": {
        "r": -0.185056,
@@ -12933,11 +13269,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.362319,
+      "p": 0.338831,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 4
+      "runs_found": 3
      },
      "backup": null
     }
@@ -12971,7 +13307,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5727,
      "reliability_class": "low",
      "forms": {
@@ -12981,6 +13317,13 @@
        "r_ci_high": 0.5229,
        "band": "unclear",
        "reliability": 0.5727
+      },
+      "index": {
+       "r": 0.144786,
+       "r_ci_low": -0.306,
+       "r_ci_high": 0.5426,
+       "band": "unclear",
+       "reliability": 0.808
       },
       "ratio_to_reference": {
        "r": 0.356366,
@@ -12999,14 +13342,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.18091,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -13040,7 +13383,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8766,
      "reliability_class": "high",
      "forms": {
@@ -13050,6 +13393,13 @@
        "r_ci_high": 0.6065,
        "band": "unclear",
        "reliability": 0.8766
+      },
+      "index": {
+       "r": 0.116029,
+       "r_ci_low": -0.4438,
+       "r_ci_high": 0.6107,
+       "band": "unclear",
+       "reliability": 0.8844
       },
       "ratio_to_reference": {
        "r": 0.005567,
@@ -13080,14 +13430,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.86007,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -13121,7 +13471,7 @@
      "opposite_n": 119,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6901,
      "reliability_class": "moderate",
      "forms": {
@@ -13131,6 +13481,13 @@
        "r_ci_high": 0.8019,
        "band": "middle",
        "reliability": 0.6901
+      },
+      "index": {
+       "r": 0.559171,
+       "r_ci_low": 0.296,
+       "r_ci_high": 0.7434,
+       "band": "middle",
+       "reliability": 0.6856
       },
       "ratio_to_reference": {
        "r": 0.556516,
@@ -13162,7 +13519,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -13216,11 +13573,11 @@
        "reliability": 0.3659
       },
       "index": {
-       "r": -0.020058,
-       "r_ci_low": -0.2472,
-       "r_ci_high": 0.2092,
+       "r": -0.013302,
+       "r_ci_low": -0.2373,
+       "r_ci_high": 0.212,
        "band": "low",
-       "reliability": 0.2616
+       "reliability": 0.2573
       },
       "ratio_to_reference": {
        "r": -0.110357,
@@ -13242,7 +13599,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.287356,
+      "p": 0.291854,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -13292,11 +13649,11 @@
        "reliability": 0.808
       },
       "index": {
-       "r": 0.717963,
-       "r_ci_low": 0.5244,
-       "r_ci_high": 0.841,
+       "r": 0.721933,
+       "r_ci_low": 0.5283,
+       "r_ci_high": 0.8442,
        "band": "high",
-       "reliability": 0.8381
+       "reliability": 0.8515
       },
       "log_ratio": {
        "r": 0.704258,
@@ -13361,7 +13718,7 @@
      "opposite_n": 12,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3425,
      "reliability_class": "low",
      "forms": {
@@ -13371,6 +13728,13 @@
        "r_ci_high": 0.8291,
        "band": "unclear",
        "reliability": 0.3425
+      },
+      "index": {
+       "r": 0.293087,
+       "r_ci_low": -0.3376,
+       "r_ci_high": 0.7422,
+       "band": "unclear",
+       "reliability": 0.5833
       },
       "ratio_to_reference": {
        "r": 0.595164,
@@ -13389,14 +13753,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -13442,11 +13806,11 @@
        "reliability": 0.8612
       },
       "index": {
-       "r": -0.175562,
-       "r_ci_low": -0.6215,
-       "r_ci_high": 0.3563,
+       "r": -0.163435,
+       "r_ci_low": -0.6106,
+       "r_ci_high": 0.3627,
        "band": "unclear",
-       "reliability": 0.7674
+       "reliability": 0.8235
       },
       "ratio_to_reference": {
        "r": -0.396133,
@@ -13480,7 +13844,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.692654,
+      "p": 0.688656,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -13530,11 +13894,11 @@
        "reliability": 0.6158
       },
       "index": {
-       "r": 0.397185,
-       "r_ci_low": -0.055,
-       "r_ci_high": 0.7142,
+       "r": 0.407397,
+       "r_ci_low": -0.0428,
+       "r_ci_high": 0.7201,
        "band": "unclear",
-       "reliability": 0.6035
+       "reliability": 0.634
       },
       "ratio_to_reference": {
        "r": -0.084203,
@@ -13568,11 +13932,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.906547,
+      "p": 1.0,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 1
+      "runs_found": 0
      },
      "backup": null
     }
@@ -13618,11 +13982,11 @@
        "reliability": 0.8754
       },
       "index": {
-       "r": 0.029663,
-       "r_ci_low": -0.5089,
-       "r_ci_high": 0.5516,
+       "r": 0.032328,
+       "r_ci_low": -0.5069,
+       "r_ci_high": 0.5534,
        "band": "unclear",
-       "reliability": 0.8758
+       "reliability": 0.8662
       },
       "ratio_to_reference": {
        "r": 0.030024,
@@ -13696,7 +14060,7 @@
      "opposite_n": 20,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8068,
      "reliability_class": "high",
      "forms": {
@@ -13706,6 +14070,13 @@
        "r_ci_high": 0.7559,
        "band": "unclear",
        "reliability": 0.8068
+      },
+      "index": {
+       "r": 0.18646,
+       "r_ci_low": -0.2791,
+       "r_ci_high": 0.581,
+       "band": "unclear",
+       "reliability": 0.7816
       },
       "ratio_to_reference": {
        "r": 0.362001,
@@ -13736,14 +14107,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.784608,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -13789,11 +14160,11 @@
        "reliability": 0.9037
       },
       "index": {
-       "r": 0.305809,
-       "r_ci_low": -0.2755,
-       "r_ci_high": 0.7233,
+       "r": 0.306645,
+       "r_ci_low": -0.2749,
+       "r_ci_high": 0.7239,
        "band": "unclear",
-       "reliability": 0.9331
+       "reliability": 0.9369
       },
       "log_ratio": {
        "r": 0.341332,
@@ -13917,11 +14288,11 @@
        "reliability": 0.88
       },
       "index": {
-       "r": 0.081877,
-       "r_ci_low": -0.3867,
-       "r_ci_high": 0.5169,
-       "band": "unclear",
-       "reliability": 0.8283
+       "r": 0.052937,
+       "r_ci_low": -0.4112,
+       "r_ci_high": 0.4952,
+       "band": "low",
+       "reliability": 0.8284
       },
       "ratio_to_reference": {
        "r": 0.157365,
@@ -13955,7 +14326,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.708146,
+      "p": 0.707146,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -14115,11 +14486,11 @@
        "reliability": 0.4184
       },
       "index": {
-       "r": -0.049136,
-       "r_ci_low": -0.2476,
-       "r_ci_high": 0.1533,
+       "r": -0.047094,
+       "r_ci_low": -0.2405,
+       "r_ci_high": 0.1499,
        "band": "low",
-       "reliability": 0.2028
+       "reliability": 0.1919
       },
       "ratio_to_reference": {
        "r": -0.20716,
@@ -14141,7 +14512,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.130935,
+      "p": 0.127436,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -14253,7 +14624,7 @@
      "opposite_n": 233,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3714,
      "reliability_class": "low",
      "forms": {
@@ -14263,6 +14634,13 @@
        "r_ci_high": 0.482,
        "band": "low",
        "reliability": 0.3714
+      },
+      "index": {
+       "r": 0.27419,
+       "r_ci_low": 0.0603,
+       "r_ci_high": 0.464,
+       "band": "middle",
+       "reliability": 0.2193
       },
       "ratio_to_reference": {
        "r": 0.193987,
@@ -14281,14 +14659,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.814593,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -14348,11 +14726,11 @@
        "reliability": 0.8144
       },
       "index": {
-       "r": 0.327363,
-       "r_ci_low": -0.2177,
-       "r_ci_high": 0.7168,
+       "r": 0.340666,
+       "r_ci_low": -0.2055,
+       "r_ci_high": 0.725,
        "band": "unclear",
-       "reliability": 0.3143
+       "reliability": 0.2999
       },
       "ratio_to_reference": {
        "r": 0.377114,
@@ -14424,7 +14802,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6721,
      "reliability_class": "moderate",
      "forms": {
@@ -14434,6 +14812,13 @@
        "r_ci_high": 0.7254,
        "band": "unclear",
        "reliability": 0.6721
+      },
+      "index": {
+       "r": 0.184868,
+       "r_ci_low": -0.3211,
+       "r_ci_high": 0.6088,
+       "band": "unclear",
+       "reliability": 0.6862
       },
       "ratio_to_reference": {
        "r": 0.478691,
@@ -14464,14 +14849,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -14505,7 +14890,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8834,
      "reliability_class": "high",
      "forms": {
@@ -14515,6 +14900,13 @@
        "r_ci_high": 0.5313,
        "band": "unclear",
        "reliability": 0.8834
+      },
+      "index": {
+       "r": -0.09861,
+       "r_ci_low": -0.5979,
+       "r_ci_high": 0.4558,
+       "band": "unclear",
+       "reliability": 0.8732
       },
       "ratio_to_reference": {
        "r": 0.08609,
@@ -14545,14 +14937,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.806597,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -14586,7 +14978,7 @@
      "opposite_n": 117,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6168,
      "reliability_class": "moderate",
      "forms": {
@@ -14596,6 +14988,13 @@
        "r_ci_high": 0.7602,
        "band": "middle",
        "reliability": 0.6168
+      },
+      "index": {
+       "r": 0.486456,
+       "r_ci_low": 0.2129,
+       "r_ci_high": 0.6893,
+       "band": "middle",
+       "reliability": 0.6331
       },
       "ratio_to_reference": {
        "r": 0.598109,
@@ -14627,7 +15026,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -14681,11 +15080,11 @@
        "reliability": 0.455
       },
       "index": {
-       "r": 0.100639,
-       "r_ci_low": -0.1001,
-       "r_ci_high": 0.2935,
+       "r": 0.100919,
+       "r_ci_low": -0.0982,
+       "r_ci_high": 0.2922,
        "band": "low",
-       "reliability": 0.1689
+       "reliability": 0.1637
       },
       "ratio_to_reference": {
        "r": 0.054112,
@@ -14819,7 +15218,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5557,
      "reliability_class": "low",
      "forms": {
@@ -14829,6 +15228,13 @@
        "r_ci_high": 0.5734,
        "band": "unclear",
        "reliability": 0.5557
+      },
+      "index": {
+       "r": -0.090827,
+       "r_ci_low": -0.5928,
+       "r_ci_high": 0.462,
+       "band": "unclear",
+       "reliability": 0.7596
       },
       "ratio_to_reference": {
        "r": 0.142129,
@@ -14847,14 +15253,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -14886,9 +15292,9 @@
      "p_adjusted": 0.998,
      "opposite_share": 0.470588,
      "opposite_n": 17,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.8814,
      "reliability_class": "high",
      "forms": {
@@ -14898,6 +15304,13 @@
        "r_ci_high": 0.4693,
        "band": "low",
        "reliability": 0.8814
+      },
+      "index": {
+       "r": 0.224893,
+       "r_ci_low": -0.2867,
+       "r_ci_high": 0.6367,
+       "band": "unclear",
+       "reliability": 0.7652
       },
       "ratio_to_reference": {
        "r": 0.204846,
@@ -14928,14 +15341,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.813093,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -15050,7 +15463,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8889,
      "reliability_class": "high",
      "forms": {
@@ -15060,6 +15473,13 @@
        "r_ci_high": 0.4543,
        "band": "unclear",
        "reliability": 0.8889
+      },
+      "index": {
+       "r": -0.111963,
+       "r_ci_low": -0.6065,
+       "r_ci_high": 0.4451,
+       "band": "unclear",
+       "reliability": 0.8709
       },
       "ratio_to_reference": {
        "r": -0.069346,
@@ -15090,14 +15510,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.622189,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -15337,11 +15757,11 @@
        "reliability": 0.3083
       },
       "index": {
-       "r": -0.178507,
-       "r_ci_low": -0.496,
-       "r_ci_high": 0.1811,
+       "r": -0.165666,
+       "r_ci_low": -0.4814,
+       "r_ci_high": 0.1881,
        "band": "low",
-       "reliability": 0.1094
+       "reliability": 0.1083
       },
       "ratio_to_reference": {
        "r": -0.143272,
@@ -15363,11 +15783,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.321339,
+      "p": 1.0,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 1
+      "runs_found": 0
      },
      "backup": null
     }
@@ -15475,7 +15895,7 @@
      "opposite_n": 13,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5917,
      "reliability_class": "low",
      "forms": {
@@ -15485,6 +15905,13 @@
        "r_ci_high": 0.7393,
        "band": "unclear",
        "reliability": 0.5917
+      },
+      "index": {
+       "r": -0.146006,
+       "r_ci_low": -0.6451,
+       "r_ci_high": 0.4404,
+       "band": "unclear",
+       "reliability": 0.2103
       },
       "ratio_to_reference": {
        "r": 0.850063,
@@ -15503,14 +15930,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -15544,7 +15971,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7179,
      "reliability_class": "moderate",
      "forms": {
@@ -15554,6 +15981,13 @@
        "r_ci_high": 0.5697,
        "band": "unclear",
        "reliability": 0.7179
+      },
+      "index": {
+       "r": 0.279677,
+       "r_ci_low": -0.2322,
+       "r_ci_high": 0.6702,
+       "band": "unclear",
+       "reliability": 0.5502
       },
       "ratio_to_reference": {
        "r": 0.324807,
@@ -15584,14 +16018,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -15625,7 +16059,7 @@
      "opposite_n": 15,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6755,
      "reliability_class": "moderate",
      "forms": {
@@ -15635,6 +16069,13 @@
        "r_ci_high": 0.5405,
        "band": "unclear",
        "reliability": 0.6755
+      },
+      "index": {
+       "r": 0.191012,
+       "r_ci_low": -0.3029,
+       "r_ci_high": 0.604,
+       "band": "unclear",
+       "reliability": 0.6522
       },
       "ratio_to_reference": {
        "r": -0.041908,
@@ -15653,14 +16094,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -15694,7 +16135,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8803,
      "reliability_class": "high",
      "forms": {
@@ -15704,6 +16145,13 @@
        "r_ci_high": 0.4928,
        "band": "unclear",
        "reliability": 0.8803
+      },
+      "index": {
+       "r": -0.02147,
+       "r_ci_low": -0.5458,
+       "r_ci_high": 0.515,
+       "band": "unclear",
+       "reliability": 0.8971
       },
       "ratio_to_reference": {
        "r": -0.114693,
@@ -15734,14 +16182,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -15969,7 +16417,7 @@
      "opposite_n": 123,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4422,
      "reliability_class": "low",
      "forms": {
@@ -15979,6 +16427,13 @@
        "r_ci_high": 0.4286,
        "band": "low",
        "reliability": 0.4422
+      },
+      "index": {
+       "r": 0.221494,
+       "r_ci_low": 0.0011,
+       "r_ci_high": 0.4214,
+       "band": "middle",
+       "reliability": 0.0967
       },
       "ratio_to_reference": {
        "r": 0.200303,
@@ -15997,14 +16452,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -16112,7 +16567,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7613,
      "reliability_class": "moderate",
      "forms": {
@@ -16122,6 +16577,13 @@
        "r_ci_high": 0.7667,
        "band": "unclear",
        "reliability": 0.7613
+      },
+      "index": {
+       "r": -0.368326,
+       "r_ci_low": -0.7306,
+       "r_ci_high": 0.1558,
+       "band": "unclear",
+       "reliability": 0.8429
       },
       "ratio_to_reference": {
        "r": 0.480275,
@@ -16140,14 +16602,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -16181,7 +16643,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9033,
      "reliability_class": "high",
      "forms": {
@@ -16191,6 +16653,13 @@
        "r_ci_high": 0.6983,
        "band": "unclear",
        "reliability": 0.9033
+      },
+      "index": {
+       "r": -0.1072,
+       "r_ci_low": -0.5994,
+       "r_ci_high": 0.4438,
+       "band": "unclear",
+       "reliability": 0.7867
       },
       "ratio_to_reference": {
        "r": 0.192171,
@@ -16221,14 +16690,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.464768,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -16260,9 +16729,9 @@
      "p_adjusted": 0.957,
      "opposite_share": 0.25,
      "opposite_n": 16,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.7079,
      "reliability_class": "moderate",
      "forms": {
@@ -16272,6 +16741,13 @@
        "r_ci_high": 0.3859,
        "band": "low",
        "reliability": 0.7079
+      },
+      "index": {
+       "r": 0.294614,
+       "r_ci_low": -0.1851,
+       "r_ci_high": 0.6609,
+       "band": "unclear",
+       "reliability": 0.284
       },
       "ratio_to_reference": {
        "r": -0.046652,
@@ -16302,14 +16778,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.358821,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -16343,7 +16819,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8683,
      "reliability_class": "high",
      "forms": {
@@ -16353,6 +16829,13 @@
        "r_ci_high": 0.4287,
        "band": "unclear",
        "reliability": 0.8683
+      },
+      "index": {
+       "r": -0.180293,
+       "r_ci_low": -0.6654,
+       "r_ci_high": 0.4119,
+       "band": "unclear",
+       "reliability": 0.8788
       },
       "ratio_to_reference": {
        "r": -0.172984,
@@ -16383,14 +16866,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -16438,11 +16921,11 @@
        "reliability": 0.3662
       },
       "index": {
-       "r": 0.103076,
-       "r_ci_low": -0.1266,
-       "r_ci_high": 0.3222,
+       "r": 0.10196,
+       "r_ci_low": -0.1273,
+       "r_ci_high": 0.3208,
        "band": "low",
-       "reliability": 0.1133
+       "reliability": 0.1222
       },
       "ratio_to_reference": {
        "r": 0.134877,
@@ -16464,7 +16947,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.618691,
+      "p": 0.615692,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -16576,7 +17059,7 @@
      "opposite_n": 233,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4823,
      "reliability_class": "low",
      "forms": {
@@ -16586,6 +17069,13 @@
        "r_ci_high": 0.2521,
        "band": "low",
        "reliability": 0.4823
+      },
+      "index": {
+       "r": -0.13693,
+       "r_ci_low": -0.39,
+       "r_ci_high": 0.1353,
+       "band": "low",
+       "reliability": 0.4991
       },
       "ratio_to_reference": {
        "r": 0.462134,
@@ -16604,14 +17094,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.129435,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -16671,11 +17161,11 @@
        "reliability": 0.8894
       },
       "index": {
-       "r": 0.06529,
-       "r_ci_low": -0.4518,
-       "r_ci_high": 0.5496,
+       "r": 0.086613,
+       "r_ci_low": -0.44,
+       "r_ci_high": 0.5689,
        "band": "unclear",
-       "reliability": 0.7493
+       "reliability": 0.7522
       },
       "ratio_to_reference": {
        "r": 0.452436,
@@ -16709,7 +17199,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.098951,
+      "p": 0.112444,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -16747,7 +17237,7 @@
      "opposite_n": 21,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4011,
      "reliability_class": "low",
      "forms": {
@@ -16757,6 +17247,13 @@
        "r_ci_high": 0.4272,
        "band": "low",
        "reliability": 0.4011
+      },
+      "index": {
+       "r": 0.300245,
+       "r_ci_low": -0.2216,
+       "r_ci_high": 0.6884,
+       "band": "unclear",
+       "reliability": 0.3229
       },
       "ratio_to_reference": {
        "r": -0.451561,
@@ -16775,14 +17272,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.556222,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 3
      },
      "backup": null
     }
@@ -16828,11 +17325,11 @@
        "reliability": 0.8812
       },
       "index": {
-       "r": -0.118851,
-       "r_ci_low": -0.6109,
-       "r_ci_high": 0.4394,
+       "r": -0.125997,
+       "r_ci_low": -0.6154,
+       "r_ci_high": 0.4336,
        "band": "unclear",
-       "reliability": 0.8899
+       "reliability": 0.8887
       },
       "ratio_to_reference": {
        "r": -0.14408,
@@ -16904,7 +17401,7 @@
      "opposite_n": 236,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5804,
      "reliability_class": "low",
      "forms": {
@@ -16914,6 +17411,13 @@
        "r_ci_high": 0.7672,
        "band": "middle",
        "reliability": 0.5804
+      },
+      "index": {
+       "r": 0.526185,
+       "r_ci_low": 0.2432,
+       "r_ci_high": 0.7266,
+       "band": "middle",
+       "reliability": 0.6038
       },
       "ratio_to_reference": {
        "r": 0.569846,
@@ -16932,14 +17436,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -17083,11 +17587,11 @@
        "reliability": 0.5928
       },
       "index": {
-       "r": -0.131703,
-       "r_ci_low": -0.3492,
-       "r_ci_high": 0.0993,
+       "r": -0.134557,
+       "r_ci_low": -0.3552,
+       "r_ci_high": 0.1003,
        "band": "low",
-       "reliability": 0.1912
+       "reliability": 0.2014
       },
       "ratio_to_reference": {
        "r": -0.247973,
@@ -17109,7 +17613,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.164918,
+      "p": 0.165917,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -17221,7 +17725,7 @@
      "opposite_n": 11,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4349,
      "reliability_class": "low",
      "forms": {
@@ -17231,6 +17735,13 @@
        "r_ci_high": 0.8703,
        "band": "unclear",
        "reliability": 0.4349
+      },
+      "index": {
+       "r": 0.137382,
+       "r_ci_low": -0.4739,
+       "r_ci_high": 0.6593,
+       "band": "unclear",
+       "reliability": 0.4801
       },
       "ratio_to_reference": {
        "r": 0.442506,
@@ -17249,14 +17760,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -17290,7 +17801,7 @@
      "opposite_n": 16,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8124,
      "reliability_class": "high",
      "forms": {
@@ -17300,6 +17811,13 @@
        "r_ci_high": 0.2385,
        "band": "unclear",
        "reliability": 0.8124
+      },
+      "index": {
+       "r": 0.004767,
+       "r_ci_low": -0.477,
+       "r_ci_high": 0.4843,
+       "band": "low",
+       "reliability": 0.8014
       },
       "ratio_to_reference": {
        "r": -0.449465,
@@ -17330,14 +17848,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.558721,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 4
      },
      "backup": null
     }
@@ -17371,7 +17889,7 @@
      "opposite_n": 12,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.1811,
      "reliability_class": "low",
      "forms": {
@@ -17381,6 +17899,13 @@
        "r_ci_high": 0.3612,
        "band": "unclear",
        "reliability": 0.1811
+      },
+      "index": {
+       "r": -0.009348,
+       "r_ci_low": -0.5191,
+       "r_ci_high": 0.5053,
+       "band": "unclear",
+       "reliability": 0.5437
       },
       "ratio_to_reference": {
        "r": -0.128659,
@@ -17399,14 +17924,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.09945,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -17440,7 +17965,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8951,
      "reliability_class": "high",
      "forms": {
@@ -17450,6 +17975,13 @@
        "r_ci_high": 0.4952,
        "band": "unclear",
        "reliability": 0.8951
+      },
+      "index": {
+       "r": -0.053609,
+       "r_ci_low": -0.568,
+       "r_ci_high": 0.4909,
+       "band": "unclear",
+       "reliability": 0.8917
       },
       "ratio_to_reference": {
        "r": -0.111143,
@@ -17480,14 +18012,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.527736,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -17535,11 +18067,11 @@
        "reliability": 0.4187
       },
       "index": {
-       "r": 0.156611,
-       "r_ci_low": -0.0548,
-       "r_ci_high": 0.3546,
+       "r": 0.157123,
+       "r_ci_low": -0.0587,
+       "r_ci_high": 0.3589,
        "band": "low",
-       "reliability": 0.0888
+       "reliability": 0.1031
       },
       "ratio_to_reference": {
        "r": -0.170903,
@@ -17561,7 +18093,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.270365,
+      "p": 0.275362,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -17673,7 +18205,7 @@
      "opposite_n": 15,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6775,
      "reliability_class": "moderate",
      "forms": {
@@ -17683,6 +18215,13 @@
        "r_ci_high": 0.5274,
        "band": "unclear",
        "reliability": 0.6775
+      },
+      "index": {
+       "r": 0.031124,
+       "r_ci_low": -0.5346,
+       "r_ci_high": 0.5776,
+       "band": "unclear",
+       "reliability": 0.6412
       },
       "ratio_to_reference": {
        "r": 0.067492,
@@ -17701,14 +18240,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -17742,7 +18281,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9132,
      "reliability_class": "high",
      "forms": {
@@ -17752,6 +18291,13 @@
        "r_ci_high": 0.5071,
        "band": "unclear",
        "reliability": 0.9132
+      },
+      "index": {
+       "r": -0.117353,
+       "r_ci_low": -0.5661,
+       "r_ci_high": 0.385,
+       "band": "unclear",
+       "reliability": 0.7958
       },
       "ratio_to_reference": {
        "r": 0.077729,
@@ -17782,14 +18328,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -17892,7 +18438,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8948,
      "reliability_class": "high",
      "forms": {
@@ -17902,6 +18448,13 @@
        "r_ci_high": 0.4168,
        "band": "unclear",
        "reliability": 0.8948
+      },
+      "index": {
+       "r": -0.119245,
+       "r_ci_low": -0.6112,
+       "r_ci_high": 0.4391,
+       "band": "unclear",
+       "reliability": 0.9085
       },
       "ratio_to_reference": {
        "r": -0.134081,
@@ -17932,14 +18485,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.708146,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -17987,11 +18540,11 @@
        "reliability": 0.4369
       },
       "index": {
-       "r": -0.056801,
-       "r_ci_low": -0.2314,
-       "r_ci_high": 0.1214,
+       "r": -0.065313,
+       "r_ci_low": -0.2397,
+       "r_ci_high": 0.1132,
        "band": "low",
-       "reliability": 0.2334
+       "reliability": 0.2298
       },
       "ratio_to_reference": {
        "r": -0.052679,
@@ -18051,7 +18604,7 @@
      "opposite_n": 15,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6668,
      "reliability_class": "moderate",
      "forms": {
@@ -18061,6 +18614,13 @@
        "r_ci_high": 0.3016,
        "band": "unclear",
        "reliability": 0.6668
+      },
+      "index": {
+       "r": 0.027009,
+       "r_ci_low": -0.4921,
+       "r_ci_high": 0.5319,
+       "band": "unclear",
+       "reliability": 0.6286
       },
       "ratio_to_reference": {
        "r": 0.352008,
@@ -18079,14 +18639,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -18120,7 +18680,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8141,
      "reliability_class": "high",
      "forms": {
@@ -18130,6 +18690,13 @@
        "r_ci_high": 0.7146,
        "band": "unclear",
        "reliability": 0.8141
+      },
+      "index": {
+       "r": 0.066685,
+       "r_ci_low": -0.4301,
+       "r_ci_high": 0.5325,
+       "band": "unclear",
+       "reliability": 0.6678
       },
       "ratio_to_reference": {
        "r": 0.402471,
@@ -18160,14 +18727,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -18199,9 +18766,9 @@
      "p_adjusted": 0.00747,
      "opposite_share": 0.1875,
      "opposite_n": 16,
-     "band": "middle",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.5489,
      "reliability_class": "low",
      "forms": {
@@ -18211,6 +18778,13 @@
        "r_ci_high": 0.9035,
        "band": "middle",
        "reliability": 0.5489
+      },
+      "index": {
+       "r": 0.33933,
+       "r_ci_low": -0.2483,
+       "r_ci_high": 0.7444,
+       "band": "unclear",
+       "reliability": 0.6737
       },
       "ratio_to_reference": {
        "r": 0.523577,
@@ -18229,14 +18803,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -18270,7 +18844,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8767,
      "reliability_class": "high",
      "forms": {
@@ -18280,6 +18854,13 @@
        "r_ci_high": 0.2301,
        "band": "unclear",
        "reliability": 0.8767
+      },
+      "index": {
+       "r": -0.432824,
+       "r_ci_low": -0.7864,
+       "r_ci_high": 0.1343,
+       "band": "unclear",
+       "reliability": 0.8822
       },
       "ratio_to_reference": {
        "r": -0.201055,
@@ -18310,14 +18891,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.208896,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -18365,11 +18946,11 @@
        "reliability": 0.4707
       },
       "index": {
-       "r": -0.098289,
-       "r_ci_low": -0.3108,
-       "r_ci_high": 0.1236,
+       "r": -0.097854,
+       "r_ci_low": -0.3092,
+       "r_ci_high": 0.1227,
        "band": "low",
-       "reliability": 0.1796
+       "reliability": 0.1748
       },
       "ratio_to_reference": {
        "r": -0.070452,
@@ -18503,7 +19084,7 @@
      "opposite_n": 13,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7287,
      "reliability_class": "moderate",
      "forms": {
@@ -18513,6 +19094,13 @@
        "r_ci_high": 0.7825,
        "band": "unclear",
        "reliability": 0.7287
+      },
+      "index": {
+       "r": 0.303896,
+       "r_ci_low": -0.2968,
+       "r_ci_high": 0.7323,
+       "band": "unclear",
+       "reliability": 0.6608
       },
       "ratio_to_reference": {
        "r": 0.479471,
@@ -18531,14 +19119,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -18572,7 +19160,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9349,
      "reliability_class": "high",
      "forms": {
@@ -18582,6 +19170,13 @@
        "r_ci_high": 0.4581,
        "band": "unclear",
        "reliability": 0.9349
+      },
+      "index": {
+       "r": -0.082352,
+       "r_ci_low": -0.5416,
+       "r_ci_high": 0.4147,
+       "band": "unclear",
+       "reliability": 0.9207
       },
       "ratio_to_reference": {
        "r": 0.004831,
@@ -18612,14 +19207,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.4003,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -18651,9 +19246,9 @@
      "p_adjusted": 0.998,
      "opposite_share": 0.4375,
      "opposite_n": 16,
-     "band": "low",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.8479,
      "reliability_class": "high",
      "forms": {
@@ -18663,6 +19258,13 @@
        "r_ci_high": 0.4558,
        "band": "low",
        "reliability": 0.8479
+      },
+      "index": {
+       "r": -0.065979,
+       "r_ci_low": -0.5051,
+       "r_ci_high": 0.4002,
+       "band": "unclear",
+       "reliability": 0.9061
       },
       "ratio_to_reference": {
        "r": -0.067528,
@@ -18681,14 +19283,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.078461,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -18722,7 +19324,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8402,
      "reliability_class": "high",
      "forms": {
@@ -18732,6 +19334,13 @@
        "r_ci_high": 0.6439,
        "band": "unclear",
        "reliability": 0.8402
+      },
+      "index": {
+       "r": 0.134595,
+       "r_ci_low": -0.4264,
+       "r_ci_high": 0.6208,
+       "band": "unclear",
+       "reliability": 0.8545
       },
       "ratio_to_reference": {
        "r": 0.09352,
@@ -18762,14 +19371,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.527736,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -18911,11 +19520,11 @@
        "reliability": 0.9576
       },
       "index": {
-       "r": 0.023864,
-       "r_ci_low": -0.7673,
-       "r_ci_high": 0.7862,
+       "r": 0.025285,
+       "r_ci_low": -0.7709,
+       "r_ci_high": 0.7907,
        "band": "unclear",
-       "reliability": 0.972
+       "reliability": 0.9699
       },
       "ratio_to_reference": {
        "r": -0.579562,
@@ -19050,11 +19659,11 @@
        "reliability": 0.533
       },
       "index": {
-       "r": 0.099295,
-       "r_ci_low": -0.0755,
-       "r_ci_high": 0.2682,
+       "r": 0.119391,
+       "r_ci_low": -0.0553,
+       "r_ci_high": 0.287,
        "band": "low",
-       "reliability": 0.2143
+       "reliability": 0.2199
       },
       "ratio_to_reference": {
        "r": 0.125965,
@@ -19076,7 +19685,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.883058,
+      "p": 0.87906,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -19188,7 +19797,7 @@
      "opposite_n": 233,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4574,
      "reliability_class": "low",
      "forms": {
@@ -19198,6 +19807,13 @@
        "r_ci_high": 0.4685,
        "band": "low",
        "reliability": 0.4574
+      },
+      "index": {
+       "r": -0.06694,
+       "r_ci_low": -0.2892,
+       "r_ci_high": 0.1621,
+       "band": "low",
+       "reliability": 0.3296
       },
       "ratio_to_reference": {
        "r": 0.286111,
@@ -19216,14 +19832,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -19271,7 +19887,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8719,
      "reliability_class": "high",
      "forms": {
@@ -19281,6 +19897,13 @@
        "r_ci_high": 0.6118,
        "band": "unclear",
        "reliability": 0.8719
+      },
+      "index": {
+       "r": 0.010794,
+       "r_ci_low": -0.5365,
+       "r_ci_high": 0.5517,
+       "band": "unclear",
+       "reliability": 0.7402
       },
       "ratio_to_reference": {
        "r": 0.150186,
@@ -19311,14 +19934,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.291354,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -19421,7 +20044,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9008,
      "reliability_class": "high",
      "forms": {
@@ -19431,6 +20054,13 @@
        "r_ci_high": 0.4814,
        "band": "unclear",
        "reliability": 0.9008
+      },
+      "index": {
+       "r": -0.05824,
+       "r_ci_low": -0.5712,
+       "r_ci_high": 0.4874,
+       "band": "unclear",
+       "reliability": 0.896
       },
       "ratio_to_reference": {
        "r": -0.170997,
@@ -19461,14 +20091,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -19502,7 +20132,7 @@
      "opposite_n": 116,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5889,
      "reliability_class": "low",
      "forms": {
@@ -19512,6 +20142,13 @@
        "r_ci_high": 0.7918,
        "band": "middle",
        "reliability": 0.5889
+      },
+      "index": {
+       "r": 0.568545,
+       "r_ci_low": 0.3242,
+       "r_ci_high": 0.7418,
+       "band": "middle",
+       "reliability": 0.5967
       },
       "ratio_to_reference": {
        "r": 0.581174,
@@ -19531,7 +20168,7 @@
      "rank": null,
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -19585,11 +20222,11 @@
        "reliability": 0.4482
       },
       "index": {
-       "r": 0.185529,
+       "r": 0.183291,
        "r_ci_low": -0.0503,
-       "r_ci_high": 0.4018,
+       "r_ci_high": 0.3979,
        "band": "low",
-       "reliability": 0.2155
+       "reliability": 0.2052
       },
       "ratio_to_reference": {
        "r": 0.058124,
@@ -19611,7 +20248,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.512244,
+      "p": 0.495252,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -19661,11 +20298,11 @@
        "reliability": 0.885
       },
       "index": {
-       "r": 0.795744,
-       "r_ci_low": 0.6483,
-       "r_ci_high": 0.8857,
+       "r": 0.797207,
+       "r_ci_low": 0.6505,
+       "r_ci_high": 0.8866,
        "band": "high",
-       "reliability": 0.9126
+       "reliability": 0.9117
       },
       "log_ratio": {
        "r": 0.689102,
@@ -19730,7 +20367,7 @@
      "opposite_n": 81,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4645,
      "reliability_class": "low",
      "forms": {
@@ -19740,6 +20377,13 @@
        "r_ci_high": 0.2887,
        "band": "unclear",
        "reliability": 0.4645
+      },
+      "index": {
+       "r": -0.162613,
+       "r_ci_low": -0.5225,
+       "r_ci_high": 0.2465,
+       "band": "unclear",
+       "reliability": 0.2911
       },
       "ratio_to_reference": {
        "r": 0.302486,
@@ -19758,14 +20402,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -19825,11 +20469,11 @@
        "reliability": 0.918
       },
       "index": {
-       "r": 0.259805,
-       "r_ci_low": -0.3163,
-       "r_ci_high": 0.6959,
+       "r": 0.19645,
+       "r_ci_low": -0.3719,
+       "r_ci_high": 0.6576,
        "band": "unclear",
-       "reliability": 0.8078
+       "reliability": 0.8374
       },
       "ratio_to_reference": {
        "r": 0.50019,
@@ -19863,7 +20507,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.764118,
+      "p": 0.754623,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -19901,7 +20545,7 @@
      "opposite_n": 21,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7051,
      "reliability_class": "moderate",
      "forms": {
@@ -19911,6 +20555,13 @@
        "r_ci_high": 0.3072,
        "band": "unclear",
        "reliability": 0.7051
+      },
+      "index": {
+       "r": -0.024091,
+       "r_ci_low": -0.4511,
+       "r_ci_high": 0.4119,
+       "band": "low",
+       "reliability": 0.6185
       },
       "ratio_to_reference": {
        "r": -0.421373,
@@ -19929,14 +20580,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.377311,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -19970,7 +20621,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8987,
      "reliability_class": "high",
      "forms": {
@@ -19980,6 +20631,13 @@
        "r_ci_high": 0.6598,
        "band": "unclear",
        "reliability": 0.8987
+      },
+      "index": {
+       "r": 0.219513,
+       "r_ci_low": -0.3521,
+       "r_ci_high": 0.6718,
+       "band": "unclear",
+       "reliability": 0.8978
       },
       "ratio_to_reference": {
        "r": 0.158202,
@@ -20010,14 +20668,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -20100,7 +20758,7 @@
      "opposite_n": 121,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3628,
      "reliability_class": "low",
      "forms": {
@@ -20110,6 +20768,13 @@
        "r_ci_high": 0.5132,
        "band": "unclear",
        "reliability": 0.3628
+      },
+      "index": {
+       "r": 0.117181,
+       "r_ci_low": -0.1423,
+       "r_ci_high": 0.3616,
+       "band": "low",
+       "reliability": 0.1981
       },
       "ratio_to_reference": {
        "r": 0.132821,
@@ -20128,14 +20793,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.556722,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -20243,7 +20908,7 @@
      "opposite_n": 18,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9016,
      "reliability_class": "high",
      "forms": {
@@ -20253,6 +20918,13 @@
        "r_ci_high": 0.3734,
        "band": "unclear",
        "reliability": 0.9016
+      },
+      "index": {
+       "r": -0.096252,
+       "r_ci_low": -0.5389,
+       "r_ci_high": 0.3881,
+       "band": "unclear",
+       "reliability": 0.8538
       },
       "ratio_to_reference": {
        "r": 0.148692,
@@ -20283,14 +20955,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -20322,9 +20994,9 @@
      "p_adjusted": 0.018,
      "opposite_share": 0.235294,
      "opposite_n": 17,
-     "band": "middle",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.8033,
      "reliability_class": "high",
      "forms": {
@@ -20334,6 +21006,13 @@
        "r_ci_high": 0.8642,
        "band": "middle",
        "reliability": 0.8033
+      },
+      "index": {
+       "r": 0.389788,
+       "r_ci_low": -0.1118,
+       "r_ci_high": 0.7331,
+       "band": "unclear",
+       "reliability": 0.7201
       },
       "ratio_to_reference": {
        "r": 0.468329,
@@ -20364,14 +21043,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -20474,7 +21153,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8842,
      "reliability_class": "high",
      "forms": {
@@ -20484,6 +21163,13 @@
        "r_ci_high": 0.2436,
        "band": "unclear",
        "reliability": 0.8842
+      },
+      "index": {
+       "r": -0.297371,
+       "r_ci_low": -0.7151,
+       "r_ci_high": 0.2769,
+       "band": "unclear",
+       "reliability": 0.9026
       },
       "ratio_to_reference": {
        "r": -0.193871,
@@ -20514,14 +21200,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.512244,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -20808,7 +21494,7 @@
      "opposite_n": 8,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.0,
      "reliability_class": "low",
      "forms": {
@@ -20818,6 +21504,13 @@
        "r_ci_high": 0.4564,
        "band": "unclear",
        "reliability": 0.0
+      },
+      "index": {
+       "r": -0.27467,
+       "r_ci_low": -0.8205,
+       "r_ci_high": 0.5332,
+       "band": "unclear",
+       "reliability": 0.25
       },
       "ratio_to_reference": {
        "r": -0.226003,
@@ -20836,14 +21529,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.005997,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -20889,11 +21582,11 @@
        "reliability": 0.9475
       },
       "index": {
-       "r": 0.220524,
-       "r_ci_low": -0.5732,
-       "r_ci_high": 0.8008,
+       "r": 0.224821,
+       "r_ci_low": -0.5702,
+       "r_ci_high": 0.8024,
        "band": "unclear",
-       "reliability": 0.9034
+       "reliability": 0.9058
       },
       "log_ratio": {
        "r": 0.226433,
@@ -20920,7 +21613,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.293853,
+      "p": 0.285357,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -20958,7 +21651,7 @@
      "opposite_n": 8,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6799,
      "reliability_class": "moderate",
      "forms": {
@@ -20968,6 +21661,13 @@
        "r_ci_high": 0.6626,
        "band": "unclear",
        "reliability": 0.6799
+      },
+      "index": {
+       "r": -0.176971,
+       "r_ci_low": -0.8356,
+       "r_ci_high": 0.6904,
+       "band": "unclear",
+       "reliability": 0.4073
       },
       "ratio_to_reference": {
        "r": -0.004579,
@@ -20986,14 +21686,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.238881,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     }
@@ -21039,11 +21739,11 @@
        "reliability": 0.985
       },
       "index": {
-       "r": 0.390695,
-       "r_ci_low": -0.2732,
-       "r_ci_high": 0.8025,
+       "r": 0.389378,
+       "r_ci_low": -0.2746,
+       "r_ci_high": 0.8019,
        "band": "unclear",
-       "reliability": 0.988
+       "reliability": 0.9872
       },
       "ratio_to_reference": {
        "r": 0.440744,
@@ -21077,7 +21777,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.504748,
+      "p": 0.498251,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -21304,11 +22004,11 @@
        "reliability": 0.4227
       },
       "index": {
-       "r": 0.193885,
-       "r_ci_low": -0.0311,
-       "r_ci_high": 0.4002,
+       "r": 0.213904,
+       "r_ci_low": -0.0205,
+       "r_ci_high": 0.4261,
        "band": "low",
-       "reliability": 0.2042
+       "reliability": 0.2143
       },
       "ratio_to_reference": {
        "r": 0.220972,
@@ -21670,7 +22370,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7478,
      "reliability_class": "moderate",
      "forms": {
@@ -21680,6 +22380,13 @@
        "r_ci_high": 0.5808,
        "band": "unclear",
        "reliability": 0.7478
+      },
+      "index": {
+       "r": -0.105816,
+       "r_ci_low": -0.6059,
+       "r_ci_high": 0.4543,
+       "band": "unclear",
+       "reliability": 0.5605
       },
       "ratio_to_reference": {
        "r": 0.462084,
@@ -21698,14 +22405,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.611694,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": null
     },
@@ -21842,7 +22549,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7885,
      "reliability_class": "moderate",
      "forms": {
@@ -21852,6 +22559,13 @@
        "r_ci_high": 0.5377,
        "band": "unclear",
        "reliability": 0.7885
+      },
+      "index": {
+       "r": -0.03557,
+       "r_ci_low": -0.5075,
+       "r_ci_high": 0.4528,
+       "band": "unclear",
+       "reliability": 0.5107
       },
       "ratio_to_reference": {
        "r": 0.412295,
@@ -21882,14 +22596,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.565217,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     },
@@ -22026,7 +22740,7 @@
      "opposite_n": 10,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6149,
      "reliability_class": "moderate",
      "forms": {
@@ -22036,6 +22750,13 @@
        "r_ci_high": 0.1784,
        "band": "unclear",
        "reliability": 0.6149
+      },
+      "index": {
+       "r": -0.140117,
+       "r_ci_low": -0.5922,
+       "r_ci_high": 0.379,
+       "band": "unclear",
+       "reliability": 0.5287
       },
       "ratio_to_reference": {
        "r": -0.092443,
@@ -22054,14 +22775,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.344828,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     },
@@ -22198,7 +22919,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8683,
      "reliability_class": "high",
      "forms": {
@@ -22208,6 +22929,13 @@
        "r_ci_high": 0.5069,
        "band": "unclear",
        "reliability": 0.8683
+      },
+      "index": {
+       "r": -0.079552,
+       "r_ci_low": -0.6196,
+       "r_ci_high": 0.5116,
+       "band": "unclear",
+       "reliability": 0.8373
       },
       "ratio_to_reference": {
        "r": -0.004261,
@@ -22238,14 +22966,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     },
@@ -22531,11 +23259,11 @@
        "reliability": 0.3313
       },
       "index": {
-       "r": 0.052345,
-       "r_ci_low": -0.1521,
-       "r_ci_high": 0.2525,
+       "r": 0.052798,
+       "r_ci_low": -0.1517,
+       "r_ci_high": 0.253,
        "band": "low",
-       "reliability": 0.1342
+       "reliability": 0.1382
       },
       "ratio_to_reference": {
        "r": 0.062329,
@@ -22557,7 +23285,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.652174,
+      "p": 0.655172,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -22607,9 +23335,9 @@
        "reliability": 0.7905
       },
       "index": {
-       "r": 0.846428,
-       "r_ci_low": 0.7338,
-       "r_ci_high": 0.9138,
+       "r": 0.847642,
+       "r_ci_low": 0.7357,
+       "r_ci_high": 0.9145,
        "band": "high",
        "reliability": 0.8155
       },
@@ -22676,7 +23404,7 @@
      "opposite_n": 81,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.2926,
      "reliability_class": "low",
      "forms": {
@@ -22686,6 +23414,13 @@
        "r_ci_high": 0.412,
        "band": "low",
        "reliability": 0.2926
+      },
+      "index": {
+       "r": -0.070804,
+       "r_ci_low": -0.4419,
+       "r_ci_high": 0.321,
+       "band": "low",
+       "reliability": 0.1941
       },
       "ratio_to_reference": {
        "r": 0.186246,
@@ -22704,14 +23439,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": {
       "excluded": null,
@@ -22771,11 +23506,11 @@
        "reliability": 0.9124
       },
       "index": {
-       "r": 0.686757,
-       "r_ci_low": 0.2674,
-       "r_ci_high": 0.8874,
+       "r": 0.690971,
+       "r_ci_low": 0.2713,
+       "r_ci_high": 0.8899,
        "band": "middle",
-       "reliability": 0.7574
+       "reliability": 0.7633
       },
       "ratio_to_reference": {
        "r": 0.589143,
@@ -22809,7 +23544,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.884058,
+      "p": 0.886057,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -22847,7 +23582,7 @@
      "opposite_n": 18,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5888,
      "reliability_class": "low",
      "forms": {
@@ -22857,6 +23592,13 @@
        "r_ci_high": 0.4934,
        "band": "low",
        "reliability": 0.5888
+      },
+      "index": {
+       "r": 0.333205,
+       "r_ci_low": -0.115,
+       "r_ci_high": 0.6687,
+       "band": "unclear",
+       "reliability": 0.435
       },
       "ratio_to_reference": {
        "r": -0.444403,
@@ -22875,14 +23617,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.391304,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -22928,11 +23670,11 @@
        "reliability": 0.8897
       },
       "index": {
-       "r": -0.277841,
-       "r_ci_low": -0.7046,
-       "r_ci_high": 0.2964,
+       "r": -0.272254,
+       "r_ci_low": -0.7015,
+       "r_ci_high": 0.3019,
        "band": "unclear",
-       "reliability": 0.8797
+       "reliability": 0.8817
       },
       "ratio_to_reference": {
        "r": -0.200097,
@@ -23051,9 +23793,9 @@
      "p_adjusted": 0.19,
      "opposite_share": 0.395833,
      "opposite_n": 96,
-     "band": "middle",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.4348,
      "reliability_class": "low",
      "forms": {
@@ -23063,6 +23805,13 @@
        "r_ci_high": 0.5826,
        "band": "middle",
        "reliability": 0.4348
+      },
+      "index": {
+       "r": 0.135791,
+       "r_ci_low": -0.1797,
+       "r_ci_high": 0.4259,
+       "band": "low",
+       "reliability": 0.3238
       },
       "ratio_to_reference": {
        "r": 0.288013,
@@ -23081,14 +23830,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -23122,7 +23871,7 @@
      "opposite_n": 243,
      "band": "high",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7227,
      "reliability_class": "moderate",
      "forms": {
@@ -23132,6 +23881,13 @@
        "r_ci_high": 0.8298,
        "band": "high",
        "reliability": 0.7227
+      },
+      "index": {
+       "r": 0.729856,
+       "r_ci_low": 0.5552,
+       "r_ci_high": 0.8428,
+       "band": "high",
+       "reliability": 0.7951
       },
       "log_ratio": {
        "r": 0.673134,
@@ -23155,14 +23911,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -23196,7 +23952,7 @@
      "opposite_n": 236,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.341,
      "reliability_class": "low",
      "forms": {
@@ -23206,6 +23962,13 @@
        "r_ci_high": 0.0385,
        "band": "unclear",
        "reliability": 0.341
+      },
+      "index": {
+       "r": 0.11684,
+       "r_ci_low": -0.1891,
+       "r_ci_high": 0.4021,
+       "band": "low",
+       "reliability": 0.7141
       },
       "ratio_to_reference": {
        "r": -0.150117,
@@ -23224,14 +23987,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.558221,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": {
       "excluded": null,
@@ -23279,7 +24042,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.9071,
      "reliability_class": "high",
      "forms": {
@@ -23289,6 +24052,13 @@
        "r_ci_high": 0.6257,
        "band": "unclear",
        "reliability": 0.9071
+      },
+      "index": {
+       "r": -0.090467,
+       "r_ci_low": -0.5473,
+       "r_ci_high": 0.4079,
+       "band": "unclear",
+       "reliability": 0.9654
       },
       "ratio_to_reference": {
        "r": 0.126593,
@@ -23319,14 +24089,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.775612,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -23441,11 +24211,11 @@
        "reliability": 0.8767
       },
       "index": {
-       "r": -0.137713,
-       "r_ci_low": -0.6228,
-       "r_ci_high": 0.4238,
+       "r": -0.141445,
+       "r_ci_low": -0.6251,
+       "r_ci_high": 0.4207,
        "band": "unclear",
-       "reliability": 0.871
+       "reliability": 0.8753
       },
       "ratio_to_reference": {
        "r": -0.257224,
@@ -23517,7 +24287,7 @@
      "opposite_n": 117,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6328,
      "reliability_class": "moderate",
      "forms": {
@@ -23527,6 +24297,13 @@
        "r_ci_high": 0.8037,
        "band": "middle",
        "reliability": 0.6328
+      },
+      "index": {
+       "r": 0.591859,
+       "r_ci_low": 0.3232,
+       "r_ci_high": 0.7722,
+       "band": "middle",
+       "reliability": 0.691
       },
       "ratio_to_reference": {
        "r": 0.714122,
@@ -23558,7 +24335,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -23600,7 +24377,7 @@
      "opposite_n": 105,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4348,
      "reliability_class": "low",
      "forms": {
@@ -23610,6 +24387,13 @@
        "r_ci_high": 0.3081,
        "band": "low",
        "reliability": 0.4348
+      },
+      "index": {
+       "r": -0.101777,
+       "r_ci_low": -0.3564,
+       "r_ci_high": 0.1669,
+       "band": "low",
+       "reliability": 0.3238
       },
       "ratio_to_reference": {
        "r": 0.109524,
@@ -23628,14 +24412,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.330835,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -23667,9 +24451,9 @@
      "p_adjusted": 3.21e-08,
      "opposite_share": 0.350211,
      "opposite_n": 237,
-     "band": "high",
+     "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7227,
      "reliability_class": "moderate",
      "forms": {
@@ -23679,6 +24463,13 @@
        "r_ci_high": 0.8005,
        "band": "high",
        "reliability": 0.7227
+      },
+      "index": {
+       "r": 0.669062,
+       "r_ci_low": 0.4802,
+       "r_ci_high": 0.7986,
+       "band": "middle",
+       "reliability": 0.7951
       },
       "log_ratio": {
        "r": 0.634461,
@@ -23702,14 +24493,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -23743,7 +24534,7 @@
      "opposite_n": 18,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8181,
      "reliability_class": "high",
      "forms": {
@@ -23753,6 +24544,13 @@
        "r_ci_high": 0.2763,
        "band": "unclear",
        "reliability": 0.8181
+      },
+      "index": {
+       "r": -0.163671,
+       "r_ci_low": -0.6193,
+       "r_ci_high": 0.3744,
+       "band": "unclear",
+       "reliability": 0.9477
       },
       "ratio_to_reference": {
        "r": -0.158769,
@@ -23783,14 +24581,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.018991,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -23822,9 +24620,9 @@
      "p_adjusted": 0.0898,
      "opposite_share": 0.411765,
      "opposite_n": 17,
-     "band": "middle",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.9071,
      "reliability_class": "high",
      "forms": {
@@ -23834,6 +24632,13 @@
        "r_ci_high": 0.841,
        "band": "middle",
        "reliability": 0.9071
+      },
+      "index": {
+       "r": 0.313817,
+       "r_ci_low": -0.1965,
+       "r_ci_high": 0.6903,
+       "band": "unclear",
+       "reliability": 0.9654
       },
       "ratio_to_reference": {
        "r": 0.635634,
@@ -23864,14 +24669,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -23986,11 +24791,11 @@
        "reliability": 0.8767
       },
       "index": {
-       "r": -0.036385,
-       "r_ci_low": -0.5562,
-       "r_ci_high": 0.5039,
+       "r": -0.040736,
+       "r_ci_low": -0.5592,
+       "r_ci_high": 0.5007,
        "band": "unclear",
-       "reliability": 0.871
+       "reliability": 0.8753
       },
       "ratio_to_reference": {
        "r": -0.163489,
@@ -24062,9 +24867,9 @@
      "p_adjusted": 0.0603,
      "opposite_share": 0.370079,
      "opposite_n": 127,
-     "band": "middle",
-     "band_reason": null,
-     "single_form": true,
+     "band": "unclear",
+     "band_reason": "The two forms of the attention measure do not agree.",
+     "single_form": false,
      "reliability": 0.3337,
      "reliability_class": "low",
      "forms": {
@@ -24074,6 +24879,13 @@
        "r_ci_high": 0.5536,
        "band": "middle",
        "reliability": 0.3337
+      },
+      "index": {
+       "r": 0.118507,
+       "r_ci_low": -0.1104,
+       "r_ci_high": 0.3355,
+       "band": "low",
+       "reliability": 0.0716
       },
       "ratio_to_reference": {
        "r": 0.300004,
@@ -24092,14 +24904,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.806597,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -24207,7 +25019,7 @@
      "opposite_n": 236,
      "band": "unclear",
      "band_reason": "The attention series is too noisy to tell a weak link from a hidden one.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.3776,
      "reliability_class": "low",
      "forms": {
@@ -24217,6 +25029,13 @@
        "r_ci_high": 0.2125,
        "band": "low",
        "reliability": 0.3776
+      },
+      "index": {
+       "r": -0.258236,
+       "r_ci_low": -0.5261,
+       "r_ci_high": 0.0562,
+       "band": "unclear",
+       "reliability": 0.546
       },
       "ratio_to_reference": {
        "r": 0.099812,
@@ -24235,14 +25054,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.567216,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -24290,7 +25109,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8993,
      "reliability_class": "high",
      "forms": {
@@ -24300,6 +25119,13 @@
        "r_ci_high": 0.4863,
        "band": "unclear",
        "reliability": 0.8993
+      },
+      "index": {
+       "r": 0.30358,
+       "r_ci_low": -0.2125,
+       "r_ci_high": 0.6872,
+       "band": "unclear",
+       "reliability": 0.7192
       },
       "ratio_to_reference": {
        "r": 0.123509,
@@ -24330,14 +25156,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -24440,7 +25266,7 @@
      "opposite_n": 14,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.8699,
      "reliability_class": "high",
      "forms": {
@@ -24450,6 +25276,13 @@
        "r_ci_high": 0.4226,
        "band": "unclear",
        "reliability": 0.8699
+      },
+      "index": {
+       "r": -0.127071,
+       "r_ci_low": -0.6161,
+       "r_ci_high": 0.4327,
+       "band": "unclear",
+       "reliability": 0.8962
       },
       "ratio_to_reference": {
        "r": -0.208859,
@@ -24480,14 +25313,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.47926,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -24521,7 +25354,7 @@
      "opposite_n": 117,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6118,
      "reliability_class": "moderate",
      "forms": {
@@ -24531,6 +25364,13 @@
        "r_ci_high": 0.7444,
        "band": "middle",
        "reliability": 0.6118
+      },
+      "index": {
+       "r": 0.54486,
+       "r_ci_low": 0.255,
+       "r_ci_high": 0.7449,
+       "band": "middle",
+       "reliability": 0.6368
       },
       "ratio_to_reference": {
        "r": 0.586389,
@@ -24562,7 +25402,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -24663,11 +25503,11 @@
        "reliability": 0.9583
       },
       "index": {
-       "r": 0.185903,
-       "r_ci_low": -0.4343,
-       "r_ci_high": 0.6866,
+       "r": 0.154028,
+       "r_ci_low": -0.4606,
+       "r_ci_high": 0.6688,
        "band": "unclear",
-       "reliability": 0.9615
+       "reliability": 0.9582
       },
       "log_ratio": {
        "r": 0.095535,
@@ -24682,11 +25522,11 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.728636,
+      "p": 0.722139,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
-      "runs_found": 2
+      "runs_found": 1
      },
      "backup": null
     }
@@ -24779,11 +25619,11 @@
        "reliability": 0.9427
       },
       "index": {
-       "r": 0.117408,
-       "r_ci_low": -0.3311,
-       "r_ci_high": 0.5226,
+       "r": 0.134329,
+       "r_ci_low": -0.3157,
+       "r_ci_high": 0.535,
        "band": "unclear",
-       "reliability": 0.9402
+       "reliability": 0.9435
       },
       "ratio_to_reference": {
        "r": 0.19349,
@@ -24817,7 +25657,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.448276,
+      "p": 0.478761,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -24977,11 +25817,11 @@
        "reliability": 0.4125
       },
       "index": {
-       "r": 0.014537,
-       "r_ci_low": -0.281,
-       "r_ci_high": 0.3075,
+       "r": 0.011967,
+       "r_ci_low": -0.2826,
+       "r_ci_high": 0.3045,
        "band": "low",
-       "reliability": 0.1796
+       "reliability": 0.1756
       },
       "ratio_to_reference": {
        "r": 0.054732,
@@ -25053,11 +25893,11 @@
        "reliability": 0.8567
       },
       "index": {
-       "r": 0.790862,
-       "r_ci_low": 0.6423,
-       "r_ci_high": 0.8821,
+       "r": 0.784771,
+       "r_ci_low": 0.6329,
+       "r_ci_high": 0.8785,
        "band": "high",
-       "reliability": 0.9203
+       "reliability": 0.9162
       },
       "log_ratio": {
        "r": 0.672406,
@@ -25122,7 +25962,7 @@
      "opposite_n": 12,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7476,
      "reliability_class": "moderate",
      "forms": {
@@ -25132,6 +25972,13 @@
        "r_ci_high": 0.5767,
        "band": "unclear",
        "reliability": 0.7476
+      },
+      "index": {
+       "r": -0.534054,
+       "r_ci_low": -0.848,
+       "r_ci_high": 0.0575,
+       "band": "unclear",
+       "reliability": 0.779
       },
       "ratio_to_reference": {
        "r": 0.159925,
@@ -25150,14 +25997,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.230385,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -25191,7 +26038,7 @@
      "opposite_n": 17,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.7174,
      "reliability_class": "moderate",
      "forms": {
@@ -25201,6 +26048,13 @@
        "r_ci_high": 0.7178,
        "band": "unclear",
        "reliability": 0.7174
+      },
+      "index": {
+       "r": 0.108232,
+       "r_ci_low": -0.3928,
+       "r_ci_high": 0.5598,
+       "band": "unclear",
+       "reliability": 0.5841
       },
       "ratio_to_reference": {
        "r": 0.187772,
@@ -25231,14 +26085,14 @@
       }
      },
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.537231,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -25272,7 +26126,7 @@
      "opposite_n": 15,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.0,
      "reliability_class": "low",
      "forms": {
@@ -25282,6 +26136,13 @@
        "r_ci_high": 0.5164,
        "band": "unclear",
        "reliability": 0.0
+      },
+      "index": {
+       "r": 0.303689,
+       "r_ci_low": -0.1901,
+       "r_ci_high": 0.6749,
+       "band": "unclear",
+       "reliability": 0.3984
       },
       "ratio_to_reference": {
        "r": -0.419773,
@@ -25300,14 +26161,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.605197,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 1
      },
      "backup": null
     }
@@ -25353,11 +26214,11 @@
        "reliability": 0.8764
       },
       "index": {
-       "r": 0.311672,
-       "r_ci_low": -0.2623,
-       "r_ci_high": 0.7227,
+       "r": 0.310399,
+       "r_ci_low": -0.2636,
+       "r_ci_high": 0.7221,
        "band": "unclear",
-       "reliability": 0.8779
+       "reliability": 0.8822
       },
       "ratio_to_reference": {
        "r": 0.167227,
@@ -25694,11 +26555,11 @@
        "reliability": 0.4342
       },
       "index": {
-       "r": -0.002907,
-       "r_ci_low": -0.252,
-       "r_ci_high": 0.2465,
+       "r": 0.000552,
+       "r_ci_low": -0.2481,
+       "r_ci_high": 0.2492,
        "band": "low",
-       "reliability": 0.2301
+       "reliability": 0.229
       },
       "ratio_to_reference": {
        "r": 0.05176,
@@ -25770,11 +26631,11 @@
        "reliability": 0.8556
       },
       "index": {
-       "r": 0.725012,
-       "r_ci_low": 0.5259,
-       "r_ci_high": 0.8488,
+       "r": 0.726238,
+       "r_ci_low": 0.527,
+       "r_ci_high": 0.8498,
        "band": "high",
-       "reliability": 0.8858
+       "reliability": 0.8895
       },
       "log_ratio": {
        "r": 0.711791,
@@ -25839,7 +26700,7 @@
      "opposite_n": 235,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.4436,
      "reliability_class": "low",
      "forms": {
@@ -25849,6 +26710,13 @@
        "r_ci_high": 0.0494,
        "band": "unclear",
        "reliability": 0.4436
+      },
+      "index": {
+       "r": -0.176,
+       "r_ci_low": -0.4102,
+       "r_ci_high": 0.08,
+       "band": "low",
+       "reliability": 0.3826
       },
       "ratio_to_reference": {
        "r": -0.07732,
@@ -25867,14 +26735,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 0.032984,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 2
      },
      "backup": {
       "excluded": null,
@@ -25934,11 +26802,11 @@
        "reliability": 0.8984
       },
       "index": {
-       "r": 0.176397,
-       "r_ci_low": -0.3887,
-       "r_ci_high": 0.6451,
+       "r": 0.198141,
+       "r_ci_low": -0.3712,
+       "r_ci_high": 0.6592,
        "band": "unclear",
-       "reliability": 0.7876
+       "reliability": 0.7746
       },
       "ratio_to_reference": {
        "r": 0.628907,
@@ -26091,11 +26959,11 @@
        "reliability": 0.9124
       },
       "index": {
-       "r": -0.255424,
-       "r_ci_low": -0.7192,
-       "r_ci_high": 0.3659,
+       "r": -0.267289,
+       "r_ci_low": -0.7275,
+       "r_ci_high": 0.3588,
        "band": "unclear",
-       "reliability": 0.91
+       "reliability": 0.9067
       },
       "ratio_to_reference": {
        "r": -0.23653,
@@ -26129,7 +26997,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.752624,
+      "p": 0.762119,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,
@@ -26167,7 +27035,7 @@
      "opposite_n": 119,
      "band": "middle",
      "band_reason": null,
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.6984,
      "reliability_class": "moderate",
      "forms": {
@@ -26177,6 +27045,13 @@
        "r_ci_high": 0.7814,
        "band": "middle",
        "reliability": 0.6984
+      },
+      "index": {
+       "r": 0.466376,
+       "r_ci_low": 0.1589,
+       "r_ci_high": 0.6914,
+       "band": "middle",
+       "reliability": 0.6518
       },
       "ratio_to_reference": {
        "r": 0.549458,
@@ -26208,7 +27083,7 @@
      },
      "gap_test": {
       "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
+      "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.",
       "forms": null,
       "p": null,
       "p_adjusted": null,
@@ -26250,7 +27125,7 @@
      "opposite_n": 11,
      "band": "unclear",
      "band_reason": "The interval is too wide to say.",
-     "single_form": true,
+     "single_form": false,
      "reliability": 0.5981,
      "reliability_class": "low",
      "forms": {
@@ -26260,6 +27135,13 @@
        "r_ci_high": 0.7024,
        "band": "unclear",
        "reliability": 0.5981
+      },
+      "index": {
+       "r": 0.170924,
+       "r_ci_low": -0.478,
+       "r_ci_high": 0.6991,
+       "band": "unclear",
+       "reliability": 0.5236
       },
       "ratio_to_reference": {
        "r": 0.20754,
@@ -26278,14 +27160,14 @@
      },
      "rank": null,
      "gap_test": {
-      "tested": false,
-      "why_not": "This series has no second form (index), and a gap must show in two.",
-      "forms": null,
-      "p": null,
-      "p_adjusted": null,
+      "tested": true,
+      "why_not": null,
+      "forms": ["share", "index"],
+      "p": 1.0,
+      "p_adjusted": 1.0,
       "flagged": false,
-      "draws": null,
-      "runs_found": null
+      "draws": 2000,
+      "runs_found": 0
      },
      "backup": null
     }
@@ -26331,11 +27213,11 @@
        "reliability": 0.9693
       },
       "index": {
-       "r": -0.11764,
-       "r_ci_low": -0.6972,
-       "r_ci_high": 0.5549,
+       "r": -0.081847,
+       "r_ci_low": -0.6642,
+       "r_ci_high": 0.5623,
        "band": "unclear",
-       "reliability": 0.9665
+       "reliability": 0.9707
       },
       "log_ratio": {
        "r": 0.137562,
@@ -26459,11 +27341,11 @@
        "reliability": 0.9809
       },
       "index": {
-       "r": -0.159124,
-       "r_ci_low": -0.7446,
-       "r_ci_high": 0.5647,
+       "r": -0.163758,
+       "r_ci_low": -0.7467,
+       "r_ci_high": 0.5614,
        "band": "unclear",
-       "reliability": 0.9816
+       "reliability": 0.9839
       },
       "ratio_to_reference": {
        "r": -0.146906,
@@ -26497,7 +27379,7 @@
       "tested": true,
       "why_not": null,
       "forms": ["share", "index"],
-      "p": 0.123938,
+      "p": 0.122439,
       "p_adjusted": 1.0,
       "flagged": false,
       "draws": 2000,

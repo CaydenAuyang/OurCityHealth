@@ -399,6 +399,33 @@ def _comparable(ind: Mapping | None) -> tuple | None:
     return (i["short_title"], ind["source"]["publisher"], i["unit"], i["frequency"])
 
 
+def _why_no_gap_test(entry: Mapping, res: Mapping | None, pairing: str, th: Mapping) -> str:
+    """The reason a pair has no gap test, in words a page can print.
+
+    A second form is needed and is not enough: the rule must also be readable at four or more
+    periods. A pair with both forms that cannot be read says which figure fell short, and
+    never that it has no second form.
+    """
+    if entry["excluded"]:
+        return f"Not computed: {entry['excluded']}."
+    # `gaps_unread` is set only where the file carries the second form and the rule was tried,
+    # so it is read first: such a pair can still be marked single-form (a second form that
+    # stands still over the matched periods gives no reading), and it has not "no second form".
+    unread = (res or {}).get("gaps_unread")
+    if entry["single_form"] and unread is None:
+        level = th["forms"][pairing]["level"]
+        return f"This series has no second form ({level}), and a gap must show in two."
+    if unread == "official_average":
+        months = settings(th).gap_smooth_months
+        return (
+            f"The gap rule reads {months}-month averages, and this official figure has too "
+            "few months in each to make one."
+        )
+    if unread == "flat":
+        return "One of the series does not move over the periods the gap rule reads."
+    return "Fewer than four periods of this pair have every figure the gap rule reads."
+
+
 def build(
     docs: Mapping[str, Mapping],
     city_ids: list[str],
@@ -523,14 +550,9 @@ def build(
         g = raw[k].get("gaps") if k in raw else None
         runs: list[dict] = []
         if g is None:
-            level = th["forms"][pairing]["level"]
             entry["gap_test"] = {
                 "tested": False,
-                "why_not": (
-                    f"Not computed: {entry['excluded']}."
-                    if entry["excluded"]
-                    else f"This series has no second form ({level}), and a gap must show in two."
-                ),
+                "why_not": _why_no_gap_test(entry, raw.get(k), pairing, th),
                 "forms": None,
                 "p": None,
                 "p_adjusted": None,

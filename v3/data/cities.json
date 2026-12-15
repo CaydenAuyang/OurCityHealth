@@ -5870,47 +5870,6 @@
    }
   },
   {
-   "id": "bangui",
-   "name": "Bangui",
-   "name_long": "Bangui",
-   "name_local": null,
-   "country": {
-    "code": "CF",
-    "name": "Central African Republic"
-   },
-   "coordinates": {
-    "lat": 4.36122,
-    "lon": 18.55496,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": true,
-     "issues_published": ["economy"],
-     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in Bangui"
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
    "id": "brazzaville",
    "name": "Brazzaville",
    "name_long": "Brazzaville",
@@ -6745,47 +6704,6 @@
      "issues_published": ["education"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
      "area": "Google searches in Maputo City"
-    },
-    "alignment": {
-     "published": false
-    }
-   }
-  },
-  {
-   "id": "mersin",
-   "name": "Mersin",
-   "name_long": "Mersin",
-   "name_local": null,
-   "country": {
-    "code": "TR",
-    "name": "Turkiye"
-   },
-   "coordinates": {
-    "lat": 36.81196,
-    "lon": 34.63886,
-    "source": "GeoNames, as held in the v2 gazetteer"
-   },
-   "boundary_source": null,
-   "basis": "pipeline",
-   "study_name": null,
-   "voices": {
-    "official": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "news": {
-     "published": false,
-     "issues_published": [],
-     "issues_with_data": [],
-     "area": null
-    },
-    "search": {
-     "published": true,
-     "issues_published": ["transport"],
-     "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living", "governance"],
-     "area": "Google searches in Mersin (metropolitan municipality)"
     },
     "alignment": {
      "published": false

@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 93,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -28,17 +28,17 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.652174,
+   "p": 0.655172,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2016-09", "end": "2017-06", "months": 10, "periods": 10, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.91108, "mean_attention_change_sd": 0.527718, "size": 0.527718, "score": 5.277179, "p": 0.652174}
+    {"start": "2016-09", "end": "2017-05", "months": 9, "periods": 9, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.937371, "mean_attention_change_sd": 0.579793, "size": 0.579793, "score": 5.218137, "p": 0.655172}
    ]
   },
   {"issue": "economy", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
-  {"issue": "housing", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "housing", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {
    "issue": "transport",
    "voice": "search",
@@ -46,16 +46,31 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.884058,
+   "p": 0.886057,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2009-01", "end": "2009-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.534751, "mean_attention_change_sd": -2.237575, "size": 0.534751, "score": 6.417017, "p": 0.884058}
+    {"start": "2009-01", "end": "2009-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.534751, "mean_attention_change_sd": -2.237575, "size": 0.534751, "score": 6.417017, "p": 0.886057}
    ]
   },
-  {"issue": "environment", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "environment",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.391304,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2007-01", "end": "2008-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "rising", "mean_official_change_sd": 0.377025, "mean_attention_change_sd": 0.624737, "size": 0.653502, "score": 15.684046, "p": 0.391304}
+   ]
+  },
   {"issue": "health", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {"issue": "cost_of_living", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
  ],

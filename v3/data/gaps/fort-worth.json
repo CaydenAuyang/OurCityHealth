@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 93,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -28,17 +28,17 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.189405,
+   "p": 0.188906,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2020-08", "end": "2021-08", "months": 13, "periods": 13, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.695268, "mean_attention_change_sd": -2.068359, "size": 0.928925, "score": 12.076021, "p": 0.189405}
+    {"start": "2020-08", "end": "2021-08", "months": 13, "periods": 13, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.695268, "mean_attention_change_sd": -2.068359, "size": 0.936116, "score": 12.169512, "p": 0.188906}
    ]
   },
-  {"issue": "economy", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
-  {"issue": "housing", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "housing", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {
    "issue": "transport",
    "voice": "search",
@@ -46,21 +46,50 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.362319,
+   "p": 0.338831,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
-   "runs_found": 4,
+   "runs_found": 3,
    "runs": [
-    {"start": "2007-01", "end": "2008-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.791942, "mean_attention_change_sd": -0.499863, "size": 0.536025, "score": 12.864589, "p": 0.430285},
-    {"start": "2011-01", "end": "2012-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.2093, "mean_attention_change_sd": -0.171938, "size": 0.582406, "score": 13.977737, "p": 0.362319},
-    {"start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.543901, "mean_attention_change_sd": -0.919882, "size": 0.919882, "score": 11.038581, "p": 0.523738},
-    {"start": "2018-01", "end": "2018-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.860494, "mean_attention_change_sd": -1.009826, "size": 0.600054, "score": 7.200652, "p": 0.798601}
+    {"start": "2007-01", "end": "2008-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.791942, "mean_attention_change_sd": -0.499863, "size": 0.609875, "score": 14.637006, "p": 0.338831},
+    {"start": "2011-01", "end": "2012-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.2093, "mean_attention_change_sd": -0.171938, "size": 0.55299, "score": 13.271768, "p": 0.395302},
+    {"start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.543901, "mean_attention_change_sd": -0.919882, "size": 0.919882, "score": 11.038581, "p": 0.532234}
    ]
   },
-  {"issue": "environment", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {
+   "issue": "environment",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.18091,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.903467, "mean_attention_change_sd": -1.456838, "size": 1.456838, "score": 17.482061, "p": 0.18091}
+   ]
+  },
+  {
+   "issue": "health",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.86007,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.474959, "mean_attention_change_sd": 0.778617, "size": 0.53533, "score": 6.423957, "p": 0.86007}
+   ]
+  },
+  {"issue": "cost_of_living", "voice": "search", "published": true, "tested": false, "why_not": "The gap rule reads 12-month averages, and this official figure has too few months in each to make one.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
  ],
  "gaps": [],
  "observations": [

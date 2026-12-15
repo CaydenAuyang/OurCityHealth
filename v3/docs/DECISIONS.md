@@ -435,6 +435,61 @@ On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw che
 - Hong Kong's and New York's own downloads are not held to an area by the study's build, which has no area label to compare them with. They cannot move those cities' start month (it has to be January 2004 or the build stops), but a mislabeled one could give a set its index. The raw check now compares them with each other.
 - Macau shows its one set at 9.9%, and four other cities show a set at 9.8% (El Paso, Kyiv, Moscow, Zagreb). One more zero month in a later download hides such a set.
 
+### 2026-12-15: The finished second pulls, staged: no city gains search, Bangui and Mersin lose it
+
+The staging the ask of 2026-12-14 was waiting for, run on 2026-12-15 with `python -m och_pipeline search stage` and then `python -m och_pipeline build`. No rule and no gate value changes here: the pull request adds downloads, moves the staging point and commits what the build makes of them. One sentence the build writes was wrong on the new data and is corrected, with its test (below).
+
+**Why now.** Every request has had its second attempt. 1,324 of the 1,327 requests in the plan have two downloads. Google answered "not enough data" for the other three: Bangui's Environment set (twice, no download at all), Bangui's Housing set (one download on Dec 13, no data on Dec 15) and N'Djamena's Transport set (no data, one download, no data). Those three stay at one download or none and are staged as they are.
+
+**What is staged.** The staging point moves from 2026-12-12T18:05:55Z to 2026-12-15T04:31:49Z, the newest download in the folder. That adds 1,175 downloads, every one of them a term set's own request; no shared request was pulled again. The Mac's loop had already begun third pulls when this ran, so seven requests (six of Hong Kong, one of New York) are staged with three downloads and their index is the mean of three. `search stage` has no way to stop short of the newest download, and none was added for this.
+
+**The count.** Search is shown for 89 cities, from 91. No city gains it. Two lose it, both under the start-month rule as amended on 2026-12-14, each by one reading in one download:
+
+| City | Start month before | Start month now | Where the earlier reading is | Its one set |
+| :-- | :-- | :-- | :-- | :-- |
+| Bangui | July 2014 | October 2010 | the Housing set's one download (Dec 13) | Economy reads zero in 28.9% of months, from 7.4% |
+| Mersin | June 2004 | March 2004 | the Safety set's second download (Dec 15) | Transport reads zero in 10.3% of months, from 9.3% |
+
+Bangui was expected (entry above, and Cayden had it on the card). Mersin was not: the break pass's trial on the downloads to 17:50 UTC on Dec 14 did not have the Dec 15 download that moves it. Mersin's Transport set is over the line by one month (28 zero months of 273; 27 would pass). Both cities had a page for search alone, so 139 cities have a page, from 141, and the site builds 1,756 pages, from 1,776. Term sets shown: 546, from 548.
+
+**What `search stage` printed.** Fifteen lines, pasted in the pull request. Thirteen start months moved earlier: Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Cotonou, Erzurum, Gaziantep, Harare, Kinshasa, Mersin, Van. Of the cities shown before and after, three begin a few months earlier (Alexandria by two months, Bamako by four, Erzurum by four) and show the same term sets. In every other city shown, no share, zero-month figure or gate changes.
+
+**What the staging was for: each set's own line.** 602 term sets now carry their own index, from 256, in 90 cities, from 85. Of the sets shown, 467 have one, from 222. This is what feeds the alignment page:
+
+- Search pairs published: 202 before and after.
+- Pairs with two forms of the series: 164, from 68 (41 cities, from 34).
+- Pairs the gap test ran on: 191, from 75 (44 cities, from 37). That count takes in pairs that are not published. Of the 202 published pairs, 154 are tested, from 68; the other ten with two forms are the Cost of Living pairs below. No gap is flagged, before or after, and no city's gaps file gains or loses a gap or an observation. The runs listed under `tests`, which are not gaps, go from 69 to 151 in 36 cities' files as more pairs are tested. (Corrected by the break pass: this line read "could run on" as if of the published pairs, and said no file gains or loses a test run.)
+- Nine published pairs change band, all toward weaker or unclear: Berlin Safety, Indianapolis Transport, Las Vegas Environment and New York Health from low to unclear; Nashville Environment, Portland Transport, San Jose Transport and Seattle Safety from middle to unclear; San Jose Economy from high to middle. Three pairs that are not published change the same way (Columbus Housing and Oklahoma City Environment from low to unclear, San Francisco Safety from middle to unclear). No city-level band changes.
+
+**A wrong sentence the staged data brought out, fixed here (the one code change).** `test_alignment_entries_follow_the_committed_rules` failed on the staged data: it held that a search pair with two forms is always gap-tested. Ten published pairs now have an index and still cannot be tested: the Cost of Living pair of Baltimore, Boston, Dallas, Detroit, Fort Worth, Houston, Philadelphia, San Francisco, Seattle and Washington. BLS collects those cities' consumer prices every other month, the gap rule reads 12-month averages and needs nine months of each twelve, and six cannot make one. The build had one sentence for every untested pair, so those ten issue pages would have said "This series has no second form (index)", which was no longer true. Before the staging the ten sets had no index, so the sentence was true and the case never came up.
+
+- Failing test first (`test_two_forms_are_not_enough_when_the_official_figure_comes_every_other_month`), then the fix: `core.analyse` records why a pair with both forms could not be read (`gaps_unread`), and the build words it. The ten pages now say "No gap was looked for. The gap rule reads 12-month averages, and this official figure has too few months in each to make one."
+- No figure, band, gate, p-value or gap changes. Rebuilt and compared file by file: 11 files differ from the first staged build (`alignment.json` and those ten cities' gaps files), in `why_not` and nothing else.
+- The data test now holds what is true: one form means no test and the reason says so; two forms and no test is allowed only where the official file has fewer than nine values in every year, and the reason must not claim a missing second form.
+- A second test pinned the state before this staging and failed in CI on the first push: `test_study_search_files_carry_the_index_only_where_it_is_fine_enough` held that only London's three sets carry an index among the study cities. Hong Kong (five sets) and New York (seven) now carry one from a request of their own. The test is restated to the rule the build follows (own request once it has enough downloads at the staging point, else the study's request; kept where the median is at least 10) and now also recomputes each index from the downloads. It was missed here because only the search, data-file, gate and alignment tests were run before the push, not the study tests.
+- Not done, and not this thread's to do: testing those ten pairs. It would take a change to the gap rule (fewer months per average, or a rule for figures that come every other month), and a third version of the rule needs Cayden.
+
+**The original question, answered.** "How many more cities gain search" from staging the new areas: none. The new downloads are term sets' own requests, which give a set its own line and cannot add a city. The 17 cities that gained search on 2026-12-14 gained it from the start-month rule, on downloads already staged. Staging then took two of those 17 away again, so 15 of them remain.
+
+**Open, for Cayden.**
+
+- The start month is the earliest first reading in any download of an area, and a first reading is noisy: Mersin's 22 downloads put it anywhere from March 2004 to April 2011. Each new download can only move a start month earlier, so each staging can hide a city and none can bring one back. That is the rule as chosen (it errs toward hiding), reported here because it has now happened to a city nobody expected.
+- Sets one zero month from the line: Macau's Economy (9.9%), and El Paso, Kyiv, Moscow and Zagreb each show a set at 9.8%. Macau's start month is exposed the same way Mersin's was.
+- The Mac's loop cannot meet its stop rule (three requests will never have two downloads) and has gone on to third pulls. Third pulls add nothing a page needs and can hide more cities at the next staging. Nothing was stopped from here.
+- PR 61 (the monthly job) still needs what the entries above list: contract 1.8, a call to `search stage` after its pulls, and a progress count that reads every download.
+
+### 2026-12-15: What the break pass changed in the staging of the second pulls
+
+A fresh thread that built none of it checked the staging: the count, the 1,175 files from Google, and the one code change. Both reports are in the pull request. What it changed, each with a test that failed first:
+
+- **Hong Kong's and New York's search files said no new data were pulled.** Their shares are the study's, and until this staging so was everything else in them. The staging gave five Hong Kong sets and seven New York sets an index from one-set requests pulled for v3 between 9 and 15 December. Both files still carried the study's note ("The index fields come from the study's raw Trends downloads... No new data were pulled") and listed none of those downloads. It is the same fault the number audit found in the official files (F12), brought out by new data. The study build now names the term sets and the days in the note and lists every own download it read under `provenance.inputs` (24 for Hong Kong, 19 for New York). London's file is unchanged. Two data files differ, in `provenance` only, plus their hashes in `manifest.json`. `DATA_CONTRACT.md` said the same thing and is corrected.
+- **A study city's own download is held to the study's area.** The pipeline's build stops when a set's own download names another area than the city's shared requests. The study build did not, an open item since the pass on the start-month rule, and from this staging those downloads carry published readings. They all name the right area today ("Hong Kong", "New York NY"). The build now stops if one does not.
+- **A pair whose file carries the second form never says it has none.** Where a set's index stands still over every matched period, the pair is read on the share alone and the reason for no gap test was "This series has no second form (index)", though the file has one. The reason the rule recorded is read first now. No such pair is in the data and no data file changes. The third reason the build can give (too few periods to average) had no test and has one.
+
+Recounted independently from the raw downloads, with code that shares nothing with the pipeline: 87 of the 121 staged cities show search (89 with Hong Kong and New York), 532 term sets (546), the same thirteen start months move, and Bangui and Mersin are the two that lose it. Two facts about those two readings, for the open item above. Mersin's is a single 100 in March 2004 in the second download of its Safety set, with no other reading in that download until August 2006; the first download of the same request reads zero until November 2006. Bangui's Housing download reads above zero in one month of 275 (100 in October 2010), and Google answered "not enough data" the next time the same request was made. In 21 of the 121 cities the start month comes from a one-set download alone, in 19 of them from a single download.
+
+Not changed, and left with Cayden: the start-month rule itself, the gap rule for figures that come every other month, and the Mac's loop, which pushed 50 third pulls after the staging point (a trial staging of them moves no start month and changes no city).
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
