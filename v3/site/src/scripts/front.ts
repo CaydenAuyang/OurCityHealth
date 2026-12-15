@@ -155,7 +155,9 @@ const begin = (): void => {
      only, where a click right now would open a city: on a ringed light's own target, on the
      city's label or on the nearest-city button. Anywhere else, the open Earth or beside a light
      with no page, it holds nothing (Cayden, 15 December 2026: a mouse usually comes to rest on
-     the globe, and any light within reach of the drop used to hold the turn for good). It never
+     the globe, and any light within reach of the drop used to hold the turn for good). And it
+     holds only where the pointer itself came to lie: what the turn has carried under a mouse
+     lying still holds nothing, while the Earth turns or once something else has stopped it. It never
      runs with reduced motion, without WebGL, for the still picture's own screenshot, in print,
      in a hidden tab or with the globe scrolled out of view, and the visitor can stop it for the
      rest of the visit (the button that ends the instruction). */
@@ -187,6 +189,18 @@ const begin = (): void => {
   /** The pointer has moved since the last frame, and whether it lies on the "nearest city" button. */
   let stirred = false;
   let onWay = false;
+  /** The pointer's place is its own: it moved there, or the page found it lying there, and the
+      Earth has not turned by itself since. The turn brings nothing to a pointer lying still, and
+      what it has carried under one is no more its choice once the Earth has stopped for another
+      reason (a key, a tab that comes back): looked at then, a ringed light the turn had brought
+      under a parked mouse held the Earth for good after five of sixteen such pauses. */
+  let chose = false;
+  /** What the browser last said lies under the pointer: the city's label, the nearest-city button.
+      "On" them (onTag, onWay) is this and the pointer's own choice together, worked out each frame. */
+  let tagUnder = false;
+  let wayUnder = false;
+  /** Where the pointer lies in the window, as the browser last said. */
+  const seen = { x: -999, y: -999 };
   /** Where the pointer was when it last counted as moved (window coordinates). A mouse on a desk
       trembles, and some trackpads send moves that go nowhere: a move counts once the pointer is
       more than three pixels from here. */
@@ -660,9 +674,13 @@ const begin = (): void => {
     // The turn. Anything the visitor has in hand holds it; otherwise it waits out its six
     // seconds asleep (a timer wakes the loop) and then comes up to speed.
     let spun = false;
-    // Where the pointer lies is looked at while the Earth is at rest, and once the pointer has
-    // moved. The turn alone never brings a light to a pointer lying still: it has chosen nothing.
-    aimed = pointer.in && !dragging && !flying && (!turnAt || stirred) ? ringedAt(pointer.x, pointer.y, TARGET) : undefined;
+    // Where the pointer lies is looked at only while its place is its own (see `chose`). The turn
+    // never brings a light, the label or the button to a pointer lying still: it has chosen
+    // nothing, and a hand's tremble on the mouse does not make it a choice.
+    if (stirred) chose = true;
+    aimed = pointer.in && !dragging && !flying && chose ? ringedAt(pointer.x, pointer.y, TARGET) : undefined;
+    onTag = tagUnder && chose;
+    onWay = wayUnder && chose;
     const held = Boolean(dragging || flying || turning || velLon || velLat || kept());
     const over = Boolean(aimed || onTag || onWay);
     if (held || wasHeld) holdTurn();
@@ -691,6 +709,8 @@ const begin = (): void => {
       // the lines may run to any city in view, as after a visitor's own turn.
       touched = true;
       spun = true;
+      // The ground has moved under the pointer: where it lies now is the turn's doing.
+      chose = false;
     }
     if (!spun) turnAt = 0;
     if (!dragging && !flying && (velLon || velLat)) {
@@ -732,7 +752,7 @@ const begin = (): void => {
     hover = onTag ? tie : undefined;
     // The turn alone never brings a light to the pointer: a pointer lying still while the Earth
     // turns under it has chosen nothing, and takes a light only once it moves.
-    if (on && !onTag && (!spun || stirred)) {
+    if (on && !onTag && chose) {
       let best = R * 0.62;
       for (const l of lights) {
         const p = project(l.lat, l.lon, view, cam);
@@ -964,45 +984,65 @@ const begin = (): void => {
     }
     pointer.in = inside;
   };
+  /** Works out the pointer's place on the first screen from where it lies in the window. */
+  const locate = (e?: PointerEvent): void => {
+    if (e) {
+      seen.x = e.clientX;
+      seen.y = e.clientY;
+    }
+    const r = host.getBoundingClientRect();
+    pointer.x = seen.x - r.left;
+    pointer.y = seen.y - r.top;
+  };
+  // The page scrolled under a mouse that did not move: the mouse lies somewhere else on the Earth
+  // now, and no move says so. Its place was kept from its last move, so a mouse parked on a ringed
+  // light went on holding the Earth after a notch of the wheel had taken the light from under it.
+  addEventListener(
+    'scroll',
+    () => {
+      if (!met) return;
+      locate();
+      if (visible && pointer.in) wake();
+    },
+    { passive: true },
+  );
   // The browser also says when something has come under a mouse that did not move, or gone from
   // under it: the page arriving under a mouse left lying there, the label carried to the pointer
   // or away from it. None of that is a move. It tells the page where a mouse it has not heard
   // from lies, so a mouse parked on a ringed light before the page opened holds the Earth there
   // and one parked anywhere else gets its drop; and it keeps "on the label" and "on the button"
-  // true to what is under the pointer now. Leaving is always believed. Arriving is believed only
-  // while the Earth is not turning by itself: the turn brings nothing to a pointer lying still.
+  // true to what is under the pointer now. What is under the pointer is always believed; it
+  // holds the turn only while the pointer's place is its own (`chose`, in the frame): a mouse
+  // first heard of while the Earth is turning by itself has chosen nothing yet.
   host.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     const over = e.target as Element;
-    const r = host.getBoundingClientRect();
-    pointer.x = e.clientX - r.left;
-    pointer.y = e.clientY - r.top;
+    locate(e);
     // Only a mouse the page has not heard from gets its drop this way: a drop closed for the
     // search field stays closed while the Earth turns to the names typed.
     if (!met) {
       met = true;
       stirAt = { x: e.clientX, y: e.clientY };
+      chose = !turnAt;
       come(!over.closest?.('.earth__in, .earth__hits'));
     }
-    const tagNow = Boolean(over.closest?.('[data-earth-tag]'));
-    const wayNow = Boolean(over.closest?.('[data-earth-nearest]'));
-    if (!tagNow || !turnAt) onTag = tagNow;
-    if (!wayNow || !turnAt) onWay = wayNow;
+    tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
+    wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
     wake();
   });
   host.addEventListener('pointermove', (e) => {
-    const r = host.getBoundingClientRect();
-    pointer.x = e.clientX - r.left;
-    pointer.y = e.clientY - r.top;
+    locate(e);
     // The pointer is in use again once it has really moved, not when the picture moved under it.
     if (rested && Math.hypot(pointer.x - rested.x, pointer.y - rested.y) > 3) rested = undefined;
     const over = e.target as Element;
     // The drop keeps to the picture: it closes over the search field and its matches.
     const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
-    onTag = Boolean(over.closest?.('[data-earth-tag]'));
-    onWay = Boolean(over.closest?.('[data-earth-nearest]'));
+    tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
+    wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
     met = true;
     // A pointer that has really moved stops the turn while it moves, and for two seconds after.
+    // Only such a move makes the place it comes to its own: a tremble on the label the turn has
+    // carried under the mouse used to stop the Earth there for good.
     if (Math.hypot(e.clientX - stirAt.x, e.clientY - stirAt.y) > STIR) {
       stirAt = { x: e.clientX, y: e.clientY };
       stirred = true;
@@ -1073,7 +1113,10 @@ const begin = (): void => {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   host.addEventListener('pointerleave', () => {
-    pointer.in = onTag = onWay = false;
+    pointer.in = onTag = onWay = tagUnder = wayUnder = false;
+    // Only moves on the first screen are heard. Wherever the pointer comes back in, it has moved,
+    // also to the very place it left (down from the masthead to where it was a moment ago).
+    stirAt = { x: -999, y: -999 };
     wake();
   });
   // The arrow keys step from city to city: the nearest city with a page that lies the way the
