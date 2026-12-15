@@ -360,6 +360,10 @@ export class Globe {
   private lost = false;
   /** Called once that memory is back and the programs are made again; the image and the lights are the caller's to put back. */
   restored: (() => void) | undefined;
+  /** The browser has the picture's memory just now, so nothing can be drawn until it hands it back. */
+  get away(): boolean {
+    return this.lost;
+  }
   /** How bright the lights are drawn. */
   gain = 1;
   /** 0 to 1 as the lights come on, region by region. */

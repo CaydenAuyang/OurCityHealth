@@ -1,7 +1,7 @@
 /* The front door: the Earth at night fills the window. A small key of the three voices sits
    over one display line, which is the search field, and three lines run from the key to a city
-   on the globe. Five things are on the first screen and none of them moves by itself once the
-   lights are on. */
+   on the globe. Five things are on the first screen. Once the lights are on the Earth turns
+   slowly by itself, and stops for anything the visitor does (scripts/front.ts, "The turn"). */
 .earth {
   position: relative;
   height: 100svh;
@@ -234,6 +234,35 @@ html:not(.js) .earth__hint span {
 .earth__hint button:focus-visible {
   outline: 2px solid var(--sodium);
   outline-offset: 3px;
+}
+/* The switch for the Earth's own slow turn ends the instruction. It is in the page only where the
+   Earth turns: with script, on the live globe, and not for a visitor who asked for less motion.
+   Decided here and not by the script, so the instruction has its full length at first paint. */
+.earth__hint .earth__turn {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .earth:not(.is-still) .earth__hint .earth__turn {
+    display: block;
+    width: fit-content;
+  }
+}
+/* The instruction for a view with no page has two wordings, the short one for a phone. */
+.earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-wide {
+  display: inline !important;
+}
+@media (max-width: 46rem) {
+  .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-wide {
+    display: none !important;
+  }
+  .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-narrow {
+    display: inline !important;
+  }
+}
+@media print {
+  .earth .earth__hint .earth__turn {
+    display: none !important;
+  }
 }
 
 /* The matches rise from the field, over the headline, which steps back for them. */
@@ -479,5 +508,19 @@ html:not(.js) .earth__hint span {
 @media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) {
   .earth {
     --say: 2.5rem;
+  }
+}
+/* That window has no height for the switch's own line either (with it the label stood on the
+   masthead), so there the switch ends the instruction's line, held at the right edge: the words
+   change length and it does not move. */
+@media (orientation: landscape) and (max-height: 35.99rem) and (max-width: 46rem) and (prefers-reduced-motion: no-preference) {
+  html.js .earth:not(.is-still) .earth__hint {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  html.js .earth:not(.is-still) .earth__hint .earth__turn {
+    flex: none;
   }
 }

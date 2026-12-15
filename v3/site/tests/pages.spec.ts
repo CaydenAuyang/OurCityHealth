@@ -96,6 +96,14 @@ const probe = (page: Page) =>
     return { contexts: w.__contexts, painted: w.__painted, glAt: w.__glAt };
   });
 
+/** The front door's Earth turns slowly by itself once its lights are on (tests/turn.spec.ts is
+    about that). A test of the view the page opens on, or one that presses or measures where
+    something stands, holds the Earth still first, as the page is with the turn switched off. */
+const holdEarth = (page: Page) =>
+  page.addInitScript(() => {
+    (window as unknown as { ochTurn: number }).ochTurn = 0;
+  });
+
 const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 
 for (const path of PAGES) {
@@ -780,6 +788,12 @@ for (const path of ISSUE_PAGES) {
 // The front door: Earth at night
 
 test.describe('/ the globe', () => {
+  // The Earth's own turn is held here: these are about the page as it opens and at rest. With the
+  // turn running, every one of them is the business of tests/turn.spec.ts.
+  test.beforeEach(async ({ page }) => {
+    await holdEarth(page);
+  });
+
   test('WebGL starts after first paint', async ({ page }) => {
     await watchCanvas(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -1265,6 +1279,7 @@ test.describe('/ arrow keys with the pointer at rest', () => {
   test('a city stepped to keeps the lines until the pointer next moves', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
     test.setTimeout(120000);
+    await holdEarth(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     const tag = page.locator('[data-earth-tag]');
@@ -1388,6 +1403,7 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
   test.describe(`/ opening view from ${zone}`, () => {
     test.use({ timezoneId: zone });
     test('the label names a city with all three voices and stands clear', async ({ page }) => {
+      await holdEarth(page);
       await page.goto('/', { waitUntil: 'networkidle' });
       await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
       const tag = page.locator('[data-earth-tag]');
@@ -1442,6 +1458,7 @@ for (const [w, h] of [[844, 390], [667, 331]] as const) {
       test.use({ timezoneId: zone });
       test('the key and the search field are on the first screen, and the label is clear of the masthead and the words', async ({ page }, info) => {
         test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
+        await holdEarth(page);
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/', { waitUntil: 'networkidle' });
         await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
