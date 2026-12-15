@@ -226,6 +226,27 @@ const asleep = (page: Page, timeout = 40000): Promise<void> =>
       { message: 'frames asked for in 0.7 s', timeout },
     )
     .toBe(0);
+/** Brings the mouse to rest on the city's label and says where. The Earth may still be turning
+    when the label is read, and a slow machine is slow to say where it stands, so the mouse goes
+    straight to the label's middle, with no light passed on the way, until it is found lying on it. */
+const ontoLabel = async (page: Page): Promise<[number, number]> => {
+  const tag = page.locator('[data-earth-tag]');
+  let at: [number, number] = [0, 0];
+  await expect
+    .poll(
+      async () => {
+        at = await tag.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] as [number, number];
+        });
+        await page.mouse.move(at[0], at[1]);
+        return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), at);
+      },
+      { message: 'the mouse lies on the label', timeout: 20000 },
+    )
+    .toBe(true);
+  return at;
+};
 const end = (page: Page): Promise<number[]> =>
   page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
     if (!p.getAttribute('d')) return [NaN, NaN];
@@ -715,8 +736,15 @@ test.describe('/ the Earth turns by itself', () => {
     await turning(page);
     page.on('request', (r) => asked.push(r.url()));
     // Where the words stand: the masthead, the key, the search field, the instruction and the switch.
-    const boxes = (): Promise<{ state: string; at: string }> =>
-      page.locator('[data-earth]').evaluate((el) => ({
+    type Boxes = { state: string; at: string };
+    type Kept = { ochBoxes: () => Boxes; ochPassed: Boxes[] };
+    // The page also reads them itself each time the first screen changes state. At this speed the
+    // view with no page lasts well under a second (0.7 to 1.0 s measured), and a machine that
+    // draws three frames a second answers the test less often than that: asked only every half
+    // second, it let that state go by unseen in two whole runs of this file as a slow machine.
+    await page.locator('[data-earth]').evaluate((el) => {
+      const k = window as unknown as Kept;
+      k.ochBoxes = () => ({
         state: el.classList.contains('is-empty') ? 'no page in view' : 'a city labelled',
         at: ['.mast', '.earth__key', '.earth__in--find', '[data-earth-hint]', '[data-earth-turn]']
           .map((q) => {
@@ -725,7 +753,16 @@ test.describe('/ the Earth turns by itself', () => {
             return `${q} ${r.left.toFixed(1)},${r.top.toFixed(1)} ${q === '.mast' || q === '[data-earth-turn]' ? `${r.width.toFixed(1)}x${r.height.toFixed(1)}` : `h${r.height.toFixed(1)}`}`;
           })
           .join(' | '),
-      }));
+      });
+      k.ochPassed = [];
+      let was = el.classList.contains('is-empty');
+      new MutationObserver(() => {
+        const is = el.classList.contains('is-empty');
+        if (is !== was) k.ochPassed.push(k.ochBoxes());
+        was = is;
+      }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    const boxes = (): Promise<Boxes> => page.evaluate(() => (window as unknown as Kept).ochBoxes());
     const first = await boxes();
     const seen = new Set<string>();
     for (let i = 0; i < 28; i++) {
@@ -734,6 +771,10 @@ test.describe('/ the Earth turns by itself', () => {
       seen.add(b.state);
       // Exactly where they were: not a pixel's move as cities come and go and the instruction changes.
       expect(b.at, `with ${b.state}`).toBe(first.at);
+    }
+    for (const b of await page.evaluate(() => (window as unknown as Kept).ochPassed)) {
+      seen.add(b.state);
+      expect(b.at, `as the first screen came to ${b.state}`).toBe(first.at);
     }
     const w = await read(page);
     expect([...seen].sort(), 'both states of the instruction went by').toEqual(['a city labelled', 'no page in view']);
@@ -913,13 +954,7 @@ test.describe('/ the turn under a resting mouse', () => {
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
-    // The first move stops the turn, so the label is where it is read.
-    await page.mouse.move(page.viewportSize()!.width * 0.5, 130);
-    const [px, py] = await tag.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
-    });
-    await page.mouse.move(px, py, { steps: 3 });
+    await ontoLabel(page);
     const href = (await tag.getAttribute('href'))!;
     // Well past the two seconds a move is given, and the six of a press.
     await still(page, 9000, 'with the mouse lying on the label');
@@ -938,15 +973,8 @@ test.describe('/ the turn under a resting mouse', () => {
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
-    // The mouse goes to the label and lies there: the Earth holds for it. (Its first move stops
-    // the turn, so the label is where it is read.)
-    await page.mouse.move(page.viewportSize()!.width * 0.5, 130);
-    const [px, py] = await tag.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
-    });
-    await page.mouse.move(px, py, { steps: 3 });
-    expect(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [px, py]), 'the mouse lies on the label').toBe(true);
+    // The mouse goes to the label and lies there: the Earth holds for it.
+    const [px, py] = await ontoLabel(page);
     await still(page, 3500, 'with the mouse on the label');
     // A city across the world is asked for by name, with the keyboard only: the Earth turns to it
     // and the label goes with the lines.
