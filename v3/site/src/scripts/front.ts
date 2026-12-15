@@ -762,7 +762,10 @@ const begin = (): void => {
       turnAt = at;
       spinT += step;
       const s = clamp(spinT / TURN_EASE, 0, 1);
-      speed = pace() * s * s * (3 - 2 * s);
+      // Never more than the step's own speed, not by a rounding either: at Slow the lights' line is
+      // the speed past Slow, and it must be nothing at all.
+      const set = pace();
+      speed = Math.min(set, set * s * s * (3 - 2 * s));
       view.lon -= speed * step;
       if (view.lon < -180) view.lon += 360;
       // The view is no longer the one composed for the opening: a change of window keeps it, and

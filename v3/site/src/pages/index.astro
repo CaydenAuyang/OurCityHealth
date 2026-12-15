@@ -79,8 +79,12 @@ const lines = [
       <p class="display earth__in earth__in--plain"><a href="#cities"><span class="ul">in your city</span></a></p>
       <ol class="earth__hits" id="earth-hits" role="listbox" aria-label="Matching places" data-earth-hits></ol>
       <p class="earth__hint label" data-earth-hint>
-        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city and the voices that pass their checks there.</span>
-        <span class="earth__hint-coarse">Drag to turn. Tap a ringed light to open it.</span>
+        {/* The end of each sentence is left out where the whole of it would take a second line (for a mouse a
+            window under 52rem wide, for a finger one under 360 px): the instruction for a view with no page
+            takes one line, and the turn brings that view and takes it away, so a second line here would move
+            the words each time. */}
+        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city<span class="earth__hint-more"> and the voices that pass their checks there</span>.</span>
+        <span class="earth__hint-coarse">Drag to turn. Tap a ringed light<span class="earth__hint-more"> to open it</span>.</span>
         <span class="earth__hint-keys">The arrow keys step from city to city. Enter opens the one the lines point to.</span>
         {/* A phone has the shorter wording, so this instruction takes one line there as the others do
             and the words do not move when the Earth's own turn brings it up or takes it away. */}

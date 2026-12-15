@@ -198,6 +198,23 @@ html:not(.js) .earth__in--find {
     display: inline !important;
   }
 }
+/* The whole sentence for a mouse needs 768 px, which a window under 52rem wide does not have:
+   there it ends after "its city". The one for a finger needs 306 px, which a phone 320 px wide
+   does not have: there it ends after "a ringed light". So the instruction has one line in every
+   state and nothing moves when the Earth's own turn changes it. */
+.earth__hint .earth__hint-more {
+  display: inline;
+}
+@media (max-width: 52rem) {
+  .earth__hint .earth__hint-fine .earth__hint-more {
+    display: none;
+  }
+}
+@media (max-width: 22.4rem) {
+  .earth__hint .earth__hint-coarse .earth__hint-more {
+    display: none;
+  }
+}
 @media (pointer: coarse) {
   .earth__hint-coarse {
     display: inline !important;

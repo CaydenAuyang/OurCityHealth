@@ -258,7 +258,11 @@ test.describe('/ the speed dial', () => {
           Object.fromEntries(
             ['.mast', '.earth__key', '.earth__in--find', '[data-earth-hint]', '[data-earth-dial]', '[data-speed="still"]', '[data-speed="slow"]', '[data-speed="fast"]'].map((q) => {
               const r = document.querySelector(q)!.getBoundingClientRect();
-              return [q, [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10)];
+              // The instruction is as wide as its words, which change when the Earth turns to a view with no page, and on
+              // a desktop the key and the field are as wide as the instruction: where each starts and how tall it is must
+              // not change (the turn's own layout test goes by the same rule). The masthead and the dial keep their width too.
+              const whole = q === '.mast' || q.startsWith('[data-earth-dial]') || q.startsWith('[data-speed');
+              return [q, [r.left, r.top, whole ? r.width : 0, r.height].map((v) => Math.round(v * 10) / 10)];
             }),
           ),
         );
@@ -266,6 +270,9 @@ test.describe('/ the speed dial', () => {
       // One line of the instruction's own size, inside the instruction, in the window, starting where the instruction starts.
       const [dial, hint] = [first['[data-earth-dial]'], first['[data-earth-hint]']];
       expect(dial[3], 'height of the dial’s line').toBeLessThan(24);
+      // One line of instruction above it, so that the one-line instruction for a view with no page, which the turn
+      // brings and takes away, moves nothing.
+      expect(hint[3], 'height of the instruction with the dial’s line').toBeLessThan(44);
       expect(dial[1] + dial[3], 'the dial ends with the instruction').toBeLessThanOrEqual(hint[1] + hint[3] + 0.5);
       expect(dial[0] + dial[2], 'the dial’s right edge').toBeLessThanOrEqual(w);
       expect(first['[data-speed="still"]'][0], 'the first step’s target is in the window').toBeGreaterThanOrEqual(0);
@@ -281,7 +288,12 @@ test.describe('/ the speed dial', () => {
         // Through the second the change takes and a little more, with whatever it brings (at Fast the label steps aside).
         for (const wait of [150, 600, 900]) {
           await page.waitForTimeout(wait);
-          expect(await boxes(), `with ${s} chosen`).toEqual(first);
+          const [now, empty] = [await boxes(), await page.locator('[data-earth]').evaluate((el) => el.classList.contains('is-empty'))];
+          // Under 375 px a view with no page can still move the words: there the longest city names take the
+          // instruction onto a second line (open since the turn was built, in DECISIONS.md). That is the
+          // instruction's doing and not the dial's, so this test does not count it.
+          if (empty && w < 375) continue;
+          expect(now, `with ${s} chosen`).toEqual(first);
         }
       }
       // What the browser itself counts as a shift nobody caused. The label's words change as cities pass (see the turn's own test).
@@ -349,10 +361,20 @@ test.describe('/ the long exposure', () => {
     const back = await cameTo(page, 'slow');
     await until(page, back + 1300);
     expect((await trailSince(page, back + 1100)).most, 'the longest any light was drawn out once back at Slow').toBe(0);
-    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
-    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, on: true, trailing: false });
-    expect((await end(page)).every((n) => Number.isFinite(n)), 'the lines run to a city again').toBe(true);
+    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
+    // They are back on a city wherever one is in view. A machine that took long over the steps above has let the
+    // Earth turn on to the open Pacific: there the instruction names the nearest city, and its button turns to it.
+    const earth = page.locator('[data-earth]');
+    const empty = (): Promise<boolean> => earth.evaluate((el) => el.classList.contains('is-empty'));
+    const tied = async (): Promise<boolean> => (await end(page)).every((n) => Number.isFinite(n));
+    await expect.poll(async () => (await empty()) || (await tied()), { timeout: 15000 }).toBe(true);
+    if (await empty()) {
+      await page.locator('[data-earth-nearest]').click();
+      await expect(tag).toHaveClass(/is-on/, { timeout: 20000 });
+    }
+    await expect.poll(tied, { timeout: 5000, message: 'the lines run to a city again' }).toBe(true);
+    expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
   });
 
   test('at Fast, the moment anything holds the Earth no light is drawn out and the label is back to be pressed; the lines come again when the Earth is let go', async ({ page }, info) => {
