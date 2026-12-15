@@ -63,24 +63,42 @@ def test_raw_downloads_reproduce_the_studys_ratios():
 
 
 def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
+    """A set's index comes from its own request once that request has enough downloads at or
+    before the staging point, else from the study's request, and is kept only where its
+    median is at least the floor. London has no requests of its own, so it reads the study's.
+    """
     import statistics
 
+    from och_pipeline.search import build as search_build
     from och_pipeline.search import config as search_config
+    from och_pipeline.search import plan as search_plan
 
     floor = search_config.pulls()["index_min_median"]
     raw = load.trends_downloads()
+    own_sets = search_plan.study_index_sets()
     with_index = {}
     for city, code in (("hong-kong", "hk"), ("new-york", "nyc"), ("london", "london")):
         doc = json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
+        geo, _, items = own_sets.get(city, (None, None, {}))
         for k, c in doc["categories"].items():
             req = c["request"].split("+")[0]
-            vals = [
-                sum(d[m][k] for d in raw[(code, req)]) / len(raw[(code, req)])
-                for m in raw[(code, req)][0]
-            ]
+            own = search_build.staged_every_index_pull(geo, k, items[k]) if geo else []
+            if own and search_build.enough_pulls(own):
+                source, downloads = f"S-{k}", [x.download.values for x in own]
+            else:
+                source, downloads = req, raw[(code, req)]
+            vals = [sum(d[m][k] for d in downloads) / len(downloads) for m in doc["months"]]
             assert ("index" in c) == (statistics.median(vals) >= floor), (city, k)
-            assert ("index" in c) == ("index_pull_sd" in c)
+            assert ("index" in c) == ("index_pull_sd" in c) == ("index_request" in c), (city, k)
             if "index" in c:
+                assert c["index_request"] == source, (city, k)
                 assert len(c["index"]) == len(doc["months"])
+                assert [round(v, 6) for v in vals] == [round(v, 6) for v in c["index"]], (city, k)
                 with_index.setdefault(city, []).append(k)
-    assert with_index == {"london": ["safety", "economy", "health"]}
+    assert with_index["london"] == ["safety", "economy", "health"]
+    # Hong Kong and New York: the study's requests are too coarse for every set (Economy sets
+    # their scale), so a set there has an index only from a request of its own.
+    for city in ("hong-kong", "new-york"):
+        doc = json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
+        for k in with_index.get(city, []):
+            assert doc["categories"][k]["index_request"] == f"S-{k}", (city, k)
