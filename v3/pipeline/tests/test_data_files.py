@@ -472,6 +472,33 @@ def test_canonical_text_round_trips(built, name):
 STUDY_ONLY = "No new data were pulled"
 
 
+def test_a_study_search_file_with_an_index_of_its_own_request_says_so(built):
+    """Hong Kong's and New York's term sets have one-set Trends requests pulled for v3. From
+    the staging that gives a set its index from them, the city's search file holds figures the
+    study did not have (break pass on the staging of 2026-12-15: both files still said that
+    no new data were pulled). Such a file names those sets, lists the downloads, and does not
+    say the study's line; a file with no such download still does."""
+    from och_pipeline.search import config as search_config
+
+    raw_dir = search_config.RAW_DIR
+    for cid in CODES:
+        d = doc(built, f"search/{cid}.json")
+        p = d["provenance"]
+        own = [
+            c["name"] for c in d["categories"].values() if c.get("index_request", "")[:2] == "S-"
+        ]
+        raw = [i for i in p["inputs"] if i.startswith("pipeline/inputs/search/raw/")]
+        assert (STUDY_ONLY in p["note"]) == (not raw), cid
+        assert p["basis"] == "study", cid
+        if own:
+            assert raw, cid
+            assert "downloaded for v3" in p["note"], cid
+            for name in own:
+                assert name in p["note"], (cid, name)
+        for i in raw:
+            assert (raw_dir / i.removeprefix("pipeline/inputs/search/raw/")).is_file(), i
+
+
 def test_files_holding_the_pipelines_own_pulls_do_not_say_nothing_was_pulled(built):
     """cities.json, methods.json and status.json carry official downloads, news labeled by
     language models and Trends downloads; an official file whose series was fetched again

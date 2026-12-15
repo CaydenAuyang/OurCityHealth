@@ -102,3 +102,102 @@ def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
         doc = json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
         for k in with_index.get(city, []):
             assert doc["categories"][k]["index_request"] == f"S-{k}", (city, k)
+
+
+# ------------------------------------------------------- an index from a request pulled for v3
+STUDY_ONLY = "No new data were pulled"
+STUDY_FILES = [
+    "search_attention_monthly.csv",
+    "search_term_sets.json",
+    "study_trends/trends_raw_long.csv",
+]
+
+
+def _own_pulls(issue, moments, label="Hong Kong", level=40):
+    """Made-up downloads of one Hong Kong set's own request, for every month the study has."""
+    from och_pipeline.search.build import Pull
+    from och_pipeline.search.trends_csv import Download
+
+    months = sorted({r["month"] for r in load.search_rows() if r["city"] == "hk"})
+    out = []
+    for n, when in enumerate(moments):
+        values = {m: {issue: float(level + (i + n) % 50)} for i, m in enumerate(months)}
+        stamp = when.replace("-", "").replace(":", "")
+        out.append(
+            Pull(
+                f"HK_S-{issue}_made-up",
+                f"HK_S-{issue}_made-up/{stamp}.csv",
+                when,
+                Download(items=["made up"], label=label, values=values),
+            )
+        )
+    return out
+
+
+def _hong_kong_with(monkeypatch, pulls_by_issue):
+    from och_pipeline.search import build as search_build
+    from och_pipeline.study import build as study_build
+
+    monkeypatch.setattr(
+        search_build,
+        "staged_every_index_pull",
+        lambda geo, issue, item: pulls_by_issue.get(issue, []),
+    )
+    return study_build.build_search(study_build.Context(), "hk")
+
+
+def test_a_study_search_file_built_from_the_study_alone_says_so(monkeypatch):
+    doc = _hong_kong_with(monkeypatch, {})
+    assert STUDY_ONLY in doc["provenance"]["note"]
+    assert doc["provenance"]["inputs"] == STUDY_FILES
+    assert not any(c.get("index_request", "").startswith("S-") for c in doc["categories"].values())
+
+
+def test_a_study_search_file_names_the_downloads_an_index_of_its_own_comes_from(monkeypatch):
+    """Hong Kong's and New York's sets have one-set requests pulled for v3. Once a set's index
+    comes from them, the file holds figures the study did not have: it may not say that no new
+    data were pulled, or that its index fields are the study's, and it lists the downloads."""
+    pulls = {
+        "safety": _own_pulls("safety", ["2026-12-09T10:00:00Z", "2026-12-11T11:00:00Z"]),
+        "housing": _own_pulls("housing", ["2026-12-10T10:00:00Z", "2026-12-13T09:00:00Z"]),
+    }
+    doc = _hong_kong_with(monkeypatch, pulls)
+    assert doc["categories"]["safety"]["index_request"] == "S-safety"
+    assert doc["categories"]["housing"]["index_request"] == "S-housing"
+    p = doc["provenance"]
+    assert p["basis"] == "study"
+    assert STUDY_ONLY not in p["note"]
+    assert "Safety and Housing" in p["note"]
+    assert "between 2026-12-09 and 2026-12-13" in p["note"]
+    assert "No model was called" in p["note"]
+    assert p["inputs"][:3] == STUDY_FILES
+    assert p["inputs"][3:] == sorted(
+        f"pipeline/inputs/search/raw/{x.path}" for v in pulls.values() for x in v
+    )
+    # The shares are still the study's, value for value.
+    alone = _hong_kong_with(monkeypatch, {})
+    for k, c in doc["categories"].items():
+        assert c["share"] == alone["categories"][k]["share"], k
+
+
+def test_a_download_read_only_for_the_start_month_is_listed_too(monkeypatch):
+    """One download of a set's own request is not enough for an index and is still read: the
+    start month counts every download of the area. The file says so and lists it."""
+    pulls = {"safety": _own_pulls("safety", ["2026-12-09T10:00:00Z"])}
+    doc = _hong_kong_with(monkeypatch, pulls)
+    assert doc["categories"]["safety"].get("index_request") != "S-safety"
+    p = doc["provenance"]
+    assert STUDY_ONLY not in p["note"]
+    assert "start month" in p["note"]
+    assert p["inputs"][3:] == [f"pipeline/inputs/search/raw/{pulls['safety'][0].path}"]
+
+
+def test_a_study_citys_own_download_must_name_the_studys_area(monkeypatch):
+    """The study's downloads are of one area. A one-set download of another area, read as the
+    same city's, would give it an index and a start month from somewhere else."""
+    import pytest
+
+    moments = ["2026-12-09T10:00:00Z", "2026-12-11T11:00:00Z"]
+    pulls = {"safety": _own_pulls("safety", moments, label="Guangdong")}
+    with pytest.raises(ValueError, match="Guangdong.*Hong Kong"):
+        _hong_kong_with(monkeypatch, pulls)

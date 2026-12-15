@@ -499,17 +499,56 @@ def _attention_breaks(ctx: Context, code: str, source: str) -> list[dict]:
 
 
 # ------------------------------------------------------------------ search
-def _search_provenance(ctx: Context) -> dict:
+def _names(names: list[str]) -> str:
+    """ "Safety", "Safety and Housing", "Safety, Housing and Transport"."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _search_provenance(
+    ctx: Context, own: list[search_build.Pull] | None = None, indexed: dict | None = None
+) -> dict:
+    """Where a study city's search file comes from.
+
+    ``own`` is every download of the city's one-set requests that the build read (pulled for
+    v3, not by the study), and ``indexed`` maps the name of each term set whose index comes
+    from such a request to the downloads it is averaged over. With none of either, the file is
+    the study's data alone and says so. With any, it holds or rests on downloads the study
+    did not have: it names the sets, gives the days and lists every such download (break pass
+    on the staging of 2026-12-15; the same fault as number audit F12 in the official files).
+    """
     out = ctx.provenance(
         "search_attention_monthly.csv",
         "search_term_sets.json",
         "study_trends/trends_raw_long.csv",
     )
-    out["note"] = (
-        "Built from the published data of the fall 2026 study Measuring What Matters. The "
-        "index fields come from the study's raw Trends downloads, which it kept but did not "
-        "publish. No new data were pulled and no model was called."
-    )
+    own = own or []
+    indexed = indexed or {}
+    study = "the study's raw Trends downloads, which it kept but did not publish"
+    if not own:
+        out["note"] = (
+            "Built from the published data of the fall 2026 study Measuring What Matters. The "
+            f"index fields come from {study}. No new data were pulled and no model was called."
+        )
+        return out
+    out["inputs"] += sorted(f"pipeline/inputs/search/raw/{x.path}" for x in own)
+    if indexed:
+        days = sorted(x.retrieved_utc[:10] for pulls in indexed.values() for x in pulls)
+        one = len(indexed) == 1
+        out["note"] = (
+            "Built from the published data of the fall 2026 study Measuring What Matters, "
+            f"except the index {'field' if one else 'fields'} of {_names(list(indexed))}, which "
+            f"{'comes' if one else 'come'} from Google Trends CSV files downloaded for v3 "
+            f"between {days[0]} and {days[-1]}, one request for each term set (listed in "
+            f"inputs). The shares are the study's, and any other index field comes from {study}. "
+            "Every download listed was also read for the start month. No model was called."
+        )
+    else:
+        out["note"] = (
+            "Built from the published data of the fall 2026 study Measuring What Matters. "
+            "Google Trends CSV files downloaded for v3 (listed in inputs) were read for the "
+            "start month and give no figure in this file. The index fields come from "
+            f"{study}. No model was called."
+        )
     return out
 
 
@@ -552,6 +591,17 @@ def build_search(ctx: Context, code: str) -> dict:
     area_downloads = [
         dl for (c, _req), dls in sorted(downloads_raw.items()) if c == code for dl in dls
     ]
+    # A set's own download is read as this city's, for its start month and its index, so it has
+    # to be a download of the area the study pulled (the pipeline's build holds its cities to
+    # the same in ``search_build.build_city``).
+    elsewhere = sorted(
+        {x.download.label for v in every_own.values() for x in v} - {terms["geo_labels"][code]}
+    )
+    if elsewhere:
+        raise ValueError(
+            f"{city['id']}: a set's own download names another area {elsewhere}, "
+            f"not {terms['geo_labels'][code]!r}, the area the study pulled"
+        )
     area_downloads += [x.download.values for v in every_own.values() for x in v]
     start = start_month(area_downloads, issues)
     if start != months[0]:
@@ -571,10 +621,13 @@ def build_search(ctx: Context, code: str) -> dict:
     # every request; its index comes from the first (A), as in the pipeline's search build.
     min_median = float(search_config.pulls()["index_min_median"])
     index = {}
+    solo_of: dict[str, list[search_build.Pull]] = {}
     for k in issues:
         first = request[k].split("+")[0]
         solo = every_own[k] if every_own[k] and search_build.enough_pulls(every_own[k]) else None
         index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k, start)
+        if solo:
+            solo_of[k] = solo
     categories = {}
     for k in issues:
         zshare = num(zero[k] / len(months), 6)
@@ -646,7 +699,17 @@ def build_search(ctx: Context, code: str) -> dict:
                 for i in range(len(months))
             ],
         },
-        "provenance": _search_provenance(ctx),
+        "provenance": _search_provenance(
+            ctx,
+            [x for k in issues for x in every_own[k]],
+            # Only the sets that keep the index their own request gives (its median clears the
+            # floor): a set whose own index is too coarse has no index field in the file.
+            {
+                categories[k]["name"]: solo_of[k]
+                for k in issues
+                if k in solo_of and categories[k].get("index_request") == f"S-{k}"
+            },
+        ),
     }
 
 
