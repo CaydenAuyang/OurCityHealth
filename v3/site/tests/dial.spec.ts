@@ -247,36 +247,62 @@ test.describe('/ the speed dial', () => {
   // At Fast an ocean comes round every few seconds, and the instruction then names the nearest city
   // with a page. On a phone 320 px wide that sentence took a second line for 42 of the 139 names,
   // and for two of them at 360 px, so the words under it jumped a line each time. A small phone
-  // now has shorter words for it.
-  test('on a phone of any width the instruction for a view with no page keeps to one line, whichever city it names', async ({ page }, info) => {
+  // now has shorter words for it. Browsers do not set a line to the same width (Chrome 153, which
+  // GitHub runs, sets this one 3% wider than Chrome 158), so one line is not enough to ask: the
+  // longest name must leave 3% of its line to spare, at every width a phone has, and so must the
+  // instruction a finger has otherwise.
+  test('on a phone of any width the instruction keeps to one line with room to spare, also for a view with no page, whichever city it names', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'the short wordings are a phone’s');
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     await open(page, { turn: 0 });
     const names = await page.evaluate(async () => ((await (await fetch('/globe/lights.json')).json()) as { pages: { name: string }[] }).pages.map((p) => p.name));
     expect(names.length, 'cities with a page').toBeGreaterThan(100);
-    for (const w of [320, 344, 351, 352, 360, 375, 379, 380, 393, 412, 430]) {
+    const [seen, said] = [new Set<string>(), new Set<string>()];
+    for (let w = 320; w <= 430; w++) {
       await page.setViewportSize({ width: w, height: 740 });
       // In one breath, so no frame of the page's own takes the class away between two names.
       const got = await page.evaluate((all) => {
         const host = document.querySelector('[data-earth]')!;
-        const hint = document.querySelector('[data-earth-hint]')!;
+        const hint = document.querySelector<HTMLElement>('[data-earth-hint]')!;
+        const none = hint.querySelector<HTMLElement>('.earth__hint-none')!;
         const button = document.querySelector('[data-earth-nearest]')!;
         const [was, kept] = [host.classList.contains('is-empty'), button.textContent];
         host.classList.remove('is-empty');
         const plain = hint.getBoundingClientRect().height;
+        // The instruction a finger has otherwise, measured the same way.
+        const usual = Array.from(hint.querySelectorAll<HTMLElement>(':scope > span')).find((el) => getComputedStyle(el).display !== 'none')!;
+        usual.style.whiteSpace = 'nowrap';
+        const [said, long] = [usual.innerText, usual.getBoundingClientRect().width];
+        usual.style.whiteSpace = '';
         host.classList.add('is-empty');
-        const words = Array.from(hint.querySelectorAll<HTMLElement>('.earth__hint-none > span')).filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.textContent);
+        const words = Array.from(none.querySelectorAll<HTMLElement>(':scope > span')).filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.textContent);
         const over = all.filter((name) => {
           button.textContent = name;
           return hint.getBoundingClientRect().height > plain + 1;
         });
+        // The longest sentence, measured with no line break allowed, against the room it has.
+        none.style.whiteSpace = 'nowrap';
+        let [most, who] = [0, ''];
+        for (const name of all) {
+          button.textContent = name;
+          const wide = none.getBoundingClientRect().width;
+          if (wide > most) [most, who] = [wide, name];
+        }
+        none.style.whiteSpace = '';
+        const room = hint.getBoundingClientRect().width;
         button.textContent = kept;
         host.classList.toggle('is-empty', was);
-        return { plain, words, over };
+        return { words, over, most, who, room, said, long };
       }, names);
       expect(got.words.length, `wordings shown at ${w} px: ${got.words.join(' | ')}`).toBe(1);
       expect(got.over, `names that take the instruction onto a second line at ${w} px, with "${got.words[0]}"`).toEqual([]);
+      expect(got.room / got.most, `at ${w} px "${got.words[0]} ${got.who}." is ${got.most.toFixed(1)} px wide in a line of ${got.room.toFixed(1)} px`).toBeGreaterThanOrEqual(1.03);
+      expect(got.room / got.long, `at ${w} px "${got.said}" is ${got.long.toFixed(1)} px wide in a line of ${got.room.toFixed(1)} px`).toBeGreaterThanOrEqual(1.03);
+      seen.add(got.words[0]!);
+      said.add(got.said);
     }
+    expect([...seen], 'the wordings a phone from 320 to 430 px wide is shown, smallest first').toEqual(['Nearest page:', 'No page here. Nearest:', 'No page here yet. Nearest:']);
+    expect([...said], 'the instruction a finger has otherwise, smallest phone first').toEqual(['Drag to turn. Tap a ringed light.', 'Drag to turn. Tap a ringed light to open it.']);
   });
 
   // The dial takes the line the "Hold it still" switch had. Whichever step is chosen, nothing on

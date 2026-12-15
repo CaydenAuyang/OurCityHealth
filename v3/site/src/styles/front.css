@@ -198,19 +198,21 @@ html:not(.js) .earth__in--find {
     display: inline !important;
   }
 }
-/* The whole sentence for a mouse needs 768 px, which a window under 52rem wide does not have:
-   there it ends after "its city". The one for a finger needs 306 px, which a phone 320 px wide
-   does not have: there it ends after "a ringed light". So the instruction has one line in every
-   state and nothing moves when the Earth's own turn changes it. */
+/* The whole sentence for a mouse needs a window 810 px wide (in Chrome 153; 793 in Chrome 158),
+   so it is kept for one of 53rem and wider: under that it ends after "its city". The one for a
+   finger is 318 px wide (311 in Chrome 158) and a phone has 32 px less than its width for it:
+   under 370 px it ends after "a ringed light". So the instruction has one line in every state
+   and nothing moves when the Earth's own turn changes it. As below, each wording is shown only
+   where the wider of the two measures has at least 4% to spare. */
 .earth__hint .earth__hint-more {
   display: inline;
 }
-@media (max-width: 52rem) {
+@media (max-width: 52.99rem) {
   .earth__hint .earth__hint-fine .earth__hint-more {
     display: none;
   }
 }
-@media (max-width: 22.4rem) {
+@media (max-width: 23.115rem) {
   .earth__hint .earth__hint-coarse .earth__hint-more {
     display: none;
   }
@@ -322,9 +324,11 @@ html:not(.js) .earth__hint span {
 }
 /* The instruction for a view with no page has two wordings, the short one for a phone. A small
    phone has two shorter still, so that the longest city's name (Saint Petersburg) keeps it on
-   one line and nothing moves when the turn brings an ocean: with the city, the phone's wording
-   is up to 343 px wide, "No page here. Nearest:" up to 315 and "Nearest page:" up to 246, and
-   the window has 32 px less than its width for them. */
+   one line and nothing moves when the turn brings an ocean. Browsers do not agree on how wide a
+   line is: with that city the phone's wording is 343 px wide in Chrome 158 and 352 in Chrome 153,
+   "No page here. Nearest:" 315 and 324, "Nearest page:" 246 and 252, and the window has 32 px
+   less than its width for them. Each wording is shown only where the wider measure has at
+   least 4% to spare. */
 .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-wide {
   display: inline !important;
 }
@@ -336,7 +340,7 @@ html:not(.js) .earth__hint span {
     display: inline !important;
   }
 }
-@media (max-width: 23.74rem) {
+@media (max-width: 24.99rem) {
   .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-narrow {
     display: none !important;
   }
@@ -344,7 +348,7 @@ html:not(.js) .earth__hint span {
     display: inline !important;
   }
 }
-@media (max-width: 21.99rem) {
+@media (max-width: 23.115rem) {
   .earth.is-empty:not(.is-still) .earth__hint .earth__hint-none .earth__hint-small {
     display: none !important;
   }
