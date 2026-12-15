@@ -244,6 +244,41 @@ test.describe('/ the speed dial', () => {
     expect(share, 'share of Fast kept once it is back').toBeGreaterThan(0.9);
   });
 
+  // At Fast an ocean comes round every few seconds, and the instruction then names the nearest city
+  // with a page. On a phone 320 px wide that sentence took a second line for 42 of the 139 names,
+  // and for two of them at 360 px, so the words under it jumped a line each time. A small phone
+  // now has shorter words for it.
+  test('on a phone of any width the instruction for a view with no page keeps to one line, whichever city it names', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'the short wordings are a phone’s');
+    test.setTimeout(120000);
+    await open(page, { turn: 0 });
+    const names = await page.evaluate(async () => ((await (await fetch('/globe/lights.json')).json()) as { pages: { name: string }[] }).pages.map((p) => p.name));
+    expect(names.length, 'cities with a page').toBeGreaterThan(100);
+    for (const w of [320, 344, 351, 352, 360, 375, 379, 380, 393, 412, 430]) {
+      await page.setViewportSize({ width: w, height: 740 });
+      // In one breath, so no frame of the page's own takes the class away between two names.
+      const got = await page.evaluate((all) => {
+        const host = document.querySelector('[data-earth]')!;
+        const hint = document.querySelector('[data-earth-hint]')!;
+        const button = document.querySelector('[data-earth-nearest]')!;
+        const [was, kept] = [host.classList.contains('is-empty'), button.textContent];
+        host.classList.remove('is-empty');
+        const plain = hint.getBoundingClientRect().height;
+        host.classList.add('is-empty');
+        const words = Array.from(hint.querySelectorAll<HTMLElement>('.earth__hint-none > span')).filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.textContent);
+        const over = all.filter((name) => {
+          button.textContent = name;
+          return hint.getBoundingClientRect().height > plain + 1;
+        });
+        button.textContent = kept;
+        host.classList.toggle('is-empty', was);
+        return { plain, words, over };
+      }, names);
+      expect(got.words.length, `wordings shown at ${w} px: ${got.words.join(' | ')}`).toBe(1);
+      expect(got.over, `names that take the instruction onto a second line at ${w} px, with "${got.words[0]}"`).toEqual([]);
+    }
+  });
+
   // The dial takes the line the "Hold it still" switch had. Whichever step is chosen, nothing on
   // the first screen moves, at any width from a small phone to a wide desktop.
   for (const [w, h] of [[320, 568], [360, 672], [393, 852], [768, 1024], [1024, 768], [1440, 900]]) {
@@ -288,12 +323,7 @@ test.describe('/ the speed dial', () => {
         // Through the second the change takes and a little more, with whatever it brings (at Fast the label steps aside).
         for (const wait of [150, 600, 900]) {
           await page.waitForTimeout(wait);
-          const [now, empty] = [await boxes(), await page.locator('[data-earth]').evaluate((el) => el.classList.contains('is-empty'))];
-          // Under 375 px a view with no page can still move the words: there the longest city names take the
-          // instruction onto a second line (open since the turn was built, in DECISIONS.md). That is the
-          // instruction's doing and not the dial's, so this test does not count it.
-          if (empty && w < 375) continue;
-          expect(now, `with ${s} chosen`).toEqual(first);
+          expect(await boxes(), `with ${s} chosen`).toEqual(first);
         }
       }
       // What the browser itself counts as a shift nobody caused. The label's words change as cities pass (see the turn's own test).

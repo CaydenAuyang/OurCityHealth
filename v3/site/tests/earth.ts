@@ -376,11 +376,11 @@ export const scout = async (page: Page, by: readonly [number, number]): Promise<
     as the lights begin. `told` is how. 'a move': the mouse is "moved" to the place it is already
     at. 'over': only the browser's word that something has come under the pointer, with no move
     at all, which is what a browser sends when a page arrives under a mouse left lying. */
-export const openParked = async (page: Page, x: number, y: number, told: 'a move' | 'over' = 'a move'): Promise<void> => {
+export const openParked = async (page: Page, x: number, y: number, told: 'a move' | 'over' = 'a move', opts: Opts = {}): Promise<void> => {
   // The mouse comes to rest on the page before, as a visitor's does on the link or the tab they
   // came by. (Parked on an empty tab instead, the test's browser sends the new page a move at the
   // window's corner, which no mouse made.)
-  await watch(page);
+  await watch(page, opts);
   await page.goto('/about/', { waitUntil: 'domcontentloaded' });
   await page.mouse.move(x, y);
   const tell = (): Promise<void> =>

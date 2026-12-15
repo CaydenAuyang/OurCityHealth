@@ -1101,23 +1101,23 @@ test.describe('/ the resting mouse when things go wrong', () => {
     const at = await scout(page, [2, -158]);
     expect(at.opens, `a click at ${at.x}, ${at.y} would open a city: the place is on a ringed light’s target (move the place)`).toBe(false);
     expect(at.y, 'the place is below the masthead').toBeGreaterThan(72);
-    await openParked(page, at.x, at.y);
     // The wheel has to turn while the Earth is not turning: a place the turn has had a hand in is
     // no longer the mouse's own. The test used to turn it in the second or so between the lights
     // and the turn's setting off, and a machine that was slow to hear the wheel lost that race
-    // (GitHub's did; held to one processor, so did this one, on the build before). So the Earth
-    // is held with the dial (Still), by keyboard, the mouse comes to its place on an Earth at
-    // rest (a few pixels off and back, a move that counts), the wheel turns, and the Earth is let go.
-    await gear(page, 'still');
-    await page.mouse.move(at.x + 7, at.y);
-    await page.mouse.move(at.x, at.y);
+    // (GitHub's did; held to one processor, so did this one, on the build before). So this page's
+    // own turn is set to nothing, as on the scout's page: at Slow, the step it opens on, the Earth
+    // is at rest exactly where the scout read it, for as long as the wheel takes. Then the Earth
+    // is asked to turn on its dial, at Fast, the one step that turns here, and it sets off at once
+    // unless something holds it.
+    await openParked(page, at.x, at.y, 'a move', { turn: 0 });
     await page.mouse.wheel(0, 160);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThanOrEqual(150);
-    await gear(page, 'slow');
-    await still(page, 9000, 'with New York’s light scrolled under the mouse');
+    expect(await turnedSince(page, 0), 'degrees the Earth has turned before it is asked to').toBe(0);
+    await gear(page, 'fast');
+    await still(page, 9000, 'with New York’s light scrolled under the mouse and the Earth set to Fast');
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForURL('**/new-york/', { timeout: 15000 });
+    await page.waitForURL('**/new-york/', { timeout: 30000 });
   });
 
   // The page looked at where the pointer lay whenever the Earth was at rest. So a ringed light
