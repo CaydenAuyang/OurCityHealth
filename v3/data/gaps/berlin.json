@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "berlin",
  "basis": "pipeline",
  "status": "final",
@@ -16,12 +16,29 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
  "tests": [
-  {"issue": "safety", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "safety",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.315842,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 3,
+   "runs": [
+    {"start": "2010-01", "end": "2011-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.641582, "mean_attention_change_sd": 0.413404, "size": 0.825799, "score": 19.819172, "p": 0.315842},
+    {"start": "2014-01", "end": "2014-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.971204, "mean_attention_change_sd": -1.647479, "size": 0.850725, "score": 10.208698, "p": 0.791604},
+    {"start": "2022-01", "end": "2023-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.599359, "mean_attention_change_sd": 0.325399, "size": 0.539299, "score": 12.94317, "p": 0.645677}
+   ]
+  },
   {
    "issue": "economy",
    "voice": "search",
@@ -29,13 +46,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.792604,
+   "p": 0.789105,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2021-01", "end": "2022-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "falling", "mean_official_change_sd": -0.091584, "mean_attention_change_sd": -0.112268, "size": 0.522956, "score": 12.550955, "p": 0.792604}
+    {"start": "2021-01", "end": "2022-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "falling", "mean_official_change_sd": -0.091584, "mean_attention_change_sd": -0.112268, "size": 0.522956, "score": 12.550955, "p": 0.789105}
    ]
   },
   {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
@@ -46,13 +63,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.154923,
+   "p": 0.134933,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2018-01", "end": "2021-12", "months": 48, "periods": 4, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.088259, "mean_attention_change_sd": -0.728914, "size": 0.509168, "score": 24.440049, "p": 0.154923}
+    {"start": "2018-01", "end": "2021-12", "months": 48, "periods": 4, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.088259, "mean_attention_change_sd": -0.728914, "size": 0.527708, "score": 25.329975, "p": 0.134933}
    ]
   },
   {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},

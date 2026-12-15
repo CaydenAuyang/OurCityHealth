@@ -96,6 +96,14 @@ const probe = (page: Page) =>
     return { contexts: w.__contexts, painted: w.__painted, glAt: w.__glAt };
   });
 
+/** The front door's Earth turns slowly by itself once its lights are on (tests/turn.spec.ts is
+    about that). A test of the view the page opens on, or one that presses or measures where
+    something stands, holds the Earth still first, as the page is with the turn switched off. */
+const holdEarth = (page: Page) =>
+  page.addInitScript(() => {
+    (window as unknown as { ochTurn: number }).ochTurn = 0;
+  });
+
 const text = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => (el.textContent ?? '').replace(/\s+/g, ' ').trim());
 
 for (const path of PAGES) {
@@ -780,6 +788,12 @@ for (const path of ISSUE_PAGES) {
 // The front door: Earth at night
 
 test.describe('/ the globe', () => {
+  // The Earth's own turn is held here: these are about the page as it opens and at rest. With the
+  // turn running, every one of them is the business of tests/turn.spec.ts.
+  test.beforeEach(async ({ page }) => {
+    await holdEarth(page);
+  });
+
   test('WebGL starts after first paint', async ({ page }) => {
     await watchCanvas(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -1265,6 +1279,7 @@ test.describe('/ arrow keys with the pointer at rest', () => {
   test('a city stepped to keeps the lines until the pointer next moves', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
     test.setTimeout(120000);
+    await holdEarth(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     const tag = page.locator('[data-earth-tag]');
@@ -1388,6 +1403,7 @@ for (const zone of ['Africa/Lagos', 'America/Sao_Paulo', 'Asia/Dubai', 'Australi
   test.describe(`/ opening view from ${zone}`, () => {
     test.use({ timezoneId: zone });
     test('the label names a city with all three voices and stands clear', async ({ page }) => {
+      await holdEarth(page);
       await page.goto('/', { waitUntil: 'networkidle' });
       await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
       const tag = page.locator('[data-earth-tag]');
@@ -1442,6 +1458,7 @@ for (const [w, h] of [[844, 390], [667, 331]] as const) {
       test.use({ timezoneId: zone });
       test('the key and the search field are on the first screen, and the label is clear of the masthead and the words', async ({ page }, info) => {
         test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
+        await holdEarth(page);
         await page.setViewportSize({ width: w, height: h });
         await page.goto('/', { waitUntil: 'networkidle' });
         await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
@@ -2463,7 +2480,8 @@ test.describe('do the voices move together', () => {
     expect(ny).toMatch(/Not shown/);
     await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
     // The list of what was tested follows the data: a city whose news passes the gate and has official figures joins it.
-    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues in Hong Kong, news on six issues in New York(,| and) news on four issues and searches on two issues in London((,| and) [^.]+)?\. None could be confirmed\. [A-Z][a-z -]+ of the [a-z -]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
+    // So does a city's search: Hong Kong and New York have had it tested since their sets got requests of their own (staged 2026-12-15).
+    expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues( and searches on [a-z -]+ issues)? in Hong Kong, news on six issues( and searches on [a-z -]+ issues)? in New York(,| and) news on four issues and searches on two issues in London((,| and) [^.]+)?\. None could be confirmed\. [A-Z][a-z -]+ of the [a-z -]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
     await expect(page.locator('section#london')).toHaveCount(0);
   });
 });

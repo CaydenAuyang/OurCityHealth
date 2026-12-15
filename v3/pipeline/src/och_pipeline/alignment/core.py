@@ -475,10 +475,14 @@ def analyse(
     `level` is the second form a gap must also show in, or None when the series has none.
 
     Returns the matched periods, per-form correlation with interval, per-form reliability,
-    and (when `level` is given) the gap runs with the pair's p-value.
+    and (when `level` is given) the gap runs with the pair's p-value. Where a pair has both
+    forms and the gap rule still cannot be read, `gaps` stays None and `gaps_unread` says why:
+    "official_average" (too few periods at which the official figure has its average over
+    `gap_smooth_months`), "periods" (too few periods with every figure the rule reads) or
+    "flat" (a series that does not move over those periods).
     """
     m = match(official, attention, settings.window_min_frac)
-    out: dict = {"matched": m, "forms": {}, "gaps": None}
+    out: dict = {"matched": m, "forms": {}, "gaps": None, "gaps_unread": None}
     if m.n < 4:
         return out
     names = list(attention.forms)
@@ -530,6 +534,9 @@ def analyse(
         g_o = smoothed_official(official, smooth, settings.window_min_frac)
         g_at = pos - start + (g_w - 1)
         keep = (pos >= 0) & (pos < size) & ~np.isnan(g_o)
+        if keep.sum() < 4:
+            out["gaps_unread"] = "official_average"
+            return out
         keep &= (g_at >= 0) & (g_at < (stop - start) + 2 * (g_w - 1))
         # The pair is averaged over the months the redraws have, and no others. The redraws
         # cover the months in which every form has a yearly change. A form that is missing
@@ -552,11 +559,13 @@ def analyse(
         g_w, g_ends, g_o, g_at = w, m.ends, m.o, at
         g_a = {primary: m.a[primary], level: m.a[level]}
     if len(g_ends) < 4:
+        out["gaps_unread"] = "periods"
         return out
     o_gap = standardize(g_o)
     a_gap = {k: standardize(v) for k, v in g_a.items()}
     pair_forms = [a_gap[primary], a_gap[level]]
     if any(np.isnan(f).any() for f in pair_forms) or np.isnan(o_gap).any():
+        out["gaps_unread"] = "flat"
         return out
     runs = gap_runs(o_gap, pair_forms, g_ends, m.step, settings.gap)
     top = max((r["score"] for r in runs), default=0.0)

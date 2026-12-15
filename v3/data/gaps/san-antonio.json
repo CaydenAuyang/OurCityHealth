@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "san-antonio",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -41,13 +41,59 @@
   {"issue": "economy", "voice": "news", "published": true, "tested": true, "why_not": null, "forms": ["share", "rate_per_outlet"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
   {"issue": "housing", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "housing",
+   "voice": "search",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.611694,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 2,
+   "runs": [
+    {"start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.837823, "mean_attention_change_sd": -1.596559, "size": 0.837823, "score": 10.053875, "p": 0.68066},
+    {"start": "2024-01", "end": "2024-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.612632, "mean_attention_change_sd": -1.017729, "size": 1.017729, "score": 12.212751, "p": 0.611694}
+   ]
+  },
   {"issue": "transport", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "transport", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "transport",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.565217,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2019-01", "end": "2019-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.029637, "mean_attention_change_sd": -0.630919, "size": 0.630919, "score": 7.571028, "p": 0.565217}
+   ]
+  },
   {"issue": "environment", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {
+   "issue": "environment",
+   "voice": "search",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.344828,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2023-01", "end": "2023-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.9878, "mean_attention_change_sd": 1.610656, "size": 0.9878, "score": 11.853601, "p": 0.344828}
+   ]
+  },
   {"issue": "health", "voice": "news", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {"issue": "health", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []}
  ],
  "gaps": [],
  "observations": [

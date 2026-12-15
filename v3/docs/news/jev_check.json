@@ -1,0 +1,1005 @@
+{
+ "version": {
+  "jev": {
+   "arm": "T4",
+   "option_set": "v2",
+   "words": 300,
+   "role": "jev",
+   "model": "jev-1.14.0",
+   "fingerprint": "6c9b32565254277babbfd1392d93d3d855ede4ae7cd9103dbadb74d350786306"
+  },
+  "jev_reads": ["city", "outlet", "headline", "summary", "text"],
+  "panel": {
+   "fingerprint": "87a8ea5ff51ed83c36086f71ce2e7ba583a3f97dd01a0a72b9f26bc571dadf65",
+   "prompt_sha256": "119c5cec63e4fc1c48700ad092e7878cec62eaaeff051bebf0eb96ccef95d527",
+   "models": {
+    "ref_a": {
+     "model": "claude-fable-5-2",
+     "effort": "high"
+    },
+    "ref_c": {
+     "model": "gpt-6.3-astra",
+     "effort": "high"
+    },
+    "ref_b": {
+     "model": "gemini-4-neon",
+     "effort": "xhigh"
+    }
+   },
+   "reads_all": ["ref_a", "ref_c"],
+   "tie_breaker": ["ref_b"],
+   "trigger_fields": ["about_city", "category", "tone"],
+   "audit": {
+    "rate": 0.1,
+    "min_reads_per_group": 50,
+    "seed": "och-v3-panel-audit-2026-12-13"
+   },
+   "words": 1000,
+   "labels": "the codebook's 13, cut to the site's 11 before the majority"
+  }
+ },
+ "sample": {
+  "seed": "och-v3-jev-check-2026-12-14",
+  "items_per_group": 150,
+  "draws_per_group": 1000,
+  "exclude_arms": ["A", "B", "C", "D"],
+  "order_sha256": "338718e66415ee8e25d7dd2fb7db9c8d04b242aed46d428886f0bd7dc9c25663",
+  "drawn_utc": "2026-12-14T14:04:23Z",
+  "groups": {
+   "beijing|eng": {
+    "city": "beijing",
+    "lang_group": "eng",
+    "pool_items": 10758,
+    "used_before": 631,
+    "eligible_items": 10127,
+    "outlets": 6,
+    "months": 83,
+    "outlet_months": 256,
+    "outlet_months_with_no_eligible_item": 12,
+    "plain_sample_effective_share": 0.2104,
+    "void_draws_in_line": 30,
+    "different_articles_in_line": 831,
+    "label_mix": {
+     "safety": 0.016495,
+     "economy": 0.215464,
+     "housing": 0.003093,
+     "transport": 0.040206,
+     "environment": 0.059794,
+     "health": 0.097938,
+     "education": 0.051546,
+     "cost_of_living": 0.003093,
+     "governance": 0.223711,
+     "other_civic": 0.034021,
+     "not_civic": 0.254639
+    }
+   },
+   "beijing|zho": {
+    "city": "beijing",
+    "lang_group": "zho",
+    "pool_items": 67467,
+    "used_before": 2449,
+    "eligible_items": 65018,
+    "outlets": 14,
+    "months": 83,
+    "outlet_months": 1097,
+    "outlet_months_with_no_eligible_item": 4,
+    "plain_sample_effective_share": 0.4527,
+    "void_draws_in_line": 2,
+    "different_articles_in_line": 979,
+    "label_mix": {
+     "safety": 0.048096,
+     "economy": 0.174349,
+     "housing": 0.01503,
+     "transport": 0.046092,
+     "environment": 0.086172,
+     "health": 0.157315,
+     "education": 0.098196,
+     "cost_of_living": 0.011022,
+     "governance": 0.190381,
+     "other_civic": 0.028056,
+     "not_civic": 0.145291
+    }
+   },
+   "ciudad-juarez|spa": {
+    "city": "ciudad-juarez",
+    "lang_group": "spa",
+    "pool_items": 32643,
+    "used_before": 2681,
+    "eligible_items": 29962,
+    "outlets": 6,
+    "months": 83,
+    "outlet_months": 403,
+    "outlet_months_with_no_eligible_item": 0,
+    "plain_sample_effective_share": 0.574,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 977,
+    "label_mix": {
+     "safety": 0.176,
+     "economy": 0.048,
+     "housing": 0.018,
+     "transport": 0.06,
+     "environment": 0.111,
+     "health": 0.137,
+     "education": 0.042,
+     "cost_of_living": 0.008,
+     "governance": 0.2,
+     "other_civic": 0.017,
+     "not_civic": 0.183
+    }
+   },
+   "hong-kong|eng": {
+    "city": "hong-kong",
+    "lang_group": "eng",
+    "pool_items": 10902,
+    "used_before": 678,
+    "eligible_items": 10224,
+    "outlets": 9,
+    "months": 83,
+    "outlet_months": 246,
+    "outlet_months_with_no_eligible_item": 14,
+    "plain_sample_effective_share": 0.1712,
+    "void_draws_in_line": 54,
+    "different_articles_in_line": 804,
+    "label_mix": {
+     "safety": 0.087738,
+     "economy": 0.123679,
+     "housing": 0.01797,
+     "transport": 0.049683,
+     "environment": 0.047569,
+     "health": 0.131078,
+     "education": 0.042283,
+     "cost_of_living": 0.005285,
+     "governance": 0.189218,
+     "other_civic": 0.036998,
+     "not_civic": 0.268499
+    }
+   },
+   "hong-kong|zho": {
+    "city": "hong-kong",
+    "lang_group": "zho",
+    "pool_items": 53312,
+    "used_before": 2409,
+    "eligible_items": 50903,
+    "outlets": 13,
+    "months": 83,
+    "outlet_months": 951,
+    "outlet_months_with_no_eligible_item": 1,
+    "plain_sample_effective_share": 0.4299,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 974,
+    "label_mix": {
+     "safety": 0.053,
+     "economy": 0.182,
+     "housing": 0.036,
+     "transport": 0.035,
+     "environment": 0.057,
+     "health": 0.18,
+     "education": 0.034,
+     "cost_of_living": 0.014,
+     "governance": 0.171,
+     "other_civic": 0.015,
+     "not_civic": 0.223
+    }
+   },
+   "london|eng": {
+    "city": "london",
+    "lang_group": "eng",
+    "pool_items": 36301,
+    "used_before": 2676,
+    "eligible_items": 33625,
+    "outlets": 12,
+    "months": 83,
+    "outlet_months": 800,
+    "outlet_months_with_no_eligible_item": 0,
+    "plain_sample_effective_share": 0.5014,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 970,
+    "label_mix": {
+     "safety": 0.164,
+     "economy": 0.059,
+     "housing": 0.025,
+     "transport": 0.061,
+     "environment": 0.034,
+     "health": 0.085,
+     "education": 0.02,
+     "cost_of_living": 0.003,
+     "governance": 0.108,
+     "other_civic": 0.043,
+     "not_civic": 0.398
+    }
+   },
+   "lviv|ukr": {
+    "city": "lviv",
+    "lang_group": "ukr",
+    "pool_items": 70383,
+    "used_before": 2799,
+    "eligible_items": 67584,
+    "outlets": 6,
+    "months": 83,
+    "outlet_months": 452,
+    "outlet_months_with_no_eligible_item": 0,
+    "plain_sample_effective_share": 0.2776,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 984,
+    "label_mix": {
+     "safety": 0.127,
+     "economy": 0.042,
+     "housing": 0.021,
+     "transport": 0.114,
+     "environment": 0.055,
+     "health": 0.154,
+     "education": 0.032,
+     "cost_of_living": 0.019,
+     "governance": 0.166,
+     "other_civic": 0.05,
+     "not_civic": 0.22
+    }
+   },
+   "new-york|eng": {
+    "city": "new-york",
+    "lang_group": "eng",
+    "pool_items": 42284,
+    "used_before": 2798,
+    "eligible_items": 39486,
+    "outlets": 11,
+    "months": 83,
+    "outlet_months": 699,
+    "outlet_months_with_no_eligible_item": 2,
+    "plain_sample_effective_share": 0.3759,
+    "void_draws_in_line": 3,
+    "different_articles_in_line": 960,
+    "label_mix": {
+     "safety": 0.138415,
+     "economy": 0.060181,
+     "housing": 0.057172,
+     "transport": 0.071214,
+     "environment": 0.056169,
+     "health": 0.08325,
+     "education": 0.039117,
+     "cost_of_living": 0.007021,
+     "governance": 0.214644,
+     "other_civic": 0.036108,
+     "not_civic": 0.23671
+    }
+   },
+   "saint-petersburg|rus": {
+    "city": "saint-petersburg",
+    "lang_group": "rus",
+    "pool_items": 52492,
+    "used_before": 2794,
+    "eligible_items": 49698,
+    "outlets": 7,
+    "months": 83,
+    "outlet_months": 539,
+    "outlet_months_with_no_eligible_item": 0,
+    "plain_sample_effective_share": 0.8777,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 987,
+    "label_mix": {
+     "safety": 0.111,
+     "economy": 0.103,
+     "housing": 0.026,
+     "transport": 0.117,
+     "environment": 0.105,
+     "health": 0.104,
+     "education": 0.037,
+     "cost_of_living": 0.016,
+     "governance": 0.098,
+     "other_civic": 0.023,
+     "not_civic": 0.26
+    }
+   },
+   "sao-paulo|por": {
+    "city": "sao-paulo",
+    "lang_group": "por",
+    "pool_items": 66591,
+    "used_before": 2800,
+    "eligible_items": 63791,
+    "outlets": 15,
+    "months": 83,
+    "outlet_months": 1036,
+    "outlet_months_with_no_eligible_item": 0,
+    "plain_sample_effective_share": 0.4865,
+    "void_draws_in_line": 0,
+    "different_articles_in_line": 984,
+    "label_mix": {
+     "safety": 0.093,
+     "economy": 0.069,
+     "housing": 0.011,
+     "transport": 0.034,
+     "environment": 0.056,
+     "health": 0.112,
+     "education": 0.014,
+     "cost_of_living": 0.008,
+     "governance": 0.224,
+     "other_civic": 0.03,
+     "not_civic": 0.349
+    }
+   },
+   "tokyo|eng": {
+    "city": "tokyo",
+    "lang_group": "eng",
+    "pool_items": 9059,
+    "used_before": 556,
+    "eligible_items": 8503,
+    "outlets": 7,
+    "months": 83,
+    "outlet_months": 398,
+    "outlet_months_with_no_eligible_item": 5,
+    "plain_sample_effective_share": 0.2828,
+    "void_draws_in_line": 7,
+    "different_articles_in_line": 849,
+    "label_mix": {
+     "safety": 0.057402,
+     "economy": 0.178248,
+     "housing": 0.001007,
+     "transport": 0.030211,
+     "environment": 0.082578,
+     "health": 0.135952,
+     "education": 0.036254,
+     "cost_of_living": 0.009063,
+     "governance": 0.237664,
+     "other_civic": 0.021148,
+     "not_civic": 0.210473
+    }
+   },
+   "tokyo|jpn": {
+    "city": "tokyo",
+    "lang_group": "jpn",
+    "pool_items": 69329,
+    "used_before": 2533,
+    "eligible_items": 66796,
+    "outlets": 15,
+    "months": 83,
+    "outlet_months": 1128,
+    "outlet_months_with_no_eligible_item": 8,
+    "plain_sample_effective_share": 0.6652,
+    "void_draws_in_line": 9,
+    "different_articles_in_line": 978,
+    "label_mix": {
+     "safety": 0.062563,
+     "economy": 0.12109,
+     "housing": 0.002018,
+     "transport": 0.035318,
+     "environment": 0.055499,
+     "health": 0.10999,
+     "education": 0.09889,
+     "cost_of_living": 0.007064,
+     "governance": 0.171544,
+     "other_civic": 0.023209,
+     "not_civic": 0.312815
+    }
+   },
+   "tunis|eng": {
+    "city": "tunis",
+    "lang_group": "eng",
+    "pool_items": 8246,
+    "used_before": 614,
+    "eligible_items": 7632,
+    "outlets": 7,
+    "months": 83,
+    "outlet_months": 103,
+    "outlet_months_with_no_eligible_item": 14,
+    "plain_sample_effective_share": 0.3523,
+    "void_draws_in_line": 81,
+    "different_articles_in_line": 810,
+    "label_mix": {
+     "safety": 0.048966,
+     "economy": 0.191513,
+     "housing": 0.003264,
+     "transport": 0.016322,
+     "environment": 0.070729,
+     "health": 0.159956,
+     "education": 0.031556,
+     "cost_of_living": 0.006529,
+     "governance": 0.354733,
+     "other_civic": 0.015234,
+     "not_civic": 0.101197
+    }
+   },
+   "tunis|fra": {
+    "city": "tunis",
+    "lang_group": "fra",
+    "pool_items": 39381,
+    "used_before": 2349,
+    "eligible_items": 37032,
+    "outlets": 8,
+    "months": 83,
+    "outlet_months": 500,
+    "outlet_months_with_no_eligible_item": 2,
+    "plain_sample_effective_share": 0.4349,
+    "void_draws_in_line": 1,
+    "different_articles_in_line": 971,
+    "label_mix": {
+     "safety": 0.043043,
+     "economy": 0.118118,
+     "housing": 0.005005,
+     "transport": 0.033033,
+     "environment": 0.043043,
+     "health": 0.077077,
+     "education": 0.032032,
+     "cost_of_living": 0.015015,
+     "governance": 0.283283,
+     "other_civic": 0.032032,
+     "not_civic": 0.318318
+    }
+   }
+  },
+  "asked_again": {
+   "saint-petersburg|rus": {
+    "first_ask": {
+     "articles_in_line": 987,
+     "asked_for": 914,
+     "readable": 0,
+     "not_readable_by_reason": {
+      "no_page_row": 73,
+      "not_readable": 872,
+      "robots_rules_unreadable": 42
+     }
+    }
+   },
+   "tunis|eng": {
+    "first_ask": {
+     "articles_in_line": 810,
+     "asked_for": 716,
+     "readable": 3,
+     "not_readable_by_reason": {
+      "no_page_row": 94,
+      "not_readable": 650,
+      "robots_rules_unreadable": 63
+     }
+    }
+   }
+  }
+ },
+ "power": {
+  "sims": 4000,
+  "seed": "och-v3-jev-check-power-2026-12-14",
+  "rows": [
+   {"items_per_group": 150, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 1.49, "group_passes_lowest": 0.096, "group_passes_median": 0.225, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.7, "check_passes": 0.006, "mean_cities_passing": 3.92, "group_passes_lowest": 0.32, "group_passes_median": 0.495, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.75, "check_passes": 0.361, "mean_cities_passing": 6.91, "group_passes_lowest": 0.619, "group_passes_median": 0.766, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.8, "check_passes": 0.927, "mean_cities_passing": 9.0, "group_passes_lowest": 0.863, "group_passes_median": 0.927, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.85, "check_passes": 0.999, "mean_cities_passing": 9.81, "group_passes_lowest": 0.969, "group_passes_median": 0.988, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 150, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 9.99, "group_passes_lowest": 0.997, "group_passes_median": 0.999, "mean_issues_judged_per_group": 4.26},
+   {"items_per_group": 300, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 0.83, "group_passes_lowest": 0.062, "group_passes_median": 0.133, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.7, "check_passes": 0.002, "mean_cities_passing": 3.49, "group_passes_lowest": 0.329, "group_passes_median": 0.45, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.75, "check_passes": 0.408, "mean_cities_passing": 7.1, "group_passes_lowest": 0.675, "group_passes_median": 0.787, "mean_issues_judged_per_group": 6.37},
+   {"items_per_group": 300, "true_kappa": 0.8, "check_passes": 0.96, "mean_cities_passing": 9.19, "group_passes_lowest": 0.914, "group_passes_median": 0.943, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.85, "check_passes": 1.0, "mean_cities_passing": 9.88, "group_passes_lowest": 0.986, "group_passes_median": 0.992, "mean_issues_judged_per_group": 6.36},
+   {"items_per_group": 300, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 9.99, "group_passes_lowest": 0.999, "group_passes_median": 1.0, "mean_issues_judged_per_group": 6.36}
+  ],
+  "with_groups_set_aside": {
+   "groups": ["tunis|eng"],
+   "cities_that_cannot_pass": ["tunis"],
+   "cities_left": 9,
+   "min_cities": 8,
+   "rows": [
+    {"items_per_group": 150, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 1.37},
+    {"items_per_group": 150, "true_kappa": 0.7, "check_passes": 0.002, "mean_cities_passing": 3.54},
+    {"items_per_group": 150, "true_kappa": 0.75, "check_passes": 0.17, "mean_cities_passing": 6.2},
+    {"items_per_group": 150, "true_kappa": 0.8, "check_passes": 0.775, "mean_cities_passing": 8.1},
+    {"items_per_group": 150, "true_kappa": 0.85, "check_passes": 0.987, "mean_cities_passing": 8.82},
+    {"items_per_group": 150, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 8.99},
+    {"items_per_group": 300, "true_kappa": 0.65, "check_passes": 0.0, "mean_cities_passing": 0.8},
+    {"items_per_group": 300, "true_kappa": 0.7, "check_passes": 0.001, "mean_cities_passing": 3.23},
+    {"items_per_group": 300, "true_kappa": 0.75, "check_passes": 0.219, "mean_cities_passing": 6.45},
+    {"items_per_group": 300, "true_kappa": 0.8, "check_passes": 0.85, "mean_cities_passing": 8.3},
+    {"items_per_group": 300, "true_kappa": 0.85, "check_passes": 0.994, "mean_cities_passing": 8.9},
+    {"items_per_group": 300, "true_kappa": 0.9, "check_passes": 1.0, "mean_cities_passing": 8.99}
+   ]
+  }
+ },
+ "frozen": {
+  "sample_sha256": "8845f10a48f53e3128634a9f05bd1cea8546a12f86758abe7e7b57ae8f34d14b",
+  "frozen_utc": "2026-12-14T16:19:48Z",
+  "articles": 1950,
+  "draws": 1978,
+  "groups": {
+   "beijing|eng": {
+    "articles": 150,
+    "draws_used": 202,
+    "void_draws": 9,
+    "unreadable_draws": {
+     "not_readable": 35,
+     "robots_disallowed": 3
+    },
+    "unreadable_articles": 36,
+    "readable_draws": 155,
+    "repeat_draws": 5,
+    "kish_n": 145.6,
+    "read_live": 121,
+    "read_from_archive": 29,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 4,
+    "mean_words_jev_reads": 273.9,
+    "mean_words_panel_reads": 522.2,
+    "unreadable_shift": {
+     "tvd": 0.0503,
+     "largest_move": -0.0222,
+     "label": "health",
+     "within_lines": true
+    }
+   },
+   "beijing|zho": {
+    "articles": 150,
+    "draws_used": 205,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 13,
+     "robots_disallowed": 42
+    },
+    "unreadable_articles": 55,
+    "readable_draws": 150,
+    "repeat_draws": 0,
+    "kish_n": 150.0,
+    "read_live": 136,
+    "read_from_archive": 14,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 12,
+    "mean_words_jev_reads": 749.1,
+    "mean_words_panel_reads": 750.0,
+    "unreadable_shift": {
+     "tvd": 0.0593,
+     "largest_move": 0.0254,
+     "label": "governance",
+     "within_lines": true
+    }
+   },
+   "ciudad-juarez|spa": {
+    "articles": 150,
+    "draws_used": 234,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 36,
+     "robots_disallowed": 47
+    },
+    "unreadable_articles": 82,
+    "readable_draws": 151,
+    "repeat_draws": 1,
+    "kish_n": 149.0,
+    "read_live": 130,
+    "read_from_archive": 20,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 5,
+    "mean_words_jev_reads": 258.6,
+    "mean_words_panel_reads": 370.1,
+    "unreadable_shift": {
+     "tvd": 0.0635,
+     "largest_move": -0.0314,
+     "label": "not_civic",
+     "within_lines": true
+    }
+   },
+   "hong-kong|eng": {
+    "articles": 150,
+    "draws_used": 180,
+    "void_draws": 9,
+    "unreadable_draws": {
+     "not_readable": 11
+    },
+    "unreadable_articles": 10,
+    "readable_draws": 160,
+    "repeat_draws": 10,
+    "kish_n": 137.6,
+    "read_live": 145,
+    "read_from_archive": 5,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 5,
+    "mean_words_jev_reads": 154.8,
+    "mean_words_panel_reads": 228.7,
+    "unreadable_shift": {
+     "tvd": 0.0261,
+     "largest_move": -0.0158,
+     "label": "health",
+     "within_lines": true
+    }
+   },
+   "hong-kong|zho": {
+    "articles": 150,
+    "draws_used": 258,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 99,
+     "robots_disallowed": 8
+    },
+    "unreadable_articles": 107,
+    "readable_draws": 151,
+    "repeat_draws": 1,
+    "kish_n": 149.0,
+    "read_live": 94,
+    "read_from_archive": 56,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 12,
+    "mean_words_jev_reads": 525.6,
+    "mean_words_panel_reads": 527.4,
+    "unreadable_shift": {
+     "tvd": 0.0695,
+     "largest_move": -0.0326,
+     "label": "economy",
+     "within_lines": true
+    }
+   },
+   "london|eng": {
+    "articles": 150,
+    "draws_used": 180,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 15,
+     "robots_disallowed": 14
+    },
+    "unreadable_articles": 29,
+    "readable_draws": 151,
+    "repeat_draws": 1,
+    "kish_n": 149.0,
+    "read_live": 147,
+    "read_from_archive": 3,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 10,
+    "mean_words_jev_reads": 287.7,
+    "mean_words_panel_reads": 630.8,
+    "unreadable_shift": {
+     "tvd": 0.0411,
+     "largest_move": -0.0175,
+     "label": "safety",
+     "within_lines": true
+    }
+   },
+   "lviv|ukr": {
+    "articles": 150,
+    "draws_used": 167,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 17
+    },
+    "unreadable_articles": 17,
+    "readable_draws": 150,
+    "repeat_draws": 0,
+    "kish_n": 150.0,
+    "read_live": 131,
+    "read_from_archive": 19,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 6,
+    "mean_words_jev_reads": 207.6,
+    "mean_words_panel_reads": 261.0,
+    "unreadable_shift": {
+     "tvd": 0.0246,
+     "largest_move": -0.0117,
+     "label": "governance",
+     "within_lines": true
+    }
+   },
+   "new-york|eng": {
+    "articles": 150,
+    "draws_used": 190,
+    "void_draws": 3,
+    "unreadable_draws": {
+     "not_readable": 33,
+     "robots_disallowed": 1
+    },
+    "unreadable_articles": 34,
+    "readable_draws": 153,
+    "repeat_draws": 3,
+    "kish_n": 147.2,
+    "read_live": 101,
+    "read_from_archive": 49,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 11,
+    "mean_words_jev_reads": 262.3,
+    "mean_words_panel_reads": 625.4,
+    "unreadable_shift": {
+     "tvd": 0.0398,
+     "largest_move": -0.019,
+     "label": "transport",
+     "within_lines": true
+    }
+   },
+   "saint-petersburg|rus": {
+    "articles": 150,
+    "draws_used": 202,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 52
+    },
+    "unreadable_articles": 52,
+    "readable_draws": 150,
+    "repeat_draws": 0,
+    "kish_n": 150.0,
+    "read_live": 150,
+    "read_from_archive": 0,
+    "read_on_second_ask": 150,
+    "outlets_in_sample": 6,
+    "mean_words_jev_reads": 162.2,
+    "mean_words_panel_reads": 209.6,
+    "unreadable_shift": {
+     "tvd": 0.0484,
+     "largest_move": -0.0218,
+     "label": "health",
+     "within_lines": true
+    }
+   },
+   "sao-paulo|por": {
+    "articles": 150,
+    "draws_used": 162,
+    "void_draws": 0,
+    "unreadable_draws": {
+     "not_readable": 12
+    },
+    "unreadable_articles": 12,
+    "readable_draws": 150,
+    "repeat_draws": 0,
+    "kish_n": 150.0,
+    "read_live": 140,
+    "read_from_archive": 10,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 15,
+    "mean_words_jev_reads": 275.5,
+    "mean_words_panel_reads": 545.3,
+    "unreadable_shift": {
+     "tvd": 0.0254,
+     "largest_move": -0.0111,
+     "label": "safety",
+     "within_lines": true
+    }
+   },
+   "tokyo|eng": {
+    "articles": 150,
+    "draws_used": 192,
+    "void_draws": 2,
+    "unreadable_draws": {
+     "not_readable": 36,
+     "robots_disallowed": 1
+    },
+    "unreadable_articles": 36,
+    "readable_draws": 153,
+    "repeat_draws": 3,
+    "kish_n": 147.2,
+    "read_live": 112,
+    "read_from_archive": 38,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 6,
+    "mean_words_jev_reads": 190.0,
+    "mean_words_panel_reads": 317.6,
+    "unreadable_shift": {
+     "tvd": 0.0432,
+     "largest_move": 0.0206,
+     "label": "governance",
+     "within_lines": true
+    }
+   },
+   "tokyo|jpn": {
+    "articles": 150,
+    "draws_used": 218,
+    "void_draws": 2,
+    "unreadable_draws": {
+     "not_readable": 65
+    },
+    "unreadable_articles": 65,
+    "readable_draws": 151,
+    "repeat_draws": 1,
+    "kish_n": 149.0,
+    "read_live": 113,
+    "read_from_archive": 37,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 12,
+    "mean_words_jev_reads": 556.2,
+    "mean_words_panel_reads": 565.9,
+    "unreadable_shift": {
+     "tvd": 0.0668,
+     "largest_move": 0.0353,
+     "label": "governance",
+     "within_lines": true
+    }
+   },
+   "tunis|fra": {
+    "articles": 150,
+    "draws_used": 172,
+    "void_draws": 1,
+    "unreadable_draws": {
+     "not_readable": 18
+    },
+    "unreadable_articles": 17,
+    "readable_draws": 153,
+    "repeat_draws": 3,
+    "kish_n": 147.2,
+    "read_live": 130,
+    "read_from_archive": 20,
+    "read_on_second_ask": 0,
+    "outlets_in_sample": 7,
+    "mean_words_jev_reads": 257.4,
+    "mean_words_panel_reads": 468.2,
+    "unreadable_shift": {
+     "tvd": 0.0499,
+     "largest_move": 0.0289,
+     "label": "not_civic",
+     "within_lines": true
+    }
+   }
+  },
+  "set_aside": {
+   "tunis|eng": {
+    "different_articles_in_line": 810,
+    "readable_articles": 3,
+    "unreadable_articles": 807,
+    "unreadable_draws": {
+     "not_readable": 21,
+     "robots_rules_unreadable": 881
+    },
+    "void_draws": 81
+   }
+  }
+ },
+ "quote": {
+  "built_utc": "2026-12-14T16:24:42Z",
+  "sample_sha256": "8845f10a48f53e3128634a9f05bd1cea8546a12f86758abe7e7b57ae8f34d14b",
+  "articles": 1950,
+  "groups": 13,
+  "trial": {
+   "items": 20,
+   "left_out": 0,
+   "triggered": 5,
+   "mean_bytes_sent": 8167.1
+  },
+  "sample_mean_bytes_sent": 7994.0,
+  "models": {
+   "ref_a": {
+    "model": "claude-fable-5-2",
+    "effort": "high"
+   },
+   "ref_c": {
+    "model": "gpt-6.3-astra",
+    "effort": "high"
+   },
+   "ref_b": {
+    "model": "gemini-4-neon",
+    "effort": "xhigh"
+   }
+  },
+  "reads_all": ["ref_a", "ref_c"],
+  "tie_breaker": "ref_b",
+  "upper_level": 0.95,
+  "panel": {
+   "0.10": {
+    "ref_a": {
+     "requests": 1950,
+     "input_tokens": 5004449,
+     "output_tokens": 401992,
+     "standard_usd": 56.12,
+     "batch_usd": 28.06,
+     "standard_usd_upper": 60.5,
+     "batch_usd_upper": 30.25
+    },
+    "ref_c": {
+     "requests": 1950,
+     "input_tokens": 3295899,
+     "output_tokens": 103350,
+     "standard_usd": 30.5,
+     "batch_usd": 15.25,
+     "standard_usd_upper": 31.79,
+     "batch_usd_upper": 15.89
+    },
+    "ref_b": {
+     "requests": 650,
+     "input_tokens": 1168109,
+     "output_tokens": 7012980,
+     "standard_usd": 108.7,
+     "batch_usd": 54.35,
+     "standard_usd_upper": 135.55,
+     "batch_usd_upper": 67.78
+    },
+    "total": {
+     "standard_usd": 195.32,
+     "standard_usd_upper": 226.71,
+     "batch_usd": 97.66,
+     "batch_usd_upper": 113.35
+    },
+    "stage_one": {
+     "standard_usd": 86.62,
+     "standard_usd_upper": 91.92,
+     "batch_usd": 43.31,
+     "batch_usd_upper": 45.96
+    }
+   },
+   "0.25": {
+    "ref_a": {
+     "requests": 1950,
+     "input_tokens": 5004449,
+     "output_tokens": 401992,
+     "standard_usd": 56.12,
+     "batch_usd": 28.06,
+     "standard_usd_upper": 60.5,
+     "batch_usd_upper": 30.25
+    },
+    "ref_c": {
+     "requests": 1950,
+     "input_tokens": 3295899,
+     "output_tokens": 103350,
+     "standard_usd": 30.5,
+     "batch_usd": 15.25,
+     "standard_usd_upper": 31.79,
+     "batch_usd_upper": 15.89
+    },
+    "ref_b": {
+     "requests": 650,
+     "input_tokens": 1168109,
+     "output_tokens": 10818054,
+     "standard_usd": 165.78,
+     "batch_usd": 82.89,
+     "standard_usd_upper": 211.45,
+     "batch_usd_upper": 105.72
+    },
+    "total": {
+     "standard_usd": 252.39,
+     "standard_usd_upper": 299.9,
+     "batch_usd": 126.2,
+     "batch_usd_upper": 149.95
+    },
+    "stage_one": {
+     "standard_usd": 86.62,
+     "standard_usd_upper": 91.92,
+     "batch_usd": 43.31,
+     "batch_usd_upper": 45.96
+    }
+   },
+   "0.50": {
+    "ref_a": {
+     "requests": 1950,
+     "input_tokens": 5004449,
+     "output_tokens": 401992,
+     "standard_usd": 56.12,
+     "batch_usd": 28.06,
+     "standard_usd_upper": 60.5,
+     "batch_usd_upper": 30.25
+    },
+    "ref_c": {
+     "requests": 1950,
+     "input_tokens": 3295899,
+     "output_tokens": 103350,
+     "standard_usd": 30.5,
+     "batch_usd": 15.25,
+     "standard_usd_upper": 31.79,
+     "batch_usd_upper": 15.89
+    },
+    "ref_b": {
+     "requests": 1079,
+     "input_tokens": 1939061,
+     "output_tokens": 19929991,
+     "standard_usd": 304.77,
+     "batch_usd": 152.38,
+     "standard_usd_upper": 393.16,
+     "batch_usd_upper": 196.58
+    },
+    "total": {
+     "standard_usd": 391.38,
+     "standard_usd_upper": 481.86,
+     "batch_usd": 195.69,
+     "batch_usd_upper": 240.93
+    },
+    "stage_one": {
+     "standard_usd": 86.62,
+     "standard_usd_upper": 91.92,
+     "batch_usd": 43.31,
+     "batch_usd_upper": 45.96
+    }
+   }
+  },
+  "if_cache_writes_are_billed": {
+   "ref_c": {
+    "standard_usd": 37.09,
+    "batch_usd": 18.55
+   }
+  },
+  "jev": {
+   "role": "jev",
+   "model": "jev-1.14.0",
+   "requests": 1950,
+   "bytes_sent": 19322499,
+   "tokens_per_byte_in_tuning": 0.2448,
+   "tuning_answers_measured": 3687,
+   "input_tokens": 4730811,
+   "usd": 0.1987,
+   "usd_if_every_byte_were_a_token": 0.8115
+  }
+ }
+}
+

@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "fresno",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -28,17 +28,17 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.287356,
+   "p": 0.291854,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2021-01", "end": "2021-07", "months": 7, "periods": 7, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.049686, "mean_attention_change_sd": -2.252274, "size": 1.217656, "score": 8.523592, "p": 0.287356}
+    {"start": "2021-01", "end": "2021-07", "months": 7, "periods": 7, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.049686, "mean_attention_change_sd": -2.252274, "size": 1.185688, "score": 8.299818, "p": 0.291854}
    ]
   },
   {"issue": "economy", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
-  {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
+  {"issue": "housing", "voice": "search", "published": false, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {
    "issue": "transport",
    "voice": "search",
@@ -46,31 +46,16 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.692654,
+   "p": 0.688656,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.586841, "mean_attention_change_sd": 0.584904, "size": 0.584904, "score": 7.01885, "p": 0.692654}
+    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.586841, "mean_attention_change_sd": 0.584904, "size": 0.584904, "score": 7.01885, "p": 0.688656}
    ]
   },
-  {
-   "issue": "environment",
-   "voice": "search",
-   "published": true,
-   "tested": true,
-   "why_not": null,
-   "forms": ["share", "index"],
-   "p": 0.906547,
-   "p_adjusted": 1.0,
-   "flagged": false,
-   "draws": 2000,
-   "runs_found": 1,
-   "runs": [
-    {"start": "2006-01", "end": "2006-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.190101, "mean_attention_change_sd": -1.316943, "size": 0.540272, "score": 6.483261, "p": 0.906547}
-   ]
-  },
+  {"issue": "environment", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {"issue": "health", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []}
  ],
  "gaps": [],

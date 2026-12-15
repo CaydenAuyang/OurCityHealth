@@ -34,14 +34,17 @@ function prefetch(href: string): void {
 /* ---------- Page turn: the browser's own, drawn in styles/shell.css. Here: fetch ahead, and the sound ---------- */
 function pageTurns(): void {
   const local = (a: HTMLAnchorElement | null): a is HTMLAnchorElement => Boolean(a && a.origin === location.origin && a.pathname !== location.pathname && !/\.\w+$/.test(a.pathname));
-  document.addEventListener(
-    'pointerenter',
-    (e) => {
-      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
-      if (local(a)) prefetch(a.href);
-    },
-    true,
-  );
+  const ahead = (e: Event): void => {
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (local(a)) prefetch(a.href);
+  };
+  // A page is fetched ahead when the pointer comes to its link, not when the link comes to the
+  // pointer. The browser reports a link "entered" either way, and on the front door the Earth's
+  // own turn carries the city's label under a mouse that is lying still: that fetched one city's
+  // page after another with nobody asking. So a mouse fetches ahead when it moves on a link (a
+  // link that slides under it sends no move), and a finger or a pen when it comes down on one.
+  document.addEventListener('pointerenter', (e) => (e as PointerEvent).pointerType !== 'mouse' && ahead(e), true);
+  document.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && ahead(e), { capture: true, passive: true });
   document.addEventListener('focusin', (e) => {
     const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
     if (local(a)) prefetch(a.href);

@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "budapest",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -30,14 +30,14 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.242879,
+   "p": 0.241879,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 2,
    "runs": [
-    {"start": "2008-01", "end": "2008-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.003175, "mean_attention_change_sd": 1.240104, "size": 1.003175, "score": 12.038094, "p": 0.416792},
-    {"start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.75873, "mean_attention_change_sd": 1.218967, "size": 1.218967, "score": 14.6276, "p": 0.242879}
+    {"start": "2008-01", "end": "2008-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.003175, "mean_attention_change_sd": 1.240104, "size": 1.003175, "score": 12.038094, "p": 0.414793},
+    {"start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.75873, "mean_attention_change_sd": 1.218967, "size": 1.218967, "score": 14.6276, "p": 0.241879}
    ]
   },
   {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}

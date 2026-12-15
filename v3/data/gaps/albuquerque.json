@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "albuquerque",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -28,20 +28,35 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.685657,
+   "p": 0.721139,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2022-12", "end": "2023-08", "months": 9, "periods": 9, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.751019, "mean_attention_change_sd": 0.930375, "size": 0.507883, "score": 4.57095, "p": 0.685657}
+    {"start": "2022-12", "end": "2023-06", "months": 7, "periods": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.785094, "mean_attention_change_sd": 1.042399, "size": 0.59056, "score": 4.133921, "p": 0.721139}
    ]
   },
   {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "transport", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {"issue": "housing", "voice": "search", "published": false, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {
+   "issue": "transport",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.266367,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2007-01", "end": "2008-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.32852, "mean_attention_change_sd": -1.24197, "size": 0.712406, "score": 17.097734, "p": 0.266367}
+   ]
+  },
+  {"issue": "environment", "voice": "search", "published": false, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {"issue": "health", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []}
  ],
  "gaps": [],
  "observations": [

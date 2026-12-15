@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { site } from '../src/config/site';
 import { stavesElsewhere } from '../src/lib/words';
 
 // The design review of the search build (2026-12-13, art-direction/search-pages/REVIEW.md): each
@@ -113,7 +114,7 @@ test('no page says too few people searched: the hidden sets state the rule that 
       const res = await request.get(`/${c.id}/${issue}/`);
       if (res.status() !== 200) continue;
       const t = text(await res.text());
-      const rule = t.includes('read zero in more than one month in ten over the whole Google Trends record');
+      const rule = t.includes('read zero in more than one month in ten, counted from the month Google’s data for this area starts');
       if (/Searches about [^.]* are not shown|Search Not shown/.test(t)) expect(rule, `${c.id}/${issue}`).toBe(true);
       stated += Number(rule);
     }
@@ -340,6 +341,131 @@ test.describe('rescore of the launch fixes', () => {
       const page = text(await res.text());
       expect(page, c.id).not.toContain('No search figures for this city yet');
       expect(page, c.id).toMatch(/Search Not shown\./);
+    }
+  });
+});
+
+// Cayden, 2026-12-14 (DECISIONS.md, "The search line starts where Google's data for the area
+// starts"): the city page, the methods page and the limits page say where a search line starts.
+test.describe('a search line starts where Google\'s data for the area starts', () => {
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const words = (month: string) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
+  const shown = CITIES.filter((c) => voice('search', c.id)?.published);
+
+  // Break pass, 2026-12-14. The score on a page begins in January 2015 (site.scoreWindowStart), or
+  // later where a city has attention only. The first build said "The search line starts in June
+  // 2004" on a page whose line starts with the score in 2015, and on pages whose first share comes
+  // years after the start month because the reference set read zero. A page says the line starts
+  // in a month only when the line on that page does. Otherwise it says where Google's data starts.
+  const scoreStart = site.scoreWindowStart;
+  /** The first month a published term set has a share: where the monthly line can begin. */
+  type SearchFile = { months: string[]; method: { start: { month: string } }; categories: Record<string, { published: boolean; share: (number | null)[] }> };
+  const firstShare = (s: SearchFile, issue?: string) => {
+    const sets = Object.entries(s.categories).filter(([id, c]) => c.published && (!issue || id === issue));
+    const at = Math.min(...sets.map(([, c]) => c.share.findIndex((v) => v !== null)).filter((i) => i >= 0));
+    return s.months[at];
+  };
+  const lineStartsThere = (s: SearchFile, issue?: string) => s.method.start.month >= scoreStart && firstShare(s, issue) === s.method.start.month;
+
+  test('every city page with a search line names the month Google\'s data starts, and says the line starts there only where it does', async ({ request }) => {
+    expect(shown.length).toBeGreaterThan(50);
+    const late = shown.filter((c) => voice('search', c.id).method.start.months_left_out > 0);
+    expect(late.length).toBeGreaterThan(0);
+    let line = 0;
+    let before = 0;
+    for (const c of shown) {
+      const s = voice('search', c.id);
+      const month = words(s.method.start.month);
+      // The file begins at its start month: no month before it is on the page's line.
+      expect(s.months[0], c.id).toBe(s.method.start.month);
+      const res = await request.get(`/${c.id}/`);
+      if (!res.ok()) continue;
+      const html = await res.text();
+      const t = text(html);
+      expect(html, c.id).toContain(`data-trace="search/${c.id}.json#/method/start/month"`);
+      if (lineStartsThere(s)) {
+        expect(t, c.id).toContain(`The search line starts in ${month} , where Google’s data for this area starts.`);
+        line++;
+      } else {
+        // The line on this page does not start in that month, so the page does not say it does.
+        expect(t, c.id).not.toContain('The search line starts in');
+        expect(t, c.id).toContain(`Google’s data for this area starts in ${month}`);
+        if (s.method.start.month < scoreStart) {
+          expect(t, c.id).toContain(`Google’s data for this area starts in ${month} , before the score begins.`);
+          before++;
+        }
+      }
+    }
+    // Both kinds of page exist in the data: a line that starts late, and data older than the score.
+    expect(line).toBeGreaterThan(0);
+    expect(before).toBeGreaterThan(50);
+  });
+
+  test('an issue page that draws a search line says where Google\'s data starts, and one that draws none does not', async ({ request }) => {
+    let said = 0;
+    let line = 0;
+    let silent = 0;
+    // The cities whose line starts late first, so both sentences are read.
+    const order = [...shown.filter((c) => lineStartsThere(voice('search', c.id))), ...shown].slice(0, 40);
+    for (const c of order) {
+      const s = voice('search', c.id);
+      const month = words(s.method.start.month);
+      for (const i of ISSUES) {
+        const res = await request.get(`/${c.id}/${i.id}/`);
+        if (!res.ok()) continue;
+        const t = text(await res.text());
+        if (!drawn('search', c.id, i.id)) {
+          expect(t, `${c.id}/${i.id}`).not.toContain('where Google’s data for this area starts.');
+          expect(t, `${c.id}/${i.id}`).not.toContain('Google’s data for this area starts in');
+          silent++;
+        } else if (lineStartsThere(s, i.id)) {
+          expect(t, `${c.id}/${i.id}`).toContain(`The line starts in ${month} , where Google’s data for this area starts.`);
+          line++;
+          said++;
+        } else {
+          expect(t, `${c.id}/${i.id}`).not.toContain('The line starts in');
+          expect(t, `${c.id}/${i.id}`).toContain(`Google’s data for this area starts in ${month}`);
+          if (s.method.start.month < scoreStart) expect(t, `${c.id}/${i.id}`).toContain(`Google’s data for this area starts in ${month} , before the score begins.`);
+          said++;
+        }
+      }
+    }
+    expect(said).toBeGreaterThan(50);
+    expect(line).toBeGreaterThan(0);
+    expect(silent).toBeGreaterThan(0);
+  });
+
+  test('the methods, technical and limits pages state the rule, with the months a city needs from the data', async ({ page }) => {
+    const need = read('methods.json').gates.search.min_months_from_start;
+    await page.goto('/methods/');
+    const rule = page.locator('[data-search-start]');
+    await expect(rule).toContainText('A search line starts where Google’s data for the area starts');
+    await expect(rule).toContainText('The months before it are left out');
+    await expect(rule).toContainText(`at least ${need} months of search data`);
+    await expect(rule.locator('[data-trace*="min_months_from_start"]')).toHaveText(String(need));
+    await page.goto('/methods/technical/');
+    await expect(page.locator('tr', { hasText: 'Months of search data' })).toContainText(`at least ${need}`);
+    await page.goto('/limits/');
+    await expect(page.locator('[data-search-start]')).toContainText('A search line starts where Google’s data for the area starts');
+    // A city page names the month Google's data starts; on most the line itself starts with the score.
+    await expect(page.locator('[data-search-start]')).toContainText('Each city page says where Google’s data for its area starts.');
+  });
+
+  test('no page still says the zero months are counted over the whole Google Trends record', async ({ request }) => {
+    const status = read('status.json');
+    const paths = ['/methods/', '/methods/technical/', '/limits/', '/status/'];
+    for (const c of CITIES) {
+      const s = status.cities[c.id]?.search;
+      if (s && !s.published) paths.push(`/${c.id}/`);
+      const file = voice('search', c.id);
+      if (!file) continue;
+      for (const [issue, x] of Object.entries(file.categories as Record<string, { sparse: boolean }>)) if (x.sparse) paths.push(`/${c.id}/${issue}/`);
+    }
+    expect(paths.length).toBeGreaterThan(50);
+    for (const path of paths) {
+      const res = await request.get(path);
+      if (!res.ok()) continue;
+      expect(text(await res.text()), path).not.toContain('whole Google Trends record');
     }
   });
 });

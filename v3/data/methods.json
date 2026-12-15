@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "gates": {
   "official": {
    "frozen": true,
@@ -28,6 +28,8 @@
    "frozen": true,
    "area_scopes_that_match": ["city", "metro"],
    "max_zero_month_share": 0.1,
+   "start_month_rule": "first_month_with_any_reading",
+   "min_months_from_start": 60,
    "release_lag_months": 1
   },
   "alignment": {

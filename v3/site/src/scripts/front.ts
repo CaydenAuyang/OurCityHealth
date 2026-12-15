@@ -1,7 +1,8 @@
 // The front door: the night globe, the three lines that run from the key of voices to a city,
 // the drop of liquid under the pointer, finding a city by name, and the fall into a city's
-// light. One thing moves by itself, once: the lights coming on. Everything after that moves
-// because the visitor moved it (DESIGN.md section 20).
+// light. Two things move by themselves: the lights coming on, once, and after them the Earth,
+// which turns slowly until the visitor does anything and gives way at once (Cayden's exception
+// of 14 December 2026 to "nothing moves unless the visitor moves it"; DESIGN.md sections 19 and 20).
 import { sound } from './audio';
 import { Spring, afterPaint, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
@@ -92,6 +93,7 @@ const begin = (): void => {
   const hint = q<HTMLElement>('[data-earth-hint]');
   const fieldRow = q<HTMLElement>('.earth__in--find');
   const nearest = q<HTMLButtonElement>('[data-earth-nearest]');
+  const turnSwitch = q<HTMLButtonElement>('[data-earth-turn]');
   const status = q<HTMLElement>('[data-earth-status]');
   const ties = VOICES.map((v) => q<SVGPathElement>(`[data-tie="${v}"]`));
   const lineEls = VOICES.map((v) => q<HTMLElement>(`[data-earth-line="${v}"]`));
@@ -115,6 +117,10 @@ const begin = (): void => {
   let dragging = false;
   let flying = false;
   let visible = true;
+  /** At least half of the first screen is in the window. With only a strip of it left above the
+      story the Earth is still in view, and still drawn when the visitor turns it, but it does not
+      turn by itself: the whole globe would be drawn every frame for an inch of it. */
+  let ample = true;
   let touched = false;
   // Set once the place list is in. Until then no frame is asked for.
   let armed = false;
@@ -137,6 +143,63 @@ const begin = (): void => {
   const ask = (place: Place | undefined): void => {
     asked = place;
     rested = place ? { x: pointer.x, y: pointer.y } : undefined;
+  };
+
+  /* ---------- The turn: left alone, the Earth turns slowly by itself ----------
+     It turns as the Earth does under a fixed sun: the ground goes from west to east, so the view
+     moves west. It gives way at once to a press, a tap, a key, a typed letter, focus on the
+     globe or a pointer on a light, and starts again, gently, about six seconds after the last of
+     them. It never runs with reduced motion, without WebGL, for the still picture's own
+     screenshot, in print, in a hidden tab or with the globe scrolled out of view, and the
+     visitor can stop it for the rest of the visit (the button that ends the instruction). */
+  /** Degrees of longitude a second at full speed: one turn of the Earth in five minutes. Cayden
+      asked for about four to start from; at four the city the page opens on had left the picture
+      twelve seconds after the lights came on (the sphere is larger than the window, so a degree is
+      many pixels), and five gives it and each city after it a quarter longer under its label. A
+      test can set its own (window.ochTurn, before the page loads; 0 holds the Earth still). */
+  const rate = (window as unknown as { ochTurn?: unknown }).ochTurn;
+  const TURN = typeof rate === 'number' && rate >= 0 && rate <= 90 ? rate : 360 / 300;
+  /** How long it waits after the visitor's last act, how long it takes to come up to speed, and
+      how long the opening view is held once the lights are on. */
+  const TURN_WAIT = 6000;
+  const TURN_EASE = 3;
+  const TURN_OPEN = 1200;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const paper = matchMedia('print');
+  /** The lights are on. Before that the Earth keeps the view it opened on. */
+  let lit = false;
+  /** The visitor's own stop. Kept for the visit only: nothing is stored. */
+  let halted = false;
+  let printing = false;
+  /** Seconds the turn has run since it last set off, and the moment before which it may not. */
+  let spinT = 0;
+  let heldUntil = 0;
+  let turnTimer = 0;
+  /** The pointer has moved since the last frame, and whether it lies on the "nearest city" button. */
+  let stirred = false;
+  let onWay = false;
+  /** Something held the turn in the last frame. The six seconds run from when the last hold ends. */
+  let wasHeld = false;
+  /** The frame's own time when the turn last moved the Earth, or 0 while it is not turning. */
+  let turnAt = 0;
+  const holdTurn = (): void => {
+    spinT = 0;
+    heldUntil = performance.now() + TURN_WAIT;
+  };
+  // It also waits while the browser has taken the picture's memory away (a turn would carry the
+  // lines and the label across a window with no Earth in it, sixty frames a second, for as long
+  // as the memory stayed away) and while less than half of the first screen is in the window.
+  const turnAble = (): boolean =>
+    TURN > 0 && globe.ok && !globe.away && lit && !halted && !probing && !printing && !calm.matches && !paper.matches && ample && document.visibilityState === 'visible';
+  /** A choice made with the keyboard or by name is in hand: a name in the search field, or the
+      keyboard's focus on the globe, on the city's label or on the nearest-city button. A press
+      with a mouse or a finger also leaves focus on the globe, and that is no such choice: it
+      holds the turn for its six seconds and no longer. */
+  const kept = (): boolean => {
+    if (host.classList.contains('is-finding')) return true;
+    const at = document.activeElement;
+    if (at !== globeEl && at !== tag && at !== nearest) return false;
+    return Boolean(asked) || (at as HTMLElement).matches(':focus-visible');
   };
   // The drop: four bodies on a chain. The first keeps to the pointer; each of the others
   // follows the one before it a little late, so the drop draws out behind a fast pointer and
@@ -263,10 +326,20 @@ const begin = (): void => {
       layout();
       wake();
     }).observe(host);
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) wake();
-    }).observe(host);
+    new IntersectionObserver(
+      (seen) => {
+        // The browser may hand over more than one report at a time: the last is how things stand.
+        const e = seen[seen.length - 1];
+        const was = ample;
+        visible = e.isIntersecting;
+        // Half of the first screen, or half of the window where the window is the smaller.
+        ample = visible && e.intersectionRect.height >= Math.min(e.boundingClientRect.height, e.rootBounds?.height ?? innerHeight) / 2;
+        // Back in view, the turn eases in again from rest.
+        if (ample !== was) spinT = 0;
+        if (visible) wake();
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
+    ).observe(host);
   }
   void document.fonts.ready.then(() => {
     measure();
@@ -358,12 +431,27 @@ const begin = (): void => {
         host.style.setProperty('--lit', clamp((v - 0.35) / 0.65, 0, 1).toFixed(3));
       },
       (t) => t,
-    );
+    ).done.then(() => {
+      // The opening view is held for a moment, then the Earth sets off.
+      lit = true;
+      heldUntil = Math.max(heldUntil, performance.now() + TURN_OPEN);
+      wake();
+    });
   });
 
   /* ---------- The label's place beside its city ---------- */
   /** The nearest city with a page, named in the instruction when none is in view. */
   let way: Place | undefined;
+  let wayAge = 0;
+  const findWay = (): void => {
+    const at = cast(focusX(), focusY(), cam);
+    const here = at && unturn(at, view);
+    const next = here ? nearestPage({ name: '', lat: here.lat, lon: here.lon, size: 0, page: -1 }, lights) : undefined;
+    wayAge = 0;
+    if (next === way && nearest.textContent === (way?.name ?? '')) return;
+    way = next;
+    nearest.textContent = way?.name ?? '';
+  };
   // The label's box for a city at (cx, cy): right or left of it, and level with it, below or above.
   const tagAt = (cx: number, cy: number, [sx, sy]: [number, number]): number[] => {
     const tw = tag.offsetWidth;
@@ -500,6 +588,8 @@ const begin = (): void => {
   // browser for nothing until the visitor moves, types, or the window changes.
   let stop: (() => void) | undefined;
   let quiet = 0;
+  /** Where the lines' city stood in the last frame. */
+  let ends: { x: number; y: number; to: Place } | undefined;
   const sleep = (): void => {
     stop?.();
     stop = undefined;
@@ -510,10 +600,52 @@ const begin = (): void => {
     quiet = 0;
     if (armed && !stop && globe.ok) stop = onFrame(frame);
   };
+  /** The timer at the end of the six seconds. A later act puts the return off: then it waits
+      again, without waking the loop (a key every few seconds cost 0.75 s of empty frames each). */
+  const comeBack = (): void => {
+    turnTimer = 0;
+    if (!visible) return;
+    const left = heldUntil - performance.now();
+    if (left > 0) turnTimer = window.setTimeout(comeBack, left + 30);
+    else wake();
+  };
   let drawn = '';
-  const frame = (dt: number): void => {
+  const frame = (dt: number, at: number): void => {
     if (!globe.ok) return;
-    if (!visible) return sleep();
+    if (!visible) {
+      turnAt = 0;
+      return sleep();
+    }
+    // The turn. Anything the visitor has in hand holds it; otherwise it waits out its six
+    // seconds asleep (a timer wakes the loop) and then comes up to speed.
+    let spun = false;
+    const held = Boolean(dragging || flying || turning || velLon || velLat || hover || onTag || onWay || kept());
+    if (held || wasHeld) holdTurn();
+    wasHeld = held;
+    if (held) {
+      window.clearTimeout(turnTimer);
+      turnTimer = 0;
+    } else if (!turnAble()) spinT = 0;
+    else if (performance.now() < heldUntil) {
+      if (!turnTimer) turnTimer = window.setTimeout(comeBack, heldUntil - performance.now() + 30);
+    } else {
+      // A city asked for by name or with the keys is no longer in hand: the lines keep it only until it turns out of reach.
+      if (!spinT && asked) ask(undefined);
+      // The turn keeps the clock's time. The loop counts no frame for more than 64 ms, which
+      // suits a spring, but by that count a machine drawing six frames a second went round at
+      // four tenths of the speed. Half a second at most, so a stall is not a jump.
+      const step = turnAt ? clamp((at - turnAt) / 1000, 0, 0.5) : dt;
+      turnAt = at;
+      spinT += step;
+      const s = clamp(spinT / TURN_EASE, 0, 1);
+      view.lon -= TURN * s * s * (3 - 2 * s) * step;
+      if (view.lon < -180) view.lon += 360;
+      // The view is no longer the one composed for the opening: a change of window keeps it, and
+      // the lines may run to any city in view, as after a visitor's own turn.
+      touched = true;
+      spun = true;
+    }
+    if (!spun) turnAt = 0;
     if (!dragging && !flying && (velLon || velLat)) {
       view.lon += velLon * dt;
       view.lat = clamp(view.lat + velLat * dt, -80, 52);
@@ -551,7 +683,9 @@ const begin = (): void => {
     globe.drops = chain.map((c, i) => ({ x: c.x.x, y: c.y.x, r: SHARE[i] * R * grown }));
     // Over the city's label the choice holds, so the label can be reached and pressed.
     hover = onTag ? tie : undefined;
-    if (on && !onTag) {
+    // The turn alone never brings a light to the pointer: a pointer lying still while the Earth
+    // turns under it has chosen nothing, and takes a light only once it moves.
+    if (on && !onTag && (!spun || stirred)) {
       let best = R * 0.62;
       for (const l of lights) {
         const p = project(l.lat, l.lon, view, cam);
@@ -567,8 +701,8 @@ const begin = (): void => {
     // stepped to with the keys, the city the page opened on, or else the lit page nearest the
     // middle of the picture. Whichever it is, it is kept until it turns out of reach.
     let next = tie;
+    const under = hover && hover.page >= 0 ? hover : undefined;
     if (!flying) {
-      const under = hover && hover.page >= 0 ? hover : undefined;
       // A pointer left lying on the Earth is not a choice: a city asked for with the keys or by
       // name keeps the lines until the pointer next moves.
       const pick = (rested ? (asked ?? under) : (under ?? asked)) ?? (tie || touched ? undefined : homeCity);
@@ -577,12 +711,17 @@ const begin = (): void => {
       else if (!held || !reach(held, 24) || !held.clear) {
         next = undefined;
         let best = Infinity;
+        // While the Earth turns by itself the next city is taken upstream, on the side the turn
+        // brings cities in from, so the lines stay with it for longer before they move on. On a
+        // wide window that is still to the right of the headline's line ends, where the lines
+        // keep one shape all the way across.
+        const fx = !spun ? focusX() : tall() ? w * 0.3 : Math.max(focusX() - w * 0.24, Math.max(...anchors.map((a) => a.x), 0) + 80);
         for (const l of lights) {
           if (l.page < 0) continue;
           const p = project(l.lat, l.lon, view, cam);
           if (!reach(p)) continue;
           // A page with more voices is worth a longer reach. A city seen edge on along the limb is taken only when no other is in view.
-          const d = Math.hypot(p.x - focusX(), (p.y - focusY()) * 1.4) - ((pages[l.page]?.voices ?? 1) - 1) * 90 + (p.clear ? 0 : 4000);
+          const d = Math.hypot(p.x - fx, (p.y - focusY()) * 1.4) - ((pages[l.page]?.voices ?? 1) - 1) * 90 + (p.clear ? 0 : 4000) + (spun && fromRight(p.x) ? 4000 : 0);
           if (d < best) {
             best = d;
             next = l;
@@ -600,7 +739,8 @@ const begin = (): void => {
         tagWhere.textContent = page.country ? `${page.country} · ` : '';
         tag.href = pageUrl(`${page.id}/`);
         seatTag(tie);
-        if (!first) sound.ui('take');
+        // The turn passing from one city to the next makes no sound: only the visitor's own choice does.
+        if (!first && (!spun || tie === under)) sound.ui('take');
       }
     }
     // No city with a page in view once the Earth has come to rest: the instruction says so and names the nearest.
@@ -608,17 +748,26 @@ const begin = (): void => {
     const gliding = Math.abs(velLon) + Math.abs(velLat) > 1.5;
     const empty = !tie && touched && !dragging && !flying && !gliding && !turning && lights.length > 0;
     if (empty !== host.classList.contains('is-empty')) {
-      if (empty) {
-        const at = cast(focusX(), focusY(), cam);
-        const here = at && unturn(at, view);
-        way = here ? nearestPage({ name: '', lat: here.lat, lon: here.lon, size: 0, page: -1 }, lights) : undefined;
-        nearest.textContent = way?.name ?? '';
-      }
+      if (empty) findWay();
       host.classList.toggle('is-empty', empty && Boolean(way));
       measure();
+    } else if (empty && spun && (wayAge += dt) > 0.4) {
+      // While the Earth turns by itself over a view with no page, the city named stays the nearest one.
+      const was = way;
+      findWay();
+      if (way !== was) {
+        host.classList.toggle('is-empty', Boolean(way));
+        measure();
+      }
     }
     const end = tie && !flying ? project(tie.lat, tie.lon, view, cam) : undefined;
     if (end) {
+      // Carried by the turn, the lines keep to their city exactly: the springs are moved along
+      // with it, so they neither trail behind it nor lose a swing that is under way.
+      if (spun && ends && ends.to === tie) {
+        ex.x += end.x - ends.x;
+        ey.x += end.y - ends.y;
+      }
       ex.target = end.x;
       ey.target = end.y;
       // The first city is simply there. After that the lines swing from one city to the next.
@@ -630,9 +779,11 @@ const begin = (): void => {
       ex.step(dt);
       ey.step(dt);
     }
+    ends = end && tie ? { x: end.x, y: end.y, to: tie } : undefined;
+    stirred = false;
     const shown = Boolean(end && tiesOk);
     drawTies(shown);
-    tag.classList.toggle('is-on', shown);
+    let named = shown;
     let tagBox: number[] = [0, 0, 0, 0];
     let label: number[] | undefined;
     if (end && tie) {
@@ -641,9 +792,16 @@ const begin = (): void => {
       const b = tagAt(ex.x, ey.x, spot);
       const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
       tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
-      if (shown) label = [x, b[1], x + (b[2] - b[0]), b[3]];
-      if (shown && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
+      // With no clear place beside its city the label has the one above it, wherever that falls. For a
+      // city in the top corner of a phone's window that is the masthead, across the site's name: a
+      // visitor's drag could leave it there, and the Earth's own turn brings every city through that
+      // corner. There the label is left out, as the drop's note is where it has no room: the lines
+      // still run to the city, and its name comes back as the Earth turns on.
+      named = shown && b[1] >= 64;
+      if (named) label = [x, b[1], x + (b[2] - b[0]), b[3]];
+      if (named && !host.classList.contains('is-finding')) tagBox = [x + 3, b[1] + 3, x + (b[2] - b[0]) - 3, b[3] - 3];
     }
+    tag.classList.toggle('is-on', named);
     // A light with no page says so in a note beside the drop: to its right, or to its left where
     // the right would put the note across the three lines, the label or the words. Where neither
     // side is clear the note is left out, and comes back as the drop moves on.
@@ -731,6 +889,11 @@ const begin = (): void => {
   };
   canvas.addEventListener('pointerdown', (e) => {
     if (flying) return;
+    // The Earth is taken in hand with the main button only. A press with another button is the
+    // browser's (its menu, its own scroll): it used to open the city under it as well, and on a
+    // Mac, where the menu opens on the press and the release never reaches the page, it left the
+    // Earth following the pointer with no button down.
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true;
     moved = 0;
     velLon = velLat = 0;
@@ -751,6 +914,8 @@ const begin = (): void => {
     // The drop keeps to the picture: it closes over the search field and its matches.
     const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
     onTag = Boolean(over.closest?.('[data-earth-tag]'));
+    onWay = Boolean(over.closest?.('[data-earth-nearest]'));
+    stirred = true;
     if (inside && !pointer.in) {
       // The drop opens where the pointer comes in, all of it in one place.
       chain.forEach((c) => {
@@ -761,6 +926,13 @@ const begin = (): void => {
     }
     pointer.in = inside;
     if (!dragging) return;
+    // A mouse that moves with its button up has let go, whether or not the page heard the release
+    // (the browser's menu on a Control-click, another window taking the mouse). The Earth is put
+    // down where it is, with nothing chosen: otherwise it follows the pointer and never turns again.
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+      drop(e);
+      return;
+    }
     const now = performance.now();
     const dx = e.clientX - last.x;
     const dy = e.clientY - last.y;
@@ -827,7 +999,10 @@ const begin = (): void => {
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
-  host.addEventListener('pointerleave', () => (pointer.in = false));
+  host.addEventListener('pointerleave', () => {
+    pointer.in = onTag = onWay = false;
+    wake();
+  });
   // The arrow keys step from city to city: the nearest city with a page that lies the way the
   // arrow points, so the lines always have a city and Enter always has one to open. With Shift
   // they give the Earth a push instead, and it comes to rest a step further round, as after a drag.
@@ -1132,6 +1307,39 @@ const begin = (): void => {
   for (const kind of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'keydown', 'keyup', 'wheel', 'touchstart', 'focusin', 'focusout', 'input', 'click'])
     addEventListener(kind, wake, { capture: true, passive: true });
   addEventListener('resize', wake);
+
+  /* ---------- What holds the turn, and what switches it off ---------- */
+  // A press, a tap, a key or a typed letter anywhere on the page, and focus coming to the first
+  // screen, stop the turn at once. These are heard before the listeners above wake the loop.
+  for (const kind of ['pointerdown', 'touchstart', 'keydown', 'input', 'click']) addEventListener(kind, holdTurn, { capture: true, passive: true });
+  host.addEventListener('focusin', holdTurn);
+  // The visitor's own switch ends the instruction: it stops the turn for the rest of the visit, or lets it go on.
+  turnSwitch.addEventListener('click', () => {
+    halted = !halted;
+    turnSwitch.textContent = halted ? turnSwitch.dataset.go ?? '' : turnSwitch.dataset.stop ?? '';
+    spinT = 0;
+    // Asked to turn, it sets off without the wait.
+    if (!halted) heldUntil = performance.now();
+    wake();
+  });
+  // A tab that comes back, a page that has been printed and a change of the reduced-motion
+  // setting all start from rest: the turn eases in again, or stays off.
+  const rest = (): void => {
+    spinT = 0;
+    turnAt = 0;
+    wake();
+  };
+  document.addEventListener('visibilitychange', rest);
+  calm.addEventListener('change', rest);
+  paper.addEventListener('change', rest);
+  addEventListener('beforeprint', () => {
+    printing = true;
+    rest();
+  });
+  addEventListener('afterprint', () => {
+    printing = false;
+    rest();
+  });
   wake();
 };
 void afterPaint().then(begin);

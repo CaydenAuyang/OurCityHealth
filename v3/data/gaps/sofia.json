@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "sofia",
  "basis": "pipeline",
  "status": "final",
@@ -16,7 +16,7 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
@@ -29,14 +29,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.728636,
+   "p": 0.722139,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
-   "runs_found": 2,
+   "runs_found": 1,
    "runs": [
-    {"start": "2019-01", "end": "2019-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.648978, "mean_attention_change_sd": 0.535534, "size": 0.535534, "score": 6.426405, "p": 0.841579},
-    {"start": "2021-01", "end": "2021-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.703566, "mean_attention_change_sd": -0.709117, "size": 0.709117, "score": 8.509406, "p": 0.728636}
+    {"start": "2021-01", "end": "2021-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.703566, "mean_attention_change_sd": -0.709117, "size": 0.709117, "score": 8.509406, "p": 0.722139}
    ]
   },
   {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
@@ -47,14 +46,14 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.448276,
+   "p": 0.478761,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 2,
    "runs": [
-    {"start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.456493, "mean_attention_change_sd": 2.026332, "size": 1.380988, "score": 16.571857, "p": 0.448276},
-    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.509773, "mean_attention_change_sd": 1.732534, "size": 0.509773, "score": 6.117272, "p": 0.953523}
+    {"start": "2011-01", "end": "2011-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.456493, "mean_attention_change_sd": 2.026332, "size": 1.310874, "score": 15.73049, "p": 0.478761},
+    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.509773, "mean_attention_change_sd": 1.732534, "size": 0.509773, "score": 6.117272, "p": 0.954023}
    ]
   },
   {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "Not computed: too few matched periods.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},

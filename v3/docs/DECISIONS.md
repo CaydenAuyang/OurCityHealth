@@ -252,6 +252,244 @@ Still open:
 - The Mac loop's own stop rule ("every job has 2 pulls") can never be met: Trends answered one request twice with "not enough data" (Bangui, Environment) and it is not asked again. The loop therefore goes on to third pulls (`pulls_target: 3`) after the second pulls finish. Third pulls of the shared requests change the published shares a little when staged, so they need their own staging, or the loop is stopped at two.
 - The monthly job in pull request 61 builds after its pulls; it has to call `search stage` there, and its `progress` must keep counting every download.
 
+### 2026-12-14: The search line starts where Google's data for the area starts
+
+Cayden's decision (2026-12-14, 10:54 AM ET), with his two conditions. This entry and the two lines in `gates.yml` were committed before any city was counted under the rule. The counts are in the entry that follows it.
+
+**What was wrong.** A term set is sparse, and not shown, when it reads zero in more than 10% of months. The months were counted from January 2004 for every area. For some areas Google has no numbers at all in the early years: Seoul's nine term sets read zero in every month up to the middle of 2016 and never after. Those months are missing data, not months in which nobody searched. Counted as zeros, they put every term set of such a city far over the line (Seoul: 54.5% of months), so the whole city's search was hidden for a reason that has nothing to do with how its residents search.
+
+**The rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of its two shared requests (A and B). A cell shown as "<1" is a reading. The start month is the first month that has data. There is one start month per city, not one per request and not one per term set, because a share needs all nine sets in the same month. No start month is set by hand or by city. An area with no month with data has no start month and no search.
+2. **The series begins there.** Months before the start month are left out of the city's search file: shares, ratios, each set's own index and the facts computed from them.
+3. **The 10% line is unchanged.** A term set is still sparse when it reads zero (in at least one download) in more than 10% of months. The months counted are those from the start month on.
+4. **Five years.** A city needs at least 60 months from its start month to the last month pulled, both included, or its search is not shown. This is a check on the city, beside the area check.
+5. The same function gives the start month of the study's two cities with a matching area (Hong Kong, New York). A set's own index is still left out when its median is below 10, now over the months from the start month on.
+
+**Why the first month with any reading, and not a rule that asks for steady data.** It has nothing to choose: no length, no share, no number that could be set with a result in mind. A rule that starts the series where the data becomes steady needs someone to say how steady, and this rule was written by a thread that had already seen some results (below). The first reading is also the plainest meaning of "when Google has data for the area". It is the cautious choice: a city with one stray early reading years before its steady data starts at the stray reading, the empty years after it count as zeros, and the city stays hidden.
+
+**What was known when this was written.** Before the decision, to size it, this thread ran one rough count that let requests A and B each start at their own first reading: about 23 of the 49 hidden cities would have shown at least one term set, the Korean cities and most of Taiwan's among them. That count is not this rule (a share cannot start in different months for different sets) and is not used. From it the thread also knew that Seoul's data begins in mid-2016 and that Taipei's request B has a reading in 2006, ten years before request A's first. Under this rule Taipei therefore starts in 2006 and is expected to stay hidden. That was known and the rule was not bent for it.
+
+**What the pages must say** (Cayden): the city page, the methods page and the limits page say that a search line starts where Google's data for the area starts.
+
+Nothing else moves: the area rule, the 10% value, the staging point and every other gate are as they were. Every city is rebuilt.
+
+### 2026-12-14: The start-month rule, built: 18 cities gain search and none loses it
+
+**Superseded the same day.** Cayden then decided that every download of the area counts toward the start month (two entries below). Under that rule 17 cities gain search, not 18: Ulaanbaatar is hidden again. This entry stays as the record of the first count.
+
+Counted after the rule above was committed (`ebc00f1c`), on the downloads up to the staging point (2026-12-12T18:05:55Z), with the gates frozen and no other value changed.
+
+**The count.** Search is shown for 92 cities, up from 74. 18 cities gain it and no city loses it. Term sets shown: 549, up from 464 (85 more). 142 cities have a page, up from 125: 17 of the 18 had no voice shown before, and their page is the search-only city page. Riga already had a page.
+
+| City | Search starts | Months left out | Term sets shown |
+| :-- | :-- | --: | --: |
+| Seoul | July 2016 | 150 | 9 |
+| Kaohsiung | July 2016 | 150 | 9 |
+| Taichung | July 2016 | 150 | 9 |
+| Incheon | July 2016 | 150 | 8 |
+| Gwangju | July 2016 | 150 | 7 |
+| Ulsan | July 2016 | 150 | 4 |
+| Ashgabat | July 2016 | 150 | 2 |
+| Riga | November 2013 | 118 | 8 |
+| Tbilisi | September 2013 | 116 | 7 |
+| Port Said | January 2011 | 84 | 5 |
+| Bamako | December 2013 | 119 | 4 |
+| Callao | December 2011 | 95 | 2 |
+| Bangui | July 2014 | 126 | 1 |
+| Brazzaville | February 2011 | 85 | 1 |
+| Malatya | May 2007 | 40 | 1 |
+| Ulaanbaatar | February 2006 | 25 | 1 |
+| Macau | June 2004 | 5 | 1 |
+| Mersin | June 2004 | 5 | 1 |
+
+Three cities that already showed search show more term sets: Antalya and Bursa one more each (Housing), Diyarbakir three more (Cost of living, Education, Safety).
+
+**What a reader should know about the 18.**
+
+- Six show a single term set. Macau and Mersin gain theirs by five months: January to May 2004 read zero for every set, and without those months one set comes in under the 10% line (8.9% and 9.3%). That is the rule working as written, on a thin margin.
+- The rule does what was expected for Taipei: one reading in September 2006 starts its series there, the empty years that follow count as zeros (48.6% for every set), and it stays hidden. Busan, Daegu, Daejeon and Tainan stay hidden the same way: each starts at a first reading in 2011 or 2012, and from there every set reads zero in more than 10% of months. 31 matched cities are still hidden (49 before), every one because all nine sets are sparse.
+- The five-year check fails no city today. The shortest series is 125 months (the seven cities that start in July 2016). No area is without a reading.
+- 56 of the 121 matched cities start after January 2004; 65 start in January 2004 and their files hold the same months as before.
+- A start month can move earlier and never later. Downloads are samples, so a later download can show a first reading in a month that read zero before. The series then starts at that month and the months between count as zeros, which can hide a city this entry shows. It is the cautious direction and it is the rule; `search stage` applies it each time new downloads are staged.
+
+**Alignment and gaps.** Riga is the only one of the 18 with official figures: four new search pairs (Safety, Economy, Housing, Transport), all in the unclear band, and a first city-level search reading. Two more pairs are gap-tested (93 in all, from 91) and none is flagged. For every other city no correlation, band or gap result changes. Two things move because Riga's pairs join the count: the adjusted p-value of 271 pairs, by 0.006 at most (308 pairs are computed, from 304), and the "of how many" in the rank of 10 pairs. In the staged files 312 term sets carry their own index, from 240.
+
+**In the files (contract 1.7).** A search file begins at its start month and says so in `method.start` (`month`, `first_month_pulled`, `months_left_out`, `months_from_start`, `rule`). The city gate and every term set's gate carry a `history` check (60 months). `zero_month_share` is counted from the start month. The validator holds a file to all of it. The two study cities with a matching area, Hong Kong and New York, read above zero from January 2004, so their figures are unchanged; the study's build stops if that were ever not so, because the study's table is not trimmed.
+
+**On the pages.** A city page and an issue page with a search line say "starts in (month), where Google's data for this area starts", the month traced to the search file. The methods page states the rule and the 60 months, the technical page lists both thresholds, and the limits page says a shorter line shows less history. The sentence for a sparse set no longer says "over the whole Google Trends record".
+
+**Open items.**
+
+- No city fails the five-year check, so the city page has no sentence of its own for it. Such a city would read "Searches here did not pass their checks", and the status page would mark it hidden.
+- A hidden city's start month is not in `v3/data/` (a city whose search fails keeps no search file), so its page says "counted from the month Google's data for this area starts" without naming the month.
+- The Mac's pull loop goes on to third pulls. Under this rule a third pull can move a start month earlier (see above). The staging pull request reports any city that changes.
+
+### 2026-12-14: What the break pass changed in the start-month rule
+
+A thread that did none of the build went through pull request 80. The rule and every gate value are as they were committed: no start month, threshold or published figure changed in this pass.
+
+**The count holds.** Recounted from the raw downloads with code that shares nothing with the pipeline: the start month of all 121 staged cities, each term set's share of zero months before and after the rule, and which sets pass. All agree with the build. Search is shown for 92 cities, from 74; 18 gain it and none loses it; 549 term sets, from 464; 142 city pages, from 125. No reading above zero was removed from any file by leaving out the months before a start month. GitHub's record of the branch shows the rule commit (`ebc00f1c`) pushed alone at 15:58 UTC and the build commit 26 minutes later.
+
+**Four things changed.**
+
+- **A download reads only as Trends writes one.** A cell was read with Python's `float()`, which also reads `nan`, `-3`, `1e3`, `1_0` and the digits of other scripts. Under the rule one cell can decide a city: the first cell above zero is where its series starts, and a cell that is neither a reading nor a zero was not counted as a zero month. A cell is now "<1" or a whole number from 0 to 100. A month given twice used to replace the first row, and a row that was not a month was skipped without a word; both now stop the parse, as does any other cell, with the month named. All 2,411 downloads pulled so far read as before.
+- **The validator holds the checks to their own numbers.** The build copies a staged file as it stands, and the validator read only the count of months in the five-year check. A file could say the check passed with 59 months, or carry a looser line than `gates.yml`, and pass. A search file now fails when its `history` check asks for another number of months than `gates.yml` or says it passed with fewer, when a term set's `not_sparse` check disagrees with `zero_month_share`, with the 10% in `gates.yml` or with the `sparse` flag, or when a gate's `passes` is not what its checks add up to. Every staged and published file passes unchanged.
+- **Staging says which cities a new download moved.** `search stage` moved a start month earlier and hid a city with nothing printed but the staging point. It now prints every start month that moved, every city that gains or loses search or term sets, and the count of cities shown before and after. Staging every download pulled up to 16:19 UTC on 2026-12-14 would move no start month and change no city.
+- **A page says the line starts in a month only where the line on the page does.** The score on a page begins in January 2015, or later for a city with attention only. The city page said "The search line starts in June 2004" on 85 of 92 pages whose line starts with the score, and for 17 cities the first share comes after the start month (by up to 25 months, Mersin) because a share needs the reference set to read above zero. Those pages now say "Google's data for this area starts in (month), before the score begins." The seven cities whose line does start late (July 2016) keep "The search line starts in July 2016, where Google's data for this area starts." Issue pages follow the same rule, and the limits page says each city page gives the month Google's data starts. The month is traced to the search file either way.
+
+**For Cayden to decide: one-set downloads read earlier than the start month for some cities.** The rule reads the two shared requests, A and B. The repository also holds each term set's own one-set request for the same area. In the staged downloads ten cities have a one-set reading before their start month. Three of them show search: Damascus (January 2004, start month March 2004), Macau (March 2004, start June 2004) and Ulaanbaatar (August 2004, start February 2006). If a one-set reading counted as Google having data for the area, Ulaanbaatar's one shown set (Education) would read zero in 11.9% of months and the city would stay hidden: 17 cities would gain search, not 18. Damascus and Macau would keep what they show (Macau's set at 9.9%). In the downloads pulled since the staging point, Bangui has a one-set reading in October 2010, 45 months before its start month, and would be hidden as well. This pass did not change the rule: it was fixed before any count, and counting one-set downloads now would be a second look at the same cities, which is Cayden's to allow. Until he decides, the pages for these cities say Google's data starts later than one of its own downloads in this repository shows. **Decided 2026-12-14, 1:16 PM ET: "Count every download of the area".** The amended rule and its count are the two entries that follow.
+
+**Tried and left as it is.**
+
+- A one-set download that covers other months than the shared requests is read as it stands: a month it lacks has no index value. Only the shared requests stop the build when their months differ.
+- An area with no reading has no start month, fails the five-year check and keeps every month; a start month in the last month pulled gives one month and no search; 59 months is not shown and 60 is. All as the first build's tests say.
+- A start month that moves earlier when a new download is staged hides the city, as the rule says. It is now reported (above), not prevented.
+
+**Still open.**
+
+- The five-year check counts months from the start month to the last month pulled, not months that have a share. A share is missing in any month the reference set (Economy) reads zero, so a city could pass with fewer than 60 drawn months. Today the fewest months with a share in any shown term set is 125.
+- The schema's month pattern is read by Python, where `\d` also matches the digits of other scripts. The downloads can no longer carry such a month; a hand-edited file still could. It is the same pattern every month in the contract uses, so it was left for one change across the contract.
+- Each of the 18 cities' start month is the earliest first reading among its four shared downloads. For 11 of them all four downloads agree on the month; for Macau, Mersin, Ulaanbaatar and Brazzaville the four differ by 13 months or more, so the start rests on one download.
+
+### 2026-12-14: The start month counts every download of the area
+
+Cayden's decision (2026-12-14, 1:16 PM ET), on the card the break pass put to him: "Count every download of the area". This entry and the comment in `gates.yml` were committed before any city was counted under the amended rule. The counts are in the entry that follows it.
+
+**What changes.** The start month was read from the two shared requests (A and B). The repository also holds, for the same area, each term set's own one-set request. For some areas a one-set download reads above zero in a month before the first reading of the shared requests: on its own scale a set shows searches that the five-set request rounds to zero. That is Google having data for the area, so it starts the series.
+
+**The amended rule, the same for every area.**
+
+1. **Start month.** A month has data when at least one of the area's nine term sets reads above zero in at least one download of the area: its two shared requests and each term set's own one-set request. "<1" is a reading. Every such download at or before the staging point counts, with no minimum number of downloads: a one-set request with a single download counts, though one download is not yet enough to give that set its own index. For the study's cities every download the study made of the area counts (its requests A, B and C, the nine term sets' columns only), with the one-set downloads staged for Hong Kong and New York.
+2. Everything else is as committed in `ebc00f1c`. The series begins at the start month. A term set is sparse when it reads zero, in at least one download of its shared request, in more than 10% of the months from the start month on: a month that only a one-set download reads above zero is a zero month for every set that reads zero there in the shared requests. A city needs 60 months from its start month. No start month is set by hand or by city.
+
+**Why.** Cayden's reason for choosing it, as the card put it: a topic's own download is Google's data for the same area; counting it errs toward hiding; and it keeps the sentence on the page true, which names the month Google's data for the area starts. The start month can again only move earlier.
+
+**Why every download and not only a request with enough downloads for an index.** It is what "every download" says, and it leaves nothing to choose. The other reading (only one-set requests with two downloads 20 hours apart) would let a start month wait on the pull schedule. This was settled here, before the count, without knowing whether it changes any city.
+
+**What was known when this was written.** The break pass counted it once before putting the card to Cayden (previous entry): ten staged cities have a one-set reading before their start month; three of them show search (Damascus, Macau, Ulaanbaatar); Ulaanbaatar's one shown set would read zero in 11.9% of months, so it is expected to go back to hidden, 17 cities gaining search and not 18; and at the next staging Bangui is expected to be hidden the same way. Cayden had those figures on the card. This thread has not run the amended rule itself.
+
+### 2026-12-14: Counting every download, built: 17 cities gain search and none loses it
+
+Counted after the amended rule above was committed (`ccecc0ed`), on the same downloads as the first count (up to the staging point, 2026-12-12T18:05:55Z), gates frozen, no other value changed. This amends the rule after the first count, by Cayden's decision, and he had the expected effect on Ulaanbaatar and Bangui on the card when he chose.
+
+**The count.** Search is shown for 91 cities, up from 74 before this pull request: 17 gain it and no city that showed search before loses it. Term sets shown: 548, from 464. 141 cities have a page, from 125.
+
+**Against the first count (92 cities, 18 gaining).** One city differs: Ulaanbaatar is hidden again. Its Education set's own download reads above zero in August 2004, 18 months before the first reading of the shared requests (February 2006). The series now starts in August 2004, the empty months that follow count as zeros, and Education reads zero in 11.9% of months. The other 17 are the cities in the table of the first count, with the same term sets shown.
+
+**Ten start months moved earlier**, each to a first reading in a set's own download:
+
+| City | Was | Now | Search shown |
+| :-- | :-- | :-- | :-- |
+| Ulaanbaatar | February 2006 | August 2004 | Was 1 set, now hidden |
+| Macau | June 2004 | March 2004 | 1 set, as before (Economy, now zero in 9.9% of months) |
+| Damascus | March 2004 | January 2004 | 1 set, as before |
+| Brasilia | September 2008 | August 2007 | Hidden, as before |
+| Kigali | September 2005 | April 2004 | Hidden, as before |
+| Chisinau | February 2005 | May 2004 | Hidden, as before |
+| Havana | October 2004 | February 2004 | Hidden, as before |
+| Niamey | November 2005 | April 2005 | Hidden, as before |
+| Gaziantep | September 2004 | April 2004 | Hidden, as before |
+| Bulawayo | May 2007 | January 2007 | Hidden, as before |
+
+No other city's start month, term sets or figures change. No city fails the five-year check, and counting more downloads shows no new city. Alignment and gap results are those of the first count: Riga's four pairs, nothing flagged.
+
+**What a reader should know.**
+
+- Macau now shows its one set at 9.9% against the 10% line. One more zero month would hide it.
+- Bangui is expected to be hidden at the next staging: a download pulled since the staging point reads above zero 45 months before its start month (break pass entry above). That would make 16.
+- One thing was settled in the build and not in the rule commit, before the count ran: a set's own download that reads above zero in a month before the first month the shared requests cover stops the build, as shared requests that cover different months do. No download does.
+
+**In the files.** `method.start.rule` says the start month reads the area's shared requests and each term set's own request. Every one-set download of the area up to the staging point is listed in the file's `provenance.inputs`, one download being enough to count. For Hong Kong and New York the study's requests A, B and C and their staged one-set downloads are read; both still start in January 2004.
+
+### 2026-12-14: What the break pass changed in counting every download
+
+The thread that put the card to Cayden did none of this build and went through it (`ccecc0ed`, then `88d42d7e`). The amended rule and every gate value are as committed: no start month, threshold or published figure changed in this pass.
+
+**The order holds.** GitHub's record of the branch shows the rule commit (`ccecc0ed`: this file and the comment in `gates.yml`, nothing else) pushed alone at 18:17 UTC and the build 16 minutes later.
+
+**The count holds.** Recounted from the raw downloads with the separate code of the first pass, now reading every download of an area: all 121 staged cities agree with the build in their start month, in each term set's share of zero months and in which sets pass. Search is shown for 91 cities, from 74; 17 gain it and none loses it; 548 term sets, from 464; 141 cities have a page, from 125. The ten start months that moved are the ten in the table above. Against the head the first pass checked, only two published files change in their figures, Damascus and Macau: each gains its earlier months, none of them with a share, and every month they had before reads as it did. Ulaanbaatar's two files are gone and no page links to the city. Alignment is unchanged.
+
+**Two things changed.**
+
+- **A set's own download is held to the city's area.** The shared requests of a city must all name one area or the build stops. A set's own request was not checked that way, and it now decides where a series starts: a download that named another area moved the city's start month, and the raw check passed it. The build now stops when a set's own download names another area than the shared requests, and the raw check names an area whose requests' downloads name different areas, so a round on the pulls branch shows it the day the download is made.
+- **A reading after the last month the shared requests cover stops the build by name.** With nothing above zero before it, it stopped the build with `KeyError: 'economy'`. It now stops like a reading before their first month does, with the city and the month named.
+
+On every download pulled up to 17:50 UTC on 2026-12-14 (2,451 files) the raw check finds nothing and all 121 cities build to the same bytes with and without these two changes.
+
+**Two corrections to what the card and the rule entry say.**
+
+- The rule entry gives the reason on the card as Cayden's reason. He chose the option; the reason printed under it was the break pass's recommendation.
+- That reason said counting a set's own download "errs toward hiding". It does today and almost always: an earlier start adds months that the shared requests read as zero. But it can also show a city. The five-year check counts from the start month, so a start that moves a little earlier can turn 59 months into 60 while adding too few zero months to cross the 10% line. One of this build's tests is that case, and run here it shows a city that was hidden. No city is near it: the shortest series is 125 months.
+
+**The next staging, run here as a trial.** Staging every download pulled up to 17:50 UTC on 2026-12-14 under the amended rule moves ten start months (Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Gaziantep, Harare, Kinshasa, Van) and hides one city, Bangui (start July 2014 to October 2010): 90 cities shown, 16 gaining. The separate recount agrees with that trial for all 121 cities. Nothing was staged; the staging pull request will say what the downloads show then.
+
+**Tried and left as it is.**
+
+- A set's own download with one month more than the shared requests (pulled a month later) is read: the city's months stay those of the shared requests and its start month stays where it was.
+- An area that reads above zero only in a set's own download gets a start month there, every set reads zero in every month from it, and nothing is shown.
+- A set's own download made after the staging point does not move a start month until it is staged, and `search stage` then says so.
+
+**Still open.**
+
+- Hong Kong's and New York's own downloads are not held to an area by the study's build, which has no area label to compare them with. They cannot move those cities' start month (it has to be January 2004 or the build stops), but a mislabeled one could give a set its index. The raw check now compares them with each other.
+- Macau shows its one set at 9.9%, and four other cities show a set at 9.8% (El Paso, Kyiv, Moscow, Zagreb). One more zero month in a later download hides such a set.
+
+### 2026-12-15: The finished second pulls, staged: no city gains search, Bangui and Mersin lose it
+
+The staging the ask of 2026-12-14 was waiting for, run on 2026-12-15 with `python -m och_pipeline search stage` and then `python -m och_pipeline build`. No rule and no gate value changes here: the pull request adds downloads, moves the staging point and commits what the build makes of them. One sentence the build writes was wrong on the new data and is corrected, with its test (below).
+
+**Why now.** Every request has had its second attempt. 1,324 of the 1,327 requests in the plan have two downloads. Google answered "not enough data" for the other three: Bangui's Environment set (twice, no download at all), Bangui's Housing set (one download on Dec 13, no data on Dec 15) and N'Djamena's Transport set (no data, one download, no data). Those three stay at one download or none and are staged as they are.
+
+**What is staged.** The staging point moves from 2026-12-12T18:05:55Z to 2026-12-15T04:31:49Z, the newest download in the folder. That adds 1,175 downloads, every one of them a term set's own request; no shared request was pulled again. The Mac's loop had already begun third pulls when this ran, so seven requests (six of Hong Kong, one of New York) are staged with three downloads and their index is the mean of three. `search stage` has no way to stop short of the newest download, and none was added for this.
+
+**The count.** Search is shown for 89 cities, from 91. No city gains it. Two lose it, both under the start-month rule as amended on 2026-12-14, each by one reading in one download:
+
+| City | Start month before | Start month now | Where the earlier reading is | Its one set |
+| :-- | :-- | :-- | :-- | :-- |
+| Bangui | July 2014 | October 2010 | the Housing set's one download (Dec 13) | Economy reads zero in 28.9% of months, from 7.4% |
+| Mersin | June 2004 | March 2004 | the Safety set's second download (Dec 15) | Transport reads zero in 10.3% of months, from 9.3% |
+
+Bangui was expected (entry above, and Cayden had it on the card). Mersin was not: the break pass's trial on the downloads to 17:50 UTC on Dec 14 did not have the Dec 15 download that moves it. Mersin's Transport set is over the line by one month (28 zero months of 273; 27 would pass). Both cities had a page for search alone, so 139 cities have a page, from 141, and the site builds 1,756 pages, from 1,776. Term sets shown: 546, from 548.
+
+**What `search stage` printed.** Fifteen lines, pasted in the pull request. Thirteen start months moved earlier: Addis Ababa, Alexandria, Asuncion, Bamako, Bangui, Brasilia, Cotonou, Erzurum, Gaziantep, Harare, Kinshasa, Mersin, Van. Of the cities shown before and after, three begin a few months earlier (Alexandria by two months, Bamako by four, Erzurum by four) and show the same term sets. In every other city shown, no share, zero-month figure or gate changes.
+
+**What the staging was for: each set's own line.** 602 term sets now carry their own index, from 256, in 90 cities, from 85. Of the sets shown, 467 have one, from 222. This is what feeds the alignment page:
+
+- Search pairs published: 202 before and after.
+- Pairs with two forms of the series: 164, from 68 (41 cities, from 34).
+- Pairs the gap test ran on: 191, from 75 (44 cities, from 37). That count takes in pairs that are not published. Of the 202 published pairs, 154 are tested, from 68; the other ten with two forms are the Cost of Living pairs below. No gap is flagged, before or after, and no city's gaps file gains or loses a gap or an observation. The runs listed under `tests`, which are not gaps, go from 69 to 151 in 36 cities' files as more pairs are tested. (Corrected by the break pass: this line read "could run on" as if of the published pairs, and said no file gains or loses a test run.)
+- Nine published pairs change band, all toward weaker or unclear: Berlin Safety, Indianapolis Transport, Las Vegas Environment and New York Health from low to unclear; Nashville Environment, Portland Transport, San Jose Transport and Seattle Safety from middle to unclear; San Jose Economy from high to middle. Three pairs that are not published change the same way (Columbus Housing and Oklahoma City Environment from low to unclear, San Francisco Safety from middle to unclear). No city-level band changes.
+
+**A wrong sentence the staged data brought out, fixed here (the one code change).** `test_alignment_entries_follow_the_committed_rules` failed on the staged data: it held that a search pair with two forms is always gap-tested. Ten published pairs now have an index and still cannot be tested: the Cost of Living pair of Baltimore, Boston, Dallas, Detroit, Fort Worth, Houston, Philadelphia, San Francisco, Seattle and Washington. BLS collects those cities' consumer prices every other month, the gap rule reads 12-month averages and needs nine months of each twelve, and six cannot make one. The build had one sentence for every untested pair, so those ten issue pages would have said "This series has no second form (index)", which was no longer true. Before the staging the ten sets had no index, so the sentence was true and the case never came up.
+
+- Failing test first (`test_two_forms_are_not_enough_when_the_official_figure_comes_every_other_month`), then the fix: `core.analyse` records why a pair with both forms could not be read (`gaps_unread`), and the build words it. The ten pages now say "No gap was looked for. The gap rule reads 12-month averages, and this official figure has too few months in each to make one."
+- No figure, band, gate, p-value or gap changes. Rebuilt and compared file by file: 11 files differ from the first staged build (`alignment.json` and those ten cities' gaps files), in `why_not` and nothing else.
+- The data test now holds what is true: one form means no test and the reason says so; two forms and no test is allowed only where the official file has fewer than nine values in every year, and the reason must not claim a missing second form.
+- A second test pinned the state before this staging and failed in CI on the first push: `test_study_search_files_carry_the_index_only_where_it_is_fine_enough` held that only London's three sets carry an index among the study cities. Hong Kong (five sets) and New York (seven) now carry one from a request of their own. The test is restated to the rule the build follows (own request once it has enough downloads at the staging point, else the study's request; kept where the median is at least 10) and now also recomputes each index from the downloads. It was missed here because only the search, data-file, gate and alignment tests were run before the push, not the study tests.
+- Not done, and not this thread's to do: testing those ten pairs. It would take a change to the gap rule (fewer months per average, or a rule for figures that come every other month), and a third version of the rule needs Cayden.
+
+**The original question, answered.** "How many more cities gain search" from staging the new areas: none. The new downloads are term sets' own requests, which give a set its own line and cannot add a city. The 17 cities that gained search on 2026-12-14 gained it from the start-month rule, on downloads already staged. Staging then took two of those 17 away again, so 15 of them remain.
+
+**Open, for Cayden.**
+
+- The start month is the earliest first reading in any download of an area, and a first reading is noisy: Mersin's 22 downloads put it anywhere from March 2004 to April 2011. Each new download can only move a start month earlier, so each staging can hide a city and none can bring one back. That is the rule as chosen (it errs toward hiding), reported here because it has now happened to a city nobody expected.
+- Sets one zero month from the line: Macau's Economy (9.9%), and El Paso, Kyiv, Moscow and Zagreb each show a set at 9.8%. Macau's start month is exposed the same way Mersin's was.
+- The Mac's loop cannot meet its stop rule (three requests will never have two downloads) and has gone on to third pulls. Third pulls add nothing a page needs and can hide more cities at the next staging. Nothing was stopped from here.
+- PR 61 (the monthly job) still needs what the entries above list: contract 1.8, a call to `search stage` after its pulls, and a progress count that reads every download.
+
+### 2026-12-15: What the break pass changed in the staging of the second pulls
+
+A fresh thread that built none of it checked the staging: the count, the 1,175 files from Google, and the one code change. Both reports are in the pull request. What it changed, each with a test that failed first:
+
+- **Hong Kong's and New York's search files said no new data were pulled.** Their shares are the study's, and until this staging so was everything else in them. The staging gave five Hong Kong sets and seven New York sets an index from one-set requests pulled for v3 between 9 and 15 December. Both files still carried the study's note ("The index fields come from the study's raw Trends downloads... No new data were pulled") and listed none of those downloads. It is the same fault the number audit found in the official files (F12), brought out by new data. The study build now names the term sets and the days in the note and lists every own download it read under `provenance.inputs` (24 for Hong Kong, 19 for New York). London's file is unchanged. Two data files differ, in `provenance` only, plus their hashes in `manifest.json`. `DATA_CONTRACT.md` said the same thing and is corrected.
+- **A study city's own download is held to the study's area.** The pipeline's build stops when a set's own download names another area than the city's shared requests. The study build did not, an open item since the pass on the start-month rule, and from this staging those downloads carry published readings. They all name the right area today ("Hong Kong", "New York NY"). The build now stops if one does not.
+- **A pair whose file carries the second form never says it has none.** Where a set's index stands still over every matched period, the pair is read on the share alone and the reason for no gap test was "This series has no second form (index)", though the file has one. The reason the rule recorded is read first now. No such pair is in the data and no data file changes. The third reason the build can give (too few periods to average) had no test and has one.
+
+Recounted independently from the raw downloads, with code that shares nothing with the pipeline: 87 of the 121 staged cities show search (89 with Hong Kong and New York), 532 term sets (546), the same thirteen start months move, and Bangui and Mersin are the two that lose it. Two facts about those two readings, for the open item above. Mersin's is a single 100 in March 2004 in the second download of its Safety set, with no other reading in that download until August 2006; the first download of the same request reads zero until November 2006. Bangui's Housing download reads above zero in one month of 275 (100 in October 2010), and Google answered "not enough data" the next time the same request was made. In 21 of the 121 cities the start month comes from a one-set download alone, in 19 of them from a single download.
+
+Not changed, and left with Cayden: the start-month rule itself, the gap rule for figures that come every other month, and the Mac's loop, which pushed 50 third pulls after the staging point (a trial staging of them moves no start month and changes no city).
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
@@ -2141,6 +2379,271 @@ A fresh thread ran the break and security passes over both rounds. No model was 
 
 Checked and left as it was: the pilot's own plan sends the same requests as before the refactor; the two folders keep separate budgets and locks; the $2 and the round 2 limit held (T4's run was approved at $1.30 against $0.80 already spent, and spent $0.37). The step 4 math matches an independent computation in all 14 groups for T3 and for T4. The largest chance of a draw is 0.04, so the uncapped form is exact here, and a simulation of the corrected shares shows no bias. The report and reading files hold no article text.
 
+## One check of the tuned Jev (2026-12-14)
+
+Cayden asked at 8:32 AM ET for one check of the tuned Jev from the tuning above to be prepared, with no spend of any kind: freeze the version, draw and freeze a fresh sample, write the pass line before any panel answer exists, and requote. Whether the check runs is his call. Every rule below was written before its result, and before any answer of the tuned Jev or of the panel existed on an item of the sample. Settings: `v3/pipeline/config/news_spec.yml` `jev_check`. Code: `news/jev_check.py` (pure functions) and `news/run_jev_check.py` (steps). What the steps found: `v3/docs/news/jev_check.json` and `JEV_CHECK.md`.
+
+### 2026-12-14: The version under check, frozen
+
+- **Jev.** Tuning arm T4, the best run of the tuning: tuned question set v2 (the nine published issues, "another civic problem" and "not a civic problem", with the four rules; tone and about-city worded as in the pilot), model `jev-1.14.0`. For each article Jev reads the city, the outlet, the page's title as the headline, the page's own summary line when it has one, and the first 300 words of the page's text (two CJK characters count as one word). That is exactly what T4 read; "headline plus 300 words" is short for it.
+- **How it is frozen.** `jev_check.version.fingerprint` is the sha256 of the three questions as sent (with `{city}` in place of the city's name), the input rule and the model. Every check step rebuilds it from the config and stops when it differs. A changed option, rule, wording, word count or model is a different version and needs a new check; the fingerprint may only change together with a line here saying why. This also closes the open item of the tuning's break pass (answers did not record which wording they were asked with): the run step must store the fingerprint on every answer.
+- **The reference.** The panel under the tie-break design fixed on 2026-12-13, unchanged: Fable and Astra at High on every article, Gemini at Extra where they do not give the same usable answer on about-city, category or tone, plus the audit. Each model reads up to 1,000 words with the trial's prompt (`config/prompts/panel.txt`), word for word. `jev_check.panel.fingerprint` covers the prompt file, the three models and efforts, the trigger fields and the audit rule. Cayden's open question on Gemini's effort is not decided here; a different effort is a new fingerprint and a line in this file.
+- **The panel answers the codebook, not the tuned wording.** The panel gives one of the codebook's 13 labels. Each model's label is cut to the site's 11 first (culture, technology and community become "another civic problem"), then the majority is taken, as the tuning did with the coders. The other choice was to give the panel Jev's tuned option text. Not taken, for three reasons. The site describes the codebook, so the reference has to be the codebook: a tuned boundary that drifted from it (v2 moved budgets and foreign policy, for example) must show up as disagreement, and it could not if both sides read the same tuned text. The trial's costs, its effort rule and the 25% disagreement rate behind every quote were measured with this prompt. And the same panel answers serve the rebuild, which keeps 13 labels. The cost of this choice: a disagreement can come from a boundary the codebook leaves open, not from Jev misreading an article. The report must therefore list Jev's disagreements with the reference by pair of labels, so a boundary effect can be told from scattered error.
+- **The tie-breaker's trigger stays on the answers as given** (13 labels, three fields), as the design says. Where Fable and Astra give two different labels that cut to the same one, Gemini still reads the article. That costs a few reads and keeps the 13-label reference identical to the full panel's.
+
+### 2026-12-14: The sample rule (written before the draw)
+
+- **Who is sampled.** The 10 pilot cities, every language group that decides a city (a language with at least 3,000 labeled items there, as everywhere in the news method): 14 groups. 150 articles a group.
+- **Never drawn:** every item of the pilot's arms A, B, C and D. That is every item a coder, the Jev pilot or the tuning was given (the tuning read arm B, the same items as arm A; the panel trial's 20 items and the 50 disagreements read in step 1 are among them). Arms C and D were random draws the tuning never read; they are left out anyway, so that no article of the check has been through any Jev run.
+- **How an article is drawn.** Each group has a line of 1,000 draws. Draw number t picks a month, then one of the outlets present that month, then one of that outlet's articles of that month, each from `sha256("<seed>|<city>|<language group>|<t>|<month, outlet or article>")` modulo the number of choices. Months and the outlets present come from the whole labeled pool of the group; the article comes from those not used before. A draw that lands on an outlet-month whose articles were all used before is void: it is passed over and counted. The seed is `och-v3-jev-check-2026-12-14`. The line depends on nothing but the seed, the group's name and the pool files, and uses no random number generator, so any machine rebuilds the same line.
+- **Why not a plain random sample of articles.** The site's line counts every outlet present the same within a month and every month the same, and the spec weights Jev's figures to that. A plain random sample has to be weighted to it afterwards, and a few large outlets hold most articles, so most of the 150 would carry little weight. The draw step reports, per group, how much of a plain sample's weight would survive (`plain_sample_effective_share`, from the spread of the pool's weights, before any draw). Drawing by the site's own weighting makes every draw count the same, so nothing is weighted afterwards.
+- **The sample** is the first 150 different readable articles in the line. An article drawn again before the sample is full counts as often as it was drawn (`hits`): every draw is one unit of the site's weighting, and dropping repeats would count small outlet-months for less than the site does. The walk stops at the draw where the 150th different readable article first appears.
+- **Readable** means what it meant in the pilot and the tuning: the same fetcher, honoring robots.txt and crawl delays, live page first and the Internet Archive's copy when the live page cannot be read. The text is fetched from Cayden's Mac, which reads more pages than the cloud. A page that could not be read, or that its site's robots.txt does not let the fetcher ask for, is passed over and counted by reason. So the check speaks for articles whose text can be fetched, which are the only ones Jev can label in a rebuild. How far the label mix of the readable articles differs from the mix of all articles drawn is reported per group against the spec's unreadable-pages lines (0.10 total, 5 points an issue), from the headline labels, before any answer. It does not decide.
+- **A group that cannot reach 150** within its 1,000 draws is not filled from elsewhere. Nothing is frozen until every group is settled, and a short group is reported.
+- **Frozen means:** the hash of the whole line (`order_sha256`) and, after the fetch, the hash of the sample (every article's id, hits and the hash of the text read) are committed in `jev_check.json`. The draw step rebuilds only the same line and refuses any other; the freeze step refuses a sample with another hash. The line and the pages hold addresses and article text, so they stay in the private bucket (`work/news/jev/check`). Jev and the panel must read the frozen text, never a page fetched again.
+
+### 2026-12-14: The pass line (written before any panel answer)
+
+No new threshold. The lines are the ones fixed on 2026-12-13 in `news_spec.yml`, applied to the frozen sample with every draw counting the same.
+
+A **language group** passes when all of these hold:
+
+1. **It is finished.** Every sampled article has an answer of the tuned Jev, or a reply that could not be used, and was put to Fable and Astra. An unusable Jev reply is not asked again; it counts as an answer that agrees with nobody and as an article Jev does not keep. (Amended the same day by the break pass, before any answer existed: Gemini must also have been asked about every article the design gives it in the group. See "What the break pass changed in the batch paths and the Jev check prep" below.)
+2. **The panel is trusted there** on about-city and on category (spec D4): every pair of panel models at kappa 0.61 or more on at least 50 articles both answered, with the pairs that include Gemini measured on the articles it read, weighted by one over their chance of being read. Category is taken on the site's 11 labels, since that is what the check uses; the 13-label figure is reported beside it.
+3. **About the city.** Jev's "mainly about the city" against the panel's "mainly": precision 0.85 or more and recall 0.85 or more. Articles where the panel has no majority are left out and counted.
+4. **The nine published issues.** Each issue with at least 10 reference articles in the group has a one-against-the-rest kappa of 0.61 or more against the panel's reference, and at least one issue is judged. "Another civic problem" and "not a civic problem" do not decide on their own; an article Jev files under either when the panel names an issue counts against that issue.
+
+A **city** passes when every language group that decides it passes. The **check** passes when at least 8 of the 10 cities pass, the line the Jev pilot was held to, so the tuned version is not judged by an easier one. A group where the panel is not trusted is not judged: its city does not count as passing and is listed apart, so a failed reference is not read as a failed labeler.
+
+**Reported beside every figure, not deciding:** a 95% interval (2,000 bootstrap draws within the group, seed `och-v3-jev-check-bootstrap-2026-12-14`) and how the figure reads against its line: clear pass (the whole interval at or over the line), clear fail (the whole interval under it), or within noise. The verdict uses the figure alone, as every gate on the site does. The reading is there because 150 articles a group cannot settle every issue; the next entry says how much they can settle.
+
+**What the check does not decide.** Whether the tuned Jev goes into a rebuild is Cayden's call from the report. The rebuild itself applies these same lines city by city to its own sample.
+
+### 2026-12-14: What the category line can show, rule (written before it ran)
+
+Before any answer exists, simulate what the category part of the pass line does to a labeler of a known quality, so a pass or a fail can be read for what it is worth. `news jev-check-power`: in each simulated sample, a group's reference labels are drawn from its own label mix (the labeler's headline labels over the group's line of draws, cut to the 11 labels), and the labeler gives the reference label with probability k and otherwise a label drawn from the same mix, which makes its true one-against-the-rest kappa k on every label. The line is applied as written. True kappas 0.65 to 0.90, 150 and 300 articles a group, 4,000 samples each, seed `och-v3-jev-check-power-2026-12-14`. About-city and the panel's own agreement are taken as passed, so real chances are lower. Report only: no line moves on it.
+
+### 2026-12-14: What the category line can show, result
+
+From `jev_check.json` (`power`), 4,000 simulated samples a row, each group with its own label mix:
+
+| True kappa on every label | Check passes at 150 a group | Cities passing, mean | Check passes at 300 a group |
+| --: | --: | --: | --: |
+| 0.65 | 0.0% | 1.5 | 0.0% |
+| 0.70 | 0.6% | 3.9 | 0.2% |
+| 0.75 | 36% | 6.9 | 41% |
+| 0.80 | 93% | 9.0 | 96% |
+| 0.85 | 99.9% | 9.8 | 100% |
+
+- **Read a pass as strong and a fail as weak.** The line asks every judged issue in every deciding group to reach 0.61, in 8 of 10 cities. That is about 60 kappas, each from 10 to 40 reference articles, all of which have to land on the right side. A labeler whose true kappa is 0.70 on every issue, well over 0.61, almost never passes; one at 0.75 passes about one time in three. Only a labeler at about 0.80 or better on every issue passes reliably. So a pass says a lot, and a fail does not by itself say Jev is under 0.61 anywhere: the per-issue intervals and readings (clear fail or within noise) say that.
+- **300 a group does not fix it.** More articles tighten each kappa, but more issues reach the 10-article count and have to pass (6.4 judged issues a group at 300 against 4.3 at 150), and the two nearly cancel. The larger sample buys narrower intervals per issue, not a fairer verdict.
+- **No line was moved.** The lines are the news gate's own, and the rebuild will apply them the same way to each city. Whether a line that judges many small figures at once is the right one for the rebuild is the same question as the steady-outlets proposal of 2026-12-13, and Cayden's to decide. It is told to him with the quote.
+- Limits of the simulation: one true kappa for every label, errors spread by the label mix, the headline labeler's mix standing in for the reference's, about-city and the panel's own agreement taken as passed. Real chances of passing are lower.
+
+### 2026-12-14: Astra's trial cost against OpenAI's usage page
+
+Cayden signed in to OpenAI on the Mac, and its usage page for 2026-12-13 was read there. This closes the open item under "Panel trial at High and Extra".
+
+- **The token counts match exactly.** 40 requests, 69,072 input tokens, 2,541 output tokens, on the page and in `panel_trial.json`.
+- **The bill does not: $0.79 against the $0.654 recorded.** The page bills 68,952 of the input tokens as cache writes at 1.25 times the input price ($10 a million against $8), and nothing was read back from the cache. This API caches every prompt of 1,024 tokens or more unless a request says otherwise, and its newer models charge for the write. No panel prompt is ever sent twice, so the write buys nothing here. The trial's true total is about $5.77, not $5.63. The stored rows keep the cost they were given; this entry is the correction.
+- **The request now says so.** `models.yml` `ref_c` has `request_extra: {prompt_cache_options: {mode: explicit}}`, sent with every request, single or batched: the API then caches only where a request marks a point, and ours mark none. `request_extra` is config, so the code still names no provider, and it cannot replace a field the code sets. This setting is from the provider's own page and **has not been sent to the API yet**: the first Astra request of any run is its test.
+- **The cost code counts cache writes.** `price_per_mtok` can carry a `cache_write` price (ref_c: $10). A reply's `usage.prompt_tokens_details.cache_write_tokens` is stored with the answer and priced at it. A reply that gives no such count is priced as if every input token had been written, and the worst case a spending line books for a request uses the dearer input price: a missing number must not lower what a run thinks it has spent. With these the trial's 40 requests price at $0.79 (`tests/test_news_batch_items.py`).
+- If the setting does not take effect, Astra's share of any quote is about a fifth higher. The quote says so beside the figure.
+
+### 2026-12-14: Batch paths for all three panel models
+
+Cayden (8:32 AM ET): build the Google and OpenAI batch paths so the batch-price quotes are real. Until now only the `messages` shape had one, and it sends many headlines in one request for the labeler. The panel sends one request an article.
+
+- **One path, three shapes.** `batches.submit_items`, `collect_items` and `cancel_items` send one request per item on `messages`, `chat_completions` and `generate_content`. The body of each batched request is built by the same function as a single request (`models.request_body`), so a batch sends the bytes the trial sent, effort included. The labeler's own batch path is unchanged.
+- **How each API takes a batch** (from the three providers' pages, read 2026-12-14): one request with every item in it (`messages`); a file of request lines uploaded first, then a batch that names the file, with replies in an output file and an error file (`chat_completions`); one request with the items inline, and the replies inline in the batch's state (`generate_content`). The addresses are in `models.yml`.
+- **A batch is created at most once.** Before a create request goes out, an intent file is written with the items it carries. It becomes the batch's state file only when the batch id is stored. If the reply to a create request is lost (no reply, a gateway error, a reply that cannot be read), nothing is sent again blindly: on the two APIs whose batches can carry a reference of ours the batch is looked up by it and adopted, or the intent is dropped once ten minutes have passed with no such batch; on `messages`, whose batches carry no reference, the folder refuses further submits until someone settles the intent by hand (`adopt_intent`, `drop_intent`). An item in an intent or in a batch not yet collected cannot be submitted again.
+- **Collecting twice adds nothing.** A finished batch's replies are written to `results_<id>.jsonl` in one step, then the batch is marked collected. Every item gets a row: answered, with the reply's text, token counts and cost at the batch price; or failed, with a short reason from the API's own error code (never its message, which can repeat the article) and whether the API answered it.
+- **Where the key goes.** Only to the configured batch addresses, each of which must be https and on the batch endpoint's own host. A batch id or file id in a reply must be letters, digits, `_` or `-` before it becomes a file name or part of an address, and a results address must be on that host. Redirects are followed only to the same host, as before.
+- **Inline replies are matched by their key.** If an API version returns them without keys they are matched by position only when there is exactly one reply per request (the provider documents that order), and the batch's state records that it was matched that way. Otherwise nothing is collected.
+- **What was run and what was not.** 70 tests against stand-ins that answer the way the providers' pages describe. Live, one free request each: the batch list of the Google and the OpenAI account was read through this code with our keys (both empty, HTTP 200), which confirms the list addresses and that the keys are accepted. **No batch has been created, read back or cancelled on either API.** The first real use should be a batch of a few items, read back before anything larger goes out.
+- **Not built:** the step that asks Jev and the panel about a sample and books each request on the shared spending line before a batch goes out (`panel.worst_case_usd(..., batch=True)` gives the figure to book). That step runs only on Cayden's word. Large inputs for `generate_content` go inline in several batches of at most 15 MB; its file input is not built.
+
+### 2026-12-14: What the break pass changed in the batch paths and the Jev check prep (PR 79)
+
+A fresh thread ran the break and security passes over PR 79 at `1e3863a0`. No model was called, no batch was created, no page was fetched and nothing was spent. Each change below has a test that failed on the code as proposed (`tests/test_news_batch_items_break.py`, `tests/test_news_jev_check_break.py`). No threshold, seed or sample rule changed, and the frozen line and its hash are untouched.
+
+**The pass line** (changed before any answer of Jev or of the panel existed on a sampled article):
+
+- **A group is finished only when Gemini has been asked about every article the design gives it there:** the ones where Fable and Astra do not give the same usable answer, and the audit's. Rule 1 asked only for Jev, Fable and Astra. An article the two differ on has no reference until the third has read it, and an article with no reference is left out of Jev's figures, so a group reported while some of those reads were still out was judged on its easy articles. In the test, a group with 19 disputed safety articles still waiting counted as finished, trusted and passing (safety kappa 0.95 on 11 articles); with them read, Jev is wrong on 20 of 30 and the kappa is 0.44. At the trial's 25% disagreement the 50-read floor happens to close this, because Gemini has read 50 articles only once it has read them all; from 26% up it does not. `group_result` now works out Gemini's articles itself from the two readers' answers and the audit order, reports how many are waiting (`tie_breaker_not_asked`), and refuses reads or chances that are not the design's. A reply Gemini could not give counts as asked, as it does for the other two; that article has no majority and is left out and counted, as before. The change can only turn "finished" into "not finished yet". It cannot make a group pass.
+- **The verdict is read against the frozen list of cities and groups** (`check_passes(by_city, min_cities, deciding)`, with `run_jev_check.deciding_groups()` from the report). It was read off whatever results were handed in: a city with one of its two deciding groups listed passed on that one, and cities with no result yet counted as failed, so a half-finished run could report a final "fails". Now a city passes only with a passing result for each of its deciding groups, a city or group with no result yet keeps the verdict open, and a result for a group outside the frozen list is refused.
+
+**The check's steps:**
+
+- **The page's group tables were wrong.** A group is named `city|language`, and the bar ended the table cell. In `JEV_CHECK.md` as committed, every number of the line-of-draws table sat one column to the right of its heading (Beijing's 10,758 pool items under "Used before") and the last column, the void draws, was dropped. The name is now written as one cell. `jev_check.json` was right throughout. A test holds the committed page to what the committed report renders to.
+- **"Median" in the power table was the upper of the two middle groups** of 14. It is the median now. The free power step was run again: seven median figures in the report move, by up to two points on the page (24% to 22% at kappa 0.65 and 150 a group). Every other figure, including each one in the result entry above, is identical.
+- **A version or sample rule changed after the draw stops every later step.** The steps compared the config with `news_spec.yml` only. A version changed in both went on with the old line while the report kept naming the old version, and a changed `items_per_group` froze that many while the report said 150.
+- **`frozen_sample()`** gives the sample with each page checked against the text hash frozen with it. The quote reads from it, and the run step must: once the sample was frozen, "never a page fetched again" had nothing behind it. `candidates.jsonl`, which holds the addresses and is not under the line's hash, is checked against the line (every article has a row that names the group, month and outlet it was drawn from).
+- **A line that ran out is said to need a decision.** Both steps told the reader to run the fetch again, which cannot help. A quote without the panel trial's answers stops in words.
+
+**The batch paths:**
+
+- **One run at a time on a folder** (a file lock, as the pilot and the panel trial have). Two submits started together both passed the "nothing open" check, and each created a batch for the same items.
+- **A lost create is never read as no batch.** The ten-minute wait counted from when the intent was written, so a slow upload used it up; it now counts from the create request and from the moment the attempt ended in doubt. Any 5xx or a 408 keeps the intent: before, a 520 or a 507 dropped it, and the items could be sent again while a batch for them existed. A reply cut off mid-way is a lost reply, not a traceback. The account's batch list must be read whole, and in a shape the code knows, before it can prove there is no batch; a list longer than the pages read, or a reply the code cannot read, leaves the intent in place. `check_lookup` asks the list for the folder's own batches by their reference. **Run it after the first small real batch, before anything larger:** the lookup has only met stand-ins and two empty lists.
+- **A batch id the folder already holds does not overwrite that batch's state**, at create or at adopt.
+- **Each request's id carries a hash of its item** (`q0000012-<16 hex>`). With ids that only counted, a batch adopted by hand under the wrong id gave items another item's answers with no warning. Replies whose ids are not the batch's own now stop that batch's collect.
+- **Rows matched by position say so** (`matched_by: position`). The entry above says the provider documents that inline replies keep the request order. The provider's pages read for this pass on 2026-12-14 do not say it. The code needs position only when replies come back without their keys; if a real batch does, treat those rows as unconfirmed until one known item has been checked by hand.
+- **Smaller ones.** A tag passed with a submit cannot replace a row's own field (`cost_usd`, `ok`). A token count that is not a number (`1e999`) marks that reply unreadable; it used to stop the whole collect, every time. Gemini's thinking tokens are also taken from the reply's total when it does not list them, so a missing count cannot lower a cost. One batch that cannot be collected no longer holds back the others, and `cancel_items` asks every batch before it names the ones that refused.
+
+**Security:**
+
+- **The key could reach an error message.** Error text quoted the first 300 bytes of an API's reply, and a reply that repeats the request's headers would have put the key in a traceback, a log or a pull request. The key is now cut out of a reply before it is quoted, for every request of the item paths. The labeler's older batch path (the first half of `batches.py`, not part of this change) still quotes replies as they come: open item.
+- **Results addresses and redirects must be plain.** The check reads an address with one reader and the request is sent by another. Addresses with a name before an `@`, a backslash, a space or a line break passed the check (`https://evil.example\@<the API's host>/...`). None could be made to send the key to another host in testing, because the sender then looks for a host name that does not exist, but the check no longer rests on that. Redirects are held to the same rule, and an address that cannot be read is refused where it used to raise from inside the request.
+- **A key passed in by a caller is cleaned** like one from the environment (a trailing line break went out in the header).
+- `/security-review` was run over the whole branch and reported nothing at its bar.
+
+**Checked and left as it was.** The power table reproduces exactly from the committed label mixes and seed. The report and the page hold no address, item id, article text or account balance; `work/` is git-ignored, and lock and temporary files are not synced. An unusable Jev reply counts against Jev (eight of them take a safety kappa from 1.0 to 0.82 and recall to 0.92 in a test group). The draw refuses a changed pool, and the fetch and the freeze refuse a changed line or a sample with another hash.
+
+**Not checked, and open items.** No batch has been created, read back or cancelled on any API: every batch behaviour above is against stand-ins written from the providers' pages. Whether the chat API takes `prompt_cache_options` in a batch, and how a batch prices cache writes, is untested. The line's hash was not rebuilt from the pool by this pass (that needs the labeled pool from the bucket, and the pass made no call to it), and the bucket's access settings were not looked at again. The lock does not reach a second machine working on a copy of the folder; only the spending line stands between two machines. A batch whose final state has a name the code does not know stays "in progress" until someone looks. A Gemini batch that ends failed or cancelled is booked as unbilled, which the provider's pages do not confirm. Request files and results stay with the providers until they expire (about a month); nothing deletes them. An article whose site rules could not be read at fetch time counts as unreadable at the freeze, like any failed fetch, under its own reason.
+
+### 2026-12-14: Two lines ran out on the Mac; they are asked for once more from the cloud (written before the second ask)
+
+The Mac's fetch asked for 4,629 articles and read 2,415. It filled 12 of the 14 groups. Two lines ran out, so by the sample rule nothing was frozen:
+
+- **Saint Petersburg (Russian).** The line holds 987 different articles from seven sites. 914 were asked for and none could be read: 872 unreadable pages and 42 whose site's robots.txt could not be reached. 73 had no row when the run was stopped. The same seven sites were read from the cloud in the pilot (2,152 of 2,794 pages, 77%), and 28 pages asked for from the cloud on 2026-12-14, four a site, read 20. So the rule's reason for fetching from the Mac, that it reads more pages than the cloud, is false for this group.
+- **Tunis (English).** The line holds 810 different articles, 804 of them from one outlet, the TAP agency's English site. 716 were asked for and 3 could be read; 94 had no row. In the pilot's cloud fetch that site's robots.txt could not be reached for any of 599 pages, and four pages asked for from the cloud on 2026-12-14 gave the same.
+
+**The rule, added before the second ask.** A group whose line ran out on the Mac is asked for once more from the cloud: the same fetcher, the same robots.txt and crawl-delay rules, the same frozen line. The second ask covers every article of that line without a readable page, except those a site's robots.txt refuses. An article is readable when either ask read it. The sample is still the first 150 different readable articles in the line, and no article from outside the line is used. `news jev-check-fetch --again <group>` does it. It refuses a group whose line has not run out and refuses once a sample is frozen. The second ask's pages are kept in their own file beside the first ask's, so what the Mac found stays on record, and the report says which groups were asked twice. The cloud cannot reach the Internet Archive, so a page read on the second ask is the live page.
+
+**Why only the lines that ran out.** Asking again for every unreadable page of all 14 groups would also be a fair rule. It would change the 12 samples the written rule already settled, for a gain of a few readable pages a group. The smaller change to a rule written before the draw was taken. Its cost: in a full group, an article only the cloud could have read stays unread, and is counted as unreadable there as before.
+
+**Not changed:** the line and its hash, 150 articles a group, the 1,000 draws. What happens to a group that is still short after the second ask is a separate decision, recorded below when it is made.
+
+### 2026-12-14: A two-stage run with a stop rule (Cayden 10:37 AM; written before any answer exists)
+
+Cayden: a reference label is final as soon as Fable and Astra agree. So run the check in two stages, and after the first work out the best result Jev could still reach. If the check can no longer pass, stop and report what the settled articles show; otherwise run the second stage. He asked for the bound to be checked against the code's majority and unclear rules, for what a methods reviewer could object to, and for the cost under each outcome.
+
+**The two stages.** Stage 1: the tuned Jev, Fable and Astra on every sampled article. Stage 2: Gemini on the articles the design gives it, which are the ones where Fable and Astra do not give the same usable answer on a trigger field, and the audit's. The tie-break design already runs in this order, because Gemini's articles are known only once the other two have answered. Nothing about the panel, its prompt, the trigger, the audit or the pass line changes. When Stage 2 runs, every label and every figure is the one the design gives in a single run.
+
+**What Stage 1 settles** (read from `reference.majority`, `reference.about_city_scores`, `reference.category_scores` and `jev_check.group_result`):
+
+- *An article's reference, field by field* (about-city; category on the site's 11 labels, after the cut). Where Fable and Astra give the same usable label, that label is the reference whatever Gemini answers: the reference needs two models, and a third answer can neither outvote two that agree nor tie with them. This holds per field. An article goes to Gemini when the two differ on any trigger field as given, so an article sent for its tone, or for two codebook labels that are cut to the same site label, has a settled category all the same.
+- *An open field*, one where the two do not give the same usable label, ends as Fable's label, as Astra's label, or as unclear. It can never become a label neither of them gave. It is unclear when Gemini gives a third label or no usable answer, and always when neither Fable nor Astra gave a usable one. An article whose reference is unclear on a field is left out of Jev's figures for that field.
+- *Fable and Astra's own agreement* (their kappa over every article, spec D4) is final. Gemini's agreement with each of them is not known yet.
+
+**"Jev matches the reference on every open article" is not a valid bound as it stands.** That reading was checked first. Two of the code's rules break it:
+
+1. An issue is judged only once the reference holds 10 articles of it. Letting Jev match on every open article can lift an issue from 9 reference articles to 10 and have it judged, and it can fail there on its settled articles, while another set of Gemini answers leaves it at 9, not judged, and the group passes. So matching everywhere is not always the best case for the group, and a rule built on it could stop a check that could still pass.
+2. The reference of an open article can only become one of the two labels given, or unclear. Where Jev's label is neither, the best that can happen is that the article drops out, not that Jev is counted right. Assuming a match there is too generous. That errs on the safe side, but it is not what can happen.
+
+**The bound used: each figure at the highest value any answers of Gemini could give it.**
+
+- *About-city.* An open article that Jev keeps counts as a correct keep when Fable or Astra said "mainly", since Gemini saying the same makes it one. Every other open article is left out of the figure. A correct keep raises precision and recall together, a wrong keep can only lower precision, a missed article can only lower recall, and anything else changes neither. So this is the best case for both at once, and one set of Gemini answers reaches it.
+- *An issue's kappa.* An open article counts as an agreement wherever some answer of Gemini makes it one: Jev names the issue and Fable or Astra named it too, or Jev names something else and Fable or Astra gave another label than the issue. Otherwise it is left out. With the four counts of the two-by-two table written a (both say the issue), b, c (one says it) and d (neither), kappa is 2(ad - bc) / ((a + b)(b + d) + (a + c)(c + d)). It never falls when a or d grows, and where it is zero or more it never rises when b or c grows. So no answers of Gemini give that issue a kappa at or over the line unless this case does.
+- Hits weigh these figures as they weigh the final ones.
+
+**A group can still pass** only when all four hold:
+
+1. Fable and Astra are trusted with each other on about-city and on category: their kappa is 0.61 or more on at least 50 articles both answered. This is final after Stage 1.
+2. Best-case precision and best-case recall both reach 0.85.
+3. Every issue that already has 10 settled reference articles reaches 0.61 in its best case. An issue with fewer settled reference articles does not count against the group, because it may end up not judged.
+4. At least one issue can still reach 10 reference articles and reaches 0.61 in its best case.
+
+Gemini's own agreement with the other two is taken as good enough, and each figure is taken at its own best case even where no single set of Gemini answers gives all of them together. Both choices can only let Stage 2 run where it might have been skipped. Neither can stop a check that could still pass.
+
+**The stop rule.** It is applied once, when Stage 1 is complete for every sampled group: every article has an answer of the tuned Jev, or a reply that could not be used, and was put to Fable and Astra. No article is asked again before the rule is applied. A city can still pass when every language group that decides it can. If fewer than 8 cities can still pass, the check has failed whatever Gemini would answer: Stage 2 is not run. Otherwise Stage 2 runs whole, for every group, and the pass line is applied as written. There is no other stopping point and no judgment in the rule: `jev_check.stage_one` and `jev_check.stop_decision` compute it, and `news_spec.yml` `jev_check.stages` switches it on. The rule uses no number of its own, only the pass line's.
+
+**What a stop reports.**
+
+- The check's verdict: failed. That is certain, not an estimate, since no answers of Gemini could have changed it.
+- Each city as one of: cannot pass because of Jev's figures; cannot pass because Fable and Astra do not agree enough for a trusted reference there, which says nothing about Jev; or could still have passed, which stays undecided because Stage 2 was not run.
+- Per group and issue, Jev's figures on the settled articles, with how many articles were left open, under the words "the easier articles". These are not figures against the pass line. The articles two models agree on are easier for any labeler, so the figures will be higher than the whole sample would give, and the report says so beside them. No group and no city is passed on them. This keeps to the break pass's amendment above: a group is finished only when Gemini has read every article the design gives it, so a stop finishes no group. It can only say that the check as a whole cannot pass.
+
+**What a methods reviewer could object to.**
+
+1. *A stopped check never measures the reference.* The three-model agreement (D4 with Gemini, alpha, the audit) does not exist after a stop. The settled figures rest on two models agreeing, and whether the panel would have been trusted in a city stays unknown.
+2. *A stop gives the overall verdict and loses the city-by-city one where it matters.* Cities that could still have passed are left undecided. If the reason to run the check is to learn which cities the tuned Jev is good enough for, a stop answers that only for the cities that cannot pass.
+3. *The easier-articles figures can be misread.* They are conditional on agreement between two models and on the check having stopped, they sit higher than whole-sample figures would, and they must never be quoted as validation or set beside 0.61 and 0.85 as if they were.
+4. *Looking at Jev's answers before deciding whether to finish the reference is optional stopping.* The answer here is that the rule stops only when the verdict is already certain, was fixed before any answer, and is computed by code. It cannot change a verdict, so no error rate moves. The descriptive figures after a stop are still conditional on the stop.
+5. *The bound is a best case, not a likely one.* The rule stops only on a clear failure and will run Stage 2 in cases where a pass is very unlikely. A rule that stops on a probability would stop more often and could stop a check that would have passed. Not taken.
+6. *The rule inherits the pass line's strictness.* The power result above says a labeler at a true kappa of 0.70 on every issue almost never passes. A stop therefore says "this line cannot be met", exactly as a full fail would, and no more: it does not say Jev is under 0.61 on any issue.
+7. *The stages run at different times.* Gemini never sees another model's answer or Jev's, and the model ids are pinned, but a model served under the same id can change between two batches. That is true of any run in batches.
+
+The cost under each outcome is in the result entry below.
+
+### 2026-12-14: Tunis (English) is short after both asks and is set aside; the other 13 groups are frozen (written before the freeze)
+
+**What the second ask found.**
+
+- **Saint Petersburg (Russian).** The cloud read 184 of the 250 articles it asked for. The group has its 150 articles within the first 202 draws of the line, and all 150 were read on the second ask, from the live page.
+- **Tunis (English).** After both asks, 3 of the line's 810 different articles are readable. 804 of the 810 are from one outlet, the TAP agency's English site. On the second ask that site's robots.txt could not be reached for 803 articles, as in the pilot, and 4 other pages could not be read. The Mac had asked for the live page and then the archived copy. Every article of the line has now been asked for. The line used all 1,000 draws and the group is 147 articles short.
+
+A fault in the fetch step was found on the way and fixed with a test that fails without the fix: a line whose site's robots.txt never answers kept reading as "not asked for yet" from one run to the next, because each round dropped the earlier rounds' rows for that site. It could not change which articles are readable.
+
+**Why no third ask and no longer line.** The line is drawn the way the site weighs news: months count equally, and outlets equally within a month. This group's pool is 7 outlets over 83 months but only 103 outlet-months, so in most months the one outlet is the only one present. A longer line draws the same site. Its pages are unreadable from both machines and from the archive. Nothing free is left to try.
+
+**The options.**
+
+1. *Set the group aside and leave the pass line as written.* The 13 full groups are frozen. Tunis is decided by its French and its English group, the pass line asks for every deciding group, and one of the two has no sample, so Tunis cannot pass. The check then passes only if 8 of the other 9 cities do. Tunis's French group is run and reported, and Tunis is reported as not judged in English.
+2. *Judge Tunis on French alone.* This changes which groups decide a city after the line was drawn, for one city, because of what could be read. It is defensible (the published Tunis news voice would then also have to rest on French alone, or be hidden), but it moves the line for one city.
+3. *Hold the freeze.* Nothing else is waiting on a fetch, so this only delays.
+4. *Fill the group from somewhere else* (articles outside the line, another outlet mix, fewer than 150). Not considered further: each one replaces the sample rule with a choice made after seeing what could be read.
+
+**Taken: option 1.** It moves no line and lets no city pass that the written rule would not. It makes the check harder to pass, not easier: `jev-check-power` is run again after the freeze and reports the chance of a pass with Tunis never passing beside the figures for ten cities. The choice between 1 and 2 was put to Cayden on a card at 10:48 AM and is his. The freeze goes ahead on option 1 while the card is open because the frozen sample is the same 13 groups under both. If he picks 2, only how Tunis is judged changes, and that entry is written here before any answer exists. If he picks 3, the frozen block is taken out again; no model has been asked anything.
+
+**In the code.** `news_spec.yml` `jev_check.sample.set_aside` names the group. `news jev-check-freeze` accepts a group there only when it was asked for twice, its line ran out, and no article of it is waiting. A full group, or one asked only once, is refused. `jev_check.check_passes` and `jev_check.stop_decision` take the set-aside groups: such a city is listed as not sampled, never as passing and never as still open, so the verdict and the stop rule count it as a city that cannot pass. The run step must pass `run_jev_check.set_aside_groups()` to both.
+
+**What this does to the two-stage rule above.** Nothing in the rule changes. With Tunis unable to pass, the check stops after Stage 1 as soon as two of the other nine cities cannot pass.
+
+**Confirmed (2026-12-14, 1:16 PM ET).** Cayden chose option 1 on the card: set English aside and keep the pass line. That is what was frozen, so the sample, its hash, the spec and the code are unchanged. Tunis is not judged on French alone. No answer of any model existed when he chose.
+
+### 2026-12-14: Results: the frozen sample, and what each outcome of the two-stage run costs (nothing spent)
+
+**The frozen sample.** 1,950 articles in 13 groups, 150 a group (1,978 draws, since an article drawn twice counts twice). Sample hash `8845f10a48f53e31...`, in `docs/news/jev_check.json` with every group's counts. 1,650 pages were read live and 300 from the archive. Saint Petersburg's 150 were all read on the second ask. In every group the label mix of the articles read is within the spec's lines of the mix of the articles drawn (largest shift 0.070, Hong Kong Chinese). Tunis (English) is set aside as written above. No article text, address or id is in the repo: the pages are in the private bucket.
+
+**What the line can show with Tunis unable to pass** (`jev-check-power`, the same simulated samples as before). A labeler whose true kappa is 0.80 on every issue passes the check 78% of the time, against 93% with ten cities. At 0.75 it is 17% against 36%, and at 0.85 it is 99%. The check is harder to pass than the ten-city figures said. No line was moved for it.
+
+**The cost under each outcome** (`jev-check-quote`: the trial's token counts on what each of the 1,950 articles would send; list prices; in brackets the 95% bound from resampling the trial's articles). How often Fable and Astra differ is not known before the run, so Stage 2 is priced at three shares.
+
+| | Batch price | Standard price |
+| :-- | --: | --: |
+| Stage 1: Fable on every article | $28.06 | $56.12 |
+| Stage 1: Astra on every article | $15.25 | $30.50 |
+| Stage 1: the tuned Jev (no batch price) | $0.20 | $0.20 |
+| **Stopped after Stage 1** | **$43.51** ($46.16) | **$86.82** ($92.12) |
+| Stage 2: Gemini, the two differ on 10% | $54.35 ($67.78) | $108.70 ($135.55) |
+| Stage 2: Gemini, the two differ on 25% | $82.89 ($105.72) | $165.78 ($211.45) |
+| Stage 2: Gemini, the two differ on 50% | $152.38 ($196.58) | $304.77 ($393.16) |
+| **Both stages, 10%** | **$97.86** ($113.55) | **$195.52** ($226.91) |
+| **Both stages, 25%** | **$126.40** ($150.15) | **$252.59** ($300.10) |
+| **Both stages, 50%** | **$195.89** ($241.13) | **$391.58** ($482.06) |
+
+- Running both stages costs what the single run costs. The tie-break design already asks Gemini only once the other two have answered, so the stop rule adds no request. It can only save Stage 2, which is all of Google's share and between 56% and 78% of the whole.
+- Astra's figure assumes its cache setting works. If it does not, its share is $18.55 at the batch price and $37.09 at the standard price.
+- The trial had 20 articles and 5 disagreements, so the Stage 2 figures are the least certain. The share that applies is known as soon as Stage 1 is in, before any Google money is needed.
+- Not in the figures: a request that fails and is sent again. Each batch can take up to a day, and Stage 2 can only be sent once Stage 1 is back.
+- The run step itself is not built. Building and running it is Cayden's call.
+
+### 2026-12-14: What the second break pass changed (the second ask, the group set aside, the stop rule)
+
+The same fresh thread ran the break and security passes over the three commits that followed its first pass (`d0df449d`, `e5881b5e`, `41c5cae3`): the second ask, the group set aside, the two-stage run with its stop rule, the frozen sample and the quote. No model was called, no page was fetched, the bucket was not read and nothing was spent. Each change below has a test that failed on the code as proposed (`tests/test_news_jev_check_stages_break.py`). No threshold, seed or rule changed. The frozen sample and its hash, the power figures and the quote are untouched.
+
+**Changed:**
+
+- **A second ask could rewrite the first ask's file.** The rule above keeps the second ask's pages in their own file "so what the Mac found stays on record". That held only while no other group had pages left to fetch. The fetcher takes every row marked "rules could not be read" out of a file it is given and asks again for what it is handed. A run that asked a group again and, in the same run, still fetched for another group handed it the first file: the first ask's rows for the group asked again were asked for from the second machine and written back as the first ask's, or deleted, and naming the group with `--again` once more was then refused ("has not run out on the first ask"). The fetcher now takes a list of articles whose rows it leaves alone (`fetch_all(..., keep=)`), and the step names the articles of every group asked twice whenever it writes the first file. As recorded, this cannot have happened in the real run: the other twelve groups were full before the cloud asked, so the cloud's runs had nothing to fetch into the first file. The files themselves are in the private bucket and were not read by this pass.
+- **The freeze took any page the second ask's file held.** The fetch asks a second time only for a group whose line ran out, and never for a page a site's robots.txt refused on the first ask. The freeze did not hold the file to either rule, so a second file left over from another run, or changed by hand, could put a page into the sample of a group that was never asked again. It now refuses such a file before it samples anything, and names the group, never an article. Run where the pages are, `news jev-check-freeze` should answer as before: the same hash, `frozen_before` true.
+- **The stop rule read a result under whatever name it was filed.** `check_passes` reads each group result's own name against the frozen list; `stop_decision` did not. Two stage-1 results swapped, or one built without its group's name, would have decided the stop for the wrong cities. A result whose name is not the one it is filed under is refused.
+- **A group named twice in `set_aside` froze into a dead end.** It was set aside once, and from then on every reader of the frozen sample stopped with "set_aside no longer names the groups the frozen sample left out". A list that names a group twice, or is not a list of group names, is refused before anything is frozen.
+
+**Checked and left as it was.**
+
+- *The bound.* 783 small groups were played out in full through `group_result`, with every answer Gemini could give on the disputed articles (every level and "unclear", labels that are cut to the same site label, a label neither model gave, a made-up label, no reply), and with what a real run brings on the other side: a reply missing from Fable or from Astra, a difference on tone alone, articles drawn up to four times, Jev replies that could not be used. The 517 the bound called lost passed under no answers. Each of the other 266 passed under some. A further 5,094 groups were checked field by field against every answer: no answer gave a figure above its best case. Twelve of the first kind stay in the tests as a guard. The kappa argument in the entry above was worked through by hand, including the case where the best case has no kappa at all (every counted article a joint yes).
+- *One wording note.* When Jev keeps no article that could count as a correct keep, the best case has no precision at all, while some answers give a precision of 0. Both fail the line, so the rule is unaffected; "no answers beat the best case" holds for figures above zero.
+- *The second ask and the set-aside group.* `_pages()` takes the second ask's page only where the first ask could not read one. The freeze refuses a set-aside name that is not a group of the line, was asked only once, has a full line or still has articles waiting. The stop rule refuses a run with a group missing, and the verdict keeps such a city open. Both refuse a stray group, and a set-aside group handed in as a result.
+- *The frozen sample and the figures.* The frozen block's sums (1,950 articles, 1,978 draws, 1,650 pages read live and 300 from the archive). Both power tables, rebuilt from the committed label mixes and seed: identical. The page is what the report renders to. Every figure of the cost table, recomputed from the report's token counts and the list prices in `models.yml`; Gemini's 650, 650 and 1,079 requests follow from the audit rule. A test now checks that the committed report's frozen sample, power table and quote are about the same sample.
+- *Private data.* The report, the page and the entries above hold no address, article id, article text or account balance. The second ask goes through the same fetcher as the first: robots.txt is read before any page and only public addresses are asked. An independent review of the new commits reported nothing at its bar; the freeze check above came from one of its lower notes.
+
+**Not checked, and open items.**
+
+- The pages files and `sample.jsonl` were not read (no bucket call). That the committed sample hash is the hash of those files is the build thread's result; `frozen_sample()` checks it again wherever the files are read. The figures above that come from those files (4,629 pages asked for and 2,415 read on the Mac, 184 of 250 on the second ask) and the trial's token rates behind the quote were not recomputed.
+- Nothing makes the second ask come from the other machine. The rule says it does; the code cannot tell.
+- The frozen hash covers each article's group, id, draw count and text. It does not cover the city and outlet names the prompts carry, which are read from `candidates.jsonl` in the private folder.
+- For the run step, which is not built: take each group's articles and draw counts from `frozen_sample()`; check the article count of every stage-1 result and every group result against the frozen block, since `stage_one`, `stop_decision` and `check_passes` cannot know the frozen sample; pass `set_aside_groups()` to both; read `jev_check.stages` before applying the stop rule.
+
 ## Phones: the revision before launch (2026-12-13)
 
 Cayden looked at the site on his iPhone and asked for a phone revision before launch: the footer's city index, the empty stretches in the score, staves that kept a label column, and every page type at 320, 375, 393 and 430 px with real scrolling. Measured with real scrolling at 320x460, 375x548, 393x659 and 430x739 (the windows those phones show with their bars), v3 `4f7355fb` beside the branch. Layout and styles only: no figure, gate, data file or wording of a finding changed.
@@ -2319,3 +2822,62 @@ Seven faults in the install script, each with a test that failed first (`test_in
 - **Fix, in the test only.** Each request after the first stays "on the wire" until the run has begun to shut its pool down, as a real request would, and the main loop is held up for 50 ms so the worker always gets that far. The check is the same: the first request, and at most the one already sent. `run_panel.py` is unchanged.
 - **It still catches the fault it was written for.** With the stop flag and the cancel taken out of `run_panel.py` (by hand, not committed) the test fails with 12 sent.
 - **Break pass on this test (the thread that built none of it).** With the stop path cut down to a bare `raise`, so the pool is never shut down, the reworked test passed 5 runs of 5 and its worker then waited 20 s: the queued requests would be sent after the test had looked. The old test caught that 1 run in 5. The test now also checks that the run shut its pool down before the error left it, lets go of anything still waiting and waits for the workers before it counts. By hand, not committed: no shutdown fails 5 of 5, neither guard fails 5 of 5 with 12 sent, and either guard alone passes, since each one alone sends nothing here.
+
+## The front door's Earth turns by itself (2026-12-14)
+
+Cayden asked for it (14 December 2026): the globe opens where the visitor's time zone puts it, then turns slowly by itself, gives way to the visitor, and stays off where motion is not wanted. It is his exception to "nothing moves unless the visitor moves it". What he fixed is in his message; what this thread decided is below. `DESIGN.md` sections 19, 20 and 25 describe the result.
+
+### 2026-12-14: One turn in five minutes, not four
+
+- He gave four minutes as the place to start and asked for the speed to be tuned by eye. The sphere is larger than the window, so a degree is many pixels: at four minutes the ground crosses a 1440 px window at about 30 px a second, and New York, which the page opens on from an American time zone, had turned out of the lines' reach twelve seconds after the lights came on.
+- Five minutes (1.2 degrees a second) gives each city about a quarter longer under its label and moves a ringed light, which is a thing to press, a little slower. It is one number (`TURN` in `src/scripts/front.ts`) and a recording at each speed went to Cayden with the pull request. Tuned from recordings made on a machine that draws the globe in software at about thirty frames a second; smoothness at sixty was not judged from them.
+- It eases in over three seconds, after the opening view has been held for 1.2 seconds once the lights are on, and six seconds after the visitor's last act.
+- It keeps the clock's time, not the frame count's. The frame loop counts no frame for more than 64 ms, which suits a spring; turned by that count, a machine drawing six frames a second went round at four tenths of the speed, and GitHub's test machine (a draw every 0.16 to 0.38 seconds) at a quarter down to a twentieth, which is how it was found. One frame moves the Earth by half a second's worth at most, so a stall is not a jump.
+- The timer that ends the six seconds waits again, without waking the frame loop, when a later act has put the return off. Before, each further key or press inside the six seconds woke the page for three quarters of a second of empty frames when the first timer ran out. Found by the test of the wait once it pressed a second key.
+- The tests of the turn can be run as a slow machine would run them (`OCH_SLOW=250`, milliseconds wasted on every frame drawn). GitHub's machine draws the globe every 0.16 to 0.38 seconds and both faults above showed only there; the tests that count frames at rest now wait for the page to settle instead of for a fixed time.
+
+### 2026-12-14: What counts as the visitor's act, and what holds the turn for longer than six seconds
+
+- Stops it at once, for six seconds: a press or tap anywhere on the page, a key, a typed letter, a click, and focus coming to the first screen. Moving the pointer and scrolling do not: a mouse crossing the page should not stop the Earth, and a scroll takes the globe out of view, which stops it anyway.
+- Holds it for as long as it lasts: the drop on any light (ringed or not, so the note beside a light with no page does not change by itself), the pointer on the city's label or on the nearest-city button, the keyboard's focus on the globe, the label or that button, a city stepped to with the arrow keys while focus stays, and a name in the search field. His rule was that it never moves a light out from under a pointer or a keyboard selection.
+- A press with a mouse also leaves focus on the globe. That is not a keyboard's choice, so it holds for six seconds only. The first build held for any focus on the globe and a test of a plain click found the turn never came back; the hold now asks for the keyboard's focus (`:focus-visible`) or a city stepped to.
+- A pointer lying still on the picture while the Earth turns takes no light as lights pass under it. Otherwise the first city to drift under a parked mouse would stop the Earth and take the lines, with the visitor having done nothing.
+- When the turn starts again, a city that was asked for by name or with the keys stops being "asked for": the lines keep it until it turns out of reach and then move on.
+
+### 2026-12-14: A switch to stop it, which he did not ask for
+
+- Motion that starts by itself, runs for more than five seconds and sits beside other content needs a way to pause or stop it (WCAG 2.2.2, level A). Stopping for six seconds on any act is not that. So the instruction ends in a small switch on its own line: "Hold it still", then "Let it turn".
+- It is a button inside the instruction's paragraph, so the first screen still holds five blocks of text by the count the tests use. It costs one line of height: the words stand 19.5 px higher on a desktop and on a phone (measured at 1440x900 and at 320 to 390 px wide).
+- A small phone held sideways (667x331) has no room for that line: the whole suite found the city's label standing on the masthead there, 10 px too high. In that window (landscape, under 36rem high and under 46rem wide) the switch ends the instruction's own line, held at the right edge so the words can change length without moving it, and costs no height.
+- It lasts for the visit. Nothing is stored, so the next visit turns again. His to cut or reword.
+
+### 2026-12-14: The instruction keeps one line, so nothing moves when the turn changes it
+
+- With the turn running, a view with no page comes and goes by itself, and the instruction changes with it ("No city with a page in this view yet. The nearest is ..."). On a phone that instruction took two lines where the others take one, so the key and the search field would have jumped by a line with nobody touching anything.
+- A phone now has a shorter wording for it ("No page here yet. Nearest: ..."), one line for every one of the 141 cities with a page at 375 px and wider. The switch has its own line, so a name of another length moves nothing after it. Not fixed: at 360 px two names still wrap (Santo Domingo and Saint Petersburg), and at 320 px the thirteen-letter names do; in those views the words move by one line when the Earth turns over open ocean nearest to one of them.
+- The city named is looked up again every 0.4 seconds while the Earth turns over such a view, so "nearest" stays true and the button turns to the city it names.
+- The lines' next city is taken upstream while the Earth turns by itself (left of the middle, and on a wide window still to the right of the headline's line ends), so the lines stay with a city for longer and keep one shape across the window.
+
+### 2026-12-14: A test can set the speed
+
+- `window.ochTurn`, read once before the globe starts, sets degrees a second (0 holds the Earth still; anything that is not a number from 0 to 90 is ignored). It is like `ochView` and `ochStill`: nothing on the site sets it and no address or stored value reaches it. The tests of the opening view use 0; the tests of a whole turn use a fast one.
+
+### 2026-12-14: What was not measured
+
+- Measured on one laptop (Cayden's, Apple M4 Max, 120 Hz screen, Ego Lite, the built page served locally, frame times logged for 30 seconds of turning). At 1440x900 with the canvas at its full 2880x1800: 116 frames a second, median 8.3 ms, 95th percentile 9.3 ms, 99th 16.8 ms, 16 of 3,497 frames over 20 ms. At a phone's size (390x844 at 3x): the same. With the processor slowed four times: 113 a second, 99th percentile 24 ms; slowed six times: 103 a second, 95th percentile 16.8 ms. The globe never lowered its drawing quality in any of them. A handful of long frames appear with the Earth held still as well, so they are the machine's.
+- Not measured: any phone. The slowed runs slow the processor only; the graphics card is still the laptop's. The brief's "60 FPS on an iPhone 11 class device" is unproven for the turn, as it is for the rest of the front door (the audit's open item B2). What the turn adds per frame is one subtraction; what it costs is that the globe is drawn every frame instead of resting.
+- Battery. While it turns, the globe is drawn every frame for as long as the first screen is in view and the visitor does nothing. Before this the page drew nothing at rest.
+
+
+### 2026-12-14: Break and security pass on the turn (a thread that built none of it)
+
+Six faults, each with a test that failed first (`tests/turn.spec.ts`, under "the turn when things go wrong"). Two of them were in the page before the turn; the turn is what brings them up with nobody touching anything. What was tried and what was not is in the pull request.
+
+- **The turn went on with no picture.** When the browser takes the picture's memory back (a lost WebGL context: a busy phone, a tab left behind many others), the globe cannot be drawn until it is handed back. The turn did not know: the page asked for about sixty frames a second, drew nothing, and the three lines and the label slid across an empty window at 27 px a second. The turn now waits while the picture is away (`globe.away`) and eases in from rest when it is back.
+- **A strip of the globe kept the whole globe drawing.** "Out of view" was read as no pixel of the first screen in the window. With one pixel of it left above the story, the whole globe was drawn every frame (about 110 frames and 220 draws in three seconds). The turn now needs half of the first screen in the window, or half of the window where the window is the smaller. With less it stops, the page goes to rest, and it eases in again when half is back. The visitor's own drag still draws at any size. A choice made here, not his words: he asked that the idle page not keep the graphics card busy with the globe off screen, and a strip of it is off screen in every way that matters to a reader of the story. His to reverse; it is one line (`ample` in `front.ts`).
+- **A press whose release never arrives left the Earth in the hand.** When the release goes missing (the browser's own menu opening on the press, another window taking the mouse), the Earth followed the bare pointer wherever it went and the turn never came back. A mouse moving with its main button up now counts as the release.
+- **The right and middle buttons opened a city.** A press with either on a ringed light flew to the city's page, and a press anywhere took the Earth in hand. That was so before the turn. Only the main button does either now. The label is a plain link, so the browser's own "open in a new tab" on it is unchanged.
+- **A page fetched with nobody asking.** The shell fetches a link's page ahead when a pointer comes to the link. With the Earth turning, the city's label came to a pointer lying still: the browser reports that as the pointer entering the link, and the label's page was fetched (two pages in 22 seconds in one run). A request nobody made is the one thing the security pass was asked to rule out. A mouse now fetches ahead when it moves on a link, not when a link slides under it. A finger or a pen coming down on a link and the keyboard's focus fetch ahead as before.
+- **The city's label stood on the masthead.** Seen from some time zones a city comes into the lines' reach in the top corner of a phone's window, where no place beside it is clear of the masthead, the window's edge and the lines. The label then stood across the site's name: by 11 to 58 px in a window of 800 by 360 (up to twenty times in one turn, a second or two at most each), by 34 to 36 px at 390 by 844 (New York, once a turn), and by 11 to 13 px once a turn at 1440 by 900 from two Asian time zones (Gwangju). The same still view gives the same result without the turn, so a visitor's own drag could always do it. With no clear place the label is now left out, as the drop's note is, and it comes back when the Earth has carried the city clear. The lines still run to the city. Moving the lines to another city instead would change which city the page names, which is the design's rule to change, not a check's.
+- **Left as they are, on purpose.** A light or the label carried under a pointer that is lying still does not hold the turn; only a pointer that moves does. That is the build's reading of "never moves a light out from under a pointer", written above, and it is his to overrule. `window.ochTurn` stays: only a number from 0 to 90, in place before the page's script runs, changes anything (22 other values and four web addresses were tried and none did), and whoever can set it can already run script on the page.
+- **Open.** Nothing here was run on a real phone, in Safari or in Firefox. The missing release was made by swallowing the event in a test; the Mac's own Control-click was not tried on a Mac. The drawing quality steps down when frames run over 34 ms and never steps back up in a visit. Before the turn that rule had a few seconds of drawing to act in; now it has the whole visit, and a phone that caps its frames at thirty a second (33.3 ms) sits 0.7 ms under the line. Not measured: it needs the phone. On a phone held sideways at 568 by 320 and 667 by 331 the instruction's line, and now the switch on it, end 16 and 5 px below the window's bottom edge, as the instruction did before the turn. The browser's own count of layout shift reads 0.027 summed over an hour of turning, in steps of 0.0015 at most: the label's arrow, counted when the label goes to the next city, and the instruction's words when they change. The words, the field and the switch do not move.

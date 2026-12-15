@@ -47,6 +47,11 @@ def test_search_and_alignment_checks():
         assert not gates.search_area_check(scope)["passes"]
     assert gates.search_sparse_check(0.10)["passes"]
     assert not gates.search_sparse_check(0.101)["passes"]
+    # Five years of search data from the area's start month, or the city's search is not shown.
+    assert gates.search_history_check(60)["passes"]
+    assert not gates.search_history_check(59)["passes"]
+    assert not gates.search_history_check(None)["passes"]
+    assert gates.search_history_check(59)["id"] == "history"
     # Alignment: the matched periods cover four years, and there are at least eight of them.
     assert gates.alignment_gate(48, 48)["passes"]  # monthly, four years
     assert not gates.alignment_gate(47, 47)["passes"]

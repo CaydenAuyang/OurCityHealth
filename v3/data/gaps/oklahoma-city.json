@@ -1,5 +1,5 @@
 {
- "contract_version": "1.6",
+ "contract_version": "1.7",
  "city": "oklahoma-city",
  "basis": "pipeline",
  "status": "final",
@@ -16,17 +16,64 @@
   "min_size": 0.5,
   "smooth_months": 12,
   "fdr": 0.025,
-  "pairs_tested": 91,
+  "pairs_tested": 209,
   "pairs_flagged": 0,
   "observations": "Where the lines a page draws moved apart for 6 months or more (the 12-month averages, each by at least 0.5 of its own usual yearly swing), the stretch is listed under observations so a page can describe it. This is a description of the lines, not a test. Over this much history a split like this can happen by chance, and only a stretch the gap test confirmed is marked confirmed."
  },
  "tests": [
   {"issue": "safety", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
   {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "housing", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "transport", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "environment", "voice": "search", "published": false, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
-  {"issue": "health", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []}
+  {"issue": "housing", "voice": "search", "published": false, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
+  {
+   "issue": "transport",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.4003,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 2,
+   "runs": [
+    {"start": "2008-01", "end": "2008-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.697077, "mean_attention_change_sd": -1.290356, "size": 0.500049, "score": 6.000591, "p": 0.92054},
+    {"start": "2015-01", "end": "2016-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.565735, "mean_attention_change_sd": -1.136904, "size": 0.778431, "score": 18.682354, "p": 0.4003}
+   ]
+  },
+  {
+   "issue": "environment",
+   "voice": "search",
+   "published": false,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.078461,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 2,
+   "runs": [
+    {"start": "2012-01", "end": "2012-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.833928, "mean_attention_change_sd": 1.127729, "size": 0.833928, "score": 10.007137, "p": 0.753123},
+    {"start": "2015-01", "end": "2018-12", "months": 48, "periods": 4, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.069494, "mean_attention_change_sd": -0.649525, "size": 0.562581, "score": 27.003872, "p": 0.078461}
+   ]
+  },
+  {
+   "issue": "health",
+   "voice": "search",
+   "published": true,
+   "tested": true,
+   "why_not": null,
+   "forms": ["share", "index"],
+   "p": 0.527736,
+   "p_adjusted": 1.0,
+   "flagged": false,
+   "draws": 2000,
+   "runs_found": 1,
+   "runs": [
+    {"start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.226172, "mean_attention_change_sd": 1.117321, "size": 0.731518, "score": 8.778211, "p": 0.527736}
+   ]
+  }
  ],
  "gaps": [],
  "observations": [

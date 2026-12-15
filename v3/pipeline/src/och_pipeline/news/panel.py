@@ -17,6 +17,7 @@ import threading
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 
+from . import models
 from .coding import LABELS, TONES
 
 FIELDS = ("about_city", "category", "tone")
@@ -147,20 +148,33 @@ def price(cfg: Mapping) -> tuple[float, float]:
     return float(p.get("input", 0)), float(p.get("output", 0))
 
 
-def cost_usd(cfg: Mapping, input_tokens: int, output_tokens: int, *, batch: bool = False) -> float:
-    """List price of one request; ``batch`` applies the role's batch discount."""
-    pin, pout = price(cfg)
-    usd = input_tokens / 1e6 * pin + output_tokens / 1e6 * pout
-    return usd * float(cfg.get("batch_discount") or 1.0) if batch else usd
+def cost_usd(
+    cfg: Mapping,
+    input_tokens: int,
+    output_tokens: int,
+    *,
+    batch: bool = False,
+    cache_write_tokens: int | None = 0,
+) -> float:
+    """List price of one request; ``batch`` applies the role's batch discount. Input tokens
+    billed as a cache write are priced as ``models.cost_usd`` says."""
+    return models.cost_usd(
+        cfg, input_tokens, output_tokens, batch=batch, cache_write_tokens=cache_write_tokens
+    )
 
 
-def worst_case_usd(cfg: Mapping, system: str, user: str) -> float:
+def worst_case_usd(cfg: Mapping, system: str, user: str, *, batch: bool = False) -> float:
     """The most one request can cost: every byte sent as an input token (a token is at least
-    one byte) and the reply at the role's output limit (thinking counts as output at all
-    three companies, and the limit covers it)."""
-    pin, pout = price(cfg)
+    one byte) at the dearest input price the role has, and the reply at the role's output
+    limit (thinking counts as output at all three companies, and the limit covers it).
+    ``batch`` applies the role's batch discount."""
+    _, pout = price(cfg)
     sent = len(system.encode("utf-8")) + len(user.encode("utf-8"))
-    return sent / 1e6 * pin + int(cfg.get("max_output_tokens") or 8000) / 1e6 * pout
+    usd = (
+        sent / 1e6 * models.input_price(cfg)
+        + int(cfg.get("max_output_tokens") or 8000) / 1e6 * pout
+    )
+    return usd * float(cfg.get("batch_discount") or 1.0) if batch else usd
 
 
 class Budget:

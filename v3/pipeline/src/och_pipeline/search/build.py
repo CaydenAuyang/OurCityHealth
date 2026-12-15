@@ -29,10 +29,13 @@ from .. import contract, facts, gates
 from ..jsonio import dumps, num
 from ..periods import month_index
 from ..search_shares import (
+    from_month,
     index_across_pulls,
     index_fine_enough,
+    months_between,
     ratios_to_reference,
     shares,
+    start_month,
     zero_month_share,
 )
 from . import areas as A
@@ -156,10 +159,24 @@ def index_pulls(
 ) -> list[Pull] | None:
     """The pulls of a set's own one-set request (up to ``through`` when given), or None until
     it has enough of them."""
+    pulls = every_index_pull(geo, issue, item, raw_dir, through)
+    return pulls if pulls and enough_pulls(pulls) else None
+
+
+def every_index_pull(
+    geo: str, issue: str, item: str, raw_dir: Path, through: str | None = None
+) -> list[Pull]:
+    """Every download of a set's own one-set request (up to ``through`` when given), however
+    few. One download is not enough for the set's own index, and it is Google's data for the
+    area all the same: the start month reads every one of them."""
     jid = P.job_id(geo, P.index_request(issue), [item])
     job = {"id": jid, "items": [item], "categories": [issue]}
-    pulls = load_pulls(job, raw_dir, through)
-    return pulls if pulls and enough_pulls(pulls) else None
+    return load_pulls(job, raw_dir, through)
+
+
+def staged_every_index_pull(geo: str, issue: str, item: str) -> list[Pull]:
+    """``every_index_pull`` from the repository's own raw folder, up to the staging point."""
+    return every_index_pull(geo, issue, item, config.RAW_DIR, staged_through())
 
 
 def staged_index_pulls(geo: str, issue: str, item: str) -> list[Pull] | None:
@@ -173,12 +190,34 @@ def own_index(
     shared_request: str,
     solo: list[Pull] | None,
     issue: str,
+    start: str | None = None,
 ) -> tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]:
     """(request the index comes from, (mean, sd) by month): the set's own request when it has
-    enough pulls, else the shared request."""
+    enough pulls, else the shared request. Months before ``start`` are left out."""
     if solo:
-        return P.index_request(issue), index_across_pulls([x.download.values for x in solo], issue)
-    return shared_request, index_across_pulls(shared, issue)
+        own = [from_month(x.download.values, start) for x in solo]
+        return P.index_request(issue), index_across_pulls(own, issue)
+    return shared_request, index_across_pulls([from_month(d, start) for d in shared], issue)
+
+
+START_RULE = (
+    "The start month is the first month in which any of the area's term sets reads above zero "
+    "in any download of the area: its shared requests and each term set's own request. Months "
+    "before it are left out: Google has no numbers for the area there. Zero months are counted "
+    "from the start month on."
+)
+
+
+def start_block(start: str | None, pulled: list[str]) -> dict:
+    """``method.start`` of a search file: where the area's series begins and what was left
+    out. ``pulled`` is every month the downloads cover."""
+    return {
+        "month": start,
+        "first_month_pulled": pulled[0],
+        "months_left_out": sum(1 for m in pulled if start is not None and m < start),
+        "months_from_start": None if start is None else months_between(start, pulled[-1]),
+        "rule": START_RULE,
+    }
 
 
 def _rank(values: dict[str, float | None]) -> dict[str, int | None]:
@@ -191,10 +230,15 @@ def build_city(
     jobs: dict[str, dict],
     pulls: dict[str, list[Pull]],
     solo: dict[str, list[Pull] | None] | None = None,
+    own: list[Pull] | None = None,
 ) -> dict:
     """The search file for one city from its pulls, one list of pulls per request, and the
-    pulls of each set's own request where it has enough (``solo``)."""
+    pulls of each set's own request where it has enough (``solo``). ``own`` is every download
+    of the sets' own requests, enough or not: they are read for the start month."""
     solo = solo or {}
+    own = list(own or [])
+    listed = {x.path for x in own}
+    own += [x for v in solo.values() for x in (v or []) if x.path not in listed]
     p = config.pulls()
     ref = p["reference_set"]
     issues = T.search_issues()
@@ -204,29 +248,59 @@ def build_city(
     zero: dict[str, float] = {}
     request_of: dict[str, str] = {}
     index: dict[str, tuple[str, tuple[dict[str, float | None], dict[str, float | None]]]] = {}
-    months: list[str] | None = None
+    pulled: list[str] | None = None
     labels = set()
-    for req, cats in p["requests"].items():
-        downloads = [x.download for x in pulls[req]]
-        for d in downloads:
-            labels.add(d.label)
-            if months is None:
-                months = sorted(d.values)
-            elif sorted(d.values) != months:
+    for req in p["requests"]:
+        for x in pulls[req]:
+            labels.add(x.download.label)
+            if pulled is None:
+                pulled = sorted(x.download.values)
+            elif sorted(x.download.values) != pulled:
                 raise ValueError(f"{area.city} request {req}: pulls cover different months")
-        r = ratios_to_reference([d.values for d in downloads], ref)
+    if len(labels) != 1:
+        raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
+    assert pulled is not None
+    # A set's own download is read for the start month, so it has to be a download of the
+    # same area as the shared requests.
+    elsewhere = sorted({x.download.label for x in own} - labels)
+    if elsewhere:
+        raise ValueError(
+            f"{area.city}: a set's own download names another area {elsewhere}, "
+            f"not {sorted(labels)}"
+        )
+    # One start month for the city, from every download of the area: both shared requests and
+    # each term set's own request (gates.yml, search.start_month_rule). Everything below reads
+    # the months from it on.
+    gates.search_start_rule(gate_cfg)
+    names = sorted({c for cats in p["requests"].values() for c in cats})
+    area_downloads = [x.download.values for req in p["requests"] for x in pulls[req]]
+    area_downloads += [x.download.values for x in own]
+    start = start_month(area_downloads, names)
+    if start is not None and start < pulled[0]:
+        raise ValueError(
+            f"{area.city}: a set's own download reads above zero in {start}, before {pulled[0]}, "
+            "the first month the shared requests cover"
+        )
+    if start is not None and start > pulled[-1]:
+        raise ValueError(
+            f"{area.city}: a set's own download reads above zero in {start}, after {pulled[-1]}, "
+            "the last month the shared requests cover, and nothing reads above zero before it"
+        )
+    months = [m for m in pulled if start is None or m >= start]
+    for req, cats in p["requests"].items():
+        downloads = [from_month(x.download.values, start) for x in pulls[req]]
+        r = ratios_to_reference(downloads, ref)
         for c in cats:
             if c == ref and ref in ratios:
                 continue
             ratios[c] = r[c]
-            zero[c] = zero_month_share([d.values for d in downloads], c)
+            zero[c] = zero_month_share(downloads, c)
             request_of[c] = req
-            index[c] = own_index([d.values for d in downloads], req, solo.get(c), c)
-    if len(labels) != 1:
-        raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
-    assert months is not None
+            index[c] = own_index(downloads, req, solo.get(c), c, start)
     sh = shares({c: ratios[c] for c in issues})
     area_check = gates.search_area_check(area.scope, gate_cfg)
+    begin = start_block(start, pulled)
+    history = gates.search_history_check(begin["months_from_start"], gate_cfg)
     series = {c: {month_index(m): v for m, v in sh[c].items() if v is not None} for c in issues}
     fct = {c: facts.share_facts(series[c]) for c in issues}
     ranks = _rank({c: (fct[c] or {}).get("mean_latest_12m") for c in issues})
@@ -235,7 +309,7 @@ def build_city(
     for c in issues:
         zshare = num(zero[c], 6)
         sparse = gates.search_sparse_check(zshare, gate_cfg)
-        g = gates.gate([area_check, sparse])
+        g = gates.gate([area_check, history, sparse])
         f = fct[c]
         if f is not None:
             f["rank_latest_12m"] = ranks[c]
@@ -256,8 +330,7 @@ def build_city(
             categories[c]["index"] = [num(mean.get(m), 6) for m in months]
             categories[c]["index_pull_sd"] = [num(sd.get(m), 6) for m in months]
             categories[c]["index_request"] = source
-    every = [x for req in p["requests"] for x in pulls[req]]
-    every += [x for c in issues for x in (solo.get(c) or [])]
+    every = [x for req in p["requests"] for x in pulls[req]] + own
     dates = sorted(x.retrieved_utc[:10] for x in every)
     n_pulls = min(len(pulls[req]) for req in p["requests"])
     ref_name = next(i["name"] for i in base_config.issues() if i["id"] == ref)
@@ -266,7 +339,7 @@ def build_city(
         "city": area.city,
         "voice": "search",
         "published": any(c["published"] for c in categories.values()),
-        "gate": gates.gate([area_check]),
+        "gate": gates.gate([area_check, history]),
         "area": {
             "name": area.area,
             "scope": area.scope,
@@ -278,6 +351,7 @@ def build_city(
             "source": p["source"],
             "retrieved_between": [dates[0], dates[-1]],
             "date_range": p["date_range"],
+            "start": begin,
             "pulls_averaged": n_pulls,
             "reference_set": ref,
             "share": (
@@ -335,11 +409,12 @@ def build_all(raw_dir: Path | None = None, through: str | None = None) -> dict[s
             per_req[req] = load_pulls(jobs[jid], raw_dir, through)
         if not all(enough_pulls(v) for v in per_req.values()):
             continue
-        solo = {
-            c: index_pulls(area.geo, c, T.item(sets[c]), raw_dir, through)
+        each = {
+            c: every_index_pull(area.geo, c, T.item(sets[c]), raw_dir, through)
             for c in T.search_issues()
         }
-        doc = build_city(area, jobs, per_req, solo)
+        solo = {c: (v if v and enough_pulls(v) else None) for c, v in each.items()}
+        doc = build_city(area, jobs, per_req, solo, [x for v in each.values() for x in v])
         problems = contract._schema_problems(f"search/{area.city}.json", doc, "search")
         problems = problems or contract.validate_doc(f"search/{area.city}.json", doc)
         if problems:
@@ -357,7 +432,8 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     there, whose bytes match the row's hash and which reads as its job's request for one area;
     its path is written the one plain way, so no file is listed twice under two spellings;
     every row carries a moment the staging point can be compared with; a job's downloads all
-    name the same area; and no file sits in the folder without a row. For the repository's own
+    name the same area, and so do all the requests of one area; and no file sits in the folder
+    without a row. For the repository's own
     folder the staging point is checked too: it is never later than the newest download.
     """
     own = raw_dir is None
@@ -420,6 +496,16 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     for jid, seen in sorted(labels.items()):
         if len(seen) > 1:
             problems.append(f"{jid}: its downloads name different areas {sorted(seen)}")
+    # An area's requests are read together: a set's own request can start the series the
+    # shared requests continue. So they all name one area. A job whose own downloads differ
+    # is named above and not again here.
+    by_geo: dict[str, set[str]] = {}
+    for jid, seen in labels.items():
+        if len(seen) == 1:
+            by_geo.setdefault(jobs[jid]["geo"], set()).update(seen)
+    for geo, seen in sorted(by_geo.items()):
+        if len(seen) > 1:
+            problems.append(f"{geo}: its requests' downloads name different areas {sorted(seen)}")
     on_disk = {p.relative_to(raw_dir).as_posix() for p in raw_dir.rglob("*") if p.is_file()}
     for rel in sorted(on_disk - listed - {"manifest.csv"}):
         problems.append(f"{rel}: in the raw folder but not marked ok in manifest.csv")
