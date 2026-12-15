@@ -193,7 +193,7 @@ const begin = (): void => {
   let stirAt = { x: -999, y: -999 };
   const STIR = 3;
   /** A ringed light's own target: a press with a mouse within this many pixels of it opens its
-      city, and a pointer lying there holds the turn. The ring itself is 5 to 19 pixels across. */
+      city, and a pointer lying there holds the turn. The ring itself is 10 to 28 pixels across. */
   const TARGET = 26;
   /** The ringed light the resting pointer lies on, if any. */
   let aimed: Place | undefined;

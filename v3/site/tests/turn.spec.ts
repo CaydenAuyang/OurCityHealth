@@ -795,7 +795,7 @@ test.describe('/ the Earth turns by itself', () => {
 test.describe('/ the turn under a resting mouse', () => {
   test.use({ timezoneId: 'America/New_York' });
 
-  type Scouted = { x: number; y: number; opens: boolean; note: string; tag: { x: number; y: number; width: number; height: number } };
+  type Scouted = { x: number; y: number; opens: boolean; note: string };
   /** Where a place `by` pixels from New York's light lies as the page opens in this window, read
       from a page of its own with the Earth held still. `opens`: a click there would open a city by
       the ringed lights' own targets (a press and its release in one breath, before the page has
@@ -810,7 +810,6 @@ test.describe('/ the turn under a resting mouse', () => {
     expect(await tag.getAttribute('href')).toBe('/new-york/');
     const end = await settledEnd(look);
     const [x, y] = [Math.round(end[0] + by[0]), Math.round(end[1] + by[1])];
-    const box = (await tag.boundingBox())!;
     const opens = await look.evaluate(
       ([px, py]) => {
         const canvas = document.querySelector('[data-earth-canvas]')!;
@@ -828,7 +827,7 @@ test.describe('/ the turn under a resting mouse', () => {
       note = await look.locator('[data-earth-note]').evaluate((el) => (el.classList.contains('is-on') ? (el.textContent ?? '') : ''));
     }
     await look.close();
-    return { x, y, opens, note, tag: box };
+    return { x, y, opens, note };
   };
   /** Opens the page with the mouse already lying at a place, and never moves it. Playwright's
       mouse tells a new page nothing until it is next asked to move, where a visitor's browser
@@ -885,21 +884,16 @@ test.describe('/ the turn under a resting mouse', () => {
     });
   }
 
-  for (const [on, told] of [
-    ['a ringed light', 'a move'],
-    ['a ringed light', 'over'],
-    ['the city’s label', 'a move'],
-  ] as const) {
-    test(`with the mouse parked on ${on} from before the page loads${told === 'over' ? ', and the page told of it by no move at all,' : ''} the Earth stays put, and a click there opens that city`, async ({ page }, info) => {
+  for (const told of ['a move', 'over'] as const) {
+    test(`with the mouse parked on a ringed light from before the page loads${told === 'over' ? ', and the page told of it by no move at all,' : ''} the Earth stays put, and a click there opens that city`, async ({ page }, info) => {
       test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
       test.setTimeout(120000);
       await page.setViewportSize({ width: 1440, height: 900 });
       const at = await scout(page, [2, 2]);
       expect(at.opens, 'a click two pixels from New York’s light opens a city').toBe(true);
-      const [x, y] = on === 'a ringed light' ? [at.x, at.y] : [Math.round(at.tag.x + at.tag.width / 2), Math.round(at.tag.y + at.tag.height / 2)];
-      await openParked(page, x, y, told);
+      await openParked(page, at.x, at.y, told);
       // Through the lights' coming on, the moment the turn would set off, and well past the six seconds.
-      await still(page, 11000, `with the mouse parked on ${on}`);
+      await still(page, 11000, 'with the mouse parked on a ringed light');
       await expect(page.locator('[data-earth-tag]')).toHaveAttribute('href', '/new-york/');
       // The press comes where the mouse lies: it has still not moved.
       await page.mouse.down();
@@ -907,6 +901,33 @@ test.describe('/ the turn under a resting mouse', () => {
       await page.waitForURL('**/new-york/', { timeout: 15000 });
     });
   }
+
+  // The label is not parked on from before the page loads: where it will stand, a mouse lying
+  // within the drop's reach of another ringed light (Boston, beside New York's label) takes the
+  // lines to that light as the page opens, and the label goes with them. That is the drop's own
+  // rule and older than the turn. So the mouse comes to the label once it is there.
+  test('with the mouse lying on the city’s label the Earth stays put, and a click there opens that city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
+    test.setTimeout(120000);
+    await open(page);
+    const tag = page.locator('[data-earth-tag]');
+    await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
+    await turning(page);
+    // The first move stops the turn, so the label is where it is read.
+    await page.mouse.move(page.viewportSize()!.width * 0.5, 130);
+    const [px, py] = await tag.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)];
+    });
+    await page.mouse.move(px, py, { steps: 3 });
+    const href = (await tag.getAttribute('href'))!;
+    // Well past the two seconds a move is given, and the six of a press.
+    await still(page, 9000, 'with the mouse lying on the label');
+    expect(await tag.getAttribute('href')).toBe(href);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForURL(`**${href}`, { timeout: 15000 });
+  });
 
   // "On the label" was only ever learned from a move. A mouse lying on the label when the lines
   // left for another city went on holding the turn from a label that was no longer under it.
