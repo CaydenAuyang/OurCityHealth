@@ -3,6 +3,7 @@
 // light. Two things move by themselves: the lights coming on, once, and after them the Earth,
 // which turns slowly until the visitor does anything and gives way at once (Cayden's exception
 // of 14 December 2026 to "nothing moves unless the visitor moves it"; DESIGN.md sections 19 and 20).
+// A mouse left lying on the globe is not the visitor doing anything: the Earth turns under it.
 import { sound } from './audio';
 import { Spring, afterPaint, base, clamp, ease, finePointer, lerp, onFrame, pageUrl, reduced, tween } from './core';
 import { NEAR, loadPlaces, match, nearestPage, type PageRef, type Place } from './find';
@@ -147,11 +148,19 @@ const begin = (): void => {
 
   /* ---------- The turn: left alone, the Earth turns slowly by itself ----------
      It turns as the Earth does under a fixed sun: the ground goes from west to east, so the view
-     moves west. It gives way at once to a press, a tap, a key, a typed letter, focus on the
-     globe or a pointer on a light, and starts again, gently, about six seconds after the last of
-     them. It never runs with reduced motion, without WebGL, for the still picture's own
-     screenshot, in print, in a hidden tab or with the globe scrolled out of view, and the
-     visitor can stop it for the rest of the visit (the button that ends the instruction). */
+     moves west. It gives way at once to a press, a tap, a key, a typed letter or focus on the
+     globe, and starts again, gently, about six seconds after the last of them. A mouse moved
+     across the first screen with no button down stops it only while it moves: the turn comes
+     back two seconds after the mouse comes to rest. A pointer lying still holds it in one case
+     only, where a click right now would open a city: on a ringed light's own target, on the
+     city's label or on the nearest-city button. Anywhere else, the open Earth or beside a light
+     with no page, it holds nothing (Cayden, 15 December 2026: a mouse usually comes to rest on
+     the globe, and any light within reach of the drop used to hold the turn for good). And it
+     holds only where the pointer itself came to lie: what the turn has carried under a mouse
+     lying still holds nothing, while the Earth turns or once something else has stopped it. It never
+     runs with reduced motion, without WebGL, for the still picture's own screenshot, in print,
+     in a hidden tab or with the globe scrolled out of view, and the visitor can stop it for the
+     rest of the visit (the button that ends the instruction). */
   /** Degrees of longitude a second at full speed: one turn of the Earth in five minutes. Cayden
       asked for about four to start from; at four the city the page opens on had left the picture
       twelve seconds after the lights came on (the sphere is larger than the window, so a degree is
@@ -159,9 +168,11 @@ const begin = (): void => {
       test can set its own (window.ochTurn, before the page loads; 0 holds the Earth still). */
   const rate = (window as unknown as { ochTurn?: unknown }).ochTurn;
   const TURN = typeof rate === 'number' && rate >= 0 && rate <= 90 ? rate : 360 / 300;
-  /** How long it waits after the visitor's last act, how long it takes to come up to speed, and
-      how long the opening view is held once the lights are on. */
+  /** How long it waits after the visitor's last act (a press, a drag, a key, focus) and after a
+      mouse that was only moved comes to rest, how long it takes to come up to speed, and how long
+      the opening view is held once the lights are on. */
   const TURN_WAIT = 6000;
+  const TURN_MOVE = 2000;
   const TURN_EASE = 3;
   const TURN_OPEN = 1200;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -178,14 +189,42 @@ const begin = (): void => {
   /** The pointer has moved since the last frame, and whether it lies on the "nearest city" button. */
   let stirred = false;
   let onWay = false;
-  /** Something held the turn in the last frame. The six seconds run from when the last hold ends. */
+  /** The pointer's place is its own: it moved there, or the page found it lying there, and the
+      Earth has not turned by itself since. The turn brings nothing to a pointer lying still, and
+      what it has carried under one is no more its choice once the Earth has stopped for another
+      reason (a key, a tab that comes back): looked at then, a ringed light the turn had brought
+      under a parked mouse held the Earth for good after five of sixteen such pauses. */
+  let chose = false;
+  /** What the browser last said lies under the pointer: the city's label, the nearest-city button.
+      "On" them (onTag, onWay) is this and the pointer's own choice together, worked out each frame. */
+  let tagUnder = false;
+  let wayUnder = false;
+  /** Where the pointer lies in the window, as the browser last said. */
+  const seen = { x: -999, y: -999 };
+  /** Where the pointer was when it last counted as moved (window coordinates). A mouse on a desk
+      trembles, and some trackpads send moves that go nowhere: a move counts once the pointer is
+      more than three pixels from here. */
+  let stirAt = { x: -999, y: -999 };
+  const STIR = 3;
+  /** A ringed light's own target: a press with a mouse within this many pixels of it opens its
+      city, and a pointer lying there holds the turn. The ring itself is 10 to 28 pixels across. */
+  const TARGET = 26;
+  /** The ringed light the resting pointer lies on, if any. */
+  let aimed: Place | undefined;
+  /** What held the turn in the last frame: something the visitor did (a drag, a glide, a city
+      asked for), or only where the pointer lay. The wait runs from when the hold ends, six
+      seconds after the first kind and two after the second. */
   let wasHeld = false;
+  let wasOver = false;
   /** The frame's own time when the turn last moved the Earth, or 0 while it is not turning. */
   let turnAt = 0;
-  const holdTurn = (): void => {
+  const holdTurn = (wait = TURN_WAIT): void => {
     spinT = 0;
-    heldUntil = performance.now() + TURN_WAIT;
+    // A move in the six seconds after a press does not cut them short.
+    heldUntil = Math.max(heldUntil, performance.now() + wait);
   };
+  /** The capture listeners below hand holdTurn their event; this takes the six seconds. */
+  const holdFor = (): void => holdTurn();
   // It also waits while the browser has taken the picture's memory away (a turn would carry the
   // lines and the label across a window with no Earth in it, sixty frames a second, for as long
   // as the memory stayed away) and while less than half of the first screen is in the window.
@@ -583,6 +622,22 @@ const begin = (): void => {
     tag.style.transform = `translate3d(${clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8)).toFixed(1)}px,${b[1].toFixed(1)}px,0)`;
   };
 
+  /** The ringed light a pointer at (x, y) lies on: the nearest on this side of the Earth within `reach` pixels. */
+  const ringedAt = (x: number, y: number, reach: number): Place | undefined => {
+    let pick: Place | undefined;
+    let best = reach;
+    for (const l of lights) {
+      if (l.page < 0) continue;
+      const p = project(l.lat, l.lon, view, cam);
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (p.front && d < best) {
+        best = d;
+        pick = l;
+      }
+    }
+    return pick;
+  };
+
   /* ---------- The frame ---------- */
   // The loop runs only while something is changing. At rest it stops, and the page asks the
   // browser for nothing until the visitor moves, types, or the window changes.
@@ -619,10 +674,20 @@ const begin = (): void => {
     // The turn. Anything the visitor has in hand holds it; otherwise it waits out its six
     // seconds asleep (a timer wakes the loop) and then comes up to speed.
     let spun = false;
-    const held = Boolean(dragging || flying || turning || velLon || velLat || hover || onTag || onWay || kept());
+    // Where the pointer lies is looked at only while its place is its own (see `chose`). The turn
+    // never brings a light, the label or the button to a pointer lying still: it has chosen
+    // nothing, and a hand's tremble on the mouse does not make it a choice.
+    if (stirred) chose = true;
+    aimed = pointer.in && !dragging && !flying && chose ? ringedAt(pointer.x, pointer.y, TARGET) : undefined;
+    onTag = tagUnder && chose;
+    onWay = wayUnder && chose;
+    const held = Boolean(dragging || flying || turning || velLon || velLat || kept());
+    const over = Boolean(aimed || onTag || onWay);
     if (held || wasHeld) holdTurn();
+    else if (over || wasOver) holdTurn(TURN_MOVE);
     wasHeld = held;
-    if (held) {
+    wasOver = over;
+    if (held || over) {
       window.clearTimeout(turnTimer);
       turnTimer = 0;
     } else if (!turnAble()) spinT = 0;
@@ -644,6 +709,8 @@ const begin = (): void => {
       // the lines may run to any city in view, as after a visitor's own turn.
       touched = true;
       spun = true;
+      // The ground has moved under the pointer: where it lies now is the turn's doing.
+      chose = false;
     }
     if (!spun) turnAt = 0;
     if (!dragging && !flying && (velLon || velLat)) {
@@ -685,7 +752,7 @@ const begin = (): void => {
     hover = onTag ? tie : undefined;
     // The turn alone never brings a light to the pointer: a pointer lying still while the Earth
     // turns under it has chosen nothing, and takes a light only once it moves.
-    if (on && !onTag && (!spun || stirred)) {
+    if (on && !onTag && chose) {
       let best = R * 0.62;
       for (const l of lights) {
         const p = project(l.lat, l.lon, view, cam);
@@ -904,18 +971,9 @@ const begin = (): void => {
     host.classList.add('is-dragging');
   });
   let onTag = false;
-  host.addEventListener('pointermove', (e) => {
-    const r = host.getBoundingClientRect();
-    pointer.x = e.clientX - r.left;
-    pointer.y = e.clientY - r.top;
-    // The pointer is in use again once it has really moved, not when the picture moved under it.
-    if (rested && Math.hypot(pointer.x - rested.x, pointer.y - rested.y) > 3) rested = undefined;
-    const over = e.target as Element;
-    // The drop keeps to the picture: it closes over the search field and its matches.
-    const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
-    onTag = Boolean(over.closest?.('[data-earth-tag]'));
-    onWay = Boolean(over.closest?.('[data-earth-nearest]'));
-    stirred = true;
+  /** The page has heard where the mouse is. */
+  let met = false;
+  const come = (inside: boolean): void => {
     if (inside && !pointer.in) {
       // The drop opens where the pointer comes in, all of it in one place.
       chain.forEach((c) => {
@@ -925,6 +983,72 @@ const begin = (): void => {
       });
     }
     pointer.in = inside;
+  };
+  /** Works out the pointer's place on the first screen from where it lies in the window. */
+  const locate = (e?: PointerEvent): void => {
+    if (e) {
+      seen.x = e.clientX;
+      seen.y = e.clientY;
+    }
+    const r = host.getBoundingClientRect();
+    pointer.x = seen.x - r.left;
+    pointer.y = seen.y - r.top;
+  };
+  // The page scrolled under a mouse that did not move: the mouse lies somewhere else on the Earth
+  // now, and no move says so. Its place was kept from its last move, so a mouse parked on a ringed
+  // light went on holding the Earth after a notch of the wheel had taken the light from under it.
+  addEventListener(
+    'scroll',
+    () => {
+      if (!met) return;
+      locate();
+      if (visible && pointer.in) wake();
+    },
+    { passive: true },
+  );
+  // The browser also says when something has come under a mouse that did not move, or gone from
+  // under it: the page arriving under a mouse left lying there, the label carried to the pointer
+  // or away from it. None of that is a move. It tells the page where a mouse it has not heard
+  // from lies, so a mouse parked on a ringed light before the page opened holds the Earth there
+  // and one parked anywhere else gets its drop; and it keeps "on the label" and "on the button"
+  // true to what is under the pointer now. What is under the pointer is always believed; it
+  // holds the turn only while the pointer's place is its own (`chose`, in the frame): a mouse
+  // first heard of while the Earth is turning by itself has chosen nothing yet.
+  host.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const over = e.target as Element;
+    locate(e);
+    // Only a mouse the page has not heard from gets its drop this way: a drop closed for the
+    // search field stays closed while the Earth turns to the names typed.
+    if (!met) {
+      met = true;
+      stirAt = { x: e.clientX, y: e.clientY };
+      chose = !turnAt;
+      come(!over.closest?.('.earth__in, .earth__hits'));
+    }
+    tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
+    wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
+    wake();
+  });
+  host.addEventListener('pointermove', (e) => {
+    locate(e);
+    // The pointer is in use again once it has really moved, not when the picture moved under it.
+    if (rested && Math.hypot(pointer.x - rested.x, pointer.y - rested.y) > 3) rested = undefined;
+    const over = e.target as Element;
+    // The drop keeps to the picture: it closes over the search field and its matches.
+    const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
+    tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
+    wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
+    met = true;
+    // A pointer that has really moved stops the turn while it moves, and for two seconds after.
+    // Only such a move makes the place it comes to its own: a tremble on the label the turn has
+    // carried under the mouse used to stop the Earth there for good.
+    if (Math.hypot(e.clientX - stirAt.x, e.clientY - stirAt.y) > STIR) {
+      stirAt = { x: e.clientX, y: e.clientY };
+      stirred = true;
+      holdTurn(TURN_MOVE);
+    }
+    come(inside);
     if (!dragging) return;
     // A mouse that moves with its button up has let go, whether or not the page heard the release
     // (the browser's menu on a Control-click, another window taking the mouse). The Earth is put
@@ -983,24 +1107,16 @@ const begin = (): void => {
       const p = project(tie.lat, tie.lon, view, cam);
       if (p.front && Math.hypot(p.x - px, p.y - py) < 24) pick = tie;
     }
-    if (!pick) {
-      let best = e.pointerType === 'mouse' ? 26 : 44;
-      for (const l of lights) {
-        if (l.page < 0) continue;
-        const p = project(l.lat, l.lon, view, cam);
-        const d = Math.hypot(p.x - px, p.y - py);
-        if (p.front && d < best) {
-          best = d;
-          pick = l;
-        }
-      }
-    }
+    pick ??= ringedAt(px, py, e.pointerType === 'mouse' ? TARGET : 44);
     if (pick) dive(pick);
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   host.addEventListener('pointerleave', () => {
-    pointer.in = onTag = onWay = false;
+    pointer.in = onTag = onWay = tagUnder = wayUnder = false;
+    // Only moves on the first screen are heard. Wherever the pointer comes back in, it has moved,
+    // also to the very place it left (down from the masthead to where it was a moment ago).
+    stirAt = { x: -999, y: -999 };
     wake();
   });
   // The arrow keys step from city to city: the nearest city with a page that lies the way the
@@ -1311,8 +1427,8 @@ const begin = (): void => {
   /* ---------- What holds the turn, and what switches it off ---------- */
   // A press, a tap, a key or a typed letter anywhere on the page, and focus coming to the first
   // screen, stop the turn at once. These are heard before the listeners above wake the loop.
-  for (const kind of ['pointerdown', 'touchstart', 'keydown', 'input', 'click']) addEventListener(kind, holdTurn, { capture: true, passive: true });
-  host.addEventListener('focusin', holdTurn);
+  for (const kind of ['pointerdown', 'touchstart', 'keydown', 'input', 'click']) addEventListener(kind, holdFor, { capture: true, passive: true });
+  host.addEventListener('focusin', holdFor);
   // The visitor's own switch ends the instruction: it stops the turn for the rest of the visit, or lets it go on.
   turnSwitch.addEventListener('click', () => {
     halted = !halted;

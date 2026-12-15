@@ -43,8 +43,25 @@ function pageTurns(): void {
   // own turn carries the city's label under a mouse that is lying still: that fetched one city's
   // page after another with nobody asking. So a mouse fetches ahead when it moves on a link (a
   // link that slides under it sends no move), and a finger or a pen when it comes down on one.
+  // A hand resting on a mouse sends moves of a pixel, and some trackpads moves that go nowhere:
+  // those are no coming to a link, and the label that slid under such a mouse had its page
+  // fetched all the same. A move counts once the mouse is more than three pixels from where it
+  // last counted, the front door's own measure of a mouse at rest. The first the page hears of a
+  // mouse only says where it lies: a mouse left on a link since before the page opened has not
+  // come to it, and its first tremble fetched that link's page.
+  let at: { x: number; y: number } | undefined;
   document.addEventListener('pointerenter', (e) => (e as PointerEvent).pointerType !== 'mouse' && ahead(e), true);
-  document.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && ahead(e), { capture: true, passive: true });
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const was = at;
+      if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) <= 3) return;
+      at = { x: e.clientX, y: e.clientY };
+      if (was) ahead(e);
+    },
+    { capture: true, passive: true },
+  );
   document.addEventListener('focusin', (e) => {
     const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
     if (local(a)) prefetch(a.href);
