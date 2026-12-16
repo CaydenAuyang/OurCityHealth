@@ -472,8 +472,10 @@ test.describe('/ the long exposure', () => {
       expect(x.v * 360, 'degrees every light is drawn out at Fast').toBeLessThan(EXPOSURE * (FAST - RATE) * 1.03);
     }
     expect(Math.asin(w.arc) * (180 / Math.PI), 'degrees the point lights are drawn out at Fast').toBeCloseTo(EXPOSURE * (FAST - RATE), 1);
-    // The lines and the label have stepped aside: faded out, and the label out of reach.
-    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(0);
+    // The lines and the label have stepped aside: faded out, and the label out of reach. (Twenty
+    // seconds for the look itself: with its graphics held back hard, a machine at Fast took more
+    // than five to answer one question about the page, on this branch and before it.)
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 20000 }).toBe(0);
     expect(await lines(page)).toMatchObject({ ties: 0, tag: 0, on: false, trailing: true });
     // The instruction keeps its own words while they are away, whatever part of the Earth goes by.
     await expect(page.locator('[data-earth]')).not.toHaveClass(/is-empty/);
@@ -485,7 +487,7 @@ test.describe('/ the long exposure', () => {
     const fall = (await read(page)).trail.filter((x) => x.t > back);
     for (let i = 1; i < fall.length; i++) expect(fall[i].v, 'the line’s length, draw after draw, as the Earth slows').toBeLessThanOrEqual(fall[i - 1].v + 1e-9);
     expect((await trailSince(page, back + 1000 + EXPOSURE * 1000 + 350)).most, 'the longest any light was drawn out once back at Slow').toBe(0);
-    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 20000 }).toBe(1);
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
     // They are back on a city wherever one is in view. A machine that took long over the steps above has let the
     // Earth turn on to the open Pacific: there the instruction names the nearest city, and its button turns to it.
@@ -497,7 +499,7 @@ test.describe('/ the long exposure', () => {
       await page.locator('[data-earth-nearest]').click();
       await expect(tag).toHaveClass(/is-on/, { timeout: 20000 });
     }
-    await expect.poll(tied, { timeout: 5000, message: 'the lines run to a city again' }).toBe(true);
+    await expect.poll(tied, { timeout: 20000, message: 'the lines run to a city again' }).toBe(true);
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
   });
 
@@ -632,7 +634,7 @@ test.describe('/ the long exposure', () => {
     // Somewhere on the way round there may be no city in view: step to one, as a keyboard does.
     await page.keyboard.press('ArrowLeft');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
+    await expect.poll(async () => (await lines(page)).ties, { timeout: 20000 }).toBe(1);
     await settledEnd(page);
     await still(page, 1500, 'with the globe in focus at Fast');
     // Focus leaves: six seconds later the Earth is off again at Fast, and the lights are lines again.
@@ -640,7 +642,7 @@ test.describe('/ the long exposure', () => {
     const left = await now(page);
     await expect.poll(async () => (await trailSince(page, left)).last, { timeout: 30000 }).toBeGreaterThan(0);
     expect(await turnedSince(page, left)).toBeGreaterThan(0);
-    await expect.poll(async () => (await lines(page)).on, { timeout: 5000 }).toBe(false);
+    await expect.poll(async () => (await lines(page)).on, { timeout: 20000 }).toBe(false);
   });
 });
 
