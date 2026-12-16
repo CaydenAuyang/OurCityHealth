@@ -28,8 +28,9 @@ export type Sample = { t: number; m: number[] };
     and how far the stars had drifted, in squares of sky. `arc`: the same length as the point lights were
     last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time.
     `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
-    each time either changes. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; reads: { t: number; n: number; w: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
+    each time either changes. `lift`: how far open the drop under the mouse was each time the graphics card was
+    told (0 is closed, 1 open), with its time. */
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -40,7 +41,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -90,6 +91,9 @@ export const watch = (page: Page, opts: Opts = {}) =>
           const [was, w] = [rec.reads[rec.reads.length - 1], (this.canvas as HTMLCanvasElement).width];
           if (!was || was.n !== v || was.w !== w) rec.reads.push({ t: performance.now(), n: v, w });
           if (rec.reads.length > 600) rec.reads.splice(0, 200);
+        } else if (name === 'u_lift') {
+          rec.lift.push({ t: performance.now(), v });
+          if (rec.lift.length > 6000) rec.lift.splice(0, 2000);
         } else if (name === 'u_dawn') rec.sky.dawn = v;
         else if (name === 'u_stars') rec.sky.stars = v;
         return one.call(this, at, v);

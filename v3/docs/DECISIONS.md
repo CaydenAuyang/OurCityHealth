@@ -2995,3 +2995,34 @@ Cayden asked for it (15 December 2026): one bold idea on the front door with eve
 
 - Frame rate was measured on one laptop (Cayden's, the same as on 14 December); the figures are in the pull request. No phone was measured. "The phone tier keeps its frame budget" is met in the sense that a phone gets eight readings in place of twelve and the same passes as before, and gives up readings before picture size where its frames run long; whether an older phone holds 60 frames a second at Fast is not known, and neither was it known for Slow.
 - Safari and Firefox were not run. The largest point a graphics card will draw differs; where it is small, a city's own point draws a shorter stroke than the picture's line beside it.
+
+## The long exposure's design review (2026-12-15)
+
+A thread that built none of the long exposure scored the dial, the trails, first light and the stars against the bar of 8 at 320, 393, 1024 and 1440 px wide, by look and by use (Cayden's plan, task 5). First light and the stars were at the bar and are unchanged. The trails and the dial were at it by look, by finger and by keyboard, and under it with a mouse. The three changes below are what brought the mouse's use to the bar; none of them changes a rule of his. The scores and what each rests on are in the review's report, with the pull request.
+
+### 2026-12-15: A line is what the shutter holds, so a stop draws it back and does not cut it
+
+- Found by use. The line's length was the speed of the moment times the shutter's time. Whatever stopped the Earth at Fast (a mouse moved with no button down, a press, a key) therefore took every line off the picture between one frame and the next: about 65 px of each light gone at a cut, on a desktop, with the three lines and the label snapping in over it. With a mouse this is what happens every time the hand leaves the dial, so it was the most seen moment of the effect and the roughest.
+- The line is now what the turn has carried the ground past Slow while the shutter was open, the last 0.45 seconds (`shutter` and `exposed` in `src/scripts/front.ts`). At a steady speed that is the same length as before. Speeding up, it follows the speed 0.45 seconds behind at most. Stopped, each line draws back into its light over 0.45 seconds at the speed the light had, which is what a shutter held open would do. A frame at Slow or slower puts nothing in, so nothing at Slow and at Still is still a fact of the sum.
+- What it costs: the three lines and the label come back 0.45 seconds later than they did, after a stop and after a change down to Slow. The earlier entry that says there is no trail when something holds the Earth at Fast is true from 0.45 seconds after the hold begins.
+- Reduced motion asked for in the middle of a visit, print and the still picture's own screenshot empty the shutter at once: there the picture has to be the plain one from that frame on. A first screen scrolled out of view empties it too, and a tab that was hidden comes back with nothing in it, because every frame it held is by then older than the shutter's time.
+- Left as it was, and Cayden's to change (the builder flagged it too): a moved mouse still stops the Earth at Fast, for two seconds after it comes to rest. The stop is his rule of 14 December. Only how the stop looks was changed.
+- Test first: "at Fast, when something stops the Earth the lights are not cut off" failed on both profiles before the change (1.58 degrees of line owed 217 ms after the stop, none drawn).
+
+### 2026-12-15: A mouse on the dial holds nothing
+
+- Found by use. A press and a key on the dial were already let through, so that choosing a speed does not stop the Earth. A mouse moving on the dial was not: it counted as a moved mouse on the first screen and held the Earth for two seconds. So with a mouse the Earth had always stopped by the time the hand reached a step. Going from Fast to Slow it stopped dead, waited and then crept up to Slow, and the ease between speeds that the plan asks for was seen only by a finger and the keyboard.
+- Now a mouse's moves on the dial hold nothing and do not make the place under the mouse its own. A move anywhere else on the first screen holds as before, so a hand on its way to the dial across the Earth still stops it for those two seconds, and choosing Slow or Fast sets it off at once as before.
+- Test first: "a mouse on the dial holds nothing and has no drop" failed before the change.
+
+### 2026-12-15: The drop closes over the dial
+
+- The drop (the lit round that follows a mouse) closes over the search field and its matches. The dial stands in the same block and was left out, so a mouse resting on the dial kept the drop open under it: a lit round behind the three words and across the headline, for as long as the visitor watched the lights at Fast. The old switch had the same place, but nobody rested a mouse on it. The dial is now in the list (`OFF_PICTURE`).
+- The same test covers it: the drop's strength is read from the value the globe hands the graphics card, and it must be nothing with the mouse on the dial.
+
+### 2026-12-15: What the review left alone, and what it did not check
+
+- Nothing was cut. The stars are the one of the four that could go with the least loss: a phone shows none (its sky is under the masthead) and a desktop shows two to seven. They stay because they cost the eye nothing and give the turn something to be measured against.
+- The grain of the ground at Fast over India and China is the night-lights image's own, the same at Slow and on `v3` before this work; not the trails'.
+- From an American time zone, Fast reaches the dark Pacific in about six seconds and stays there for about twelve. That follows from the speed and the Earth, and was left.
+- Not checked: frame rate on a real graphics card after the change to the line (the sum is over at most 0.45 seconds of frames, so a few dozen numbers a frame; the cloud draws in software and cannot say), a real phone, Safari and Firefox.
