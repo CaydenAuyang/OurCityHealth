@@ -256,6 +256,24 @@ html:not(.js) .earth__hint span {
   outline: 2px solid var(--sodium);
   outline-offset: 3px;
 }
+/* The nearest city's name and the dial are a line apart. A finger's target reaches into the lines
+   next to its own, and the dial comes after the instruction, so each step lay over the line above
+   it. On a phone under 370 px wide the shortest wording ("Nearest page:") puts the name straight
+   over the dial's last step, and the lower part of the name, letters and all, was Fast's to press:
+   at 320 px a tap on "Lima" chose Fast and turned to no city (break pass, 15 December 2026).
+   The name is laid over the dial, and where it stands over a step its target ends with its own
+   line. So each keeps the whole of its own word: there the name has 31 px of height and the step
+   under it 32, and both have their full height everywhere else. */
+.earth__hint .earth__hint-none button {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 23.115rem) {
+  .earth__hint .earth__hint-none button {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
 /* The dial for the Earth's own turn ends the instruction: Still, Slow, Fast. It is in the page only
    where the Earth turns: with script, on the live globe, and not for a visitor who asked for less
    motion. Decided here and not by the script, so the instruction has its full length at first paint.
