@@ -481,10 +481,10 @@ test.describe('/ the long exposure', () => {
     // 0.45 s after that, and then no light is drawn out and the lines are back on a city.
     await gear(page, 'slow');
     const back = await cameTo(page, 'slow');
-    await until(page, back + 1900);
+    await until(page, back + 2100);
     const fall = (await read(page)).trail.filter((x) => x.t > back);
     for (let i = 1; i < fall.length; i++) expect(fall[i].v, 'the line’s length, draw after draw, as the Earth slows').toBeLessThanOrEqual(fall[i - 1].v + 1e-9);
-    expect((await trailSince(page, back + 1000 + EXPOSURE * 1000 + 150)).most, 'the longest any light was drawn out once back at Slow').toBe(0);
+    expect((await trailSince(page, back + 1000 + EXPOSURE * 1000 + 350)).most, 'the longest any light was drawn out once back at Slow').toBe(0);
     await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
     // They are back on a city wherever one is in view. A machine that took long over the steps above has let the
@@ -547,41 +547,70 @@ test.describe('/ the long exposure', () => {
     await expect.poll(async () => (await trailSince(page, t + 1600)).draws, { message: 'draws at Fast', timeout: 30000 }).toBeGreaterThan(2);
     const excess = FAST - RATE;
     expect((await trailSince(page, t + 1600)).last * 360, 'degrees every light is drawn out at Fast').toBeGreaterThan(EXPOSURE * excess * 0.97);
+    // The page notes each time the lines are put away or come back, with its own time: a slow
+    // machine may have the Earth at Fast again by the time this test comes to look.
+    await page.evaluate(() => {
+      const host = document.querySelector('[data-earth]')!;
+      const log: { t: number; away: boolean }[] = ((window as unknown as { ochAway: { t: number; away: boolean }[] }).ochAway = []);
+      new MutationObserver(() => {
+        const away = host.classList.contains('is-trailing');
+        if (log[log.length - 1]?.away !== away) log.push({ t: performance.now(), away });
+      }).observe(host, { attributes: true, attributeFilter: ['class'] });
+    });
     // A mouse moved on the Earth with no press, or a finger put down on it.
     const vp = page.viewportSize()!;
+    const phone = info.project.name === 'phone';
     const before = await now(page);
-    if (info.project.name === 'phone') await page.touchscreen.tap(vp.width * 0.5, vp.height * 0.4);
+    if (phone) await page.touchscreen.tap(vp.width * 0.5, vp.height * 0.4);
     else {
       await page.mouse.move(vp.width * 0.5, vp.height * 0.4);
       await page.mouse.move(vp.width * 0.5 + 12, vp.height * 0.4 + 9, { steps: 3 });
     }
-    // The Earth stops at once, as before: no draw moves it after the first that found it held.
-    // A moved mouse holds it for two seconds from the move and a finger for six, so nothing sets
-    // it off again inside the 1.8 seconds read here, however late this test comes to read them.
-    const heldTo = before + 1800;
-    await until(page, before + 1400);
+    // Timed from the page's own note of the hand's act (the last move it heard, or the press), not
+    // from when this test learned of it. A moved mouse holds the Earth for two seconds from its
+    // last move and a finger for six from the press, so nothing sets the Earth off again inside
+    // the time read below, however long this machine took over the moves.
+    const acted = (await read(page))[phone ? 'down' : 'move'];
+    expect(acted, 'the page heard the hand').toBeGreaterThan(before);
+    const heldTo = acted + (phone ? 5000 : 1800);
+    // The loop draws while the line changes and once more when it has gone. A machine that draws
+    // a few frames a second is given the time to get there; the draws are judged by their own times.
+    await expect.poll(async () => (await read(page)).trail.some((x) => x.t > before && x.v === 0), { message: 'a draw with no line, after the hand', timeout: 30000 }).toBe(true);
     const w = await read(page);
-    const after = w.s.filter((x) => x.t > before - 600 && x.t < heldTo);
+    // The Earth stops at once, as before: the last draw that moved it was made before the page
+    // heard the hand, or in the frame that was running then. Looked for among every draw since the
+    // Earth was at Fast, because a machine may make one draw in a second and a half there.
+    const around = w.s.filter((x) => x.t > t + 1600 && x.t < heldTo);
     let stop = -1;
-    for (let i = 1; i < after.length; i++) if (angle(after[i - 1].m, after[i].m) > 0) stop = i;
-    expect(stop, 'a draw that moved the Earth, just before the stop').toBeGreaterThan(0);
-    expect(after.length - 1 - stop, 'draws after the Earth stopped').toBeGreaterThan(1);
-    const stopped = after[stop].t;
-    expect(stopped - before, 'milliseconds from the hand’s act to the last draw that moved the Earth').toBeLessThan(900);
-    // From there every line is what the open shutter still holds: the full length less what the
-    // time since has let go of, at the speed past Slow; never longer than the draw before; gone
-    // once the shutter's time has passed.
-    const drawn = w.trail.filter((x) => x.t >= stopped - 1 && x.t < heldTo);
-    expect(drawn.length, 'draws from the stop on').toBeGreaterThan(2);
+    for (let i = 1; i < around.length; i++) if (angle(around[i - 1].m, around[i].m) > 0) stop = i;
+    expect(stop, 'a draw that moved the Earth, before the stop').toBeGreaterThan(0);
+    const stopped = around[stop];
+    expect(stopped.t - acted, 'milliseconds from the hand’s act to the last draw that moved the Earth').toBeLessThan(100);
+    // From that frame on every line is what the open shutter still holds: the full length less
+    // what the time since has let go of, at the speed past Slow; never longer than the draw
+    // before; and none once the shutter's time has passed. Time here is the frames' own (`f`),
+    // the clock the loop counts by, so the sum is the same on a machine that draws five frames a
+    // second as on one that draws a hundred. (On GitHub's machine the first form of this test,
+    // which went by the time each draw reached the graphics card and wanted three draws inside
+    // the 0.45 seconds, failed on both profiles: it draws one or two in that time. A machine
+    // slower still draws none, and there the line is rightly gone by its next draw.)
+    const drawn = w.trail.filter((x) => x.f >= stopped.f && x.t < heldTo);
+    expect(drawn.length, 'draws from the last that moved the Earth on').toBeGreaterThan(1);
+    expect(drawn[0].v * 360, 'degrees of line in the last draw that moved the Earth').toBeGreaterThan(EXPOSURE * excess * 0.97);
     for (let i = 1; i < drawn.length; i++) expect(drawn[i].v, 'the line’s length, draw after draw, once the Earth has stopped').toBeLessThanOrEqual(drawn[i - 1].v + 1e-9);
     for (const x of drawn) {
-      const held = Math.max(0, EXPOSURE - (x.t - stopped) / 1000);
-      expect(Math.abs(x.v * 360 - excess * held), `degrees of line ${(x.t - stopped).toFixed(0)} ms after the stop, against the ${(excess * held).toFixed(2)} the shutter still holds`).toBeLessThan(excess * 0.1);
+      const since = (x.f - stopped.f) / 1000;
+      const held = Math.max(0, EXPOSURE - since);
+      expect(Math.abs(x.v * 360 - excess * held), `degrees of line ${(since * 1000).toFixed(0)} ms of the loop’s time after the stop, against the ${(excess * held).toFixed(2)} the shutter still holds`).toBeLessThan(excess * 0.02);
     }
-    expect(Math.max(0, ...w.trail.filter((x) => x.t > stopped + EXPOSURE * 1000 + 150 && x.t < heldTo).map((x) => x.v)), 'the longest any light is drawn out once the shutter’s time has passed').toBe(0);
-    // And the three lines are back.
-    await expect.poll(async () => (await lines(page)).ties, { timeout: 5000 }).toBe(1);
-    expect((await lines(page)).trailing).toBe(false);
+    expect(drawn[drawn.length - 1].v, 'the line in the last draw: the loop does not go to rest with a line still showing').toBe(0);
+    // And the three lines come back while the Earth is still held, not before the last line has gone.
+    const away = await page.evaluate(() => (window as unknown as { ochAway: { t: number; away: boolean }[] }).ochAway);
+    const back = away.find((x) => !x.away && x.t > before);
+    expect(back, 'the lines came back after the hand stopped the Earth').toBeTruthy();
+    expect(back!.t, 'the page’s time when the lines came back, against the end of the hold').toBeLessThan(heldTo);
+    const gone = drawn.find((x) => x.v === 0)!;
+    expect(back!.t - gone.t, 'milliseconds from the first draw with no line to the lines’ return').toBeGreaterThan(-50);
   });
 
   test('at Fast, once anything holds the Earth and the shutter’s time has passed no light is drawn out and the label is back to be pressed; the lines come again when the Earth is let go', async ({ page }, info) => {
