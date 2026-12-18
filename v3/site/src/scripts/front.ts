@@ -230,8 +230,13 @@ const begin = (): void => {
   };
   /** How far the stars drift, as a share of how far the ground under the camera moves. */
   const DRIFT = 0.04;
-  /** The turn so far in degrees, never wrapped, and the view it was last counted from: the stars drift by it. */
-  let skyLon = 0;
+  /** How far the stars have drifted, in squares of sky (their pattern comes round every 64), and
+      the view the drift was last counted from. Each frame carries them on from where they are, by
+      what the Earth has turned since the frame before. They used to be placed afresh in every frame
+      at the whole turn so far times the drift for one degree, which goes by the picture's size: a
+      change of window then moved them by the whole turn so far times the change, more the longer
+      the Earth had turned (21 px after twenty seconds at Fast for a window made a tenth narrower). */
+  let skyAt = 0;
   let skyFrom: number | undefined;
   /** How long it waits after the visitor's last act (a press, a drag, a key, focus) and after a
       mouse that was only moved comes to rest, how long it takes to come up to speed, and how long
@@ -827,10 +832,11 @@ const begin = (): void => {
     globe.dawn = set <= TURN || FAST <= TURN ? (TURN > 0 ? (0.5 * set) / TURN : 0) : lerp(0.5, 1, (set - TURN) / (FAST - TURN));
     globe.stars = TURN > 0 ? clamp(set / TURN, 0, 1) : 0;
     // The stars drift a little with the turn, the same way as the ground and far more slowly.
-    skyLon += skyFrom === undefined ? 0 : ((((view.lon - skyFrom) % 360) + 540) % 360) - 180;
-    skyFrom = view.lon;
     const perDeg = (DRIFT * (home.f / (DIST - 1)) * Math.PI) / 180 / Globe.SKY;
-    globe.sky = [((((skyLon * perDeg) % 64) + 64) % 64), view.lat * perDeg];
+    const turned = skyFrom === undefined ? 0 : ((((view.lon - skyFrom) % 360) + 540) % 360) - 180;
+    skyFrom = view.lon;
+    skyAt = (((skyAt + turned * perDeg) % 64) + 64) % 64;
+    globe.sky = [skyAt, view.lat * perDeg];
     if (!dragging && !flying && (velLon || velLat)) {
       view.lon += velLon * dt;
       view.lat = clamp(view.lat + velLat * dt, -80, 52);
@@ -1082,6 +1088,8 @@ const begin = (): void => {
     host.classList.remove('is-dragging');
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   };
+  /** The lights were drawn out into lines when the press now on the Earth landed (see `release`). */
+  let unseen = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (flying) return;
     // The Earth is taken in hand with the main button only. A press with another button is the
@@ -1091,6 +1099,7 @@ const begin = (): void => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true;
     moved = 0;
+    unseen = globe.trail > 0;
     velLon = velLat = 0;
     waiting = e.pointerType === 'touch';
     if (!waiting) take();
@@ -1233,6 +1242,15 @@ const begin = (): void => {
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     if (performance.now() - last.t > 120 || moved <= 8 || still) velLon = velLat = 0;
     if (moved > 8) return;
+    // A press that lands while the lights are drawn out stops the Earth and chooses nothing. The
+    // rings are faded then and the lines and the label are away, so nothing on the Earth says
+    // which light has a page, and the ground goes by at seventy pixels a second on a phone and
+    // twice that on a desktop: such a press is a hand stopping the Earth. It used to open
+    // whichever city with a page lay within a finger of it as well (break pass, 15 December 2026:
+    // seven of ten taps along the latitudes of northern Europe's cities on a phone). The lines draw
+    // back in under half a second, the rings and the label come back with them, and the next
+    // press chooses as it always did.
+    if (unseen) return;
     // A press without a drag chooses: the light under the drop, or the nearest ringed light under a finger.
     const r = host.getBoundingClientRect();
     const px = e.clientX - r.left;
