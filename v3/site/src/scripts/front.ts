@@ -211,10 +211,32 @@ const begin = (): void => {
       Earth speeds up from Slow and there is none at Slow or at rest. At Fast that is about three
       degrees of the Earth: about 65 px in the middle of a desktop's picture, 30 on a phone. */
   const EXPOSURE = 0.45;
+  /** What the open shutter holds: for each frame of the last EXPOSURE seconds in which the turn
+      carried the ground faster than Slow, when the frame ended (the loop's clock, ms), how long it
+      was (s) and the speed past Slow (degrees a second). The line is their sum, so it is as long
+      as the speed of the moment makes it only while that speed lasts: when anything stops the
+      Earth the line is not cut off between one frame and the next, it draws back into its light
+      over the shutter's time, at the speed the light had (design review, 15 December 2026: a
+      moved mouse at Fast took sixty-five pixels of every light away at a cut). A frame at Slow or
+      slower puts nothing in, so at Slow and at rest the sum is nothing at all, not nearly nothing. */
+  const shutter: { at: number; step: number; over: number }[] = [];
+  const exposed = (at: number): number => {
+    const open = at - EXPOSURE * 1000;
+    while (shutter.length && shutter[0].at <= open) shutter.shift();
+    let sum = 0;
+    // The oldest frame counts for the part of it the shutter was open for.
+    for (const f of shutter) sum += f.over * Math.min(f.step, (f.at - open) / 1000);
+    return sum;
+  };
   /** How far the stars drift, as a share of how far the ground under the camera moves. */
   const DRIFT = 0.04;
-  /** The turn so far in degrees, never wrapped, and the view it was last counted from: the stars drift by it. */
-  let skyLon = 0;
+  /** How far the stars have drifted, in squares of sky (their pattern comes round every 64), and
+      the view the drift was last counted from. Each frame carries them on from where they are, by
+      what the Earth has turned since the frame before. They used to be placed afresh in every frame
+      at the whole turn so far times the drift for one degree, which goes by the picture's size: a
+      change of window then moved them by the whole turn so far times the change, more the longer
+      the Earth had turned (21 px after twenty seconds at Fast for a window made a tenth narrower). */
+  let skyAt = 0;
   let skyFrom: number | undefined;
   /** How long it waits after the visitor's last act (a press, a drag, a key, focus) and after a
       mouse that was only moved comes to rest, how long it takes to come up to speed, and how long
@@ -737,6 +759,7 @@ const begin = (): void => {
     if (!globe.ok) return;
     if (!visible) {
       turnAt = 0;
+      shutter.length = 0;
       return sleep();
     }
     // The turn. Anything the visitor has in hand holds it; otherwise it waits out its six
@@ -775,6 +798,7 @@ const begin = (): void => {
       // the speed past Slow, and it must be nothing at all.
       const set = pace();
       speed = Math.min(set, set * s * s * (3 - 2 * s));
+      if (speed > TURN) shutter.push({ at, step, over: speed - TURN });
       view.lon -= speed * step;
       if (view.lon < -180) view.lon += 360;
       // The view is no longer the one composed for the opening: a change of window keeps it, and
@@ -785,11 +809,15 @@ const begin = (): void => {
       chose = false;
     }
     if (!spun) turnAt = speed = 0;
-    // The long exposure follows the Earth's own speed, frame by frame: the faster past Slow, the
-    // longer the lines, and the moment anything holds the Earth there are none. A phone, a
-    // machine that has had to take a smaller picture and one that cannot keep its frames at
-    // Fast read each lamp's path fewer times (`reads`).
-    globe.trail = EXPOSURE * Math.max(0, speed - TURN);
+    // The long exposure is what the turn has carried the ground past Slow with the shutter open
+    // (`shutter`): at a steady speed, the shutter's time at the speed past Slow; the faster, the
+    // longer the lines; and when anything holds the Earth they draw back into their lights over
+    // the shutter's time. Where the picture must be the plain one at once (reduced motion asked
+    // for in the middle of a visit, print, the still picture's own screenshot) there are none
+    // from that frame on. A phone, a machine that has had to take a smaller picture and one that
+    // cannot keep its frames at Fast read each lamp's path fewer times (`reads`).
+    if (probing || printing || calm.matches || paper.matches) shutter.length = 0;
+    globe.trail = exposed(at);
     globe.taps = reads();
     const trailing = globe.trail > 0;
     if (trailing !== host.classList.contains('is-trailing')) {
@@ -804,10 +832,11 @@ const begin = (): void => {
     globe.dawn = set <= TURN || FAST <= TURN ? (TURN > 0 ? (0.5 * set) / TURN : 0) : lerp(0.5, 1, (set - TURN) / (FAST - TURN));
     globe.stars = TURN > 0 ? clamp(set / TURN, 0, 1) : 0;
     // The stars drift a little with the turn, the same way as the ground and far more slowly.
-    skyLon += skyFrom === undefined ? 0 : ((((view.lon - skyFrom) % 360) + 540) % 360) - 180;
-    skyFrom = view.lon;
     const perDeg = (DRIFT * (home.f / (DIST - 1)) * Math.PI) / 180 / Globe.SKY;
-    globe.sky = [((((skyLon * perDeg) % 64) + 64) % 64), view.lat * perDeg];
+    const turned = skyFrom === undefined ? 0 : ((((view.lon - skyFrom) % 360) + 540) % 360) - 180;
+    skyFrom = view.lon;
+    skyAt = (((skyAt + turned * perDeg) % 64) + 64) % 64;
+    globe.sky = [skyAt, view.lat * perDeg];
     if (!dragging && !flying && (velLon || velLat)) {
       view.lon += velLon * dt;
       view.lat = clamp(view.lat + velLat * dt, -80, 52);
@@ -1059,6 +1088,8 @@ const begin = (): void => {
     host.classList.remove('is-dragging');
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   };
+  /** The lights were drawn out into lines when the press now on the Earth landed (see `release`). */
+  let unseen = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (flying) return;
     // The Earth is taken in hand with the main button only. A press with another button is the
@@ -1068,6 +1099,7 @@ const begin = (): void => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragging = true;
     moved = 0;
+    unseen = globe.trail > 0;
     velLon = velLat = 0;
     waiting = e.pointerType === 'touch';
     if (!waiting) take();
@@ -1078,6 +1110,11 @@ const begin = (): void => {
   let onTag = false;
   /** The page has heard where the mouse is. */
   let met = false;
+  /** What the drop closes over: the search field and its matches, where the visitor is typing,
+      and the dial, where the visitor is setting the turn. A mouse rests on the dial for as long
+      as the lights are lines, and the drop stayed open under it, a lit round behind the three
+      words and across the headline (design review, 15 December 2026). */
+  const OFF_PICTURE = '.earth__in, .earth__hits, .earth__dial';
   const come = (inside: boolean): void => {
     if (inside && !pointer.in) {
       // The drop opens where the pointer comes in, all of it in one place.
@@ -1129,7 +1166,7 @@ const begin = (): void => {
       met = true;
       stirAt = { x: e.clientX, y: e.clientY };
       chose = !turnAt;
-      come(!over.closest?.('.earth__in, .earth__hits'));
+      come(!over.closest?.(OFF_PICTURE));
     }
     tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
     wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
@@ -1140,18 +1177,24 @@ const begin = (): void => {
     // The pointer is in use again once it has really moved, not when the picture moved under it.
     if (rested && Math.hypot(pointer.x - rested.x, pointer.y - rested.y) > 3) rested = undefined;
     const over = e.target as Element;
-    // The drop keeps to the picture: it closes over the search field and its matches.
-    const inside = e.pointerType === 'mouse' && !over.closest?.('.earth__in, .earth__hits');
+    // The drop keeps to the picture: it closes over the search field, its matches and the dial.
+    const inside = e.pointerType === 'mouse' && !over.closest?.(OFF_PICTURE);
     tagUnder = Boolean(over.closest?.('[data-earth-tag]'));
     wayUnder = Boolean(over.closest?.('[data-earth-nearest]'));
     met = true;
     // A pointer that has really moved stops the turn while it moves, and for two seconds after.
     // Only such a move makes the place it comes to its own: a tremble on the label the turn has
     // carried under the mouse used to stop the Earth there for good.
+    // A mouse on the dial is on the turn's own control and not on the Earth: its moves hold
+    // nothing, as a press and a key there hold nothing (`holdFor`). Otherwise a mouse stops the
+    // Earth dead on its way from one step to the next, and only a finger and the keyboard ever
+    // see the speed ease from one to the other (design review, 15 December 2026).
     if (Math.hypot(e.clientX - stirAt.x, e.clientY - stirAt.y) > STIR) {
       stirAt = { x: e.clientX, y: e.clientY };
-      stirred = true;
-      holdTurn(TURN_MOVE);
+      if (!dial.contains(over)) {
+        stirred = true;
+        holdTurn(TURN_MOVE);
+      }
     }
     come(inside);
     if (!dragging) return;
@@ -1199,6 +1242,15 @@ const begin = (): void => {
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     if (performance.now() - last.t > 120 || moved <= 8 || still) velLon = velLat = 0;
     if (moved > 8) return;
+    // A press that lands while the lights are drawn out stops the Earth and chooses nothing. The
+    // rings are faded then and the lines and the label are away, so nothing on the Earth says
+    // which light has a page, and the ground goes by at seventy pixels a second on a phone and
+    // twice that on a desktop: such a press is a hand stopping the Earth. It used to open
+    // whichever city with a page lay within a finger of it as well (break pass, 15 December 2026:
+    // seven of ten taps along the latitudes of northern Europe's cities on a phone). The lines draw
+    // back in under half a second, the rings and the label come back with them, and the next
+    // press chooses as it always did.
+    if (unseen) return;
     // A press without a drag chooses: the light under the drop, or the nearest ringed light under a finger.
     const r = host.getBoundingClientRect();
     const px = e.clientX - r.left;

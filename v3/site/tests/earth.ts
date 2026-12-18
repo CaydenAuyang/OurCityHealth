@@ -18,18 +18,22 @@ export const DRAG = Number(process.env.OCH_SLOW) || 0;
 /** A view of the South Pacific: no city with a page is in sight, so a press on the Earth opens nothing. */
 export const PACIFIC = { lat: -58, lon: -130 };
 
-export type Sample = { t: number; m: number[] };
+/** `t`: the page's time when the graphics card was handed the rotation. `f`: the time the browser gave the
+    frame that drew it, which is the clock the page's own loop counts by: on a machine that draws a few frames a
+    second the two can be far apart, and what the loop does is exact by `f` only. */
+export type Sample = { t: number; f: number; m: number[] };
 /** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
     a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
     pointer move it was sent, at the first since `first` was set to 0, and at the last press and release.
     `scrolled`: its time when the window first scrolled since `scrolled` was set to 0. */
 /** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
-    round the Earth (0 is no line), with its time. `sky`: first light and the stars as last drawn, 0 to 1,
+    round the Earth (0 is no line), with its time and its frame's own (`f`, as in `Sample`). `sky`: first light and the stars as last drawn, 0 to 1,
     and how far the stars had drifted, in squares of sky. `arc`: the same length as the point lights were
     last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time.
     `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
-    each time either changes. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; v: number }[]; reads: { t: number; n: number; w: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
+    each time either changes. `lift`: how far open the drop under the mouse was each time the graphics card was
+    told (0 is closed, 1 open), with its time. */
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -40,7 +44,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -55,12 +59,15 @@ export const watch = (page: Page, opts: Opts = {}) =>
     addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
     let fresh = false;
+    /** The time the browser gave the frame now running. */
+    let frameAt = 0;
     w.ochWatch = rec;
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) =>
       raf((t) => {
         rec.frames++;
         fresh = true;
+        frameAt = t;
         cb(t);
       });
     const names = new WeakMap<WebGLUniformLocation, string>();
@@ -75,7 +82,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
       const put = C.prototype.uniformMatrix3fv as (this: unknown, at: WebGLUniformLocation | null, t: boolean, v: Iterable<number>) => void;
       (C.prototype as unknown as { uniformMatrix3fv: typeof put }).uniformMatrix3fv = function (at, t, v) {
         if (at && names.get(at) === 'u_inv') {
-          rec.s.push({ t: performance.now(), m: Array.from(v) });
+          rec.s.push({ t: performance.now(), f: frameAt, m: Array.from(v) });
           if (rec.s.length > 6000) rec.s.splice(0, 2000);
         }
         return put.call(this, at, t, v);
@@ -84,12 +91,15 @@ export const watch = (page: Page, opts: Opts = {}) =>
       C.prototype.uniform1f = function (at, v) {
         const name = at && names.get(at);
         if (name === 'u_trail') {
-          rec.trail.push({ t: performance.now(), v });
+          rec.trail.push({ t: performance.now(), f: frameAt, v });
           if (rec.trail.length > 6000) rec.trail.splice(0, 2000);
         } else if (name === 'u_taps') {
           const [was, w] = [rec.reads[rec.reads.length - 1], (this.canvas as HTMLCanvasElement).width];
           if (!was || was.n !== v || was.w !== w) rec.reads.push({ t: performance.now(), n: v, w });
           if (rec.reads.length > 600) rec.reads.splice(0, 200);
+        } else if (name === 'u_lift') {
+          rec.lift.push({ t: performance.now(), v });
+          if (rec.lift.length > 6000) rec.lift.splice(0, 2000);
         } else if (name === 'u_dawn') rec.sky.dawn = v;
         else if (name === 'u_stars') rec.sky.stars = v;
         return one.call(this, at, v);

@@ -2995,3 +2995,68 @@ Cayden asked for it (15 December 2026): one bold idea on the front door with eve
 
 - Frame rate was measured on one laptop (Cayden's, the same as on 14 December); the figures are in the pull request. No phone was measured. "The phone tier keeps its frame budget" is met in the sense that a phone gets eight readings in place of twelve and the same passes as before, and gives up readings before picture size where its frames run long; whether an older phone holds 60 frames a second at Fast is not known, and neither was it known for Slow.
 - Safari and Firefox were not run. The largest point a graphics card will draw differs; where it is small, a city's own point draws a shorter stroke than the picture's line beside it.
+
+## The long exposure's design review (2026-12-15)
+
+A thread that built none of the long exposure scored the dial, the trails, first light and the stars against the bar of 8 at 320, 393, 1024 and 1440 px wide, by look and by use (Cayden's plan, task 5). First light and the stars were at the bar and are unchanged. The trails and the dial were at it by look, by finger and by keyboard, and under it with a mouse. The three changes below are what brought the mouse's use to the bar; none of them changes a rule of his. The scores and what each rests on are in the review's report, with the pull request.
+
+### 2026-12-15: A line is what the shutter holds, so a stop draws it back and does not cut it
+
+- Found by use. The line's length was the speed of the moment times the shutter's time. Whatever stopped the Earth at Fast (a mouse moved with no button down, a press, a key) therefore took every line off the picture between one frame and the next: about 65 px of each light gone at a cut, on a desktop, with the three lines and the label snapping in over it. With a mouse this is what happens every time the hand leaves the dial, so it was the most seen moment of the effect and the roughest.
+- The line is now what the turn has carried the ground past Slow while the shutter was open, the last 0.45 seconds (`shutter` and `exposed` in `src/scripts/front.ts`). At a steady speed that is the same length as before. Speeding up, it follows the speed 0.45 seconds behind at most. Stopped, each line draws back into its light over 0.45 seconds at the speed the light had, which is what a shutter held open would do. A frame at Slow or slower puts nothing in, so nothing at Slow and at Still is still a fact of the sum.
+- What it costs: the three lines and the label come back 0.45 seconds later than they did, after a stop and after a change down to Slow. The earlier entry that says there is no trail when something holds the Earth at Fast is true from 0.45 seconds after the hold begins.
+- Reduced motion asked for in the middle of a visit, print and the still picture's own screenshot empty the shutter at once: there the picture has to be the plain one from that frame on. A first screen scrolled out of view empties it too, and a tab that was hidden comes back with nothing in it, because every frame it held is by then older than the shutter's time.
+- Left as it was, and Cayden's to change (the builder flagged it too): a moved mouse still stops the Earth at Fast, for two seconds after it comes to rest. The stop is his rule of 14 December. Only how the stop looks was changed.
+- Test first: "at Fast, when something stops the Earth the lights are not cut off" failed on both profiles before the change (1.58 degrees of line owed 217 ms after the stop, none drawn).
+- The test goes by each frame's own time, the clock the page's loop counts by, and the test watch now keeps it beside the time a draw reached the graphics card (`f` in `tests/earth.ts`). Its first form went by the second of those and wanted three draws inside the 0.45 seconds. GitHub's machine draws one or two in that time, and that form failed there on both profiles while it passed here; held back the same way here (the graphics process stopped four fifths of the time) it failed every run. By the frames' own times the sum is the same on a machine that draws five frames a second as on one that draws a hundred, so the test checks every draw it gets to a fiftieth of the full length, and asks only for the draw that moved the Earth last and the draw with no line. When the lines came back is noted by the page with its own time, because a slow machine has the Earth at Fast again before the test comes to look.
+
+### 2026-12-15: A mouse on the dial holds nothing
+
+- Found by use. A press and a key on the dial were already let through, so that choosing a speed does not stop the Earth. A mouse moving on the dial was not: it counted as a moved mouse on the first screen and held the Earth for two seconds. So with a mouse the Earth had always stopped by the time the hand reached a step. Going from Fast to Slow it stopped dead, waited and then crept up to Slow, and the ease between speeds that the plan asks for was seen only by a finger and the keyboard.
+- Now a mouse's moves on the dial hold nothing and do not make the place under the mouse its own. A move anywhere else on the first screen holds as before, so a hand on its way to the dial across the Earth still stops it for those two seconds, and choosing Slow or Fast sets it off at once as before.
+- Test first: "a mouse on the dial holds nothing and has no drop" failed before the change.
+
+### 2026-12-15: The drop closes over the dial
+
+- The drop (the lit round that follows a mouse) closes over the search field and its matches. The dial stands in the same block and was left out, so a mouse resting on the dial kept the drop open under it: a lit round behind the three words and across the headline, for as long as the visitor watched the lights at Fast. The old switch had the same place, but nobody rested a mouse on it. The dial is now in the list (`OFF_PICTURE`).
+- The same test covers it: the drop's strength is read from the value the globe hands the graphics card, and it must be nothing with the mouse on the dial.
+
+### 2026-12-15: What the review left alone, and what it did not check
+
+- Nothing was cut. The stars are the one of the four that could go with the least loss: a phone shows none (its sky is under the masthead) and a desktop shows two to seven. They stay because they cost the eye nothing and give the turn something to be measured against.
+- The grain of the ground at Fast over India and China is the night-lights image's own, the same at Slow and on `v3` before this work; not the trails'.
+- From an American time zone, Fast reaches the dark Pacific in about six seconds and stays there for about twelve. That follows from the speed and the Earth, and was left.
+- Not checked: frame rate on a real graphics card after the change to the line (the sum is over at most 0.45 seconds of frames, so a few dozen numbers a frame; the cloud draws in software and cannot say), a real phone, Safari and Firefox.
+
+## The long exposure's break and security pass (2026-12-15)
+
+A thread that built none of the dial or the long exposure tried to break them and looked at what they let in (Cayden's plan, tasks 6 and 7), on pull request 90 with the design review's changes on top. Three faults, each with a test that failed first (`tests/dial.spec.ts`, under "the dial and the long exposure when things go wrong"). What was tried and found sound, what was measured and what was not checked is in the pull request's report. The second of the three reverses a line of the build's own; it is marked, and it is Cayden's to reverse.
+
+### 2026-12-15: On a small phone the nearest city's name was Fast's to press
+
+- Over a view with no page the instruction ends in the nearest city's name, which turns the Earth to it, and the dial has the line below. Under 370 px wide the instruction has its shortest wording ("Nearest page:"), which starts the name 129 px from the left. The dial's last step runs from 118 to 180 px, each step's target reaches 13 px up into the line above, and the dial comes after the instruction in the page, so it lay on top. The lower part of the name, letters and all, was Fast's.
+- Measured at 320 and at 360 px wide with "Callao" and "Lima": 56% of the name's target went to Fast, and a finger on the middle of the name chose Fast and turned to no city. Over all 139 names at 320 px, between 20% and 56% of a name's own letters were the name's to press. From 370 px no name stands over the dial. On `v3` before the dial the name stood 226 px from the left and the switch ended at 94, so this came in with the dial and its shortest wording.
+- Now the name is laid over the dial, and under 370 px its target ends with its own line. Each keeps the whole of its own word. There the name has 31 px of height and the step under it 32 (WCAG's smallest target is 24); at every other width, and for the two steps the name never stands over, nothing changes. The other way to do it, moving the dial down a line while the name shows, would move the dial every time the turn brings an ocean, which the page rules out.
+
+### 2026-12-15: A press that lands while the lights are drawn out stops the Earth and opens nothing
+
+- **This replaces one line of the build's**, in "The three lines and the label step aside" above: "The label cannot be pressed while it is away. Ringed lights on the globe can." They cannot now. A choice made here, not his words, and Cayden's to reverse: take out `unseen` in `src/scripts/front.ts` and the test goes with it.
+- As built, a press on the globe at Fast opened whichever city with a page lay within reach of it (44 px for a finger, 26 for a mouse), as at Slow. But at Fast the rings are faded, the three lines and the label are away, and the ground goes by at 70 px a second on a phone and about 150 on a desktop. Nothing on the Earth says which light has a page, and a finger cannot follow one. So the press that opened a city was a press meant to stop the Earth.
+- Measured on a phone over Europe: ten taps aimed at where the lines' city had been about a second before (the time a tap sent to a busy page takes to land) fell along the latitudes of northern Europe's cities, and seven of them left for a city's page: Stockholm, Leeds, Liverpool, never the city aimed at. Ten taps at fixed places in the upper two fifths of the window, north of those cities, opened nothing.
+- Now a press that lands while any light is drawn out only stops the Earth, as every press does. The lines draw back in 0.45 seconds, the rings and the label come back with them, and the next press chooses as before: which is what the build's own entry says makes a city at Fast openable. A press that turns into a drag is a drag as before. With a mouse this is felt only by a click inside the 0.45 seconds after the mouse's first move has stopped the Earth.
+- Left as it is: Enter on the globe opens the lines' city also in that 0.45 seconds, with the lines still drawing back. The keyboard's city is the one the label names, and focus on the globe has already stopped the Earth.
+
+### 2026-12-15: The stars are carried on from where they are
+
+- The stars drift with the turn. Where they stood was worked out afresh in every frame as the whole turn so far times the drift for one degree, and that drift goes by the size of the picture. So any change of window moved the stars by the whole turn so far times the change, more the longer the Earth had turned. Measured on a window taken from 1440 to 1300 px wide with the Earth held: 4 px at once, 21 px after 20 seconds at Fast, 38 px after 40, which is 0.85 px for every second at Fast. A window dragged by its edge after some minutes slid the stars about as it went.
+- Each frame now carries them on from where they are, by what the Earth has turned since the frame before. A change of window leaves them where the turn put them; the drift itself is the same. Nothing else in the picture is placed from a running total.
+
+### 2026-12-15: What the pass left alone
+
+- A second finger on the dial while the first is dragging the Earth is not heard: the browser gives no press to a second finger. So on a phone the speed cannot be changed in the middle of a drag. With a mouse and the keyboard it can, and the Earth then waits for the hand and comes back at the new speed.
+- A press on the dial in the first tenth of a second, before the script has run, is not heard (one of six early presses). The dial is in the page from first paint so nothing moves when the script arrives; on a slow line that moment is longer.
+- In print the lights are not drawn out, and first light and the stars stay as the step chosen has them. Print hides only the dial.
+- When the first screen is scrolled more than half away at Fast and brought back, the three lines and the label show for the moment before the lights are drawn out again.
+- Older than the dial and still open: with a mouse in a window under 473 px wide (a desktop at 400% zoom) the instruction has two lines in one state and one in another, so the dial moves a line when the turn changes it (a shift of 27.7 measured at 320 by 256). On a phone held sideways at 568 by 320 the dial's line ends 16 px below the fold; it is reached by scrolling and works there.
+- The drawing quality and the count of readings never come back up in a visit (the build's rule, unchanged).
+- Not checked: a real phone, Safari, Firefox, a real graphics card (the cloud draws in software, so nothing here says how many frames a second Fast keeps), a window truly minimised (the test display has no window manager; a tab truly hidden behind another was checked, for 5 seconds to 5.5 minutes), and a second finger other than through the browser's own touch emulation.
