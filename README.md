@@ -19,13 +19,13 @@ A city page covers up to nine issues: safety, economy, housing, transport, envir
 
 Each line is drawn against its own average, so lines in different units can share one chart. The site marks stretches where the official figure and attention moved in opposite directions, but only after a test against chance. It never says why they parted and never blames anyone for it.
 
-As of data version 2026.12.0 (figures to 7 December 2026):
+As of 18 December 2026 (data version 2026.12.0):
 
 | | Cities |
 | :-- | --: |
-| With a page | 125 |
+| With a page | 139 |
 | Official figures for at least one issue | 87 |
-| Search | 74 |
+| Search | 89 |
 | Local news | 7 |
 | All three voices | 2 (New York and San Antonio) |
 
@@ -64,7 +64,7 @@ Google Trends ──────────────────┘    (Pyth
 
 - **Pipeline** (`v3/pipeline`): fetches official series, pulls and labels local news, builds the search shares, runs every publishing check and writes the data files. BigQuery queries are filtered by partition, dry-run first and capped.
 - **Data** (`v3/data`): every file the site is built from, published unchanged on the [Data and downloads](https://caydenauyang.github.io/OurCityHealth/data/) page, with a JSON Schema for each kind of file. The contract is [DATA_CONTRACT.md](v3/docs/DATA_CONTRACT.md).
-- **Site** (`v3/site`): about 1,600 static pages. No ads, no accounts and no tracking.
+- **Site** (`v3/site`): about 1,750 static pages. No ads, no accounts and no tracking.
 - **Monthly refresh:** on the 3rd of each month a GitHub Actions run fetches new figures, rebuilds and checks everything, and publishes the new data by itself if every check passes. A failed step opens an issue that says what broke and how to fix it. Search pulls run on my own computer, because Google Trends refuses cloud addresses. Details are in [REFRESH.md](v3/docs/REFRESH.md).
 
 ## Run it locally
