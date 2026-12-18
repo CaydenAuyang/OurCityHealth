@@ -79,16 +79,26 @@ const lines = [
       <p class="display earth__in earth__in--plain"><a href="#cities"><span class="ul">in your city</span></a></p>
       <ol class="earth__hits" id="earth-hits" role="listbox" aria-label="Matching places" data-earth-hits></ol>
       <p class="earth__hint label" data-earth-hint>
-        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city and the voices that pass their checks there.</span>
-        <span class="earth__hint-coarse">Drag to turn. Tap a ringed light to open it.</span>
+        {/* The end of each sentence is left out where the whole of it would take a second line (for a mouse a
+            window under 52rem wide, for a finger one under 360 px): the instruction for a view with no page
+            takes one line, and the turn brings that view and takes it away, so a second line here would move
+            the words each time. */}
+        <span class="earth__hint-fine">Drag to turn the Earth. Click a ringed light to open its city<span class="earth__hint-more"> and the voices that pass their checks there</span>.</span>
+        <span class="earth__hint-coarse">Drag to turn. Tap a ringed light<span class="earth__hint-more"> to open it</span>.</span>
         <span class="earth__hint-keys">The arrow keys step from city to city. Enter opens the one the lines point to.</span>
         {/* A phone has the shorter wording, so this instruction takes one line there as the others do
             and the words do not move when the Earth's own turn brings it up or takes it away. */}
-        <span class="earth__hint-none"><span class="earth__hint-wide">No city with a page in this view yet. The nearest is</span><span class="earth__hint-narrow">No page here yet. Nearest:</span> <button type="button" class="ul" data-earth-nearest></button>.</span>
+        <span class="earth__hint-none"><span class="earth__hint-wide">No city with a page in this view yet. The nearest is</span><span class="earth__hint-narrow">No page here yet. Nearest:</span><span class="earth__hint-small">No page here. Nearest:</span><span class="earth__hint-least">Nearest page:</span> <button type="button" class="ul" data-earth-nearest></button>.</span>
         <span class="earth__hint-still">Type a city's name, or open Cities for the whole list.</span>
-        {/* The Earth turns by itself, so the visitor can stop it: shown only where it turns (script, WebGL, no reduced
-            motion). It has a line to itself under the instruction, so no change of the instruction moves it. */}
-        <button type="button" class="ul earth__turn" data-earth-turn data-stop="Hold it still" data-go="Let it turn">Hold it still</button>
+        {/* The Earth turns by itself, so the visitor sets how fast, and can stop it: a dial of three steps, shown
+            only where it turns (script, WebGL, no reduced motion). It has a line to itself under the instruction,
+            so no change of the instruction moves it. One step is always chosen; the script keeps the keyboard's
+            one stop on it, and the arrow keys go from step to step. */}
+        <i class="earth__dial" data-earth-dial role="radiogroup" aria-label="How fast the Earth turns">
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speed="still">Still</button>
+          <button type="button" role="radio" aria-checked="true" tabindex="0" data-speed="slow">Slow</button>
+          <button type="button" role="radio" aria-checked="false" tabindex="-1" data-speed="fast">Fast</button>
+        </i>
       </p>
       <p class="visually-hidden" id="earth-find-help">Type a city's name. The up and down arrow keys move through the matches. Enter opens the one selected.</p>
       <p class="visually-hidden" aria-live="polite" data-earth-status></p>

@@ -14,305 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-const RATE = 360 / 300;
-/** `OCH_SLOW=250 npx playwright test tests/turn.spec.ts` runs every test here as a machine that
-    wastes that many milliseconds on each frame it draws would: GitHub's draws the globe that slowly, and
-    two faults showed only there. */
-const DRAG = Number(process.env.OCH_SLOW) || 0;
-/** A view of the South Pacific: no city with a page is in sight, so a press on the Earth opens nothing. */
-const PACIFIC = { lat: -58, lon: -130 };
-
-type Sample = { t: number; m: number[] };
-/** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
-    a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
-    pointer move it was sent, at the first since `first` was set to 0, and at the last press and release. */
-type Watch = { live: number; lit: number; s: Sample[]; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; down: number; up: number };
-/** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
-type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
-
-/** Before any of the page's script runs: count frames asked for and draws, and keep every rotation drawn. */
-const watch = (page: Page, opts: Opts = {}) =>
-  page.addInitScript((o) => {
-    const w = window as unknown as { ochTurn?: number; ochView?: { lat: number; lon: number }; ochStill?: boolean; ochWatch: Watch };
-    if (o.turn !== undefined) w.ochTurn = o.turn;
-    if (o.view) w.ochView = o.view;
-    if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, down: 0, up: 0 };
-    // Heard before the page's own listeners, so a wait is timed from where it starts.
-    addEventListener(
-      'pointermove',
-      () => {
-        rec.move = performance.now();
-        rec.first ||= rec.move;
-      },
-      { capture: true },
-    );
-    addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
-    addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
-    const slow = o.slow ?? o.drag;
-    let fresh = false;
-    w.ochWatch = rec;
-    const raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (cb) =>
-      raf((t) => {
-        rec.frames++;
-        fresh = true;
-        cb(t);
-      });
-    const names = new WeakMap<WebGLUniformLocation, string>();
-    for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
-      if (!C) continue;
-      const find = C.prototype.getUniformLocation;
-      C.prototype.getUniformLocation = function (program, name) {
-        const at = find.call(this, program, name);
-        if (at) names.set(at, name);
-        return at;
-      };
-      const put = C.prototype.uniformMatrix3fv as (this: unknown, at: WebGLUniformLocation | null, t: boolean, v: Iterable<number>) => void;
-      (C.prototype as unknown as { uniformMatrix3fv: typeof put }).uniformMatrix3fv = function (at, t, v) {
-        if (at && names.get(at) === 'u_inv') {
-          rec.s.push({ t: performance.now(), m: Array.from(v) });
-          if (rec.s.length > 6000) rec.s.splice(0, 2000);
-        }
-        return put.call(this, at, t, v);
-      };
-      const draw = C.prototype.drawArrays;
-      C.prototype.drawArrays = function (...a) {
-        rec.draws++;
-        // A slow machine is slow to draw: a frame that draws nothing costs it nothing.
-        if (slow && fresh) for (const until = performance.now() + slow; performance.now() < until; );
-        fresh = false;
-        return draw.apply(this, a);
-      };
-    }
-    if (o.noWebGL) {
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-        return kind.includes('webgl') ? null : (original as (...a: unknown[]) => unknown).call(this, kind, ...rest);
-      } as typeof original;
-    }
-    // When the lights begin to come on, and when they are all on.
-    new MutationObserver(() => {
-      if (!rec.live && document.querySelector('[data-earth].is-live')) rec.live = performance.now();
-      if (!rec.lit && Number(document.querySelector<HTMLElement>('[data-earth]')?.style.getPropertyValue('--lit')) >= 1) rec.lit = performance.now();
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-    // Layout shifts the visitor did not cause.
-    try {
-      new PerformanceObserver((list) => {
-        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) rec.shift += e.value;
-      }).observe({ type: 'layout-shift', buffered: true });
-    } catch {}
-    // A tab that says it is hidden, for the test of that.
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (rec.hidden ? 'hidden' : 'visible') });
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => rec.hidden });
-  }, { ...opts, drag: DRAG });
-
-/** Degrees between two rotations: the turn that takes one to the other, read from its sine so a small turn is not lost in rounding. */
-const angle = (a: number[], b: number[]): number => {
-  // r = a times b transposed, both stored by columns.
-  const r = (i: number, j: number): number => a[i] * b[j] + a[i + 3] * b[j + 3] + a[i + 6] * b[j + 6];
-  const sin = Math.hypot(r(2, 1) - r(1, 2), r(0, 2) - r(2, 0), r(1, 0) - r(0, 1)) / 2;
-  const cos = (r(0, 0) + r(1, 1) + r(2, 2) - 1) / 2;
-  return (Math.atan2(sin, cos) * 180) / Math.PI;
-};
-
-const read = (page: Page): Promise<Watch & { now: number }> => page.evaluate(() => ({ ...(window as unknown as { ochWatch: Watch }).ochWatch, now: performance.now() }));
-const now = (page: Page): Promise<number> => page.evaluate(() => performance.now());
-/** The rotation on the screen at a time: the last one drawn at or before it. */
-const at = (s: Sample[], t: number): number[] | undefined => {
-  let hit: number[] | undefined;
-  for (const x of s) {
-    if (x.t > t) break;
-    hit = x.m;
-  }
-  return hit ?? s[0]?.m;
-};
-/** Degrees the Earth has turned since a time. */
-const turnedSince = async (page: Page, t: number): Promise<number> => {
-  const w = await read(page);
-  const from = at(w.s, t);
-  const to = w.s[w.s.length - 1]?.m;
-  return from && to ? angle(from, to) : 0;
-};
-/** How long after a time the Earth first moved, in milliseconds, or null if it has not. */
-const movedAfter = async (page: Page, t: number): Promise<number | null> => {
-  const w = await read(page);
-  const from = at(w.s, t);
-  if (!from) return null;
-  for (const x of w.s) if (x.t > t && angle(from, x.m) > 0.002) return x.t - t;
-  return null;
-};
-
-/** Degrees a second over a run of draws, from the first to the last by their own times. */
-/** Where the lines end once they have stopped moving (two looks half a second apart agree). */
-const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
-  let a = await end(page);
-  await expect
-    .poll(
-      async () => {
-        const was = a;
-        await page.waitForTimeout(500);
-        a = await end(page);
-        return Math.hypot(a[0] - was[0], a[1] - was[1]);
-      },
-      { message: 'pixels the lines’ end moved in half a second', timeout },
-    )
-    .toBeLessThan(0.2);
-  return a;
-};
-const speed = (steps: Sample[]): number => {
-  const [a, b] = [steps[0], steps[steps.length - 1]];
-  return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
-};
-/** Degrees a run of draws should cover at `rate`: by the clock, with half a second at most counted for one frame. */
-const due = (steps: Sample[], rate: number): number => steps.slice(1).reduce((sum, x, i) => sum + (rate * Math.min(500, x.t - steps[i].t)) / 1000, 0);
-/** Degrees a run of draws did cover, over what was due: 1 is one turn in five minutes by the clock. */
-const kept = (steps: Sample[], rate: number): number => (steps.length > 1 ? angle(steps[0].m, steps[steps.length - 1].m) / due(steps, rate) : 0);
-/** Every draw moved the Earth on, by no more than its share of the time since the one before (half a second's worth at most). */
-const smooth = (steps: Sample[], rate: number): void => {
-  for (let i = 1; i < steps.length; i++) {
-    const step = angle(steps[i - 1].m, steps[i].m);
-    const ms = Math.min(500, steps[i].t - steps[i - 1].t + 30);
-    expect(step, 'degrees between two draws').toBeGreaterThan(0);
-    expect(step, `degrees between two draws ${(steps[i].t - steps[i - 1].t).toFixed(0)} ms apart`).toBeLessThanOrEqual(((rate * ms) / 1000) * 1.1);
-  }
-};
-
-const open = async (page: Page, opts: Opts = {}): Promise<void> => {
-  await watch(page, opts);
-  await page.goto('/', { waitUntil: 'networkidle' });
-  if (!opts.noWebGL) await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
-};
-/** Waits until the Earth is turning by itself. */
-const turning = (page: Page, timeout = 25000): Promise<void> =>
-  expect
-    .poll(
-      async () => {
-        const t = await now(page);
-        await page.waitForTimeout(400);
-        return turnedSince(page, t);
-      },
-      { message: 'degrees turned in the last 0.4 s', timeout },
-    )
-    .toBeGreaterThan(0.02);
-/** The Earth does not turn at all for this long. */
-const still = async (page: Page, ms: number, why: string): Promise<void> => {
-  const t = await now(page);
-  await page.waitForTimeout(ms);
-  expect(await turnedSince(page, t), `${why}: degrees turned in ${ms} ms`).toBe(0);
-};
-/** After a hold ends at `t`, the Earth stays still and sets off again about six seconds later:
-    or about two, after a mouse that was only moved (`wait`). */
-const startsAgain = async (page: Page, t: number, why: string, wait = 6000): Promise<void> => {
-  await expect.poll(() => movedAfter(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
-  const after = (await movedAfter(page, t))!;
-  // The wait, and a little more for the first of the turn to show. A slow machine adds to it,
-  // and is slow to tell the test the time the hold ended, which takes up to half a second off.
-  // The two seconds are timed from the page's own note of the last move, and their most is
-  // under the six seconds' least, so neither wait can pass for the other.
-  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(wait - 700);
-  expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
-};
-/** Waits until the page has asked for no frame for 0.7 s: whatever was settling has settled, on a machine of any speed. */
-const asleep = (page: Page, timeout = 40000): Promise<void> =>
-  expect
-    .poll(
-      () =>
-        page.evaluate(
-          () =>
-            new Promise<number>((done) => {
-              const w = (window as unknown as { ochWatch: Watch }).ochWatch;
-              const was = w.frames;
-              setTimeout(() => done(w.frames - was), 700);
-            }),
-        ),
-      { message: 'frames asked for in 0.7 s', timeout },
-    )
-    .toBe(0);
-/** Brings the mouse to rest on the city's label and says where. The Earth may still be turning
-    when the label is read, and a slow machine is slow to say where it stands, so the mouse goes
-    straight to the label's middle, with no light passed on the way, until it is found lying on it. */
-const ontoLabel = async (page: Page): Promise<[number, number]> => {
-  const tag = page.locator('[data-earth-tag]');
-  let at: [number, number] = [0, 0];
-  await expect
-    .poll(
-      async () => {
-        at = await tag.evaluate((el) => {
-          const r = el.getBoundingClientRect();
-          return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] as [number, number];
-        });
-        await page.mouse.move(at[0], at[1]);
-        return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), at);
-      },
-      { message: 'the mouse lies on the label', timeout: 20000 },
-    )
-    .toBe(true);
-  return at;
-};
-const end = (page: Page): Promise<number[]> =>
-  page.locator('[data-tie="official"]').evaluate((p: SVGPathElement) => {
-    if (!p.getAttribute('d')) return [NaN, NaN];
-    const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
-    return [q.x, q.y];
-  });
-
-type Scouted = { x: number; y: number; opens: boolean; note: string };
-/** Where a place `by` pixels from New York's light lies as the page opens in this window, read
-    from a page of its own with the Earth held still. `opens`: a click there would open a city by
-    the ringed lights' own targets (a press and its release in one breath, before the page has
-    heard of any pointer, so the drop has chosen nothing). `note`: what the drop's note says once
-    the pointer is there ("Toronto. No page yet" beside an unringed light). */
-const scout = async (page: Page, by: readonly [number, number]): Promise<Scouted> => {
-  const look = await page.context().newPage();
-  await look.setViewportSize(page.viewportSize()!);
-  await open(look, { turn: 0 });
-  const tag = look.locator('[data-earth-tag]');
-  await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-  expect(await tag.getAttribute('href')).toBe('/new-york/');
-  const end = await settledEnd(look);
-  const [x, y] = [Math.round(end[0] + by[0]), Math.round(end[1] + by[1])];
-  const opens = await look.evaluate(
-    ([px, py]) => {
-      const canvas = document.querySelector('[data-earth-canvas]')!;
-      for (const kind of ['pointerdown', 'pointerup'])
-        canvas.dispatchEvent(new PointerEvent(kind, { pointerType: 'mouse', pointerId: 1, isPrimary: true, button: 0, buttons: kind === 'pointerdown' ? 1 : 0, clientX: px, clientY: py, bubbles: true }));
-      return document.querySelector('[data-earth]')!.classList.contains('is-diving');
-    },
-    [x, y],
-  );
-  let note = '';
-  if (!opens) {
-    await look.mouse.move(x - 4, y - 30);
-    await look.mouse.move(x, y, { steps: 3 });
-    await look.waitForTimeout(700);
-    note = await look.locator('[data-earth-note]').evaluate((el) => (el.classList.contains('is-on') ? (el.textContent ?? '') : ''));
-  }
-  await look.close();
-  return { x, y, opens, note };
-};
-/** Opens the page with the mouse already lying at a place, and never moves it. Playwright's
-    mouse tells a new page nothing until it is next asked to move, where a visitor's browser
-    tells the page where the pointer lies: so the page is told, as soon as it is there and again
-    as the lights begin. `told` is how. 'a move': the mouse is "moved" to the place it is already
-    at. 'over': only the browser's word that something has come under the pointer, with no move
-    at all, which is what a browser sends when a page arrives under a mouse left lying. */
-const openParked = async (page: Page, x: number, y: number, told: 'a move' | 'over' = 'a move'): Promise<void> => {
-  // The mouse comes to rest on the page before, as a visitor's does on the link or the tab they
-  // came by. (Parked on an empty tab instead, the test's browser sends the new page a move at the
-  // window's corner, which no mouse made.)
-  await watch(page);
-  await page.goto('/about/', { waitUntil: 'domcontentloaded' });
-  await page.mouse.move(x, y);
-  const tell = (): Promise<void> =>
-    told === 'a move'
-      ? page.mouse.move(x, y)
-      : page.evaluate(([px, py]) => void document.elementFromPoint(px, py)?.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', pointerId: 1, isPrimary: true, clientX: px, clientY: py, bubbles: true })), [x, y]);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await tell();
-  await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
-  await tell();
-};
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, open, turning, still, startsAgain, asleep, ontoLabel, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -507,7 +209,7 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
     // The Tab key brings focus to the globe from the control before it, as a keyboard does.
-    await page.locator('[data-earth-turn]').focus();
+    await page.locator('[data-earth-dial] [aria-checked="true"]').focus();
     await page.keyboard.press('Tab');
     await expect(page.locator('.earth__globe')).toBeFocused();
     // Longer than the six seconds: a keyboard's choice is never turned away from under it.
@@ -639,39 +341,14 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(earth).not.toHaveClass(/is-empty/);
   });
 
-  test('the visitor’s own switch stops it for good and lets it go again, by mouse or by keyboard', async ({ page }, info) => {
-    test.setTimeout(90000);
-    await open(page);
-    const button = page.locator('[data-earth-turn]');
-    await expect(button).toBeVisible();
-    await expect(button).toHaveText('Hold it still');
-    await turning(page);
-    if (info.project.name === 'phone') await button.tap();
-    else await button.click();
-    await expect(button).toHaveText('Let it turn');
-    // Well past the six seconds: stopped is stopped, and the page is at rest.
-    await still(page, 8000, 'after "Hold it still"');
-    await asleep(page);
-    const a = await read(page);
-    await page.waitForTimeout(1500);
-    const b = await read(page);
-    expect(b.frames - a.frames, 'frames asked for at rest').toBeLessThanOrEqual(1);
-    expect(b.draws - a.draws, 'draws at rest').toBe(0);
-    await button.focus();
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveText('Hold it still');
-    // Asked to turn, it sets off without the six seconds.
-    const t = await now(page);
-    await expect.poll(() => movedAfter(page, t), { timeout: 15000 }).not.toBeNull();
-    expect((await movedAfter(page, t))!, 'milliseconds before it moved').toBeLessThan(3000);
-  });
+  // The visitor's own stop is the first step of the dial, Still: tests/dial.spec.ts.
 
-  test('with reduced motion it never turns, shows no switch and asks for no frames; switched off and on again while the page is open, it follows', async ({ page }) => {
+  test('with reduced motion it never turns, shows no dial and asks for no frames; switched off and on again while the page is open, it follows', async ({ page }) => {
     test.setTimeout(90000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
-    await expect(page.locator('[data-earth-turn]')).toBeHidden();
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
     await page.waitForTimeout(8000);
     await asleep(page);
     const w = await read(page);
@@ -684,17 +361,17 @@ test.describe('/ the Earth turns by itself', () => {
     // The setting changes while the page is open: the Earth sets off, and stops when it changes back.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await turning(page);
-    await expect(page.locator('[data-earth-turn]')).toBeVisible();
+    await expect(page.locator('[data-earth-dial]')).toBeVisible();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForTimeout(200);
     await still(page, 3000, 'with reduced motion switched on mid-turn');
   });
 
-  test('without WebGL the still is all there is: no switch, no frames', async ({ page }) => {
+  test('without WebGL the still is all there is: no dial, no frames', async ({ page }) => {
     await open(page, { noWebGL: true });
     await expect(page.locator('.earth__still img')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-still/);
-    await expect(page.locator('[data-earth-turn]')).toBeHidden();
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
     await page.waitForTimeout(8000);
     const a = await read(page);
     await page.waitForTimeout(1500);
@@ -726,7 +403,7 @@ test.describe('/ the Earth turns by itself', () => {
     await page.emulateMedia({ media: 'print' });
     await page.waitForTimeout(200);
     await still(page, 3000, 'in print');
-    await expect(page.locator('[data-earth-turn]')).toBeHidden();
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
     await page.emulateMedia({ media: 'screen' });
     await turning(page);
     // The browser's own word that a print is starting does the same.
@@ -795,7 +472,7 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
     await turning(page);
     page.on('request', (r) => asked.push(r.url()));
-    // Where the words stand: the masthead, the key, the search field, the instruction and the switch.
+    // Where the words stand: the masthead, the key, the search field, the instruction and the dial.
     type Boxes = { state: string; at: string };
     type Kept = { ochBoxes: () => Boxes; ochPassed: Boxes[] };
     // The page also reads them itself each time the first screen changes state. At this speed the
@@ -806,11 +483,11 @@ test.describe('/ the Earth turns by itself', () => {
       const k = window as unknown as Kept;
       k.ochBoxes = () => ({
         state: el.classList.contains('is-empty') ? 'no page in view' : 'a city labelled',
-        at: ['.mast', '.earth__key', '.earth__in--find', '[data-earth-hint]', '[data-earth-turn]']
+        at: ['.mast', '.earth__key', '.earth__in--find', '[data-earth-hint]', '[data-earth-dial]']
           .map((q) => {
             const r = document.querySelector(q)!.getBoundingClientRect();
             // The instruction is as wide as its words, which change; where it starts and how tall it is must not.
-            return `${q} ${r.left.toFixed(1)},${r.top.toFixed(1)} ${q === '.mast' || q === '[data-earth-turn]' ? `${r.width.toFixed(1)}x${r.height.toFixed(1)}` : `h${r.height.toFixed(1)}`}`;
+            return `${q} ${r.left.toFixed(1)},${r.top.toFixed(1)} ${q === '.mast' || q === '[data-earth-dial]' ? `${r.width.toFixed(1)}x${r.height.toFixed(1)}` : `h${r.height.toFixed(1)}`}`;
           })
           .join(' | '),
       });
@@ -843,14 +520,14 @@ test.describe('/ the Earth turns by itself', () => {
     // (about 0.005 over a whole turn on a phone). The site's budget for a page is 0.05.
     expect(w.shift, 'layout shift over a whole turn').toBeLessThan(0.02);
     expect(asked, 'requests made while it turned').toEqual([]);
-    // The switch keeps its state for the visit only.
-    await page.locator('[data-earth-turn]').click();
+    // The dial keeps its step for the visit only.
+    await page.locator('[data-earth-dial] [data-speed="still"]').click();
     expect(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie])).toEqual([0, 0, '']);
   });
 
-  // A small phone on its side (667 by 331) has no height for the switch's own line: with it the
-  // label stood on the masthead. There the switch ends the instruction's line, at the right edge.
-  test('on a small phone held sideways the switch shares the instruction’s line and neither moves as the Earth turns', async ({ page }, info) => {
+  // A small phone on its side (667 by 331) has no height for the dial's own line: with a line
+  // there the label stood on the masthead. There the dial ends the instruction's line, at the right edge.
+  test('on a small phone held sideways the dial shares the instruction’s line and neither moves as the Earth turns', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'a phone on its side is still a phone');
     test.setTimeout(90000);
     await page.setViewportSize({ width: 667, height: 331 });
@@ -865,13 +542,13 @@ test.describe('/ the Earth turns by itself', () => {
         return {
           state: el.classList.contains('is-empty') ? 'no page in view' : 'a city labelled',
           hint: box('[data-earth-hint]'),
-          turn: box('[data-earth-turn]'),
+          turn: box('[data-earth-dial]'),
           field: box('.earth__in--find')[3],
           mast: box('.mast')[3],
         };
       });
     const first = await boxes();
-    // One line: the switch is inside the instruction's own height, at its right end, in the window.
+    // One line: the dial is inside the instruction's own height, at its right end, in the window.
     expect(first.hint[3] - first.hint[1]).toBeLessThan(30);
     expect(first.turn[1]).toBeGreaterThanOrEqual(first.hint[1] - 12);
     expect(first.turn[3]).toBeLessThanOrEqual(first.hint[3] + 12);
@@ -1160,50 +837,29 @@ test.describe('/ the turn when things go wrong', () => {
 
   test('a pointer lying still fetches nothing when the turn carries the city’s label under it; a pointer that moves onto the label still fetches its page ahead', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a resting pointer is a mouse');
-    test.setTimeout(120000);
+    test.setTimeout(180000);
     await open(page);
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     const asked: string[] = [];
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
     // A little to the right of the label, on its row: the ground goes from left to right and brings
-    // the label to the pointer. The Earth is held with the switch, by keyboard, while the pointer is
-    // put down: on a slow machine the label had reached the place before the pointer did, the pointer
-    // moved onto it, and its page was fetched for that honest reason. Then the Earth is let go and the
-    // label's coming is watched from inside the page, so a slow machine does not miss the few seconds
-    // it spends there. On a light the pointer would hold the Earth, and the lines may leave for
-    // another city first: then the next place along is tried, from where the label is by then.
-    const button = page.locator('[data-earth-turn]');
+    // the label to the pointer. The Earth is held with the dial (Still), by keyboard, while the pointer is
+    // put down (`beside`): on a slow machine the label had reached the place before the pointer did, the
+    // pointer moved onto it, and its page was fetched for that honest reason. Then the Earth is let go and
+    // the label's coming is watched from inside the page, so a slow machine does not miss the few seconds
+    // it spends there. On a ringed light the pointer holds the Earth, and no label comes: then the next
+    // place along is tried, from where the label is by then.
     let [x, y, came] = [0, 0, false];
-    for (const dx of [24, 60, 100]) {
-      await button.focus();
-      await page.keyboard.press('Enter');
-      await expect(button).toHaveText('Let it turn');
-      await settledEnd(page);
-      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-      const box = (await tag.boundingBox())!;
-      [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
-      await page.mouse.move(x - 3, y - 90);
-      await page.mouse.move(x, y, { steps: 3 });
+    for (const dx of [24, 60, 100, 140]) {
+      const at = await beside(page, dx);
+      if (!at) continue;
+      [x, y] = at;
       expect(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), 'the pointer was put down on the label').toBe(false);
       // Nothing the pointer did on its way counts: from here on it lies still.
-      await page.waitForTimeout(300);
       asked.length = 0;
-      await page.keyboard.press('Enter');
-      await expect(button).toHaveText('Hold it still');
-      came = await page.evaluate(
-        ([px, py]) =>
-          new Promise<boolean>((done) => {
-            const from = performance.now();
-            const look = (): void => {
-              if (document.elementFromPoint(px, py)?.closest('[data-earth-tag]')) done(true);
-              else if (performance.now() - from > 12000) done(false);
-              else setTimeout(look, 50);
-            };
-            look();
-          }),
-        [x, y],
-      );
+      await gear(page, 'slow');
+      came = await page.evaluate(labelComes, [x, y, 0]);
       if (came) break;
     }
     expect(came, 'the turn carries the label under the pointer').toBe(true);
@@ -1213,18 +869,21 @@ test.describe('/ the turn when things go wrong', () => {
     expect(asked, 'pages fetched with the pointer lying still').toEqual([]);
     // The pointer moves on the label: that is the visitor's doing, and the page is fetched ahead.
     // The Earth is held again while the pointer is on its way, so the label is where it was read.
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveText('Let it turn');
+    await gear(page, 'still');
     await settledEnd(page);
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-    const on = (await tag.boundingBox())!;
-    await page.mouse.move(on.x + on.width / 2, on.y + on.height / 2, { steps: 3 });
+    // Straight onto the label, read again until the pointer lies on it (on its way the drop may
+    // take a light and the label go to it), then a move on the label itself that counts as one.
+    const [lx, ly] = await ontoLabel(page);
+    await page.mouse.move(lx + 8, ly);
+    await page.mouse.move(lx, ly);
     const href = (await tag.getAttribute('href'))!;
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the pointer moves on it', timeout: 10000 }).toContain(href);
     // Let go again, the Earth holds for the pointer on its label.
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveText('Hold it still');
+    await gear(page, 'slow');
     await page.waitForTimeout(300);
+    expect.soft(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [lx, ly]), 'the pointer lies on the label as the Earth is let go').toBe(true);
+    expect.soft(await tag.getAttribute('href'), 'the label is the same city’s as the Earth is let go').toBe(href);
     await still(page, 2500, 'with the pointer moved onto the label');
   });
 
@@ -1334,47 +993,24 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     const asked: string[] = [];
     page.on('request', (r) => asked.push(new URL(r.url()).pathname));
-    const button = page.locator('[data-earth-turn]');
     let [x, y, came, k] = [0, 0, false, 0];
     const shake = async (): Promise<void> => {
       await page.mouse.move(x + TREMBLE[k % 8][0], y + TREMBLE[k++ % 8][1]);
       await page.waitForTimeout(60);
     };
-    // As in the test of the still pointer above: the Earth is held with the switch, by keyboard,
+    // As in the test of the still pointer above: the Earth is held with the dial (Still), by keyboard,
     // while the mouse is put down a little to the right of the label, then let go. The mouse
-    // trembles from then on, and the label's coming is watched from inside the page.
-    for (const dx of [24, 60, 100]) {
-      await button.focus();
-      await page.keyboard.press('Enter');
-      await expect(button).toHaveText('Let it turn');
-      await settledEnd(page);
-      await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
-      const box = (await tag.boundingBox())!;
-      [x, y] = [Math.round(box.x + box.width + dx), Math.round(box.y + box.height / 2)];
-      await page.mouse.move(x - 3, y - 90);
-      await page.mouse.move(x, y, { steps: 3 });
+    // trembles from then on, and the label's coming is watched from inside the page: under the
+    // mouse's place and the pixel beside it, so anywhere the trembling takes it.
+    for (const dx of [24, 60, 100, 140]) {
+      const at = await beside(page, dx);
+      if (!at) continue;
+      [x, y] = at;
       expect(await page.evaluate(([px, py]) => Boolean(document.elementFromPoint(px, py)?.closest('[data-earth-tag]')), [x, y]), 'the mouse was put down on the label').toBe(false);
-      await page.waitForTimeout(300);
       asked.length = 0;
-      await page.keyboard.press('Enter');
-      await expect(button).toHaveText('Hold it still');
+      await gear(page, 'slow');
       let seen: boolean | undefined;
-      void page
-        .evaluate(
-          ([px, py]) =>
-            new Promise<boolean>((done) => {
-              const from = performance.now();
-              const look = (): void => {
-                // Anywhere the trembling takes the mouse.
-                if (document.elementFromPoint(px, py)?.closest('[data-earth-tag]') && document.elementFromPoint(px + 1, py)?.closest('[data-earth-tag]')) done(true);
-                else if (performance.now() - from > 12000) done(false);
-                else setTimeout(look, 50);
-              };
-              look();
-            }),
-          [x, y],
-        )
-        .then((v) => (seen = v));
+      void page.evaluate(labelComes, [x, y, 1]).then((v) => (seen = v));
       while (seen === undefined) await shake();
       came = seen;
       if (came) break;
@@ -1385,9 +1021,7 @@ test.describe('/ the resting mouse when things go wrong', () => {
     expect.soft(await turnedSince(page, t), 'degrees turned in three seconds with the label under the trembling mouse').toBeGreaterThan(0.5);
     expect.soft(asked, 'pages fetched with the mouse only trembling').toEqual([]);
     // The hand takes the mouse and moves it on the label: now the Earth holds, and the page is fetched ahead.
-    await button.focus();
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveText('Let it turn');
+    await gear(page, 'still');
     await settledEnd(page);
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     // Straight onto the label, read again until the mouse lies on it (a path there passes lights,
@@ -1398,9 +1032,12 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await page.mouse.move(lx, ly);
     const href = (await tag.getAttribute('href'))!;
     await expect.poll(() => asked, { message: 'the label’s page is fetched ahead once the mouse really moves on it', timeout: 10000 }).toContain(href);
-    await page.keyboard.press('Enter');
-    await expect(button).toHaveText('Hold it still');
+    await gear(page, 'slow');
     await page.waitForTimeout(300);
+    // What the Earth is held by, said first, so a turn here names its cause: the label gone from
+    // under the mouse, or the mouse's place no longer its own.
+    expect.soft(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [lx, ly]), 'the mouse lies on the label as the Earth is let go').toBe(true);
+    expect.soft(await tag.getAttribute('href'), 'the label is the same city’s as the Earth is let go').toBe(href);
     await still(page, 2500, 'with the mouse moved onto the label');
   });
 
@@ -1445,9 +1082,13 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await openParked(page, at.x, at.y);
     await still(page, 6000, 'with the mouse parked on a ringed light');
     // A notch or two of the wheel: most of the first screen is still in the window.
+    // The two seconds are timed from the page's own note of the scroll: a machine that is slow
+    // to tell the test the page has scrolled took a second off them (GitHub's did).
+    await page.evaluate(() => void ((window as unknown as { ochWatch: Watch }).ochWatch.scrolled = 0));
     await page.mouse.wheel(0, 160);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThanOrEqual(150);
-    const t = await now(page);
+    const t = (await read(page)).scrolled;
+    expect(t, 'the page’s own time when it scrolled').toBeGreaterThan(0);
     await startsAgain(page, t, 'after the light was scrolled out from under the mouse', 2000);
     expect(new URL(page.url()).pathname).toBe('/');
   });
@@ -1460,14 +1101,23 @@ test.describe('/ the resting mouse when things go wrong', () => {
     const at = await scout(page, [2, -158]);
     expect(at.opens, `a click at ${at.x}, ${at.y} would open a city: the place is on a ringed light’s target (move the place)`).toBe(false);
     expect(at.y, 'the place is below the masthead').toBeGreaterThan(72);
-    await openParked(page, at.x, at.y);
-    // While the lights are still coming on, before the turn would set off.
+    // The wheel has to turn while the Earth is not turning: a place the turn has had a hand in is
+    // no longer the mouse's own. The test used to turn it in the second or so between the lights
+    // and the turn's setting off, and a machine that was slow to hear the wheel lost that race
+    // (GitHub's did; held to one processor, so did this one, on the build before). So this page's
+    // own turn is set to nothing, as on the scout's page: at Slow, the step it opens on, the Earth
+    // is at rest exactly where the scout read it, for as long as the wheel takes. Then the Earth
+    // is asked to turn on its dial, at Fast, the one step that turns here, and it sets off at once
+    // unless something holds it.
+    await openParked(page, at.x, at.y, 'a move', { turn: 0 });
     await page.mouse.wheel(0, 160);
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10000 }).toBeGreaterThanOrEqual(150);
-    await still(page, 9000, 'with New York’s light scrolled under the mouse');
+    expect(await turnedSince(page, 0), 'degrees the Earth has turned before it is asked to').toBe(0);
+    await gear(page, 'fast');
+    await still(page, 9000, 'with New York’s light scrolled under the mouse and the Earth set to Fast');
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForURL('**/new-york/', { timeout: 15000 });
+    await page.waitForURL('**/new-york/', { timeout: 30000 });
   });
 
   // The page looked at where the pointer lay whenever the Earth was at rest. So a ringed light

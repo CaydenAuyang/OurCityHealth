@@ -2,6 +2,12 @@
 // camera that can stand anywhere outside it and reads NASA's Black Marble image. One pass
 // of point lights marks the urban centres. On pointer devices a last pass lays a drop of
 // liquid over the picture: it lifts the ground under it and bends what it covers.
+//
+// The long exposure (Cayden, 15 December 2026) is drawn in those same two passes and adds none:
+// when the visitor sets the Earth turning fast, every lamp in the image and every point light is
+// drawn out along the path it has just travelled, as in a photograph taken from orbit with the
+// shutter held open. With it come a thin warm band on the limb the cities are carried towards,
+// and a few still stars behind the Earth.
 import { LIGHT, vec3 } from './arrive-light';
 
 export interface Light {
@@ -39,6 +45,7 @@ const RAD = Math.PI / 180;
 /** The resting camera's distance in sphere radii. Close enough that the limb curves like a planet's, not a ball's. */
 export const DIST = 2.5;
 
+const clamp16 = (n: number): number => Math.max(1, Math.min(16, Math.round(n)));
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const unit = (a: Vec3): Vec3 => {
   const l = Math.hypot(a[0], a[1], a[2]) || 1;
@@ -175,15 +182,61 @@ const GLOBE_FS = (derivatives: boolean): string => `
 ${derivatives ? '#extension GL_OES_standard_derivatives : enable' : ''}
 precision highp float;
 uniform vec2 u_pp; uniform float u_f; uniform vec3 u_eye; uniform mat3 u_cam;
-uniform float u_h; uniform float u_dpr; uniform float u_aa;
+uniform float u_h; uniform float u_dpr; uniform float u_aa; uniform float u_f0;
 uniform mat3 u_inv; uniform sampler2D u_tex;
 uniform float u_gain; uniform float u_on; uniform float u_body; uniform float u_fall; uniform vec3 u_focus;
 uniform vec3 u_drop[4]; uniform float u_lift;
 uniform vec4 u_bloom; uniform float u_out; uniform float u_light; uniform float u_blur; uniform vec2 u_size;
+uniform float u_trail; uniform float u_taps; uniform float u_lod; uniform float u_dawn;
+uniform float u_stars; uniform float u_starK; uniform vec2 u_sky; uniform vec4 u_veil[2];
 const vec3 NIGHT = vec3(0.0196, 0.0275, 0.051);
 const vec3 AIR = vec3(0.34, 0.55, 1.0);
+// First light is the light a visitor falls into on a city page (scripts/arrive-light.ts).
+const vec3 DAWN = ${vec3(LIGHT.edge)};
 ${TURN}
 ${HUSH}
+// In the image the ground is blue and a lamp is not, which is how the two are told apart.
+float lamp(vec3 t) { return smoothstep(0.01, 0.3, min(t.r, t.g) - 0.62 * t.b); }
+// How far round towards the morning a point of the sphere (or of the sky beside it) lies. The
+// Earth turns to the east, so a city in the night is carried east, towards its own sunrise, and
+// with north up east is the right of the picture. The sun is fixed and behind the Earth, so the
+// first light is on the right-hand limb and never on the left, which the cities come in from
+// out of the evening.
+// A phone's window shows the limb only a third of the way round to the right, so the light
+// is whole by then.
+float morning(vec3 n) { return smoothstep(0.02, 0.36, n.x); }
+// A few stars behind the Earth. Each has a fixed place in a square of sky and a fixed
+// brightness: nothing here changes with time, so none of them twinkles. A star is a soft round
+// a little under a pixel across, so drifting from one pixel to the next it does not flicker
+// either. The masthead's words put the stars under them out, as the lamps are put out under
+// the headline.
+float h2(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float stars(vec3 rd, vec2 p) {
+  vec2 s = rd.xy / max(-rd.z, 0.2) * u_starK + u_sky;
+  vec2 cell = floor(s);
+  // The sky repeats every 64 squares across, which is wider than any window, so a whole turn
+  // of the Earth can bring it round without a seam.
+  vec2 id = vec2(mod(cell.x, 64.0), cell.y);
+  float pick = h2(id);
+  if (pick > 0.16) return 0.0;
+  vec2 at = 0.2 + 0.6 * vec2(h2(id + 11.3), h2(id + 27.1));
+  float d = length(s - cell - at) / u_starK * u_f0;
+  float mag = h2(id + 5.7);
+  float veil = 4.0;
+  for (int i = 0; i < 2; i++) {
+    vec4 b = u_veil[i];
+    vec2 e = (b.zw - b.xy) * 0.5;
+    if (e.x > 0.0) {
+      vec2 q = abs(p - (b.xy + b.zw) * 0.5) - e;
+      veil = min(veil, (length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)) / 18.0);
+    }
+  }
+  return (0.22 + 0.78 * mag * mag) * exp(-d * d / 0.72) * smoothstep(0.0, 1.0, veil);
+}
 // The image read as a smooth surface (a cubic B-spline over sixteen texels, taken as four
 // samples). Drawn many times its size, a plainly sampled image shows each texel as a block.
 vec4 cubic(float v) {
@@ -247,13 +300,29 @@ void main() {
       float quiet = keep(p);
       vec3 land = mix(min(tex, vec3(0.085, 0.1, 0.15)), tex, quiet);
       float facing = clamp(dot(n, -rd), 0.0, 1.0);
-      // In the image the ground is blue and a lamp is not, which is how the two are told apart.
-      float bright = smoothstep(0.01, 0.3, min(tex.r, tex.g) - 0.62 * tex.b);
+      float bright = lamp(tex);
       float halo = smoothstep(0.0, 0.2, min(soft.r, soft.g) - 0.62 * soft.b);
+      // The long exposure. The Earth turns about its own axis, so the ground that has just passed
+      // under this pixel lies to its east along the same latitude: in the image, straight along a
+      // row. Each lamp found there is one that crossed this pixel a moment ago, and the further
+      // back, the fainter. The lamp itself stays sharp at the head of its line. With no turn to
+      // speak of (u_trail is 0 at the slow turn and at rest) none of this runs.
+      float streak = 0.0;
+      if (u_trail > 0.0) {
+        // The path is read a few times, each from a smaller copy of the image that is as soft as
+        // the readings are far apart (u_lod), so the line is one stroke and not a row of beads.
+        for (int i = 0; i < 16; i++) {
+          if (float(i) >= u_taps) break;
+          float k = (float(i) + 0.5) / u_taps;
+          float w = 1.0 - k;
+          streak += lamp(texture2D(u_tex, vec2(uv.x + u_trail * k, uv.y), u_lod).rgb) * w * w;
+        }
+        streak *= 3.0 / u_taps;
+      }
       float on = lit(g);
       // A lamp warms as it comes on.
       vec3 warm = mix(vec3(1.0, 0.48, 0.18), vec3(1.0, 0.76, 0.42), on);
-      vec3 lights = (warm * (bright * 2.0 + halo * 0.8) + vec3(1.0, 0.93, 0.8) * pow(bright, 3.0) * 0.85) * on;
+      vec3 lights = (warm * (bright * 2.0 + halo * 0.8 + streak * 2.6) + vec3(1.0, 0.93, 0.8) * pow(bright, 3.0) * 0.85) * on;
       float shade = mix(0.52, 1.0, pow(facing, 0.5));
       // The ground stays close to the page's night; the lights go warm.
       vec3 ground = (land * vec3(0.5, 0.62, 0.9) * (0.72 + 1.5 * lift) + NIGHT * 0.5 + vec3(0.012, 0.02, 0.04) * lift) * shade;
@@ -262,13 +331,21 @@ void main() {
       // Falling towards a city, the ground goes out and only the lights are left.
       vec3 surf = mix(NIGHT, ground, u_body * (1.0 - u_fall)) + lamps;
       // Air, seen edge on: a wide soft band, and a thin bright line where the limb is.
-      surf += AIR * (pow(1.0 - facing, 5.0) * 0.3 + pow(1.0 - facing, 18.0) * 0.46) * u_body;
-      col = mix(NIGHT + AIR * 0.76 * u_body, surf, smoothstep(0.0, u_aa, disc));
+      // First light on the limb the cities are carried towards. The thin bright line of the air
+      // is the same line as everywhere else on the limb: towards the morning it turns from the
+      // air's blue to the warm of first light and brightens a little. Nothing is added to it.
+      float dawn = morning(n) * u_dawn;
+      vec3 rim = mix(AIR, DAWN, dawn) * (1.0 + 0.7 * dawn);
+      surf += (AIR * pow(1.0 - facing, 5.0) * 0.3 + rim * pow(1.0 - facing, 18.0) * 0.46) * u_body;
+      col = mix(NIGHT + rim * 0.76 * u_body, surf, smoothstep(0.0, u_aa, disc));
     } else {
       float high = sqrt(max(c + 1.0 - b * b, 1.0)) - 1.0;
-      col += AIR * (exp(-high * 420.0) * 0.6 + exp(-high * 60.0) * 0.16) * u_body;
+      float dawn = morning(normalize(u_eye - b * rd)) * u_dawn;
+      vec3 rim = mix(AIR, DAWN, dawn) * (1.0 + 0.7 * dawn);
+      col += (rim * exp(-high * 420.0) * 0.6 + mix(AIR, DAWN, dawn * 0.7) * exp(-high * 60.0) * 0.16) * u_body;
+      if (u_stars > 0.0) col += vec3(0.8, 0.87, 1.0) * stars(rd, p) * u_stars * u_body * (1.0 - u_fall);
     }
-  }
+  } else if (u_stars > 0.0) col += vec3(0.8, 0.87, 1.0) * stars(rd, p) * u_stars * u_body * (1.0 - u_fall);
   // The end of the fall: the city's own light opens until it is all there is. The page the
   // visitor lands on starts from this same light (scripts/arrive.ts), so the two must agree.
   vec2 db = p - u_bloom.xy;
@@ -281,9 +358,14 @@ const LIGHT_VS = `
 attribute vec3 a_pos; attribute float a_size; attribute float a_kind;
 uniform mat3 u_rot; uniform vec2 u_pp; uniform float u_f; uniform vec3 u_eye; uniform mat3 u_cam;
 uniform float u_dpr; uniform vec2 u_res; uniform float u_on; uniform float u_scale; uniform float u_near; uniform vec3 u_focus; uniform float u_out;
-varying float v_a; varying float v_kind; varying float v_ring;
+uniform vec2 u_arc; uniform float u_most;
+varying float v_a; varying float v_kind; varying float v_ring; varying vec2 v_way; varying vec2 v_span;
 ${TURN}
 ${HUSH}
+vec2 seen(vec3 v) {
+  vec3 cc = (v - u_eye) * u_cam;
+  return u_pp + u_f * vec2(cc.x, -cc.y) / max(cc.z, 0.0001);
+}
 void main() {
   vec3 v = u_rot * a_pos;
   vec3 rel = v - u_eye;
@@ -293,24 +375,48 @@ void main() {
   float vis = smoothstep(0.0, 0.25, (dot(v, u_eye) - 1.0) / (length(u_eye) - 1.0)) * step(0.0, cc.z);
   // Nearer lights are drawn larger, so falling past them reads as depth.
   float grow = clamp(u_near / length(rel), 0.7, 26.0);
-  float size = a_size * u_scale * 2.1 * grow;
+  float size = a_size * u_scale * 2.1 * grow * (0.55 + 0.45 * vis);
   // A light passed close by keeps its glow and loses its ring, which would otherwise swell into a hoop.
   v_ring = 1.0 - smoothstep(1.25, 2.4, grow);
-  gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0);
-  gl_PointSize = size * u_dpr * (0.55 + 0.45 * vis);
+  // The long exposure: where this light stood a moment ago, a little to the west along its own
+  // latitude (u_arc is the cosine and sine of the way the Earth has turned with the shutter
+  // open; 1 and 0 at the slow turn and at rest). The point is made large enough to hold the
+  // whole line from there to here, and the line is drawn inside it.
+  vec2 way = vec2(1.0, 0.0);
+  float far = 0.0;
+  if (u_arc.y > 0.0 && vis > 0.0) {
+    vec2 was = seen(u_rot * vec3(a_pos.x * u_arc.x - a_pos.z * u_arc.y, a_pos.y, a_pos.z * u_arc.x + a_pos.x * u_arc.y));
+    far = min(length(was - p), max(u_most / u_dpr - size, 0.0));
+    if (far > 0.01) way = normalize(was - p);
+    else far = 0.0;
+    // The ring is for a city that can be pressed, and a line of light cannot.
+    v_ring *= 1.0 - smoothstep(0.0, 0.4 * size, far);
+  }
+  vec2 mid = p + way * far * 0.5;
+  gl_Position = vec4(mid.x / u_res.x * 2.0 - 1.0, 1.0 - mid.y / u_res.y * 2.0, 0.0, 1.0);
+  gl_PointSize = (size + far) * u_dpr;
+  // In the light's own radius: how long the line is, and how large the whole point.
+  v_way = way;
+  v_span = vec2(2.0 * far / max(size, 0.001), 2.0 * (size + far) / max(size, 0.001));
   v_a = vis * lit(a_pos) * mix(0.6, 1.0, a_kind) * (1.0 - u_out) * keep(p);
   v_kind = a_kind;
 }`;
 const LIGHT_FS = `
 precision mediump float;
-varying float v_a; varying float v_kind; varying float v_ring;
+varying float v_a; varying float v_kind; varying float v_ring; varying vec2 v_way; varying vec2 v_span;
 void main() {
-  float r = length(gl_PointCoord - 0.5) * 2.0;
-  float core = smoothstep(0.3, 0.0, r);
-  float glow = pow(max(0.0, 1.0 - r), 2.2);
+  // The light is at the head of its line and the line runs back along the way it came, thinner
+  // and fainter towards its end. With no line (v_span.x is 0) this is the round light as before.
+  vec2 q = (gl_PointCoord - 0.5) * v_span.y + v_way * v_span.x * 0.5;
+  float along = clamp(dot(q, v_way), 0.0, v_span.x);
+  float back = v_span.x > 0.0 ? along / v_span.x : 0.0;
+  float r = length(q - v_way * along) / mix(1.0, 0.5, back);
+  float fade = (1.0 - back) * (1.0 - back);
+  float core = smoothstep(0.3, 0.0, r) * fade;
+  float glow = pow(max(0.0, 1.0 - r), 2.2) * fade;
   vec3 col = mix(vec3(1.0, 0.6, 0.22), vec3(1.0, 0.94, 0.8), core * mix(0.5, 1.0, v_kind)) * (glow * mix(0.36, 0.7, v_kind) + core * mix(0.3, 1.0, v_kind));
   // A light with a page behind it wears a thin ring.
-  col += vec3(1.0, 0.78, 0.46) * smoothstep(0.07, 0.0, abs(r - 0.7)) * 0.34 * v_kind * v_ring;
+  col += vec3(1.0, 0.78, 0.46) * smoothstep(0.07, 0.0, abs(length(q) - 0.7)) * 0.34 * v_kind * v_ring;
   gl_FragColor = vec4(col * v_a, 1.0);
 }`;
 // The drop. Four round bodies make one field; where it is strong the picture is seen through
@@ -393,6 +499,22 @@ export class Globe {
   lift = 0;
   zoom = 1.3;
   scale = 1;
+  /** The long exposure: degrees the Earth has turned with the shutter open. Every light is drawn
+      out that far behind itself. 0 draws the plain picture, and runs none of the extra work. */
+  trail = 0;
+  /** How many times the image is read along a lamp's path (up to 16). */
+  taps = 12;
+  /** 0 to 1: the first light on the limb the cities are carried towards. */
+  dawn = 0;
+  /** 0 to 1: the stars behind the Earth, and how far they have drifted, in squares of sky. */
+  stars = 0;
+  sky: [number, number] = [0, 0];
+  /** A square of sky, in CSS pixels at the resting camera. One in six holds a star. */
+  static readonly SKY = 38;
+  /** Boxes where the masthead's words stand (x0, y0, x1, y1 in CSS pixels), two of them: no star shows under them. */
+  veil = new Float32Array(8);
+  /** The largest point this device draws, in its own pixels: a light's line is no longer than fits in one. */
+  private most = 64;
   private gl!: WebGLRenderingContext;
   private globe!: WebGLProgram;
   private points!: WebGLProgram;
@@ -450,6 +572,7 @@ export class Globe {
     this.points = p;
     this.drop = this.program(QUAD_VS, DROP_FS);
     this.quad = quad;
+    this.most = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array | null)?.[1] ?? 64;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     // Until the image arrives the sphere is a single dark texel.
@@ -619,6 +742,21 @@ export class Globe {
     const mag = (2 * Math.PI * cam.f) / (Math.max(far - 1, 1e-4) * this.size[0]);
     gl.uniform1f(G('u_blur'), Math.min(1, Math.max(0, (mag - 5) / 4)));
     gl.uniform2f(G('u_size'), this.size[0], this.size[1]);
+    // The long exposure, as a share of the way round the image; first light; the stars.
+    const taps = clamp16(this.taps);
+    gl.uniform1f(G('u_trail'), this.trail / 360);
+    gl.uniform1f(G('u_taps'), taps);
+    // How soft a copy of the image each reading along a lamp's path takes: one whose texels are
+    // as wide as the readings are apart. The graphics card counts from the copy it would pick
+    // for this pixel, and the image is drawn several pixels to the texel, so that is added back.
+    const apart = ((this.trail / 360) * this.size[0]) / taps;
+    gl.uniform1f(G('u_lod'), Math.min(7, Math.max(0, Math.log2(Math.max(apart, 1)) + 0.4 + Math.log2(Math.max(mag * this.dpr, 1)))));
+    gl.uniform1f(G('u_dawn'), this.dawn);
+    gl.uniform1f(G('u_stars'), this.stars);
+    gl.uniform1f(G('u_f0'), this.f0);
+    gl.uniform1f(G('u_starK'), this.f0 / Globe.SKY);
+    gl.uniform2f(G('u_sky'), this.sky[0], this.sky[1]);
+    gl.uniform4fv(G('u_veil[0]'), this.veil);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.disableVertexAttribArray(ap);
 
@@ -656,6 +794,8 @@ export class Globe {
       gl.uniform4fv(P('u_hush[0]'), this.hush);
       gl.uniform1fv(P('u_soft[0]'), this.soft);
       gl.uniform1f(P('u_hushOn'), this.hushOn);
+      gl.uniform2f(P('u_arc'), Math.cos(this.trail * RAD), Math.sin(this.trail * RAD));
+      gl.uniform1f(P('u_most'), this.most);
       gl.drawArrays(gl.POINTS, 0, this.count);
       used.forEach((l) => gl.disableVertexAttribArray(l));
     }
