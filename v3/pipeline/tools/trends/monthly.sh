@@ -412,9 +412,13 @@ trap unlock EXIT
 LIMIT="${OCH_SEARCH_LIMIT:-14400}"
 (
   trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+  began="$(date -u +%s)"
   sleep "$LIMIT" &
   nap=$!
   wait "$nap" || exit 0
+  # A sleep that came back early (no sleep on the PATH that waits) is no reason to stop a
+  # run: by the clock the limit has not passed, and this run then has no limit.
+  [ $(( $(date -u +%s) - began )) -ge "$LIMIT" ] || exit 0
   date -u +%s >"$STATE/run_stopped"
   say "this run took over $LIMIT s and is stopped"
   kill -TERM $$

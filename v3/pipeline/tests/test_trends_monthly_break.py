@@ -551,6 +551,22 @@ def test_a_run_that_hangs_is_stopped_and_said(job):
     assert job.pulls() == ["pull_1.csv", "pull_2.csv"]
 
 
+def test_a_sleep_that_comes_back_at_once_does_not_stop_the_run(job):
+    """The time limit is a sleep the run starts beside itself. A sleep that waits for nothing
+    (the month-long rehearsal has one on the PATH, so that the pause between two requests
+    takes no time) ended it at once, and the run was stopped in its first second, every
+    hour. By the clock the limit has not passed: the run goes on, without a limit."""
+    (job.tmp / "bin" / "sleep").write_text("#!/bin/bash\nexit 0\n")
+    (job.tmp / "bin" / "sleep").chmod(0o755)
+    job.due(3)
+    job.round(2, 0)
+    job.progress(100, 238)
+    assert job.run() == 0, job.log()
+    assert "is stopped" not in job.log()
+    assert not (job.state / "run_stopped").exists()
+    assert job.pulls() == ["pull_1.csv", "pull_2.csv"]
+
+
 # -- a download that did not finish ----------------------------------------------------------------
 REAL_EGO = r"""
 # As test_trends_monthly's stand-in, with rows as download_job.mjs writes them: seven columns

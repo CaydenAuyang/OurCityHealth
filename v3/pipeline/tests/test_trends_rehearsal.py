@@ -130,6 +130,8 @@ class Mac:
             **{k: v for k, v in os.environ.items() if not k.startswith("OCH_")},
             "HOME": str(self.home),
             "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
+            # the PATH launchd gives the job, which is where the install looks for its tools
+            "OCH_SEARCH_PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
             "TZ": "UTC",
             "OCH_TEST_CTL": str(self.ctl),
             "OCH_TEST_ORIGIN": str(self.origin),
