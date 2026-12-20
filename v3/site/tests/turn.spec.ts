@@ -1354,3 +1354,81 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await page.waitForURL('**/new-york/', { timeout: 15000 });
   });
 });
+
+// The break pass on the lone city beside the words (a thread that built none of it, 20 December
+// 2026). The three lines start at the ends of the key's samples, and the page reads where those
+// are (`measure` in scripts/front.ts). It read them on a change of window, when the fonts came
+// and when a letter was typed, and, until the fix for the lone city, each time the instruction
+// changed. But the words can move with no change of window at all. The dial has a line of its own
+// under the instruction, and it is in the page only for a visitor who has not asked for less
+// motion: asked for or taken back while the page is open, that line goes or comes and the key of
+// voices moves by its height. And the instruction for the arrow keys, which comes up with the
+// keyboard's focus on the globe, takes two lines where the usual one takes one, in a window
+// under about 600 px wide and on a phone with a keyboard. Either way the lines went on starting
+// where the samples had been, a line's height (19.5 px) above or below them. That is older than
+// the lone city's fix: as v3 stood the next change of instruction put it right, by reading the
+// words again. With the fix the instruction's change reads only which lamps are out, so nothing
+// put it right until the window changed.
+test.describe('/ the three lines when the words move with no change of window', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  /** How far the three lines start from the ends of the key's samples, in pixels: the worst of the
+      three. Infinity while there are no lines. */
+  const apart = (page: Page): Promise<number> =>
+    page.evaluate(() => {
+      const host = document.querySelector('[data-earth]')!.getBoundingClientRect();
+      return Math.max(
+        ...['official', 'news', 'search'].map((v) => {
+          const s = document.querySelector(`[data-earth-line="${v}"] .earth__swatch`)!.getBoundingClientRect();
+          const m = /^M([-\d.]+) ([-\d.]+)/.exec(document.querySelector(`[data-tie="${v}"]`)!.getAttribute('d') ?? '');
+          return m ? Math.hypot(Number(m[1]) - (s.right - host.left), Number(m[2]) - ((s.top + s.bottom) / 2 - host.top)) : Infinity;
+        }),
+      );
+    });
+  /** The top of the key's first line, and how tall the instruction and the dial are together. */
+  const stand = (page: Page): Promise<{ key: number; hint: number }> =>
+    page.evaluate(() => ({ key: document.querySelector('[data-earth-line]')!.getBoundingClientRect().top, hint: document.querySelector('[data-earth-hint]')!.getBoundingClientRect().height }));
+  const joined = (page: Page, when: string): Promise<void> => expect.poll(() => apart(page), { message: `pixels between the lines’ starts and the ends of the key’s samples, ${when}`, timeout: 20000 }).toBeLessThan(1);
+
+  test('reduced motion asked for while the page is open takes the dial’s line away and the key of voices moves: the three lines still start at the ends of the key’s samples, and again when it is taken back', async ({ page }) => {
+    test.setTimeout(90000);
+    // Held still, so the lines stay on the city they opened on.
+    await open(page, { turn: 0 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await joined(page, 'as the page opens');
+    const was = await stand(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
+    const less = await stand(page);
+    // The test has its case: the key of voices has moved down by the line the dial had.
+    expect(less.key - was.key, 'pixels the key of voices moved down when the dial’s line went').toBeGreaterThan(10);
+    await joined(page, 'with reduced motion asked for');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('[data-earth-dial]')).toBeVisible();
+    expect((await stand(page)).key - was.key, 'pixels the key of voices stands from where it opened, with the dial back').toBeCloseTo(0, 0);
+    await joined(page, 'with reduced motion taken back');
+  });
+
+  test('the keyboard’s focus on the globe in a narrow window brings the arrow keys’ instruction, which takes a line more, and the key of voices moves up: the three lines still start at the ends of the key’s samples, and again when the focus leaves', async ({ page }, info) => {
+    test.setTimeout(90000);
+    // A desktop's window made narrow, with a mouse; the phone project is a phone with a keyboard.
+    if (info.project.name === 'desktop') await page.setViewportSize({ width: 520, height: 700 });
+    await open(page, { turn: 0 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await joined(page, 'as the page opens');
+    const was = await stand(page);
+    // The Tab key brings focus to the globe from the control before it, as a keyboard does.
+    await page.locator('[data-earth-dial] [aria-checked="true"]').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.earth__globe')).toBeFocused();
+    const keys = await stand(page);
+    // The test has its case: the instruction is a line taller and the key of voices a line higher.
+    expect(keys.hint - was.hint, 'pixels taller the instruction is with the keyboard on the globe').toBeGreaterThan(10);
+    expect(was.key - keys.key, 'pixels the key of voices moved up').toBeGreaterThan(10);
+    await joined(page, 'with the keyboard’s focus on the globe');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.earth__globe')).not.toBeFocused();
+    expect((await stand(page)).key - was.key, 'pixels the key of voices stands from where it opened, with the focus gone').toBeCloseTo(0, 0);
+    await joined(page, 'with the focus gone from the globe');
+  });
+});
