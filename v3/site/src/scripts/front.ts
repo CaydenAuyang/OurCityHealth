@@ -345,7 +345,8 @@ const begin = (): void => {
       wide as its longest line, and on a window a mouse has, from 848 px wide to about 1,900, that
       line is the instruction. So it is read with the usual instruction up, whichever one is
       showing, and it is not read again because the instruction changed (`shade` is all that
-      asks for). It used to be: the sentence for a view with no page is the shorter one, and a
+      asks for; a change in the height of the words is read, where the window is watched below).
+      It used to be: the sentence for a view with no page is the shorter one, and a
       lone city that stood beside the words, between where the two sentences end, was within the
       lines' reach while the short one was up and outside it while the usual one was. Each frame
       undid the one before: the instruction, the label and the three lines changed places for as
@@ -476,6 +477,22 @@ const begin = (): void => {
       layout();
       wake();
     }).observe(host);
+    // The words can move with no change of window. The dial's line is in the page only for a
+    // visitor who has not asked for less motion: asked for or taken back while the page is open,
+    // it goes or comes. And the instruction for the arrow keys takes a line more than the usual
+    // one in a narrow window. The words stand on the bottom of the picture, so either way the key
+    // of voices moves by a line, and the three lines went on starting where its samples had been
+    // (found by the break pass on the lone city's fix, 20 December 2026). So the words are read
+    // again when their box changes height. A change of width alone is not read: that is the
+    // instruction changing its wording, which moves nothing the lines start from (`measure`).
+    let wordsHigh = form.getBoundingClientRect().height;
+    new ResizeObserver(() => {
+      const high = form.getBoundingClientRect().height;
+      if (high === wordsHigh) return;
+      wordsHigh = high;
+      measure();
+      wake();
+    }).observe(form);
     new IntersectionObserver(
       (seen) => {
         // The browser may hand over more than one report at a time: the last is how things stand.
