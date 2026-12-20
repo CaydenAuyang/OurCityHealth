@@ -29,6 +29,21 @@ else
 fi
 read -r WMIN WMAX < <(python3 -c "import json,sys;p=json.load(open(sys.argv[1]));print(*p['wait_seconds'])" "$ROOT/inputs/search/plan.json")
 
+# A request's id is written into the first line of the script handed to the browser, between
+# double quotes, and names the folder its download is saved in. The plan makes ids of
+# letters, digits, dot, dash and underscore (plan.py, job_id). An id of any other form would
+# end those quotes and be read as script in a browser signed in as Cayden, or name a folder
+# outside the downloads. A round that is handed one asks nothing at all: a plan that holds
+# it is not the plan the pipeline wrote.
+set -f   # the ids are split on spaces below and are never file name patterns
+plain_id() { local LC_ALL=C; case "$1" in ""|.|..|*[!A-Za-z0-9._-]*) return 1 ;; esac; }
+for job in $TODO; do
+  if ! plain_id "$job"; then
+    echo "STOPPED before the first request: a request id is not of the form the plan makes (letters, digits, dot, dash, underscore)." | tee -a "$LOG"
+    exit 2
+  fi
+done
+
 echo "round $ROUND_ID: $(echo "$TODO" | wc -w | tr -d ' ') jobs" | tee -a "$LOG"
 first=1
 soft_fail=0

@@ -53,6 +53,12 @@
 # changes one, takes one away, takes a row out of the manifest or adds a link is not the
 # job's, whatever its path, and waits for a person. So does a file moved into a data folder.
 #
+# What it runs: the script and the pipeline of the data branch, and nothing else. launchd
+# starts the script in the job's worktree, so the worktree never holds code or settings that
+# did not come through the data branch. GitHub's copy of the job's branch is merged into a
+# branch made from the data branch, never checked out as it is, and what the merge leaves is
+# compared with the data branch: anything but data, and the branch goes back where it was.
+#
 # Commits are Cayden's (noreply address) and carry no other credit line.
 #
 # Settings (the launchd file sets them): OCH_SEARCH_REPO (the checkout the worktree is made
@@ -112,10 +118,16 @@ data_branch() { # main once v3 has launched there, v3 until then
   if git cat-file -e origin/main:v3/pipeline/config/release.yml 2>/dev/null; then echo main; else echo v3; fi
 }
 not_data() { # not_data <git diff range>: what it changes that is not the job's to change, a line each
-  local lost
+  local lost names
+  # A range git cannot compare (a branch that shares no commit with the data branch) is not
+  # "nothing but data": no answer is not the answer yes.
+  if ! names="$(git diff --name-only --no-renames "$1" 2>/dev/null)"; then
+    echo "(the branch has no commit in common with the data branch, so it cannot be compared with it)"
+    return 0
+  fi
   # --no-renames: git pairs a deleted file with a new one that reads the same and names only
   # the new one, so a file of code moved into a data folder would show as a data path alone.
-  git diff --name-only --no-renames "$1" | grep -v -E "$DATA_RE" || true
+  printf '%s\n' "$names" | grep -v -E "$DATA_RE" | grep . || true
   # A link (or a submodule) has a data path and points anywhere on the machine that checks
   # it out.
   git diff --raw --no-renames "$1" | awk -F'\t' '{ split($1, m, " "); if (m[2] == "120000" || m[2] == "160000") print $2 " (a link, not a file)" }'
@@ -130,6 +142,24 @@ pulls_yml_fixed() { # pulls_yml_fixed <ref>: pulls.yml with the two lines the jo
   git show "$1:$PULLS_YML" 2>/dev/null | sed -E \
     -e 's/^date_range: "[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{4}-[0-9]{2}-[0-9]{2}"[[:space:]]*$/date_range: moved/' \
     -e 's/^staged_through: "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"[[:space:]]*$/staged_through: moved/'
+}
+foreign() { # foreign <ref>: what GitHub's search branch holds that the Mac does not take in, a line each
+  # The Mac runs the code of the branch it works on and asks Google what that branch's
+  # pulls.yml says. So GitHub's branch is taken in only while it changes nothing but data
+  # against the data branch, and nothing in pulls.yml but the two lines the job moves: code
+  # and settings reach the Mac through the data branch and no other way.
+  local fork
+  not_data "origin/$BASE...$1"
+  fork="$(git merge-base "origin/$BASE" "$1" 2>/dev/null)" || return 0   # said by not_data
+  if [ "$(pulls_yml_fixed "$fork")" != "$(pulls_yml_fixed "$1")" ]; then
+    echo "$PULLS_YML (more than the range and the staging point)"
+  fi
+}
+changed_since() { # changed_since <commit>: what HEAD changes against it that is not the job's, a line each
+  not_data "$1..HEAD"
+  if [ "$(pulls_yml_fixed "$1")" != "$(pulls_yml_fixed HEAD)" ]; then
+    echo "$PULLS_YML (more than the range and the staging point)"
+  fi
 }
 window_at() { # window_at <ref>: the month the plan's range ends in, as committed there
   git show "$1:$PULLS_YML" 2>/dev/null \
@@ -213,7 +243,7 @@ if [ "$DRY" = 1 ]; then
   fi
   echo "  $BR is $where."
   if git rev-parse -q --verify "origin/$BR" >/dev/null; then
-    other="$(not_data "origin/$BASE...origin/$BR")"
+    other="$(foreign "origin/$BR")"
     if [ -n "$other" ]; then
       echo "  GitHub's $BR changes files that are not data. A run would leave it alone, open an issue and stop:"
       echo "$other" | sed 's/^/    /' | head -n 10
@@ -665,36 +695,56 @@ take_in() { # take_in <ref>: merge it into the branch; a conflict it cannot sett
     fi
   fi
   git merge --abort 2>/dev/null || git reset -q --hard
+  # While branches are being taken in, a run that stops puts the Mac's branch back where the
+  # run found it: what an earlier merge of this run brought in has not been looked at yet.
+  if [ -n "${WAS:-}" ]; then git reset -q --hard "$WAS"; fi
   issue "Monthly refresh: search branch conflicts with $BASE" \
     "$(fail_note "The branch \`$BR\` no longer merges cleanly with \`${1#origin/}\`. The files in conflict:${bad:- (the merge could not be committed)}")"
   backoff 21600; exit 1
 }
 # The origin's branch is taken in only while it changes nothing but data. This job runs the
 # code of the branch it works on, so code that reached that branch any other way than through
-# the data branch is not merged into it, and not run.
-if git rev-parse -q --verify "origin/$BR" >/dev/null; then
-  OTHER="$(not_data "origin/$BASE...origin/$BR")"
-  if [ -n "$OTHER" ]; then
-    say "origin/$BR changes files that are not data; left alone"
-    issue "Monthly refresh: the search branch holds changes that are not data" \
-      "$(fail_note "The branch \`$BR\` on GitHub changes files other than search data, downloads and the pull plan, so the job did not take it in and did nothing this run. The files, first ten:")
+# the data branch is not merged into it, and not run. The same goes for what pulls.yml says
+# beyond its two lines, and for a branch that cannot be compared with the data branch at all.
+left_alone() { # left_alone <what was found, a line each>: say it, in an issue too, and end the run
+  say "$BR holds changes that are not data; left alone"
+  issue "Monthly refresh: the search branch holds changes that are not data" \
+    "$(fail_note "The branch \`$BR\` (GitHub's copy, or the Mac's once GitHub's copy and \`$BASE\` are merged into it) changes files other than search data, downloads and the pull plan, or a line of pulls.yml other than the range and the staging point. Code and settings reach the Mac through \`$BASE\` and no other way, so the job took nothing in and did nothing this run. What it changes, first ten:")
 
-$(printf '%s\n' "$OTHER" | head -n 10 | sed 's/^/    /')"
-    backoff 21600; exit 1
-  fi
+$(printf '%s\n' "$1" | head -n 10 | sed 's/^/    /')"
+  backoff 21600; exit 1
+}
+if git rev-parse -q --verify "origin/$BR" >/dev/null; then
+  OTHER="$(foreign "origin/$BR")"
+  if [ -n "$OTHER" ]; then left_alone "$OTHER"; fi
 fi
 # The branch as this Mac has it is kept and the origin's is merged into it. A round whose push
 # failed is on this Mac alone, and putting the origin's branch in its place would throw those
 # downloads away and ask Google for them again.
+# The origin's branch is never checked out as it is, either: launchd starts the script this
+# worktree holds, so a month's branch is made from the data branch and the origin's merged
+# into it.
 if git rev-parse -q --verify "refs/heads/$BR" >/dev/null; then
   git checkout -q "$BR"
-  if git rev-parse -q --verify "origin/$BR" >/dev/null; then take_in "origin/$BR"; fi
-elif git rev-parse -q --verify "origin/$BR" >/dev/null; then
-  git checkout -q -B "$BR" "origin/$BR"
 else
   git checkout -q -B "$BR" "origin/$BASE"
 fi
+WAS="$(git rev-parse HEAD)"   # where a run that takes something wrong in puts the branch back
 take_in "origin/$BASE"
+if git rev-parse -q --verify "origin/$BR" >/dev/null; then take_in "origin/$BR"; fi
+# What counts is what the Mac holds once the branches are merged, not what each looked like
+# before. The test above compares GitHub's branch with the commit it shares with the data
+# branch, and git merges it against the commit it shares with the Mac's branch. That commit
+# can be one GitHub's branch brought in earlier, with any files in it, and a branch whose
+# files read as an older data branch plus data then merges as "this file of code goes back".
+# So the result is compared with the data branch itself, which it now holds: anything but
+# data, and the Mac's branch goes back where this run found it.
+STRAY="$(changed_since "origin/$BASE")"
+if [ -n "$STRAY" ]; then
+  git reset -q --hard "$WAS"
+  left_alone "$STRAY"
+fi
+WAS=""
 # A branch that holds nothing the data branch lacks starts again from the data branch: its
 # pull request was merged (by a person; this job starts it again itself, below).
 start_again() {

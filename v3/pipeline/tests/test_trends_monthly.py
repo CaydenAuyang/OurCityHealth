@@ -808,7 +808,9 @@ def test_code_pushed_to_the_search_branch_is_neither_merged_nor_run(job):
 def test_a_pull_request_that_changes_more_of_pulls_yml_than_its_two_lines_is_left_open(job):
     """pulls.yml is on the list of files the job may change, for the range and the staging
     point. Any other line of it (how many downloads are enough, say) changes what is
-    published, and waits for a person."""
+    published, and waits for a person. Since the security pass the Mac does not take such a
+    line in from GitHub's branch either, and says so in an issue: the run ends before it
+    looks at the pull request, so the merge's own test of pulls.yml is a second line."""
     job.open_pr()
     other = job.tmp / "other"
     job.git("clone", "-q", "-b", job.branch, str(job.origin), str(other), cwd=job.tmp)
@@ -821,7 +823,10 @@ def test_a_pull_request_that_changes_more_of_pulls_yml_than_its_two_lines_is_lef
     job.checks(job.at_origin(job.branch), "pass")
     job.run()
     assert not job.gh()["merged"]
-    assert "changes more of pulls.yml" in job.log()
+    assert job.issue_titles() == [
+        "Monthly refresh: the search branch holds changes that are not data"
+    ]
+    assert "pulls.yml" in job.gh()["issues"][0]["body"]
 
 
 def test_after_launch_a_merge_into_main_needs_auto_merge_main(tmp_path):
