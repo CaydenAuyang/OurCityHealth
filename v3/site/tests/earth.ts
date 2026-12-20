@@ -208,6 +208,25 @@ export const speed = (steps: Sample[]): number => {
   const [a, b] = [steps[0], steps[steps.length - 1]];
   return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
 };
+/** The share of its speed the turn has `s` seconds after it set off: it eases up to speed over three
+    seconds (TURN_EASE in scripts/front.ts), gently at first and at the last. */
+export const eased = (s: number): number => {
+  const x = Math.min(1, Math.max(0, s / 3));
+  return x * x * (3 - 2 * x);
+};
+/** How many seconds after it set off a turn drawn without a break has covered `deg` degrees: the
+    ease's own sum, turned round. A machine that draws seldom has covered them sooner (each of its
+    frames goes at the speed the ease has reached by the frame's end), so on any machine this is
+    the furthest into its ease the turn can be. */
+export const easedBy = (deg: number, rate: number): number => {
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 40; i++) {
+    const x = (lo + hi) / 2;
+    if (rate * 3 * (x ** 3 - x ** 4 / 2) < deg) lo = x;
+    else hi = x;
+  }
+  return 3 * hi;
+};
 /** Degrees a run of draws should cover at `rate`: by the clock, with half a second at most counted for one frame. */
 export const due = (steps: Sample[], rate: number): number => steps.slice(1).reduce((sum, x, i) => sum + (rate * Math.min(500, x.t - steps[i].t)) / 1000, 0);
 /** Degrees a run of draws did cover, over what was due: 1 is one turn in five minutes by the clock. */
