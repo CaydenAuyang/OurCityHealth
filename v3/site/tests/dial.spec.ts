@@ -491,15 +491,35 @@ test.describe('/ the long exposure', () => {
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
     // They are back on a city wherever one is in view. A machine that took long over the steps above has let the
     // Earth turn on to the open Pacific: there the instruction names the nearest city, and its button turns to it.
+    // The button is the turn's to take away again: the city it names is the next to come into view, and
+    // then the lines run to that city with no press at all. So the press is tried only while the button
+    // is there and is given five seconds, and a press that found it gone is no fault: the look after it
+    // is at the lines. (The press used to be made once, on the word of an earlier look, and waited for
+    // the button as long as the test had: GitHub's machine saw no city, Tokyo came into view before
+    // the press, and the test waited out its last 75 seconds for a button that Asia kept away.)
     const earth = page.locator('[data-earth]');
     const empty = (): Promise<boolean> => earth.evaluate((el) => el.classList.contains('is-empty'));
     const tied = async (): Promise<boolean> => (await end(page)).every((n) => Number.isFinite(n));
-    await expect.poll(async () => (await empty()) || (await tied()), { timeout: 15000 }).toBe(true);
-    if (await empty()) {
-      await page.locator('[data-earth-nearest]').click();
-      await expect(tag).toHaveClass(/is-on/, { timeout: 20000 });
-    }
-    await expect.poll(tied, { timeout: 20000, message: 'the lines run to a city again' }).toBe(true);
+    let pressed = false;
+    await expect
+      .poll(
+        async () => {
+          if (await tied()) return true;
+          if (await empty())
+            pressed ||= await page
+              .locator('[data-earth-nearest]')
+              .click({ timeout: 5000 })
+              .then(
+                () => true,
+                () => false,
+              );
+          return tied();
+        },
+        { timeout: 60000, message: 'the lines run to a city again' },
+      )
+      .toBe(true);
+    // Where the button was pressed, the Earth has turned to its city and the label is on it.
+    if (pressed) await expect(tag).toHaveClass(/is-on/, { timeout: 20000 });
     expect(await lines(page)).toMatchObject({ ties: 1, tag: 1, trailing: false });
   });
 

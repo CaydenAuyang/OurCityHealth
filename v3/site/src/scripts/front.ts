@@ -340,7 +340,21 @@ const begin = (): void => {
   let lean = 1;
   const READS_LEAST = 4;
   const reads = (): number => Math.max(READS_LEAST, Math.round((tall() ? 8 : 12) * quality * lean));
+  /** Where the words stand: the ends of the key's three lines, and the words' own box, which says
+      where the three lines may run and where the label may stand (`reach`, `fits`). The box is as
+      wide as its longest line, and on a window a mouse has, from 848 px wide to about 1,900, that
+      line is the instruction. So it is read with the usual instruction up, whichever one is
+      showing, and it is not read again because the instruction changed (`shade` is all that
+      asks for). It used to be: the sentence for a view with no page is the shorter one, and a
+      lone city that stood beside the words, between where the two sentences end, was within the
+      lines' reach while the short one was up and outside it while the usual one was. Each frame
+      undid the one before: the instruction, the label and the three lines changed places for as
+      long as the city stood there, some eight seconds as the turn carried it past and without
+      end on an Earth at rest, or under a mouse lying where the city's name came up (found on
+      20 December 2026, from a test that failed once on GitHub's machine). */
   const measure = (): void => {
+    const none = host.classList.contains('is-empty');
+    if (none) host.classList.remove('is-empty');
     const box = host.getBoundingClientRect();
     anchors = swatches.map((s) => {
       const r = s.getBoundingClientRect();
@@ -348,6 +362,7 @@ const begin = (): void => {
     });
     const f = form.getBoundingClientRect();
     words = { right: f.right - box.left, top: (lineEls[0]?.getBoundingClientRect().top ?? f.top) - box.top };
+    if (none) host.classList.add('is-empty');
     // No star shows under the masthead's words: the site's name on the left, its links or its menu on the right.
     globe.veil.fill(0);
     [...document.querySelectorAll<HTMLElement>('.mast__home, .mast__nav, .mast__menu')]
@@ -357,7 +372,13 @@ const begin = (): void => {
         const r = el.getBoundingClientRect();
         globe.veil.set([r.left - box.left - 12, r.top - box.top - 12, r.right - box.left + 12, r.bottom - box.top + 10], i * 4);
       });
-    // The lamps go out under each line of the words that is showing, from the window's edge to a little past its end.
+    shade();
+  };
+  /** The lamps go out under each line of the words that is showing, from the window's edge to a
+      little past its end. Read with the words as they stand, so also each time the instruction
+      changes: that changes which lamps are out and nothing else. */
+  const shade = (): void => {
+    const box = host.getBoundingClientRect();
     wordBoxes = [];
     for (const el of [...lineEls, fieldRow, hint, hits]) {
       if (wordBoxes.length >= 20 || !el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
@@ -939,17 +960,19 @@ const begin = (): void => {
     const gliding = Math.abs(velLon) + Math.abs(velLat) > 1.5;
     // Nor while the lights are drawn out: the lines and the label have stepped aside, and the instruction keeps its words.
     const empty = !tie && touched && !dragging && !flying && !gliding && !turning && !trailing && lights.length > 0;
+    // The instruction's change puts other lamps out under it (`shade`). It does not change where the
+    // lines may run: that is read from the words with the usual instruction up (`measure`).
     if (empty !== host.classList.contains('is-empty')) {
       if (empty) findWay();
       host.classList.toggle('is-empty', empty && Boolean(way));
-      measure();
+      shade();
     } else if (empty && spun && (wayAge += dt) > 0.4) {
       // While the Earth turns by itself over a view with no page, the city named stays the nearest one.
       const was = way;
       findWay();
       if (way !== was) {
         host.classList.toggle('is-empty', Boolean(way));
-        measure();
+        shade();
       }
     }
     const end = tie && !flying ? project(tie.lat, tie.lon, view, cam) : undefined;

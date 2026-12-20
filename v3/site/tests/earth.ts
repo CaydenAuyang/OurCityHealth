@@ -292,6 +292,35 @@ export const ontoLabel = async (page: Page): Promise<[number, number]> => {
     .toBe(true);
   return at;
 };
+/** Brings the mouse to rest on the nearest-city button, which ends the instruction over a view
+    with no page, and says where. The Earth may be turning while the button is looked for, and the
+    turn takes the button away the moment a city comes into view: a mouse sent to where it stood
+    then comes to lie on the Earth, and a machine that is slow to say where the button stands
+    loses that race now and then (GitHub's did, once, with the Earth at twelve degrees a second).
+    So the mouse is sent again each time the button is there, until it is found lying on it. Each
+    try ends in a move the page counts as one, from five pixels off: what the turn brings under a
+    mouse lying still is not the mouse's choice and holds nothing, the button no more than a city. */
+export const ontoNearest = async (page: Page, timeout = 40000): Promise<[number, number]> => {
+  const button = page.locator('[data-earth-nearest]');
+  let at: [number, number] = [0, 0];
+  await expect
+    .poll(
+      async () => {
+        const seat = await button.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.closest('[data-earth]')!.classList.contains('is-empty') && r.width > 12 ? ([Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] as [number, number]) : null;
+        });
+        if (!seat) return false;
+        at = seat;
+        await page.mouse.move(at[0] - 5, at[1]);
+        await page.mouse.move(at[0], at[1]);
+        return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-nearest]')), at);
+      },
+      { message: 'the mouse lies on the nearest-city button', timeout },
+    )
+    .toBe(true);
+  return at;
+};
 /** Puts a mouse down `dx` pixels to the right of the city's label, on its row, with the Earth
     held at Still on its dial, and says where: the turn, let go, carries the label to it. A mouse
     that comes to rest on an Earth at rest has a place of its own, and the page answers it: the
