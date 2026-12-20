@@ -1,5 +1,5 @@
 {
- "contract_version": "1.7",
+ "contract_version": "1.8",
  "gates": {
   "official": {
    "frozen": true,
@@ -381,5 +381,14 @@
   "cities_published": 7,
   "published": ["lviv", "melbourne", "new-york", "saint-petersburg", "san-antonio", "tunis", "tyumen"],
   "note": "cities_with_a_panel: cities where at least one outlet met the panel rule. cities_labeled: those whose items were pulled and labeled. cities_checked: those where three independent models read a sample of items and said whether each is about the city. cities_passing_about_city: those where the share about the city met the gate. cities_published: those that pass the whole news gate with at least one issue kept; `published` lists them. A city the pipeline built that is not published keeps no news series in this folder."
+ },
+ "search_pull": {
+  "window": ["2004-01", "2026-11"],
+  "retrieved_between": ["2026-12-07", "2026-12-15"],
+  "cities_matched": 121,
+  "cities_through_last_month": 121,
+  "cities_published": 87,
+  "published": ["adana", "albuquerque", "alexandria", "ankara", "antalya", "ashgabat", "austin", "baltimore", "bamako", "bangkok", "berlin", "boston", "brazzaville", "brussels", "bucharest", "budapest", "buenos-aires", "bursa", "cairo", "callao", "charlotte", "chicago", "columbus", "dallas", "damascus", "delhi", "denver", "detroit", "diyarbakir", "dubai", "el-paso", "erzurum", "fort-worth", "fresno", "gwangju", "hamburg", "hanoi", "houston", "incheon", "indianapolis", "islamabad", "istanbul", "izmir", "jacksonville", "jakarta", "kaohsiung", "kayseri", "konya", "kuala-lumpur", "kyiv", "las-vegas", "los-angeles", "macau", "malatya", "maputo", "memphis", "mexico-city", "milwaukee", "montevideo", "moscow", "nashville", "oklahoma-city", "oslo", "philadelphia", "phoenix", "port-said", "portland", "prague", "riga", "saint-petersburg", "san-antonio", "san-diego", "san-francisco", "san-jose", "santo-domingo", "seattle", "seoul", "singapore", "sofia", "taichung", "tbilisi", "tokyo", "tucson", "ulsan", "vienna", "washington", "zagreb"],
+  "note": "window: the first and the last month any of these cities' search files covers. cities_matched: cities beyond the study's whose Google Trends area is the city or a named metro area and whose requests have at least two pulls of one range. cities_through_last_month: those whose file runs to the window's last month; the others are still on an earlier month's pulls. cities_published: those that pass the search gate with at least one term set; `published` lists them. A city that is not published keeps no search series in this folder."
  }
 }
