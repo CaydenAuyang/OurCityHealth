@@ -2,8 +2,12 @@
 # The three study cities keep the study's data and its 12-set requests until Thread 9.
 
 source: Google Trends, downloaded from the website as CSV files
-# Every pull of a request uses exactly this range, so pulls can be averaged.
-# Trends returns monthly values for ranges longer than five years.
+# The range every request is pulled over now. Pulls are averaged only with pulls of the same
+# range. The monthly job on the Mac moves the end to the last day of last month
+# (`python -m och_pipeline search roll`), and nothing else in this file. A month's pulls are
+# then a new range: they count for an area's start month as soon as they are staged, and for
+# its figures once a request has pulls_min of them (DECISIONS.md, "Search refreshes itself
+# monthly on the Mac"). Trends returns monthly values for ranges longer than five years.
 date_range: "2004-01-01 2026-11-30"
 hl: en-US
 # The staging point. The build reads only the downloads retrieved at or before this moment (UTC),
@@ -41,7 +45,8 @@ index_min_median: 10
 # gives that set its own 0 to 100 scale. These index requests run after every shared request has
 # pulls_min pulls, biggest cities first, and the two study cities with a matching area (Hong
 # Kong, New York) go first with the study's term sets. A set's index comes from its own
-# request once that has pulls_min pulls, and from the shared request until then.
+# request once that has pulls_min pulls of one range (the newest such range), and from the
+# shared request until then.
 index_requests: true
 index_study_cities: {hk: hong-kong, nyc: new-york}
 # Pause between requests in one round on the Mac, in seconds (random in this range).

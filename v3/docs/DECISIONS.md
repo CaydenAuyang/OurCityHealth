@@ -221,7 +221,7 @@ Still open:
 - The Status page reads "Check still open" for search in five cities (Gaziantep, London, Malatya, Riga, Van) and for news in four (Genoa, Islamabad, Madrid, Vilnius). Search and official marks turn into "Hidden: a check failed" when the top-level gates are frozen at launch. The news marks stay while a city's about-the-city share is unmeasured.
 - Counts written out in words on `/alignment/` and `/methods/technical/` (`inWords`, up to 999) carry no trace pointer, so the trace check does not cover them.
 - Search data runs to November 2026 and hides itself from 2027-03-01 unless new months are pulled. New York's and Hong Kong's search comes from the study's pulls, which end in October 2026, and hides a month earlier, from 2027-02-01.
-- An empty staged folder builds without search for the 72 cities and without a stop. In CI the comparison of the staged folder with what the pulls build fails first.
+- An empty staged folder builds without search for the 72 cities and without a stop. In CI the comparison of the staged folder with what the pulls build fails first. (Closed 2026-12-20: the build stops on an empty staged folder; see "Search refreshes itself monthly on the Mac".)
 - 34 of the 450 published term sets lie within one point of the 10% zero-month line; the frozen value decides them as written.
 
 ### 2026-12-14: The build reads downloads up to a staging point
@@ -489,6 +489,63 @@ A fresh thread that built none of it checked the staging: the count, the 1,175 f
 Recounted independently from the raw downloads, with code that shares nothing with the pipeline: 87 of the 121 staged cities show search (89 with Hong Kong and New York), 532 term sets (546), the same thirteen start months move, and Bangui and Mersin are the two that lose it. Two facts about those two readings, for the open item above. Mersin's is a single 100 in March 2004 in the second download of its Safety set, with no other reading in that download until August 2006; the first download of the same request reads zero until November 2006. Bangui's Housing download reads above zero in one month of 275 (100 in October 2010), and Google answered "not enough data" the next time the same request was made. In 21 of the 121 cities the start month comes from a one-set download alone, in 19 of them from a single download.
 
 Not changed, and left with Cayden: the start-month rule itself, the gap rule for figures that come every other month, and the Mac's loop, which pushed 50 third pulls after the staging point (a trial staging of them moves no start month and changes no city).
+
+### 2026-12-20: Search refreshes itself monthly on the Mac
+
+Cayden's plan of December 2026, tasks 1 to 3: search refreshes itself every month from his Mac under the rules v3 has today, ready to install before 3 January. Draft PR 61 (13 December, never merged) was written before the staging point, the start-month rule and the staging of the second pulls. This entry replaces it. What carries over from PR 61: rolling the plan forward a month, the hourly job, the refresh warning, and `search_pull` in `methods.json`. Nothing is installed by this change; the install is its own step and waits for a break pass, a security pass and Cayden's word.
+
+**Which rule a monthly download enters under.** The three rules v3 already has, unchanged. A monthly download is a download like any other.
+
+1. *It is read only once it is staged* (entry of 2026-12-14, the staging point). The job's rounds land on its branch and change nothing until `search stage` moves `staged_through` past them.
+2. *Once staged it counts for its area's start month at once* (Cayden, 2026-12-14: every download of the area counts). That holds whatever range the download covers and however few downloads of that range there are. So one staged download of a new month can move a start month earlier and hide a city before any new figure is shown, as Mersin's did on 2026-12-15.
+3. *Its values are averaged only with downloads of the same range.* Each month the plan's range ends one month later, and a Trends value is scaled to the highest point of its range. A download's range is named by the last month it covers. A city's shares come from the newest range in which both shared requests have `pulls_min` downloads at least 20 hours apart. A set's own index comes from the newest range in which its own request has them. Until a new range is complete, the figures stay those of the last one.
+
+**What PR 61 said that is dropped, and why.**
+
+- *"Until the new window is complete the city keeps the old one, unchanged."* Not true under rule 2. The figures keep the old range, but a staged download of the new range is read for the start month, so the months shown, the zero-month share and whether a set passes can change first. The build now passes every other download of the area to the start month: each set's own downloads of any range, and the shared requests' downloads of any other range.
+- *"A set's own request counts only in that same window."* The shared requests are pulled first and a set's own request days later. Under PR 61's rule every set would have dropped back to the coarse index of the shared request in between, and most of those are left out as too coarse (`index_min_median`), so the alignment page would have lost most of its two-form pairs for some days of every month. A set's index now follows its own request's newest complete range. While that is a month behind the city's, the index has no value for the newest month.
+- *Its progress count and its build.* It counted and built from the downloads of the newest window only and called `search build`. The job now calls `search stage`, as the entry of 2026-12-15 asked.
+
+**How it runs.** `tools/trends/monthly.sh`, started hourly by launchd, in a git worktree of its own. One run does at most one round of 40 downloads through Ego Lite and then decides what comes next, so sleep, a Google block or a lost network only delays it.
+
+- **Every date is UTC**: the month to pull, "from the 3rd", the 12th, the day between two merges, and `search roll`'s test that a month has ended. The Mac moves between time zones, and a job that went by its clock would change month, and so branch, at a different hour in each. From the 3rd at 00:00 UTC is 08:00 on the 3rd in Hong Kong and 19:00 on the 2nd in New York in winter.
+- **`search roll --through YYYY-MM`** moves the one `date_range` line and rewrites `plan.json`. It refuses a month that has not ended and never moves back. Job ids hang on the terms alone, so a request keeps its id and its history.
+- **Two downloads a request, not three.** The job pulls to `pulls_min`. A third pull adds nothing a page needs, and under rule 2 it is one more download that can move a start month. At most 2,654 downloads a month.
+- **When it builds.** Once every shared request is settled for the month, or from the 12th with whatever is complete (and then an issue says the month is behind). A request is settled when it has its two downloads or Google has answered "not enough data" twice since the month ended. The old loop's stop rule could never be met because three requests never get a second download; this one can.
+- **The build is `search stage`, `build`, `validate`**, then a commit of the staged files, `v3/data` and `pulls.yml`. A run that finds the branch as its last build left it does not build again: the build takes about three minutes, and once the shared requests are settled every hourly run reaches this step. `search stage` has no way to stop short of the newest download, so every download the job has made is staged. Whether it should make all of them is an open choice (below).
+- **What the pull request says.** `search compare --against <the data branch's staged files>` prints every start month that moved and every city that gains or loses search, in the words of a stage's report, and the job puts that in the pull request and keeps it up to date. The job opens no issue for a hidden city and does not hold the merge for one: hiding is the rule working as written. Whether Cayden wants to be told is in the open choice.
+- **What it merges, by itself.** Only a pull request from this repository's own branch, only at the commit whose checks and files the run read (`--match-head-commit`), only when that commit changes nothing but `v3/data`, the staged search files, the downloads and plan, and in `pulls.yml` nothing but the `date_range` and `staged_through` lines, and into `main` only while `auto_merge_main` is true. At most one merge a day.
+- **A failed check is run once more**, then said in an issue. Two browser tests are known to waver (another thread is steadying them); one re-run keeps them from stopping a month.
+- **It does not run code that came from anywhere but the data branch.** The job runs the pipeline of the branch it works on. GitHub's copy of its branch is merged in only while it differs from the data branch in data alone; otherwise the run stops with an issue.
+- **A conflict in files the pipeline writes is settled by rebuilding.** If the data branch changed `v3/data`, the staged files or the plan under it (the Actions refresh does, monthly), the job takes the data branch's copies and builds again from the downloads. A conflict anywhere else stops with an issue.
+- **A download is written once.** Before each commit the job puts back a committed download that changed, puts back a manifest that lost lines, drops a last manifest row that was cut off, and sets aside (never deletes, never commits) a file the manifest does not list.
+- **No Space step, no round.** The Ego Lite step that opens the job's Space is taken from the old loop into the git-ignored `tools/trends/local/` by the installer. If it is missing or fails, the job downloads nothing and says so in an issue, because a browser on the wrong profile would ask Google as the wrong account.
+- **`--dry-run`** downloads nothing, commits nothing, pushes nothing, opens and merges nothing and writes no issue. It reads GitHub (`git fetch`, `gh`) and prints what a run would do now.
+
+**What else changed in the pipeline.**
+
+- **A download that covers a month still in progress fails the raw check.** The build used to stop when two pulls of a request covered different months. Different ranges are now expected, so that stop is gone, and this check is what is left of it: `search roll` never asks for an unfinished month, and a download that holds one is a fault.
+- **An empty staged folder stops the build** (open item of 2026-12-13, closed). Before, it built every city without search.
+- **Contract 1.8.** `methods.json` gains `search_pull`: the first and last month the search files cover, the days the downloads were made, and how many cities matched, are through last month, and are published. The schema holds its shape. Nothing was renamed or removed.
+- **The Actions refresh warns when search is behind.** Its search step fails, and opens an issue, when the newest staged month is more than two months before the run date, or nothing is staged. One month behind is normal on the 3rd. Two months behind leaves a month before the stale rule hides search.
+- **`method.date_range` in a search file is read from the downloads averaged**, not from the plan: after a roll the plan asks for a longer range than a city still on last month's pulls is built from.
+
+**The install kit** (`tools/trends/install_monthly.sh`, `uninstall_monthly.sh`, `launchd/com.ourcityhealth.search-monthly.plist`). The installer checks the Mac, refuses while the old loop runs, takes the Space step from the old loop's file by reading it (it never runs the old loop), makes the worktree and loads the launchd job. `--dry-run` writes nothing and prints each step, the Space step it would install, the launchd file and the job's own dry run. The uninstaller removes the launchd job, the worktree, the job's local branches, its state and its log, and checks nothing is left. It refuses while downloads exist on the Mac only, unless told to discard them.
+
+**The rebuild itself.** Rebuilt on today's downloads, the 121 staged files differ in the contract version alone, and `v3/data` differs in the contract version, `search_pull` in `methods.json`, the schemas and the hashes. Of 1,756 built pages one differs: `/data/` prints the contract version (1.8) and the size of `methods.json` (12 KB, from 10).
+
+**Known limits, for the break and security passes and for Cayden.**
+
+- The job runs the code of the data branch, which is `main`. So this change has to be on `main` before the install, and that is Cayden's word.
+- It merges into `main` with the Mac's GitHub sign-in, which is Cayden's, and a merge into `main` deploys the site.
+- launchd starts a run when the job is loaded. Installed before 3 January (UTC) it finds one request due (Bangui's Housing set, still short a download of the November range) and nothing else to do until the 3rd.
+- An earlier month's branch that never merged is pushed and left as it is when the month changes.
+- A month brings several merges into `main`, not one. The first comes when the shared requests are settled, about two days in. Each set's own downloads take days more, and every day they add to the data the job merges again (at most once a day). With every request pulled that is about a week of daily merges, each one a deploy.
+- The job's own pull request runs the repo's tests on next month's data. Two tests written here were pinned to this month's plan and would have failed it every month; the rehearsal found them and they now hold in any month. The rehearsal replays December's downloads, so a test pinned to a figure that only real January data would move is not ruled out.
+- The Space step is tested against a stand-in for the old loop's file. The real file is on the Mac only. The installer's dry run prints the step it found, to be read before the install.
+- Hong Kong and New York are not in the monthly plan. Their shares are the study's, which end in October 2026, so their search hides at the refresh of 3 February 2027.
+
+**Open, for Cayden** (the report and both recommendations are in the pull request): whether the job should pull every request or only the ones a page uses, whether he wants an issue when a staging hides a city, and whether Hong Kong and New York join the monthly plan before February.
 
 ## News (Thread 5)
 

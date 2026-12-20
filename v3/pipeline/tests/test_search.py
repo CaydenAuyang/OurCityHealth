@@ -1096,9 +1096,10 @@ def test_stage_changes_nothing_when_it_cannot_finish(stage_box, fault):
         f = next(p for p in sorted(raw.rglob("*.csv")) if p.name != "manifest.csv")
         f.write_text(f.read_text(encoding="utf-8") + "2007-01,1,1,1,1,1\n", encoding="utf-8")
     elif fault == "months differ":
-        # a sound download that cannot be averaged with the others: the build refuses it
+        # a sound download that cannot be averaged with the others of its range (it ends in
+        # the same month and begins a month later): the build refuses it
         a = next(j for j in jobs if j["request"] == "A")
-        data = [(m, ["5"] * len(a["items"])) for m in MONTHS[:-1]]
+        data = [(m, ["5"] * len(a["items"])) for m in MONTHS[1:]]
         row = _download(raw, a, "2026-12-12T12:00:00Z", _csv(a["items"], "Tokyo", data))
         _add_rows(raw, [row])
         match = "different months"
@@ -1646,3 +1647,402 @@ def test_stage_says_when_a_sets_own_download_moves_a_start_month(stage_box, caps
     out = capsys.readouterr().out
     assert f"tokyo: start month moved from {MONTHS[10]} to {MONTHS[2]}" in out
     assert "tokyo: search is no longer shown (9 term sets before)" in out
+
+
+# ---------------------------------------------------------------- the monthly refresh
+# Each month the plan's range ends a month later and every request is downloaded again
+# (DECISIONS.md, "Search refreshes itself monthly on the Mac"). A download's range is named by
+# its last month. What follows holds the rule a monthly download enters under.
+NEXT = [*MONTHS, "2010-01"]  # the range after one roll
+
+
+def _month_later(raw, job, whens, cell, months=NEXT):
+    """Downloads of ``job`` in the next month's range: ``cell(set, month number, pull)``."""
+    rows = []
+    for pull, when in enumerate(whens):
+        data = [(m, [cell(c, mi, pull) for c in job["categories"]]) for mi, m in enumerate(months)]
+        text = _csv(job["items"], "Tokyo", data)
+        rows.append(_download(raw, job, when, text, name=f"{when[:10]}-{len(months)}"))
+    _add_rows(raw, rows)
+
+
+def _figures(doc):
+    """Everything in a search file but the list of downloads it read and their dates."""
+    out = json.loads(json.dumps(doc))
+    out["method"].pop("retrieved_between")
+    out["provenance"].pop("inputs")
+    return out
+
+
+TWO_DAYS = ("2027-01-03T10:00:00Z", "2027-01-04T11:00:00Z")
+
+
+def test_after_a_roll_a_city_moves_to_the_new_range_once_both_requests_have_two_pulls(tokyo_raw):
+    """Rolling forward. The new range is built once it is complete, from its own downloads
+    alone: a Trends value is scaled to the highest point of its range, so downloads of two
+    ranges are never averaged."""
+    area, jobs, raw = tokyo_raw
+    before = json.loads(B.build_all(raw)["tokyo"])
+    assert before["months"][-1] == "2009-12"
+    assert before["method"]["date_range"] == "2004-01-01 2009-12-31"
+
+    def cell(c, mi, pull):
+        return str(30 + (mi + len(c) + pull) % 40)
+
+    for job in jobs:
+        _month_later(raw, job, TWO_DAYS, cell)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    assert doc["months"][-1] == "2010-01" and len(doc["months"]) == len(before["months"]) + 1
+    assert doc["method"]["date_range"] == "2004-01-01 2010-01-31"
+    assert doc["method"]["pulls_averaged"] == 2
+    # the same figures as a folder that never held last month's downloads
+    alone = raw.parent / "alone"
+    alone.mkdir()
+    with (alone / "manifest.csv").open("w", newline="", encoding="utf-8") as fh:
+        csv.writer(fh).writerow(B.MANIFEST_FIELDS)
+    for job in jobs:
+        _month_later(alone, job, TWO_DAYS, cell)
+    assert _figures(json.loads(B.build_all(alone)["tokyo"])) == _figures(doc)
+    # and every download of the area is still listed as read: the old range counts for the
+    # start month
+    assert len(doc["provenance"]["inputs"]) == 8
+
+
+@pytest.mark.parametrize("which", ["one of each", "two of A, one of B", "two of A, none of B"])
+def test_a_month_with_one_pull_only_keeps_last_months_figures(tokyo_raw, which):
+    """A month with one pull only. Until both shared requests have two downloads of the new
+    range, at least 20 hours apart, the city's figures are last month's, to the last digit.
+    The Mac being off, or Google blocking it, costs a month and never publishes a figure that
+    rests on one sample."""
+    area, jobs, raw = tokyo_raw
+    before = json.loads(B.build_all(raw)["tokyo"])
+
+    def cell(c, mi, pull):
+        return str(30 + (mi + len(c) + pull) % 40)
+
+    a = next(j for j in jobs if j["request"] == "A")
+    b = next(j for j in jobs if j["request"] == "B")
+    if which == "one of each":
+        _month_later(raw, a, TWO_DAYS[:1], cell)
+        _month_later(raw, b, TWO_DAYS[:1], cell)
+    elif which == "two of A, one of B":
+        _month_later(raw, a, TWO_DAYS, cell)
+        _month_later(raw, b, TWO_DAYS[:1], cell)
+    else:
+        _month_later(raw, a, TWO_DAYS, cell)
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    assert _figures(doc) == _figures(before)
+    assert doc["months"][-1] == "2009-12" and doc["method"]["date_range"] == "2004-01-01 2009-12-31"
+    # the new downloads were read (for the start month) and the file says so
+    assert doc["method"]["retrieved_between"][1] == "2027-01-04" if "two" in which else "2027-01-03"
+    assert len(doc["provenance"]["inputs"]) > len(before["provenance"]["inputs"])
+
+
+def test_two_pulls_of_the_new_range_on_the_same_day_are_one_pull(tokyo_raw):
+    area, jobs, raw = tokyo_raw
+    before = json.loads(B.build_all(raw)["tokyo"])
+    for job in jobs:
+        _month_later(
+            raw, job, ("2027-01-03T10:00:00Z", "2027-01-03T12:00:00Z"), lambda c, mi, pull: "44"
+        )
+    assert _figures(json.loads(B.build_all(raw)["tokyo"])) == _figures(before)
+
+
+def test_a_new_months_single_download_counts_for_the_start_month_at_once(tokyo_raw):
+    """Every download of the area counts for the start month (Cayden, 2026-12-14), whatever
+    range it covers and however few there are of its range. One download of the new month
+    with an earlier reading moves the start while the figures are still last month's."""
+    area, jobs, raw = tokyo_raw
+    shutil.rmtree(raw)
+    _write_raw(raw, jobs, _empty_until(10))
+    before = json.loads(B.build_all(raw)["tokyo"])
+    assert before["method"]["start"]["month"] == MONTHS[10] and before["published"] is True
+    a = next(j for j in jobs if j["request"] == "A")
+    _month_later(
+        raw,
+        a,
+        TWO_DAYS[:1],
+        lambda c, mi, pull: "<1" if (mi == 8 and c == "housing") else "0" if mi < 10 else "40",
+    )
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    assert doc["method"]["start"]["month"] == MONTHS[8]
+    assert doc["months"][0] == MONTHS[8] and doc["months"][-1] == "2009-12"
+    # the two months now in the file read zero in last month's downloads
+    assert all(c["share"][0] is None or c["share"][0] == 0 for c in doc["categories"].values())
+
+
+def test_a_city_whose_new_download_would_hide_it_is_hidden_when_staged_and_named(stage_box, capsys):
+    """A city whose new download would hide it. Tokyo is shown with a start in November 2004.
+    The first download of the new month reads "<1" in March 2004. Nothing changes while the
+    download is not staged. Staging it moves the start month, the eight months between count
+    as zeros, every set goes over the 10% line and the city is hidden, as Mersin was on
+    2026-12-15. `search stage` names it, and so does `search compare` against the files the
+    data branch holds, which is what the Mac job puts in its pull request."""
+    jobs, raw, pulls_file, staged = _late_start_box(stage_box)
+    capsys.readouterr()
+    base = staged.parent / "base"
+    shutil.copytree(staged, base)
+    a = next(j for j in jobs if j["request"] == "A")
+    _month_later(
+        raw,
+        a,
+        TWO_DAYS[:1],
+        lambda c, mi, pull: "<1" if (mi == 2 and c == "housing") else "0" if mi < 10 else "40",
+    )
+    # downloaded and not staged: the build makes what it made
+    assert cli.run("build") == 0 and _tree(staged) == _tree(base)
+    capsys.readouterr()
+    assert cli.run("stage") == 0
+    out = capsys.readouterr().out
+    doc = json.loads((staged / "tokyo.json").read_text(encoding="utf-8"))
+    assert doc["method"]["start"]["month"] == MONTHS[2] and doc["published"] is False
+    assert doc["months"][-1] == "2009-12"  # still last month's range: one pull is not a figure
+    assert f"tokyo: start month moved from {MONTHS[10]} to {MONTHS[2]}" in out
+    assert "tokyo: search is no longer shown (9 term sets before)" in out
+    assert cli.run("compare", against=str(base)) == 0
+    said = capsys.readouterr().out.splitlines()
+    assert said == [
+        f"tokyo: start month moved from {MONTHS[10]} to {MONTHS[2]}",
+        "tokyo: search is no longer shown (9 term sets before)",
+        "search shown for 0 cities, 1 before",
+    ]
+    with pytest.raises(ValueError, match="--against must be a folder"):
+        cli.compare(str(base / "nowhere"))
+
+
+def test_a_sets_own_index_comes_from_its_own_newest_complete_range(tokyo_raw):
+    """A set's own request is pulled after the shared ones, so for some days each month the
+    city is on the new range and the set's own request still on the old one. The index then
+    stays that of the old range (it has no value for the newest month) and moves when the own
+    request has two downloads of the new range. It is never an average over two ranges, and
+    it does not fall back to the coarser shared request in between."""
+    area, jobs, raw = tokyo_raw
+    _own_request(raw, "safety", lambda mi, pull: str(40 + mi % 30 + pull))
+    for job in jobs:
+        _month_later(raw, job, TWO_DAYS, lambda c, mi, pull: str(30 + (mi + len(c) + pull) % 40))
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert contract.validate_doc("search/tokyo.json", doc) == []
+    safety = doc["categories"]["safety"]
+    assert doc["months"][-1] == "2010-01" and safety["index_request"] == "S-safety"
+    assert safety["index"][-1] is None and safety["index"][-2] == 40 + 71 % 30 + 0.5
+    # one download of the new range changes nothing in the index
+    solo = _own_job()
+    _month_later(raw, solo, ("2027-01-05T10:00:00Z",), lambda c, mi, pull: "90")
+    again = json.loads(B.build_all(raw)["tokyo"])
+    assert again["categories"]["safety"]["index"] == safety["index"]
+    # the second one moves it to the new range
+    _month_later(raw, solo, ("2027-01-06T11:00:00Z",), lambda c, mi, pull: "90")
+    moved = json.loads(B.build_all(raw)["tokyo"])["categories"]["safety"]
+    assert moved["index"][-1] == 90 and set(moved["index"]) == {90}
+
+
+def _plan_box(tmp_path, monkeypatch):
+    """A copy of the search config and a plan file of its own, for ``search roll``.
+
+    The copy's range ends in November 2026 whatever month the repo's plan has
+    reached: the monthly job rolls the real one forward, and these tests run on
+    its pull request too.
+    """
+    cfg = tmp_path / "search"
+    cfg.mkdir()
+    shutil.copy(C.SEARCH_DIR / "areas.yml", cfg / "areas.yml")
+    text = (C.SEARCH_DIR / "pulls.yml").read_text(encoding="utf-8")
+    line = f'date_range: "{C.pulls()["date_range"]}"'
+    assert text.count(line) == 1
+    (cfg / "pulls.yml").write_text(
+        text.replace(line, 'date_range: "2004-01-01 2026-11-30"'), encoding="utf-8"
+    )
+    monkeypatch.setattr(C, "SEARCH_DIR", cfg)
+    monkeypatch.setattr(cli, "PLAN", tmp_path / "plan.json")
+    C.pulls.cache_clear()
+    return cfg / "pulls.yml", tmp_path / "plan.json"
+
+
+def test_roll_moves_the_range_forward_and_only_forward(tmp_path, monkeypatch):
+    from datetime import date
+
+    pulls_file, plan_file = _plan_box(tmp_path, monkeypatch)
+    try:
+        before = pulls_file.read_text(encoding="utf-8")
+        old = C.pulls()["date_range"]
+        ids = [j["id"] for j in P.build_plan()["jobs"]]
+        third = date(2027, 1, 3)
+        # a month that has not ended (by UTC) cannot be asked for
+        for month in ("2027-01", "2027-02"):
+            with pytest.raises(ValueError, match="has not ended yet on 2027-01-03"):
+                cli.roll(month, today=third)
+        for bad in ("2026-13", "2026-1", "", "2026-12-31", "٢٠٢٦-١٢", None):
+            with pytest.raises(ValueError, match="--through must be a month"):
+                cli.roll(bad, today=third)
+        assert pulls_file.read_text(encoding="utf-8") == before and not plan_file.exists()
+        assert cli.roll("2026-12", today=third) == "2004-01-01 2026-12-31"
+        after = pulls_file.read_text(encoding="utf-8")
+        assert after == before.replace(
+            f'date_range: "{old}"', 'date_range: "2004-01-01 2026-12-31"'
+        )
+        assert B.plan_window() == "2026-12"
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))
+        assert plan["date_range"] == "2004-01-01 2026-12-31"
+        # a request keeps its id, and so its history, from month to month
+        assert [j["id"] for j in plan["jobs"]] == ids
+        assert all("2026-12-31" in j["url"] and "2026-11-30" not in j["url"] for j in plan["jobs"])
+        # again: nothing to do
+        assert cli.roll("2026-12", today=third) == "2004-01-01 2026-12-31"
+        assert pulls_file.read_text(encoding="utf-8") == after
+        # never back
+        with pytest.raises(ValueError, match="does not move back"):
+            cli.roll("2026-11", today=third)
+        # a February of a leap year ends on the 29th
+        assert cli.roll("2028-02", today=date(2028, 3, 3)) == "2004-01-01 2028-02-29"
+        assert list(pulls_file.parent.glob("*.part")) == []
+    finally:
+        C.pulls.cache_clear()
+
+
+def test_roll_refuses_a_file_with_two_range_lines(tmp_path, monkeypatch):
+    from datetime import date
+
+    pulls_file, plan_file = _plan_box(tmp_path, monkeypatch)
+    try:
+        text = pulls_file.read_text(encoding="utf-8")
+        pulls_file.write_text(text + 'date_range: "2004-01-01 2026-10-31"\n', encoding="utf-8")
+        C.pulls.cache_clear()
+        with pytest.raises(ValueError, match="exactly one date_range line"):
+            cli.roll("2026-12", today=date(2027, 1, 3))
+        assert not plan_file.exists()
+    finally:
+        C.pulls.cache_clear()
+
+
+def _run_due(root, env=None):
+    import os
+    import subprocess
+    import sys
+
+    tool = Path(__file__).resolve().parents[1] / "tools/trends/due_jobs.py"
+    return subprocess.run(
+        [sys.executable, "-I", str(tool), str(root), "0"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**os.environ, **(env or {})},
+    ).stdout.split()
+
+
+def test_progress_and_due_jobs_count_only_downloads_of_the_plans_range(
+    tokyo_raw, tmp_path, monkeypatch
+):
+    """After a roll every request is due again: last month's downloads are of another range.
+    The pipeline's count (`search progress`, which the Mac job reads) and the Mac's own
+    `due_jobs.py` (standard library only) must agree, request by request."""
+    area, jobs, raw = tokyo_raw
+    monkeypatch.setattr(C, "RAW_DIR", raw)
+    solo = _own_request(raw, "safety", lambda mi, pull: "40")
+    root = tmp_path / "pipeline"
+    (root / "inputs/search").mkdir(parents=True)
+    (root / "inputs/search/raw").symlink_to(raw, target_is_directory=True)
+
+    def write_plan():
+        (root / "inputs/search/plan.json").write_text(P.plan_text(), encoding="utf-8")
+
+    mine = {j["id"] for j in [*jobs, solo]}
+
+    def state():
+        rows = {r["job"]: r for r in B.status_rows(raw) if r["job"] in mine}
+        due = set(_run_due(root, {"OCH_PULLS_MIN_ONLY": "1"})) & mine
+        # a job is due on the Mac exactly when the pipeline says it is not settled (the
+        # downloads here are more than 20 hours old)
+        assert due == {j for j, r in rows.items() if not r["settled"]}
+        return {j: (r["pulls"], r["settled"]) for j, r in rows.items()}
+
+    write_plan()
+    assert set(state().values()) == {(2, True)}
+    assert B.progress(raw)["window"] == "2009-12"
+    # the plan rolls: nothing of the new range yet
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2010-01-31")
+    write_plan()
+    assert set(state().values()) == {(0, False)}
+    assert B.progress(raw)["window"] == "2010-01"
+    a = next(j for j in jobs if j["request"] == "A")
+    _month_later(raw, a, TWO_DAYS, lambda c, mi, pull: "40")
+    now = state()
+    assert now[a["id"]] == (2, True) and now[solo["id"]] == (0, False)
+    # "not enough data", twice, after the range's last month: settled, and not asked again
+    _add_rows(
+        raw,
+        [
+            [solo["id"], "", when, "", "", "no_data", "warning Hmm"]
+            for when in ("2027-01-05T10:00:00Z", "2027-01-06T10:00:00Z")
+        ],
+    )
+    assert state()[solo["id"]] == (0, True)
+    # the same two answers from before the range could be asked for do not count
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2027-01-31")
+    write_plan()
+    assert set(state().values()) == {(0, False)}
+    # without the switch the Mac goes on to a third pull, as the first month's loop did
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2009-12-31")
+    write_plan()
+    assert a["id"] in _run_due(root) and a["id"] not in _run_due(root, {"OCH_PULLS_MIN_ONLY": "1"})
+
+
+def test_progress_counts_the_repositorys_own_downloads():
+    """On the repo's own folder, in whatever month its plan has reached. The monthly job's
+    pull request runs this too, and from the 12th it builds with the shared requests it has,
+    so the count is held to its order and not to "every shared request is done"."""
+    p = B.progress()
+    assert p["window"] == B.plan_window() == C.pulls()["date_range"].split()[1][:7]
+    for phase in ("share", "index"):
+        assert 0 <= p[phase]["enough"] <= p[phase]["settled"] <= p[phase]["jobs"]
+
+
+def test_an_empty_staged_folder_stops_the_build(staged_copy):
+    """With nothing staged the build went on and took search off every page without a word
+    (an open item since 2026-12-13)."""
+    for f in staged_copy.glob("*.json"):
+        f.unlink()
+    with pytest.raises(ValueError, match="holds no files"):
+        _assemble()
+
+
+def test_methods_states_the_search_pull():
+    data = Path(__file__).resolve().parents[2] / "data"
+    m = json.loads((data / "methods.json").read_text(encoding="utf-8"))
+    sp = m["search_pull"]
+    staged = {
+        p.stem: json.loads(p.read_text(encoding="utf-8")) for p in C.STAGED_DIR.glob("*.json")
+    }
+    last = max(d["months"][-1] for d in staged.values())
+    assert sp["window"] == [min(d["months"][0] for d in staged.values()), last]
+    assert sp["cities_matched"] == len(staged)
+    assert sp["cities_through_last_month"] == sum(d["months"][-1] == last for d in staged.values())
+    cities = json.loads((data / "cities.json").read_text(encoding="utf-8"))["cities"]
+    shown = sorted(
+        c["id"] for c in cities if c["id"] in staged and c["voices"]["search"]["published"]
+    )
+    assert sp["published"] == shown and sp["cities_published"] == len(shown)
+
+
+def test_a_download_that_covers_a_month_in_progress_fails_the_raw_check(tokyo_raw):
+    """Trends shows a month that is not over as a part month. `search roll` never asks for
+    one; a download that holds one all the same (a plan edited by hand, a wrong clock) is
+    named by the check of the raw folder, which every pull request runs."""
+    area, jobs, raw = tokyo_raw
+    assert B.raw_problems(raw) == []
+    a = next(j for j in jobs if j["request"] == "A")
+    months = [*MONTHS, "2010-01"]
+    for when in ("2010-01-20T10:00:00Z", "2009-12-31T23:59:59Z"):
+        _month_later(raw, a, (when,), lambda c, mi, pull: "40", months=months)
+    problems = B.raw_problems(raw)
+    assert len(problems) == 2 and all("a month that was not over" in p for p in problems)
+    # made on the first day of the next month it is sound
+    box = raw.parent / "sound"
+    shutil.copytree(raw, box)
+    text = (box / "manifest.csv").read_text(encoding="utf-8")
+    text = text.replace("2010-01-20T10:00:00Z", "2010-02-01T00:00:00Z")
+    text = text.replace("2009-12-31T23:59:59Z", "2010-02-02T00:00:00Z")
+    (box / "manifest.csv").write_text(text, encoding="utf-8")
+    assert B.raw_problems(box) == []

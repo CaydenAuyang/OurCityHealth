@@ -83,7 +83,8 @@ def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
         for k, c in doc["categories"].items():
             req = c["request"].split("+")[0]
             own = search_build.staged_every_index_pull(geo, k, items[k]) if geo else []
-            if own and search_build.enough_pulls(own):
+            own = search_build.complete_pulls(own)  # its newest range with enough pulls
+            if own:
                 source, downloads = f"S-{k}", [x.download.values for x in own]
             else:
                 source, downloads = req, raw[(code, req)]

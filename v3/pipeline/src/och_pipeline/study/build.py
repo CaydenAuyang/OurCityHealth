@@ -624,7 +624,9 @@ def build_search(ctx: Context, code: str) -> dict:
     solo_of: dict[str, list[search_build.Pull]] = {}
     for k in issues:
         first = request[k].split("+")[0]
-        solo = every_own[k] if every_own[k] and search_build.enough_pulls(every_own[k]) else None
+        # The set's own request, in its newest range with enough pulls (the pipeline's rule:
+        # pulls of different ranges are never averaged).
+        solo = search_build.complete_pulls(every_own[k])
         index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k, start)
         if solo:
             solo_of[k] = solo
@@ -1007,6 +1009,8 @@ def build_all() -> dict[str, str]:
     docs["methods.json"] = build_methods(ctx)
     if pulled_news["summary"] is not None:
         docs["methods.json"]["news_pull"] = pulled_news["summary"]
+    if pulled_search["summary"] is not None:
+        docs["methods.json"]["search_pull"] = pulled_search["summary"]
     texts = {name: dumps(doc) for name, doc in sorted(docs.items())}
     m = load.manifest()
     manifest = {

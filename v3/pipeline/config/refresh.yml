@@ -45,9 +45,12 @@ voices:
     # GDELT through BigQuery, then labeling with the labeler role in models.yml.
     secrets: [OCH_GCP_SA_JSON, ANTHROPIC_API_KEY]
   search:
-    # Not run in Actions. Google Trends refuses cloud addresses (HTTP 429) and the Trends API
-    # (applied for on 2026-12-07) is not granted yet, so pulls run on Cayden's Mac and reach
-    # v3 through the search branch. When the API is granted, its key goes here.
+    # Not pulled in Actions. Google Trends refuses cloud addresses (HTTP 429) and the Trends API
+    # (applied for on 2026-12-07) is not granted yet, so a monthly job on Cayden's Mac pulls it
+    # and opens its own data pull requests (tools/trends/monthly.sh; docs/REFRESH.md). The
+    # refresh only checks that search has arrived: its search step fails when the newest
+    # staged month is more than two months before the run date. When the API is granted, its
+    # key goes here.
     secrets: []
 
 news:

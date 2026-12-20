@@ -1,10 +1,12 @@
-"""``python -m och_pipeline search areas | plan | build | stage | status``."""
+"""``python -m och_pipeline search areas | plan | build | stage | status | roll | progress |
+compare``."""
 
 from __future__ import annotations
 
 import json
 import os
 import re
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import yaml
@@ -38,11 +40,11 @@ def _write_staged(texts: dict[str, str]) -> None:
     print(f"{len(texts)} of {len(A.matched())} matched cities have enough pulls{upto}")
 
 
-def _staged_docs() -> dict[str, dict]:
-    """city -> its staged file as it reads now. A file that is not whole is left out: the
-    rebuild replaces it, and the report then calls the city new."""
+def _staged_docs(folder: Path | None = None) -> dict[str, dict]:
+    """city -> its staged file as it reads now (or as it reads in ``folder``). A file that is
+    not whole is left out: the rebuild replaces it, and the report then calls the city new."""
     out = {}
-    for f in sorted(config.STAGED_DIR.glob("*.json")):
+    for f in sorted((folder or config.STAGED_DIR).glob("*.json")):
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:  # not JSON, or not UTF-8
@@ -166,7 +168,86 @@ def stage() -> str:
     return point
 
 
-def run(action: str) -> int:
+# [0-9], not \d: \d also matches the digits of other scripts.
+_RANGE = re.compile(
+    r'^date_range: "([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{4}-[0-9]{2}-[0-9]{2})"[ \t]*$', re.M
+)
+_MONTH = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
+
+
+def roll(through: str, today: date | None = None) -> str:
+    """Move the plan's range to end with the month ``through`` and rewrite plan.json.
+
+    Only a month that has ended can be asked for: Trends shows a month in progress as a part
+    month. "Ended" goes by UTC, as every moment in the manifest does, so the answer is the
+    same wherever the Mac is. The range never moves back. The downloads of an older range
+    stay in the raw folder and are still read; the plan asks only for the newest. Job ids
+    hang on the terms alone, so a request keeps its id and its history from month to month.
+    Returns the range the plan now asks for.
+
+    The rewritten pulls.yml is read back before it replaces the old one, as ``stage`` does,
+    and exactly one ``date_range`` line may be in the file.
+    """
+    today = today or datetime.now(UTC).date()
+    if not isinstance(through, str) or not _MONTH.fullmatch(through):
+        raise ValueError(f"--through must be a month, YYYY-MM, not {through!r}")
+    if through >= today.strftime("%Y-%m"):
+        raise ValueError(f"{through} has not ended yet on {today.isoformat()} (UTC)")
+    pulls_file = config.SEARCH_DIR / "pulls.yml"
+    text = pulls_file.read_text(encoding="utf-8")
+    found = _RANGE.findall(text)
+    if len(found) != 1:
+        raise ValueError(
+            f"{pulls_file.name} must hold exactly one date_range line, in double quotes; "
+            f"it holds {len(found)}"
+        )
+    first, last = found[0]
+    if f"{first} {last}" != config.pulls()["date_range"]:
+        raise ValueError(
+            f"{pulls_file.name}: the date_range line says {first} {last} but the plan reads "
+            f"{config.pulls()['date_range']!r}; keep one date_range line"
+        )
+    if through < last[:7]:
+        raise ValueError(f"the range already ends in {last[:7]}; it does not move back")
+    new = f"{first} {B.month_end(through)}"
+    if new == f"{first} {last}":
+        return new
+    new_text = _RANGE.sub(f'date_range: "{new}"', text)
+    if yaml.safe_load(new_text).get("date_range") != new:
+        raise ValueError(f"{pulls_file.name}: rewriting the date_range line would not move it")
+    fresh = pulls_file.with_name(f"{pulls_file.name}.{os.getpid()}.part")
+    try:
+        fresh.write_text(new_text, encoding="utf-8")
+        os.replace(fresh, pulls_file)
+    finally:
+        fresh.unlink(missing_ok=True)
+    config.pulls.cache_clear()
+    _write(PLAN, P.plan_text())
+    return new
+
+
+def compare(against: str) -> list[str]:
+    """What the staged files here change against the staged files in another folder (a copy of
+    ``staged/search/`` from the branch a pull request goes into), in the words of a stage's
+    report. The Mac job puts this in its pull request, so a city that loses search is named
+    where the change is merged."""
+    folder = Path(against)
+    if not folder.is_dir():
+        raise ValueError(f"--against must be a folder of staged search files, not {against!r}")
+    return staging_changes(_staged_docs(folder), _staged_docs())
+
+
+def run(action: str, through: str | None = None, against: str | None = None) -> int:
+    if action == "roll":
+        print(f"date range {roll(through or '')}")
+        return 0
+    if action == "compare":
+        for line in compare(against or ""):
+            print(line)
+        return 0
+    if action == "progress":
+        print(json.dumps(B.progress()))
+        return 0
     if action == "areas":
         _write(REPORT, A.report_markdown())
     elif action == "plan":
@@ -186,7 +267,7 @@ def run(action: str) -> int:
         rows = B.status_rows()
         target = config.pulls()["pulls_target"]
         done = sum(r["pulls"] >= target for r in rows)
-        print(f"{done} of {len(rows)} jobs have {target} pulls")
+        print(f"{done} of {len(rows)} jobs have {target} pulls of the range to {B.plan_window()}")
         through, newest = B.staged_through(), B.newest_download()
         if through and newest and newest > through:
             later = sum(r["retrieved_utc"] > through for r in B.read_manifest(config.RAW_DIR))

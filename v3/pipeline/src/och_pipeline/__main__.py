@@ -21,7 +21,12 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--data", type=Path, default=DATA_DIR)
     t.add_argument("--report", type=Path, help="write the full report as JSON")
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
-    s.add_argument("action", choices=["areas", "plan", "build", "stage", "status"])
+    s.add_argument(
+        "action",
+        choices=["areas", "plan", "build", "stage", "status", "roll", "progress", "compare"],
+    )
+    s.add_argument("--through", help="roll: the last month the new range covers, YYYY-MM")
+    s.add_argument("--against", help="compare: a folder holding another staged/search/")
     o = sub.add_parser(
         "official",
         help="official statistics: probe, fetch, check, coverage, keys, names, stale, jumps",
@@ -50,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "search":
         from .search import cli
 
-        return cli.run(args.action)
+        return cli.run(args.action, through=args.through, against=args.against)
 
     if args.cmd == "official":
         from .official import cli
