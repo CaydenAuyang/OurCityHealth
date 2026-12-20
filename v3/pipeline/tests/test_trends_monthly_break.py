@@ -999,3 +999,188 @@ def test_uninstall_names_the_run_that_is_going_on(mac):
     refused = mac.kit("uninstall_monthly.sh")
     assert refused.returncode == 1 and f"(process {run.pid})" in refused.stdout
     assert run.wait(timeout=60) == 0
+
+
+# -- the Mac asleep for a week and then woken -----------------------------------------------------
+def test_a_run_frozen_for_a_week_by_sleep_keeps_the_worktree_to_itself(job):
+    """The lid closes in the middle of a round and opens a week later. The run is where it
+    was. launchd starts the hour it missed at once, while that run is still going."""
+    job.due(3)
+    job.round(2, 0, seconds=2)
+    job.progress(100, 238)
+    first = start(job)
+    wait_for(job.ctl / "round_calls")
+    os.killpg(first.pid, signal.SIGSTOP)
+    week = time.time() - 7 * 86400
+    for path in [job.state / "lock", *(job.state / "lock").iterdir()]:
+        os.utime(path, (week, week))
+    second = subprocess.run(
+        [BASH, str(job.wt / "v3/pipeline/tools/trends/monthly.sh")],
+        env={**job.env, "OCH_SEARCH_TODAY": job.today},
+        capture_output=True,
+        timeout=120,
+    )
+    os.killpg(first.pid, signal.SIGCONT)
+    assert second.returncode == 0 and first.wait(timeout=120) == 0
+    assert (job.ctl / "counter").read_text() == "2", "two rounds ran in one worktree"
+    assert job.pulls() == ["pull_1.csv", "pull_2.csv"] and not (job.state / "lock").exists()
+
+
+def test_two_runs_that_find_a_dead_runs_lock_make_one_round(job):
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    lock = job.state / "lock"
+    lock.mkdir()
+    (lock / f"pid.{gone.pid}").touch()
+    job.due(3)
+    job.round(2, 0, seconds=1)
+    job.progress(100, 238)
+    script = str(job.wt / "v3/pipeline/tools/trends/monthly.sh")
+    env = {**job.env, "OCH_SEARCH_TODAY": job.today}
+    both = [subprocess.Popen([BASH, script], env=env) for _ in range(2)]
+    assert [p.wait(timeout=120) for p in both] == [0, 0]
+    assert (job.ctl / "counter").read_text() == "2"
+    assert job.pulls() == ["pull_1.csv", "pull_2.csv"] and not lock.exists()
+
+
+def test_woken_before_the_network_is_back_the_job_waits_and_loses_nothing(job):
+    job.due(3)
+    job.round(1, 0)
+    job.progress(100, 238)
+    job.run()
+    away = job.origin.with_name("origin.away")
+    job.origin.rename(away)  # GitHub cannot be reached
+    assert job.run() == 0
+    assert "fetch failed" in job.log() and "backing off 600 s" in job.log()
+    assert not (job.ctl / "round_calls").exists() and job.issue_titles() == []
+    away.rename(job.origin)
+    job.run()
+    assert job.pulls() == ["pull_1.csv", "pull_2.csv"]
+
+
+# -- Ego Lite not running --------------------------------------------------------------------------
+def test_with_ego_lite_gone_rounds_bring_nothing_and_a_day_of_it_is_said(job):
+    """The Space step is the first to notice, and has its own issue. Where it does not (it
+    passed, and Ego Lite went away after), every round ends at its first request."""
+    (job.home / ".local/bin/ego-browser").unlink()
+    job.due(3)
+    job.progress(100, 238)
+    job.run()
+    assert job.issue_titles() == [] and "backing off 10800 s" in job.log()
+    stamp = job.state / "round_empty"
+    stamp.write_text(f"{int(stamp.read_text().split()[0]) - 86401} 8\n")
+    job.run()
+    assert job.issue_titles() == ["Monthly refresh: the search job's rounds bring no downloads"]
+
+
+# -- the time zone changing mid-month --------------------------------------------------------------
+@pytest.mark.skipif(not shutil.which("faketime"), reason="needs faketime")
+@pytest.mark.parametrize(
+    ("zone", "clock", "month"),
+    [
+        # the same evening, flown from Hong Kong to New York: the local date goes back a day
+        # and UTC goes on
+        ("Asia/Hong_Kong", "2027-01-03 06:30:00", "2026-11"),  # 22:30 on the 2nd by UTC
+        ("America/New_York", "2027-01-02 20:30:00", "2026-12"),  # 01:30 on the 3rd by UTC
+        ("Pacific/Kiritimati", "2027-01-03 13:59:00", "2026-11"),  # 23:59 on the 2nd by UTC
+        ("Pacific/Pago_Pago", "2027-01-02 13:01:00", "2026-12"),  # 00:01 on the 3rd by UTC
+    ],
+)
+def test_the_month_turns_at_the_same_moment_in_every_zone(tmp_path, zone, clock, month):
+    job = Job(tmp_path, window="2026-11")
+    done = subprocess.run(
+        ["faketime", clock, BASH, str(job.wt / "v3/pipeline/tools/trends/monthly.sh"), "--dry-run"],
+        env={**job.env, "TZ": zone},
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == 0, done.stderr
+    assert f"Month to pull: {month} " in done.stdout
+    assert f"Working branch: search/pulls-{month}." in done.stdout
+
+
+# -- a full disk, for real -------------------------------------------------------------------------
+@pytest.fixture
+def small_disk(tmp_path):
+    """The Mac's home folder on a disk of its own (48 MB), which a test can fill. The origin
+    stays outside it: GitHub is not full. Needs root on Linux, so it runs where it can."""
+    if sys.platform != "linux" or os.geteuid() != 0 or not shutil.which("mount"):
+        pytest.skip("needs root on Linux to mount a small disk")
+    job = Job(tmp_path)
+    keep = job.tmp / "home.keep"
+    job.home.rename(keep)
+    job.home.mkdir()
+    mounted = subprocess.run(
+        ["mount", "-t", "tmpfs", "-o", "size=48m", "tmpfs", str(job.home)], capture_output=True
+    )
+    if mounted.returncode:
+        pytest.skip("this machine does not let a test mount a disk")
+    try:
+        subprocess.run(["cp", "-a", f"{keep}/.", str(job.home)], check=True)
+        shutil.rmtree(keep)
+        yield job
+    finally:
+        subprocess.run(["umount", "-l", str(job.home)], capture_output=True)
+
+
+def _fill(job: Job) -> Path:
+    ballast = job.home / "ballast"
+    with ballast.open("wb", buffering=0) as fh:
+        for size in (1 << 20, 1 << 12, 1):
+            try:
+                while fh.write(b"\0" * size):
+                    pass
+            except OSError:
+                pass
+    return ballast
+
+
+def _sound(job: Job) -> None:
+    """Every download GitHub holds has its row and its bytes, and nothing else is there."""
+    manifest = job.git("--git-dir", str(job.origin), "show", f"{job.branch}:{RAW}/manifest.csv")
+    listed = sorted(row.split(",")[1].split("/")[1] for row in manifest.splitlines()[1:])
+    assert listed == job.pulls()
+    for name in listed:
+        text = job.git("--git-dir", str(job.origin), "show", f"{job.branch}:{RAW}/job/{name}")
+        assert text == f"pull {name[5:-4]}", f"{name} went up cut short"
+    assert job.git("status", "--porcelain") == ""
+    job.git("fsck", "--no-dangling", "--no-progress")
+
+
+def test_a_full_disk_stops_the_job_and_nothing_is_lost_once_there_is_room(small_disk):
+    job = small_disk
+    job.due(3)
+    job.round(1, 0)
+    job.progress(100, 238)
+    job.run()
+    assert job.pulls() == ["pull_1.csv"]
+    ballast = _fill(job)
+    job.round(2, 0)
+    for _ in range(3):  # three hours with no room at all
+        job.run()
+    ballast.unlink()
+    job.round(2, 0)
+    job.run()
+    assert job.pulls()[0] == "pull_1.csv" and len(job.pulls()) >= 3, job.log()
+    _sound(job)
+
+
+def test_a_disk_that_fills_in_the_middle_of_a_round_loses_no_download(small_disk):
+    job = small_disk
+    job.due(4)
+    job.round(3, 0, seconds=1.5)
+    job.progress(100, 238)
+    run = start(job)
+    wait_for(job.ctl / "round_calls")
+    time.sleep(2)  # the first download is in
+    ballast = _fill(job)
+    run.wait(timeout=120)
+    job.round(0, 0)
+    job.run()  # an hour later, still full
+    ballast.unlink()
+    job.round(1, 0)
+    job.run()
+    assert "pull_1.csv" in job.pulls(), job.log()
+    _sound(job)
+    assert job.issue_titles() == []

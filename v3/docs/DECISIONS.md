@@ -547,6 +547,32 @@ Cayden's plan of December 2026, tasks 1 to 3: search refreshes itself every mont
 
 **Open, for Cayden** (the report and both recommendations are in the pull request): whether the job should pull every request or only the ones a page uses, whether he wants an issue when a staging hides a city, and whether Hong Kong and New York join the monthly plan before February.
 
+### 2026-12-20: The monthly search job after its break and security pass
+
+A thread that built none of the job tried the twelve failures in Cayden's plan against it (the Mac asleep for a week, two runs at once, a Google block, the network dropping mid-push, a conflict on the pulls branch, a time zone change, Ego Lite not running, gh signed out, a full disk, a half-written download, the install run twice, an uninstall after a failed run) and then asked what the job can push, merge, read and write. Each fault has a test that failed on the job as built (`tests/test_trends_monthly_break.py`). What changed in how the job behaves, and why:
+
+- **The lock names its run.** It was a folder that any run took over once it was six hours old. A run that was still going after a long sleep lost it to the next run, and two runs then worked in one worktree; a run that lost power held every later run back for six hours. The lock now holds one file named for the run's process. A live run keeps it however old it is. A dead run's lock is taken over at once, by one rename, so of two runs that try only one gets it. A lock that names no run keeps the six-hour rule.
+- **A run is given four hours, then stopped.** launchd starts no second run while one is going, so a run that hangs (Ego Lite not answering, a push waiting on a network that went away) was the end of the job with nothing said. The next run opens an issue. The limit is far above what a round and a build take, and the clock does not run while the Mac sleeps.
+- **The job settles two more conflicts itself.** Rows added to the manifest on both sides are joined (the other side's rows, then this side's that it lacks), and only when each side kept every earlier row. `pulls.yml` takes the other side's copy when this side moved nothing but the range and the staging point; the range is rolled again and what was built is built again. Both came up every time a pull request was merged while the Mac held a later round, which the daily merge makes ordinary, and each stopped the job with an issue until a person merged by hand. A row changed or removed is still a person's to settle.
+- **What it merges by itself is narrower.** Of `inputs/search/` only `raw/` and `plan.json` (the folder also holds `trends_geos.json`, the list an area must be in to be pulled, which the job never writes). Renames are not followed, so a file of code moved into a data folder counts as code taken away. A link or a submodule is not data. A download the data branch holds is never changed or removed and no manifest row is taken out: to remove a download, change the data branch. The same test decides whether the Mac takes GitHub's copy of its branch in.
+- **Checks that cannot be read are not failed checks.** `gh pr checks` ends with 1 both when a check failed and when GitHub did not answer. Only a row that says a check failed counts as one. Six hours of no answer opens an issue. In the same way a pull request list that could not be read is no longer "none open".
+- **Downloads that could not be committed are never reset away.** With the disk full `git add` could take a round and `git commit` fail; the next run's `git reset --hard` then deleted the downloads. A run now stops before that reset while downloads are uncommitted, and says so after six hours.
+- **A new manifest row whose download is not whole is dropped** and the file set aside, before the commit. Committed, the pair failed the raw check on every build until a person took it out.
+- **A round that writes nothing down backs off three hours, whatever its exit code,** and a day of such rounds opens an issue. Before, a round in which every request failed its page check was repeated every hour (960 page loads a day), and a block that never lifted said nothing before the 12th.
+- **Silent stops now speak.** The requests due are counted with the job's own Python and a failed count ends the run with an issue (it used to read as "none due"). A Python environment that cannot be made for six hours opens an issue.
+- **Smaller ones.** The job's copy of itself is made whole or not run. A mark a full disk left empty no longer stops its six hours from ever passing. An issue is cut to GitHub's size limit. Lock files a killed git left are cleared after ten minutes.
+- **The install checks the job's own PATH.** launchd does not read the shell's PATH. The installer looked for `python3` in its caller's, where a new one can sit in front of macOS's 3.9. It now looks where the job will, checks that Python is 3.11 or newer, and writes its full path into the launchd file (`OCH_PYTHON`). `due_jobs.py` also runs on 3.9 again, as it says it does. Loading the job is tried again for half a minute, because launchd can still be letting the old job go when it is asked to load the new one.
+- **The uninstall goes by the same lock.** A dead run's lock no longer makes it wait six hours. With `--discard` a run that is going on is ended first, with everything it started, so nothing writes into the folders after they are removed.
+- **`search progress` and `due_jobs.py` open only plain files inside the raw folder.** Both read the manifest before `search stage` has checked it, and a row could name a pipe, a device or a file elsewhere on the Mac.
+
+**Not changed, and Cayden's to weigh** (both reports are in pull request 94):
+
+- Whoever can write to `main` runs code on the Mac as Cayden within the hour, with his GitHub sign-in and his browser profile in reach: the job runs the data branch's pipeline.
+- With gh signed out the job cannot open an issue. It says so in its log and in the dry run; the backstop is the Actions refresh's warning when search is two months behind.
+- A download that is complete but does not read as its request stops the build with an issue until a person removes it.
+- Whether Google's figures differ with the browser's time zone was not checked. The request carries no zone.
+- Nothing here ran on a Mac: launchd, macOS's `date`, `find`, `ps` and `sed`, the real Space step and Ego Lite were stand-ins or GNU tools.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,
