@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -37,19 +37,32 @@ test.describe('/ the Earth turns by itself', () => {
     // Let it run for six seconds from its start, then read the whole record.
     await expect.poll(async () => (await now(page)) - start, { timeout: 30000 }).toBeGreaterThan(6000);
     const w = await read(page);
-    const deg = (a: number, b: number): number => angle(at(w.s, start + a)!, at(w.s, start + b)!);
     // The view it opened on is held while the lights come on (a second and a half) and a moment more.
     expect(start - live, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
     expect(start - live).toBeLessThanOrEqual(7000);
-    // It eases in: the first second covers a small part of what a second at speed covers.
+    // It eases in, over three seconds: the first second after the turn first shows covers no
+    // more than that ease gives the draws the machine made in it. Each draw has the time its
+    // frame counted, half a second at the most, at the speed the ease has reached by that frame:
+    // the page's own rule, so this holds on a machine of any speed, with a twentieth to spare.
+    // How far into its ease the turn first showed is taken at its most, from the ground it had
+    // covered by then (`easedBy`).
+    // (Until 20 December 2026 this asked for under four tenths of what a second at speed covers,
+    // the speed read by the clock. A machine that draws every half second takes the ease in six
+    // steps and its first second can hold two whole ones: 0.46 to 0.49 degrees, where 0.48 was
+    // the most allowed, and less than 0.48 if its draws at speed came more than half a second
+    // apart. GitHub's slowest read 0.462 against 0.460, once. Where a machine draws every 0.4
+    // seconds or quicker this asks more of the page than that did: 0.22 to 0.32 degrees.)
+    const held = at(w.s, live)!;
+    const first = w.s.slice(w.s.findIndex((x) => x.t > live && angle(held, x.m) > 0.002)).filter((x, _, all) => x.t <= all[0].t + 1000);
+    const lead = easedBy(angle(held, first[0].m), RATE);
+    const allowed = first.slice(1).reduce((sum, x, i) => sum + (RATE * eased(lead + (x.f - first[0].f) / 1000) * Math.min(500, x.f - first[i].f)) / 1000, 0);
+    expect(angle(first[0].m, first[first.length - 1].m), `degrees in its first second, in ${first.length - 1} draws`).toBeLessThanOrEqual(allowed * 1.05);
     // At speed: one turn in five minutes by the clock, on a machine of any speed (GitHub's draws
     // the globe a few times a second). Read from the draws' own times, so a slow machine's long
     // gaps between draws do not blur it.
     const steps = w.s.filter((x) => x.t > start + 3600 && x.t <= start + 5600);
-    const full = speed(steps);
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
     const gap = gaps[Math.floor(gaps.length / 2)] ?? 0;
-    expect(deg(0, 1000), 'degrees in its first second').toBeLessThan(full * 0.4);
     // (A frame that takes longer than half a second counts for half a second: `kept` allows for it.)
     expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(1.08);
     expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(0.9);

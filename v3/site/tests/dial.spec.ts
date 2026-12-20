@@ -52,6 +52,10 @@ test.describe('/ the speed dial', () => {
   test.use({ timezoneId: 'America/New_York' });
 
   test('it is a group of three steps with a spoken name, Slow is the one chosen as the page opens, and the keyboard has one stop on it', async ({ page }, info) => {
+    // Some twenty looks, a wait for the turn to begin and three seconds of it, then two keys: on
+    // GitHub's slowest machine, once, the usual half minute ran out at the second key (20 December
+    // 2026). Nothing here is timed, so the test has two minutes.
+    test.setTimeout(120000);
     await open(page);
     const dial = page.getByRole('radiogroup', { name: 'How fast the Earth turns' });
     await expect(dial).toBeVisible();
