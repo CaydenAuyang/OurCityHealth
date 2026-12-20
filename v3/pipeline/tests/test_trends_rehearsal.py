@@ -1,0 +1,470 @@
+"""The monthly search job, rehearsed against the real pipeline on this machine.
+
+test_trends_monthly.py runs the job against a stand-in pipeline, for speed. Here the pipeline is
+the real one. A throwaway origin holds this checkout's files, the kit installs the job on a
+throwaway "Mac", and the job is run hour by hour through a January that has not happened yet
+(``faketime`` moves the clock, so ``search roll`` and every stamp believe it). Two things are
+stand-ins, because the real ones need the Mac: ``gh`` (it answers from a state file and
+squash-merges in the throwaway origin) and Ego Lite (for each request it hands back the
+request's real downloads with the months since added, stamped with the moved clock).
+
+One test walks the month: the install, the dry runs, a first run, a Google block, a data
+change with a download that hides a city, checks failing, checks passing, and the rest of the
+month to a second merge. It takes about twenty minutes, so it runs only when asked:
+
+    OCH_REHEARSAL=1 pytest tests/test_trends_rehearsal.py -s
+
+``OCH_REHEARSAL_OUT=FILE`` writes what the dry runs printed, the job's log, the pull requests
+and the issues to FILE. ``OCH_REHEARSAL_DIR=DIR`` keeps the throwaway Mac and origin in DIR
+(an empty or new folder), for a look afterwards.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import plistlib
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from .test_trends_monthly import BASH, GH, LABEL, LAUNCHCTL, OLD_LOOP
+
+ROOT = Path(__file__).resolve().parents[3]  # the repository
+TOOLS = "v3/pipeline/tools/trends"
+MONTH = "2026-12"
+BRANCH = f"search/pulls-{MONTH}"
+
+pytestmark = pytest.mark.skipif(
+    os.environ.get("OCH_REHEARSAL") != "1"
+    or not all(shutil.which(x) for x in ("faketime", "bash", "git", "jq", "shasum")),
+    reason="asked for with OCH_REHEARSAL=1; needs faketime, bash, git, jq and shasum",
+)
+
+# Stand-in for Ego Lite. run_round.sh pipes one job's script to `ego-browser nodejs`; the first
+# line names the pipeline folder and the job. The download it writes is one of the job's real
+# ones with a row added for each month up to the end of the plan's range (the last month's
+# values again), so it reads as its job's request for its area, as a real one does. A job's
+# first new download copies its first real one and its second the second: Trends samples, two
+# real downloads differ, and two copies of the same one would read zero in fewer months than
+# two downloads do.
+EGO = r"""
+import csv, hashlib, json, os, re, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ctl = Path(os.environ["OCH_TEST_CTL"])
+first = sys.stdin.readline()
+root = Path(re.search(r'root: "([^"]+)"', first).group(1))
+job = re.search(r'job: "([^"]+)"', first).group(1)
+calls = ctl / "round_calls"
+calls.write_text(str(int(calls.read_text()) + 1 if calls.exists() else 1))
+if (ctl / "blocked").exists():
+    print("OCH_STATUS=blocked")  # a captcha or a 429 page: the round stops here
+    sys.exit(0)
+raw = root / "inputs/search/raw"
+last = json.loads((root / "inputs/search/plan.json").read_text())["date_range"].split()[1][:7]
+with (raw / "manifest.csv").open(encoding="utf-8", newline="") as fh:
+    mine = [r for r in csv.DictReader(fh) if r["job_id"] == job and r["status"] == "ok"]
+now = datetime.now(timezone.utc)
+when = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def row(*fields):
+    with (raw / "manifest.csv").open("a", encoding="utf-8", newline="") as fh:
+        csv.writer(fh, lineterminator="\n").writerow(fields)
+
+
+if not mine:  # Trends never had enough data for this request
+    row(job, "", when, "", "", "no_data", "stand-in: not enough data to show here")
+    print("OCH_STATUS=no_data")
+    sys.exit(0)
+real = [r for r in mine if not r["note"].startswith("stand-in")]
+source = real[(len(mine) - len(real)) % len(real)]
+lines = (raw / source["path"]).read_text(encoding="utf-8").rstrip("\n").split("\n")
+month, cells = lines[-1].split(",")[0], lines[-1].split(",")[1:]
+while month < last:
+    y, m = int(month[:4]), int(month[5:7]) + 1
+    if m > 12:
+        y, m = y + 1, 1
+    month = f"{y}-{m:02d}"
+    lines.append(",".join([month, *cells]))
+planted = ctl / "planted.json"  # readings the rehearsal puts into a request's downloads
+plant = json.loads(planted.read_text()).get(job, {}) if planted.exists() else {}
+for at, values in plant.items():
+    for i, line in enumerate(lines):
+        if line.split(",")[0] == at:
+            lines[i] = ",".join([at, *values])
+body = ("\n".join(lines) + "\n").encode("utf-8")
+rel = f"{job}/{now.strftime('%Y%m%dT%H%M%SZ')}.csv"
+(raw / job).mkdir(parents=True, exist_ok=True)
+(raw / rel).write_bytes(body)
+row(job, rel, when, hashlib.sha256(body).hexdigest(), source["area_shown"], "ok",
+    f"stand-in download: {source['path']} with the months to {last} added")
+print("OCH_STATUS=ok")
+"""
+
+
+class Mac:
+    """A throwaway Mac and origin with this checkout's files, and the job between them."""
+
+    def __init__(self, tmp: Path):
+        self.tmp = tmp
+        self.origin = tmp / "origin.git"
+        self.home = tmp / "home"
+        self.repo = self.home / "Code" / "OurCityHealth"
+        self.wt = self.home / "Code" / "och-search"
+        self.state = self.home / "Library" / "Application Support" / "och-search"
+        self.plist = self.home / "Library/LaunchAgents" / f"{LABEL}.plist"
+        self.local = self.wt / TOOLS / "local"
+        self.ctl = tmp / "ctl"
+        self.told: list[str] = []
+        bin_ = tmp / "bin"
+        for d in (self.ctl, bin_, self.home / ".local/bin", self.repo.parent):
+            d.mkdir(parents=True)
+        self.env = {
+            **{k: v for k, v in os.environ.items() if not k.startswith("OCH_")},
+            "HOME": str(self.home),
+            "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
+            "TZ": "UTC",
+            "OCH_TEST_CTL": str(self.ctl),
+            "OCH_TEST_ORIGIN": str(self.origin),
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "GIT_AUTHOR_NAME": "Seed",
+            "GIT_AUTHOR_EMAIL": "seed@example.test",
+            "GIT_COMMITTER_NAME": "Seed",
+            "GIT_COMMITTER_EMAIL": "seed@example.test",
+        }
+        (self.ctl / "gh.py").write_text(GH)
+        (self.ctl / "ego.py").write_text(EGO)
+        (self.ctl / "gh.json").write_text(
+            json.dumps(
+                {"prs": [], "issues": [], "comments": [], "checks": {}, "merged": [], "next": 0}
+            )
+        )
+        py = sys.executable
+        self._script(self.home / ".local/bin/ego-browser", f'exec "{py}" "{self.ctl}/ego.py" "$@"')
+        self._script(bin_ / "gh", f'exec "{py}" "{self.ctl}/gh.py" "$@"')
+        self._script(bin_ / "launchctl", LAUNCHCTL)
+        self._script(
+            bin_ / "plutil",
+            f'exec "{py}" -c "import plistlib,sys; plistlib.load(open(sys.argv[1],\'rb\'))" "$2"',
+        )
+        self._script(bin_ / "pgrep", "exit 1")  # the old loop is not running
+        self._script(bin_ / "sleep", "exit 0")  # the pause between two requests of a round
+        # The origin: this checkout's files as they are now, in one commit on main.
+        seed = tmp / "seed"
+        listed = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+            + ["--", "v3", "v2_engine/frontend_v2/public/snapshot/cities.json"],
+            capture_output=True,
+            check=True,
+        ).stdout.decode()
+        for rel in filter(None, listed.split("\0")):
+            src = ROOT / rel
+            if src.is_file():
+                (seed / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, seed / rel)
+        self.git("init", "-q", "--bare", "-b", "main", str(self.origin), cwd=tmp)
+        self.git("init", "-q", "-b", "main", cwd=seed)
+        self.git("add", "-A", cwd=seed)
+        self.git("commit", "-q", "-m", "this checkout", cwd=seed)
+        self.git("push", "-q", str(self.origin), "main", cwd=seed)
+        self.git("clone", "-q", str(self.origin), str(self.repo), cwd=tmp)
+        shutil.rmtree(seed)
+        # The old loop's git-ignored folder, where the install finds the Space step.
+        old = self.repo / TOOLS / "local"
+        old.mkdir(parents=True)
+        (old / "loop.sh").write_text(OLD_LOOP)
+        (old / "taskspace.txt").write_text("41\n")
+
+    @staticmethod
+    def _script(path: Path, body: str) -> None:
+        path.write_text("#!/bin/bash\n" + body + "\n")
+        path.chmod(0o755)
+
+    def git(self, *args: str, cwd: Path | None = None) -> str:
+        done = subprocess.run(
+            ["git", *args], cwd=cwd or self.repo, env=self.env, capture_output=True, text=True
+        )
+        assert done.returncode == 0, f"git {' '.join(args)}: {done.stderr}"
+        return done.stdout.strip()
+
+    def at_origin(self, ref: str) -> str:
+        done = subprocess.run(
+            ["git", "--git-dir", str(self.origin), "rev-parse", "-q", "--verify", ref],
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
+        return done.stdout.strip()
+
+    def show(self, ref: str, path: str) -> str:
+        return self.git("--git-dir", str(self.origin), "show", f"{ref}:{path}")
+
+    def downloads(self, ref: str) -> int:
+        """Downloads on a branch of the origin that main does not hold."""
+        names = self.git(
+            "--git-dir", str(self.origin), "diff", "--name-only", "--diff-filter=A", "main", ref
+        )
+        return sum(1 for f in names.splitlines() if "/raw/" in f and f.endswith(".csv"))
+
+    def tell(self, title: str, text: str) -> None:
+        self.told.append(f"===== {title}\n{text.rstrip()}\n")
+
+    def gh(self) -> dict:
+        return json.loads((self.ctl / "gh.json").read_text())
+
+    def checks(self, sha: str, result: str) -> None:
+        state = self.gh()
+        state["checks"][sha] = result
+        (self.ctl / "gh.json").write_text(json.dumps(state))
+
+    def log(self) -> str:
+        f = self.state / "monthly.log"
+        return f.read_text() if f.exists() else ""
+
+    def python(self) -> None:
+        """The job's Python environment: this test's Python, reading the worktree's pipeline.
+        The job would make its own with pip, which needs the network."""
+        (self.state / "venv/bin").mkdir(parents=True, exist_ok=True)
+        self._script(
+            self.state / "venv/bin/python",
+            f'export PYTHONPATH="{self.wt}/v3/pipeline/src"\nexec "{sys.executable}" "$@"',
+        )
+        pyproject = (self.wt / "v3/pipeline/pyproject.toml").read_bytes()
+        (self.state / "venv.req").write_text(hashlib.sha1(pyproject).hexdigest()[:16] + "\n")  # noqa: S324
+
+    def och(self, *args: str) -> str:
+        """The real pipeline in the job's worktree, as the job runs it."""
+        done = subprocess.run(
+            [str(self.state / "venv/bin/python"), "-m", "och_pipeline", *args],
+            cwd=self.wt / "v3/pipeline",
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 0, done.stderr
+        return done.stdout
+
+    def kit(self, when: str, script: str, *args: str) -> subprocess.CompletedProcess:
+        done = subprocess.run(
+            ["faketime", when, BASH, str(self.repo / TOOLS / script), *args],
+            env=self.env,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        self.tell(f"{when} UTC: {script} {' '.join(args)}", done.stdout + done.stderr)
+        return done
+
+    def dry_run(self, when: str, zone: str = "UTC") -> str:
+        refs = ("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads")
+        before = (self.git("--git-dir", str(self.origin), *refs), self.git(*refs), self.log())
+        done = subprocess.run(
+            ["faketime", when, BASH, str(self.wt / TOOLS / "monthly.sh"), "--dry-run"],
+            env={**self.env, "TZ": zone},
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        assert done.returncode == 0, done.stderr
+        after = (self.git("--git-dir", str(self.origin), *refs), self.git(*refs), self.log())
+        assert after == before, "the dry run changed something"
+        self.tell(f"{when} {zone}: monthly.sh --dry-run", done.stdout)
+        return done.stdout
+
+    def run(self, when: str, round_size: int = 300) -> str:
+        """One hourly run at a moment (UTC), started as the installed launchd file says to.
+        Returns what the run added to the job's log."""
+        job = plistlib.loads(self.plist.read_bytes())
+        env = {**self.env, "OCH_SEARCH_ROUND": str(round_size)}
+        env.update({k: v for k, v in job["EnvironmentVariables"].items() if k != "PATH"})
+        (self.ctl / "round_calls").unlink(missing_ok=True)
+        seen = len(self.log())
+        done = subprocess.run(
+            ["faketime", when, *job["ProgramArguments"]], env=env, capture_output=True, timeout=3600
+        )
+        added = self.log()[seen:]
+        # the job's own lines, without the two a round writes for every request
+        said = [
+            x
+            for x in added.splitlines()
+            if x[:4] == "2027" and x[10:11] == "T" and " status=" not in x and " start " not in x
+        ]
+        self.tell(
+            f"{when} UTC: a run (exit {done.returncode}). What it logged",
+            "\n".join(said) or "(nothing)",
+        )
+        return added
+
+    def round_calls(self) -> int:
+        f = self.ctl / "round_calls"
+        return int(f.read_text()) if f.exists() else 0
+
+
+def test_a_january_on_the_real_pipeline(tmp_path):
+    keep = os.environ.get("OCH_REHEARSAL_DIR")
+    base = Path(keep) if keep else tmp_path
+    base.mkdir(parents=True, exist_ok=True)
+    assert not any(base.iterdir()), f"{base} is not empty"
+    mac = Mac(base)
+    try:
+        _january(mac)
+    finally:
+        out = os.environ.get("OCH_REHEARSAL_OUT")
+        if out:
+            state = mac.gh()
+            for pr in state["prs"]:
+                mac.tell(
+                    f"pull request #{pr['number']} ({pr['state']}), its description", pr["body"]
+                )
+            for issue in state["issues"]:
+                mac.tell(f"issue #{issue['number']}: {issue['title']}", issue["body"])
+            Path(out).write_text("\n".join(mac.told))
+
+
+def _january(mac: Mac) -> None:
+    script = "install_monthly.sh"
+    # -- the install, on 2 January: a dry run that changes nothing, then for real
+    dry = mac.kit("2027-01-02 12:00:00", script, "--dry-run")
+    assert dry.returncode == 0 and "Dry run: nothing was installed" in dry.stdout, dry.stderr
+    assert "och-trends on $PROFILE" in dry.stdout  # the Space step it would install, in full
+    assert not mac.wt.exists() and not mac.plist.exists() and not mac.state.exists()
+    done = mac.kit("2027-01-02 12:05:00", script)
+    assert done.returncode == 0, done.stderr
+    assert mac.plist.exists() and (mac.local / "space.sh").exists()
+    assert not (mac.ctl / "the_old_loop_ran").exists()
+    mac.python()
+
+    # -- "from the 3rd" goes by UTC, wherever the Mac is
+    out = mac.dry_run("2027-01-03 07:30:00", "Asia/Hong_Kong")  # 2 January, 23:30 UTC
+    assert "Month to pull: 2026-11" in out and "Nothing to roll" in out
+    out = mac.dry_run("2027-01-02 19:30:00", "America/New_York")  # 3 January, 00:30 UTC
+    assert "Month to pull: 2026-12" in out and "A run would move it to 2026-12" in out
+
+    # -- a first run: the plan rolls, a round of downloads goes up, nothing is built yet
+    mac.run("2027-01-03 09:00:00")
+    assert 'date_range: "2004-01-01 2026-12-31"' in mac.show(
+        BRANCH, "v3/pipeline/config/search/pulls.yml"
+    )
+    assert mac.downloads(BRANCH) == 300 and mac.round_calls() == 300
+    progress = json.loads(mac.och("search", "progress"))
+    assert progress["window"] == MONTH and progress["share"] == {
+        "jobs": 238,
+        "enough": 0,
+        "settled": 0,
+    }
+    assert not mac.gh()["prs"] and not mac.gh()["issues"]
+    assert mac.show("main", "v3/data/methods.json") == mac.show(BRANCH, "v3/data/methods.json")
+
+    # -- a Google block: the round stops at the first request and the job waits three hours
+    (mac.ctl / "blocked").touch()
+    added = mac.run("2027-01-03 10:00:00")
+    assert mac.round_calls() == 1 and "backing off 10800 s" in added
+    assert mac.downloads(BRANCH) == 300
+    assert mac.run("2027-01-03 11:00:00") == "" and mac.round_calls() == 0  # still waiting
+    out = mac.dry_run("2027-01-03 11:30:00")
+    assert "Waiting: the last run backed off" in out and "2027-01-03 13:00 UTC" in out
+    (mac.ctl / "blocked").unlink()
+
+    # -- a data change: the shared requests get their second download, one of them with a
+    # reading that moves Macau's start month back to January 2004, which hides Macau
+    plan = json.loads(mac.show(BRANCH, "v3/pipeline/inputs/search/plan.json"))
+    (macau,) = [j["id"] for j in plan["jobs"] if j["request"] == "A" and "macau" in j["cities"]]
+    (mac.ctl / "planted.json").write_text(
+        json.dumps({macau: {"2004-01": ["1", "0", "0", "0", "0"]}})
+    )
+    added = mac.run("2027-01-04 09:30:00")
+    assert "opened the pull request" in added, added[-2000:]
+    (pr,) = mac.gh()["prs"]
+    assert (pr["head"], pr["base"], pr["state"]) == (BRANCH, "main", "open")
+    assert "macau: start month moved from 2004-03 to 2004-01" in pr["body"]
+    assert "macau: search is no longer shown" in pr["body"]
+    assert "search shown for 86 cities, 87 before" in pr["body"], pr["body"]
+    head = mac.at_origin(BRANCH)
+    changed = mac.git(
+        "--git-dir", str(mac.origin), "diff", "--name-only", "main", head
+    ).splitlines()
+    assert all(
+        f.startswith(("v3/data/", "v3/pipeline/staged/search/", "v3/pipeline/inputs/search/"))
+        or f == "v3/pipeline/config/search/pulls.yml"
+        for f in changed
+    )
+    pull = json.loads(mac.show(head, "v3/data/methods.json"))["search_pull"]
+    assert pull["window"] == ["2004-01", MONTH] and pull["cities_through_last_month"] == 121
+    assert pull["cities_published"] == 86 and "macau" not in pull["published"]
+    berlin = json.loads(mac.show(head, "v3/data/search/berlin.json"))
+    assert (
+        berlin["months"][-1] == MONTH and berlin["method"]["date_range"] == "2004-01-01 2026-12-31"
+    )
+    # the shares are on the new range; a set's own index is still on November's downloads
+    own = [c for c in berlin["categories"].values() if c.get("index_request", "").startswith("S-")]
+    assert own and all(c["index"][-1] is None and c["index"][-2] is not None for c in own)
+    assert all(c["share"][-1] is not None for c in berlin["categories"].values())
+    out = mac.dry_run("2027-01-04 10:00:00")
+    assert f"Pull request: #{pr['number']}" in out and "A run would wait for the checks" in out
+
+    # -- checks failing: run once more, then said in an issue; nothing merges
+    (mac.ctl / "blocked").touch()  # no round in between, so the pull request stays at this commit
+    mac.checks(head, "fail")
+    out = mac.dry_run("2027-01-04 10:20:00")
+    assert "checks: fail" in out and "start the failed checks once more" in out
+    added = mac.run("2027-01-04 10:30:00")
+    assert "started the failed jobs once more" in added and mac.gh()["reruns"] == [7001]
+    assert not mac.gh()["issues"]
+    added = mac.run("2027-01-04 14:00:00")
+    assert [i["title"] for i in mac.gh()["issues"]] == [
+        "Monthly refresh: search data pull request failed its checks"
+    ]
+    assert not mac.gh()["merged"] and mac.at_origin(BRANCH) == head
+
+    # -- checks passing: the job merges its own pull request into main, at that commit
+    (mac.ctl / "blocked").unlink()
+    mac.checks(head, "pass")
+    out = mac.dry_run("2027-01-04 17:20:00")
+    assert "checks: pass" in out and "A run would squash-merge it into main" in out
+    added = mac.run("2027-01-04 17:30:00")
+    (merged,) = mac.gh()["merged"]
+    assert merged["sha"] == head and f"merged pull request {pr['number']} at {head}" in added
+    assert mac.git("--git-dir", str(mac.origin), "rev-parse", "main^{tree}") == mac.git(
+        "--git-dir", str(mac.origin), "rev-parse", f"{head}^{{tree}}"
+    )
+    subject = merged["args"][merged["args"].index("--subject") + 1]
+    assert subject == f"Search: Google Trends data through {MONTH} (#{pr['number']})"
+    # the same run went on with the month: a round, and no second pull request within a day
+    assert mac.round_calls() == 300 and len(mac.gh()["prs"]) == 1
+
+    # -- the rest of the month: every request gets its two downloads, and a second pull request
+    mac.run("2027-01-05 18:00:00", round_size=1400)
+    mac.run("2027-01-06 19:00:00", round_size=1400)
+    added = mac.run("2027-01-07 20:00:00", round_size=1400)
+    progress = json.loads(mac.och("search", "progress"))
+    assert progress["share"]["enough"] == 238
+    assert progress["index"]["settled"] == progress["index"]["jobs"] == 1089, progress
+    second = [p for p in mac.gh()["prs"] if p["state"] == "open"]
+    assert len(second) == 1, added[-2000:]
+    head = mac.at_origin(BRANCH)
+    berlin = json.loads(mac.show(head, "v3/data/search/berlin.json"))
+    own = [c for c in berlin["categories"].values() if c.get("index_request", "").startswith("S-")]
+    assert own and all(c["index"][-1] is not None for c in own)  # the index has caught up
+    mac.checks(head, "pass")
+    added = mac.run("2027-01-07 21:00:00")
+    assert len(mac.gh()["merged"]) == 2
+    # a quiet hour afterwards: nothing to pull, nothing to build, nothing to merge
+    added = mac.run("2027-01-07 22:00:00")
+    assert mac.round_calls() == 0 and "nothing new since the last build" in added
+    assert len(mac.gh()["prs"]) == 2 and len(mac.gh()["issues"]) == 1
+    out = mac.dry_run("2027-01-07 22:30:00")
+    assert "Round: no request is due right now" in out and "none open" in out
+    assert "Nothing is new since the last build, so a run would not build again" in out
+
+    # -- and out again: the uninstall leaves nothing of the job on the Mac
+    done = mac.kit("2027-01-07 23:00:00", "uninstall_monthly.sh")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not mac.wt.exists() and not mac.plist.exists() and not mac.state.exists()
