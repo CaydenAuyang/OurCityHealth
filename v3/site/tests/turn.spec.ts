@@ -1146,6 +1146,84 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await still(page, 2500, 'with the mouse moved onto the label');
   });
 
+  // The label ends in a short line that lengthens under a mouse (`.go`, in global.css), so a
+  // label is some fifteen pixels wider with a mouse on it than without. Its place beside its city
+  // was looked at again on every frame, with the width it had then: a label with less room than
+  // that left to the window's edge no longer fitted once a mouse lay on it, took another place
+  // beside its city and left the mouse lying on the Earth, with nothing under it to press. The
+  // turn brings each label to such a place as it carries its city off to the right. On GitHub's
+  // machine the test above met one, once (20 December 2026): "the mouse lies on the label as the
+  // Earth is let go" was false, and the Earth turned.
+  // Seattle is alone in this view, with the Pacific to its left, and its label stands to its
+  // right. The view is turned on, a page load at a time and with the Earth at rest, until the
+  // label has a few pixels of room left: fewer than it grows by. Nothing here is timed.
+  test('a mouse that comes to a label at the window’s edge finds it still there: the label is wider under a mouse and keeps its place all the same, and a press there opens its city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a label lengthens under a mouse');
+    test.setTimeout(180000);
+    const tag = page.locator('[data-earth-tag]');
+    const seat = (): Promise<{ href: string | null; on: boolean; left: number; right: number; top: number; bottom: number; room: number }> =>
+      tag.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { href: el.getAttribute('href'), on: el.classList.contains('is-on'), left: r.left, right: r.right, top: r.top, bottom: r.bottom, room: innerWidth - 8 - r.right };
+      });
+    let lon = -146;
+    // Each script set before the page's own runs in turn, so the last view given is the one it opens on.
+    const rest = async (): Promise<Awaited<ReturnType<typeof seat>> & { city: number }> => {
+      await page.addInitScript((view) => void ((window as unknown as { ochView: unknown }).ochView = view), { lat: 20, lon });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(tag).toHaveClass(/is-on/, { timeout: 30000 });
+      await asleep(page);
+      return { ...(await seat()), city: (await end(page))[0] };
+    };
+    await watch(page, { turn: 0 });
+    let was = await rest();
+    // How far a degree of the view takes the label is found from the first two looks, not assumed.
+    let per = 0;
+    for (let n = 0; n < 6 && !(was.room >= 2 && was.room <= 8); n++) {
+      const from = { lon, room: was.room };
+      lon -= per ? (was.room - 5) / per : 1;
+      was = await rest();
+      per = (from.room - was.room) / (from.lon - lon);
+    }
+    expect(was.left, 'the test has its case: the label stands to the right of its city').toBeGreaterThan(was.city);
+    expect(was.room, 'the test has its case: pixels between the label and the last place it fits').toBeGreaterThanOrEqual(2);
+    expect(was.room, 'the test has its case: pixels between the label and the last place it fits').toBeLessThanOrEqual(8);
+    // The mouse comes to the label's middle by a move of its own, the first the page hears from it.
+    const [mx, my] = [Math.round((was.left + was.right) / 2), Math.round((was.top + was.bottom) / 2)];
+    await page.mouse.move(mx - 8, my);
+    await page.mouse.move(mx, my);
+    // The mark takes 0.55 s to lengthen. Then one more move on the label, so that the page looks
+    // at the label again whatever it was doing, and time for it to have looked.
+    await page.waitForTimeout(1200);
+    await page.mouse.move(mx + 5, my);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+          const [from, had] = [performance.now(), w.frames];
+          const look = (): void => {
+            if (performance.now() - from > 600 && (w.frames - had >= 3 || performance.now() - from > 2500)) done();
+            else setTimeout(look, 50);
+          };
+          look();
+        }),
+    );
+    const is = await seat();
+    const grew = is.right - is.left - (was.right - was.left);
+    expect.soft(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [mx + 5, my]), 'the mouse still lies on the label').toBe(true);
+    expect.soft(is.on, 'the label is shown').toBe(true);
+    expect.soft(is.href, 'the label is still the same city’s').toBe(was.href);
+    expect.soft(grew, 'the test has its case: the label is wider under the mouse by more than the room it had').toBeGreaterThan(was.room + 2);
+    // It keeps its place beside its city, and moves over only as far as keeps it whole in the window.
+    expect.soft(is.room, 'pixels between the label under the mouse and the last place it fits').toBeGreaterThanOrEqual(-0.5);
+    expect.soft(Math.abs(is.top - was.top), 'pixels the label moved up or down').toBeLessThan(1);
+    expect.soft(was.left - is.left, 'pixels the label moved over to the left').toBeGreaterThanOrEqual(0);
+    expect.soft(was.left - is.left, 'pixels the label moved over to the left').toBeLessThanOrEqual(grew + 0.5);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForURL(`**${was.href}`, { timeout: 15000 });
+  });
+
   // The shell fetches a link's page ahead when a mouse moves on it. The first move a page hears
   // from a mouse left lying on a link since before the page opened is a hand's tremble, a pixel:
   // the mouse has not come to the link, and the link's page was fetched all the same.
