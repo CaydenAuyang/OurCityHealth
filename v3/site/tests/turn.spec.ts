@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -325,23 +325,32 @@ test.describe('/ the Earth turns by itself', () => {
 
   test('over a view with no page the instruction names the nearest city, keeps naming the nearest as the Earth turns, and its button still turns to it', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the same code names the city on both');
-    test.setTimeout(120000);
+    test.setTimeout(300000);
     await open(page, { view: PACIFIC, turn: 12 });
     const earth = page.locator('[data-earth]');
     const nearest = page.locator('[data-earth-nearest]');
     await expect(earth).toHaveClass(/is-empty/, { timeout: 15000 });
     await turning(page);
+    // Two different names within one whole turn of the Earth, which passes every name there is.
+    // The wait is counted in degrees turned and not in seconds: the page never counts more than
+    // half a second for one frame, so a machine that draws a frame every second and a half turns
+    // the Earth at a third of this speed. On one such, the forty seconds this used to have (a turn
+    // and a third at this speed) were over before the second name came (20 December 2026).
     const names = new Set<string>();
+    const from = await now(page);
+    let turned = 0;
     await expect
       .poll(
         async () => {
           const [empty, name] = await earth.evaluate((el) => [el.classList.contains('is-empty'), el.querySelector('[data-earth-nearest]')?.textContent ?? '']);
           if (empty && name) names.add(name as string);
-          return names.size;
+          if (names.size < 2) turned = await turnedThrough(page, from);
+          return names.size >= 2 || turned >= 360;
         },
-        { message: 'different cities named as the Earth turned', timeout: 40000, intervals: [300] },
+        { message: 'two cities named, or one whole turn made', timeout: 200000, intervals: [300] },
       )
-      .toBeGreaterThanOrEqual(2);
+      .toBe(true);
+    expect(names.size, `different cities named in ${turned.toFixed(0)} degrees of turn`).toBeGreaterThanOrEqual(2);
     // With the pointer on the button the Earth holds still, so the name pressed is the name read.
     // (The button is the turn's to take away: at this speed a city comes into view every few
     // seconds, and a mouse sent once to where the button stood can arrive after it has gone.)

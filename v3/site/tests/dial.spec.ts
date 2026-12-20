@@ -494,7 +494,9 @@ test.describe('/ the long exposure', () => {
   });
 
   test('at Fast every light is drawn out, as far as the Earth turns past Slow with the shutter open; the three lines and the label step aside, and come back to a city at Slow', async ({ page }) => {
-    test.setTimeout(150000);
+    // Five minutes: on a machine that drew a frame every second and a half the two and a half this
+    // had ran out in its last wait, with the lines already on a city (20 December 2026).
+    test.setTimeout(300000);
     await open(page);
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });

@@ -178,6 +178,11 @@ export const turnedSince = async (page: Page, t: number): Promise<number> => {
   const to = w.s[w.s.length - 1]?.m;
   return from && to ? angle(from, to) : 0;
 };
+/** Degrees the Earth has turned through since a time, summed from draw to draw, so that more than half a turn still counts whole. */
+export const turnedThrough = async (page: Page, t: number): Promise<number> => {
+  const s = (await read(page)).s.filter((x) => x.t > t);
+  return s.slice(1).reduce((sum, x, i) => sum + angle(s[i].m, x.m), 0);
+};
 /** How long after a time the Earth first moved, in milliseconds, or null if it has not. */
 export const movedAfter = async (page: Page, t: number): Promise<number | null> => {
   const w = await read(page);
