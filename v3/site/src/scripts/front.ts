@@ -340,7 +340,22 @@ const begin = (): void => {
   let lean = 1;
   const READS_LEAST = 4;
   const reads = (): number => Math.max(READS_LEAST, Math.round((tall() ? 8 : 12) * quality * lean));
+  /** Where the words stand: the ends of the key's three lines, and the words' own box, which says
+      where the three lines may run and where the label may stand (`reach`, `fits`). The box is as
+      wide as its longest line, and on a window a mouse has, from 848 px wide to about 1,900, that
+      line is the instruction. So it is read with the usual instruction up, whichever one is
+      showing, and it is not read again because the instruction changed (`shade` is all that
+      asks for; a change in the height of the words is read, where the window is watched below).
+      It used to be: the sentence for a view with no page is the shorter one, and a
+      lone city that stood beside the words, between where the two sentences end, was within the
+      lines' reach while the short one was up and outside it while the usual one was. Each frame
+      undid the one before: the instruction, the label and the three lines changed places for as
+      long as the city stood there, some eight seconds as the turn carried it past and without
+      end on an Earth at rest, or under a mouse lying where the city's name came up (found on
+      20 December 2026, from a test that failed once on GitHub's machine). */
   const measure = (): void => {
+    const none = host.classList.contains('is-empty');
+    if (none) host.classList.remove('is-empty');
     const box = host.getBoundingClientRect();
     anchors = swatches.map((s) => {
       const r = s.getBoundingClientRect();
@@ -348,6 +363,7 @@ const begin = (): void => {
     });
     const f = form.getBoundingClientRect();
     words = { right: f.right - box.left, top: (lineEls[0]?.getBoundingClientRect().top ?? f.top) - box.top };
+    if (none) host.classList.add('is-empty');
     // No star shows under the masthead's words: the site's name on the left, its links or its menu on the right.
     globe.veil.fill(0);
     [...document.querySelectorAll<HTMLElement>('.mast__home, .mast__nav, .mast__menu')]
@@ -357,7 +373,13 @@ const begin = (): void => {
         const r = el.getBoundingClientRect();
         globe.veil.set([r.left - box.left - 12, r.top - box.top - 12, r.right - box.left + 12, r.bottom - box.top + 10], i * 4);
       });
-    // The lamps go out under each line of the words that is showing, from the window's edge to a little past its end.
+    shade();
+  };
+  /** The lamps go out under each line of the words that is showing, from the window's edge to a
+      little past its end. Read with the words as they stand, so also each time the instruction
+      changes: that changes which lamps are out and nothing else. */
+  const shade = (): void => {
+    const box = host.getBoundingClientRect();
     wordBoxes = [];
     for (const el of [...lineEls, fieldRow, hint, hits]) {
       if (wordBoxes.length >= 20 || !el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue;
@@ -455,6 +477,22 @@ const begin = (): void => {
       layout();
       wake();
     }).observe(host);
+    // The words can move with no change of window. The dial's line is in the page only for a
+    // visitor who has not asked for less motion: asked for or taken back while the page is open,
+    // it goes or comes. And the instruction for the arrow keys takes a line more than the usual
+    // one in a narrow window. The words stand on the bottom of the picture, so either way the key
+    // of voices moves by a line, and the three lines went on starting where its samples had been
+    // (found by the break pass on the lone city's fix, 20 December 2026). So the words are read
+    // again when their box changes height. A change of width alone is not read: that is the
+    // instruction changing its wording, which moves nothing the lines start from (`measure`).
+    let wordsHigh = form.getBoundingClientRect().height;
+    new ResizeObserver(() => {
+      const high = form.getBoundingClientRect().height;
+      if (high === wordsHigh) return;
+      wordsHigh = high;
+      measure();
+      wake();
+    }).observe(form);
     new IntersectionObserver(
       (seen) => {
         // The browser may hand over more than one report at a time: the last is how things stand.
@@ -939,17 +977,19 @@ const begin = (): void => {
     const gliding = Math.abs(velLon) + Math.abs(velLat) > 1.5;
     // Nor while the lights are drawn out: the lines and the label have stepped aside, and the instruction keeps its words.
     const empty = !tie && touched && !dragging && !flying && !gliding && !turning && !trailing && lights.length > 0;
+    // The instruction's change puts other lamps out under it (`shade`). It does not change where the
+    // lines may run: that is read from the words with the usual instruction up (`measure`).
     if (empty !== host.classList.contains('is-empty')) {
       if (empty) findWay();
       host.classList.toggle('is-empty', empty && Boolean(way));
-      measure();
+      shade();
     } else if (empty && spun && (wayAge += dt) > 0.4) {
       // While the Earth turns by itself over a view with no page, the city named stays the nearest one.
       const was = way;
       findWay();
       if (way !== was) {
         host.classList.toggle('is-empty', Boolean(way));
-        measure();
+        shade();
       }
     }
     const end = tie && !flying ? project(tie.lat, tie.lon, view, cam) : undefined;
@@ -980,7 +1020,13 @@ const begin = (): void => {
     let label: number[] | undefined;
     if (end && tie) {
       // The label keeps the place it took beside its city, unless that would take it out of the window or onto the lines.
-      if (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x))) seatTag(tie);
+      // And it keeps it while a mouse lies on it by its own move and nothing is moving the view:
+      // the label is wider with a mouse on it (its mark lengthens, `.go` in global.css), so one
+      // with less room than that left no longer fitted, took another place and left the mouse on
+      // the Earth with nothing under it to press. The mouse holds the turn while it is there, and
+      // below the label moves over just as far as keeps it whole in the window.
+      const lain = onTag && !dragging && !flying && !turning && !velLon && !velLat;
+      if (!lain && (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x)))) seatTag(tie);
       const b = tagAt(ex.x, ey.x, spot);
       const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
       tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;

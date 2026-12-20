@@ -25,6 +25,7 @@ export type Sample = { t: number; f: number; m: number[] };
 /** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
     a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
     pointer move it was sent, at the first since `first` was set to 0, and at the last press and release.
+    `key`: its time at the last key it heard, on the dial or anywhere else.
     `scrolled`: its time when the window first scrolled since `scrolled` was set to 0. */
 /** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
     round the Earth (0 is no line), with its time and its frame's own (`f`, as in `Sample`). `sky`: first light and the stars as last drawn, 0 to 1,
@@ -33,7 +34,7 @@ export type Sample = { t: number; f: number; m: number[] };
     `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
     each time either changes. `lift`: how far open the drop under the mouse was each time the graphics card was
     told (0 is closed, 1 open), with its time. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; key: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -44,7 +45,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, key: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -57,6 +58,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     addEventListener('scroll', () => (rec.scrolled ||= performance.now()), { capture: true });
     addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
     addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
+    addEventListener('keydown', () => (rec.key = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
     let fresh = false;
     /** The time the browser gave the frame now running. */
@@ -176,6 +178,11 @@ export const turnedSince = async (page: Page, t: number): Promise<number> => {
   const to = w.s[w.s.length - 1]?.m;
   return from && to ? angle(from, to) : 0;
 };
+/** Degrees the Earth has turned through since a time, summed from draw to draw, so that more than half a turn still counts whole. */
+export const turnedThrough = async (page: Page, t: number): Promise<number> => {
+  const s = (await read(page)).s.filter((x) => x.t > t);
+  return s.slice(1).reduce((sum, x, i) => sum + angle(s[i].m, x.m), 0);
+};
 /** How long after a time the Earth first moved, in milliseconds, or null if it has not. */
 export const movedAfter = async (page: Page, t: number): Promise<number | null> => {
   const w = await read(page);
@@ -205,6 +212,25 @@ export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]>
 export const speed = (steps: Sample[]): number => {
   const [a, b] = [steps[0], steps[steps.length - 1]];
   return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
+};
+/** The share of its speed the turn has `s` seconds after it set off: it eases up to speed over three
+    seconds (TURN_EASE in scripts/front.ts), gently at first and at the last. */
+export const eased = (s: number): number => {
+  const x = Math.min(1, Math.max(0, s / 3));
+  return x * x * (3 - 2 * x);
+};
+/** How many seconds after it set off a turn drawn without a break has covered `deg` degrees: the
+    ease's own sum, turned round. A machine that draws seldom has covered them sooner (each of its
+    frames goes at the speed the ease has reached by the frame's end), so on any machine this is
+    the furthest into its ease the turn can be. */
+export const easedBy = (deg: number, rate: number): number => {
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 40; i++) {
+    const x = (lo + hi) / 2;
+    if (rate * 3 * (x ** 3 - x ** 4 / 2) < deg) lo = x;
+    else hi = x;
+  }
+  return 3 * hi;
 };
 /** Degrees a run of draws should cover at `rate`: by the clock, with half a second at most counted for one frame. */
 export const due = (steps: Sample[], rate: number): number => steps.slice(1).reduce((sum, x, i) => sum + (rate * Math.min(500, x.t - steps[i].t)) / 1000, 0);
@@ -288,6 +314,35 @@ export const ontoLabel = async (page: Page): Promise<[number, number]> => {
         return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), at);
       },
       { message: 'the mouse lies on the label', timeout: 20000 },
+    )
+    .toBe(true);
+  return at;
+};
+/** Brings the mouse to rest on the nearest-city button, which ends the instruction over a view
+    with no page, and says where. The Earth may be turning while the button is looked for, and the
+    turn takes the button away the moment a city comes into view: a mouse sent to where it stood
+    then comes to lie on the Earth, and a machine that is slow to say where the button stands
+    loses that race now and then (GitHub's did, once, with the Earth at twelve degrees a second).
+    So the mouse is sent again each time the button is there, until it is found lying on it. Each
+    try ends in a move the page counts as one, from five pixels off: what the turn brings under a
+    mouse lying still is not the mouse's choice and holds nothing, the button no more than a city. */
+export const ontoNearest = async (page: Page, timeout = 40000): Promise<[number, number]> => {
+  const button = page.locator('[data-earth-nearest]');
+  let at: [number, number] = [0, 0];
+  await expect
+    .poll(
+      async () => {
+        const seat = await button.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.closest('[data-earth]')!.classList.contains('is-empty') && r.width > 12 ? ([Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)] as [number, number]) : null;
+        });
+        if (!seat) return false;
+        at = seat;
+        await page.mouse.move(at[0] - 5, at[1]);
+        await page.mouse.move(at[0], at[1]);
+        return page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-nearest]')), at);
+      },
+      { message: 'the mouse lies on the nearest-city button', timeout },
     )
     .toBe(true);
   return at;

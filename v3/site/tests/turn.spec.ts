@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, movedAfter, settledEnd, speed, kept, smooth, open, turning, still, startsAgain, asleep, ontoLabel, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -37,19 +37,32 @@ test.describe('/ the Earth turns by itself', () => {
     // Let it run for six seconds from its start, then read the whole record.
     await expect.poll(async () => (await now(page)) - start, { timeout: 30000 }).toBeGreaterThan(6000);
     const w = await read(page);
-    const deg = (a: number, b: number): number => angle(at(w.s, start + a)!, at(w.s, start + b)!);
     // The view it opened on is held while the lights come on (a second and a half) and a moment more.
     expect(start - live, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
     expect(start - live).toBeLessThanOrEqual(7000);
-    // It eases in: the first second covers a small part of what a second at speed covers.
+    // It eases in, over three seconds: the first second after the turn first shows covers no
+    // more than that ease gives the draws the machine made in it. Each draw has the time its
+    // frame counted, half a second at the most, at the speed the ease has reached by that frame:
+    // the page's own rule, so this holds on a machine of any speed, with a twentieth to spare.
+    // How far into its ease the turn first showed is taken at its most, from the ground it had
+    // covered by then (`easedBy`).
+    // (Until 20 December 2026 this asked for under four tenths of what a second at speed covers,
+    // the speed read by the clock. A machine that draws every half second takes the ease in six
+    // steps and its first second can hold two whole ones: 0.46 to 0.49 degrees, where 0.48 was
+    // the most allowed, and less than 0.48 if its draws at speed came more than half a second
+    // apart. GitHub's slowest read 0.462 against 0.460, once. Where a machine draws every 0.4
+    // seconds or quicker this asks more of the page than that did: 0.22 to 0.32 degrees.)
+    const held = at(w.s, live)!;
+    const first = w.s.slice(w.s.findIndex((x) => x.t > live && angle(held, x.m) > 0.002)).filter((x, _, all) => x.t <= all[0].t + 1000);
+    const lead = easedBy(angle(held, first[0].m), RATE);
+    const allowed = first.slice(1).reduce((sum, x, i) => sum + (RATE * eased(lead + (x.f - first[0].f) / 1000) * Math.min(500, x.f - first[i].f)) / 1000, 0);
+    expect(angle(first[0].m, first[first.length - 1].m), `degrees in its first second, in ${first.length - 1} draws`).toBeLessThanOrEqual(allowed * 1.05);
     // At speed: one turn in five minutes by the clock, on a machine of any speed (GitHub's draws
     // the globe a few times a second). Read from the draws' own times, so a slow machine's long
     // gaps between draws do not blur it.
     const steps = w.s.filter((x) => x.t > start + 3600 && x.t <= start + 5600);
-    const full = speed(steps);
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
     const gap = gaps[Math.floor(gaps.length / 2)] ?? 0;
-    expect(deg(0, 1000), 'degrees in its first second').toBeLessThan(full * 0.4);
     // (A frame that takes longer than half a second counts for half a second: `kept` allows for it.)
     expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeLessThanOrEqual(1.08);
     expect(kept(steps, RATE), `share of one turn in five minutes kept at speed (a draw every ${gap.toFixed(0)} ms)`).toBeGreaterThanOrEqual(0.9);
@@ -312,26 +325,36 @@ test.describe('/ the Earth turns by itself', () => {
 
   test('over a view with no page the instruction names the nearest city, keeps naming the nearest as the Earth turns, and its button still turns to it', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the same code names the city on both');
-    test.setTimeout(120000);
+    test.setTimeout(300000);
     await open(page, { view: PACIFIC, turn: 12 });
     const earth = page.locator('[data-earth]');
     const nearest = page.locator('[data-earth-nearest]');
     await expect(earth).toHaveClass(/is-empty/, { timeout: 15000 });
     await turning(page);
+    // Two different names within one whole turn of the Earth, which passes every name there is.
+    // The wait is counted in degrees turned and not in seconds: the page never counts more than
+    // half a second for one frame, so a machine that draws a frame every second and a half turns
+    // the Earth at a third of this speed. On one such, the forty seconds this used to have (a turn
+    // and a third at this speed) were over before the second name came (20 December 2026).
     const names = new Set<string>();
+    const from = await now(page);
+    let turned = 0;
     await expect
       .poll(
         async () => {
           const [empty, name] = await earth.evaluate((el) => [el.classList.contains('is-empty'), el.querySelector('[data-earth-nearest]')?.textContent ?? '']);
           if (empty && name) names.add(name as string);
-          return names.size;
+          if (names.size < 2) turned = await turnedThrough(page, from);
+          return names.size >= 2 || turned >= 360;
         },
-        { message: 'different cities named as the Earth turned', timeout: 40000, intervals: [300] },
+        { message: 'two cities named, or one whole turn made', timeout: 200000, intervals: [300] },
       )
-      .toBeGreaterThanOrEqual(2);
+      .toBe(true);
+    expect(names.size, `different cities named in ${turned.toFixed(0)} degrees of turn`).toBeGreaterThanOrEqual(2);
     // With the pointer on the button the Earth holds still, so the name pressed is the name read.
-    await expect(earth).toHaveClass(/is-empty/, { timeout: 30000 });
-    await nearest.hover();
+    // (The button is the turn's to take away: at this speed a city comes into view every few
+    // seconds, and a mouse sent once to where the button stood can arrive after it has gone.)
+    await ontoNearest(page);
     await still(page, 1500, 'with the pointer on the nearest-city button');
     const name = ((await nearest.textContent()) ?? '').trim();
     expect(name.length).toBeGreaterThan(1);
@@ -339,6 +362,110 @@ test.describe('/ the Earth turns by itself', () => {
     await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
     await expect(page.locator('[data-earth-tag-name]')).toHaveText(name);
     await expect(earth).not.toHaveClass(/is-empty/);
+  });
+
+  // The three lines run only to a city that is clear of the words, and the words' box is as wide
+  // as its longest line: on a window a mouse has, under about 1,900 px wide, that is the
+  // instruction. The box was read again each time the instruction changed, and the sentence for a
+  // view with no page is the shorter one. A lone city beside the words, between where the two
+  // sentences end, was within the lines' reach with the short sentence up and outside it with the
+  // usual one, so each frame undid the one before: the instruction, the label and the three lines
+  // changed places on every frame, for the eight seconds the turn takes to carry a city past at
+  // one turn in five minutes, and without end on an Earth at rest. Under a mouse lying where the
+  // city's name came up it had no end either: the name came and went under the mouse, which held
+  // the Earth each time. GitHub's machine met that once, in the test above (18 December 2026).
+  // The box is now read with the usual instruction up, and not because the instruction changed.
+  test('a lone city that comes in beside the words takes the lines once: the instruction and the label do not change places from frame to frame, as the Earth turns it past or with the Earth at rest beside it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'on a phone the words are as wide with either instruction');
+    test.setTimeout(150000);
+    // South of New Zealand, turning west at two degrees a second: the next city with a page is in
+    // Australia, and it comes in low on the left, level with the words.
+    const FROM = { lat: -58, lon: 152 };
+    type Look = { t: number; none: boolean; name: string; x: number; y: number };
+    /** The right edge of the words' box and the top of its first line, as they stand. */
+    const box = (p: Page): Promise<{ right: number; top: number }> =>
+      p.evaluate(() => ({ right: document.querySelector('[data-earth-find]')!.getBoundingClientRect().right, top: document.querySelector('[data-earth-line]')!.getBoundingClientRect().top }));
+    /** Has the page keep, from now on and with its own time, each frame's instruction (`none`: the
+        one for a view with no page), the city on the label and where the lines end. The page writes
+        the lines' path in every frame it runs, so the record has every frame, and no look from
+        outside has to come in time. */
+    const noted = (p: Page): Promise<void> =>
+      p.evaluate(() => {
+        const host = document.querySelector('[data-earth]')!;
+        const path = document.querySelector<SVGPathElement>('[data-tie="official"]')!;
+        const tag = document.querySelector('[data-earth-tag]')!;
+        const log: Look[] = ((window as unknown as { ochSaid: Look[] }).ochSaid = []);
+        new MutationObserver(() => {
+          const q = path.getAttribute('d') ? path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()!) : undefined;
+          log.push({ t: performance.now(), none: host.classList.contains('is-empty'), name: tag.classList.contains('is-on') ? (tag.querySelector('[data-earth-tag-name]')!.textContent ?? '') : '', x: q?.x ?? NaN, y: q?.y ?? NaN });
+          if (log.length > 20000) log.splice(0, 5000);
+        }).observe(host, { attributes: true, attributeFilter: ['class', 'd'], subtree: true });
+      });
+    const said = (p: Page): Promise<Look[]> => p.evaluate(() => (window as unknown as { ochSaid: Look[] }).ochSaid);
+    /** How many times the instruction changed over a run of frames. */
+    const changes = (log: Look[], from: boolean): number => log.reduce((n, x, i) => n + (x.none !== (i ? log[i - 1].none : from) ? 1 : 0), 0);
+
+    await open(page, { view: FROM, turn: 2 });
+    const earth = page.locator('[data-earth]');
+    await expect(earth).toHaveClass(/is-empty/, { timeout: 15000 });
+    const short = await box(page);
+    await noted(page);
+    // The turn brings the city in, past the words, and the lines and the label come to it.
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 60000 });
+    const usual = await box(page);
+    // Three seconds more, in which it used to be changing still.
+    const seen = await now(page);
+    await expect.poll(() => now(page), { timeout: 30000 }).toBeGreaterThan(seen + 3000);
+    const log = await said(page);
+    const a = log.find((x) => x.name)!;
+    const name = a.name;
+    // Up to the last frame in which that city had the label, or three seconds after the first:
+    // one change, to the usual instruction. (After it the turn brings other cities, and other oceans.)
+    const until = Math.min(a.t + 3000, log.filter((x) => x.name === name).pop()!.t);
+    const first = log.filter((x) => x.t <= until);
+    expect(changes(first, true), `changes of the instruction as ${name} came in beside the words, in ${(until - first[0].t).toFixed(0)} ms and ${first.length} frames`).toBe(1);
+    expect(first[first.length - 1].none).toBe(false);
+    // The test has its case. The two instructions end in different places in this window; the
+    // city is level with the words, so it is the words' right edge that keeps the lines from it;
+    // it got the lines only once clear of the words as they stand with the usual instruction; and
+    // the turn had carried it there from the left of where the short one ends.
+    expect(usual.right - short.right, 'pixels the usual instruction is longer than the one for a view with no page').toBeGreaterThan(100);
+    expect(a.y - 13, 'the city’s height in the window, against the words’ top less the room the lines keep').toBeGreaterThan(usual.top - 46);
+    expect(a.x, 'where the city stood when the lines came to it, against the words’ right edge and the room the lines keep').toBeGreaterThan(usual.right + 29);
+    // The same city a few frames on, still with the label: how far a degree of the turn carries it.
+    const kept = log.slice(log.indexOf(a));
+    const b = kept[Math.max(0, kept.findIndex((x) => x.name !== name)) - 1] ?? kept[kept.length - 1];
+    const w = await read(page);
+    const turned = (from: number, to: number): number => angle(at(w.s, from)!, at(w.s, to)!);
+    expect(b.x - a.x, `pixels the turn carried ${name} to the right while it had the lines`).toBeGreaterThan(20);
+    const perDegree = (b.x - a.x) / turned(a.t, b.t);
+    expect(perDegree, 'pixels the city moves to the right for a degree of the turn').toBeGreaterThan(5);
+    const began = w.s[0].t;
+    expect(a.x - perDegree * turned(began, a.t), 'where the city stood when the test began, by the turn since').toBeLessThan(short.right + 30);
+
+    // The same city on an Earth at rest, half way between where the two instructions end: the
+    // instruction names it and stays, the page goes to rest, and its name turns the Earth to it.
+    const lon = FROM.lon - turned(began, a.t) + (usual.right - short.right) / 2 / perDegree;
+    const rest = await page.context().newPage();
+    await open(rest, { view: { lat: FROM.lat, lon }, turn: 0 });
+    const there = rest.locator('[data-earth]');
+    await expect(there).toHaveClass(/is-empty/, { timeout: 15000 });
+    await expect(rest.locator('[data-earth-nearest]'), 'the city beside the words is the nearest one').toHaveText(name);
+    await noted(rest);
+    await rest.waitForTimeout(2000);
+    expect(changes(await said(rest), true), `changes of the instruction in two seconds with ${name} beside the words and the Earth at rest`).toBe(0);
+    // A change of window reads the words' box again, and reads it as it stands with the usual
+    // instruction, though the other one is up: the city is no nearer the lines for it.
+    const size = rest.viewportSize()!;
+    await rest.setViewportSize({ width: size.width + 1, height: size.height });
+    await rest.waitForTimeout(1000);
+    expect(changes(await said(rest), true), 'changes of the instruction after the window was made a pixel wider').toBe(0);
+    await asleep(rest);
+    await expect(there).toHaveClass(/is-empty/);
+    await rest.locator('[data-earth-nearest]').click();
+    await expect(rest.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await expect(rest.locator('[data-earth-tag-name]')).toHaveText(name);
+    await rest.close();
   });
 
   // The visitor's own stop is the first step of the dial, Still: tests/dial.spec.ts.
@@ -1041,6 +1168,84 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await still(page, 2500, 'with the mouse moved onto the label');
   });
 
+  // The label ends in a short line that lengthens under a mouse (`.go`, in global.css), so a
+  // label is some fifteen pixels wider with a mouse on it than without. Its place beside its city
+  // was looked at again on every frame, with the width it had then: a label with less room than
+  // that left to the window's edge no longer fitted once a mouse lay on it, took another place
+  // beside its city and left the mouse lying on the Earth, with nothing under it to press. The
+  // turn brings each label to such a place as it carries its city off to the right. On GitHub's
+  // machine the test above met one, once (20 December 2026): "the mouse lies on the label as the
+  // Earth is let go" was false, and the Earth turned.
+  // Seattle is alone in this view, with the Pacific to its left, and its label stands to its
+  // right. The view is turned on, a page load at a time and with the Earth at rest, until the
+  // label has a few pixels of room left: fewer than it grows by. Nothing here is timed.
+  test('a mouse that comes to a label at the window’s edge finds it still there: the label is wider under a mouse and keeps its place all the same, and a press there opens its city', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a label lengthens under a mouse');
+    test.setTimeout(180000);
+    const tag = page.locator('[data-earth-tag]');
+    const seat = (): Promise<{ href: string | null; on: boolean; left: number; right: number; top: number; bottom: number; room: number }> =>
+      tag.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { href: el.getAttribute('href'), on: el.classList.contains('is-on'), left: r.left, right: r.right, top: r.top, bottom: r.bottom, room: innerWidth - 8 - r.right };
+      });
+    let lon = -146;
+    // Each script set before the page's own runs in turn, so the last view given is the one it opens on.
+    const rest = async (): Promise<Awaited<ReturnType<typeof seat>> & { city: number }> => {
+      await page.addInitScript((view) => void ((window as unknown as { ochView: unknown }).ochView = view), { lat: 20, lon });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(tag).toHaveClass(/is-on/, { timeout: 30000 });
+      await asleep(page);
+      return { ...(await seat()), city: (await end(page))[0] };
+    };
+    await watch(page, { turn: 0 });
+    let was = await rest();
+    // How far a degree of the view takes the label is found from the first two looks, not assumed.
+    let per = 0;
+    for (let n = 0; n < 6 && !(was.room >= 2 && was.room <= 8); n++) {
+      const from = { lon, room: was.room };
+      lon -= per ? (was.room - 5) / per : 1;
+      was = await rest();
+      per = (from.room - was.room) / (from.lon - lon);
+    }
+    expect(was.left, 'the test has its case: the label stands to the right of its city').toBeGreaterThan(was.city);
+    expect(was.room, 'the test has its case: pixels between the label and the last place it fits').toBeGreaterThanOrEqual(2);
+    expect(was.room, 'the test has its case: pixels between the label and the last place it fits').toBeLessThanOrEqual(8);
+    // The mouse comes to the label's middle by a move of its own, the first the page hears from it.
+    const [mx, my] = [Math.round((was.left + was.right) / 2), Math.round((was.top + was.bottom) / 2)];
+    await page.mouse.move(mx - 8, my);
+    await page.mouse.move(mx, my);
+    // The mark takes 0.55 s to lengthen. Then one more move on the label, so that the page looks
+    // at the label again whatever it was doing, and time for it to have looked.
+    await page.waitForTimeout(1200);
+    await page.mouse.move(mx + 5, my);
+    await page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+          const [from, had] = [performance.now(), w.frames];
+          const look = (): void => {
+            if (performance.now() - from > 600 && (w.frames - had >= 3 || performance.now() - from > 2500)) done();
+            else setTimeout(look, 50);
+          };
+          look();
+        }),
+    );
+    const is = await seat();
+    const grew = is.right - is.left - (was.right - was.left);
+    expect.soft(await page.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-earth-tag]')), [mx + 5, my]), 'the mouse still lies on the label').toBe(true);
+    expect.soft(is.on, 'the label is shown').toBe(true);
+    expect.soft(is.href, 'the label is still the same city’s').toBe(was.href);
+    expect.soft(grew, 'the test has its case: the label is wider under the mouse by more than the room it had').toBeGreaterThan(was.room + 2);
+    // It keeps its place beside its city, and moves over only as far as keeps it whole in the window.
+    expect.soft(is.room, 'pixels between the label under the mouse and the last place it fits').toBeGreaterThanOrEqual(-0.5);
+    expect.soft(Math.abs(is.top - was.top), 'pixels the label moved up or down').toBeLessThan(1);
+    expect.soft(was.left - is.left, 'pixels the label moved over to the left').toBeGreaterThanOrEqual(0);
+    expect.soft(was.left - is.left, 'pixels the label moved over to the left').toBeLessThanOrEqual(grew + 0.5);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForURL(`**${was.href}`, { timeout: 15000 });
+  });
+
   // The shell fetches a link's page ahead when a mouse moves on it. The first move a page hears
   // from a mouse left lying on a link since before the page opened is a hand's tremble, a pixel:
   // the mouse has not come to the link, and the link's page was fetched all the same.
@@ -1247,5 +1452,84 @@ test.describe('/ the resting mouse when things go wrong', () => {
     await page.mouse.down();
     await page.mouse.up();
     await page.waitForURL('**/new-york/', { timeout: 15000 });
+  });
+});
+
+// The break pass on the lone city beside the words (a thread that built none of it, 20 December
+// 2026). The three lines start at the ends of the key's samples, and the page reads where those
+// are (`measure` in scripts/front.ts). It read them on a change of window, when the fonts came
+// and when a letter was typed, and, until the fix for the lone city, each time the instruction
+// changed. But the words can move with no change of window at all. The dial has a line of its own
+// under the instruction, and it is in the page only for a visitor who has not asked for less
+// motion: asked for or taken back while the page is open, that line goes or comes and the key of
+// voices moves by its height. And the instruction for the arrow keys, which comes up with the
+// keyboard's focus on the globe, takes two lines where the usual one takes one, in a window
+// under about 600 px wide and on a phone with a keyboard. Either way the lines went on starting
+// where the samples had been, a line's height (19.5 px) above or below them. That is older than
+// the lone city's fix: as v3 stood the next change of instruction put it right, by reading the
+// words again. With the fix the instruction's change reads only which lamps are out, so nothing
+// put it right until the window changed. The words are now read again whenever their box changes
+// height. Each of these failed before that, on both profiles.
+test.describe('/ the three lines when the words move with no change of window', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  /** How far the three lines start from the ends of the key's samples, in pixels: the worst of the
+      three. Infinity while there are no lines. */
+  const apart = (page: Page): Promise<number> =>
+    page.evaluate(() => {
+      const host = document.querySelector('[data-earth]')!.getBoundingClientRect();
+      return Math.max(
+        ...['official', 'news', 'search'].map((v) => {
+          const s = document.querySelector(`[data-earth-line="${v}"] .earth__swatch`)!.getBoundingClientRect();
+          const m = /^M([-\d.]+) ([-\d.]+)/.exec(document.querySelector(`[data-tie="${v}"]`)!.getAttribute('d') ?? '');
+          return m ? Math.hypot(Number(m[1]) - (s.right - host.left), Number(m[2]) - ((s.top + s.bottom) / 2 - host.top)) : Infinity;
+        }),
+      );
+    });
+  /** The top of the key's first line, and how tall the instruction and the dial are together. */
+  const stand = (page: Page): Promise<{ key: number; hint: number }> =>
+    page.evaluate(() => ({ key: document.querySelector('[data-earth-line]')!.getBoundingClientRect().top, hint: document.querySelector('[data-earth-hint]')!.getBoundingClientRect().height }));
+  const joined = (page: Page, when: string): Promise<void> => expect.poll(() => apart(page), { message: `pixels between the lines’ starts and the ends of the key’s samples, ${when}`, timeout: 20000 }).toBeLessThan(1);
+
+  test('reduced motion asked for while the page is open takes the dial’s line away and the key of voices moves: the three lines still start at the ends of the key’s samples, and again when it is taken back', async ({ page }) => {
+    test.setTimeout(90000);
+    // Held still, so the lines stay on the city they opened on.
+    await open(page, { turn: 0 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await joined(page, 'as the page opens');
+    const was = await stand(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('[data-earth-dial]')).toBeHidden();
+    const less = await stand(page);
+    // The test has its case: the key of voices has moved down by the line the dial had.
+    expect(less.key - was.key, 'pixels the key of voices moved down when the dial’s line went').toBeGreaterThan(10);
+    await joined(page, 'with reduced motion asked for');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('[data-earth-dial]')).toBeVisible();
+    expect((await stand(page)).key - was.key, 'pixels the key of voices stands from where it opened, with the dial back').toBeCloseTo(0, 0);
+    await joined(page, 'with reduced motion taken back');
+  });
+
+  test('the keyboard’s focus on the globe in a narrow window brings the arrow keys’ instruction, which takes a line more, and the key of voices moves up: the three lines still start at the ends of the key’s samples, and again when the focus leaves', async ({ page }, info) => {
+    test.setTimeout(90000);
+    // A desktop's window made narrow, with a mouse; the phone project is a phone with a keyboard.
+    if (info.project.name === 'desktop') await page.setViewportSize({ width: 520, height: 700 });
+    await open(page, { turn: 0 });
+    await expect(page.locator('[data-earth-tag]')).toHaveClass(/is-on/, { timeout: 15000 });
+    await joined(page, 'as the page opens');
+    const was = await stand(page);
+    // The Tab key brings focus to the globe from the control before it, as a keyboard does.
+    await page.locator('[data-earth-dial] [aria-checked="true"]').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.earth__globe')).toBeFocused();
+    const keys = await stand(page);
+    // The test has its case: the instruction is a line taller and the key of voices a line higher.
+    expect(keys.hint - was.hint, 'pixels taller the instruction is with the keyboard on the globe').toBeGreaterThan(10);
+    expect(was.key - keys.key, 'pixels the key of voices moved up').toBeGreaterThan(10);
+    await joined(page, 'with the keyboard’s focus on the globe');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.earth__globe')).not.toBeFocused();
+    expect((await stand(page)).key - was.key, 'pixels the key of voices stands from where it opened, with the focus gone').toBeCloseTo(0, 0);
+    await joined(page, 'with the focus gone from the globe');
   });
 });
