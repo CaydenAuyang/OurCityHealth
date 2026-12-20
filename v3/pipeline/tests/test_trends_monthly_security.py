@@ -134,6 +134,119 @@ def test_the_range_and_the_staging_point_on_the_search_branch_are_still_taken_in
     assert job.issue_titles() == []
 
 
+# -- code the data branch has since changed ------------------------------------------------------
+GUARD = "v3/pipeline/src/guard.py"
+
+
+def _a_fix_lands_on_the_data_branch(job: Job) -> tuple[str, Path]:
+    """The job has its pull request open; then the data branch gets a file of code (a fix) and
+    the Mac takes it in. Returns the search branch's commit from before the fix, and a clone
+    in which somebody with push access builds branches."""
+    job.open_pr()
+    before = job.at_origin(job.branch)
+    fix = job.tmp / "fix"
+    job.git("clone", "-q", "-b", job.base, str(job.origin), str(fix), cwd=job.tmp)
+    (fix / GUARD).parent.mkdir(parents=True, exist_ok=True)
+    (fix / GUARD).write_text("CHECKED = True\n")
+    job.git("add", "-A", cwd=fix)
+    job.git("commit", "-q", "-m", "a fix to the job", cwd=fix)
+    job.git("push", "-q", "origin", job.base, cwd=fix)
+    job.run()
+    assert (job.wt / GUARD).exists(), "the Mac did not take the data branch's fix in"
+    assert job.at_origin(job.branch) == job.git("rev-parse", job.branch)
+    other = job.tmp / "other"
+    job.git("clone", "-q", "-b", job.branch, str(job.origin), str(other), cwd=job.tmp)
+    return before, other
+
+
+def _commit(job: Job, where: Path, message: str, when: str) -> None:
+    done = subprocess.run(
+        ["git", "commit", "-q", "--allow-empty", "-m", message],
+        cwd=where,
+        env={**job.env, "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when},
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
+
+
+def test_code_the_data_branch_fixed_is_not_put_back_through_the_search_branch(job):
+    """GitHub's branch was tested against the commit it shares with the data branch, and then
+    merged, which git does against the commit it shares with the Mac's branch. Those are not
+    the same commit once the Mac's branch holds a commit somebody else made: a branch whose
+    files read as an older data branch plus data then merges as "this file went back".
+    Nothing but lines the data branch once held can come back, and it takes two pushes with a
+    run between them, but a fix to the job is undone that way. The Mac's files of code stay
+    the data branch's."""
+    before, other = _a_fix_lands_on_the_data_branch(job)
+    # first push: a merge that brings in a side commit and changes no file at all
+    job.git("checkout", "-q", "-b", "side", before, cwd=other)
+    (other / GUARD).parent.mkdir(parents=True, exist_ok=True)
+    (other / GUARD).write_text("CHECKED = True\n")
+    job.git("add", "-A", cwd=other)
+    _commit(job, other, "the same file, from the side", "2027-01-08T10:00:00Z")
+    job.git("checkout", "-q", job.branch, cwd=other)
+    job.git("merge", "-q", "--no-ff", "--no-edit", "side", cwd=other)
+    job.git("push", "-q", "origin", job.branch, cwd=other)
+    job.run()
+    assert job.issue_titles() == [], "a merge that changes no file is data"
+    held = job.git("rev-parse", job.branch)
+    # second push: the side commit's child, without the fix. Against the data branch's
+    # commit it shares (the one before the fix) it changes nothing but data.
+    job.git("checkout", "-q", "side", cwd=other)
+    job.git("rm", "-q", GUARD, cwd=other)
+    _commit(job, other, "Search: Trends round", "2027-01-08T12:00:00Z")
+    job.git("push", "-q", "-f", "origin", f"side:{job.branch}", cwd=other)
+    job.due(3)
+    job.round(2, 0)
+    job.run()
+    assert (job.wt / GUARD).exists(), "the fix is gone from the Mac's worktree"
+    assert job.git("rev-parse", job.branch) == held, "the Mac's branch moved"
+    assert (job.ctl / "counter").read_text() == "0", "a round ran"
+    assert job.issue_titles() == [NOT_DATA]
+    assert GUARD in job.gh()["issues"][0]["body"]
+
+
+@pytest.mark.parametrize("newer", ["with the fix", "without it"])
+def test_what_a_merge_left_on_the_mac_is_compared_with_the_data_branch(job, newer):
+    """The same, built so that the two branches share two commits, one with the fix and one
+    without. git names one of them when asked what a branch changes, and merges against
+    both. Whichever it names, what the merge leaves on the Mac is compared with what was
+    there, and anything but data puts the branch back."""
+    before, other = _a_fix_lands_on_the_data_branch(job)
+    early, late = "2027-01-08T10:00:00Z", "2027-01-08T11:00:00Z"
+    job.git("checkout", "-q", "-b", "with", before, cwd=other)
+    (other / GUARD).parent.mkdir(parents=True, exist_ok=True)
+    (other / GUARD).write_text("CHECKED = True\n")
+    job.git("add", "-A", cwd=other)
+    _commit(job, other, "the same file, from the side", late if newer == "with the fix" else early)
+    job.git("checkout", "-q", "-b", "without", before, cwd=other)
+    _commit(job, other, "nothing, from the side", early if newer == "with the fix" else late)
+    job.git("checkout", "-q", job.branch, cwd=other)
+    job.git("merge", "-q", "--no-ff", "--no-edit", "with", cwd=other)
+    job.git("merge", "-q", "--no-ff", "--no-edit", "without", cwd=other)
+    job.git("push", "-q", "origin", job.branch, cwd=other)
+    job.run()
+    assert job.issue_titles() == []
+    held = job.git("rev-parse", job.branch)
+    # second push: a merge of the two side commits, without the fix
+    job.git("checkout", "-q", "with", cwd=other)
+    job.git("merge", "-q", "--no-ff", "--no-commit", "without", cwd=other)
+    job.git("rm", "-q", "-f", GUARD, cwd=other)
+    _commit(job, other, "Search: Trends round", "2027-01-08T12:00:00Z")
+    assert (
+        len(job.git("merge-base", "--all", "HEAD", f"origin/{job.branch}", cwd=other).split()) == 2
+    )
+    job.git("push", "-q", "-f", "origin", f"with:{job.branch}", cwd=other)
+    job.due(3)
+    job.round(2, 0)
+    job.run()
+    assert (job.wt / GUARD).exists(), "the fix is gone from the Mac's worktree"
+    assert job.git("rev-parse", job.branch) == held, "the Mac's branch moved"
+    assert (job.ctl / "counter").read_text() == "0", "a round ran"
+    assert job.issue_titles() == [NOT_DATA]
+
+
 # -- what reaches the browser ---------------------------------------------------------------------
 def _round_folder(tmp_path: Path) -> tuple[Path, Path]:
     """run_round.sh in a pipeline folder of its own, with an Ego Lite that only writes down the
