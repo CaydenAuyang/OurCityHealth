@@ -131,6 +131,10 @@ test.describe('/ the speed dial', () => {
 
   test('the arrow keys go from step to step and stop at the ends, Home and End go to the ends, and Space and Enter choose the step in focus', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
+    // Eleven keys and up to four looks after each, and the keys take the Earth to Fast, where a
+    // slow machine can take a second to answer one look: on GitHub's, once, the usual half minute
+    // ran out at the last look (20 December 2026). Nothing here is timed, so the test has two minutes.
+    test.setTimeout(120000);
     await open(page);
     await step(page, 'slow').focus();
     const after = async (key: string, s: Step): Promise<void> => {
@@ -188,30 +192,51 @@ test.describe('/ the speed dial', () => {
 
   test('between Slow and Fast the Earth takes about a second to change its speed and never stops: a key on the dial is not a key anywhere else', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the keyboard path is a desktop’s');
-    test.setTimeout(120000);
+    test.setTimeout(240000);
+    // The change takes a second, so it can only be read on a machine that draws several times in
+    // that second, and at Fast every light is a line, which is the most this page asks a machine to
+    // draw. GitHub's slowest machines drew three times in the 2.8 seconds around the first change,
+    // in two runs of six (20 December 2026), with another test at Fast beside this one. So the
+    // window is a small one for a mouse (half the picture to draw, the same speeds and the same
+    // second), and the two changes are made up to four times. Every time, every draw there was
+    // must have moved the Earth on, and by no jump. The speeds are read from the first time the
+    // machine drew enough to read them by: more than three draws around each change, the second
+    // of the change seen from its first third to its last, and two draws or more in the stretch
+    // after it.
+    await page.setViewportSize({ width: 880, height: 560 });
     await open(page);
     await turning(page);
     // Up to its own speed first.
     await page.waitForTimeout(3500);
-    await gear(page, 'fast');
-    const up = await cameTo(page, 'fast');
-    await until(page, up + 2600);
-    await gear(page, 'slow');
-    const down = await cameTo(page, 'slow');
-    await until(page, down + 2600);
-    const w = await read(page);
+    const seen = (w: Watch, t: number): boolean => {
+      const sec = between(w, t, t + 1000);
+      return between(w, t - 400, t + 2400).length > 3 && sec.length > 1 && sec[0].t < t + 350 && sec[sec.length - 1].t > t + 650 && between(w, t + 1300, t + 2500).length > 1;
+    };
+    let [up, down] = [0, 0];
+    let w = await read(page);
+    for (let go = 0; go < 4; go++) {
+      await gear(page, 'fast');
+      up = await cameTo(page, 'fast');
+      await until(page, up + 2600);
+      await gear(page, 'slow');
+      down = await cameTo(page, 'slow');
+      await until(page, down + 2600);
+      w = await read(page);
+      // Never stopped: every draw from just before the change to well after it moved the Earth on.
+      for (const [name, t] of [['Slow to Fast', up], ['Fast to Slow', down]] as const) {
+        const run = between(w, t - 400, t + 2400);
+        for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeGreaterThan(0);
+        // And no draw jumped: none by more than Fast allows for its share of the time.
+        for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeLessThanOrEqual(((FAST * Math.min(500, run[i].t - run[i - 1].t + 30)) / 1000) * 1.1);
+      }
+      if (seen(w, up) && seen(w, down)) break;
+    }
+    for (const [name, t] of [['Slow to Fast', up], ['Fast to Slow', down]] as const)
+      expect(seen(w, t), `${name}: the machine drew enough around the change to read it by, in one of four goes (${between(w, t - 400, t + 2400).length} draws the last time)`).toBe(true);
     const mean = (a: number, b: number): number => {
       const s = between(w, a, b);
       return s.length > 1 ? angle(s[0].m, s[s.length - 1].m) / ((s[s.length - 1].t - s[0].t) / 1000) : NaN;
     };
-    // Never stopped: every draw from just before the change to well after it moved the Earth on.
-    for (const [name, t] of [['Slow to Fast', up], ['Fast to Slow', down]] as const) {
-      const run = between(w, t - 400, t + 2400);
-      expect(run.length, `${name}: draws around the change`).toBeGreaterThan(3);
-      for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeGreaterThan(0);
-      // And no draw jumped: none by more than Fast allows for its share of the time.
-      for (let i = 1; i < run.length; i++) expect(angle(run[i - 1].m, run[i].m), `${name}: degrees between two draws`).toBeLessThanOrEqual(((FAST * Math.min(500, run[i].t - run[i - 1].t + 30)) / 1000) * 1.1);
-    }
     // Eased: over the second of the change the Earth goes at neither speed but between them, and after it at the new one.
     expect(mean(up, up + 1000), 'degrees a second over the second after Fast was chosen').toBeGreaterThan(RATE * 1.6);
     expect(mean(up, up + 1000), 'degrees a second over the second after Fast was chosen').toBeLessThan(FAST * 0.82);
@@ -293,11 +318,30 @@ test.describe('/ the speed dial', () => {
     // A key that is not the dial's: focus leaves the dial first, to nothing in particular.
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await page.keyboard.press('x');
-    const pressed = await now(page);
-    await page.waitForTimeout(300);
-    await still(page, 3500, 'after a key at Fast');
-    await expect.poll(() => movedAfter(page, pressed), { timeout: 20000 }).not.toBeNull();
-    const after = (await movedAfter(page, pressed))!;
+    // The six seconds run from the key, by the page's own note of it. Asked of the page after the
+    // key, the time comes late on a machine at Fast that is slow to answer, and the wait comes out
+    // short by as much: 5.14 s on GitHub's, once, against a least of 5.3 (20 December 2026).
+    const pressed = (await read(page)).key;
+    expect(pressed, 'the page heard the key').toBeGreaterThan(t);
+    // Stopped at once. The first draw after the key may still show the frame that was in hand when
+    // the key came (the page draws only what has changed by a thousandth of a degree, so a smaller
+    // step waits for the next draw): on a machine that draws about once a second at Fast that draw
+    // can come later than any fixed wait. So nothing is waited out: from the first draw after the
+    // key no draw may move the Earth at all, and that first one by no more than a frame's turn.
+    await until(page, pressed + 3800);
+    const from = async (): Promise<{ last?: Sample; held: Sample[] }> => {
+      const s = (await read(page)).s;
+      return { last: s.filter((x) => x.t <= pressed).pop(), held: s.filter((x) => x.t > pressed) };
+    };
+    const { last, held } = await from();
+    const rest = held[0] ?? last;
+    expect(rest, 'a draw to go by').toBeTruthy();
+    if (last && held[0]) expect(angle(last.m, held[0].m), 'degrees between the last draw before the key and the first after it').toBeLessThanOrEqual(FAST * 0.5 * 1.1);
+    for (const x of held.filter((x) => x.t <= pressed + 3800)) expect(angle(rest!.m, x.m), 'after a key at Fast: degrees turned after the first draw that followed the key').toBe(0);
+    // And it comes back about six seconds after the key, timed from the key to the first draw that moves it again.
+    const again = async (): Promise<number | null> => (await from()).held.find((x) => angle(rest!.m, x.m) > 0.002)?.t ?? null;
+    await expect.poll(again, { message: 'the turn comes back', timeout: 20000 }).not.toBeNull();
+    const after = (await again())! - pressed;
     expect(after, 'milliseconds before it moved again').toBeGreaterThanOrEqual(5300);
     expect(after, 'milliseconds before it moved again').toBeLessThanOrEqual(9500);
     expect(await chosen(page)).toBe('fast');

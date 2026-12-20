@@ -1003,7 +1003,13 @@ const begin = (): void => {
     let label: number[] | undefined;
     if (end && tie) {
       // The label keeps the place it took beside its city, unless that would take it out of the window or onto the lines.
-      if (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x))) seatTag(tie);
+      // And it keeps it while a mouse lies on it by its own move and nothing is moving the view:
+      // the label is wider with a mouse on it (its mark lengthens, `.go` in global.css), so one
+      // with less room than that left no longer fitted, took another place and left the mouse on
+      // the Earth with nothing under it to press. The mouse holds the turn while it is there, and
+      // below the label moves over just as far as keeps it whole in the window.
+      const lain = onTag && !dragging && !flying && !turning && !velLon && !velLat;
+      if (!lain && (!fits(tagAt(ex.x, ey.x, spot)) || (spot[0] > 0 && spot[1] === 0 && fromRight(ex.x)))) seatTag(tie);
       const b = tagAt(ex.x, ey.x, spot);
       const x = clamp(b[0], 8, Math.max(8, w - (b[2] - b[0]) - 8));
       tag.style.transform = `translate3d(${x.toFixed(1)}px,${b[1].toFixed(1)}px,0)`;

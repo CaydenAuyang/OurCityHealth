@@ -25,6 +25,7 @@ export type Sample = { t: number; f: number; m: number[] };
 /** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
     a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
     pointer move it was sent, at the first since `first` was set to 0, and at the last press and release.
+    `key`: its time at the last key it heard, on the dial or anywhere else.
     `scrolled`: its time when the window first scrolled since `scrolled` was set to 0. */
 /** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
     round the Earth (0 is no line), with its time and its frame's own (`f`, as in `Sample`). `sky`: first light and the stars as last drawn, 0 to 1,
@@ -33,7 +34,7 @@ export type Sample = { t: number; f: number; m: number[] };
     `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
     each time either changes. `lift`: how far open the drop under the mouse was each time the graphics card was
     told (0 is closed, 1 open), with its time. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number };
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; key: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
 
@@ -44,7 +45,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, key: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -57,6 +58,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     addEventListener('scroll', () => (rec.scrolled ||= performance.now()), { capture: true });
     addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
     addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
+    addEventListener('keydown', () => (rec.key = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
     let fresh = false;
     /** The time the browser gave the frame now running. */
