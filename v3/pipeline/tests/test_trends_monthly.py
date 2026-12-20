@@ -153,16 +153,20 @@ elif kind == "pr" and verb == "checks":
     if extra.exists():  # somebody pushes to the branch just after the checks were read
         subprocess.run(["bash", str(extra)], check=True)
         extra.unlink()
+    # As the real one answers when its output is not a terminal: a row per check (name,
+    # state, time, link, with tabs between) and no summary line; 8 while a check is
+    # pending, 1 when one failed, and 1 too when there is none yet.
+    link = "https://github.com/CaydenAuyang/OurCityHealth/actions/runs/7001/job/1"
     if result == "pass":
-        print("All checks were successful")
+        print(f"pipeline\tpass\t9m2s\t{link}\t\nsite\tpass\t11m40s\t{link}\t")
     elif result == "pending":
-        print("Some checks are still pending")
+        print(f"pipeline\tpass\t9m2s\t{link}\t\nsite\tpending\t0\t{link}\t")
         sys.exit(8)
     elif result == "fail":
-        print("Some checks were not successful")
+        print(f"pipeline\tpass\t9m2s\t{link}\t\nsite\tfail\t3m1s\t{link}\t")
         sys.exit(1)
     else:
-        print(f"no checks reported on the '{pr['head']}' branch")
+        print(f"no checks reported on the '{pr['head']}' branch", file=sys.stderr)
         sys.exit(1)
 elif kind == "pr" and verb == "merge":
     pr = find(argv[2])
@@ -382,6 +386,8 @@ class Job:
             "PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
             "OCH_TEST_CTL": str(self.ctl),
             "OCH_TEST_ORIGIN": str(self.origin),
+            # the PATH launchd gives the job: here, the stand-ins first
+            "OCH_SEARCH_PATH": f"{bin_}{os.pathsep}{os.environ['PATH']}",
             "GIT_CONFIG_GLOBAL": os.devnull,
             "GIT_CONFIG_SYSTEM": os.devnull,
             "GIT_AUTHOR_NAME": "Seed",
@@ -657,7 +663,9 @@ class Job:
     def _everything(self) -> dict:
         refs = ("for-each-ref", "--format=%(refname) %(objectname)")
         counter = self.ctl / "counter"
-        gh_writes = [c for c in self.gh_calls() if c[:2] not in (["pr", "list"], ["pr", "checks"])]
+        # (`gh auth token` only reads this machine's sign-in: it asks GitHub nothing.)
+        reads = (["pr", "list"], ["pr", "checks"], ["auth", "token"])
+        gh_writes = [c for c in self.gh_calls() if c[:2] not in reads]
         return {
             "origin": self.git("--git-dir", str(self.origin), *refs, "refs/heads"),
             "mac": self.git(*refs, "refs/heads", cwd=self.repo),
@@ -1072,14 +1080,16 @@ def test_a_data_branch_that_moved_under_built_data_is_merged_in_and_built_again(
 
 
 def test_a_data_branch_that_conflicts_in_a_download_opens_one_issue_and_merges_nothing(job):
-    """A conflict outside the files the pipeline writes is not the job's to settle."""
+    """A conflict outside the files the pipeline writes is not the job's to settle. (Rows
+    added to the manifest on both sides are: test_trends_monthly_break.py. Here the data
+    branch changed a line of it that was already there.)"""
     job.due(2)
     job.round(1, 0)
     job.progress(100, 238)
     job.run()
-    with (job.seed / "v3/pipeline/inputs/search/raw/manifest.csv").open("a") as fh:
-        fh.write("other,other/x.csv,ok\n")
-    job.git("commit", "-qam", "another download", cwd=job.seed)
+    manifest = job.seed / "v3/pipeline/inputs/search/raw/manifest.csv"
+    manifest.write_text("job_id,path,status,note\n")
+    job.git("commit", "-qam", "another column", cwd=job.seed)
     job.git("push", "-q", str(job.origin), "v3", cwd=job.seed)
     job.run()
     job.run()
@@ -1560,6 +1570,9 @@ def test_install_takes_the_space_step_from_the_old_loop_and_starts_the_job(mac):
     env = job["EnvironmentVariables"]
     assert env["OCH_SEARCH_REPO"] == str(mac.repo) and env["OCH_SEARCH_WT"] == str(mac.wt)
     assert env["OCH_SEARCH_STATE"] == str(mac.state) and env["HOME"] == str(mac.home)
+    # the PATH the job was checked under, and the Python (3.11 or newer) found on it
+    assert env["PATH"] == mac.env["OCH_SEARCH_PATH"]
+    assert env["OCH_PYTHON"] == shutil.which("python3", path=env["PATH"])
     assert "@" not in mac.plist.read_text(), "a path was left to fill in"
     assert not any(w in mac.plist.read_text().lower() for w in ("token", "password", "secret:"))
     uid = os.getuid()

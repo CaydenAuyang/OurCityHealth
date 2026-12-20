@@ -33,9 +33,13 @@
 #      the pull request and start its checks again, so after the round there is never a
 #      passed check to act on while requests are still due.
 #   6. Opens a GitHub issue labeled `refresh` when the build fails, when the pull request's
-#      checks fail twice on the same commit, when the plan cannot be read, when the Space step
-#      is missing or keeps failing, when pushes keep failing, when a branch holds changes
-#      that are not data, or when the shared downloads are not done by the 12th.
+#      checks fail twice on the same commit or cannot be read for six hours, when the plan
+#      cannot be read or the requests due cannot be counted, when the Space step is missing
+#      or keeps failing, when pushes or commits keep failing, when a day of rounds brings no
+#      download, when a run did not end, when the Python environment cannot be made, when a
+#      branch holds changes that are not data, or when the shared downloads are not done by
+#      the 12th. Issues go through gh: with gh signed out the job can only say so in its log
+#      and in the dry run.
 #
 # Which rule a download enters under (v3/docs/DECISIONS.md, "Search refreshes itself monthly
 # on the Mac"): it is read only once `search stage` has taken it in; from then it counts for
@@ -45,14 +49,18 @@
 # What it merges: only a pull request from this repository's own branch (a fork can open one
 # from a branch of the same name), only at the commit whose checks and files this run read,
 # and only when that commit changes nothing but data, downloads and the plan, and nothing in
-# pulls.yml but the range and the staging point.
+# pulls.yml but the range and the staging point. A download is only ever added: a commit that
+# changes one, takes one away, takes a row out of the manifest or adds a link is not the
+# job's, whatever its path, and waits for a person. So does a file moved into a data folder.
 #
 # Commits are Cayden's (noreply address) and carry no other credit line.
 #
 # Settings (the launchd file sets them): OCH_SEARCH_REPO (the checkout the worktree is made
 # from), OCH_SEARCH_WT (the worktree, default ~/Code/och-search), OCH_SEARCH_STATE (logs and
 # state, default ~/Library/Application Support/och-search), OCH_SEARCH_ROUND (downloads a
-# round, default 40), OCH_SEARCH_DRY_RUN=1 (the same as --dry-run).
+# round, default 40), OCH_SEARCH_LIMIT (the longest a run may take, in seconds, default four
+# hours), OCH_PYTHON (the Python the job's environment is made with, 3.11 or newer; the
+# install writes it), OCH_SEARCH_DRY_RUN=1 (the same as --dry-run).
 set -u
 export PYTHONUTF8=1
 
@@ -77,8 +85,12 @@ export GIT_AUTHOR_NAME="$NAME" GIT_AUTHOR_EMAIL="$EMAIL" GIT_COMMITTER_NAME="$NA
 P="$WT/v3/pipeline"
 RAW="v3/pipeline/inputs/search/raw"
 PULLS_YML="v3/pipeline/config/search/pulls.yml"
-# What the job's own branch may change, and so what it merges by itself.
-DATA_RE='^v3/data/|^v3/pipeline/staged/search/|^v3/pipeline/inputs/search/|^v3/pipeline/config/search/pulls\.yml$'
+# What the job's own branch may change, and so what it merges by itself: the built data, the
+# staged search files, the downloads, the plan and pulls.yml. Not the rest of inputs/search/:
+# trends_geos.json there is the list an area must be in to be pulled at all, and the job
+# never writes it.
+DATA_RE='^v3/data/|^v3/pipeline/staged/search/|^v3/pipeline/inputs/search/raw/|^v3/pipeline/inputs/search/plan\.json$|^v3/pipeline/config/search/pulls\.yml$'
+LOCK="$STATE/lock"
 
 # ------------------------------------------------------------------ 1. the month (UTC)
 read -r MONTH DAY TODAY < <(python3 - <<'PY'
@@ -99,8 +111,20 @@ BR="search/pulls-$MONTH"
 data_branch() { # main once v3 has launched there, v3 until then
   if git cat-file -e origin/main:v3/pipeline/config/release.yml 2>/dev/null; then echo main; else echo v3; fi
 }
-not_data() { # not_data <git diff range>: the files it changes that are not data
-  git diff --name-only "$1" | grep -v -E "$DATA_RE" || true
+not_data() { # not_data <git diff range>: what it changes that is not the job's to change, a line each
+  local lost
+  # --no-renames: git pairs a deleted file with a new one that reads the same and names only
+  # the new one, so a file of code moved into a data folder would show as a data path alone.
+  git diff --name-only --no-renames "$1" | grep -v -E "$DATA_RE" || true
+  # A link (or a submodule) has a data path and points anywhere on the machine that checks
+  # it out.
+  git diff --raw --no-renames "$1" | awk -F'\t' '{ split($1, m, " "); if (m[2] == "120000" || m[2] == "160000") print $2 " (a link, not a file)" }'
+  # A download is written once and a row of the manifest is only ever added. To take a
+  # download out, change the data branch; the job takes that in.
+  git diff --name-status --no-renames "$1" -- "$RAW" \
+    | awk -F'\t' -v m="$RAW/manifest.csv" '$1 != "A" && $2 != m { print $2 " (a download changed or taken away)" }'
+  lost="$(git diff --numstat "$1" -- "$RAW/manifest.csv" | cut -f2)"
+  case "$lost" in ''|0) ;; *) echo "$RAW/manifest.csv (rows changed or taken away)" ;; esac
 }
 pulls_yml_fixed() { # pulls_yml_fixed <ref>: pulls.yml with the two lines the job moves blanked
   git show "$1:$PULLS_YML" 2>/dev/null | sed -E \
@@ -111,19 +135,46 @@ window_at() { # window_at <ref>: the month the plan's range ends in, as committe
   git show "$1:$PULLS_YML" 2>/dev/null \
     | sed -n -E 's/^date_range: "[0-9]{4}-[0-9]{2}-[0-9]{2} ([0-9]{4}-[0-9]{2})-[0-9]{2}"[[:space:]]*$/\1/p' | head -n 1
 }
-own_pr() { # "<number> <head commit>" of the open pull request from this repository's own branch
+own_pr() { # "<number> <head commit>" of the open pull request from this repository's own branch.
+           # Returns gh's own status: not 0 when GitHub could not be asked, which is not "none open".
   # --head goes by the branch's name alone, so a fork's branch of the same name is listed too.
   gh pr list --repo "$GH_REPO" --head "$BR" --base "$BASE" --state open \
     --json number,headRefOid,isCrossRepository,headRepositoryOwner \
     --jq '[.[] | select(.isCrossRepository == false and .headRepositoryOwner.login == "'"$MAINTAINER"'")][0]
           | select(. != null) | "\(.number) \(.headRefOid)"' 2>>"$LOG"
 }
-checks_of() { # checks_of <pr>: pass | running | fail
-  local out rc
+gh_trouble() { # why gh gave no answer, in a few words
+  if gh auth token >/dev/null 2>&1; then echo "gh could not reach GitHub (the network, or a sign-in GitHub no longer takes)"
+  else echo "gh is not signed in on this Mac (gh auth login)"; fi
+}
+checks_of() { # checks_of <pr>: pass | running | fail | unknown
+  # gh ends with 0 when every check passed, with 8 while one is pending, and with 1 both when
+  # a check failed and when it could not ask at all (the network, a sign-in). Only a row
+  # that says a check failed is a failed check. Rows are name, state, time, link, tab between.
+  local out rc tab
+  tab="$(printf '\t')"
   out="$(gh pr checks "$1" --repo "$GH_REPO" 2>&1)"
   rc=$?
-  case "$out" in *"no checks reported"*) rc=8 ;; esac
-  case $rc in 0) echo pass ;; 8) echo running ;; *) echo fail ;; esac
+  case "$out" in *"no checks reported"*) echo running; return ;; esac
+  case $rc in
+    0) echo pass ;;
+    8) echo running ;;
+    *) if printf '%s\n' "$out" | grep -q -E "^[^$tab]*$tab(fail|cancel)($tab|\$)"; then echo fail; else echo unknown; fi ;;
+  esac
+}
+# One run at a time. The lock is a folder that holds one file, pid.<the run's process>.
+lock_pid() { # the process the lock names, when it names one
+  local f
+  for f in "$LOCK"/pid.*; do
+    [ -e "$f" ] || continue
+    case "${f##*.}" in ''|*[!0-9]*) ;; *) echo "${f##*.}"; return 0 ;; esac
+  done
+  return 1
+}
+is_a_run() { # is_a_run <pid>: that process is alive and is a run of this job
+  kill -0 "$1" 2>/dev/null || return 1
+  case "$(ps -p "$1" -o command= 2>/dev/null)" in *monthly-run.sh*) return 0 ;; esac
+  return 1
 }
 auto_merge_main() { # True or False: what config/refresh.yml on the data branch says
   git show "origin/$BASE:v3/pipeline/config/refresh.yml" 2>/dev/null \
@@ -198,7 +249,18 @@ if [ "$DRY" = 1 ]; then
   if [ -x "$SPACE" ]; then space="present"; else space="MISSING: a run downloads nothing and opens an issue (install_monthly.sh puts it there)"; fi
   if [ -x "$EGO" ]; then ego="present"; else ego="MISSING at $EGO"; fi
   echo "Ego Lite: $ego. Space step (tools/trends/local/space.sh): $space."
-  if [ -f "$STATE/backoff_until" ] && [ "$(date -u +%s)" -lt "$(cat "$STATE/backoff_until")" ]; then
+  if [ -d "$LOCK" ]; then
+    if holder="$(lock_pid)" && is_a_run "$holder"; then
+      echo "A run of the job is going on now (process $holder). A run started before it ends does nothing."
+    elif [ -n "${holder:-}" ]; then
+      echo "A run that was killed left its lock. The next run takes it over."
+    elif [ -n "$(find "$LOCK" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+      echo "A lock that names no run and is over six hours old is there. The next run takes it over."
+    else
+      echo "A lock that names no run is there (a run that is just starting, or one that lost power). A run does nothing until it is six hours old."
+    fi
+  fi
+  if [ -f "$STATE/backoff_until" ] && [ "$(date -u +%s)" -lt "$(cat "$STATE/backoff_until")" ] 2>/dev/null; then
     echo "Waiting: the last run backed off (a Google block or a failure) until $(python3 -c 'import datetime as d,sys; print(d.datetime.fromtimestamp(int(sys.argv[1]), d.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))' "$(cat "$STATE/backoff_until")"). A run before then does nothing."
   fi
   if [ -n "$DUE" ]; then
@@ -232,14 +294,17 @@ if [ "$DRY" = 1 ]; then
   fi
   if command -v gh >/dev/null 2>&1; then
     pr="" head=""
-    read -r pr head < <(own_pr)
-    if [ -z "$pr" ]; then
+    if ! found="$(own_pr)"; then
+      echo "Pull request: GitHub could not be asked: $(gh_trouble). A run downloads and pushes all the same, but opens and merges no pull request and can open no issue."
+    elif read -r pr head <<<"$found"; [ -z "$pr" ]; then
       echo "Pull request: none open from $BR. A run opens one when the build changes v3/data (at most one merge a day)."
     else
       state="$(checks_of "$pr")"
       echo "Pull request: #$pr at $(printf '%s' "$head" | cut -c1-8), checks: $state."
       if [ "$head" != "$(git rev-parse -q --verify "$TIP")" ]; then
         echo "  It is not at this Mac's commit. A run would push first and read the checks next time."
+      elif [ "$state" = unknown ]; then
+        echo "  The checks could not be read: $(gh_trouble). A run would merge nothing and read them again next time."
       elif [ "$state" = pass ]; then
         other="$(not_data "origin/$BASE...$head")"
         if [ -n "$other" ]; then echo "  It changes more than data. A run would leave it open."
@@ -263,28 +328,71 @@ mkdir -p "$STATE"
 # The script lives in the worktree it checks branches out in, and bash reads a script as it
 # runs, so it runs from a copy.
 if [ -z "${OCH_SEARCH_COPY:-}" ]; then
-  cp "$0" "$STATE/monthly-run.sh"
-  OCH_SEARCH_COPY=1 exec /bin/bash "$STATE/monthly-run.sh"
+  # A copy that was cut short (a full disk) is never run: bash would run the part of a run
+  # that is there. The copy is made beside the last one and put in its place whole.
+  if cp "$0" "$STATE/monthly-run.sh.$$" 2>/dev/null && cmp -s "$0" "$STATE/monthly-run.sh.$$" \
+     && mv -f "$STATE/monthly-run.sh.$$" "$STATE/monthly-run.sh"; then
+    OCH_SEARCH_COPY=1 exec /bin/bash "$STATE/monthly-run.sh"
+  fi
+  rm -f "$STATE/monthly-run.sh.$$"
+  echo "monthly.sh: could not copy itself to $STATE (a full disk?); nothing was run" >&2
+  exit 1
 fi
+chmod 700 "$STATE" 2>/dev/null   # the log holds what the browser printed
 LOG="$STATE/monthly.log"
 if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 5000000 ]; then mv -f "$LOG" "$LOG.1"; fi
 exec >>"$LOG" 2>&1
 say() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
 
-# One run at a time. A lock older than six hours is from a run that died.
-LOCK="$STATE/lock"
-if ! mkdir "$LOCK" 2>/dev/null; then
-  if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+# One run at a time. The lock names its run, so a run that is still going keeps it however
+# long it takes (the Mac slept mid-round), and the lock of a run that was killed (power, a
+# restart) is taken over at once and not six hours later.
+if mkdir "$LOCK" 2>/dev/null; then
+  : >"$LOCK/pid.$$"
+else
+  if HOLDER="$(lock_pid)"; then
+    if is_a_run "$HOLDER"; then exit 0; fi
+    # One rename, from the dead run's name to this run's: of two runs that try, one gets it.
+    mv "$LOCK/pid.$HOLDER" "$LOCK/pid.$$" 2>/dev/null || exit 0
+    say "took over the lock of a run that ended without freeing it (process $HOLDER)"
+  elif [ -n "$(find "$LOCK" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+    # A lock that names no run (its run could not write the name, or wrote none: an older
+    # version of this script) is a dead run's once it is six hours old.
     say "removing a stale lock"
-    rmdir "$LOCK" && mkdir "$LOCK" || exit 0
+    { rmdir "$LOCK" && mkdir "$LOCK"; } 2>/dev/null || exit 0
+    : >"$LOCK/pid.$$"
   else
     exit 0
   fi
 fi
-trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+WATCH=""
+# shellcheck disable=SC2317  # reached through the trap
+unlock() {
+  [ -n "$WATCH" ] && kill "$WATCH" 2>/dev/null
+  rm -f "$LOCK/pid.$$" 2>/dev/null
+  rmdir "$LOCK" 2>/dev/null
+}
+trap unlock EXIT
+# A run that never ends (Ego Lite does not answer, a push waits on a network that went away
+# without a word) is the end of the job: launchd starts no other while it goes. So a run is
+# given four hours, far more than a round and a build take, and is then stopped; the next
+# run says so in an issue. The clock does not run while the Mac sleeps.
+# (No trap on TERM here: bash runs a trap only once the command it waits on has ended, and
+# that command is the one that hangs. Untrapped, TERM ends the run at once and frees the lock.)
+LIMIT="${OCH_SEARCH_LIMIT:-14400}"
+(
+  trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+  sleep "$LIMIT" &
+  nap=$!
+  wait "$nap" || exit 0
+  date -u +%s >"$STATE/run_stopped"
+  say "this run took over $LIMIT s and is stopped"
+  kill -TERM $$
+) &
+WATCH=$!
 
 now="$(date -u +%s)"
-if [ -f "$STATE/backoff_until" ] && [ "$now" -lt "$(cat "$STATE/backoff_until")" ]; then
+if [ -f "$STATE/backoff_until" ] && [ "$now" -lt "$(cat "$STATE/backoff_until")" ] 2>/dev/null; then
   exit 0
 fi
 # Marks of things said or tried long ago.
@@ -297,6 +405,9 @@ issue() { # issue <title> <body>: open it once; a repeat while it is open adds a
   if [ -n "$(find "$mark" -mmin -1440 2>/dev/null)" ]; then return 0; fi
   # Issues are public: paths are written from the home folder on, not with its name.
   body="${body//$HOME/$home_mark}"
+  # GitHub takes 65,536 characters and refuses the whole issue beyond that.
+  if [ "${#body}" -gt 60000 ]; then body="${body:0:60000}
+    (cut here)"; fi
   n="$(gh issue list --repo "$GH_REPO" --label refresh --state open \
         --search "in:title \"$title\"" --json number,title \
         --jq ".[] | select(.title == \"$title\") | .number" 2>/dev/null | head -n 1)"
@@ -309,22 +420,57 @@ issue() { # issue <title> <body>: open it once; a repeat while it is open adds a
   touch "$mark"   # only once it was said: an issue GitHub did not take is tried again next run
   say "issue: $title"
 }
-log_tail() { tail -n 40 "$1" 2>/dev/null | sed 's/^/    /'; }
+log_tail() { # the last 40 lines of a file, indented, each cut at 300 characters: one line of
+             # a log can be as long as a download's worst cell, and an issue has a limit
+  tail -n 40 "$1" 2>/dev/null | python3 -c '
+import sys
+for raw in sys.stdin.buffer:
+    line = raw.decode("utf-8", "replace").rstrip("\r\n")
+    print("    " + (line if len(line) <= 300 else line[:300] + " (cut)"))'
+}
 backoff() { echo $(( $(date -u +%s) + $1 )) >"$STATE/backoff_until"; say "backing off $1 s"; }
 fail_note() {
   printf '%s\n\n%s\n\n%s\n' "$1" \
     "Search keeps its last figures and hides itself once it is past its expected update." \
     "Open the OurCityHealth project and ask Claude to check the Mac's search job. The log is at \`$LOG\` on the Mac."
 }
-since() { # since <file>: seconds since the moment written in it, or 0 when it is not there
-  if [ -f "$1" ]; then echo $(( $(date -u +%s) - $(cat "$1") )); else echo 0; fi
+since() { # since <file>: seconds since the moment written in it, or 0 when it is not there.
+          # A mark that holds no moment (a full disk leaves it empty) is written again now:
+          # counted from nothing, the six hours an issue waits for would never pass.
+  local t
+  [ -f "$1" ] || { echo 0; return; }
+  t="$(cat "$1" 2>/dev/null)"
+  case "$t" in
+    ''|*[!0-9]*) date -u +%s >"$1"; echo 0 ;;
+    *) echo $(( $(date -u +%s) - t )) ;;
+  esac
 }
+# A run the time limit stopped is said once, by the run after it.
+if [ -f "$STATE/run_stopped" ]; then
+  issue "Monthly refresh: a run of the search job did not end" \
+    "$(fail_note "A run of the search job was still going after $LIMIT seconds and was stopped. Most often Ego Lite did not answer, or a push or a fetch waited on a network that had gone. The job goes on with its next run; downloads the stopped run had made are kept.")" \
+    && rm -f "$STATE/run_stopped"
+fi
 
 # ------------------------------------------------------------------ 2. branch and plan
 if [ ! -d "$WT/.git" ] && [ ! -f "$WT/.git" ]; then
   git -C "$REPO" worktree add --detach "$WT" >/dev/null || { say "cannot make the worktree"; exit 1; }
 fi
 cd "$WT" || exit 1
+# A run that was killed inside a git command leaves git's own lock file behind, and every git
+# command after it fails: nothing is committed and nothing is said. This run holds the job's
+# lock, so no git of the job's is at work, and a lock file older than ten minutes is not
+# anybody's.
+GIT_DIR_WT="$(git rev-parse --absolute-git-dir 2>/dev/null)"
+GIT_DIR_ALL="$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)"
+if [ -n "$GIT_DIR_WT" ] && [ -n "$GIT_DIR_ALL" ]; then
+  { find "$GIT_DIR_WT" -maxdepth 1 \( -name index.lock -o -name HEAD.lock \) -mmin +10 2>/dev/null
+    find "$GIT_DIR_ALL" -maxdepth 1 -name packed-refs.lock -mmin +10 2>/dev/null
+    find "$GIT_DIR_ALL/refs/heads/search" "$GIT_DIR_ALL/refs/remotes/origin" -name '*.lock' -mmin +10 2>/dev/null
+  } | while IFS= read -r f; do
+    rm -f "$f" && say "removed a lock file a killed git left: ${f#"$GIT_DIR_ALL"/}"
+  done
+fi
 
 tidy_raw() { # leave only what a finished download leaves: whole files, each with its row
   local f rel lost manifest="$WT/$RAW/manifest.csv"
@@ -348,6 +494,44 @@ if not data or data.endswith(b"\n"):
 open(path, "wb").write(data[: data.rfind(b"\n") + 1])
 PY
   fi
+  if [ -f "$manifest" ]; then
+    # A new row marked ok whose download is missing, is no plain file, or does not match the
+    # row's hash (the Mac lost power between the two) is dropped, and the file set aside
+    # just below: committed, the pair would fail the check of the raw folder on every build
+    # until a person took it out. Its request is simply due again.
+    python3 - "$manifest" "$(git show "HEAD:$RAW/manifest.csv" 2>/dev/null | wc -l | tr -d ' ')" <<'PY' \
+      | while IFS= read -r f; do say "dropped the row of a download that is not whole: $f"; done
+import csv, hashlib, io, os, sys
+path, committed = sys.argv[1], int(sys.argv[2] or 0)
+raw = os.path.dirname(path)
+lines = open(path, "rb").read().decode("utf-8", "replace").splitlines(keepends=True)
+if not lines:
+    sys.exit(0)
+fields = next(csv.reader([lines[0]]), [])
+if not {"path", "sha256", "status"} <= set(fields):
+    sys.exit(0)
+keep, dropped = lines[: max(committed, 1)], []
+for line in lines[max(committed, 1) :]:
+    row = dict(zip(fields, next(csv.reader(io.StringIO(line)), [])))
+    rel = row.get("path") or ""
+    whole = True
+    if row.get("status") == "ok":
+        target = os.path.join(raw, rel)
+        plain = rel and not os.path.isabs(rel) and ".." not in rel.split("/")
+        whole = bool(plain) and os.path.isfile(target) and not os.path.islink(target)
+        if whole:
+            with open(target, "rb") as fh:
+                whole = hashlib.sha256(fh.read()).hexdigest() == row.get("sha256")
+    if whole:
+        keep.append(line)
+    else:
+        dropped.append(rel)
+if dropped:
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.writelines(keep)
+    print("\n".join(dropped))
+PY
+  fi
   # A file the manifest does not list (a download that did not finish) is set aside, not
   # committed and not deleted.
   git ls-files --others --exclude-standard -- "$RAW" | while IFS= read -r f; do
@@ -359,21 +543,39 @@ PY
     fi
   done
 }
-commit_raw() { # commit_raw <message with %d for the count>
+commit_raw() { # commit_raw <message with %d for the count>; 1 when git did not take the commit
   local n
   tidy_raw
-  git add -- "$RAW"
+  git add -- "$RAW" || return 1
   n="$(git diff --cached --name-only -- "$RAW" | grep '\.csv$' | grep -v -c '/manifest\.csv$' || true)"
   if ! git diff --cached --quiet; then
     # shellcheck disable=SC2059  # the message is this script's own
-    git commit -q -m "$(printf "$1" "$n")"
+    git commit -q -m "$(printf "$1" "$n")" || return 1
   fi
+}
+raw_left() { # downloads are in the worktree that no commit holds (or git cannot say)
+  local out
+  out="$(git status --porcelain -- "$RAW" 2>>"$LOG")" || return 0
+  [ -n "$out" ]
+}
+kept_uncommitted() { # ends the run with the downloads where they are
+  # Setting the worktree straight (git reset --hard, a checkout) deletes files that are added
+  # and not committed. So a run that could not commit goes no further.
+  say "downloads could not be committed (a full disk, or git's own files); left where they are for the next run"
+  [ -f "$STATE/commit_failed" ] || date -u +%s >"$STATE/commit_failed"
+  if [ "$(since "$STATE/commit_failed")" -ge 21600 ]; then
+    issue "Monthly refresh: the search job cannot commit its downloads" \
+      "$(fail_note "For six hours or more git has not taken the commit of downloads that are in the job's worktree on the Mac. Most often the disk is full. The downloads are kept where they are and the job does nothing else until the commit works.")"
+  fi
+  exit 1
 }
 
 # Downloads a run made but did not get to commit (the Mac slept or the run was stopped) are
 # committed to the branch they were made on, never thrown away.
 CUR="$(git symbolic-ref -q --short HEAD || true)"
-case "$CUR" in search/pulls-*) commit_raw "Search: Trends round (recovered, %d downloads)" ;; esac
+case "$CUR" in search/pulls-*) commit_raw "Search: Trends round (recovered, %d downloads)" || true ;; esac
+if raw_left; then kept_uncommitted; fi
+rm -f "$STATE/commit_failed"
 if ! git fetch -q --prune origin 2>>"$LOG"; then say "fetch failed (network?)"; backoff 600; exit 0; fi
 BASE="$(data_branch)"
 # An earlier month's branch that holds downloads the data branch lacks is pushed as it is, so
@@ -386,20 +588,68 @@ esac
 
 git reset -q --hard && git clean -qfd -- v3/pipeline/staged/search v3/data
 BUILD_AGAIN=0
+rows_joined() { # the manifest in conflict, settled when both sides only added rows: 1 when not
+  # Rows are only ever added at the end. When the pull request was merged while this Mac held
+  # a later round, both sides have the rows they share and one has more: the answer is the
+  # other side's rows, then this side's rows it lacks. Anything else (a row changed, a row
+  # gone, a row twice) is not settled here.
+  local m="$RAW/manifest.csv" tmp="$STATE/manifest.join"
+  rm -rf "$tmp"
+  mkdir -p "$tmp" || return 1
+  if ! { git show ":1:$m" >"$tmp/base" && git show ":2:$m" >"$tmp/ours" && git show ":3:$m" >"$tmp/theirs"; } 2>/dev/null; then
+    rm -rf "$tmp"; return 1
+  fi
+  if python3 - "$tmp" "$WT/$m" <<'PY'
+import os, sys
+tmp, out = sys.argv[1], sys.argv[2]
+base, ours, theirs = (open(os.path.join(tmp, n), "rb").read() for n in ("base", "ours", "theirs"))
+for side in (ours, theirs):
+    if not side.startswith(base) or (side and not side.endswith(b"\n")):
+        sys.exit(1)
+if base and not base.endswith(b"\n"):
+    sys.exit(1)
+mine = ours[len(base):].splitlines(keepends=True)
+have = set(theirs.splitlines(keepends=True))
+joined = theirs + b"".join(line for line in mine if line not in have)
+rows = joined.splitlines()
+if len(rows) != len(set(rows)):
+    sys.exit(1)
+with open(out, "wb") as fh:
+    fh.write(joined)
+PY
+  then rm -rf "$tmp"; git add -- "$m"; return 0; fi
+  rm -rf "$tmp"; return 1
+}
 take_in() { # take_in <ref>: merge it into the branch; a conflict it cannot settle opens an issue and ends the run
-  local f bad="" built=0
+  local f bad="" built=0 rows=0 yml=0
   git merge-base --is-ancestor "$1" HEAD && return 0
   if git merge -q --no-edit "$1" >>"$LOG" 2>&1; then return 0; fi
   # A conflict in files the pipeline writes (v3/data, the staged search files, the plan) is
   # settled by taking the other side's copy: the plan is written again just below and the
-  # rest in step 4, from the downloads. A conflict anywhere else needs a person.
+  # rest in step 4, from the downloads. Two more are the job's own to settle, and both come
+  # up whenever its pull request is merged while this Mac holds a later round: rows added
+  # to the manifest on both sides (joined), and pulls.yml where this side moved nothing but
+  # the range and the staging point (the other side's copy; the range is rolled again
+  # below and the staging point is set again by the build). A conflict anywhere else needs
+  # a person.
   while IFS= read -r f; do
     case "$f" in
       v3/data/*|v3/pipeline/staged/search/*) built=1 ;;
       v3/pipeline/inputs/search/plan.json) ;;
+      "$RAW/manifest.csv") rows=1 ;;
+      "$PULLS_YML") yml=1 ;;
       *) bad="$bad $f" ;;
     esac
   done < <(git diff --name-only --diff-filter=U)
+  if [ -z "$bad" ] && [ "$yml" = 1 ]; then
+    if [ -n "$(pulls_yml_fixed ":1")" ] && [ "$(pulls_yml_fixed ":1")" = "$(pulls_yml_fixed ":2")" ]; then
+      # This side had staged (its staging point moved): what it built is made again.
+      if [ "$(git show ":1:$PULLS_YML" | grep '^staged_through:')" != "$(git show ":2:$PULLS_YML" | grep '^staged_through:')" ]; then built=1; fi
+    else
+      bad="$bad $PULLS_YML"
+    fi
+  fi
+  if [ -z "$bad" ] && [ "$rows" = 1 ] && ! rows_joined; then bad="$bad $RAW/manifest.csv"; fi
   if [ -z "$bad" ]; then
     while IFS= read -r f; do
       if git cat-file -e "MERGE_HEAD:$f" 2>/dev/null; then
@@ -410,13 +660,13 @@ take_in() { # take_in <ref>: merge it into the branch; a conflict it cannot sett
     done < <(git diff --name-only --diff-filter=U)
     if git commit -q --no-edit >>"$LOG" 2>&1; then
       [ "$built" = 1 ] && BUILD_AGAIN=1
-      say "files the pipeline writes conflicted with ${1#origin/}; took its copies, they are written again"
+      say "files the job writes conflicted with ${1#origin/}; settled (its copies of built files, rows of both sides)"
       return 0
     fi
   fi
   git merge --abort 2>/dev/null || git reset -q --hard
   issue "Monthly refresh: search branch conflicts with $BASE" \
-    "$(fail_note "The branch \`$BR\` no longer merges cleanly with \`${1#origin/}\`.")"
+    "$(fail_note "The branch \`$BR\` no longer merges cleanly with \`${1#origin/}\`. The files in conflict:${bad:- (the merge could not be committed)}")"
   backoff 21600; exit 1
 }
 # The origin's branch is taken in only while it changes nothing but data. This job runs the
@@ -467,10 +717,19 @@ REQ="$(shasum "$P/pyproject.toml" | cut -c1-16)"
 if [ ! -x "$PY" ] || [ "$(cat "$STATE/venv.req" 2>/dev/null)" != "$REQ" ]; then
   say "making the Python environment"
   rm -rf "$VENV"
-  if "${OCH_PYTHON:-python3}" -m venv "$VENV" && "$PY" -m pip -q install -e "$P"; then
+  if "${OCH_PYTHON:-python3}" -m venv "$VENV" >"$STATE/venv.log" 2>&1 && "$PY" -m pip -q install -e "$P" >>"$STATE/venv.log" 2>&1; then
     echo "$REQ" >"$STATE/venv.req"
+    rm -f "$STATE/venv_failed"
   else
-    say "pip install failed"; backoff 3600; exit 1
+    say "pip install failed"
+    [ -f "$STATE/venv_failed" ] || date -u +%s >"$STATE/venv_failed"
+    if [ "$(since "$STATE/venv_failed")" -ge 21600 ]; then
+      issue "Monthly refresh: the search job cannot make its Python environment" \
+        "$(fail_note "For six hours or more the job could not make the Python environment it runs the pipeline in (\`python3 -m venv\`, then \`pip install -e v3/pipeline\`), so it downloads and builds nothing. The pipeline needs Python 3.11 or newer; the install writes the one it checked into the launchd file as OCH_PYTHON. What the two commands printed, last lines:")
+
+$(log_tail "$STATE/venv.log")"
+    fi
+    backoff 3600; exit 1
   fi
 fi
 # The editable install points at the worktree, so the pipeline run is always this branch's.
@@ -479,15 +738,32 @@ och() { (cd "$P" && "$PY" -m och_pipeline "$@"); }
 # ------------------------------------------------------------------ 5. merge (looked at first)
 merge_open_pr() {
   local pr="" head="" other auto ids id started=0
+  local found
   git rev-parse -q --verify "origin/$BR" >/dev/null || return 0
-  read -r pr head < <(own_pr)
+  if ! found="$(own_pr)"; then
+    say "the pull request could not be read: $(gh_trouble); nothing is merged this run"
+    return 0
+  fi
+  read -r pr head <<<"$found"
   [ -n "$pr" ] || return 0
   # Only the commit this run has in hand: the one just fetched, with the data branch in it.
   # Anything else is pushed below, and its checks are read by a later run.
   [ "$head" = "$(git rev-parse "origin/$BR")" ] && [ "$head" = "$(git rev-parse HEAD)" ] || return 0
-  case "$(checks_of "$pr")" in
+  local state
+  state="$(checks_of "$pr")"
+  [ "$state" = unknown ] || rm -f "$STATE/checks_unread"
+  case "$state" in
     pass) ;;
     running) say "pull request $pr: checks running"; return 0 ;;
+    unknown)
+      # Not a failed check: nothing is run again. Said in an issue only if it lasts.
+      say "pull request $pr: the checks could not be read: $(gh_trouble); read again next run"
+      [ -f "$STATE/checks_unread" ] || date -u +%s >"$STATE/checks_unread"
+      if [ "$(since "$STATE/checks_unread")" -ge 21600 ]; then
+        issue "Monthly refresh: the search job cannot read its pull request's checks" \
+          "$(fail_note "For six hours or more \`gh pr checks\` has given no answer for pull request #$pr, so the job cannot tell whether to merge it. It is neither merged nor reported as failed.")"
+      fi
+      return 0 ;;
     *)
       # A check that fails once is run once more (two browser tests are known to waver). A
       # second failure on the same commit is said in an issue.
@@ -526,7 +802,10 @@ merge_open_pr() {
     git fetch -q --prune origin 2>>"$LOG" || true
     # The branch starts again from the data branch, which now holds these downloads.
     start_again
-  elif [ "$(own_pr | cut -d' ' -f2)" != "$head" ]; then
+  elif ! found="$(own_pr)"; then
+    # GitHub may have merged it and the answer was lost. The next run finds out.
+    say "the merge of pull request $pr got no answer: $(gh_trouble); the next run looks again"
+  elif [ "$(printf '%s' "$found" | cut -d' ' -f2)" != "$head" ]; then
     say "pull request $pr moved while it was being merged; left for the next run"
   else
     issue "Monthly refresh: search data pull request did not merge" \
@@ -581,7 +860,17 @@ fi
 
 # ------------------------------------------------------------------ 3. one round
 export OCH_PULLS_MIN_ONLY=1
-DUE="$(python3 "$P/tools/trends/due_jobs.py" "$P" 0 | wc -l | tr -d ' ')"
+# Counted with the job's own Python (macOS's own python3 is 3.9), and a count that failed is
+# never read as "none due": the job would then download nothing, hour after hour, in silence.
+if ! DUE_LIST="$("$PY" "$P/tools/trends/due_jobs.py" "$P" 0 2>"$PLAN_LOG")"; then
+  say "the requests due could not be counted"
+  issue "Monthly refresh: the search job cannot count the requests due" \
+    "$(fail_note "\`tools/trends/due_jobs.py\` failed, so the job cannot tell which requests to download and did nothing this run. What it printed, last lines:")
+
+$(log_tail "$PLAN_LOG")"
+  backoff 21600; exit 1
+fi
+DUE="$(printf '%s\n' "$DUE_LIST" | grep -c . || true)"
 SPACE="$P/tools/trends/local/space.sh"
 space_note() {
   fail_note "$1 The job downloads nothing until it works, because without it the browser may open Google Trends on the wrong profile."
@@ -601,10 +890,34 @@ if [ "$DUE" -gt 0 ]; then
   else
     rm -f "$STATE/space_failed"
     say "round: $DUE due, up to $ROUND_SIZE"
-    bash "$P/tools/trends/run_round.sh" "$ROUND_SIZE"
+    ROWS="$(wc -l <"$WT/$RAW/manifest.csv" 2>/dev/null | tr -d ' ')"
+    # (The job's Python first on the PATH: run_round.sh calls python3 for the same count.)
+    PATH="$VENV/bin:$PATH" bash "$P/tools/trends/run_round.sh" "$ROUND_SIZE"
     rc=$?
-    commit_raw "Search: Trends round (%d downloads)"
-    [ "$rc" -eq 2 ] && backoff 10800   # blocked or a page that did not load: three hours
+    commit_raw "Search: Trends round (%d downloads)" || true
+    if [ "$(wc -l <"$WT/$RAW/manifest.csv" 2>/dev/null | tr -d ' ')" != "$ROWS" ]; then
+      rm -f "$STATE/round_empty"
+      [ "$rc" -eq 2 ] && backoff 10800   # blocked or a page that did not load: three hours
+    else
+      # A round that wrote nothing down (a block at the first request, or every request
+      # failing its page check) leaves every request due, and the next hour would ask for
+      # all of them again: three hours, whatever the round's exit code. A day of such
+      # rounds is said in an issue; until now a block that did not lift said nothing
+      # before the 12th.
+      EMPTY_SINCE="" EMPTY_N=""
+      read -r EMPTY_SINCE EMPTY_N 2>/dev/null <"$STATE/round_empty"
+      case "$EMPTY_SINCE$EMPTY_N" in ''|*[!0-9]*) EMPTY_SINCE="$(date -u +%s)" EMPTY_N=0 ;; esac
+      [ -n "$EMPTY_N" ] || EMPTY_N=0
+      EMPTY_N=$((EMPTY_N + 1))
+      echo "$EMPTY_SINCE $EMPTY_N" >"$STATE/round_empty"
+      say "the round brought nothing (round $EMPTY_N in a row)"
+      if [ "$EMPTY_N" -ge 3 ] && [ $(( $(date -u +%s) - EMPTY_SINCE )) -ge 86400 ]; then
+        issue "Monthly refresh: the search job's rounds bring no downloads" \
+          "$(fail_note "The last $EMPTY_N rounds of Google Trends requests, over a day or more, brought no download and no answer: Google blocks the Mac's browser (a captcha, a consent or sign-in page), or its page changed and every request fails its page check. The job tries again every three hours. The browser's last screens are in \`tools/trends/local/screens\` in the job's worktree.")"
+      fi
+      backoff 10800
+    fi
+    if raw_left; then kept_uncommitted; fi
   fi
 fi
 push_branch() { # push the branch if it holds anything the origin lacks; 1 when the push failed
@@ -690,7 +1003,12 @@ $REPORT
 \`\`\`"
 
 PR=""
-read -r PR _ < <(own_pr)
+if ! FOUND="$(own_pr)"; then
+  # Not "none open": opening one now could be a second pull request for the same branch.
+  say "GitHub could not be asked for the pull request: $(gh_trouble); the next run looks again"
+  exit 0
+fi
+read -r PR _ <<<"$FOUND"
 LAST_MERGE="$(cat "$STATE/last_merge" 2>/dev/null || echo 0)"
 if [ -z "$PR" ]; then
   # After a merge, the next pull request waits a day unless every download of the month is in.

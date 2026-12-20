@@ -11,8 +11,11 @@ range's last month. Two of them and the request is not asked again until the pla
 
 With OCH_PULLS_MIN_ONLY=1 (the monthly job) a job is done at pulls_min, not pulls_target.
 
-Standard library only, so it runs with the Mac's system Python.
+Standard library only, and nothing newer than Python 3.9 (macOS's own python3), so it runs
+with whatever python3 the Mac has.
 """
+
+from __future__ import annotations  # `str | None` below is not evaluated: 3.9 cannot
 
 import csv
 import json
@@ -31,10 +34,21 @@ month_row = re.compile(r"^(\d{4}-\d{2}),")
 
 
 def last_month(rel: str) -> str | None:
-    """The last month a download covers, or None if it cannot be read."""
+    """The last month a download covers, or None if it cannot be read.
+
+    Only a plain file inside the raw folder is opened. The manifest is data, and a row could
+    name a pipe or a device (the job would wait on it for ever) or a file elsewhere on the
+    Mac. A download is a few kilobytes; nothing a thousand times that is read.
+    """
     try:
-        text = (raw / rel).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+        root = raw.resolve()
+        target = (raw / rel).resolve()
+        if root not in target.parents or (raw / rel).is_symlink() or not target.is_file():
+            return None
+        if target.stat().st_size > 10_000_000:
+            return None
+        text = target.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError, ValueError):
         return None
     months = [m.group(1) for line in text.splitlines() if (m := month_row.match(line.strip()))]
     return max(months) if months else None

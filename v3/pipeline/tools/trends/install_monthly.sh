@@ -12,6 +12,12 @@
 #   --old-local DIR    the old loop's git-ignored folder (default: DIR/v3/pipeline/tools/
 #                      trends/local of the checkout)
 #
+# The job does not run in this shell. launchd gives it a PATH of its own (OCH_SEARCH_PATH
+# here, by default Homebrew's folders, the system's and ~/.local/bin), so git, gh and python3
+# are looked for under that PATH, not under this shell's. The pipeline needs Python 3.11 or
+# newer and macOS's own python3 is 3.9: the python3 found there is checked, or the one named
+# in OCH_PYTHON, and its full path is written into the launchd file for the job to use.
+#
 # What it puts on the Mac, and nothing else (uninstall_monthly.sh takes all of it away):
 #   ~/Code/och-search                              the job's own git worktree
 #   ~/Code/och-search/v3/pipeline/tools/trends/local/space.sh   the Ego Lite Space step
@@ -42,7 +48,7 @@ while [ "$#" -gt 0 ]; do
     --space-from) SPACE_FROM="${2:-}"; shift ;;
     --old-local) OLD_LOCAL="${2:-}"; shift ;;
     --remove) echo "install_monthly.sh: to remove the job run uninstall_monthly.sh" >&2; exit 64 ;;
-    -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "install_monthly.sh: unknown argument: $1 (see --help)" >&2; exit 64 ;;
   esac
   shift
@@ -51,6 +57,8 @@ if [ -z "$REPO" ]; then REPO="$(cd "$HERE/../../../.." 2>/dev/null && pwd)"; fi
 WT="${OCH_SEARCH_WT:-$HOME/Code/och-search}"
 STATE="${OCH_SEARCH_STATE:-$HOME/Library/Application Support/och-search}"
 EGO="${EGO_BROWSER:-$HOME/.local/bin/ego-browser}"
+JOB_PATH="${OCH_SEARCH_PATH:-/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin}"
+on_job_path() { ( PATH="$JOB_PATH"; command -v "$1" ) 2>/dev/null; }   # where the job finds a tool
 AGENTS="$HOME/Library/LaunchAgents"
 DEST="$AGENTS/$LABEL.plist"
 TOOLS="v3/pipeline/tools/trends"
@@ -61,22 +69,30 @@ stop() { echo "install_monthly.sh: $*" >&2; exit 1; }
 step() { if [ "$DRY" = 1 ]; then echo "would: $*"; else echo "$*"; fi; }
 
 # ------------------------------------------------------------------ what has to be true first
-for p in "$HOME" "$REPO" "$WT" "$STATE"; do
+# The Python the job will make its environment with: the one named, or the python3 the job's
+# own PATH finds. Its full path goes into the launchd file.
+PYBIN="${OCH_PYTHON:-}"
+[ -n "$PYBIN" ] || PYBIN="$(on_job_path python3)"
+case "$PYBIN" in ""|/*) ;; *) PYBIN="$(command -v "$PYBIN" 2>/dev/null)" ;; esac
+for p in "$HOME" "$REPO" "$WT" "$STATE" "$JOB_PATH" "$PYBIN"; do
   case "$p" in *[\&\<\>\#\\\"]*|*$'\n'*) stop "a path holds a character the launchd file cannot carry: $p" ;; esac
 done
 git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1 || stop "$REPO is not a git checkout (pass --repo DIR)"
 missing=""
-for tool in git gh python3 shasum tar launchctl plutil; do
+for tool in git gh python3 shasum tar; do   # what the job runs, where the job looks
+  on_job_path "$tool" >/dev/null || missing="$missing $tool"
+done
+for tool in launchctl plutil; do            # what this script runs
   command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
 done
 [ -x "$EGO" ] || missing="$missing ego-browser($EGO)"
 if [ -n "$missing" ]; then
-  if [ "$DRY" = 1 ]; then echo "MISSING on this machine:$missing. A real install stops here."
-  else stop "missing on this machine:$missing"; fi
+  if [ "$DRY" = 1 ]; then echo "MISSING on this machine (git, gh, python3, shasum and tar are looked for on the job's PATH, $JOB_PATH):$missing. A real install stops here."
+  else stop "missing on this machine (git, gh, python3, shasum and tar are looked for on the job's PATH, $JOB_PATH):$missing"; fi
 fi
-PYV="$("${OCH_PYTHON:-python3}" -c 'import sys; print("%d.%d" % sys.version_info[:2]); sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null)" \
-  || { if [ "$DRY" = 1 ]; then echo "python3 is ${PYV:-not there}: the pipeline needs 3.11 or newer. A real install stops here."; else stop "python3 is ${PYV:-not there}: the pipeline needs 3.11 or newer (set OCH_PYTHON to one)"; fi; }
-if command -v gh >/dev/null 2>&1 && ! gh auth status >/dev/null 2>&1; then
+PYV="$("${PYBIN:-python3}" -c 'import sys; print("%d.%d" % sys.version_info[:2]); sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null)" \
+  || { if [ "$DRY" = 1 ]; then echo "The job's python3 (${PYBIN:-none on its PATH}) is ${PYV:-not there}: the pipeline needs 3.11 or newer. A real install stops here."; else stop "the job's python3 (${PYBIN:-none on its PATH}) is ${PYV:-not there}: the pipeline needs 3.11 or newer (set OCH_PYTHON to the full path of one)"; fi; }
+if on_job_path gh >/dev/null && ! ( PATH="$JOB_PATH"; gh auth status ) >/dev/null 2>&1; then
   if [ "$DRY" = 1 ]; then echo "gh is not signed in. A real install stops here."; else stop "gh is not signed in (gh auth login)"; fi
 fi
 # Two jobs asking Google at once double the rate and get both blocked.
@@ -162,7 +178,8 @@ fi
 
 SCRIPT="$WT/$TOOLS/monthly.sh"
 PLIST="$(git -C "$REPO" show "origin/$BASE:$TOOLS/launchd/$LABEL.plist" \
-  | sed -e "s#@HOME@#$HOME#g" -e "s#@SCRIPT@#$SCRIPT#g" -e "s#@REPO@#$REPO#g" -e "s#@WT@#$WT#g" -e "s#@STATE@#$STATE#g")"
+  | sed -e "s#@PATH@#$JOB_PATH#g" -e "s#@PYTHON@#$PYBIN#g" -e "s#@HOME@#$HOME#g" -e "s#@SCRIPT@#$SCRIPT#g" \
+        -e "s#@REPO@#$REPO#g" -e "s#@WT@#$WT#g" -e "s#@STATE@#$STATE#g")"
 [ -n "$PLIST" ] || stop "origin/$BASE does not hold the launchd file"
 step "write $DEST and load it into this session (launchctl bootstrap gui/$(id -u)): the job then runs now and every hour"
 if [ "$DRY" = 1 ]; then
@@ -182,7 +199,15 @@ launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 printf '%s\n' "$PLIST" >"$DEST"
 chmod 644 "$DEST"
 plutil -lint "$DEST" >/dev/null || { rm -f "$DEST"; stop "the launchd file did not pass plutil; nothing loaded"; }
-launchctl bootstrap "gui/$(id -u)" "$DEST" || stop "launchctl would not load $DEST"
+# launchd can still be letting the old job go when bootout comes back (it gives a run that is
+# going on time to end), and loading the job then fails with error 5. Giving up there would
+# leave the Mac with no job at all, so it is tried again for up to half a minute.
+tries=0
+until err="$(launchctl bootstrap "gui/$(id -u)" "$DEST" 2>&1)"; do
+  tries=$((tries + 1))
+  [ "$tries" -lt 15 ] || stop "launchctl would not load $DEST: $err. The job is NOT installed now; run this script again."
+  sleep 2
+done
 echo "Installed $LABEL. It runs $SCRIPT now and every hour."
 echo "Log: $STATE/monthly.log. To see what the next run would do: bash $SCRIPT --dry-run"
 echo "To remove everything: bash $WT/$TOOLS/uninstall_monthly.sh"

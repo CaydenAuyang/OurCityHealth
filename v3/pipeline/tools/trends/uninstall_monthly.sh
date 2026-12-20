@@ -21,6 +21,10 @@
 # worktree, or on a search/pulls-* branch that was not pushed) or while a run is going on,
 # unless --discard is given. To get such downloads to GitHub first, run the job once more:
 # bash ~/Code/och-search/v3/pipeline/tools/trends/monthly.sh
+# A run is going on when the job's lock names a process that is alive and is the job. A lock
+# left by a run that was killed names a process that is gone, and holds nothing back. With
+# --discard a run that is going on is ended first (launchd ends its own; one started by
+# hand is told to stop), so nothing writes into the folders once they are removed.
 set -u
 
 LABEL="com.ourcityhealth.search-monthly"
@@ -31,7 +35,7 @@ while [ "$#" -gt 0 ]; do
     --dry-run) DRY=1 ;;
     --discard) DISCARD=1 ;;
     --repo) REPO="${2:-}"; shift ;;
-    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "uninstall_monthly.sh: unknown argument: $1 (see --help)" >&2; exit 64 ;;
   esac
   shift
@@ -70,10 +74,38 @@ if [ "$have_repo" = 1 ]; then
   $n commit(s) on ${b#refs/heads/} that are not on GitHub"; fi
   done < <(git -C "$REPO" for-each-ref --format='%(refname)' 'refs/heads/search/pulls-*')
 fi
-running=0
-if [ -d "$STATE/lock" ] && [ -z "$(find "$STATE/lock" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then running=1; fi
+# The job's lock is a folder that holds one file, pid.<the run's process> (monthly.sh).
+lock_pid() {
+  local f
+  for f in "$STATE/lock"/pid.*; do
+    [ -e "$f" ] || continue
+    case "${f##*.}" in ''|*[!0-9]*) ;; *) echo "${f##*.}"; return 0 ;; esac
+  done
+  return 1
+}
+is_a_run() { # that process is alive and is a run of the job
+  kill -0 "$1" 2>/dev/null || return 1
+  case "$(ps -p "$1" -o command= 2>/dev/null)" in *monthly-run.sh*) return 0 ;; esac
+  return 1
+}
+family() { # family <pid>: that process and every process it started, however far down
+  ps -axo pid=,ppid= | awk -v root="$1" '
+    { parent[$1] = $2 }
+    END { n = 1; list[1] = root
+          for (i = 1; i <= n; i++) for (p in parent) if (parent[p] == list[i]) list[++n] = p
+          for (i = 1; i <= n; i++) print list[i] }'
+}
+running=0 holder=""
+if [ -d "$STATE/lock" ]; then
+  if holder="$(lock_pid)"; then
+    if is_a_run "$holder"; then running=1; else holder=""; fi   # a dead run's lock holds nothing back
+  elif [ -z "$(find "$STATE/lock" -maxdepth 0 -mmin +360 2>/dev/null)" ]; then
+    running=1   # a lock that names no run, not six hours old: a run may be just starting
+  fi
+fi
 if [ -n "$lost" ] || [ "$running" = 1 ]; then
-  [ "$running" = 1 ] && echo "A run of the job is going on now (it ends within the hour)."
+  if [ "$running" = 1 ] && [ -n "$holder" ]; then echo "A run of the job is going on now (process $holder). It ends within the hour."
+  elif [ "$running" = 1 ]; then echo "A run of the job may be going on now: its lock is there and names no process."; fi
   [ -n "$lost" ] && echo "On this Mac only, and lost if the job is removed now:$lost"
   if [ "$DISCARD" = 0 ]; then
     echo "Nothing was removed. Let the job push first (bash $WT/v3/pipeline/tools/trends/monthly.sh), wait for a run to end, or pass --discard."
@@ -87,6 +119,22 @@ fi
 step "stop the launchd job $LABEL (launchctl bootout gui/$(id -u)/$LABEL)"
 if [ "$DRY" = 0 ] && command -v launchctl >/dev/null 2>&1; then
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+fi
+# launchd ends the run it started. A run started by hand (or one launchd is still letting
+# go) would write into the folders removed below, and make them again: it is told to stop,
+# with everything it started, and waited for.
+if [ -n "$holder" ]; then
+  step "end the run that is going on (process $holder) and what it started"
+  if [ "$DRY" = 0 ] && is_a_run "$holder"; then
+    kin="$(family "$holder")"
+    # shellcheck disable=SC2086  # a list of process ids
+    kill -TERM $kin 2>/dev/null
+    n=0
+    # shellcheck disable=SC2086
+    while kill -0 $kin 2>/dev/null && [ "$n" -lt 20 ]; do sleep 1; n=$((n + 1)); done
+    # shellcheck disable=SC2086
+    kill -KILL $kin 2>/dev/null
+  fi
 fi
 if [ -e "$DEST" ]; then step "remove $DEST"; [ "$DRY" = 1 ] || rm -f "$DEST"; fi
 if [ -e "$WT" ]; then

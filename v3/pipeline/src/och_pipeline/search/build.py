@@ -650,6 +650,12 @@ def status_rows(raw_dir: Path | None = None) -> list[dict]:
         for r in ok.get(job["id"], []):
             if r["retrieved_utc"][:7] <= w:
                 continue
+            if plain_path(raw_dir, r["path"]) != r["path"]:
+                # The manifest is data. A row that names anything but a file inside the raw
+                # folder, the one plain way, is not opened and is no download of the job's:
+                # this runs before anything is staged, so before `raw_problems` (which
+                # reports the row and stops the build) has looked.
+                continue
             text = (raw_dir / r["path"]).read_text(encoding="utf-8")
             download = parse(text, job["items"], job["categories"])
             if max(download.values) == w:

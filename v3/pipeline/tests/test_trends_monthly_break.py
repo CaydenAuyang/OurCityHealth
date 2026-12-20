@@ -22,6 +22,9 @@ from pathlib import Path
 
 import pytest
 
+from och_pipeline.search import build as B
+
+from .test_search import MONTHS, _add_rows, _csv, _value, tokyo_raw  # noqa: F401  (a fixture)
 from .test_trends_monthly import BASH, DUE_JOBS, NOTHING, TOOLS, Job
 from .test_trends_monthly import pytestmark as _needs  # noqa: F401  (same machine needs)
 
@@ -612,19 +615,26 @@ def test_a_download_cut_short_after_its_row_was_written_is_set_aside_and_asked_f
     assert "pull_4.csv" in job.log()
 
 
-def test_a_pull_request_that_takes_a_download_away_is_left_for_a_person(job):
+def test_a_pull_request_that_rewrites_a_download_the_data_branch_holds_is_not_merged(job):
     """A download is written once and its row is only ever added. A commit on the search
-    branch that deletes or rewrites one changes only data paths, and is not the job's."""
+    branch that rewrites or deletes one the data branch already holds changes only data
+    paths, and is not the job's: it would change published figures with nobody looking."""
     job.due(2)
     job.round(2, 0)
     job.data("new")
     job.run()
-    (pr,) = job.gh()["prs"]
+    job.checks(job.at_origin(job.branch), "pass")
+    job.due(0)
+    job.run()
+    assert len(job.gh()["merged"]) == 1  # the data branch now holds pull_1 and pull_2
+    (job.state / "last_merge").unlink()
+    job.due(1)
+    job.round(1, 0)
+    job.data("newer")
+    job.run()  # a later round, and the pull request for it
     other = job.tmp / "other"
     job.git("clone", "-q", "-b", job.branch, str(job.origin), str(other), cwd=job.tmp)
-    (other / "v3/pipeline/inputs/search/raw/job/pull_1.csv").write_text(
-        "pull 1, as somebody would have it\n"
-    )
+    (other / RAW / "job/pull_1.csv").write_text("pull 1, as somebody would have it\n")
     job.git("commit", "-qam", "a better pull", cwd=other)
     job.git("push", "-q", "origin", job.branch, cwd=other)
     job.checks(job.at_origin(job.branch), "pass")
@@ -632,11 +642,9 @@ def test_a_pull_request_that_takes_a_download_away_is_left_for_a_person(job):
     job.run()
     job.checks(job.at_origin(job.branch), "pass")
     job.run()
-    assert not job.gh()["merged"], job.log()
-    assert (
-        job.git("--git-dir", str(job.origin), "show", f"v3:{RAW}/manifest.csv")
-        == "job_id,path,status"
-    )
+    assert len(job.gh()["merged"]) == 1, job.log()
+    held = job.git("--git-dir", str(job.origin), "show", f"v3:{RAW}/job/pull_1.csv")
+    assert held == "pull 1"
     assert job.issue_titles() == [
         "Monthly refresh: the search branch holds changes that are not data"
     ]
@@ -767,6 +775,29 @@ def test_due_jobs_opens_only_downloads_inside_the_raw_folder(tmp_path):
     )
     assert done.returncode == 0, done.stderr
     assert done.stdout == "a\n", "a file outside the raw folder was counted as this job's download"
+
+
+def test_progress_counts_only_downloads_inside_the_raw_folder(tokyo_raw, tmp_path):  # noqa: F811
+    """`search progress` is what the job reads on every run, before anything is staged and so
+    before the check of the raw folder. A row that names a file outside the folder is not a
+    download of the job's, however well the file reads."""
+    _, jobs, raw = tokyo_raw
+    job = jobs[0]
+    rows = [
+        (m, [_value(0, ci, mi, 2) for ci in range(len(job["items"]))])
+        for mi, m in enumerate(MONTHS)
+    ]
+    outside = tmp_path / "outside.csv"
+    outside.write_text(_csv(job["items"], "Tokyo", rows), encoding="utf-8")
+    before = {r["job"]: r["pulls"] for r in B.status_rows(raw)}[job["id"]]
+    _add_rows(
+        raw,
+        [
+            [job["id"], "../outside.csv", "2026-12-10T12:00:00Z", "x", "Tokyo", "ok", ""],
+            [job["id"], str(outside), "2026-12-11T12:00:00Z", "x", "Tokyo", "ok", ""],
+        ],
+    )
+    assert {r["job"]: r["pulls"] for r in B.status_rows(raw)}[job["id"]] == before == 2
 
 
 def test_requests_due_that_cannot_be_counted_are_not_taken_for_none_due(job):
