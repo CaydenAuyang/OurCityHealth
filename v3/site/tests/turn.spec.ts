@@ -1368,7 +1368,8 @@ test.describe('/ the resting mouse when things go wrong', () => {
 // where the samples had been, a line's height (19.5 px) above or below them. That is older than
 // the lone city's fix: as v3 stood the next change of instruction put it right, by reading the
 // words again. With the fix the instruction's change reads only which lamps are out, so nothing
-// put it right until the window changed.
+// put it right until the window changed. The words are now read again whenever their box changes
+// height. Each of these failed before that, on both profiles.
 test.describe('/ the three lines when the words move with no change of window', () => {
   test.use({ timezoneId: 'America/New_York' });
 
