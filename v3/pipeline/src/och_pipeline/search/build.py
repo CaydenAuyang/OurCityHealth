@@ -13,6 +13,18 @@ The repository's own raw folder is read only up to the staging point (``staged_t
 config/search/pulls.yml). The Mac pushes rounds of downloads to a branch for days; a download
 that lands after the staging point changes nothing the build makes until ``search stage`` moves
 the point. Pull progress (``status_rows``) and the Mac's ``due_jobs.py`` count every download.
+
+Each month the plan's range ends one month later (``search roll``) and every request is pulled
+again. A download's range is named by the last month it covers (``window``). Which rule a
+monthly download enters under (DECISIONS.md, "Search refreshes itself monthly on the Mac"):
+
+* It is read only once it is staged, like every download.
+* Once staged it counts for its area's start month at once, whatever range it covers and
+  however few downloads of its range there are: every download of the area counts.
+* Its values are averaged only with downloads of the same range. A city's shares come from the
+  newest range in which both shared requests have enough pulls, and a set's own index from
+  the newest range in which its own request has enough. Until a new range is complete the
+  figures stay those of the last one.
 """
 
 from __future__ import annotations
@@ -21,7 +33,7 @@ import csv
 import hashlib
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .. import config as base_config
@@ -154,21 +166,58 @@ def enough_pulls(pulls: list[Pull]) -> bool:
     )
 
 
+def window(pull: Pull) -> str:
+    """The range a download covers, named by its last month ("2026-11"). Downloads are
+    averaged only with others of the same window: a Trends value is scaled to the highest
+    point in its range, and a longer range covers a month the shorter one does not."""
+    return max(pull.download.values)
+
+
+def in_window(pulls: list[Pull], w: str) -> list[Pull]:
+    return [x for x in pulls if window(x) == w]
+
+
+def newest_window(per_request: dict[str, list[Pull]]) -> str | None:
+    """The newest window in which every one of the requests has enough pulls, or None."""
+    windows = {window(x) for pulls in per_request.values() for x in pulls}
+    for w in sorted(windows, reverse=True):
+        if all(enough_pulls(in_window(v, w)) for v in per_request.values()):
+            return w
+    return None
+
+
+def complete_pulls(pulls: list[Pull]) -> list[Pull] | None:
+    """A request's pulls in its newest window that has enough of them, or None when no window
+    has. A set's own index is averaged over these."""
+    w = newest_window({"": pulls})
+    return None if w is None else in_window(pulls, w)
+
+
+def plan_window() -> str:
+    """The window the plan asks for now: the month its date range ends in."""
+    return str(config.pulls()["date_range"]).split()[1][:7]
+
+
+def month_end(month: str) -> str:
+    """The last day of a month ("2026-12" gives "2026-12-31")."""
+    y, m = (int(x) for x in month.split("-"))
+    return (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)).isoformat()
+
+
 def index_pulls(
     geo: str, issue: str, item: str, raw_dir: Path, through: str | None = None
 ) -> list[Pull] | None:
-    """The pulls of a set's own one-set request (up to ``through`` when given), or None until
-    it has enough of them."""
-    pulls = every_index_pull(geo, issue, item, raw_dir, through)
-    return pulls if pulls and enough_pulls(pulls) else None
+    """The pulls of a set's own one-set request (up to ``through`` when given) in its newest
+    window with enough of them, or None until a window has enough."""
+    return complete_pulls(every_index_pull(geo, issue, item, raw_dir, through))
 
 
 def every_index_pull(
     geo: str, issue: str, item: str, raw_dir: Path, through: str | None = None
 ) -> list[Pull]:
     """Every download of a set's own one-set request (up to ``through`` when given), however
-    few. One download is not enough for the set's own index, and it is Google's data for the
-    area all the same: the start month reads every one of them."""
+    few and of whatever range. One download is not enough for the set's own index, and it is
+    Google's data for the area all the same: the start month reads every one of them."""
     jid = P.job_id(geo, P.index_request(issue), [item])
     job = {"id": jid, "items": [item], "categories": [issue]}
     return load_pulls(job, raw_dir, through)
@@ -232,9 +281,10 @@ def build_city(
     solo: dict[str, list[Pull] | None] | None = None,
     own: list[Pull] | None = None,
 ) -> dict:
-    """The search file for one city from its pulls, one list of pulls per request, and the
-    pulls of each set's own request where it has enough (``solo``). ``own`` is every download
-    of the sets' own requests, enough or not: they are read for the start month."""
+    """The search file for one city from its pulls, one list of pulls per request, all of one
+    window, and the pulls of each set's own request where a window of it has enough
+    (``solo``). ``own`` is every other download of the area: the sets' own requests, enough or
+    not, and the shared requests in any other window. They are read for the start month."""
     solo = solo or {}
     own = list(own or [])
     listed = {x.path for x in own}
@@ -260,13 +310,13 @@ def build_city(
     if len(labels) != 1:
         raise ValueError(f"{area.city}: pulls name different areas {sorted(labels)}")
     assert pulled is not None
-    # A set's own download is read for the start month, so it has to be a download of the
-    # same area as the shared requests.
+    # Every other download is read for the start month, so it has to be a download of the
+    # same area as the shared requests the city is built from.
     elsewhere = sorted({x.download.label for x in own} - labels)
     if elsewhere:
         raise ValueError(
-            f"{area.city}: a set's own download names another area {elsewhere}, "
-            f"not {sorted(labels)}"
+            f"{area.city}: a download read for the start month names another area "
+            f"{elsewhere}, not {sorted(labels)}"
         )
     # One start month for the city, from every download of the area: both shared requests and
     # each term set's own request (gates.yml, search.start_month_rule). Everything below reads
@@ -278,13 +328,14 @@ def build_city(
     start = start_month(area_downloads, names)
     if start is not None and start < pulled[0]:
         raise ValueError(
-            f"{area.city}: a set's own download reads above zero in {start}, before {pulled[0]}, "
-            "the first month the shared requests cover"
+            f"{area.city}: a download of the area reads above zero in {start}, before "
+            f"{pulled[0]}, the first month the shared requests cover"
         )
     if start is not None and start > pulled[-1]:
         raise ValueError(
-            f"{area.city}: a set's own download reads above zero in {start}, after {pulled[-1]}, "
-            "the last month the shared requests cover, and nothing reads above zero before it"
+            f"{area.city}: a download of the area reads above zero in {start}, after "
+            f"{pulled[-1]}, the last month the shared requests cover, and nothing reads above "
+            "zero before it"
         )
     months = [m for m in pulled if start is None or m >= start]
     for req, cats in p["requests"].items():
@@ -350,7 +401,9 @@ def build_city(
         "method": {
             "source": p["source"],
             "retrieved_between": [dates[0], dates[-1]],
-            "date_range": p["date_range"],
+            # The range the averaged pulls cover, read from them: after a roll the plan asks
+            # for a longer range than a city still on last month's pulls is built from.
+            "date_range": f"{pulled[0]}-01 {month_end(pulled[-1])}",
             "start": begin,
             "pulls_averaged": n_pulls,
             "reference_set": ref,
@@ -403,18 +456,26 @@ def build_all(raw_dir: Path | None = None, through: str | None = None) -> dict[s
     out = {}
     for area in A.matched():
         sets = T.city_sets(area)
-        per_req: dict[str, list[Pull]] = {}
+        every_req: dict[str, list[Pull]] = {}
         for req, cats in config.pulls()["requests"].items():
             jid = P.job_id(area.geo, req, [T.item(sets[c]) for c in cats])
-            per_req[req] = load_pulls(jobs[jid], raw_dir, through)
-        if not all(enough_pulls(v) for v in per_req.values()):
+            every_req[req] = load_pulls(jobs[jid], raw_dir, through)
+        # The city's figures come from one window: the newest in which both shared requests
+        # have enough pulls. A newer window that is not complete yet gives no figure.
+        w = newest_window(every_req)
+        if w is None:
             continue
+        per_req = {req: in_window(v, w) for req, v in every_req.items()}
         each = {
             c: every_index_pull(area.geo, c, T.item(sets[c]), raw_dir, through)
             for c in T.search_issues()
         }
-        solo = {c: (v if v and enough_pulls(v) else None) for c, v in each.items()}
-        doc = build_city(area, jobs, per_req, solo, [x for v in each.values() for x in v])
+        solo = {c: complete_pulls(v) for c, v in each.items()}
+        # Read for the start month: every download of the sets' own requests, and the shared
+        # requests' downloads of every other window.
+        rest = [x for v in each.values() for x in v]
+        rest += [x for v in every_req.values() for x in v if window(x) != w]
+        doc = build_city(area, jobs, per_req, solo, rest)
         problems = contract._schema_problems(f"search/{area.city}.json", doc, "search")
         problems = problems or contract.validate_doc(f"search/{area.city}.json", doc)
         if problems:
@@ -432,9 +493,10 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
     there, whose bytes match the row's hash and which reads as its job's request for one area;
     its path is written the one plain way, so no file is listed twice under two spellings;
     every row carries a moment the staging point can be compared with; a job's downloads all
-    name the same area, and so do all the requests of one area; and no file sits in the folder
-    without a row. For the repository's own
-    folder the staging point is checked too: it is never later than the newest download.
+    name the same area, and so do all the requests of one area; no download covers a month
+    that was not over when it was made; and no file sits in the folder without a row. For the
+    repository's own folder the staging point is checked too: it is never later than the
+    newest download.
     """
     own = raw_dir is None
     raw_dir = raw_dir or config.RAW_DIR
@@ -493,6 +555,15 @@ def raw_problems(raw_dir: Path | None = None) -> list[str]:
             problems.append(f"{where}: {rel} does not read as its job's request ({e})")
             continue
         labels.setdefault(row["job_id"], set()).add(download.label)
+        # A range is asked for only once its last month is over (`search roll` refuses a
+        # month that has not ended), because Trends shows a month in progress as a part
+        # month. A download that covers the month it was made in holds such a part month.
+        last = max(download.values)
+        if last >= row["retrieved_utc"][:7]:
+            problems.append(
+                f"{where}: {rel} covers {last}, a month that was not over when it was "
+                f"downloaded ({row['retrieved_utc']})"
+            )
     for jid, seen in sorted(labels.items()):
         if len(seen) > 1:
             problems.append(f"{jid}: its downloads name different areas {sorted(seen)}")
@@ -543,12 +614,79 @@ def newest_download(raw_dir: Path | None = None) -> str | None:
     )
 
 
+def _rows_by_job(raw_dir: Path) -> tuple[dict[str, list[dict]], dict[str, list[str]]]:
+    """(rows marked ok, moments of "no data" answers), each by job id, staged or not."""
+    ok: dict[str, list[dict]] = {}
+    no_data: dict[str, list[str]] = {}
+    path = raw_dir / "manifest.csv"
+    if not path.exists():
+        return ok, no_data
+    with path.open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("status") == "ok":
+                ok.setdefault(r["job_id"], []).append(r)
+            elif r.get("status") == "no_data":
+                no_data.setdefault(r["job_id"], []).append(r.get("retrieved_utc") or "")
+    return ok, no_data
+
+
 def status_rows(raw_dir: Path | None = None) -> list[dict]:
-    """Pull progress per job, for the PR and the Mac thread. Counts every download, staged or
-    not: the staging point is about what the build reads, not about what has been pulled."""
+    """Pull progress per job in the plan's window, for the PR and the Mac job. Counts every
+    download of that window, staged or not: the staging point is about what the build reads,
+    not about what has been pulled.
+
+    A download belongs to the plan's window when the last month it covers is the month the
+    plan's range ends in. A range is only asked for once its last month is over, so a
+    download made in or before that month is of an older window and is not opened. A job
+    Trends answered "not enough data" twice since then is ``settled``: it is not asked again
+    this month, and nothing waits for it.
+    """
     raw_dir = raw_dir or config.RAW_DIR
+    w = plan_window()
+    ok, no_data = _rows_by_job(raw_dir)
     rows = []
     for job in P.build_plan()["jobs"]:
-        pulls = [r for r in read_manifest(raw_dir) if r["job_id"] == job["id"]]
-        rows.append({"job": job["id"], "cities": job["cities"], "pulls": len(pulls)})
+        pulls = []
+        for r in ok.get(job["id"], []):
+            if r["retrieved_utc"][:7] <= w:
+                continue
+            if plain_path(raw_dir, r["path"]) != r["path"]:
+                # The manifest is data. A row that names anything but a file inside the raw
+                # folder, the one plain way, is not opened and is no download of the job's:
+                # this runs before anything is staged, so before `raw_problems` (which
+                # reports the row and stops the build) has looked.
+                continue
+            text = (raw_dir / r["path"]).read_text(encoding="utf-8")
+            download = parse(text, job["items"], job["categories"])
+            if max(download.values) == w:
+                pulls.append(Pull(job["id"], r["path"], r["retrieved_utc"], download))
+        pulls.sort(key=lambda p: p.retrieved_utc)
+        refused = sum(1 for t in no_data.get(job["id"], []) if t[:7] > w)
+        enough = enough_pulls(pulls)
+        rows.append(
+            {
+                "job": job["id"],
+                "phase": job["phase"],
+                "cities": job["cities"],
+                "pulls": len(pulls),
+                "enough": enough,
+                "settled": enough or refused >= 2,
+            }
+        )
     return rows
+
+
+def progress(raw_dir: Path | None = None) -> dict:
+    """How far the plan's window has come, by phase: what the Mac job reads to decide its next
+    step. ``enough`` counts the requests with enough pulls of the window, ``settled`` those
+    and the ones Trends has twice refused for too little data."""
+    rows = status_rows(raw_dir)
+    out: dict = {"window": plan_window()}
+    for phase in ("share", "index"):
+        mine = [r for r in rows if r["phase"] == phase]
+        out[phase] = {
+            "jobs": len(mine),
+            "enough": sum(r["enough"] for r in mine),
+            "settled": sum(r["settled"] for r in mine),
+        }
+    return out

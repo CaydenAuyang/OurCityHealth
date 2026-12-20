@@ -48,6 +48,31 @@ Trends samples its data. The math is the study's: "<1" is 0.5; each set is divid
 the same download; ratios are averaged across pulls; a share is a ratio over the sum of the nine
 ratios; a set that reads zero in more than 10% of months is sparse and unpublished.
 
+### Month by month
+
+The plan's range ends with the last full month. Each month `python -m och_pipeline search roll
+--through YYYY-MM` moves the end on a month (it refuses a month that has not ended, by UTC, and
+never moves back), and every request is pulled again over the longer range. Job ids hang on the
+terms alone, so a request keeps its id and its downloads from month to month.
+
+A download's range is named by the last month it covers. Which rule a monthly download enters
+under (`DECISIONS.md`, "Search refreshes itself monthly on the Mac"):
+
+- It is read only once it is staged ("The staging point", below).
+- Once staged it counts for its area's start month at once, whatever range it covers and
+  however few downloads of that range there are.
+- Its values are averaged only with downloads of the same range, because a Trends value is
+  scaled to the highest point of its range. A city's shares come from the newest range in
+  which both shared requests have `pulls_min` downloads. A set's own index comes from the
+  newest range in which its own request has them, and has no value for the months after that
+  range. Until a new range is complete the figures stay last month's.
+- A download that covers a month that was not over when it was made fails the raw check.
+
+`search progress` prints, for the plan's range, how many shared and one-set requests have
+enough downloads and how many are settled (enough, or refused twice by Trends for too little
+data). `search compare --against FOLDER` prints what the staged files here change against
+another copy of them: start months that moved and cities that gain or lose search.
+
 ### The start month
 
 Not in the study (Cayden, 2026-12-14; `DECISIONS.md`, "The search line starts where Google's
@@ -102,7 +127,7 @@ changes nothing until it is staged:
 
 `search build` on its own rebuilds the staged files up to the point as it stands, and
 `search status` says how many downloads are newer than it. Pull progress and `due_jobs.py` count
-every download, staged or not. On the pulls branch, where the build no longer reads a new
+every download of the plan's range, staged or not. On the pulls branch, where the build no longer reads a new
 download, each round is checked by `raw_problems` instead (the test
 `test_the_raw_folder_is_sound`): a row marked ok must name a file that is there, matches its
 hash and reads as its job's request, its path is written the one plain way (`job/file.csv`), a
@@ -111,7 +136,7 @@ folder without a row, and the staging point is not later than the newest downloa
 
 ### Each set's own index
 
-Alignment also reads each set's own Trends value, its `index`, as a second form of the series. In requests A and B the largest set fixes the 0 to 100 scale, so a small set reads 1, 2 or 3 for years. The plan therefore also has one request per set (`S-safety`, `S-housing` and so on, `phase: index`), which gives each set its own scale. Hong Kong and New York get these too, with the study's term sets. London does not, because its area fails the search gate. `due_jobs.py` runs requests A and B up to `pulls_min` first, then the one-set requests, then any third pulls. Among the one-set requests, those whose city and issue have a published official figure go first, because only they can enter alignment's gap test. After them come the study cities, then the rest by city size. A set's index comes from its own request once that has `pulls_min` pulls, and from the shared request until then (`index_request` names which). A set carries an index only when its median monthly value is at least 10 (`index_min_median`). A request that Trends answers twice with "not enough data" is not asked again.
+Alignment also reads each set's own Trends value, its `index`, as a second form of the series. In requests A and B the largest set fixes the 0 to 100 scale, so a small set reads 1, 2 or 3 for years. The plan therefore also has one request per set (`S-safety`, `S-housing` and so on, `phase: index`), which gives each set its own scale. Hong Kong and New York get these too, with the study's term sets. London does not, because its area fails the search gate. `due_jobs.py` runs requests A and B up to `pulls_min` first, then the one-set requests, then any third pulls (the monthly job stops at `pulls_min`: `OCH_PULLS_MIN_ONLY=1`). Among the one-set requests, those whose city and issue have a published official figure go first, because only they can enter alignment's gap test. After them come the study cities, then the rest by city size. A set's index comes from its own request once that has `pulls_min` pulls of one range (the newest such range), and from the shared request until then (`index_request` names which). A set carries an index only when its median monthly value is at least 10 (`index_min_median`). A request that Trends answers twice with "not enough data" is not asked again.
 
 ## 4. On Cayden's Mac
 
@@ -125,6 +150,12 @@ computer with Ego Lite (`tools/trends/`, ported from the study's downloader):
    first captcha, 429, consent page or chart error. After a stop, wait at least an hour.
 3. `search status` shows progress; `search stage` takes the new downloads into the files
    (section 3, "The staging point").
+
+From January 2027 the monthly job does all of this by itself: `tools/trends/monthly.sh`, started
+hourly by launchd, rolls the plan, runs the rounds, stages, builds and opens its own data pull
+request (`REFRESH.md`, "Search on the Mac"). `tools/trends/install_monthly.sh` installs it and
+`uninstall_monthly.sh` removes it; both take `--dry-run`. The loop that made December's pulls
+on the branch `claude/search-pulls` was stopped on 15 December and is not used again.
 
 The Google Trends API (alpha) would replace the browser for Thread 9's monthly refresh. Its
 application form is filled in on the Mac and stopped before submitting, for Cayden to review.

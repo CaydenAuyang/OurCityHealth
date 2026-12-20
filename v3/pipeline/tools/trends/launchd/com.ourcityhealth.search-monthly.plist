@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The monthly Google Trends job for v3 search. install_monthly.sh fills in this Mac's paths
+     and loads it into the signed-in user's session (Ego Lite needs that session). It runs
+     every hour; a run that finds nothing to do ends at once. launchd runs a missed hour when
+     the Mac wakes. The job itself goes by UTC, so nothing here names a time of day.
+     PATH is all the job has to find git, gh and python3 with: launchd does not read the
+     shell's. install_monthly.sh checks the tools under this PATH, not under its caller's,
+     and writes the Python it checked (3.11 or newer) as OCH_PYTHON.
+     No secret belongs in this file: git and gh use the sign-ins the Mac already has. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ourcityhealth.search-monthly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>@SCRIPT@</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>@PATH@</string>
+    <key>OCH_PYTHON</key>
+    <string>@PYTHON@</string>
+    <key>HOME</key>
+    <string>@HOME@</string>
+    <key>OCH_SEARCH_REPO</key>
+    <string>@REPO@</string>
+    <key>OCH_SEARCH_WT</key>
+    <string>@WT@</string>
+    <key>OCH_SEARCH_STATE</key>
+    <string>@STATE@</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>@HOME@/Library/Logs/och-search-monthly.out</string>
+  <key>StandardErrorPath</key>
+  <string>@HOME@/Library/Logs/och-search-monthly.out</string>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>

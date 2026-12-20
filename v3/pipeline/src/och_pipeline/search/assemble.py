@@ -141,7 +141,13 @@ def build_all(
     out: dict = {"docs": {}, "voices": {}, "status": {}, "new_cities": [], "summary": None}
     files = staged()
     if not files:
-        return out
+        # Search for 121 cities is staged in the repository. An empty folder means `search
+        # build` ran where the downloads are not, and building on would take search off every
+        # page without a word.
+        raise ValueError(
+            "staged/search/ holds no files: run `python -m och_pipeline search build` "
+            "where inputs/search/raw/ has the downloads"
+        )
     by_id = gazetteer.by_id()
     checked = _checked(
         files,
@@ -169,16 +175,22 @@ def build_all(
             out["new_cities"].append(by_id[cid])
         out["docs"][f"search/{cid}.json"] = search
     pulled = sorted({d for doc in files.values() for d in doc["method"]["retrieved_between"]})
+    last = max(doc["months"][-1] for doc in files.values())
     out["summary"] = {
+        "window": [min(doc["months"][0] for doc in files.values()), last],
         "retrieved_between": [pulled[0], pulled[-1]],
         "cities_matched": len(files),
+        "cities_through_last_month": sum(doc["months"][-1] == last for doc in files.values()),
         "cities_published": len(published),
         "published": published,
         "note": (
+            "window: the first and the last month any of these cities' search files covers. "
             "cities_matched: cities beyond the study's whose Google Trends area is the city or "
-            "a named metro area and whose requests have at least two pulls. cities_published: "
-            "those that pass the search gate with at least one term set; `published` lists "
-            "them. A city that is not published keeps no search series in this folder."
+            "a named metro area and whose requests have at least two pulls of one range. "
+            "cities_through_last_month: those whose file runs to the window's last month; the "
+            "others are still on an earlier month's pulls. cities_published: those that pass "
+            "the search gate with at least one term set; `published` lists them. A city that "
+            "is not published keeps no search series in this folder."
         ),
     }
     return out

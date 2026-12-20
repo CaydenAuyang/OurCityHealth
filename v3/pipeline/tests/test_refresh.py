@@ -559,3 +559,43 @@ def test_a_rerun_pushes_to_a_branch_of_its_own():
     """Re-run all jobs keeps the run id, so the data branch also carries the attempt number."""
     wf = (runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text()
     assert 'branch="refresh/data-$version-run${{ github.run_id }}-${{ github.run_attempt }}"' in wf
+
+
+# ------------------------------------------------------------------ search on the Mac
+def _staged_search(tmp_path, *last):
+    folder = tmp_path / "staged"
+    folder.mkdir(parents=True)
+    for i, month in enumerate(last):
+        (folder / f"city{i}.json").write_text(json.dumps({"months": ["2004-01", month]}))
+    return folder
+
+
+def test_search_catching_up_is_not_a_failure(tmp_path, monkeypatch):
+    plan = "0 of 3 jobs have 3 pulls of the range to 2026-12\n"
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, plan))
+    # On 3 January the Mac is starting on December: search ends in November, and that is normal.
+    s = runner.run_search("2027-01-03", _staged_search(tmp_path, "2026-11"))
+    assert s["outcome"] == "skipped" and "Newest month 2026-11" in s["summary"]
+    # On 3 February some cities are on December and one is still on November: still normal,
+    # and the summary says how many are behind.
+    s = runner.run_search("2027-02-03", _staged_search(tmp_path / "b", "2026-12", "2026-11"))
+    assert s["outcome"] == "skipped" and "1 of 2 cities are on an earlier month" in s["summary"]
+
+
+def test_search_two_months_behind_opens_an_issue_a_month_before_it_hides(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, "0 of 3 jobs\n"))
+    # On 3 February search still ends in November: December's pulls never came. November's
+    # figures hide at the March refresh, so this is the warning with a month to spare.
+    s = runner.run_search("2027-02-03", _staged_search(tmp_path, "2026-11"))
+    assert s["outcome"] == "failed" and "3 months before this run" in s["summary"]
+    fix = fixes.lookup("search", s["log"])
+    assert "Mac" in fix.broke and fix.claude and "hides itself at the next" in fix.effect
+    assert "search" not in runner.BLOCKING  # it warns; it does not stop the data from merging
+    assert freshness.monthly("2027-02-03", "2026-11", 1, 1)["stale"] is False
+    assert freshness.monthly("2027-03-03", "2026-11", 1, 1)["stale"] is True
+
+
+def test_no_staged_search_fails_the_search_step(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, ""))
+    (tmp_path / "staged").mkdir()
+    assert runner.run_search("2027-01-03", tmp_path / "staged")["outcome"] == "failed"
