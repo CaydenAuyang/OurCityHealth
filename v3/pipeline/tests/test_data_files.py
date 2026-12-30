@@ -227,6 +227,39 @@ def test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downlo
     assert n == months_seen * 9 >= 3 * 274 * 9
 
 
+def _agreement_says_what_its_figures_say(agree, cid) -> None:
+    """The comparison a study city's search file records, read as a reader would read it:
+    the lines are the ones in pulls.yml, each set passes exactly when its stored figures meet
+    them, and the city passes exactly when every set does."""
+    from och_pipeline.study import trends_monthly
+
+    rule = trends_monthly.lines()
+    for key, value in rule.items():
+        assert agree[key] == value, (cid, key)
+    assert agree["sets"], cid
+    for k, s in agree["sets"].items():
+        meets = (
+            s["correlation"] is not None
+            and s["mean_ratio"] is not None
+            and s["correlation"] >= rule["min_correlation"]
+            and abs(s["mean_ratio"] - 1) <= rule["max_mean_difference"] + 1e-12
+        )
+        assert s["passes"] == meets, (cid, k)
+    assert agree["passes"] == all(s["passes"] for s in agree["sets"].values()), cid
+
+
+def test_a_study_citys_agreement_says_what_its_own_figures_say(built):
+    """Found by planting a fault (a comparison that says "passes" whatever it found): the
+    tests of the comparison itself failed, but nothing that reads the built files did, and
+    the data validated. This reads the files. It has something to read once a month's
+    downloads of the study's requests are staged; test_study_monthly_break.py runs the same
+    check on files built from made-up downloads."""
+    for cid in CODES:
+        agree = doc(built, f"search/{cid}.json")["method"].get("study_agreement")
+        if agree is not None:
+            _agreement_says_what_its_figures_say(agree, cid)
+
+
 def _attention_cities(built):
     return [
         c

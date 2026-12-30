@@ -366,6 +366,42 @@ def test_the_index_of_a_file_built_from_downloads_is_read_from_those_downloads(
     assert doc["categories"][cat]["index"][at] == pytest.approx(sum(old) / len(old) + 1)
 
 
+def test_a_file_that_says_it_agrees_against_its_own_figures_is_caught(raw, ctx):
+    """Found by planting a fault: a comparison that says "passes" whatever it found. The
+    tests of the comparison failed, but no test that reads the built files did. The data
+    tests now read the recorded comparison as a reader would (test_data_files.py). Here that
+    check is held to a file that misses a line, to one that meets them, and to each with its
+    word changed."""
+    check = data_files._agreement_says_what_its_figures_say
+
+    def third_higher(cat, month, value):
+        return min(100, round(value * 1.35)) if cat == "housing" and value >= 1 else value
+
+    write_downloads(raw, "hk", change=third_higher)
+    missed = study_build.build_search(ctx, "hk")["method"]["study_agreement"]
+    assert not missed["passes"] and not missed["sets"]["housing"]["passes"]
+    check(missed, "hong-kong")
+    for wrong in (
+        {**missed, "passes": True},
+        {
+            **missed,
+            "sets": {**missed["sets"], "housing": {**missed["sets"]["housing"], "passes": True}},
+        },
+        {**missed, "max_mean_difference": 0.5},
+    ):
+        with pytest.raises(AssertionError):
+            check(wrong, "hong-kong")
+
+
+def test_a_file_that_agrees_is_read_the_same_way(raw, ctx):
+    write_downloads(raw, "hk")
+    met = study_build.build_search(ctx, "hk")["method"]["study_agreement"]
+    assert met["passes"]
+    data_files._agreement_says_what_its_figures_say(met, "hong-kong")
+    with pytest.raises(AssertionError):
+        data_files._agreement_says_what_its_figures_say({**met, "passes": False}, "hong-kong")
+
+
 # -- the job's own pull request runs the repository's tests on the month's data ----------------
 def _a_month(built, doc, listed=None) -> dict:
     """Every built file, with Hong Kong's search file as ``doc`` and the city list naming the
