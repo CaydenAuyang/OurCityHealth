@@ -15,6 +15,7 @@ from ...gazetteer import slug
 from .. import indicator as I
 from .. import snapshot
 from ..context import Ctx
+from . import number
 
 ID = "eurostat"
 NAME = "Eurostat city statistics"
@@ -227,4 +228,4 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
 def extract(kind: str, body: bytes, target: dict) -> float | None:
     d = json.loads(body)
     vals = list((d.get("value") or {}).values())
-    return float(vals[0]) if len(vals) == 1 else None
+    return number(vals[0]) if len(vals) == 1 else None

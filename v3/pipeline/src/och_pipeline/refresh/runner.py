@@ -290,10 +290,22 @@ def run_build() -> dict:
     return step("build", "updated", "data rebuilt and valid", log)
 
 
+NOT_READ = re.compile(r"^\s*(\S+): source did not answer; checked (\d+) values", re.M)
+
+
 def run_check() -> dict:
     code, log = sh("official", "check")
+    if code != 0 and "Traceback (most recent call last)" in log:
+        # It compared nothing it did not print, so it cannot say a value changed.
+        said = "the check stopped with an error before it finished"
+        return step("official-check", "failed", said, log)
     if code != 0:
         return step("official-check", "failed", "values no longer match the publishers", log)
+    # A source that did not answer fails nothing, but "ten values match" is not true of it.
+    not_read = [f"{name} ({n} checked)" for name, n in NOT_READ.findall(log)]
+    if not_read:
+        said = "every value read matches; could not be read this time: " + ", ".join(not_read)
+        return step("official-check", "unchanged", said, log)
     return step("official-check", "unchanged", "ten random values per source match", log)
 
 

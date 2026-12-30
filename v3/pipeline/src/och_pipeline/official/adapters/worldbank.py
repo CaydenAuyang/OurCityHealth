@@ -15,6 +15,7 @@ from ...periods import add_months, month_index
 from .. import indicator as I
 from .. import licenses, snapshot
 from ..context import Ctx
+from . import number
 
 ID = "worldbank"
 NAME = "World Bank, World Development Indicators"
@@ -220,5 +221,4 @@ def extract_single(body: bytes) -> float | None:
     doc = json.loads(body)
     if not isinstance(doc, list) or len(doc) < 2 or not doc[1]:
         return None
-    v = doc[1][0]["value"]
-    return None if v is None else float(v)
+    return number(doc[1][0]["value"])

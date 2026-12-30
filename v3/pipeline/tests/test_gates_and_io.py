@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from och_pipeline import gates, jsonio
+from och_pipeline import config, gates, jsonio
+from och_pipeline.periods import add_months
 
 
 def test_official_gate_needs_every_check():
@@ -161,15 +162,21 @@ def _published_unless_stale(built, city, pinned):
     """The official issues a city published at the study's date, less those hidden since by the
     stale rule alone (a study series is not refetched, so each one hides itself once it is past
     its expected update plus the grace in gates.yml). Any other change still fails: an issue
-    lost to another check, one hidden while still fresh, or one that was never pinned."""
+    lost to another check, one hidden while still fresh, or one that was never pinned.
+
+    "Stale" is read from the file's own dates as well as its flag, so a fault that marks a
+    series stale while it is on time fails here too (tests/test_three_city_pins_break.py)."""
     published = city["voices"]["official"]["issues_published"]
     assert set(published) <= set(pinned), (city["id"], set(published) - set(pinned))
+    grace = int(config.load("gates")["official"]["stale_grace_months"])
     for issue in pinned:
         if issue in published:
             continue
         d = json.loads(built[f"official/{city['id']}/{issue}.json"])
         failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
         assert failing == ["fresh"] and d["freshness"]["stale"], (city["id"], issue, failing)
+        f = d["freshness"]
+        assert f["as_of"] > add_months(f["expected_next_by"], grace), (city["id"], issue, f)
 
 
 def test_canonical_json():

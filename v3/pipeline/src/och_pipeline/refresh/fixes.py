@@ -59,6 +59,19 @@ CATALOGUE: tuple[Fix, ...] = (
     ),
     Fix(
         "official-check",
+        r"the check stopped with an error",
+        "The check of ten random values against the publishers stopped with an error before "
+        "it finished. It did not find a value that changed.",
+        "The data pull request does not merge itself. The site keeps last month's figures.",
+        (
+            RERUN,
+            "If it stops again, the last lines of the log name the source whose answer the "
+            "check could not handle, and that reader needs a fix.",
+        ),
+        claude=True,
+    ),
+    Fix(
+        "official-check",
         r"\d+ of \d+ match",
         "Ten randomly drawn values no longer match what the publisher's site shows.",
         "The data pull request does not merge itself. The site keeps last month's figures.",

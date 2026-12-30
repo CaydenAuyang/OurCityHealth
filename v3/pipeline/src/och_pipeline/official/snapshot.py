@@ -71,13 +71,21 @@ def fetch(
         body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
         send_data = json.dumps(body).encode()
     r = http.get(send_url, data=send_data, **kw)
-    err = r.error
-    for v in [*(secret_query or {}).values(), *(secret_json or {}).values()]:
-        if v and err:
-            err = err.replace(v, "***")
-    r = http.Response(**{**r.__dict__, "url": url, "error": err})
+    secrets = [v for v in [*(secret_query or {}).values(), *(secret_json or {}).values()] if v]
+
+    def without_secrets(text: str) -> str:
+        for v in secrets:
+            text = text.replace(v, "***")
+        return text
+
+    r = http.Response(
+        **{**r.__dict__, "url": url, "error": without_secrets(r.error) if r.error else r.error}
+    )
     if r.status == 200 and accept is not None and not accept(r.body):
-        reason = r.body[:200].decode("utf-8", "replace")
+        # The BLS's "daily limit reached" names the key the request came with. Take the key
+        # out of the whole answer before keeping its first words: a key cut off at the 200th
+        # character would no longer be found.
+        reason = without_secrets(r.body[:4000].decode("utf-8", "replace"))[:200]
         r = http.Response(**{**r.__dict__, "status": 0, "error": "answer rejected: " + reason})
     idx = index(adapter)
     entry = {
