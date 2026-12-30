@@ -27,6 +27,7 @@ from och_pipeline.study import build as study_build
 from och_pipeline.study import load
 from och_pipeline.study import trends_monthly as TM
 
+from . import test_data_files as data_files
 from . import test_gates_and_io as pins
 from .test_study_monthly import RULE, STAGED, WAVE, _rows, _study, write_downloads
 
@@ -381,3 +382,24 @@ def test_the_three_city_pins_still_fail_where_the_list_and_the_file_disagree(raw
     forced["categories"]["safety"]["published"] = True
     with pytest.raises(AssertionError):  # a set shown though its own checks fail
         pins.test_what_the_three_cities_measure(_a_month(built, forced))
+
+
+def test_the_data_tests_hold_in_a_month_with_a_third_download_of_a_request(raw, ctx, built):
+    """The monthly job stops at two downloads of a request. A round started without its
+    setting goes on to a third (``pulls_target``), and the build averages all three. The test
+    that holds the study cities' search files to their sources said "two downloads", so the
+    job's pull request would have failed on it."""
+    write_downloads(raw, "hk")
+    write_downloads(raw, "hk", days=("2027-01-04T20:00:00Z",))
+    doc = study_build.build_search(ctx, "hk")
+    assert doc["method"]["pulls_averaged"] == 3
+    month = _a_month(built, doc)
+    data_files.test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(
+        month
+    )
+    wrong = json.loads(json.dumps(doc))
+    wrong["method"]["pulls_averaged"] = 2
+    with pytest.raises(AssertionError):  # the file says fewer downloads than were averaged
+        data_files.test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(
+            _a_month(built, wrong)
+        )
