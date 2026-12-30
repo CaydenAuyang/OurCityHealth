@@ -49,6 +49,18 @@ index_min_median: 10
 # shared request until then.
 index_requests: true
 index_study_cities: {hk: hong-kong, nyc: new-york}
+# Which of those one-set requests are asked for. The site reads a set's own index in one place:
+# the alignment figures, where the set stands beside a published official figure.
+#   paired: only a set that has a published official figure for its city and issue. The plan
+#           follows v3/data/official, so a set joins when its official figure is published
+#           and leaves when it no longer is.
+#   all:    every set's own request (the plan as it was up to December 2026).
+# A request that is not asked for stays in the plan, marked `asked: false`: its downloads
+# stay in the raw folder and are read as before, its set keeps the index of the last range it
+# was pulled for, and nothing counts it as due. Every download is one more chance of a stray
+# early reading that moves an area's start month, so the ones no page reads are not made
+# (Cayden, 2026-12-30; DECISIONS.md, "The monthly job pulls only what a page reads").
+index_requests_for: paired
 # Pause between requests in one round on the Mac, in seconds (random in this range).
 wait_seconds: [20, 40]
 # Marked breaks for every Trends series (the study's breaks table).

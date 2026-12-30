@@ -11,6 +11,13 @@ range's last month. Two of them and the request is not asked again until the pla
 
 With OCH_PULLS_MIN_ONLY=1 (the monthly job) a job is done at pulls_min, not pulls_target.
 
+A job the plan marks `asked: false` is never due (plan.py: a set's own request that no page
+reads). A plan written before that mark existed asks for every job. The pipeline writes the
+mark as true or false and nothing else; the plan file is data, and one that holds any other
+mark (the word "false" in quotes, a 0, an empty value) is not a plan the pipeline wrote. No
+request of such a plan is listed: this stops with an error, and the monthly job says so in an
+issue. Read as "asked for", a slip there would be hundreds of requests nobody asked for.
+
 Standard library only, and nothing newer than Python 3.9 (macOS's own python3), so it runs
 with whatever python3 the Mac has.
 """
@@ -31,6 +38,13 @@ raw = root / "inputs/search/raw"
 mf = raw / "manifest.csv"
 want = plan["date_range"].split()[1][:7]
 month_row = re.compile(r"^(\d{4}-\d{2}),")
+for job in plan["jobs"]:
+    mark = job.get("asked", True)
+    if mark is not True and mark is not False:
+        sys.exit(
+            f"plan.json: the `asked` mark of {job.get('id')!r} is {mark!r}, which is neither "
+            "true nor false. This is not a plan the pipeline wrote; no request is listed."
+        )
 
 
 def last_month(rel: str) -> str | None:
@@ -72,6 +86,8 @@ gap = float(plan["min_hours_between_pulls"])
 target = plan["pulls_min"] if os.environ.get("OCH_PULLS_MIN_ONLY") == "1" else plan["pulls_target"]
 due = []
 for job in plan["jobs"]:
+    if job.get("asked") is False:
+        continue
     done = sorted(pulls.get(job["id"], []))
     if no_data.get(job["id"], 0) >= 2:
         continue

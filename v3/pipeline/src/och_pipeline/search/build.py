@@ -640,6 +640,10 @@ def status_rows(raw_dir: Path | None = None) -> list[dict]:
     download made in or before that month is of an older window and is not opened. A job
     Trends answered "not enough data" twice since then is ``settled``: it is not asked again
     this month, and nothing waits for it.
+
+    ``asked`` is the plan's word on the job (plan.py): a set's own request that no page
+    reads is in the plan and is not asked for. Its downloads of the window, if it has any
+    (made while it was asked for), are still counted here.
     """
     raw_dir = raw_dir or config.RAW_DIR
     w = plan_window()
@@ -667,6 +671,7 @@ def status_rows(raw_dir: Path | None = None) -> list[dict]:
             {
                 "job": job["id"],
                 "phase": job["phase"],
+                "asked": job["asked"],
                 "cities": job["cities"],
                 "pulls": len(pulls),
                 "enough": enough,
@@ -678,15 +683,18 @@ def status_rows(raw_dir: Path | None = None) -> list[dict]:
 
 def progress(raw_dir: Path | None = None) -> dict:
     """How far the plan's window has come, by phase: what the Mac job reads to decide its next
-    step. ``enough`` counts the requests with enough pulls of the window, ``settled`` those
-    and the ones Trends has twice refused for too little data."""
+    step. ``jobs`` counts the requests the plan asks for, ``enough`` those of them with
+    enough pulls of the window, ``settled`` those and the ones Trends has twice refused for too
+    little data. ``not_asked`` counts the requests in the plan that are not asked for (a set's
+    own request that no page reads); nothing waits for them."""
     rows = status_rows(raw_dir)
-    out: dict = {"window": plan_window()}
+    out: dict = {"window": plan_window(), "index_requests_for": P.index_requests_for()}
     for phase in ("share", "index"):
-        mine = [r for r in rows if r["phase"] == phase]
+        mine = [r for r in rows if r["phase"] == phase and r["asked"]]
         out[phase] = {
             "jobs": len(mine),
             "enough": sum(r["enough"] for r in mine),
             "settled": sum(r["settled"] for r in mine),
+            "not_asked": sum(1 for r in rows if r["phase"] == phase and not r["asked"]),
         }
     return out

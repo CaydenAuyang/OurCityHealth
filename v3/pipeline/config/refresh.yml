@@ -21,10 +21,15 @@ auto_merge_main: true
 # Only into these. A run started by "[refresh]" on a working branch opens its pull request
 # into that branch and leaves it open.
 merge_into: [v3, main]
-# A data pull request merges itself only when every changed file is under one of these.
+# A data pull request merges itself only when every changed file is under one of these
+# folders (a path that ends in a slash) or is one of these files.
 data_paths:
   - v3/data/
   - v3/pipeline/config/release.yml
+  # The search pull plan: the run writes it again after its build, because which requests
+  # the plan asks for follows which official figures are published. Nothing else under
+  # inputs/search/ is the refresh's (the downloads and Google's list of areas are not).
+  - v3/pipeline/inputs/search/plan.json
   - v3/pipeline/state/
   - v3/pipeline/inputs/official/
   - v3/pipeline/runs/
