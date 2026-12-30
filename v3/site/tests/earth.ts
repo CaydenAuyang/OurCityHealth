@@ -230,40 +230,60 @@ export const movedAfter = async (page: Page, t: number): Promise<number | null> 
   return null;
 };
 
-/** Where the lines end once they have stopped moving: two looks agree that are half a second apart by the
-    page's own count of time (`clock`), or with the page gone to rest between them, which it does only
-    with the lines at their city (`asleep`'s rule). The half second used to be the test's own, and on a
-    machine that draws no frame in it the two looks agree in the middle of a step: on GitHub one took the
-    lines' end 5.6 px short of where an arrow key was bringing it. By the page's count a slow machine is
-    given as many frames to show a move as a fast one. It does not wait for the page to sleep, which
-    with a mouse on the Earth is the drop's business and takes far longer than the lines do. */
+/** Where the lines end once they have stopped moving: their end has kept within 0.2 px of one place all
+    through half a second of the page's own count of time (`clock`), or the page has gone to rest, which
+    it does only with the lines at their city (`asleep`'s rule). It used to be two looks half a second
+    apart that agreed, and two looks say nothing of the time between them. On a machine that draws no
+    frame in the half second they agree in the middle of a step: on GitHub one took the lines' end 5.6 px
+    short of where an arrow key was bringing it. And to a city a short step away the lines swing out a
+    few pixels and come back to within half a pixel of where they set off: a look as they leave and one
+    as they return agree, with the last half pixel still to come. So every place the page writes for the
+    lines' end is looked at, as it is written, and the half second is the page's own, by which a slow
+    machine is given as many frames to show a move as a fast one. It does not wait for the page to
+    sleep, which with a mouse on the Earth is the drop's business and takes far longer than the lines do. */
 export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
-  let a = await end(page);
+  let a = [NaN, NaN];
   await expect
     .poll(
       async () => {
-        const was = a;
-        const waited = await page.evaluate(
-          () =>
-            new Promise<boolean>((done) => {
+        const kept = await page.locator('[data-tie="official"]').evaluate(
+          (p: SVGPathElement) =>
+            new Promise<{ end: number[]; strayed: number } | null>((done) => {
               const w = (window as unknown as { ochWatch: Watch }).ochWatch;
-              const [from, start] = [w.clock, performance.now()];
+              // As `end` reads it.
+              const at = (): number[] => {
+                if (!p.getAttribute('d')) return [NaN, NaN];
+                const q = p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()!);
+                return [q.x, q.y];
+              };
+              const start = performance.now();
+              // The place the end is keeping to, the page's count when it took it, and the farthest it has been from it since.
+              let [place, from, strayed] = [at(), w.clock, 0];
               let [asks, quiet] = [w.asked, start];
+              const written = new MutationObserver(() => {
+                const here = at();
+                const far = Math.hypot(here[0] - place[0], here[1] - place[1]);
+                // Anywhere else, or nowhere (no lines), and the half second starts again from there.
+                if (far < 0.2) strayed = Math.max(strayed, far);
+                else [place, from, strayed] = [here, w.clock, 0];
+              });
+              written.observe(p, { attributes: true, attributeFilter: ['d'] });
               const look = window.setInterval(() => {
                 const now = performance.now();
                 if (w.asked !== asks || w.due) [asks, quiet] = [w.asked, now];
                 const ok = w.clock - from >= 500 || now - quiet >= 700;
                 if (!ok && now - start < 20000) return;
                 window.clearInterval(look);
-                done(ok);
+                written.disconnect();
+                // Neither in twenty seconds: the lines have not stopped, or the machine all but has.
+                done(ok ? { end: at(), strayed } : null);
               }, 50);
             }),
         );
-        a = await end(page);
-        // Neither in twenty seconds: the machine has all but stopped, and two looks say nothing.
-        return waited ? Math.hypot(a[0] - was[0], a[1] - was[1]) : Infinity;
+        if (kept) a = kept.end;
+        return kept && !Number.isNaN(kept.end[0]) ? kept.strayed : Infinity;
       },
-      { message: 'pixels the lines’ end moved in half a second of the page’s own time', timeout },
+      { message: 'pixels the lines’ end strayed from one place through half a second of the page’s own time', timeout },
     )
     .toBeLessThan(0.2);
   return a;

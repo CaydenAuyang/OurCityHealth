@@ -237,8 +237,8 @@ test.describe('/ the Earth turns by itself', () => {
       await page.keyboard.press(key);
       await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== last, { timeout: 15000 }).toBe(true);
       // The Earth turns to the city and comes to rest, and the lines swing to it (slowly, on a slow
-      // machine: their swing is counted in frames). Rest is read by the page's own count of time,
-      // not the test's: see `settledEnd`.
+      // machine: their swing is counted in frames). They are at rest once their end has kept to one
+      // place all through half a second of the page's own time, not when two looks agree: see `settledEnd`.
       const a = await settledEnd(page);
       expect(Math.hypot(a[0] - width * 0.6, a[1] - height * 0.42), `after ${key} the lines end at ${Math.round(a[0])}, ${Math.round(a[1])}`).toBeLessThan(60);
       // Seven seconds, longer than the six a key holds it for: the Earth does not turn at all, and
