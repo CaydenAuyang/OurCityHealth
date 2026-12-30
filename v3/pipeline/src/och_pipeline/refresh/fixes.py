@@ -65,12 +65,17 @@ CATALOGUE: tuple[Fix, ...] = (
         r"new jump",
         "A figure jumped more than the screen allows, so its series is hidden until someone "
         "checks it.",
-        "The series in the log is not drawn on the site. Everything else merged as usual.",
+        "Each series in the log is not drawn on the site. This step holds nothing else back.",
         (
-            "Open the source of each series in the log and look at the months named.",
+            "Open the source of each series in the log and look at the periods named.",
             "If the jump is real, or the publisher changed a definition or method, add a verdict "
-            "for it in `v3/pipeline/config/official/jumps.yml` with its reason; the next run "
+            "for it in `v3/pipeline/config/official/jumps.yml` with its reason. The next run "
             "shows the series again and closes this issue.",
+            "If it is a period the publisher has not finished reporting, nothing needs doing: "
+            "each run reads the figure again, and this issue closes at the next run after the "
+            "jump is gone. Until then the series stays hidden.",
+            "If the figure is wrong and stays wrong, a `drop` verdict in the same file leaves "
+            "that period out and names why.",
         ),
         claude=True,
     ),

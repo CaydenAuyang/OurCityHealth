@@ -310,28 +310,47 @@ def run_search(as_of: str, staged: Path | None = None) -> dict:
 JUMPS = PIPELINE / "runs" / "official" / "jumps.json"
 
 
-def held_back(path: Path = JUMPS) -> list[str]:
-    """Each flagged move with no verdict that holds a series back, as "file (role): move"."""
+def held_back(path: Path | None = None) -> dict[str, list[str]] | None:
+    """Each series a flagged move with no verdict holds back, as "file (role)", with its moves.
+    Nothing where there is no report yet. None for a report that cannot be read: it only feeds
+    an issue, so reading it never stops a run."""
+    path = path or JUMPS
     if not path.exists():
-        return []
-    flags = json.loads(path.read_text(encoding="utf-8")).get("flags", [])
-    return sorted({f"{f['file']} ({f['role']}): {f['move']}" for f in flags if f.get("holds_back")})
+        return {}
+    out: dict[str, list[str]] = {}
+    try:
+        for f in json.loads(path.read_text(encoding="utf-8"))["flags"]:
+            if f.get("holds_back"):
+                out.setdefault(f"{f['file']} ({f['role']})", []).append(str(f["move"]))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {series: sorted(moves) for series, moves in sorted(out.items())}
 
 
-def run_jumps(known: list[str]) -> dict | None:
+def run_jumps(state: dict) -> dict:
     """A move the jump screen flags holds its series back until someone checks the source and
     records a verdict (config/official/jumps.yml). The build does that by itself, so the series
     hides, and nothing else would say so: this step fails, without holding the data back,
-    while any flag a refresh raised has no verdict. Flags held back before the first run with
-    this step are known and stay with the official-data work."""
-    new = [h for h in held_back() if h not in known]
+    while a series is held back that was not before.
+
+    ``state["jumps_known"]`` is the series held back already: at first those held before the
+    first run with this step, which stay with the official-data work. A series is known by its
+    file and role, not by its figures, which publishers revise. One that is shown again leaves
+    the list, so a later jump in it is said. The step is written down whenever the build ran,
+    failed or not: an issue closes only when its step ran and passed."""
+    held = held_back()
+    if held is None:
+        return step("jumps", "failed", "the jump report could not be read")
+    known = [series for series in state.get("jumps_known") or [] if series in held]
+    state["jumps_known"] = known
+    new = {series: moves for series, moves in held.items() if series not in known}
     if not new:
-        return None
+        return step("jumps", "unchanged", "no new jump holds a series back")
     return step(
         "jumps",
         "failed",
-        f"{len(new)} new jump(s) hold a series back until a verdict is recorded",
-        "\n".join(new),
+        f"{len(new)} series held back by a new jump until a verdict is recorded",
+        "\n".join(f"{series}: {move}" for series, moves in new.items() for move in moves),
     )
 
 
@@ -415,13 +434,14 @@ def run(today: dt.date) -> dict:
     STATE.write_text(dumps(state), encoding="utf-8")
 
     if "jumps_known" not in state:
-        state["jumps_known"] = held_back()
+        # What is held back before this run's figures. If the stored report cannot be read,
+        # nothing is known, and the step names every held series once the build has run.
+        state["jumps_known"] = sorted(held_back() or {})
         STATE.write_text(dumps(state), encoding="utf-8")
     steps.append(run_build())
     if steps[-1]["outcome"] != "failed":
-        jumps = run_jumps(state["jumps_known"])
-        if jumps:
-            steps.append(jumps)
+        steps.append(run_jumps(state))
+        STATE.write_text(dumps(state), encoding="utf-8")
         steps.append(run_check())
     after = status_published()
     record = {

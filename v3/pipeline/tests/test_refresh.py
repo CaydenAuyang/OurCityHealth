@@ -652,16 +652,18 @@ def test_a_new_jump_that_hides_a_series_opens_an_issue_and_holds_nothing_back(
     monkeypatch.setattr(runner, "held_back", lambda: real(report))
 
     flags("official/zaragoza/environment.json")
-    known = runner.held_back()
-    assert known == ["official/zaragoza/environment.json (main): 676 then 359"]
-    assert runner.run_jumps(known) is None
+    # A series is known by its file and role, and the step keeps the list in the state it is
+    # given (changed by the break pass: see tests/test_refresh_jumps_break.py).
+    state = {"jumps_known": sorted(runner.held_back())}
+    assert state["jumps_known"] == ["official/zaragoza/environment.json (main)"]
+    assert runner.run_jumps(state)["outcome"] == "unchanged"
     flags("official/zaragoza/environment.json", "official/baltimore/safety.json")
-    s = runner.run_jumps(known)
+    s = runner.run_jumps(state)
     assert s["step"] == "jumps" and s["outcome"] == "failed"
     assert "baltimore" in s["log"] and "zaragoza" not in s["log"]
     assert "jumps" not in runner.BLOCKING
     fix = fixes.lookup("jumps", s["summary"] + "\n" + s["log"])
     assert fix.step == "jumps" and "jumps.yml" in " ".join(fix.todo)
-    # a verdict recorded: the flag no longer holds the series back, and the step is quiet
+    # a verdict recorded: the flag no longer holds the series back, and the step passes
     flags("official/zaragoza/environment.json")
-    assert runner.run_jumps(known) is None
+    assert runner.run_jumps(state)["outcome"] == "unchanged"
