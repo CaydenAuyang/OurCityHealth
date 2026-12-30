@@ -28,13 +28,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.556722,
+   "p": 0.557721,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2022-12", "end": "2023-05", "months": 6, "periods": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.615147, "mean_attention_change_sd": 0.970418, "size": 0.502432, "score": 3.014594, "p": 0.556722}
+    {"start": "2022-12", "end": "2023-05", "months": 6, "periods": 6, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.616601, "mean_attention_change_sd": 0.974764, "size": 0.503543, "score": 3.021256, "p": 0.557721}
    ]
   },
   {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
@@ -67,7 +67,7 @@
   {"issue": "health", "voice": "search", "published": true, "start": "2018-01", "end": "2018-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.734433, "mean_attention_change_sd": 0.78631, "size": 0.734433, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": true, "start": "2008-01", "end": "2009-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.031718, "mean_attention_change_sd": -1.478203, "size": 1.301635, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": true, "start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.070873, "mean_attention_change_sd": 0.541373, "size": 0.541373, "confirmed": false},
-  {"issue": "safety", "voice": "search", "published": true, "start": "2020-10", "end": "2021-08", "months": 11, "periods": 11, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.261237, "mean_attention_change_sd": -1.718133, "size": 0.560068, "confirmed": false}
+  {"issue": "safety", "voice": "search", "published": true, "start": "2020-10", "end": "2021-08", "months": 11, "periods": 11, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.264219, "mean_attention_change_sd": -1.725827, "size": 0.561996, "confirmed": false}
  ],
  "provenance": {
   "basis": "pipeline",

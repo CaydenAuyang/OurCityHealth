@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 21.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 21.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -46,22 +46,22 @@
    "checked": "2026-12-07"
   },
   "license_note": "BLS data are in the public domain.",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2018-01", "end": null, "kind": "geography", "note": "BLS redrew its CPI areas from January 2018 and continued the series under the new area definitions."}
  ],
  "release_lag_months": 2.0,
- "history_years": 21.7,
+ "history_years": 21.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-12-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -199,30 +199,31 @@
     {"period": "2026-03", "period_end": "2026-03-31", "value": 309.577, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 317.007, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 314.647, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 319.715, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 319.715, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 320.172, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 319.715
+     "period": "2026-11",
+     "value": 320.172
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 308.404
+     "period": "2025-11",
+     "value": 306.722
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 268.736
+     "period": "2021-11",
+     "value": 275.433
     },
-    "change_1y": 11.311,
-    "change_1y_pct": 3.667592,
-    "change_5y": 50.979,
-    "change_5y_pct": 18.969918,
-    "rate_12m": 3.667592,
-    "rate_12m_year_ago": 2.381909,
+    "change_1y": 13.45,
+    "change_1y_pct": 4.385078,
+    "change_5y": 44.739,
+    "change_5y_pct": 16.243152,
+    "rate_12m": 4.385078,
+    "rate_12m_year_ago": 1.951125,
     "highest": {
-     "period": "2026-09",
-     "value": 319.715
+     "period": "2026-11",
+     "value": 320.172
     },
     "lowest": {
      "period": "2005-01",
@@ -232,7 +233,7 @@
      "period": "2005-01",
      "value": 193.9
     },
-    "n_values": 131
+    "n_values": 132
    }
   }
  ],
@@ -355,11 +356,12 @@
   {"month": "2026-03", "value": 0.061573, "break": false},
   {"month": "2026-05", "value": 2.093309, "break": false},
   {"month": "2026-07", "value": 0.890209, "break": false},
-  {"month": "2026-09", "value": 1.285683, "break": false}
+  {"month": "2026-09", "value": 1.285683, "break": false},
+  {"month": "2026-11", "value": 2.433953, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 1.285683,
+  "month": "2026-11",
+  "value": 2.433953,
   "break": false,
   "direction": "worse"
  },

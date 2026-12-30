@@ -46,22 +46,22 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
-  {"start": "2019-07", "end": null, "kind": "method", "note": "El Paso Police Department moved to the FBI's incident-based reporting (NIBRS) from 2019-07; counts before and after are not fully comparable."}
+  {"start": "2019-08", "end": null, "kind": "method", "note": "El Paso Police Department moved to the FBI's incident-based reporting (NIBRS) from 2019-08; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -123,7 +123,7 @@
     {"period": "2019-04", "period_end": "2019-04-30", "value": 232.0, "provisional": false, "break": false},
     {"period": "2019-05", "period_end": "2019-05-31", "value": 214.0, "provisional": false, "break": false},
     {"period": "2019-06", "period_end": "2019-06-30", "value": 200.0, "provisional": false, "break": false},
-    {"period": "2019-07", "period_end": "2019-07-31", "value": 222.0, "provisional": false, "break": false},
+    {"period": "2019-07", "period_end": "2019-07-31", "value": 221.0, "provisional": false, "break": false},
     {"period": "2019-08", "period_end": "2019-08-31", "value": 227.0, "provisional": false, "break": false},
     {"period": "2019-09", "period_end": "2019-09-30", "value": 236.0, "provisional": false, "break": false},
     {"period": "2019-10", "period_end": "2019-10-31", "value": 194.0, "provisional": false, "break": false},
@@ -210,27 +210,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 162.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 168.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 163.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 162.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 176.0, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 156.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 162.0
+     "period": "2026-11",
+     "value": 156.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 159.0
+     "period": "2025-11",
+     "value": 133.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 157.0
+     "period": "2021-11",
+     "value": 150.0
     },
-    "change_1y": 3.0,
-    "change_1y_pct": 1.886792,
-    "change_5y": 5.0,
-    "change_5y_pct": 3.184713,
-    "rate_12m": 1.886792,
-    "rate_12m_year_ago": -12.637363,
+    "change_1y": 23.0,
+    "change_1y_pct": 17.293233,
+    "change_5y": 6.0,
+    "change_5y_pct": 4.0,
+    "rate_12m": 17.293233,
+    "rate_12m_year_ago": -18.404908,
     "highest": {
      "period": "2018-04",
      "value": 259.0
@@ -243,7 +244,7 @@
      "period": "2015-01",
      "value": 219.0
     },
-    "n_values": 142
+    "n_values": 143
    }
   }
  ],
@@ -290,7 +291,7 @@
   {"month": "2019-04", "value": -11.009069, "break": false},
   {"month": "2019-05", "value": -9.785579, "break": false},
   {"month": "2019-06", "value": 1.511364, "break": false},
-  {"month": "2019-07", "value": -5.264373, "break": false},
+  {"month": "2019-07", "value": -5.715841, "break": false},
   {"month": "2019-08", "value": 2.227264, "break": false},
   {"month": "2019-09", "value": 9.319378, "break": false},
   {"month": "2019-10", "value": -9.811786, "break": false},
@@ -302,7 +303,7 @@
   {"month": "2020-04", "value": -33.474958, "break": false},
   {"month": "2020-05", "value": 3.218669, "break": false},
   {"month": "2020-06", "value": 9.531018, "break": false},
-  {"month": "2020-07", "value": -19.867069, "break": false},
+  {"month": "2020-07", "value": -19.415601, "break": false},
   {"month": "2020-08", "value": -14.683536, "break": false},
   {"month": "2020-09", "value": -14.082183, "break": false},
   {"month": "2020-10", "value": -18.645379, "break": false},
@@ -377,11 +378,12 @@
   {"month": "2026-07", "value": -4.82021, "break": false},
   {"month": "2026-08", "value": -11.778304, "break": false},
   {"month": "2026-09", "value": 1.857639, "break": false},
-  {"month": "2026-10", "value": 1.869213, "break": false}
+  {"month": "2026-10", "value": 10.157979, "break": false},
+  {"month": "2026-11", "value": 15.950688, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": 1.869213,
+  "month": "2026-11",
+  "value": 15.950688,
   "break": false,
   "direction": "worse"
  },
