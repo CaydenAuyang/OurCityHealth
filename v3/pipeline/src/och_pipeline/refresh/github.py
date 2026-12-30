@@ -205,6 +205,7 @@ def only_data(repo: str, n: int, prefixes: list[str], call: Http) -> bool:
             break
     else:
         return False  # more than GitHub lists: let a person look
+
     # A folder is named with its slash and takes in everything under it. A file is taken in
     # by its whole name: "plan.json" is not "plan.json.sh".
     def is_data(name: str) -> bool:
