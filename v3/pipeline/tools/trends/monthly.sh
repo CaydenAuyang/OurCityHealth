@@ -435,7 +435,10 @@ trap unlock EXIT
 # that command is the one that hangs. Untrapped, TERM ends the run at once and frees the lock.)
 LIMIT="${OCH_SEARCH_LIMIT:-14400}"
 (
-  trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+  # The run can end, and stop this watcher, before the sleep below has started: the trap
+  # must not read a name that is not set yet (the job runs under set -u).
+  nap=""
+  trap '[ -n "$nap" ] && kill "$nap" 2>/dev/null; exit 0' TERM
   began="$(date -u +%s)"
   sleep "$LIMIT" &
   nap=$!
