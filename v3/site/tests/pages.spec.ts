@@ -2682,14 +2682,16 @@ test.describe('getting around', () => {
 // The tests above follow the month's data: which city stands for the official-only cities, which
 // pages have news or search, which pairs pass. A test that follows the data checks less when the
 // data shows less, and passes when there is nothing left for it to check. So these hold every
-// page to the data the other way round, with no city chosen: once the gates are frozen a city
-// has a page exactly when the data shows one of its voices, a page draws a voice's line exactly
-// where the data shows that voice on that issue, the page of readings gives each city's pairs as
-// the data has them, a city-wide reading is given exactly where the data has one, and the
-// rankings name every city measured their way whose figure the data shows and no other. A line drawn for a
-// voice the data hides (a search file past its expected update, still drawn beside an official
-// line) fails here, and so does a shown voice with no line. Read from the built files, so they
-// cost no browser. They hold no count of pages or cities: a month that hides series has fewer.
+// page to the data the other way round, with no city chosen: once the gates are frozen a page
+// draws a voice's line exactly where the data shows that voice on that issue, the page of
+// readings gives each city's pairs as the data has them, a city-wide reading is given exactly
+// where the data has one, and the rankings name every city measured their way whose figure the
+// data shows and no other. A line drawn for a voice the data hides (a search file past its
+// expected update, still drawn beside an official line) fails here, and so does a shown voice
+// with no line. Which cities have a page at all is held to the data by an older test ('a city
+// has a page exactly when it has something to show', under 'shell'). Read from the built files,
+// so they cost no browser. They hold no count of pages or cities: a month that hides series has
+// fewer.
 test.describe('what is drawn is what the data shows', () => {
   const dist = new URL('../dist/', import.meta.url);
   const WHY = 'in preview a voice still waiting on its checks is drawn too, so the lines are not the published ones';
@@ -2704,11 +2706,6 @@ test.describe('what is drawn is what the data shows', () => {
   };
   /** The voices the data shows on one issue of a city, in the pages' order. */
   const shown = (c: (typeof CITIES)[number], issue: string): string[] => VOICES.filter((v) => (c.voices[v].issues_published ?? []).includes(issue));
-
-  test('a city has a page exactly when the data shows one of its voices', () => {
-    test.skip(!FROZEN, 'in preview every city has a page');
-    for (const c of CITIES) expect(page_(`/${c.id}/`) !== undefined, `/${c.id}/`).toBe(listed(c));
-  });
 
   test('every city page draws, on each stave, the lines of the voices the data shows on that issue, and no other stave', () => {
     test.skip(!FROZEN, WHY);
