@@ -53,6 +53,7 @@ def fetch(
     accept=None,
     secret_query: dict[str, str] | None = None,
     secret_json: dict[str, str] | None = None,
+    reduce=None,
     **kw,
 ) -> bool:
     """Download ``url`` and store it as ``key``. Returns True on HTTP 200.
@@ -62,6 +63,9 @@ def fetch(
     "limit reached" with status 200). ``secret_query`` (added to the URL) and ``secret_json``
     (merged into a JSON body) carry API keys: they are sent but never recorded, so
     SNAPSHOTS.json holds the URL and body without them. Empty values are left out.
+    ``reduce``, if given, turns a large download into the part the build reads (the London
+    rows of a 19 MB ONS workbook) before it is stored; the hash and size of the whole download
+    are recorded beside the stored part's.
     """
     send_url, send_data = url, data
     if secret_query and any(secret_query.values()):
@@ -87,6 +91,16 @@ def fetch(
         "status": r.status,
         "error": r.error,
     }
+    if r.status == 200 and reduce is not None:
+        try:
+            whole = {
+                "download_sha256": hashlib.sha256(r.body).hexdigest(),
+                "download_bytes": len(r.body),
+            }
+            r = http.Response(**{**r.__dict__, "body": reduce(r.body)})
+            entry |= whole
+        except Exception as e:  # noqa: BLE001  (an unreadable download counts as failed)
+            r = http.Response(**{**r.__dict__, "status": 0, "error": f"unreadable: {e}"})
     if r.status == 200:
         path = folder(adapter) / f"{key}.gz"
         path.parent.mkdir(parents=True, exist_ok=True)

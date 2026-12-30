@@ -188,6 +188,80 @@
    "error": "HTTP 404"
   }
  },
+ "london_cost_of_living_main.csv": {
+  "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "status": 200,
+  "error": null,
+  "sha256": "2ea0ff9d4714c75c88b72dedd77ed84443528c39d2ead52037255caca0ab883d",
+  "bytes": 10840
+ },
+ "london_economy_backup.csv": {
+  "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "status": 200,
+  "error": null,
+  "sha256": "74a1115043281179253a185e30fe0cdbbd3e512ca49ee66117072e304e6c60a6",
+  "bytes": 16742
+ },
+ "london_economy_main.csv": {
+  "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "status": 200,
+  "error": null,
+  "sha256": "518f6b5df12e52a9bacc03d2095f80910d117c174258c370326d4bc94d3bff34",
+  "bytes": 9985
+ },
+ "london_housing_main.csv": {
+  "url": "https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/16december2026/priceindexofprivaterentsukmonthlypricestatistics.xlsx",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "5eeaa376ed19835f0d40bf3d5cdf83e408b165befdfdf2b8ec7d6101e766328f",
+  "download_bytes": 19016471,
+  "sha256": "489a4d06f2a05bcc0b65cee0e09bec9c41de12c349789e0b931955311e19ca2d",
+  "bytes": 2612
+ },
+ "london_housing_main.edition.json": {
+  "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/16december2026/data",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "status": 200,
+  "error": null,
+  "sha256": "a072832135452d64f84063d6ce36cfa83e98f81a9471df3652606182b640e271",
+  "bytes": 389
+ },
+ "london_housing_main.editions.json": {
+  "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/data",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "status": 200,
+  "error": null,
+  "sha256": "dbc2f6625e71b2f063127f6f80b404e1babdd45ccd87902e52c651f54ee733f1",
+  "bytes": 5021
+ },
+ "london_safety_main.csv": {
+  "url": "https://data.london.gov.uk/download/exy3m/d97/MPS%20Borough%20Level%20Crime%20(most%20recent%2024%20months).csv",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:23:08Z",
+  "status": 200,
+  "error": null,
+  "sha256": "05d5a1ef1f517dce397513106130197e3a142586b92fcc0516d74eda209ca5bc",
+  "bytes": 123595
+ },
+ "london_safety_main.dataset.json": {
+  "url": "https://data.london.gov.uk/api/v2/dataset/mps-recorded-crime-geographic-breakdown-exy3m",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:23:08Z",
+  "status": 200,
+  "error": null,
+  "sha256": "bc9cf464e7c7bbbf38b33f062a52ed463bbb9751b4f8b5d5d0cc3d74ac4ee375",
+  "bytes": 139994
+ },
  "nyc_cost_of_living_backup_2017-2026.json": {
   "last_failure": {
    "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",

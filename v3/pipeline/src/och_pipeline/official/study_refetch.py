@@ -228,10 +228,11 @@ def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
     template = study_rows[0]
     flags = {r["period"]: (r["break_flag"], r["break_note"]) for r in study_rows}
     start = cfg()["series"][series_id].get("from")
-    out = [r for r in study_rows if start and r["period"] < start]
-    for period, v in values(series_id).items():
-        if start and period < start:
-            continue
+    live = {p: v for p, v in values(series_id).items() if not (start and p < start)}
+    # The study's own values where the open copy has none: before ``from``, and months a
+    # rolling file (the Met's last 24 months) no longer holds.
+    out = [r for r in study_rows if r["period"] not in live]
+    for period, v in live.items():
         end, end_date = _end(template, period)
         flag, note = flags.get(period, (0, ""))
         out.append(

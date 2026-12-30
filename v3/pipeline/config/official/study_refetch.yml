@@ -212,3 +212,56 @@ series:
     license: us-federal-public-domain
     publisher: "US Centers for Disease Control and Prevention, National Center for Health Statistics"
     why: "data.cdc.gov, the VSRR overdose death counts the study read"
+  london_economy_main:
+    kind: ons_series
+    uri: /employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms
+    # ONS labels a rolling three months by its middle month; the study dates it by the end.
+    shift_months: 1
+    license: ogl-v3
+    publisher: "Office for National Statistics, Labour Force Survey (series YCNI)"
+    why: "the ONS time series generator, which the study read"
+  london_economy_backup:
+    kind: ons_series
+    uri: /employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem
+    # ONS revises the newest month of the claimant count (checked 2026-12-30: October 2026
+    # went from 349.6 to 341.8 thousand); every earlier month is unchanged.
+    revises_months: 1
+    license: ogl-v3
+    publisher: "Office for National Statistics, claimant count (series DPDK)"
+    why: "the ONS time series generator, which the study read"
+  london_cost_of_living_main:
+    kind: ons_series
+    uri: /economy/inflationandpriceindices/timeseries/d7g7/mm23
+    license: ogl-v3
+    publisher: "Office for National Statistics, consumer price inflation (series D7G7)"
+    why: "the ONS time series generator, which the study read"
+  london_safety_main:
+    kind: lds_latest
+    reader: mps_borough
+    dataset: mps-recorded-crime-geographic-breakdown-exy3m
+    match: "MPS%20Borough%20Level%20Crime%20(most%20recent%2024%20months)"
+    # The study took its newest months from the last-24-months file published 6 November 2026
+    # (November 2024 on). Each month the newest such file is read; months it no longer holds
+    # keep the study's values.
+    from: "2024-11"
+    # Crimes recorded late are added to past months. Checked 2026-12-30 against the December
+    # 2026 file: 22 settled months moved by at most 0.07%, the newest month by 0.8%.
+    revises_months: 2
+    tolerance: 0.005
+    license: ogl-v2
+    publisher: "Metropolitan Police Service, through the London Datastore"
+    why: "the London Datastore, the Met's borough-level crime file the study read"
+  london_housing_main:
+    kind: ons_dataset
+    dataset: /economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics
+    sheet: Table 1
+    area_column: Area code
+    area_code: E12000007
+    time_column: Time period
+    value_column: Index
+    # The study's Price Index of Private Rents months (January 2015 on); its earlier months,
+    # the discontinued index scaled to join, are kept.
+    from: "2015-01"
+    license: ogl-v3
+    publisher: "Office for National Statistics, Price Index of Private Rents"
+    why: "the newest edition of the ONS Price Index of Private Rents workbook, which the study read"
