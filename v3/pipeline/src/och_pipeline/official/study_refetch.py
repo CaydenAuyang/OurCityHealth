@@ -53,16 +53,19 @@ def _windows(first: int, last: int, width: int = 10) -> list[tuple[int, int]]:
     return out
 
 
-def _resource(catalogue_key: str, suffix: str) -> str | None:
-    """The URL of the catalogue entry's resource whose URL ends with ``suffix``."""
+def _resource(catalogue_key: str, suffix: str, files_at: str) -> str | None:
+    """The URL of the catalogue entry's resource whose URL ends with ``suffix``. Only an
+    address under ``files_at``, the publisher's own, is followed: the catalogue is an answer
+    like any other, and what it lists is asked for by the monthly job."""
     if not snapshot.has(ID, catalogue_key):
         return None
     doc = json.loads(snapshot.read(ID, catalogue_key))
     if not doc.get("success"):
         return None
     for r in doc["result"]["resources"]:
-        if r["url"].endswith(suffix):
-            return r["url"].replace("http://", "https://", 1)
+        url = r["url"].replace("http://", "https://", 1)
+        if url.endswith(suffix) and url.startswith(files_at):
+            return url
     return None
 
 
@@ -165,16 +168,19 @@ def _download(series_id: str, spec: dict, last: int) -> int:
     elif kind == "hkpf_figures":
         cat = f"{spec['dataset']}.catalogue.json"
         fails += not snapshot.fetch(ID, cat, c["ckan_api"] + spec["dataset"])
-        url = _resource(cat, ".json")
+        url = _resource(cat, ".json", spec["files_at"])
         fails += url is None or not snapshot.fetch(ID, f"{spec['dataset']}.json", url)
     elif kind == "hkdse":
         for year in range(int(spec["first_year"]), last + 1):
             ds = spec["dataset"].format(year=year)
             cat = f"{ds}.catalogue.json"
-            snapshot.fetch(ID, cat, c["ckan_api"] + ds)  # a year not yet published fails
-            url = _resource(cat, spec["resource_suffix"])
+            # A year not yet published has no catalogue entry (404), which is not a failure.
+            answered = snapshot.fetch(ID, cat, c["ckan_api"] + ds)
+            url = _resource(cat, spec["resource_suffix"], spec["files_at"])
             if url is not None:
                 fails += not snapshot.fetch(ID, f"{ds}.{spec['resource_suffix']}", url)
+            elif answered:  # an answer that is not a catalogue entry listing the file
+                fails += 1
     elif kind in study_live.KINDS:
         fails += study_live.KINDS[kind]["fetch"](series_id, spec)
     else:
@@ -526,7 +532,7 @@ def _links(series_id: str, spec: dict) -> list[str]:
         ds = spec["dataset"]
         return [
             f"https://data.gov.hk/en-data/dataset/{ds}",
-            _resource(f"{ds}.catalogue.json", ".json"),
+            _resource(f"{ds}.catalogue.json", ".json", spec["files_at"]),
         ]
     if spec["kind"] in study_live.KINDS:
         return study_live.KINDS[spec["kind"]]["links"](spec)

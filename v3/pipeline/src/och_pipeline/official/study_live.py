@@ -829,7 +829,12 @@ def _ha_versions(series_id: str, spec: dict) -> list[tuple[str, str]]:
     for tag in spec["addresses"]:
         key = f"{series_id}.versions_{tag}.json"
         if snapshot.has(ID, key):
-            out += [(tag, ts) for ts in json.loads(snapshot.read(ID, key)).get("timestamps", [])]
+            stamps = json.loads(snapshot.read(ID, key)).get("timestamps", [])
+            # A timestamp names the stored file and goes into the next address.
+            odd = [ts for ts in stamps if not re.fullmatch(r"\d{8}-\d{4}", str(ts))]
+            if odd:
+                raise ValueError(f"the archive lists {len(odd)} version(s) that are not timestamps")
+            out += [(tag, ts) for ts in stamps]
     return out
 
 

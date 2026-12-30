@@ -19,7 +19,8 @@ from och_pipeline.official import http, snapshot, study_live, study_refetch
 
 ID = study_refetch.ID
 REAL = snapshot.INPUTS
-SERIES = study_refetch.cfg()["series"]
+CFG = study_refetch.cfg()
+SERIES = CFG["series"]
 
 ERROR_PAGE = (
     b"<!DOCTYPE html><html><head><title>Service unavailable</title></head>"
@@ -74,15 +75,16 @@ def store(tmp_path, monkeypatch):
             idx = {}
             for sid in series_ids:
                 for k, e in real.items():
-                    if not empty and k.startswith(sid + "."):
+                    if not empty and k.startswith(study_refetch._prefix(sid, SERIES[sid])):
                         idx[k] = e
-                        shutil.copy(REAL / ID / f"{k}.gz", folder / f"{k}.gz")
+                        if "sha256" in e:  # an entry can hold only a failed download's note
+                            shutil.copy(REAL / ID / f"{k}.gz", folder / f"{k}.gz")
             (folder / "SNAPSHOTS.json").write_text(json.dumps(idx, indent=1), encoding="utf-8")
             self.real = real
             monkeypatch.setattr(
                 study_refetch,
                 "cfg",
-                lambda: {"series": {s: SERIES[s] for s in series_ids}},
+                lambda: {**CFG, "series": {s: SERIES[s] for s in series_ids}},
             )
             _forget()
 
@@ -138,10 +140,12 @@ def store(tmp_path, monkeypatch):
 
 
 LIVE = sorted(sid for sid, spec in SERIES.items() if spec["kind"] in study_live.KINDS)
+# The series that had a live copy before the pull request are fetched under the same rule.
+EARLIER = ["nyc_economy_main", "hk_safety_main", "hk_education_main"]
 
 
 @pytest.mark.parametrize("what", NOT_THE_FILE)
-@pytest.mark.parametrize("sid", LIVE)
+@pytest.mark.parametrize("sid", LIVE + EARLIER)
 def test_an_answer_that_is_not_the_file_keeps_what_was_stored(store, sid, what):
     store.hold(sid)
     before, read_before = store.state(), store.read(sid)
@@ -534,3 +538,59 @@ def test_a_copy_that_stops_matching_the_study_says_so(store, capsys):
     assert store.fetch() == 0
     assert "not used" not in capsys.readouterr().out
     assert store.read(sid)[1]
+
+
+def test_a_file_name_taken_from_an_answer_stays_in_its_folder(store, tmp_path):
+    """The archive's list of versions gives the timestamps the stored files are named after.
+    A "timestamp" with path parts in it would write, and on a failed month delete, a file
+    anywhere the job can write, and the monthly job commits what it finds under v3/."""
+    sid = "hk_health_main"
+    store.hold(sid)
+    before, read_before = store.state(), store.read(sid)
+    versions = json.loads(store.stored(f"{sid}.versions_http.json"))
+    versions["timestamps"].append("x/../../planted")
+
+    def sent(url):
+        if "list-file-versions" in url and "url=http%3A" in url:
+            return json.dumps(versions).encode()
+        if "get-file" in url:
+            return b"[]"
+        return None
+
+    store.sent = sent
+    assert store.fetch() >= 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == [ID]
+    assert not [p for p in (tmp_path / ID).iterdir() if p.is_dir()]
+    assert not any("planted" in u for u in store.asked)
+    assert store.state() == before and store.read(sid) == read_before
+
+
+@pytest.mark.parametrize(
+    "key", ["../x.json", "a/b.json", "a\\b.json", "..", "", "an absolute path"]
+)
+def test_a_stored_answer_is_named_by_a_plain_file_name(store, tmp_path, key):
+    if key == "an absolute path":
+        key = str(tmp_path / "elsewhere.json")
+    store.hold("hk_environment_backup", empty=True)
+    store.sent = b"{}"
+    with pytest.raises(ValueError, match="plain file name"):
+        snapshot.fetch(ID, key, "https://example.org/x")
+    assert store.asked == []
+    assert sorted(p.name for p in tmp_path.iterdir()) == [ID]
+
+
+def test_a_file_the_portal_lists_on_another_host_is_not_asked_for(store):
+    """Hong Kong's police figures and exam results are read from the address DATA.GOV.HK's
+    catalogue lists. Only the publisher's own address is followed."""
+    store.hold("hk_safety_main", "hk_safety_backup")
+    before = store.state()
+    read_before = store.read("hk_safety_main"), store.read("hk_safety_backup")
+    ds = SERIES["hk_safety_main"]["dataset"]
+    catalogue = json.loads(store.stored(f"{ds}.catalogue.json"))
+    for r in catalogue["result"]["resources"]:
+        r["url"] = r["url"].replace("www.police.gov.hk", "files.example.org")
+    store.sent = lambda url: json.dumps(catalogue).encode() if "package_show" in url else None
+    assert store.fetch() >= 1
+    assert all(u.startswith("https://data.gov.hk/") for u in store.asked), store.asked
+    assert store.state() == before
+    assert (store.read("hk_safety_main"), store.read("hk_safety_backup")) == read_before

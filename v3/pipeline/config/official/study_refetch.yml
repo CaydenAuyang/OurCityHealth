@@ -20,6 +20,7 @@ series:
     kind: hkpf_figures
     # "Police in Figures / Crimes" on DATA.GOV.HK: overall crime per calendar year, from 2013.
     dataset: hk-hkpf-figs-police-in-figures-crimes
+    files_at: https://www.police.gov.hk/   # the only place the catalogue's file is read from
     sub_category: Overall crime
     license: data-gov-hk
     publisher: "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)"
@@ -28,6 +29,7 @@ series:
   hk_safety_backup:
     kind: hkpf_figures
     dataset: hk-hkpf-figs-police-in-figures-crimes
+    files_at: https://www.police.gov.hk/
     sub_category: Violent crime
     license: data-gov-hk
     publisher: "Hong Kong Police Force, through DATA.GOV.HK (Police in Figures)"
@@ -38,6 +40,7 @@ series:
     # HKEAA's "HKDSE results statistics" tables, one DATA.GOV.HK dataset per exam year from 2017.
     # Table 3d, the study's own table: day school candidates, Total, the printed percentage.
     dataset: hkeaa-hkdesstat-result-table3-{year}
+    files_at: https://www.hkeaa.edu.hk/
     resource_suffix: table3d_en.csv
     first_year: 2017
     rows: ["Core subjects at 3322 or better", "Core subjects at 332A or better"]
