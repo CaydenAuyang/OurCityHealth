@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -209,9 +209,16 @@ test.describe('/ the Earth turns by itself', () => {
     }
     // The hand moved it, and by far more than the turn would have in that time.
     expect(await turnedSince(page, from), 'degrees the drag turned it').toBeGreaterThan(2);
-    const t = await now(page);
-    await still(page, 4500, 'after the drag');
-    await startsAgain(page, t, 'after the drag');
+    // The rest is read off the page's own record and timed from its own note of the release. It used
+    // to be timed from a time asked of the page after the look above, and one of GitHub's slowest
+    // machines took 0.74 s to answer: the six seconds were read as 5.26, where 5.3 is the least
+    // allowed. The first draw after the release may still show the last of the drag; from that
+    // draw on, none in the 4.5 seconds after the release moves the Earth. And with nothing taken
+    // off them by a late answer, the six seconds are held to whole: the page counts them from the
+    // first frame after the release, so the Earth cannot be seen to move sooner.
+    const { up } = await read(page);
+    expect(await strayedAfterRelease(page, up, 4500), 'after the drag: degrees it strayed in the 4500 ms after it was let go').toBe(0);
+    await startsAgain(page, up, 'after the drag', 6000, { moved: movedAfterRelease, least: 6000 });
   });
 
   test('focus on the globe holds it for as long as the focus stays, and the arrow keys still step from city to city', async ({ page }, info) => {
@@ -249,8 +256,11 @@ test.describe('/ the Earth turns by itself', () => {
       last = await tag.getAttribute('href');
     }
     // Focus leaves: six seconds later the Earth turns again.
-    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-    const t = await now(page);
+    // The time is the page's own, taken as focus leaves and not asked for afterwards.
+    const t = await page.evaluate(() => {
+      (document.activeElement as HTMLElement).blur();
+      return performance.now();
+    });
     await startsAgain(page, t, 'after focus left the globe');
     // And Enter still opens the labelled city mid-turn.
     await page.locator('.earth__globe').focus();

@@ -350,16 +350,42 @@ export const still = async (page: Page, ms: number, why: string): Promise<void> 
   expect(await turnedSince(page, t), `${why}: degrees turned in ${ms} ms`).toBe(0);
 };
 /** After a hold ends at `t`, the Earth stays still and sets off again about six seconds later:
-    or about two, after a mouse that was only moved (`wait`). */
-export const startsAgain = async (page: Page, t: number, why: string, wait = 6000): Promise<void> => {
-  await expect.poll(() => movedAfter(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
-  const after = (await movedAfter(page, t))!;
+    or about two, after a mouse that was only moved (`wait`). `by.moved` reads the first move another
+    way, and `by.least` is the least wait allowed where `t` is exact (see below). */
+export const startsAgain = async (page: Page, t: number, why: string, wait = 6000, by: { moved?: typeof movedAfter; least?: number } = {}): Promise<void> => {
+  const moved = by.moved ?? movedAfter;
+  await expect.poll(() => moved(page, t), { message: `${why}: the turn starts again`, timeout: 20000 }).not.toBeNull();
+  const after = (await moved(page, t))!;
   // The wait, and a little more for the first of the turn to show. A slow machine adds to it,
   // and is slow to tell the test the time the hold ended, which takes up to half a second off.
   // The two seconds are timed from the page's own note of the last move, and their most is
   // under the six seconds' least, so neither wait can pass for the other.
-  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(wait - 700);
+  expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(by.least ?? wait - 700);
   expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
+};
+/** Where a hand that let go at `t` left the Earth: what the first draw after `t` shows, or with none
+    after it the last one before. A slow machine can draw nothing between the hand's last move and
+    its release, and the draw that then shows the last of the drag is the hand's and not the Earth's. */
+const leftAt = (s: Sample[], t: number): number[] | undefined => s.find((x) => x.t > t)?.m ?? at(s, t);
+/** The most the Earth strayed, in degrees, from where a hand left it at `t`, in any draw of the `ms`
+    after. Read off the page's own record by the page's own times, so a test that is slow to look
+    sees the same `ms` as a quick one. `still` looks from when the test gets round to it until its
+    answer comes, and on a slow machine that reaches past the six seconds and into the turn. */
+export const strayedAfterRelease = async (page: Page, t: number, ms: number): Promise<number> => {
+  const left = t + ms - (await now(page));
+  if (left > 0) await page.waitForTimeout(left + 50);
+  const { s } = await read(page);
+  const from = leftAt(s, t);
+  return from ? s.reduce((most, x) => (x.t > t && x.t <= t + ms ? Math.max(most, angle(from, x.m)) : most), 0) : 0;
+};
+/** How long after a hand let go at `t` the Earth first moved from where the hand left it, in
+    milliseconds, or null if it has not. `movedAfter`, with the hand's last draw left out. */
+export const movedAfterRelease = async (page: Page, t: number): Promise<number | null> => {
+  const { s } = await read(page);
+  const from = leftAt(s, t);
+  if (!from) return null;
+  for (const x of s) if (x.t > t && angle(from, x.m) > 0.002) return x.t - t;
+  return null;
 };
 /** Waits until the page has asked for no frame for 0.7 s and none it asked for is still to come: whatever
     was settling has settled, on a machine of any speed. Counted as the page asks, not as the frames run:
