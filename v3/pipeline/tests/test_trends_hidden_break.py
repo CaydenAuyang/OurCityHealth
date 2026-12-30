@@ -229,6 +229,24 @@ def test_a_record_that_cannot_be_used_does_not_say_the_city_every_hour(job, what
     assert said(job).count(MERSIN) == 1, job.log()
 
 
+def test_a_merge_github_refuses_does_not_say_the_city_every_hour_without_a_record(job):
+    """The job asks once more just before it merges, and there, with no record to go by, it
+    says the city again and not under the daily limit: twice is better than not at all. A
+    merge GitHub refuses is tried again every hour, though, so that second time has to be
+    once for the commit and not once an hour."""
+    record = job.state / f"hidden-{job.month}"
+    job.state.mkdir(parents=True, exist_ok=True)
+    record.mkdir()
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.open_pr()
+    merge_passes(job)
+    (job.ctl / "refuse_merge").touch()
+    for _ in range(5):
+        job.run()
+    assert not job.gh()["merged"]
+    assert 1 <= said(job).count(MERSIN) <= 2, job.log()
+
+
 def test_a_second_city_after_the_issue_was_closed_opens_a_new_one(job):
     """The issue says: close this once it is read. A city hidden later in the month is then
     said in an issue of its own, and names only the new city."""
