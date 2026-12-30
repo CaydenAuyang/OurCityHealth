@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -197,21 +197,35 @@ test.describe('/ the Earth turns by itself', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - i * 9, y }] });
         await page.waitForTimeout(16);
       }
-      // Held a moment before it is let go, so the Earth is put down and not thrown.
-      await page.waitForTimeout(300);
+      // Held a moment before it is let go, so the Earth is put down and not thrown, and until the
+      // page has drawn it where the hand has it, so that what it does as it is let go can be told
+      // from the last of the drag.
+      await drawnSinceMove(page, x - 90);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     } else {
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x - 90, y, { steps: 10 });
-      await page.waitForTimeout(300);
+      await drawnSinceMove(page, x - 90);
       await page.mouse.up();
     }
     // The hand moved it, and by far more than the turn would have in that time.
     expect(await turnedSince(page, from), 'degrees the drag turned it').toBeGreaterThan(2);
-    const t = await now(page);
-    await still(page, 4500, 'after the drag');
-    await startsAgain(page, t, 'after the drag');
+    // The rest is read off the page's own record and timed from its own note of the release. It used
+    // to be timed from a time asked of the page after the look above, and one of GitHub's slowest
+    // machines took 0.74 s to answer: the six seconds were read as 5.26, where 5.3 is the least
+    // allowed. Where the hand left the Earth is the last draw before the release, the hand having
+    // held it still until one came, and no draw in the 4.5 seconds after the release moves it from
+    // there. (Until the break pass of 30 December 2026 the first draw after the release was taken
+    // for the last of the drag, and an Earth that jumped half a degree as it was let go passed.)
+    // And with nothing taken off them by a late answer, the six seconds are held to whole: the page
+    // counts them from the first frame after the release, so the Earth cannot be seen to move sooner.
+    const { up, held } = await read(page);
+    expect(up, 'the page’s own time when the hand let go').toBeGreaterThan(from);
+    expect(held, 'the page’s own time at the hand’s last move').toBeGreaterThan(from);
+    expect(up - held, 'milliseconds the hand held the Earth still before it let go').toBeGreaterThanOrEqual(300);
+    expect(await strayedAfterRelease(page, up, 4500), 'after the drag: degrees it strayed in the 4500 ms after it was let go').toBe(0);
+    await startsAgain(page, up, 'after the drag', 6000, { moved: movedAfterRelease, least: 6000 });
   });
 
   test('focus on the globe holds it for as long as the focus stays, and the arrow keys still step from city to city', async ({ page }, info) => {
@@ -236,17 +250,24 @@ test.describe('/ the Earth turns by itself', () => {
     for (const key of ['ArrowLeft', 'ArrowLeft']) {
       await page.keyboard.press(key);
       await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== last, { timeout: 15000 }).toBe(true);
-      // The Earth turns to the city and comes to rest (slowly, on a slow machine).
+      // The Earth turns to the city and comes to rest, and the lines swing to it (slowly, on a slow
+      // machine: their swing is counted in frames). They are at rest once their end has kept to one
+      // place all through half a second of the page's own time, not when two looks agree: see `settledEnd`.
       const a = await settledEnd(page);
       expect(Math.hypot(a[0] - width * 0.6, a[1] - height * 0.42), `after ${key} the lines end at ${Math.round(a[0])}, ${Math.round(a[1])}`).toBeLessThan(60);
-      await page.waitForTimeout(7000);
+      // Seven seconds, longer than the six a key holds it for: the Earth does not turn at all, and
+      // the lines stay on the city.
+      await still(page, 7000, `after ${key}, with the city stepped to in the lines`);
       const b = await end(page);
       expect(Math.hypot(b[0] - a[0], b[1] - a[1]), 'pixels the city stepped to moved in seven seconds').toBeLessThan(0.5);
       last = await tag.getAttribute('href');
     }
     // Focus leaves: six seconds later the Earth turns again.
-    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-    const t = await now(page);
+    // The time is the page's own, taken as focus leaves and not asked for afterwards.
+    const t = await page.evaluate(() => {
+      (document.activeElement as HTMLElement).blur();
+      return performance.now();
+    });
     await startsAgain(page, t, 'after focus left the globe');
     // And Enter still opens the labelled city mid-turn.
     await page.locator('.earth__globe').focus();

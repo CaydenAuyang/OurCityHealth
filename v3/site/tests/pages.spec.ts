@@ -904,6 +904,9 @@ test.describe('/ the globe', () => {
   });
 
   test('keyboard: the arrow keys step from city to city, the lines never let go, and Enter opens the tied city', async ({ page }) => {
+    // Nothing here is timed, and five steps and a city's page take one of GitHub's slowest machines
+    // more than the usual half minute: one ran out of it waiting for the page Enter had opened.
+    test.setTimeout(120000);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-earth]')).toHaveClass(/is-live/, { timeout: 30000 });
     const globe = page.locator('.earth__globe');
