@@ -109,3 +109,66 @@ def test_every_pinned_issue_stale_is_let_through():
     listed in the refresh's pull request and record, under "now hidden"."""
     stale = _file(["fresh"], stale=True)
     _published_unless_stale(_built(safety=stale, economy=stale, housing=stale), _city([]), PINNED)
+
+
+# -- the refresh thread's second commit (2026-12-30): search, and New York unemployment ----------
+def _search(failing=()) -> str:
+    checks = [{"id": c, "passes": c not in failing} for c in ("area", "history", "fresh")]
+    return json.dumps({"published": not failing, "gate": {"checks": checks}})
+
+
+def _search_city(published) -> dict:
+    return {"id": "hong-kong", "voices": {"search": {"issues_published": list(published)}}}
+
+
+SEARCH = ["economy", "housing", "governance"]
+
+
+def test_search_as_pinned_or_hidden_whole_by_the_stale_rule_passes():
+    from .test_gates_and_io import _search_unless_stale
+
+    built = {"search/hong-kong.json": _search()}
+    _search_unless_stale(built, _search_city(SEARCH), SEARCH)
+    built = {"search/hong-kong.json": _search(["fresh"])}
+    _search_unless_stale(built, _search_city([]), SEARCH)
+
+
+@pytest.mark.parametrize(
+    ("published", "failing"),
+    [
+        ([], ["area"]),  # hidden because the area stopped matching
+        ([], ["fresh", "history"]),
+        ([], []),  # nothing published, and the file says nothing failed
+        (["economy", "housing"], ["fresh"]),  # one issue gone, the rest shown
+        (["economy", "housing"], []),
+        ([*SEARCH, "health"], []),  # one that was never pinned
+        (["housing", "economy", "governance"], []),  # the order of the issue list
+    ],
+    ids=[
+        "the area",
+        "stale and too short",
+        "hidden with no check failing",
+        "part hidden, file stale",
+        "one issue gone",
+        "an issue never pinned",
+        "another order",
+    ],
+)
+def test_search_lost_any_other_way_still_fails(published, failing):
+    from .test_gates_and_io import _search_unless_stale
+
+    built = {"search/hong-kong.json": _search(failing)}
+    with pytest.raises(AssertionError):
+        _search_unless_stale(built, _search_city(published), SEARCH)
+
+
+def test_new_york_unemployment_hidden_before_its_dates_say_so_fails():
+    """The second commit let New York's unemployment figure go when `fresh` is its only
+    failing check. Like the first pin, that took the file's word: the dates were not read."""
+    from .test_gates_and_io import _stale_alone
+
+    assert _stale_alone(json.loads(_file(["fresh"], stale=True)))
+    assert not _stale_alone(json.loads(_file(["fresh"], stale=True, as_of="2026-12-07")))
+    assert not _stale_alone(json.loads(_file(["fresh"], stale=False)))
+    assert not _stale_alone(json.loads(_file(["fresh", "license"], stale=True)))
+    assert not _stale_alone(json.loads(_file()))
