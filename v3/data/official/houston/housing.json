@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "BLS data are in the public domain.",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2018-01", "end": null, "kind": "geography", "note": "BLS redrew its CPI areas from January 2018 and continued the series under the new area definitions."}
@@ -59,9 +59,9 @@
  "release_lag_months": 2.0,
  "history_years": 21.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -329,24 +329,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 327.47, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 327.411, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 328.715, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 328.27, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 328.27, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 327.362, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 328.27
+     "period": "2026-11",
+     "value": 327.362
     },
-    "year_ago": null,
+    "year_ago": {
+     "period": "2025-11",
+     "value": 331.455
+    },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 272.817
+     "period": "2021-11",
+     "value": 273.637
     },
-    "change_1y": null,
-    "change_1y_pct": null,
-    "change_5y": 55.453,
-    "change_5y_pct": 20.326079,
-    "rate_12m": null,
-    "rate_12m_year_ago": null,
+    "change_1y": -4.093,
+    "change_1y_pct": -1.234858,
+    "change_5y": 53.725,
+    "change_5y_pct": 19.633675,
+    "rate_12m": -1.234858,
+    "rate_12m_year_ago": 1.458259,
     "highest": {
      "period": "2026-01",
      "value": 332.601
@@ -359,7 +363,7 @@
      "period": "2005-01",
      "value": 170.5
     },
-    "n_values": 261
+    "n_values": 262
    }
   }
  ],
@@ -599,11 +603,12 @@
   {"month": "2026-06", "value": -1.423272, "break": false},
   {"month": "2026-07", "value": -2.289432, "break": false},
   {"month": "2026-08", "value": -1.451913, "break": false},
-  {"month": "2026-09", "value": -1.519354, "break": false}
+  {"month": "2026-09", "value": -1.519354, "break": false},
+  {"month": "2026-11", "value": -2.693117, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -1.519354,
+  "month": "2026-11",
+  "value": -2.693117,
   "break": false,
   "direction": "better"
  },
@@ -638,12 +643,12 @@
     "checked": "2026-12-07"
    },
    "license_note": "Census Bureau data are a work of the US federal government.",
-   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "retrieved_between": ["2026-12-07", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Source: US Census Bureau"
   },
   "revisions": [
-   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+   {"retrieved_between": ["2026-12-07", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
   ],
   "breaks": [],
   "release_lag_months": 9.0,
@@ -651,7 +656,7 @@
   "freshness": {
    "last_period_end": "2025-12-31",
    "expected_next_by": "2027-09-30",
-   "as_of": "2026-12-07",
+   "as_of": "2027-01-03",
    "stale": false
   },
   "components": [

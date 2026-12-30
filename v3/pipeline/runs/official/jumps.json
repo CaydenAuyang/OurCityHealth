@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-30T09:40:45Z",
+ "run_utc": "2026-12-30T20:26:50Z",
  "rule": {
   "ratio": 3,
   "min_ratio": 1.5,
@@ -141,6 +141,19 @@
    "note": "The pandemic: unemployment in every US city rose in March and April 2020 and fell back over the rest of the year and 2021 (BLS Local Area Unemployment Statistics).",
    "shown": true,
    "fails_only_breaks": false
+  },
+  {
+   "file": "official/baltimore/safety.json",
+   "role": "main",
+   "series": "us_fbi_violent_mdbpd0000",
+   "component": "value",
+   "test": "neighbours",
+   "move": "676 in 2026-09, then 359 in 2026-10",
+   "verdict": null,
+   "holds_back": true,
+   "note": null,
+   "shown": false,
+   "fails_only_breaks": true
   },
   {
    "file": "official/birmingham/economy.json",
@@ -2171,8 +2184,8 @@
    "fails_only_breaks": false
   }
  ],
- "unreviewed": 45,
- "holding_back": 11,
+ "unreviewed": 46,
+ "holding_back": 12,
  "dropped": [
   {
    "series": "eu_sa3005v_bg*",

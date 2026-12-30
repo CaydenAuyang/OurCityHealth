@@ -1,10 +1,10 @@
 {
- "run_utc": "2026-12-30T09:40:43Z",
- "late": 236,
+ "run_utc": "2026-12-30T20:26:50Z",
+ "late": 237,
  "by_verdict": {
-  "source_delay": 208,
-  "left_out": 20,
-  "study": 8
+  "source_delay": 209,
+  "left_out": 18,
+  "study": 10
  },
  "series": [
   {
@@ -587,12 +587,12 @@
    "city": "chicago",
    "issue": "safety",
    "series": "us_fbi_violent_ilcpd0000",
-   "ours": "2026-03",
-   "expected_next_by": "2026-06-30",
-   "source_newest": "2026-03",
+   "ours": "2026-04",
+   "expected_next_by": "2026-07-31",
+   "source_newest": "2026-04",
    "left_out": false,
-   "asked": "FBI Crime Data Explorer download of ILCPD0000, retrieved 2026-12-08/2026-12-08",
-   "note": "the agency's last month with offenses at the FBI is 2026-03; months after it, up to 2026-07, are reported as zero",
+   "asked": "FBI Crime Data Explorer download of ILCPD0000, retrieved 2026-12-30/2026-12-30",
+   "note": "the agency's last month with offenses at the FBI is 2026-04; months after it, up to 2026-12, are reported as zero",
    "verdict": "source_delay"
   },
   {
@@ -1350,6 +1350,28 @@
    "verdict": "source_delay"
   },
   {
+   "file": "official/hong-kong/environment.json",
+   "role": "main",
+   "city": "hong-kong",
+   "issue": "environment",
+   "series": "hk_environment_main",
+   "ours": "2026-05",
+   "expected_next_by": "2026-11-30",
+   "note": "the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml",
+   "verdict": "study"
+  },
+  {
+   "file": "official/hong-kong/housing.json",
+   "role": "backup",
+   "city": "hong-kong",
+   "issue": "housing",
+   "series": "hk_housing_backup",
+   "ours": "2026-Q2",
+   "expected_next_by": "2026-11-30",
+   "note": "the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml",
+   "verdict": "study"
+  },
+  {
    "file": "official/hong-kong/safety.json",
    "role": "main",
    "city": "hong-kong",
@@ -1390,13 +1412,13 @@
    "city": "houston",
    "issue": "safety",
    "series": "us_fbi_violent_txhpd0000",
-   "ours": "2026-07",
-   "expected_next_by": "2026-10-31",
+   "ours": "2026-08",
+   "expected_next_by": "2026-11-30",
    "source_newest": "2026-08",
-   "left_out": true,
-   "asked": "FBI Crime Data Explorer download of TXHPD0000, retrieved 2026-12-08/2026-12-08",
-   "note": "the agency's last month with offenses at the FBI is 2026-08; months after it, up to 2026-11, are reported as zero",
-   "verdict": "left_out"
+   "left_out": false,
+   "asked": "FBI Crime Data Explorer download of TXHPD0000, retrieved 2026-12-30/2026-12-30",
+   "note": "the agency's last month with offenses at the FBI is 2026-08; months after it, up to 2026-12, are reported as zero",
+   "verdict": "source_delay"
   },
   {
    "file": "official/indianapolis/safety.json",
@@ -1408,7 +1430,7 @@
    "expected_next_by": "2026-04-30",
    "source_newest": "2026-02",
    "left_out": true,
-   "asked": "FBI Crime Data Explorer download of INIPD0000, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of INIPD0000, retrieved 2026-12-30/2026-12-30",
    "note": "the agency's last month with offenses at the FBI is 2026-02; months after it, up to 2026-03, are reported as zero",
    "verdict": "left_out"
   },
@@ -1635,20 +1657,6 @@
    "asked": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/urb_clivcon?format=JSON&lang=EN&indic_ur=SA3005V&cities=AT001C&cities=BG001C&cities=CZ001C&cities=DK001C&cities=EL001C&cities=FR001C&cities=FR002C&cities=FR004C&cities=IE001C&cities=NL001C&cities=NL037C&cities=NO001C&cities=PL001C&cities=PL002C&cities=PL003C&cities=PL004C&cities=PL005C&cities=RO001C&cities=SE001C&cities=SE002C&cities=TR001C&cities=TR002C&cities=TR003C&cities=TR005C&cities=TR007C&cities=TR009C&cities=TR010C&cities=TR012C&cities=TR013C&cities=TR016C&cities=TR018C&cities=TR019C&cities=TR025C&cities=UK002C&cities=UK003C&cities=UK004C&cities=UK006C&cities=UK010C",
    "source_updated": "2026-11-12T23:00:00+0100",
    "verdict": "source_delay"
-  },
-  {
-   "file": "official/las-vegas/safety.json",
-   "role": "main",
-   "city": "las-vegas",
-   "issue": "safety",
-   "series": "us_fbi_violent_nv0020100",
-   "ours": "2026-07",
-   "expected_next_by": "2026-10-31",
-   "source_newest": "2026-08",
-   "left_out": true,
-   "asked": "FBI Crime Data Explorer download of NV0020100, retrieved 2026-12-08/2026-12-08",
-   "note": "the agency's last month with offenses at the FBI is 2026-08; the FBI holds no later month for it",
-   "verdict": "left_out"
   },
   {
    "file": "official/leeds/environment.json",
@@ -2717,7 +2725,7 @@
    "expected_next_by": "2026-03-31",
    "source_newest": "2025-12",
    "left_out": false,
-   "asked": "FBI Crime Data Explorer download of CA0380100, retrieved 2026-12-08/2026-12-08",
+   "asked": "FBI Crime Data Explorer download of CA0380100, retrieved 2026-12-30/2026-12-30",
    "note": "the agency's last month with offenses at the FBI is 2025-12; the FBI holds no later month for it",
    "verdict": "source_delay"
   },

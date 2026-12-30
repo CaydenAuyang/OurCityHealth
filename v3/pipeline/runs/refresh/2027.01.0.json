@@ -1,0 +1,28 @@
+{
+ "data_version": "2027.01.0",
+ "as_of": "2027-01-03",
+ "steps": [
+  {"step": "release", "outcome": "updated", "summary": "as_of 2027-01-03, data version 2027.01.0", "log": ""},
+  {"step": "official", "outcome": "failed", "summary": "2 failed download(s); the key check got no answer for: DATA_GOV_API_KEY (HTTP 503) (some sources updated)", "log": "BLS_API_KEY: works (REQUEST_SUCCEEDED)\nCENSUS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: NO ANSWER (HTTP 503)\n\nworldbank: fetching\nworldbank: 0 failed download(s)\nus: fetching\n  ACS 2026: not published yet, skipped\n  74 BLS series\nus: 0 failed download(s)\nuk: fetching\n  birmingham: Birmingham E08000025\n  liverpool: Liverpool E08000012\n  glasgow: Glasgow City S12000049\n  sheffield: Sheffield E08000019\n  leeds: Leeds E08000035\nuk: 0 failed download(s)\neurostat: fetching\neurostat: 0 failed download(s)\nstudy_refetch: fetching\n  FAILED study_refetch/hkeaa-hkdesstat-result-table3-2026.catalogue.json: 404 HTTP 404 https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2026\n  FAILED study_refetch/hkeaa-hkdesstat-result-table3-2027.catalogue.json: 404 HTTP 404 https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2027\n  FAILED study_refetch/hk_health_main.versions_http.json: 400 HTTP 400 https://api.data.gov.hk/v1/historical-archive/list-file-versions?url=http%3A%2F%2Fwww.ha.org.hk%2Fopendata%2Fsop%2Fsop-waiting-time-en.json&start=20150101&end=20270102\n  FAILED study_refetch/hk_health_main.versions_https.json: 400 HTTP 400 https://api.data.gov.hk/v1/historical-archive/list-file-versions?url=https%3A%2F%2Fwww.ha.org.hk%2Fopendata%2Fsop%2Fsop-waiting-time-en.json&start=20150101&end=20270102\nstudy_refetch: 2 failed download(s)"},
+  {"step": "news", "outcome": "skipped", "summary": "not run in GitHub Actions: secrets not stored: OCH_GCP_SA_JSON, ANTHROPIC_API_KEY", "log": ""},
+  {"step": "search", "outcome": "skipped", "summary": "not run in GitHub Actions (Google Trends refuses cloud addresses); the Mac job pulls and merges its own pull request. Newest month 2026-11; 0 of 121 cities are on an earlier month's pulls. Pull plan: 7 of 464 jobs asked for have 3 pulls of the range to 2026-11", "log": ""},
+  {"step": "build", "outcome": "updated", "summary": "data rebuilt and valid", "log": "wrote 752 files to /home/runner/work/OurCityHealth/OurCityHealth/v3/data\n\ndata matches the contract\n\nwrote /home/runner/work/OurCityHealth/OurCityHealth/v3/docs/feasibility/coverage.md\n\nlate series: 237; source_delay 209, left_out 18, study 10\nwrote /home/runner/work/OurCityHealth/OurCityHealth/v3/docs/feasibility/stale.md\n\n167 flagged moves, 46 without a verdict, 12 of them holding a series back; wrote /home/runner/work/OurCityHealth/OurCityHealth/v3/docs/feasibility/jumps.md\n\nwrote /home/runner/work/OurCityHealth/OurCityHealth/v3/pipeline/inputs/search/plan.json\n1333 jobs"},
+  {"step": "official-check", "outcome": "unchanged", "summary": "ten random values per source match", "log": "worldbank: 10 of 10 match (pool 26607, seed 20270103)\nus: 40 of 40 match (pool 20532, seed 20270103)\n  acs: 10 of 10 (pool 1760)\n  bls: 10 of 10 (pool 13583)\n  epa: 10 of 10 (pool 831)\n  fbi: 10 of 10 (pool 4358)\n  1 request(s) unanswered, replaced by the next draw\nuk: 10 of 10 match (pool 1630, seed 20270103)\neurostat: 10 of 10 match (pool 4233, seed 20270103)"}
+ ],
+ "checks": {
+  "tests": {
+   "outcome": "passed",
+   "summary": "passed",
+   "log": ""
+  },
+  "site": {
+   "outcome": "passed",
+   "summary": "passed",
+   "log": ""
+  }
+ },
+ "changes": {
+  "now_hidden": ["baltimore/official/safety", "hong-kong/official/environment"],
+  "now_shown": ["las-vegas/official/safety"]
+ }
+}

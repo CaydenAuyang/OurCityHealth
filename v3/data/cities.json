@@ -22,7 +22,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "education", "cost_of_living"],
      "area": "Official statistics for Hong Kong. Each indicator states the exact area it covers."
     },
@@ -581,7 +581,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
+     "issues_published": ["economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health", "cost_of_living"],
      "area": "Official statistics for Baltimore. Each indicator states the exact area it covers."
     },
@@ -2781,7 +2781,7 @@
    "voices": {
     "official": {
      "published": true,
-     "issues_published": ["economy", "housing", "transport", "environment", "health"],
+     "issues_published": ["safety", "economy", "housing", "transport", "environment", "health"],
      "issues_with_data": ["safety", "economy", "housing", "transport", "environment", "health"],
      "area": "Official statistics for Las Vegas. Each indicator states the exact area it covers."
     },
