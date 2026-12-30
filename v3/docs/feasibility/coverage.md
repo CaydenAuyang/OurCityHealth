@@ -1,13 +1,13 @@
 # Official data coverage by city
 
-Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2026-12-07). Do not edit by hand.
+Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2027-01-03). Do not edit by hand.
 
 Each cell is one issue's official series for the city. **shown** means it passes the official gate. **hidden** names the checks it fails: *stale* (past its expected update), *short* (under five years of history), *license* (the publisher's terms do not let us show it). The source is in brackets. An empty cell means no city-level series yet.
 
 | City | Country | Safety | Economy | Housing | Transport | Environment | Health | Education | Cost of living |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | London | GB | shown (study) | shown (study) | shown (study) | hidden: stale (study) | hidden: stale (study) | not built (study) | shown (study) | shown (study) |
-| Hong Kong | HK | hidden: stale (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) |
+| Hong Kong | HK | hidden: stale (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) | hidden: stale (study) | shown (study) |
 | New York | US | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
 | Vienna | AT | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Antwerp | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
@@ -122,7 +122,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Economy | 98 | 77 |
 | Housing | 73 | 42 |
 | Transport | 92 | 74 |
-| Environment | 83 | 32 |
+| Environment | 83 | 31 |
 | Health | 38 | 38 |
 | Education | 23 | 1 |
 | Cost of living | 18 | 18 |
@@ -138,9 +138,9 @@ CN 254, IN 91, BR 39, RU 34, MX 31, ID 28, JP 25, NG 20, KR 19, IR 17, PK 16, PH
 | Indicator | Issue | Countries with values | Shown |
 | :-- | :-- | --: | --: |
 | Unemployment rate (wb_sl_uem_totl_zs) | economy | 133 | 130 |
-| Consumer price inflation (wb_fp_cpi_totl_zg) | cost_of_living | 129 | 119 |
+| Consumer price inflation (wb_fp_cpi_totl_zg) | cost_of_living | 129 | 118 |
 | Homicide rate (wb_vc_ihr_psrc_p5) | safety | 121 | 59 |
 | Road traffic death rate (wb_sh_sta_traf_p5) | transport | 131 | 0 |
 | Fine particle pollution (PM2.5) (wb_en_atm_pm25_mc_m3) | environment | 131 | 131 |
 | Life expectancy at birth (wb_sp_dyn_le00_in) | health | 134 | 134 |
-| Secondary school enrollment (wb_se_sec_enrr) | education | 131 | 104 |
+| Secondary school enrollment (wb_se_sec_enrr) | education | 132 | 104 |

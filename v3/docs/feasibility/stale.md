@@ -8,9 +8,9 @@ A series is late when its newest value is older than its expected lag allows (th
 | :-- | --: |
 | Source delay: the source has nothing newer | 208 |
 | Left out on purpose: the source's newer values are a part period or off scale | 20 |
-| Our side: a study series never downloaded again | 8 |
+| Our side: a study series never downloaded again | 10 |
 
-Total: 236 (main and backup series).
+Total: 238 (main and backup series).
 
 ## By source and newest value
 
@@ -73,6 +73,8 @@ Total: 236 (main and backup series).
 | source delay | `hk_safety_main` | 2024 | 2024 | hong-kong |
 | source delay | `us_fbi_violent` | 2025-12 | 2025-12 | san-francisco |
 | source delay | `us_fbi_violent` | 2026-03 | 2026-03 | chicago |
+| study | `hk_environment_main` | 2026-05 | - | hong-kong |
+| study | `hk_housing_backup` | 2026-Q2 | - | hong-kong |
 | study | `hk_transport_backup` | 2024 | - | hong-kong |
 | study | `london_environment_backup` | 2021-04 | - | london |
 | study | `london_environment_main` | 2026-05 | - | london |
@@ -84,6 +86,8 @@ Total: 236 (main and backup series).
 
 ## Notes
 
+- `hk_environment_main`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
+- `hk_housing_backup`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
 - `hk_transport_backup`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
 - `london_environment_backup`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.
 - `london_environment_main`: the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml.

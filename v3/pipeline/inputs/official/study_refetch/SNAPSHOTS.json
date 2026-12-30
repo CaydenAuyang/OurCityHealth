@@ -2,7 +2,7 @@
  "hk-hkpf-figs-police-in-figures-crimes.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hk-hkpf-figs-police-in-figures-crimes",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:23Z",
+  "retrieved_utc": "2026-12-30T16:14:48Z",
   "status": 200,
   "error": null,
   "sha256": "2d898a07a4374d5a2692b67ceaf66a763d734c9437ee029cf3a9083689031757",
@@ -11,7 +11,7 @@
  "hk-hkpf-figs-police-in-figures-crimes.json": {
   "url": "https://www.police.gov.hk/info/psi/police-in-figures-crimes.json",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:24Z",
+  "retrieved_utc": "2026-12-30T16:14:49Z",
   "status": 200,
   "error": null,
   "sha256": "3036b40d3b4c5046c30e0f351543f2bb2b2520e47e6e130d5e3e1f7afea0e71b",
@@ -20,21 +20,21 @@
  "hk_cost_of_living_backup.csv": {
   "url": "https://www.censtatd.gov.hk/api/get.php?id=510-60002&lang=en&full_series=1",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:29:05Z",
+  "retrieved_utc": "2026-12-30T16:18:00Z",
   "status": 200,
   "error": null,
-  "download_sha256": "44a03a71396d0ec08c4094492ae4728c6cd0da228b61360793e9cce3b53dafe1",
-  "download_bytes": 628231,
+  "download_sha256": "2a9eea54f4b5492d3e121e76143c53b54c8f7e7d6ee6dda144615d60342ce0e3",
+  "download_bytes": 628232,
   "sha256": "33f5062392c3ccc4f174a0687c99e2e7dc3d3f57aa355c2b62007ddd54847a1f",
   "bytes": 3168
  },
  "hk_cost_of_living_main.csv": {
   "url": "https://www.censtatd.gov.hk/api/get.php?id=510-60001A&lang=en&full_series=1",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:29:02Z",
+  "retrieved_utc": "2026-12-30T16:17:59Z",
   "status": 200,
   "error": null,
-  "download_sha256": "d663d05d368a4aa03c57691bb8ebbb5d7cdf1f64aa7453bced4d1f87efddf80a",
+  "download_sha256": "bf12ffadac1ab6292f2284342d408983b428537775f3f70fb380a55b16b2a360",
   "download_bytes": 22062258,
   "sha256": "d06f9684a2353d35094c0fa27b4a3dc7529a92ee4861b3e65ba0f12aee631a2c",
   "bytes": 15482
@@ -42,29 +42,29 @@
  "hk_economy_backup.csv": {
   "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:29:06Z",
+  "retrieved_utc": "2026-12-30T16:18:03Z",
   "status": 200,
   "error": null,
-  "download_sha256": "7106410d6f793b4309cbc9739420c7501397017014a49b7b7be8704a2f40982d",
-  "download_bytes": 3388030,
+  "download_sha256": "85d68841a5070fd02f41ca9e9f033d1d7d788e931062e7210ffa6c1a1e5aeb25",
+  "download_bytes": 3388031,
   "sha256": "c05bca22fb73a5925603f80adee8e252dac7d9ac556f23efe115652d64a6d08e",
   "bytes": 5156
  },
  "hk_economy_main.csv": {
   "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:29:05Z",
+  "retrieved_utc": "2026-12-30T16:18:03Z",
   "status": 200,
   "error": null,
-  "download_sha256": "7106410d6f793b4309cbc9739420c7501397017014a49b7b7be8704a2f40982d",
-  "download_bytes": 3388030,
+  "download_sha256": "85d68841a5070fd02f41ca9e9f033d1d7d788e931062e7210ffa6c1a1e5aeb25",
+  "download_bytes": 3388031,
   "sha256": "46039d54e49e945f92e3acdc6557498bd0094f61b013c208a0844d8ad64392ad",
   "bytes": 5194
  },
  "hk_health_backup.2025.html": {
   "url": "https://www.chp.gov.hk/en/statistics/data/10/26/43/7090.html",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:30:39Z",
+  "retrieved_utc": "2026-12-30T16:18:05Z",
   "status": 200,
   "error": null,
   "sha256": "955f1ecd2e0ccb97e9cd6e0e408aaa8684c7fbf68d65c630c8215ae8d5d4a79f",
@@ -73,7 +73,7 @@
  "hk_health_backup.2026.html": {
   "url": "https://www.chp.gov.hk/en/statistics/data/10/26/43/7120.html",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:30:38Z",
+  "retrieved_utc": "2026-12-30T16:18:04Z",
   "status": 200,
   "error": null,
   "sha256": "f8ad44c6cfe2e544261a9a94454cdda6c12c00090b2b89ee35ec74277de80d3d",
@@ -82,7 +82,7 @@
  "hk_health_backup.index.html": {
   "url": "https://www.chp.gov.hk/en/static/24012.html",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:30:38Z",
+  "retrieved_utc": "2026-12-30T16:18:04Z",
   "status": 200,
   "error": null,
   "sha256": "c5f4d0ab2e5805e171617c0ad55374c88534cf5e4f9623e51096a3da6d9f1a67",
@@ -469,7 +469,14 @@
   "status": 200,
   "error": null,
   "sha256": "57ead45d101a1fd099ad1077e48fc8ab0e2e18f07bf080c7f226832e9ebd2e5f",
-  "bytes": 11973
+  "bytes": 11973,
+  "last_failure": {
+   "url": "https://api.data.gov.hk/v1/historical-archive/list-file-versions?url=http%3A%2F%2Fwww.ha.org.hk%2Fopendata%2Fsop%2Fsop-waiting-time-en.json&start=20150101&end=20270102",
+   "post": null,
+   "retrieved_utc": "2026-12-30T16:18:07Z",
+   "status": 400,
+   "error": "HTTP 400"
+  }
  },
  "hk_health_main.versions_https.json": {
   "url": "https://api.data.gov.hk/v1/historical-archive/list-file-versions?url=https%3A%2F%2Fwww.ha.org.hk%2Fopendata%2Fsop%2Fsop-waiting-time-en.json&start=20150101&end=20261206",
@@ -478,12 +485,19 @@
   "status": 200,
   "error": null,
   "sha256": "4aeb15a3ce116cb6df58280ef1dba4e76c8c87a1e4290af118807b854d748ac0",
-  "bytes": 20811
+  "bytes": 20811,
+  "last_failure": {
+   "url": "https://api.data.gov.hk/v1/historical-archive/list-file-versions?url=https%3A%2F%2Fwww.ha.org.hk%2Fopendata%2Fsop%2Fsop-waiting-time-en.json&start=20150101&end=20270102",
+   "post": null,
+   "retrieved_utc": "2026-12-30T16:18:08Z",
+   "status": 400,
+   "error": "HTTP 400"
+  }
  },
  "hk_housing_main.csv": {
   "url": "https://www.rvd.gov.hk/datagovhk/1.3M.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:32:42Z",
+  "retrieved_utc": "2026-12-30T16:18:07Z",
   "status": 200,
   "error": null,
   "sha256": "b59601316af380e5ea2266bb44d0faaae50fcd5118f2f39596674c1dea99ebaa",
@@ -492,7 +506,7 @@
  "hk_transport_main.csv": {
   "url": "https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:31:38Z",
+  "retrieved_utc": "2026-12-30T16:18:06Z",
   "status": 200,
   "error": null,
   "sha256": "6f1237b5bdf8c96549e7bb1d72cc4d3fa0ec514999a070aa091024ccd2ca6592",
@@ -501,7 +515,7 @@
  "hkeaa-hkdesstat-result-table3-2017.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2017",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:25Z",
+  "retrieved_utc": "2026-12-30T16:15:06Z",
   "status": 200,
   "error": null,
   "sha256": "9c5403fbf860aad2f9b197ad553770a33294e06ec8fabe8205f9d4e05bdc2562",
@@ -510,7 +524,7 @@
  "hkeaa-hkdesstat-result-table3-2017.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2017_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:25Z",
+  "retrieved_utc": "2026-12-30T16:15:06Z",
   "status": 200,
   "error": null,
   "sha256": "ed568b3d1373946fe69c502e045890a5dd39164d533a2b174f3d070168ae1e1e",
@@ -519,7 +533,7 @@
  "hkeaa-hkdesstat-result-table3-2018.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2018",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:26Z",
+  "retrieved_utc": "2026-12-30T16:15:21Z",
   "status": 200,
   "error": null,
   "sha256": "a8b37efeb6e3fea8993546ca37d1b634854d2dbd1cb682dbde5a820106fb6b46",
@@ -528,7 +542,7 @@
  "hkeaa-hkdesstat-result-table3-2018.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2018_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:26Z",
+  "retrieved_utc": "2026-12-30T16:15:22Z",
   "status": 200,
   "error": null,
   "sha256": "25992c4515783676ba33f17467b58253709e5af057a35c0fad87fdeb572ecf64",
@@ -537,7 +551,7 @@
  "hkeaa-hkdesstat-result-table3-2019.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2019",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:27Z",
+  "retrieved_utc": "2026-12-30T16:15:34Z",
   "status": 200,
   "error": null,
   "sha256": "c5b035e5b39e9750ade96806da0737f6e98b2f45f050a9698d3eb41c2c94ab3b",
@@ -546,7 +560,7 @@
  "hkeaa-hkdesstat-result-table3-2019.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2019_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:27Z",
+  "retrieved_utc": "2026-12-30T16:15:34Z",
   "status": 200,
   "error": null,
   "sha256": "cff940f61d39d87fef686f75bc8ef9e669bd9effd93167807ac42f7ecbc1260d",
@@ -555,7 +569,7 @@
  "hkeaa-hkdesstat-result-table3-2020.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2020",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:30Z",
+  "retrieved_utc": "2026-12-30T16:15:42Z",
   "status": 200,
   "error": null,
   "sha256": "5221f0ad320c48ccac571cb80fe2324df2c4ce44621656ebba7c16b360a1bebe",
@@ -564,7 +578,7 @@
  "hkeaa-hkdesstat-result-table3-2020.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2020_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:30Z",
+  "retrieved_utc": "2026-12-30T16:15:43Z",
   "status": 200,
   "error": null,
   "sha256": "b15107214a471248e7efce41319da63b2560dca1f9bb095fdd491c06ca395060",
@@ -573,7 +587,7 @@
  "hkeaa-hkdesstat-result-table3-2021.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2021",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:31Z",
+  "retrieved_utc": "2026-12-30T16:16:09Z",
   "status": 200,
   "error": null,
   "sha256": "e156bb1f93aa4372974fe406a16952a19cc8d1bda56e066f12f9d50aaaec1303",
@@ -582,7 +596,7 @@
  "hkeaa-hkdesstat-result-table3-2021.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2021_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:31Z",
+  "retrieved_utc": "2026-12-30T16:16:09Z",
   "status": 200,
   "error": null,
   "sha256": "4695877315ec52a3bd9963a07fed941dda619a8dcfe1c5014e4be1d24e54180f",
@@ -591,7 +605,7 @@
  "hkeaa-hkdesstat-result-table3-2022.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2022",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:32Z",
+  "retrieved_utc": "2026-12-30T16:16:14Z",
   "status": 200,
   "error": null,
   "sha256": "7260d15934f332c2bbfe17f9fbbdd569cab35e6f7ad146d6190b30cd2d649a89",
@@ -600,7 +614,7 @@
  "hkeaa-hkdesstat-result-table3-2022.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2022_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:32Z",
+  "retrieved_utc": "2026-12-30T16:16:14Z",
   "status": 200,
   "error": null,
   "sha256": "ff8dce63027aa70451887a9e8d78fc435fdc8c4a30c7313b12e171a29cc29988",
@@ -609,7 +623,7 @@
  "hkeaa-hkdesstat-result-table3-2023.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2023",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:33Z",
+  "retrieved_utc": "2026-12-30T16:16:28Z",
   "status": 200,
   "error": null,
   "sha256": "44ee10fd7f33666ba4f67e026055bd8d6916c919c7c268e59b74381568c77c2c",
@@ -618,7 +632,7 @@
  "hkeaa-hkdesstat-result-table3-2023.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2023_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:33Z",
+  "retrieved_utc": "2026-12-30T16:16:28Z",
   "status": 200,
   "error": null,
   "sha256": "26be4a2c26f23b0b905cc90308d2c44ceb35d482cb87f00f429ba74829d2e38c",
@@ -627,7 +641,7 @@
  "hkeaa-hkdesstat-result-table3-2024.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2024",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:35Z",
+  "retrieved_utc": "2026-12-30T16:16:34Z",
   "status": 200,
   "error": null,
   "sha256": "a9aab185c7d8d0b2fec9255711a42bedcf8a48a5777d1ffd0ceeefbec4e42652",
@@ -636,7 +650,7 @@
  "hkeaa-hkdesstat-result-table3-2024.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2024_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:35Z",
+  "retrieved_utc": "2026-12-30T16:16:35Z",
   "status": 200,
   "error": null,
   "sha256": "91d8188e5967afa11a2397a6746653c58e463e70b73d0f9f05ad4223748bc081",
@@ -645,7 +659,7 @@
  "hkeaa-hkdesstat-result-table3-2025.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2025",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:37Z",
+  "retrieved_utc": "2026-12-30T16:16:40Z",
   "status": 200,
   "error": null,
   "sha256": "0c4c87c9b7030f94698cc524f484535714934439651a91c2fe1839f30668a437",
@@ -654,7 +668,7 @@
  "hkeaa-hkdesstat-result-table3-2025.table3d_en.csv": {
   "url": "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Exam_Report/Examination_Statistics/2025_HKDSE_results_statistics_table3d_en.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:37Z",
+  "retrieved_utc": "2026-12-30T16:16:41Z",
   "status": 200,
   "error": null,
   "sha256": "ffdd693e7e693272533c233a0b8ccc2dd803ea051eb5d87f3bb79de7dadc0e2a",
@@ -664,7 +678,16 @@
   "last_failure": {
    "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2026",
    "post": null,
-   "retrieved_utc": "2026-12-30T06:22:37Z",
+   "retrieved_utc": "2026-12-30T16:16:44Z",
+   "status": 404,
+   "error": "HTTP 404"
+  }
+ },
+ "hkeaa-hkdesstat-result-table3-2027.catalogue.json": {
+  "last_failure": {
+   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2027",
+   "post": null,
+   "retrieved_utc": "2026-12-30T16:16:49Z",
    "status": 404,
    "error": "HTTP 404"
   }
@@ -672,7 +695,7 @@
  "london_cost_of_living_main.csv": {
   "url": "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "retrieved_utc": "2026-12-30T16:17:14Z",
   "status": 200,
   "error": null,
   "sha256": "2ea0ff9d4714c75c88b72dedd77ed84443528c39d2ead52037255caca0ab883d",
@@ -681,7 +704,7 @@
  "london_economy_backup.csv": {
   "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "retrieved_utc": "2026-12-30T16:17:14Z",
   "status": 200,
   "error": null,
   "sha256": "74a1115043281179253a185e30fe0cdbbd3e512ca49ee66117072e304e6c60a6",
@@ -690,7 +713,7 @@
  "london_economy_main.csv": {
   "url": "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:07Z",
+  "retrieved_utc": "2026-12-30T16:17:13Z",
   "status": 200,
   "error": null,
   "sha256": "518f6b5df12e52a9bacc03d2095f80910d117c174258c370326d4bc94d3bff34",
@@ -699,7 +722,7 @@
  "london_housing_backup.2025-Q1.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/699d95ae07d7bff3604d6c0c/Statutory_Homelessness_Detailed_Local_Authority_Data_202503_revised.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:27Z",
+  "retrieved_utc": "2026-12-30T16:17:41Z",
   "status": 200,
   "error": null,
   "download_sha256": "42172c1dd5b8fe2f63cfaa3200c27f1d04eb8a5228a829ee19f9237c1ff34e27",
@@ -710,7 +733,7 @@
  "london_housing_backup.2025-Q2.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/6a2c1fe0e50716856ed4b008/Detailed_LA_202506_revised_corrected.xlsx",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:30Z",
+  "retrieved_utc": "2026-12-30T16:17:42Z",
   "status": 200,
   "error": null,
   "download_sha256": "7abbeede9ce7d0c74ecbeb220f8265228f7a4ecd7fcd0dbecafd911d9813d2be",
@@ -721,7 +744,7 @@
  "london_housing_backup.2025-Q3.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/69f089bd606c20d4121634b7/Statutory_Homelessness_Detailed_Local_Authority_Data_202509_revised.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:31Z",
+  "retrieved_utc": "2026-12-30T16:17:44Z",
   "status": 200,
   "error": null,
   "download_sha256": "ec8dd80960c8be831c2633c52b1adf2feee85ed02b807fc667f636a3dd5234b9",
@@ -732,7 +755,7 @@
  "london_housing_backup.2025-Q4.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/6a8302c63be22055c1aaa3c2/Statutory_Homelessness_Detailed_Local_Authority_Data_202512_revised.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:33Z",
+  "retrieved_utc": "2026-12-30T16:17:47Z",
   "status": 200,
   "error": null,
   "download_sha256": "f8a111e0b5761f6b0ca62a7bc8736f7f57aa971601125c73d9f1d40547f96ad9",
@@ -743,7 +766,7 @@
  "london_housing_backup.2026-Q1.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/6b05a317a585c9f851e13b3d/StatutoryHomelessness_JanMar2026revised_DetailedLocalAuthorityData_202603.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:35Z",
+  "retrieved_utc": "2026-12-30T16:17:49Z",
   "status": 200,
   "error": null,
   "download_sha256": "c2b4662225b74e58649e8125da58c50620d126edba08b74d1b26269b8a3cabc9",
@@ -754,7 +777,7 @@
  "london_housing_backup.2026-Q2.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/6b05a39cd2f0c0b2b3138ef4/StatutoryHomelessness_Apr-Jun2026_DetailedLocalAuthorityData_202606.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:37Z",
+  "retrieved_utc": "2026-12-30T16:17:51Z",
   "status": 200,
   "error": null,
   "download_sha256": "fa9157c89bbcc91785ee7187af5ad3fbff56ba9bf6e9ea5cf5b5e1dbdb79a22d",
@@ -765,7 +788,7 @@
  "london_housing_backup.page.json": {
   "url": "https://www.gov.uk/api/content/government/statistical-data-sets/live-tables-on-homelessness",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:27:26Z",
+  "retrieved_utc": "2026-12-30T16:17:39Z",
   "status": 200,
   "error": null,
   "sha256": "51bf6948e81aa505e1029a8a77904d894788a7ca4e4b2fee58e213403c63c5eb",
@@ -774,7 +797,7 @@
  "london_housing_main.csv": {
   "url": "https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/16december2026/priceindexofprivaterentsukmonthlypricestatistics.xlsx",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "retrieved_utc": "2026-12-30T16:17:31Z",
   "status": 200,
   "error": null,
   "download_sha256": "5eeaa376ed19835f0d40bf3d5cdf83e408b165befdfdf2b8ec7d6101e766328f",
@@ -785,7 +808,7 @@
  "london_housing_main.edition.json": {
   "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/16december2026/data",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "retrieved_utc": "2026-12-30T16:17:16Z",
   "status": 200,
   "error": null,
   "sha256": "a072832135452d64f84063d6ce36cfa83e98f81a9471df3652606182b640e271",
@@ -794,7 +817,7 @@
  "london_housing_main.editions.json": {
   "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/data",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:24:30Z",
+  "retrieved_utc": "2026-12-30T16:17:15Z",
   "status": 200,
   "error": null,
   "sha256": "dbc2f6625e71b2f063127f6f80b404e1babdd45ccd87902e52c651f54ee733f1",
@@ -803,7 +826,7 @@
  "london_safety_backup.csv": {
   "url": "https://assets.publishing.service.gov.uk/media/6ad234c767af5c09d047971d/prc-pfa-mar2013-onwards-tables-221026.ods",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:35:51Z",
+  "retrieved_utc": "2026-12-30T16:18:10Z",
   "status": 200,
   "error": null,
   "download_sha256": "1c8f5b8718f2841c43d208c66726c69260f2f0248122d3cc741a9c678a525cd6",
@@ -814,16 +837,16 @@
  "london_safety_backup.page.json": {
   "url": "https://www.gov.uk/api/content/government/statistical-data-sets/police-recorded-crime-and-outcomes-open-data-tables",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:35:49Z",
+  "retrieved_utc": "2026-12-30T16:18:08Z",
   "status": 200,
   "error": null,
-  "sha256": "09ae3ba8fcfb96e61b6afaa639f930b1f3a7de6eb52c3a0af85bf37772f8e903",
+  "sha256": "da87383f6be7edeecb35f6789880a6b6f729e5764556dc134d72996047036d9d",
   "bytes": 83023
  },
  "london_safety_main.csv": {
   "url": "https://data.london.gov.uk/download/exy3m/d97/MPS%20Borough%20Level%20Crime%20(most%20recent%2024%20months).csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:08Z",
+  "retrieved_utc": "2026-12-30T16:17:15Z",
   "status": 200,
   "error": null,
   "sha256": "05d5a1ef1f517dce397513106130197e3a142586b92fcc0516d74eda209ca5bc",
@@ -832,7 +855,7 @@
  "london_safety_main.dataset.json": {
   "url": "https://data.london.gov.uk/api/v2/dataset/mps-recorded-crime-geographic-breakdown-exy3m",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:08Z",
+  "retrieved_utc": "2026-12-30T16:17:15Z",
   "status": 200,
   "error": null,
   "sha256": "bc9cf464e7c7bbbf38b33f062a52ed463bbb9751b4f8b5d5d0cc3d74ac4ee375",
@@ -841,7 +864,7 @@
  "nyc_cost_of_living_backup.csv": {
   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SAF1",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:26:12Z",
+  "retrieved_utc": "2026-12-30T16:16:50Z",
   "status": 200,
   "error": null,
   "sha256": "0dffe37ee8189be015fbd24180187140f0ff9c7f6346b28263fa4e925b057661",
@@ -850,7 +873,7 @@
  "nyc_cost_of_living_main.csv": {
   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SA0L2",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:26:11Z",
+  "retrieved_utc": "2026-12-30T16:16:49Z",
   "status": 200,
   "error": null,
   "sha256": "f4a543f76da1b070e0105034cc613532cec9b9d056400e3e2a365260866b1b28",
@@ -859,7 +882,7 @@
  "nyc_economy_backup.csv": {
   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SMS36935610000000001",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:26:13Z",
+  "retrieved_utc": "2026-12-30T16:16:51Z",
   "status": 200,
   "error": null,
   "sha256": "151461c4f4cf120147f2e66e5a94356ea3141832f937e78dc80f381ea268de8e",
@@ -868,46 +891,46 @@
  "nyc_economy_main_1976-1985.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1976\", \"endyear\": \"1985\"}",
-  "retrieved_utc": "2026-12-30T06:22:21Z",
+  "retrieved_utc": "2026-12-30T16:14:45Z",
   "status": 200,
   "error": null,
-  "sha256": "f70a4b4afefe2176ea70020fc1050d68e507a99a00da648864fa91431217f7c2",
+  "sha256": "46a69e51c8f480a022575f57103196691b7fa1a32d73047393550e1ea53271db",
   "bytes": 10264
  },
  "nyc_economy_main_1986-1995.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1986\", \"endyear\": \"1995\"}",
-  "retrieved_utc": "2026-12-30T06:22:21Z",
+  "retrieved_utc": "2026-12-30T16:14:45Z",
   "status": 200,
   "error": null,
-  "sha256": "1d19c8511e3905b47a3c9c648bb89d2d10445854ec8061e784474a29a91d6882",
+  "sha256": "ce7dda89dc87d589415e55d7c297ea6f45b7e5bff2b727a52f9c59b7c607af02",
   "bytes": 10256
  },
  "nyc_economy_main_1996-2005.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1996\", \"endyear\": \"2005\"}",
-  "retrieved_utc": "2026-12-30T06:22:21Z",
+  "retrieved_utc": "2026-12-30T16:14:45Z",
   "status": 200,
   "error": null,
-  "sha256": "397d25f8315ca7b97da393872936a820a90874bb386a779d7e88be09c9988d7f",
+  "sha256": "fb9f9562891388edc2f31bea5958efedc8aec8ac5413da39b2c8e321968c3921",
   "bytes": 10232
  },
  "nyc_economy_main_2006-2015.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2006\", \"endyear\": \"2015\"}",
-  "retrieved_utc": "2026-12-30T06:22:21Z",
+  "retrieved_utc": "2026-12-30T16:14:45Z",
   "status": 200,
   "error": null,
-  "sha256": "00462d44a597b1dd18cb5c6b4011af14c1419147bc0d0692e243ce8344f3ebf2",
+  "sha256": "ec4fb8008526c95600c6e3dced618e12a4d4d9ce65c7e45b8a9de11ceb51b5b4",
   "bytes": 10238
  },
  "nyc_economy_main_2016-2025.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2016\", \"endyear\": \"2025\"}",
-  "retrieved_utc": "2026-12-30T06:22:21Z",
+  "retrieved_utc": "2026-12-30T16:14:45Z",
   "status": 200,
   "error": null,
-  "sha256": "826681490d449de02ff1fe704a243a7e0c3e410edcd432a7409b6566d36adcde",
+  "sha256": "4ab2b0d53ee4dc31a2af0cda07b503072ac9e54c3a97c47736a83349d93ec6a2",
   "bytes": 10322
  },
  "nyc_economy_main_2026-2026.json": {
@@ -919,10 +942,19 @@
   "sha256": "a4c8a35f3fc266c71164af2838d790967156b686bdaba45f9fe20313513a12e8",
   "bytes": 1104
  },
+ "nyc_economy_main_2026-2027.json": {
+  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"2026\", \"endyear\": \"2027\"}",
+  "retrieved_utc": "2026-12-30T16:14:46Z",
+  "status": 200,
+  "error": null,
+  "sha256": "ba2d055ecb40e7dbb58b644d5ecea541c74ceab916ff6ebcba8842c6cf26772b",
+  "bytes": 1166
+ },
  "nyc_environment_backup.2025.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2025.zip",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:37:03Z",
+  "retrieved_utc": "2026-12-30T16:18:40Z",
   "status": 200,
   "error": null,
   "download_sha256": "d638020444292b4095ccdcc7c56eed92c09f9b88dcae425677996e5966b25b37",
@@ -933,7 +965,7 @@
  "nyc_environment_backup.2026.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2026.zip",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:37:04Z",
+  "retrieved_utc": "2026-12-30T16:18:42Z",
   "status": 200,
   "error": null,
   "download_sha256": "8f2c75a39c1279c1c28241d6ffd29c15c3af2b1a73df026016b9f97906d4867a",
@@ -944,7 +976,7 @@
  "nyc_environment_backup.file_list.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/file_list.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:37:01Z",
+  "retrieved_utc": "2026-12-30T16:18:38Z",
   "status": 200,
   "error": null,
   "sha256": "4b0b989678c1782d8665c716f92a20c504430440e5ff6a551b83eecf311976ec",
@@ -953,7 +985,7 @@
  "nyc_environment_main.2025.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2025.zip",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:36:55Z",
+  "retrieved_utc": "2026-12-30T16:18:31Z",
   "status": 200,
   "error": null,
   "download_sha256": "cc8cb80bcc0317705202d12a472918438b8bee60316f54777d6f748c58ac2661",
@@ -964,7 +996,7 @@
  "nyc_environment_main.2026.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/daily_88101_2026.zip",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:37:00Z",
+  "retrieved_utc": "2026-12-30T16:18:36Z",
   "status": 200,
   "error": null,
   "download_sha256": "c6900edda13ee5d451abb393f961ae427e76506bb87931967db54150143c91d5",
@@ -975,7 +1007,7 @@
  "nyc_environment_main.file_list.csv": {
   "url": "https://aqs.epa.gov/aqsweb/airdata/file_list.csv",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:36:52Z",
+  "retrieved_utc": "2026-12-30T16:18:22Z",
   "status": 200,
   "error": null,
   "sha256": "4b0b989678c1782d8665c716f92a20c504430440e5ff6a551b83eecf311976ec",
@@ -984,7 +1016,7 @@
  "nyc_health_backup.q0.json": {
   "url": "https://data.cdc.gov/resource/xkb8-kh2a.json?%24where=state%3D%27YC%27+AND+indicator%3D%27Number+of+Drug+Overdose+Deaths%27&%24order=year%2Cmonth&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:02Z",
+  "retrieved_utc": "2026-12-30T16:17:13Z",
   "status": 200,
   "error": null,
   "sha256": "bab1eb5add8b63258de3b7f629d88047656fd4e5ca4439b5a080ca192e8bb3c7",
@@ -993,7 +1025,7 @@
  "nyc_health_main.q0.json": {
   "url": "https://data.cdc.gov/resource/r8kw-7aab.json?%24where=state%3D%27New+York+City%27+AND+%60group%60%3D%27By+Month%27&%24order=start_date&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:02Z",
+  "retrieved_utc": "2026-12-30T16:17:13Z",
   "status": 200,
   "error": null,
   "sha256": "08aa4aca88b1f1e597f7b28fffcee5123c9c6648af57637d410ee9099c59d455",
@@ -1002,7 +1034,7 @@
  "nyc_housing_backup.csv": {
   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SEHA",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:26:12Z",
+  "retrieved_utc": "2026-12-30T16:16:51Z",
   "status": 200,
   "error": null,
   "sha256": "0496d20064db1f345f72961201f57a4c882aa85f16f88df2c88ec5da927bbd70",
@@ -1011,7 +1043,7 @@
  "nyc_housing_main.q0.json": {
   "url": "https://data.cityofnewyork.us/resource/k46n-sa2m.json?%24select=date_trunc_ym%28date_of_census%29+as+month%2Cavg%28total_individuals_in_shelter%29+as+avg_individuals%2Ccount%28distinct+date_of_census%29+as+n_days&%24group=month&%24order=month&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:38Z",
+  "retrieved_utc": "2026-12-30T16:16:51Z",
   "status": 200,
   "error": null,
   "sha256": "250bbbf55b054a585f5e37c424c1127a4c70bb376b5d93d33ba4f1de121782dd",
@@ -1020,7 +1052,7 @@
  "nyc_safety_backup.q0.json": {
   "url": "https://data.cityofnewyork.us/resource/5ucz-vwe8.json?%24select=date_trunc_ym%28occur_date%29+as+month%2Ccount%28distinct+incident_key%29+as+incidents&%24group=month&%24order=month&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:02Z",
+  "retrieved_utc": "2026-12-30T16:17:12Z",
   "status": 200,
   "error": null,
   "sha256": "a417d3814baeeb0042637ccc8570c9eb1bb80c1e34b0857388ecc8f60ec98ef4",
@@ -1029,7 +1061,7 @@
  "nyc_safety_main.q0.json": {
   "url": "https://data.cityofnewyork.us/resource/qgea-i56i.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:01Z",
+  "retrieved_utc": "2026-12-30T16:17:11Z",
   "status": 200,
   "error": null,
   "sha256": "2f69299e5439fc4c0cdc281015cec46043d506c634eacf85a7437f8e24695002",
@@ -1038,7 +1070,7 @@
  "nyc_safety_main.q1.json": {
   "url": "https://data.cityofnewyork.us/resource/5uac-w243.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:23:02Z",
+  "retrieved_utc": "2026-12-30T16:17:12Z",
   "status": 200,
   "error": null,
   "sha256": "963305264e6c56aa5eeaee26606f1bb80a37aeab2b9341c99c12189f904287bd",
@@ -1047,16 +1079,16 @@
  "nyc_transport_backup.q0.json": {
   "url": "https://data.cityofnewyork.us/resource/h9gi-nx95.json?%24select=date_trunc_ym%28crash_date%29+as+month%2Csum%28number_of_persons_injured%29+as+injured%2Csum%28number_of_persons_killed%29+as+killed&%24group=month&%24order=month&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:41Z",
+  "retrieved_utc": "2026-12-30T16:16:56Z",
   "status": 200,
   "error": null,
-  "sha256": "fbd68ef4d2aace6cebb73f59638e2f954084b4d62ce1f86a705cac98f12c7056",
-  "bytes": 11830
+  "sha256": "8ddb92058ba1d0197db62a4af8477673b1f3a3a5a90723425fe25a12a1e1cd6d",
+  "bytes": 11831
  },
  "nyc_transport_main.q0.json": {
   "url": "https://data.ny.gov/resource/f6rf-2a3t.json?%24select=month%2Cday_type%2Csum%28num_on_time_trips%29+as+on_time_trips%2Csum%28num_sched_trips%29+as+sched_trips&%24group=month%2Cday_type&%24order=month%2Cday_type&%24limit=50000",
   "post": null,
-  "retrieved_utc": "2026-12-30T06:22:39Z",
+  "retrieved_utc": "2026-12-30T16:16:52Z",
   "status": 200,
   "error": null,
   "sha256": "e745bc46ebb85dea45567cbb8f178eb28220ba3f576908a2bf9eb5a3d9b10b91",

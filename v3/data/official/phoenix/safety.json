@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 11.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 11.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -46,22 +46,22 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2025-09", "end": null, "kind": "method", "note": "Phoenix Police Department moved to the FBI's incident-based reporting (NIBRS) from 2025-09; counts before and after are not fully comparable."}
  ],
  "release_lag_months": 2.0,
- "history_years": 11.7,
+ "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-12-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -197,24 +197,25 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 1060.0, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 999.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 977.0, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 929.0, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 929.0, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 643.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 929.0
+     "period": "2026-10",
+     "value": 643.0
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 985.0
+     "period": "2025-10",
+     "value": 1012.0
     },
     "five_years_ago": null,
-    "change_1y": -56.0,
-    "change_1y_pct": -5.685279,
+    "change_1y": -369.0,
+    "change_1y_pct": -36.462451,
     "change_5y": null,
     "change_5y_pct": null,
-    "rate_12m": -5.685279,
-    "rate_12m_year_ago": -17.157275,
+    "rate_12m": -36.462451,
+    "rate_12m_year_ago": -15.029387,
     "highest": {
      "period": "2017-08",
      "value": 1389.0
@@ -227,7 +228,7 @@
      "period": "2015-01",
      "value": 723.0
     },
-    "n_values": 129
+    "n_values": 130
    }
   }
  ],
@@ -336,11 +337,12 @@
   {"month": "2026-06", "value": 9.700974, "break": false},
   {"month": "2026-07", "value": 3.774033, "break": false},
   {"month": "2026-08", "value": -4.209038, "break": false},
-  {"month": "2026-09", "value": -5.85329, "break": false}
+  {"month": "2026-09", "value": -5.85329, "break": false},
+  {"month": "2026-10", "value": -45.353913, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -5.85329,
+  "month": "2026-10",
+  "value": -45.353913,
   "break": false,
   "direction": "better"
  },

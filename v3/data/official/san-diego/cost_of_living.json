@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 8.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 9.0, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -46,22 +46,22 @@
    "checked": "2026-12-07"
   },
   "license_note": "BLS data are in the public domain.",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2018-01", "end": null, "kind": "geography", "note": "BLS redrew its CPI areas from January 2018 and continued the series under the new area definitions."}
  ],
  "release_lag_months": 2.0,
- "history_years": 8.8,
+ "history_years": 9.0,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-12-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -122,27 +122,28 @@
     {"period": "2026-03", "period_end": "2026-03-31", "value": 333.297, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 337.749, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 335.305, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 345.161, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 345.161, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 342.199, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 345.161
+     "period": "2026-11",
+     "value": 342.199
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 325.363
+     "period": "2025-11",
+     "value": 324.431
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 281.934
+     "period": "2021-11",
+     "value": 283.989
     },
-    "change_1y": 19.798,
-    "change_1y_pct": 6.084896,
-    "change_5y": 63.227,
-    "change_5y_pct": 22.426171,
-    "rate_12m": 6.084896,
-    "rate_12m_year_ago": 3.12811,
+    "change_1y": 17.768,
+    "change_1y_pct": 5.476665,
+    "change_5y": 58.21,
+    "change_5y_pct": 20.497273,
+    "rate_12m": 5.476665,
+    "rate_12m_year_ago": 2.92829,
     "highest": {
      "period": "2026-09",
      "value": 345.161
@@ -155,7 +156,7 @@
      "period": "2017-11",
      "value": 248.939
     },
-    "n_values": 54
+    "n_values": 55
    }
   }
  ],
@@ -201,11 +202,12 @@
   {"month": "2026-03", "value": 0.774016, "break": false},
   {"month": "2026-05", "value": 2.003318, "break": false},
   {"month": "2026-07", "value": -0.094504, "break": false},
-  {"month": "2026-09", "value": 2.956786, "break": false}
+  {"month": "2026-09", "value": 2.956786, "break": false},
+  {"month": "2026-11", "value": 2.548375, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 2.956786,
+  "month": "2026-11",
+  "value": 2.548375,
   "break": false,
   "direction": "worse"
  },

@@ -1,10 +1,10 @@
 {
- "run_utc": "2026-12-30T09:40:43Z",
- "late": 236,
+ "run_utc": "2026-12-30T16:20:20Z",
+ "late": 238,
  "by_verdict": {
   "source_delay": 208,
   "left_out": 20,
-  "study": 8
+  "study": 10
  },
  "series": [
   {
@@ -1348,6 +1348,28 @@
    "source_newest": "2025",
    "asked": "the open copy downloaded again (config/official/study_refetch.yml)",
    "verdict": "source_delay"
+  },
+  {
+   "file": "official/hong-kong/environment.json",
+   "role": "main",
+   "city": "hong-kong",
+   "issue": "environment",
+   "series": "hk_environment_main",
+   "ours": "2026-05",
+   "expected_next_by": "2026-11-30",
+   "note": "the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml",
+   "verdict": "study"
+  },
+  {
+   "file": "official/hong-kong/housing.json",
+   "role": "backup",
+   "city": "hong-kong",
+   "issue": "housing",
+   "series": "hk_housing_backup",
+   "ours": "2026-Q2",
+   "expected_next_by": "2026-11-30",
+   "note": "the fall study's copy, which is not downloaded again; this is on our side, and the fix is a refetch in config/official/study_refetch.yml",
+   "verdict": "study"
   },
   {
    "file": "official/hong-kong/safety.json",
