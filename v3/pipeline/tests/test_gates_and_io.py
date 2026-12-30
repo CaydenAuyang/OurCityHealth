@@ -77,6 +77,29 @@ def test_gates_are_the_briefs_starting_values_and_every_gate_is_frozen():
     assert t["alignment"] == {"frozen": True, "min_matched_months": 48, "min_matched_periods": 8}
 
 
+def _search_from_the_months_downloads(built, city) -> bool:
+    """Whether the city's search file is built from a month's own downloads, and not the
+    study's table. Hong Kong and New York are pulled monthly (DECISIONS.md, 2026-12-30): once
+    the downloads of the study's three requests agree with the study's shares, the whole file
+    comes from them, and the term sets it shows are the ones that pass the gates on those
+    downloads. A new pair of downloads reads zero in other months than the study's pair did,
+    so a set can go or come in (Hong Kong's Health is three zero months from its check). The
+    job's pull request names any that does, and this repository's tests run on that pull
+    request, so the pins of the study's table do not hold for such a file. It is held to what
+    it says itself: the downloads agree with the study's, the city list names exactly the
+    sets the file shows, and a set is shown only where its own checks pass."""
+    d = json.loads(built[f"search/{city['id']}.json"])
+    if d["provenance"]["basis"] != "pipeline":
+        return False
+    assert d["method"]["study_agreement"]["passes"], city["id"]
+    shown = [k for k, c in d["categories"].items() if c["published"]]
+    for k, c in d["categories"].items():
+        assert c["published"] == (d["published"] and c["gate"]["passes"]), (city["id"], k)
+    assert city["voices"]["search"]["issues_published"] == shown, city["id"]
+    assert city["voices"]["search"]["published"] == bool(shown), city["id"]
+    return True
+
+
 def test_what_the_three_cities_measure(built):
     """Pinned so that a change in the gate results is seen and explained, not silent."""
     cities = {
@@ -100,25 +123,28 @@ def test_what_the_three_cities_measure(built):
     ]
     assert cities["london"]["voices"]["news"]["issues_published"] == []
     # search: Hong Kong's area is the city, New York's is a named metro area, and London's
-    # is England, a region, which does not match
-    assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
-        "economy",
-        "housing",
-        "environment",
-        "health",
-        "cost_of_living",
-        "governance",
-    ]
-    assert cities["new-york"]["voices"]["search"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-        "governance",
-    ]
+    # is England, a region, which does not match. The sets pinned are the study's table; a
+    # file built from a month's downloads is held to what it says itself (above).
+    if not _search_from_the_months_downloads(built, cities["hong-kong"]):
+        assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
+            "economy",
+            "housing",
+            "environment",
+            "health",
+            "cost_of_living",
+            "governance",
+        ]
+    if not _search_from_the_months_downloads(built, cities["new-york"]):
+        assert cities["new-york"]["voices"]["search"]["issues_published"] == [
+            "safety",
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+            "governance",
+        ]
     assert not cities["london"]["voices"]["search"]["published"]
     assert cities["london"]["voices"]["search"]["issues_published"] == []
     # official: licenses are read from each publisher's terms (config/official/). A series

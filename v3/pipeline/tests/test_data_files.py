@@ -200,12 +200,16 @@ def test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downlo
             rows = [r for r in load.search_rows() if r["city"] == code]
             assert agree is None or not agree["passes"], cid
             assert len(d["months"]) == 274, cid
+            downloads = 2  # the study made two of each request
         else:
             assert d["provenance"]["basis"] == "pipeline" and cid != "london", cid
             monthly = trends_monthly.read(cid)
             rows = monthly.rows
             assert agree is not None and agree["passes"], cid
             assert d["months"][-1] == monthly.window > "2026-10", cid
+            # The monthly job stops at two downloads of a request; a request asked a third
+            # time (a round started without the job's setting) is averaged over all three.
+            downloads = max(len(v) for v in monthly.pulls.values())
         assert d["months"] == sorted({r["month"] for r in rows}), cid
         pos = {m: i for i, m in enumerate(d["months"])}
         for r in rows:
@@ -217,7 +221,7 @@ def test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downlo
                 assert c["sparse"] == bool(r["sparse_flag"])
                 n += 1
         months_seen += len(d["months"])
-        assert d["method"]["pulls_averaged"] == 2
+        assert d["method"]["pulls_averaged"] == downloads >= 2, cid
         raw = load.search_term_sets()["sets"][code]
         assert all(" + ".join(c["terms"]) == raw[k] for k, c in d["categories"].items())
     assert n == months_seen * 9 >= 3 * 274 * 9
