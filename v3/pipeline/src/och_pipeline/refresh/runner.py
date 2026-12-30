@@ -80,7 +80,9 @@ def _pieces(name: str, val: str) -> list[tuple[str, str]]:
     """What to mask for one secret: the whole value, and for a JSON secret (the service-account
     key) every string field on its own, plus each line and each escaped line of a multi-line
     field such as ``private_key``. A log can show a field without the rest of the key."""
-    out = [(val, f"<{name}>")]
+    # Also without the white space around it: a secret saved from a file ends in a line
+    # break, every request sends it trimmed, and that is the form a log or an answer shows.
+    out = [(val, f"<{name}>"), (val.strip(), f"<{name}>")]
     try:
         doc = json.loads(val)
     except (ValueError, TypeError):
@@ -156,12 +158,28 @@ def load_state() -> dict:
 
 # ------------------------------------------------------------------ steps
 def step(name: str, outcome: str, summary: str, log: str = "") -> dict:
-    return {"step": name, "outcome": outcome, "summary": summary, "log": tail(log)}
+    # The summary is masked as the log is. It can carry words that came back from a site a
+    # key was sent to (a refused key's answer, an error's text), and it goes into the run's
+    # record, its issue and the data pull request.
+    return {"step": name, "outcome": outcome, "summary": redact(summary), "log": tail(log)}
 
 
 def missing_secrets(voice: str) -> list[str]:
     need = config.load("refresh")["voices"][voice].get("secrets", [])
     return [s for s in need if not os.environ.get(s)]
+
+
+def _keys_said(word: str, log: str) -> list[str]:
+    """Each key the key check printed `word` for, with what the site answered in brackets
+    where the line gives it. The answer is a site's words, so it is cut down to a short plain
+    line before it goes into a summary (see ``official/http.py``)."""
+    from ..official.http import plain  # noqa: PLC0415
+
+    out = []
+    for key, rest in re.findall(rf"^(\w+_KEY): {word}\b(.*)$", log, re.M):
+        how = plain(redact(rest))
+        out.append(f"{key} ({how})" if how else key)
+    return out
 
 
 def run_official() -> dict:
@@ -171,15 +189,28 @@ def run_official() -> dict:
     log = log_k + "\n" + log
     fails = [int(x) for x in re.findall(r"(\d+) failed download", log)]
     changed = snapshot_hashes() != before
-    refused = re.findall(r"^(\w+_KEY): REFUSED", log_k, re.M)
-    if code != 0 or sum(fails) or refused:
+    # With the answer the check got, so the issue says it even when the log's last lines do not.
+    # A key is named whatever follows the word on its line: this is the only place the step
+    # learns of a refused key (the key check's exit code is not read).
+    refused = _keys_said("REFUSED", log_k)
+    # A site that did not answer the key check (busy, down) has not refused the key. If the
+    # downloads that need the key then fail, they are counted below as any other.
+    silent = _keys_said("NO ANSWER", log_k)
+    # One program checks the three keys: if it stops at one, the others were never tried.
+    stopped = code_k != 0 and "Traceback (most recent call last)" in log_k
+    untried = f"the key check got no answer for: {', '.join(silent)}"
+    if code != 0 or sum(fails) or refused or stopped:
         why = []
         if refused:
             why.append("refused keys: " + ", ".join(refused))
+        if stopped:
+            why.append("the key check stopped with an error before it finished")
         if sum(fails):
             why.append(f"{sum(fails)} failed download(s)")
         if code != 0:
             why.append(f"fetch exited {code}")
+        if silent:
+            why.append(untried)
         return step(
             "official",
             "failed",
@@ -188,6 +219,7 @@ def run_official() -> dict:
         )
     unset = re.findall(r"^(\w+_KEY): not set", log_k, re.M)
     note = f" (not set, sources left as they were: {', '.join(unset)})" if unset else ""
+    note += f" ({untried})" if silent else ""
     return step(
         "official", "updated" if changed else "unchanged", "fetched every source" + note, log
     )
@@ -275,6 +307,53 @@ def run_search(as_of: str, staged: Path | None = None) -> dict:
     )
 
 
+JUMPS = PIPELINE / "runs" / "official" / "jumps.json"
+
+
+def held_back(path: Path | None = None) -> dict[str, list[str]] | None:
+    """Each series a flagged move with no verdict holds back, as "file (role)", with its moves.
+    Nothing where there is no report yet. None for a report that cannot be read: it only feeds
+    an issue, so reading it never stops a run."""
+    path = path or JUMPS
+    if not path.exists():
+        return {}
+    out: dict[str, list[str]] = {}
+    try:
+        for f in json.loads(path.read_text(encoding="utf-8"))["flags"]:
+            if f.get("holds_back"):
+                out.setdefault(f"{f['file']} ({f['role']})", []).append(str(f["move"]))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {series: sorted(moves) for series, moves in sorted(out.items())}
+
+
+def run_jumps(state: dict) -> dict:
+    """A move the jump screen flags holds its series back until someone checks the source and
+    records a verdict (config/official/jumps.yml). The build does that by itself, so the series
+    hides, and nothing else would say so: this step fails, without holding the data back,
+    while a series is held back that was not before.
+
+    ``state["jumps_known"]`` is the series held back already: at first those held before the
+    first run with this step, which stay with the official-data work. A series is known by its
+    file and role, not by its figures, which publishers revise. One that is shown again leaves
+    the list, so a later jump in it is said. The step is written down whenever the build ran,
+    failed or not: an issue closes only when its step ran and passed."""
+    held = held_back()
+    if held is None:
+        return step("jumps", "failed", "the jump report could not be read")
+    known = [series for series in state.get("jumps_known") or [] if series in held]
+    state["jumps_known"] = known
+    new = {series: moves for series, moves in held.items() if series not in known}
+    if not new:
+        return step("jumps", "unchanged", "no new jump holds a series back")
+    return step(
+        "jumps",
+        "failed",
+        f"{len(new)} series held back by a new jump until a verdict is recorded",
+        "\n".join(f"{series}: {move}" for series, moves in new.items() for move in moves),
+    )
+
+
 def run_build() -> dict:
     code, log = sh("build")
     if code == 0:
@@ -287,7 +366,15 @@ def run_build() -> dict:
     # changes those, so it writes the plan again, as it does the other files the pipeline
     # derives from the data. Left as it was, the plan file fails this run's own tests
     # whenever a figure with a search request joins or leaves.
-    for extra in (("official", "coverage"), ("official", "stale"), ("search", "plan")):
+    # The jump report too: a month's figures can raise a new flag (Baltimore's crime in the
+    # January 2027 rehearsal), and the build already holds that series back; the report the
+    # tests compare against has to say so.
+    for extra in (
+        ("official", "coverage"),
+        ("official", "stale"),
+        ("official", "jumps"),
+        ("search", "plan"),
+    ):
         c, lg = sh(*extra)
         log += "\n" + lg
         if c != 0:
@@ -296,6 +383,7 @@ def run_build() -> dict:
 
 
 NOT_READ = re.compile(r"^\s*(\S+): source did not answer; checked (\d+) values", re.M)
+BEHIND = re.compile(r"^\s*(\S+): (\d+) value\(s\) changed at the source on a download", re.M)
 
 
 def run_check() -> dict:
@@ -307,9 +395,19 @@ def run_check() -> dict:
     if code != 0:
         return step("official-check", "failed", "values no longer match the publishers", log)
     # A source that did not answer fails nothing, but "ten values match" is not true of it.
+    # Nor of a source whose figures changed on a download this run could not get again: the
+    # check set those aside (official/check.py), and the summary says how many.
     not_read = [f"{name} ({n} checked)" for name, n in NOT_READ.findall(log)]
-    if not_read:
-        said = "every value read matches; could not be read this time: " + ", ".join(not_read)
+    behind = [f"{name} ({n})" for name, n in BEHIND.findall(log)]
+    if not_read or behind:
+        said = "every value read matches"
+        if not_read:
+            said += "; could not be read this time: " + ", ".join(not_read)
+        if behind:
+            said += (
+                "; changed at the publisher on a download this run could not download again, "
+                "so still last month's: " + ", ".join(behind)
+            )
         return step("official-check", "unchanged", said, log)
     return step("official-check", "unchanged", "ten random values per source match", log)
 
@@ -335,8 +433,15 @@ def run(today: dt.date) -> dict:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(dumps(state), encoding="utf-8")
 
+    if "jumps_known" not in state:
+        # What is held back before this run's figures. If the stored report cannot be read,
+        # nothing is known, and the step names every held series once the build has run.
+        state["jumps_known"] = sorted(held_back() or {})
+        STATE.write_text(dumps(state), encoding="utf-8")
     steps.append(run_build())
     if steps[-1]["outcome"] != "failed":
+        steps.append(run_jumps(state))
+        STATE.write_text(dumps(state), encoding="utf-8")
         steps.append(run_check())
     after = status_published()
     record = {

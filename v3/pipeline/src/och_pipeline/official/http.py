@@ -8,6 +8,7 @@ source check, for the three free US keys) pass what they record through ``withou
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -33,6 +34,15 @@ def without_keys(text: str, keys: list[str]) -> str:
         for form in sorted((f for f in forms if f.strip()), key=len, reverse=True):
             text = text.replace(form, "***")
     return text
+
+
+def plain(text: str, limit: int = 60) -> str:
+    """Words that came back from a site, made fit to stand in a line that is shown as
+    markdown (a run's summary: its record, its issue, a cell of the pull request's table).
+    One line of letters, digits, spaces, underscores and commas, cut at `limit`: no table
+    cell, picture, mention or markup of the site's comes through, and nothing with a dot, a
+    slash or a hyphen in it that the page could turn into a link or a reference."""
+    return re.sub(r"[^A-Za-z0-9 _,]+", " ", text).strip()[:limit].strip()
 
 
 @dataclass

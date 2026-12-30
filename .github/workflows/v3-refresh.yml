@@ -20,12 +20,15 @@ permissions:
   pull-requests: write
   issues: write
 
-concurrency:
-  group: v3-refresh
-  cancel-in-progress: false
-
 jobs:
   refresh:
+    # On the job, not the workflow: every push to a claude/** or v3-* branch starts this
+    # workflow and the `if` below skips it, and a group on the workflow is joined before the
+    # `if` is read, so each such push took the one waiting place and cancelled a refresh that
+    # was waiting. A skipped job never joins.
+    concurrency:
+      group: v3-refresh
+      cancel-in-progress: false
     if: >-
       github.event_name != 'push'
       || (github.ref_name != 'v3' && github.ref_name != 'main'
