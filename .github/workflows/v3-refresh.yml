@@ -69,9 +69,8 @@ jobs:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
-          OCH_GCP_SA_JSON: ${{ secrets.OCH_GCP_SA_JSON }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -m och_pipeline refresh run
+          # REHEARSAL BRANCH ONLY, never merged: dated 2027-01-03, news left out (no spend).
+        run: python -m och_pipeline refresh run --today 2027-01-03
 
       # Every check CI (v3.yml) runs, on the refreshed data. A pull request opened with
       # GITHUB_TOKEN starts no workflow, so CI never runs on it: these are its only gate, and a
