@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2021-01", "end": null, "kind": "method", "note": "Fresno Police Department moved to the FBI's incident-based reporting (NIBRS) from 2021-01; counts before and after are not fully comparable."}
@@ -59,9 +59,9 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -175,7 +175,7 @@
     {"period": "2023-10", "period_end": "2023-10-31", "value": 268.0, "provisional": false, "break": false},
     {"period": "2023-11", "period_end": "2023-11-30", "value": 282.0, "provisional": false, "break": false},
     {"period": "2023-12", "period_end": "2023-12-31", "value": 310.0, "provisional": false, "break": false},
-    {"period": "2024-01", "period_end": "2024-01-31", "value": 263.0, "provisional": false, "break": false},
+    {"period": "2024-01", "period_end": "2024-01-31", "value": 264.0, "provisional": false, "break": false},
     {"period": "2024-02", "period_end": "2024-02-29", "value": 281.0, "provisional": false, "break": false},
     {"period": "2024-03", "period_end": "2024-03-31", "value": 363.0, "provisional": false, "break": false},
     {"period": "2024-04", "period_end": "2024-04-30", "value": 352.0, "provisional": false, "break": false},
@@ -183,7 +183,7 @@
     {"period": "2024-06", "period_end": "2024-06-30", "value": 368.0, "provisional": false, "break": false},
     {"period": "2024-07", "period_end": "2024-07-31", "value": 386.0, "provisional": false, "break": false},
     {"period": "2024-08", "period_end": "2024-08-31", "value": 332.0, "provisional": false, "break": false},
-    {"period": "2024-09", "period_end": "2024-09-30", "value": 411.0, "provisional": false, "break": false},
+    {"period": "2024-09", "period_end": "2024-09-30", "value": 412.0, "provisional": false, "break": false},
     {"period": "2024-10", "period_end": "2024-10-31", "value": 359.0, "provisional": false, "break": false},
     {"period": "2024-11", "period_end": "2024-11-30", "value": 279.0, "provisional": false, "break": false},
     {"period": "2024-12", "period_end": "2024-12-31", "value": 286.0, "provisional": false, "break": false},
@@ -196,39 +196,40 @@
     {"period": "2025-07", "period_end": "2025-07-31", "value": 357.0, "provisional": false, "break": false},
     {"period": "2025-08", "period_end": "2025-08-31", "value": 388.0, "provisional": false, "break": false},
     {"period": "2025-09", "period_end": "2025-09-30", "value": 376.0, "provisional": false, "break": false},
-    {"period": "2025-10", "period_end": "2025-10-31", "value": 315.0, "provisional": false, "break": false},
+    {"period": "2025-10", "period_end": "2025-10-31", "value": 317.0, "provisional": false, "break": false},
     {"period": "2025-11", "period_end": "2025-11-30", "value": 272.0, "provisional": false, "break": false},
     {"period": "2025-12", "period_end": "2025-12-31", "value": 265.0, "provisional": false, "break": false},
-    {"period": "2026-01", "period_end": "2026-01-31", "value": 274.0, "provisional": false, "break": false},
-    {"period": "2026-02", "period_end": "2026-02-28", "value": 265.0, "provisional": false, "break": false},
+    {"period": "2026-01", "period_end": "2026-01-31", "value": 275.0, "provisional": false, "break": false},
+    {"period": "2026-02", "period_end": "2026-02-28", "value": 266.0, "provisional": false, "break": false},
     {"period": "2026-03", "period_end": "2026-03-31", "value": 339.0, "provisional": false, "break": false},
-    {"period": "2026-04", "period_end": "2026-04-30", "value": 257.0, "provisional": false, "break": false},
-    {"period": "2026-05", "period_end": "2026-05-31", "value": 323.0, "provisional": false, "break": false},
+    {"period": "2026-04", "period_end": "2026-04-30", "value": 256.0, "provisional": false, "break": false},
+    {"period": "2026-05", "period_end": "2026-05-31", "value": 324.0, "provisional": false, "break": false},
     {"period": "2026-06", "period_end": "2026-06-30", "value": 323.0, "provisional": false, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 295.0, "provisional": false, "break": false},
-    {"period": "2026-08", "period_end": "2026-08-31", "value": 299.0, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 267.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 299.0, "provisional": false, "break": false}
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 296.0, "provisional": false, "break": false},
+    {"period": "2026-08", "period_end": "2026-08-31", "value": 302.0, "provisional": false, "break": false},
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 270.0, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 308.0, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 289.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 299.0
+     "period": "2026-11",
+     "value": 289.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 315.0
+     "period": "2025-11",
+     "value": 272.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 400.0
+     "period": "2021-11",
+     "value": 435.0
     },
-    "change_1y": -16.0,
-    "change_1y_pct": -5.079365,
-    "change_5y": -101.0,
-    "change_5y_pct": -25.25,
-    "rate_12m": -5.079365,
-    "rate_12m_year_ago": -12.256267,
+    "change_1y": 17.0,
+    "change_1y_pct": 6.25,
+    "change_5y": -146.0,
+    "change_5y_pct": -33.563218,
+    "rate_12m": 6.25,
+    "rate_12m_year_ago": -2.508961,
     "highest": {
      "period": "2021-07",
      "value": 485.0
@@ -241,7 +242,7 @@
      "period": "2015-01",
      "value": 199.0
     },
-    "n_values": 140
+    "n_values": 141
    }
   }
  ],
@@ -338,7 +339,7 @@
   {"month": "2023-10", "value": -49.578775, "break": false},
   {"month": "2023-11", "value": -21.029541, "break": false},
   {"month": "2023-12", "value": -18.500612, "break": false},
-  {"month": "2024-01", "value": -31.395, "break": false},
+  {"month": "2024-01", "value": -31.015493, "break": false},
   {"month": "2024-02", "value": -26.154268, "break": false},
   {"month": "2024-03", "value": -0.275103, "break": false},
   {"month": "2024-04", "value": -10.507638, "break": false},
@@ -346,11 +347,11 @@
   {"month": "2024-06", "value": 0.54496, "break": false},
   {"month": "2024-07", "value": 12.689175, "break": false},
   {"month": "2024-08", "value": 4.308359, "break": false},
-  {"month": "2024-09", "value": 26.920023, "break": false},
+  {"month": "2024-09", "value": 27.163036, "break": false},
   {"month": "2024-10", "value": 29.233541, "break": false},
   {"month": "2024-11", "value": -1.069529, "break": false},
   {"month": "2024-12", "value": -8.058049, "break": false},
-  {"month": "2025-01", "value": 15.794575, "break": false},
+  {"month": "2025-01", "value": 15.415068, "break": false},
   {"month": "2025-02", "value": 6.87556, "break": false},
   {"month": "2025-03", "value": -11.985129, "break": false},
   {"month": "2025-04", "value": -6.453852, "break": false},
@@ -358,26 +359,27 @@
   {"month": "2025-06", "value": -1.920498, "break": false},
   {"month": "2025-07", "value": -7.810159, "break": false},
   {"month": "2025-08", "value": 15.587037, "break": false},
-  {"month": "2025-09", "value": -8.900407, "break": false},
-  {"month": "2025-10", "value": -13.074975, "break": false},
+  {"month": "2025-09", "value": -9.143421, "break": false},
+  {"month": "2025-10", "value": -12.442061, "break": false},
   {"month": "2025-11", "value": -2.540972, "break": false},
   {"month": "2025-12", "value": -7.626198, "break": false},
-  {"month": "2026-01", "value": -11.697168, "break": false},
-  {"month": "2026-02", "value": -12.738044, "break": false},
+  {"month": "2026-01", "value": -11.332869, "break": false},
+  {"month": "2026-02", "value": -12.361396, "break": false},
   {"month": "2026-03", "value": 5.144856, "break": false},
-  {"month": "2026-04", "value": -25.001657, "break": false},
-  {"month": "2026-05", "value": -15.988388, "break": false},
+  {"month": "2026-04", "value": -25.391521, "break": false},
+  {"month": "2026-05", "value": -15.679269, "break": false},
   {"month": "2026-06", "value": -11.122564, "break": false},
-  {"month": "2026-07", "value": -19.076043, "break": false},
-  {"month": "2026-08", "value": -26.056177, "break": false},
-  {"month": "2026-09", "value": -34.234048, "break": false},
-  {"month": "2026-10", "value": -5.212907, "break": false}
+  {"month": "2026-07", "value": -18.737633, "break": false},
+  {"month": "2026-08", "value": -25.057832, "break": false},
+  {"month": "2026-09", "value": -33.116718, "break": false},
+  {"month": "2026-10", "value": -2.880199, "break": false},
+  {"month": "2026-11", "value": 6.062462, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": -5.212907,
+  "month": "2026-11",
+  "value": 6.062462,
   "break": false,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": null,
  "provenance": {

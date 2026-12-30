@@ -28,13 +28,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.165917,
+   "p": 0.170915,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2020-07", "end": "2021-08", "months": 14, "periods": 14, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.209531, "mean_attention_change_sd": -2.090431, "size": 0.879661, "score": 12.315249, "p": 0.165917}
+    {"start": "2020-07", "end": "2021-08", "months": 14, "periods": 14, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.204659, "mean_attention_change_sd": -2.097671, "size": 0.879267, "score": 12.309741, "p": 0.170915}
    ]
   },
   {"issue": "economy", "voice": "search", "published": true, "tested": false, "why_not": "This series has no second form (index), and a gap must show in two.", "forms": null, "p": null, "p_adjusted": null, "flagged": false, "draws": null, "runs_found": null, "runs": []},
@@ -99,7 +99,7 @@
   {"issue": "environment", "voice": "search", "published": false, "start": "2025-01", "end": "2025-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.822553, "mean_attention_change_sd": 0.675585, "size": 0.675585, "confirmed": false},
   {"issue": "health", "voice": "search", "published": true, "start": "2022-01", "end": "2022-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.189571, "mean_attention_change_sd": 1.315358, "size": 1.189571, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": false, "start": "2023-01", "end": "2023-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.898647, "mean_attention_change_sd": -1.045194, "size": 1.045194, "confirmed": false},
-  {"issue": "safety", "voice": "search", "published": true, "start": "2020-07", "end": "2021-08", "months": 14, "periods": 14, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.209531, "mean_attention_change_sd": -2.090431, "size": 1.096483, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": true, "start": "2020-07", "end": "2021-08", "months": 14, "periods": 14, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.204659, "mean_attention_change_sd": -2.097671, "size": 1.093638, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2007-01", "end": "2007-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.791749, "mean_attention_change_sd": 0.864655, "size": 0.864655, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2008-01", "end": "2008-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.908558, "mean_attention_change_sd": -1.674219, "size": 1.674219, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2012-01", "end": "2012-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.361326, "mean_attention_change_sd": -0.713959, "size": 0.713959, "confirmed": false},

@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2024-01", "end": null, "kind": "method", "note": "Tucson Police Department moved to the FBI's incident-based reporting (NIBRS) from 2024-01; counts before and after are not fully comparable."}
@@ -59,9 +59,9 @@
  "release_lag_months": 2.0,
  "history_years": 11.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-01-03",
   "stale": false
  },
  "components": [
@@ -191,37 +191,38 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 271.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 244.0, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 215.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 165.0, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 165.0, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 136.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 165.0
+     "period": "2026-11",
+     "value": 136.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 141.0
+     "period": "2025-11",
+     "value": 157.0
     },
     "five_years_ago": null,
-    "change_1y": 24.0,
-    "change_1y_pct": 17.021277,
+    "change_1y": -21.0,
+    "change_1y_pct": -13.375796,
     "change_5y": null,
     "change_5y_pct": null,
-    "rate_12m": 17.021277,
-    "rate_12m_year_ago": -22.95082,
+    "rate_12m": -13.375796,
+    "rate_12m_year_ago": 15.441176,
     "highest": {
      "period": "2016-10",
      "value": 482.0
     },
     "lowest": {
-     "period": "2024-11",
+     "period": "2026-11",
      "value": 136.0
     },
     "first": {
      "period": "2015-01",
      "value": 289.0
     },
-    "n_values": 123
+    "n_values": 124
    }
   }
  ],
@@ -321,13 +322,14 @@
   {"month": "2026-07", "value": 18.158382, "break": false},
   {"month": "2026-08", "value": 40.341802, "break": false},
   {"month": "2026-09", "value": 19.44883, "break": false},
-  {"month": "2026-10", "value": 15.718558, "break": false}
+  {"month": "2026-10", "value": 15.718558, "break": false},
+  {"month": "2026-11", "value": -14.359092, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": 15.718558,
+  "month": "2026-11",
+  "value": -14.359092,
   "break": false,
-  "direction": "worse"
+  "direction": "better"
  },
  "backup": null,
  "provenance": {
