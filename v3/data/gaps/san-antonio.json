@@ -28,13 +28,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "rate_per_outlet"],
-   "p": 0.209395,
+   "p": 0.216892,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2024-01", "end": "2024-12", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.763876, "mean_attention_change_sd": 0.989073, "size": 0.908195, "score": 10.898344, "p": 0.209395}
+    {"start": "2024-01", "end": "2024-12", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.77165, "mean_attention_change_sd": 0.975696, "size": 0.896905, "score": 10.762856, "p": 0.216892}
    ]
   },
   {"issue": "safety", "voice": "search", "published": true, "tested": true, "why_not": null, "forms": ["share", "index"], "p": 1.0, "p_adjusted": 1.0, "flagged": false, "draws": 2000, "runs_found": 0, "runs": []},
@@ -104,8 +104,8 @@
   {"issue": "housing", "voice": "search", "published": false, "start": "2009-01", "end": "2009-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.9515, "mean_attention_change_sd": -0.882496, "size": 0.882496, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": false, "start": "2016-01", "end": "2017-12", "months": 24, "periods": 2, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.510181, "mean_attention_change_sd": -0.867683, "size": 0.510181, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": false, "start": "2024-01", "end": "2024-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.930488, "mean_attention_change_sd": -0.810549, "size": 0.810549, "confirmed": false},
-  {"issue": "safety", "voice": "news", "published": false, "start": "2023-12", "end": "2024-12", "months": 13, "periods": 13, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.775971, "mean_attention_change_sd": 0.918479, "size": 0.918479, "confirmed": false},
-  {"issue": "safety", "voice": "search", "published": true, "start": "2020-03", "end": "2021-05", "months": 15, "periods": 15, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.803754, "mean_attention_change_sd": -1.793572, "size": 0.547903, "confirmed": false},
+  {"issue": "safety", "voice": "news", "published": false, "start": "2023-12", "end": "2024-12", "months": 13, "periods": 13, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.783864, "mean_attention_change_sd": 0.906056, "size": 0.906056, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": true, "start": "2020-03", "end": "2021-05", "months": 15, "periods": 15, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.8075, "mean_attention_change_sd": -1.80095, "size": 0.550359, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.332768, "mean_attention_change_sd": 1.333158, "size": 1.332768, "confirmed": false}
  ],
  "provenance": {

@@ -46,12 +46,12 @@
    "checked": "2026-12-07"
   },
   "license_note": "FBI crime data are a work of the US federal government.",
-  "retrieved_between": ["2026-12-07", "2026-12-08"],
+  "retrieved_between": ["2026-12-07", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-07", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-07", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2021-07", "end": null, "kind": "method", "note": "Chicago Police Department moved to the FBI's incident-based reporting (NIBRS) from 2021-07; counts before and after are not fully comparable."}
@@ -59,9 +59,9 @@
  "release_lag_months": 2.0,
  "history_years": 11.2,
  "freshness": {
-  "last_period_end": "2026-03-31",
-  "expected_next_by": "2026-06-30",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-04-30",
+  "expected_next_by": "2026-07-31",
+  "as_of": "2027-01-03",
   "stale": true
  },
  "components": [
@@ -197,24 +197,25 @@
     {"period": "2025-12", "period_end": "2025-12-31", "value": 768.0, "provisional": false, "break": false},
     {"period": "2026-01", "period_end": "2026-01-31", "value": 666.0, "provisional": false, "break": false},
     {"period": "2026-02", "period_end": "2026-02-28", "value": 570.0, "provisional": false, "break": false},
-    {"period": "2026-03", "period_end": "2026-03-31", "value": 735.0, "provisional": false, "break": false}
+    {"period": "2026-03", "period_end": "2026-03-31", "value": 735.0, "provisional": false, "break": false},
+    {"period": "2026-04", "period_end": "2026-04-30", "value": 736.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-03",
-     "value": 735.0
+     "period": "2026-04",
+     "value": 736.0
     },
     "year_ago": {
-     "period": "2025-03",
-     "value": 887.0
+     "period": "2025-04",
+     "value": 907.0
     },
     "five_years_ago": null,
-    "change_1y": -152.0,
-    "change_1y_pct": -17.136415,
+    "change_1y": -171.0,
+    "change_1y_pct": -18.853363,
     "change_5y": null,
     "change_5y_pct": null,
-    "rate_12m": -17.136415,
-    "rate_12m_year_ago": -20.519713,
+    "rate_12m": -18.853363,
+    "rate_12m_year_ago": -19.16221,
     "highest": {
      "period": "2016-08",
      "value": 3094.0
@@ -227,7 +228,7 @@
      "period": "2015-01",
      "value": 1785.0
     },
-    "n_values": 129
+    "n_values": 130
    }
   }
  ],
@@ -342,11 +343,12 @@
   {"month": "2025-12", "value": -28.963329, "break": false},
   {"month": "2026-01", "value": -39.033623, "break": false},
   {"month": "2026-02", "value": -25.966156, "break": false},
-  {"month": "2026-03", "value": -18.797448, "break": false}
+  {"month": "2026-03", "value": -18.797448, "break": false},
+  {"month": "2026-04", "value": -20.891233, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-03",
-  "value": -18.797448,
+  "month": "2026-04",
+  "value": -20.891233,
   "break": false,
   "direction": "better"
  },
