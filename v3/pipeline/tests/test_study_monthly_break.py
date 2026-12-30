@@ -331,6 +331,41 @@ def test_downloads_that_all_start_later_than_the_studys_are_not_built_from(raw, 
         study_build.build_search(ctx, "hk")
 
 
+def test_the_index_of_a_file_built_from_downloads_is_read_from_those_downloads(
+    raw, ctx, monkeypatch
+):
+    """Found by planting a fault and looking for the test that fails: with the index still
+    read from the study's downloads while the shares came from v3's, none did. On today's
+    data no set of either city carries an index of a shared request (each is too coarse, and
+    every index shown comes from the set's own request), so the fault changed no file. With
+    the floor out of the way every set carries the shared request's index, and it has to be
+    the new downloads', month for month, through the last month they cover."""
+    monkeypatch.setitem(C.pulls(), "index_min_median", 0.0)
+    moved = ("health", "2015-06")
+
+    def change(cat, month, value):
+        return value + 1 if (cat, month) == moved and 1 <= value < 100 else value
+
+    write_downloads(raw, "hk", change=change)
+    doc = study_build.build_search(ctx, "hk")
+    assert doc["provenance"]["basis"] == "pipeline" and doc["months"][-1] == "2026-12"
+    monthly = TM.read("hong-kong")
+    studys = load.trends_downloads()
+    for k, c in doc["categories"].items():
+        first = c["request"].split("+")[0]
+        assert c["index_request"] == first, k
+        new = [x.download.values for x in monthly.pulls[first]]
+        want = [round(sum(d[m][k] for d in new) / len(new), 6) for m in doc["months"]]
+        assert [round(v, 6) for v in c["index"]] == want, k
+        assert c["index"][-1] is not None, k  # the study's downloads end in 2026-10
+    cat, month = moved
+    first = doc["categories"][cat]["request"].split("+")[0]
+    old = [d[month][cat] for d in studys[("hk", first)]]
+    assert all(1 <= v < 100 for v in old)  # so the cell was moved in both new downloads
+    at = doc["months"].index(month)
+    assert doc["categories"][cat]["index"][at] == pytest.approx(sum(old) / len(old) + 1)
+
+
 # -- the job's own pull request runs the repository's tests on the month's data ----------------
 def _a_month(built, doc, listed=None) -> dict:
     """Every built file, with Hong Kong's search file as ``doc`` and the city list naming the
