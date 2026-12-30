@@ -33,6 +33,8 @@ export type Sample = { t: number; f: number; m: number[] };
 /** `lit`: the page's own time when the lights were all on (`live` is when they began; a machine that draws
     a few frames a second takes longer over them). `move`, `first`, `down` and `up`: its time at the last
     pointer move it was sent, at the first since `first` was set to 0, and at the last press and release.
+    `held`: its time at the last pointer move it had been sent when that release came (0 with none).
+    `mx`: how far across the window the last pointer move it was sent was made, in pixels.
     `key`: its time at the last key it heard, on the dial or anywhere else.
     `scrolled`: its time when the window first scrolled since `scrolled` was set to 0. */
 /** `trail`: the length every light was drawn out to at each draw of the globe, as a share of the way
@@ -45,7 +47,7 @@ export type Sample = { t: number; f: number; m: number[] };
     of them are still to come (`frames` counts them as they run). `clock`: the time the page's loop has counted,
     in milliseconds: each frame's from the one before, 64 at the most for one (`onFrame` in scripts/core.ts). The
     springs go by that count, so a machine that draws four frames a second takes four times as long over a swing. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; asked: number; due: number; clock: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; key: number };
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; asked: number; due: number; clock: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; held: number; mx: number; key: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
 export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number; gap?: number };
 
@@ -56,19 +58,27 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, asked: 0, due: 0, clock: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, key: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, asked: 0, due: 0, clock: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, held: 0, mx: NaN, key: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
-      () => {
+      (e) => {
         rec.move = performance.now();
         rec.first ||= rec.move;
+        rec.mx = e.clientX;
       },
       { capture: true },
     );
     addEventListener('scroll', () => (rec.scrolled ||= performance.now()), { capture: true });
     addEventListener('pointerdown', () => (rec.down = performance.now()), { capture: true });
-    addEventListener('pointerup', () => (rec.up = performance.now()), { capture: true });
+    addEventListener(
+      'pointerup',
+      () => {
+        rec.up = performance.now();
+        rec.held = rec.move;
+      },
+      { capture: true },
+    );
     addEventListener('keydown', () => (rec.key = performance.now()), { capture: true });
     const slow = o.slow ?? o.drag;
     let fresh = false;
@@ -240,7 +250,13 @@ export const movedAfter = async (page: Page, t: number): Promise<number | null> 
     as they return agree, with the last half pixel still to come. So every place the page writes for the
     lines' end is looked at, as it is written, and the half second is the page's own, by which a slow
     machine is given as many frames to show a move as a fast one. It does not wait for the page to
-    sleep, which with a mouse on the Earth is the drop's business and takes far longer than the lines do. */
+    sleep, which with a mouse on the Earth is the drop's business and takes far longer than the lines do.
+    The end is also looked at twenty times a second, written or not, and a page that asks for no frames
+    is at rest only if the end has kept its place for those 0.7 seconds too: the page moves its lines
+    in its frames and nowhere else, but a page at fault might not, and the two looks this replaced would
+    have seen lines moved by a timer, or carried off with the picture's box by a scroll or a style
+    (break pass, 30 December 2026: shaken a pixel to and fro by a timer, with the page asleep, the lines
+    were given as at rest in 0.7 seconds). */
 export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
   let a = [NaN, NaN];
   await expect
@@ -257,21 +273,25 @@ export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]>
                 return [q.x, q.y];
               };
               const start = performance.now();
-              // The place the end is keeping to, the page's count when it took it, and the farthest it has been from it since.
-              let [place, from, strayed] = [at(), w.clock, 0];
+              // The place the end is keeping to, the page's count and the clock's time when it took it, and the farthest it has been from it since.
+              let [place, from, since, strayed] = [at(), w.clock, start, 0];
               let [asks, quiet] = [w.asked, start];
-              const written = new MutationObserver(() => {
+              const seen = (): void => {
                 const here = at();
                 const far = Math.hypot(here[0] - place[0], here[1] - place[1]);
                 // Anywhere else, or nowhere (no lines), and the half second starts again from there.
                 if (far < 0.2) strayed = Math.max(strayed, far);
-                else [place, from, strayed] = [here, w.clock, 0];
-              });
+                else [place, from, since, strayed] = [here, w.clock, performance.now(), 0];
+              };
+              const written = new MutationObserver(seen);
               written.observe(p, { attributes: true, attributeFilter: ['d'] });
               const look = window.setInterval(() => {
+                // Looked at here too: what moves the end without writing it is not seen as it is written.
+                seen();
                 const now = performance.now();
                 if (w.asked !== asks || w.due) [asks, quiet] = [w.asked, now];
-                const ok = w.clock - from >= 500 || now - quiet >= 700;
+                // At rest by the page's own count of time, or with the page asleep and the end where it was all the while.
+                const ok = w.clock - from >= 500 || now - Math.max(quiet, since) >= 700;
                 if (!ok && now - start < 20000) return;
                 window.clearInterval(look);
                 written.disconnect();
@@ -363,29 +383,71 @@ export const startsAgain = async (page: Page, t: number, why: string, wait = 600
   expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(by.least ?? wait - 700);
   expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
 };
-/** Where a hand that let go at `t` left the Earth: what the first draw after `t` shows, or with none
-    after it the last one before. A slow machine can draw nothing between the hand's last move and
-    its release, and the draw that then shows the last of the drag is the hand's and not the Earth's. */
-const leftAt = (s: Sample[], t: number): number[] | undefined => s.find((x) => x.t > t)?.m ?? at(s, t);
-/** The most the Earth strayed, in degrees, from where a hand left it at `t`, in any draw of the `ms`
-    after. Read off the page's own record by the page's own times, so a test that is slow to look
-    sees the same `ms` as a quick one. `still` looks from when the test gets round to it until its
-    answer comes, and on a slow machine that reaches past the six seconds and into the turn. */
-export const strayedAfterRelease = async (page: Page, t: number, ms: number): Promise<number> => {
-  const left = t + ms - (await now(page));
-  if (left > 0) await page.waitForTimeout(left + 50);
-  const { s } = await read(page);
-  const from = leftAt(s, t);
+/** With a hand holding the Earth, its last move made to `x` px across the window: waits until the
+    page has heard that move, until `ms` have gone by since, so that the Earth is put down and not
+    thrown, and until the page has drawn the Earth since, so that where the hand left it is on the
+    record before it lets go (`leftAt`). All three by the page's own account: a busy machine can
+    hand the page a move a third of a second after the test sent it, and a hold counted from the
+    sending is then shorter than it looks. The page draws at its next frame after a move, so the
+    draw comes on a machine of any speed. */
+export const drawnSinceMove = (page: Page, x: number, ms = 300): Promise<void> =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          ([x, ms]) => {
+            const w = (window as unknown as { ochWatch: Watch }).ochWatch;
+            const last = w.s[w.s.length - 1];
+            return Math.abs(w.mx - x) < 1 && performance.now() - w.move >= ms && !!last && last.t > w.move;
+          },
+          [x, ms],
+        ),
+      { message: 'the hand’s last move heard, held for 0.3 s, and the Earth drawn since', timeout: 20000, intervals: [50] },
+    )
+    .toBe(true);
+/** Where a hand that let go at `t` left the Earth, its last move having been heard at `held`. The
+    page moves the Earth as each move is heard, so a draw after the last move has the whole of the
+    drag in it: the last such draw before the hand let go is where it left the Earth, and any draw
+    after `t` that differs from it is the Earth's own doing. A slow machine can draw nothing between
+    the hand's last move and its release: then the first draw after `t` shows the last of the drag
+    and is the hand's, and with none after it either, the last one before. (Until the break pass of
+    30 December 2026 the first draw after `t` was the hand's on any machine, and an Earth that
+    jumped half a degree as it was let go passed, as it had with `still`.) */
+export const leftAt = (s: Sample[], t: number, held: number): number[] | undefined => {
+  let hit: number[] | undefined;
+  for (const x of s) {
+    if (x.t > t) break;
+    if (x.t > held) hit = x.m;
+  }
+  return hit ?? s.find((x) => x.t > t)?.m ?? at(s, t);
+};
+/** The most the Earth strayed, in degrees, from where a hand left it at `t`, in any draw of the `ms` after. */
+export const strayedFrom = (s: Sample[], t: number, held: number, ms: number): number => {
+  const from = leftAt(s, t, held);
   return from ? s.reduce((most, x) => (x.t > t && x.t <= t + ms ? Math.max(most, angle(from, x.m)) : most), 0) : 0;
 };
-/** How long after a hand let go at `t` the Earth first moved from where the hand left it, in
-    milliseconds, or null if it has not. `movedAfter`, with the hand's last draw left out. */
-export const movedAfterRelease = async (page: Page, t: number): Promise<number | null> => {
-  const { s } = await read(page);
-  const from = leftAt(s, t);
+/** How long after a hand let go at `t` the Earth first moved from where the hand left it, in milliseconds, or null if it has not. */
+export const movedFrom = (s: Sample[], t: number, held: number): number | null => {
+  const from = leftAt(s, t, held);
   if (!from) return null;
   for (const x of s) if (x.t > t && angle(from, x.m) > 0.002) return x.t - t;
   return null;
+};
+/** `strayedFrom`, read off the page's own record by the page's own times once the `ms` are over, so
+    a test that is slow to look sees the same `ms` as a quick one. `still` looks from when the test
+    gets round to it until its answer comes, and on a slow machine that reaches past the six seconds
+    and into the turn. `t` is the page's own time at its last release (`up` in the watch): for any
+    other time the hand's last move is not known, and the first draw after `t` is taken for the hand's. */
+export const strayedAfterRelease = async (page: Page, t: number, ms: number): Promise<number> => {
+  const left = t + ms - (await now(page));
+  if (left > 0) await page.waitForTimeout(left + 50);
+  const { s, up, held } = await read(page);
+  return strayedFrom(s, t, t === up ? held : t, ms);
+};
+/** `movedFrom` for the page's last release (`t` as above): `movedAfter`, with the hand's own last draw left out. */
+export const movedAfterRelease = async (page: Page, t: number): Promise<number | null> => {
+  const { s, up, held } = await read(page);
+  return movedFrom(s, t, t === up ? held : t);
 };
 /** Waits until the page has asked for no frame for 0.7 s and none it asked for is still to come: whatever
     was settling has settled, on a machine of any speed. Counted as the page asks, not as the frames run:

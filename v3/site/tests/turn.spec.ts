@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -197,14 +197,16 @@ test.describe('/ the Earth turns by itself', () => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - i * 9, y }] });
         await page.waitForTimeout(16);
       }
-      // Held a moment before it is let go, so the Earth is put down and not thrown.
-      await page.waitForTimeout(300);
+      // Held a moment before it is let go, so the Earth is put down and not thrown, and until the
+      // page has drawn it where the hand has it, so that what it does as it is let go can be told
+      // from the last of the drag.
+      await drawnSinceMove(page, x - 90);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     } else {
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x - 90, y, { steps: 10 });
-      await page.waitForTimeout(300);
+      await drawnSinceMove(page, x - 90);
       await page.mouse.up();
     }
     // The hand moved it, and by far more than the turn would have in that time.
@@ -212,11 +214,16 @@ test.describe('/ the Earth turns by itself', () => {
     // The rest is read off the page's own record and timed from its own note of the release. It used
     // to be timed from a time asked of the page after the look above, and one of GitHub's slowest
     // machines took 0.74 s to answer: the six seconds were read as 5.26, where 5.3 is the least
-    // allowed. The first draw after the release may still show the last of the drag; from that
-    // draw on, none in the 4.5 seconds after the release moves the Earth. And with nothing taken
-    // off them by a late answer, the six seconds are held to whole: the page counts them from the
-    // first frame after the release, so the Earth cannot be seen to move sooner.
-    const { up } = await read(page);
+    // allowed. Where the hand left the Earth is the last draw before the release, the hand having
+    // held it still until one came, and no draw in the 4.5 seconds after the release moves it from
+    // there. (Until the break pass of 30 December 2026 the first draw after the release was taken
+    // for the last of the drag, and an Earth that jumped half a degree as it was let go passed.)
+    // And with nothing taken off them by a late answer, the six seconds are held to whole: the page
+    // counts them from the first frame after the release, so the Earth cannot be seen to move sooner.
+    const { up, held } = await read(page);
+    expect(up, 'the page’s own time when the hand let go').toBeGreaterThan(from);
+    expect(held, 'the page’s own time at the hand’s last move').toBeGreaterThan(from);
+    expect(up - held, 'milliseconds the hand held the Earth still before it let go').toBeGreaterThanOrEqual(300);
     expect(await strayedAfterRelease(page, up, 4500), 'after the drag: degrees it strayed in the 4500 ms after it was let go').toBe(0);
     await startsAgain(page, up, 'after the drag', 6000, { moved: movedAfterRelease, least: 6000 });
   });
