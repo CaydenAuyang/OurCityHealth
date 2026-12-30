@@ -80,7 +80,9 @@ def _pieces(name: str, val: str) -> list[tuple[str, str]]:
     """What to mask for one secret: the whole value, and for a JSON secret (the service-account
     key) every string field on its own, plus each line and each escaped line of a multi-line
     field such as ``private_key``. A log can show a field without the rest of the key."""
-    out = [(val, f"<{name}>")]
+    # Also without the white space around it: a secret saved from a file ends in a line
+    # break, every request sends it trimmed, and that is the form a log or an answer shows.
+    out = [(val, f"<{name}>"), (val.strip(), f"<{name}>")]
     try:
         doc = json.loads(val)
     except (ValueError, TypeError):
@@ -156,12 +158,28 @@ def load_state() -> dict:
 
 # ------------------------------------------------------------------ steps
 def step(name: str, outcome: str, summary: str, log: str = "") -> dict:
-    return {"step": name, "outcome": outcome, "summary": summary, "log": tail(log)}
+    # The summary is masked as the log is. It can carry words that came back from a site a
+    # key was sent to (a refused key's answer, an error's text), and it goes into the run's
+    # record, its issue and the data pull request.
+    return {"step": name, "outcome": outcome, "summary": redact(summary), "log": tail(log)}
 
 
 def missing_secrets(voice: str) -> list[str]:
     need = config.load("refresh")["voices"][voice].get("secrets", [])
     return [s for s in need if not os.environ.get(s)]
+
+
+def _keys_said(word: str, log: str) -> list[str]:
+    """Each key the key check printed `word` for, with what the site answered in brackets
+    where the line gives it. The answer is a site's words, so it is cut down to a short plain
+    line before it goes into a summary (see ``official/http.py``)."""
+    from ..official.http import plain  # noqa: PLC0415
+
+    out = []
+    for key, rest in re.findall(rf"^(\w+_KEY): {word}\b(.*)$", log, re.M):
+        how = plain(redact(rest))
+        out.append(f"{key} ({how})" if how else key)
+    return out
 
 
 def run_official() -> dict:
@@ -172,17 +190,27 @@ def run_official() -> dict:
     fails = [int(x) for x in re.findall(r"(\d+) failed download", log)]
     changed = snapshot_hashes() != before
     # With the answer the check got, so the issue says it even when the log's last lines do not.
-    refused = [
-        f"{k} ({how})" for k, how in re.findall(r"^(\w+_KEY): REFUSED \((.*)\)$", log_k, re.M)
-    ]
-    if code != 0 or sum(fails) or refused:
+    # A key is named whatever follows the word on its line: this is the only place the step
+    # learns of a refused key (the key check's exit code is not read).
+    refused = _keys_said("REFUSED", log_k)
+    # A site that did not answer the key check (busy, down) has not refused the key. If the
+    # downloads that need the key then fail, they are counted below as any other.
+    silent = _keys_said("NO ANSWER", log_k)
+    # One program checks the three keys: if it stops at one, the others were never tried.
+    stopped = code_k != 0 and "Traceback (most recent call last)" in log_k
+    untried = f"the key check got no answer for: {', '.join(silent)}"
+    if code != 0 or sum(fails) or refused or stopped:
         why = []
         if refused:
             why.append("refused keys: " + ", ".join(refused))
+        if stopped:
+            why.append("the key check stopped with an error before it finished")
         if sum(fails):
             why.append(f"{sum(fails)} failed download(s)")
         if code != 0:
             why.append(f"fetch exited {code}")
+        if silent:
+            why.append(untried)
         return step(
             "official",
             "failed",
@@ -191,6 +219,7 @@ def run_official() -> dict:
         )
     unset = re.findall(r"^(\w+_KEY): not set", log_k, re.M)
     note = f" (not set, sources left as they were: {', '.join(unset)})" if unset else ""
+    note += f" ({untried})" if silent else ""
     return step(
         "official", "updated" if changed else "unchanged", "fetched every source" + note, log
     )
@@ -299,6 +328,7 @@ def run_build() -> dict:
 
 
 NOT_READ = re.compile(r"^\s*(\S+): source did not answer; checked (\d+) values", re.M)
+BEHIND = re.compile(r"^\s*(\S+): (\d+) value\(s\) changed at the source on a download", re.M)
 
 
 def run_check() -> dict:
@@ -310,9 +340,19 @@ def run_check() -> dict:
     if code != 0:
         return step("official-check", "failed", "values no longer match the publishers", log)
     # A source that did not answer fails nothing, but "ten values match" is not true of it.
+    # Nor of a source whose figures changed on a download this run could not get again: the
+    # check set those aside (official/check.py), and the summary says how many.
     not_read = [f"{name} ({n} checked)" for name, n in NOT_READ.findall(log)]
-    if not_read:
-        said = "every value read matches; could not be read this time: " + ", ".join(not_read)
+    behind = [f"{name} ({n})" for name, n in BEHIND.findall(log)]
+    if not_read or behind:
+        said = "every value read matches"
+        if not_read:
+            said += "; could not be read this time: " + ", ".join(not_read)
+        if behind:
+            said += (
+                "; changed at the publisher on a download this run could not download again, "
+                "so still last month's: " + ", ".join(behind)
+            )
         return step("official-check", "unchanged", said, log)
     return step("official-check", "unchanged", "ten random values per source match", log)
 

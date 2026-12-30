@@ -19,6 +19,16 @@ without: an answer in the source's own format whose cell for the value is blank,
 null, or which has no row for it, and a 204, 400 or 404 (no content, no such variable, no such
 file).
 
+One kind of difference is set aside and fails nothing: a value read from a stored download
+that the last fetch asked for again and could not get (its entry in ``SNAPSHOTS.json`` carries
+a ``last_failure``), where the adapter names the download a value is read from (the US
+adapter does for the FBI, the Census and the EPA). The copy is last month's or older, the
+publisher has revised the figure since, and the fetch step has already reported the failed
+download. Publishing waits for a person when a new file may be wrong, and this file is the
+one already published. Such values are recorded under ``behind`` with both numbers, and the
+next value in the draw takes their place. A value that differs on a download made in this run
+is a mismatch as before.
+
 What is written down about an unanswered request is short: for an answer that could not be
 read, the kind of error and a few words of this pipeline's own, and nothing of the answer's
 body; for a request that failed on the way, the HTTP library's error, cut at 200 characters.
@@ -40,7 +50,7 @@ from pathlib import Path
 
 from .. import config
 from ..jsonio import resolve
-from . import http
+from . import http, snapshot
 from .adapters import ORDER, NotTheFormat, load
 
 PIPELINE = Path(__file__).resolve().parents[3]
@@ -87,8 +97,10 @@ def run_one(name: str, n: int, seed: int) -> dict:
     order = {fam: rng.sample(families[fam], len(families[fam])) for fam in sorted(families)}
     rows = []
     skipped = []
+    behind = []
     cache: dict[tuple, bytes | None] = {}
     down: dict[tuple, str] = {}
+    stored_as = snapshot.index(getattr(mod, "ID", name))
     for fam in sorted(order):
         got = 0
         for t in order[fam][: n * UNREACHABLE_FACTOR]:
@@ -97,6 +109,10 @@ def run_one(name: str, n: int, seed: int) -> dict:
             row = _check_one(name, mod, t, cache, down)
             if row is None:
                 skipped.append({"label": t["label"], "family": fam, "error": down[_key(t)]})
+                continue
+            late = None if row["matches"] else _not_replaced(t, stored_as)
+            if late:
+                behind.append({**row, **late})
                 continue
             rows.append(row)
             got += 1
@@ -118,12 +134,30 @@ def run_one(name: str, n: int, seed: int) -> dict:
                 "drawn": sum(1 for r in rows if r["family"] == fam),
                 "matched": sum(1 for r in rows if r["family"] == fam and r["matches"]),
                 "unreachable": fam in unreachable,
+                "behind": sum(1 for r in behind if r["family"] == fam),
             }
             for fam in sorted(families)
         },
         "values": rows,
         "unreachable": skipped,
+        "behind": behind,
     }
+
+
+def _not_replaced(t: dict, stored_as: dict[str, dict]) -> dict | None:
+    """For a value that differs from the source: the stored download it was read from, if the
+    last fetch asked for that download again and could not get it. None where every download
+    behind the value was replaced, or the adapter does not name them."""
+    for key in t.get("snapshots") or ():
+        entry = stored_as.get(key) or {}
+        failed = entry.get("last_failure")
+        if failed:
+            return {
+                "download": key,
+                "copy_from": str(entry.get("retrieved_utc") or "")[:10] or None,
+                "failed": str(failed.get("retrieved_utc") or "")[:10] or None,
+            }
+    return None
 
 
 UNREACHABLE_FACTOR = 3  # try at most 3n values per source before calling it down
@@ -222,5 +256,11 @@ def main(only: list[str] | None, n: int = 10, seed: int | None = None) -> int:
                 print(f"  {fam}: source did not answer; checked {b['drawn']} values, not failed")
         if res["unreachable"]:
             print(f"  {len(res['unreachable'])} request(s) unanswered, replaced by the next draw")
+        for fam, b in res["by_source"].items():
+            if b.get("behind"):
+                print(
+                    f"  {fam}: {b['behind']} value(s) changed at the source on a download the "
+                    "last fetch could not get again; set aside, not failed"
+                )
         bad += res["drawn"] - res["matched"]
     return 1 if bad else 0

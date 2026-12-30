@@ -727,16 +727,19 @@ def test_an_acs_year_not_yet_published_is_skipped_not_failed(monkeypatch):
         us_census.snapshot, "fetch", lambda _id, _n, url, **_: asked.append(url) or True
     )
     monkeypatch.setattr(us_census, "uninsured_vars", lambda *_: [])
+    # No download of 2026 is held. Stubbed, not read from the stored downloads, which will
+    # hold that year from September 2027 (a held year is never "not published yet").
+    monkeypatch.setattr(us_census.snapshot, "index", lambda _id: {})
     out = {"2026": 404, "2025": 200}
     monkeypatch.setattr(
         us_census.http, "get", lambda url, **_: SimpleNamespace(status=out[url.split("/")[4]])
     )
     m = {"city": "las-vegas", "kind": "place", "state": "32", "acs_geo": ("place", "32", "40000")}
     cfg = us.cfg() | {"acs_first_year": 2025}
-    assert us_census.fetch(cfg, [m], 2026) == 0
+    assert us_census.fetch(cfg, [m], 2026, "2027-01-03") == 0
     assert asked and all("/2025/" in u for u in asked)
     # Out once the year is published: asked like any other.
     out["2026"] = 200
     asked.clear()
-    assert us_census.fetch(cfg, [m], 2026) == 0
+    assert us_census.fetch(cfg, [m], 2026, "2027-01-03") == 0
     assert any("/2026/" in u for u in asked)
