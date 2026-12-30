@@ -40,7 +40,7 @@
   {
    "issue": "economy",
    "voice": "search",
-   "published": true,
+   "published": false,
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
@@ -59,8 +59,8 @@
  ],
  "gaps": [],
  "observations": [
-  {"issue": "economy", "voice": "search", "published": true, "start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.500269, "mean_attention_change_sd": 1.651103, "size": 0.500269, "confirmed": false},
-  {"issue": "economy", "voice": "search", "published": true, "start": "2019-01", "end": "2020-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.533305, "mean_attention_change_sd": 1.006999, "size": 0.533305, "confirmed": false},
+  {"issue": "economy", "voice": "search", "published": false, "start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.500269, "mean_attention_change_sd": 1.651103, "size": 0.500269, "confirmed": false},
+  {"issue": "economy", "voice": "search", "published": false, "start": "2019-01", "end": "2020-12", "months": 24, "periods": 2, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.533305, "mean_attention_change_sd": 1.006999, "size": 0.533305, "confirmed": false},
   {"issue": "safety", "voice": "search", "published": true, "start": "2020-01", "end": "2020-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.689784, "mean_attention_change_sd": -1.896983, "size": 0.689784, "confirmed": false},
   {"issue": "safety", "voice": "search", "published": true, "start": "2021-01", "end": "2021-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.689784, "mean_attention_change_sd": 1.431271, "size": 0.689784, "confirmed": false},
   {"issue": "safety", "voice": "search", "published": true, "start": "2025-01", "end": "2025-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.52489, "mean_attention_change_sd": -0.579531, "size": 0.52489, "confirmed": false},

@@ -69,7 +69,7 @@ Flagged moves still in the data: 166. Without a verdict: 45, of which 11 are fro
 | official/glasgow/economy.json (backup) | `uk_claimant_rate_s12000049` (years) | 4.12 in 2019, then 7.48 in 2020 | real | yes |
 | official/hannover/education.json (main) | `eu_te1039v_de013c` (neighbours) | 5.9 in 2015, then 8.7 in 2016 | real | no |
 | official/hong-kong/education.json (main) | `hk_education_main` (neighbours) | 42.5 in 2023, then 45.2 in 2024 | real | no |
-| official/hong-kong/environment.json (backup) | `hk_environment_backup` (neighbours) | 3 in 2006, then 25 in 2007 | real | yes |
+| official/hong-kong/environment.json (backup) | `hk_environment_backup` (neighbours) | 3 in 2006, then 25 in 2007 | real | no |
 | official/hong-kong/health.json (backup) | `hk_health_backup` (neighbours) | 16943 in 2009-09, then 4617 in 2009-10 | **none** | yes |
 | official/hong-kong/health.json (backup) | `hk_health_backup` (neighbours) | 779 in 2020-06, then 2638 in 2020-07 | real | yes |
 | official/hong-kong/health.json (backup) | `hk_health_backup` (neighbours) | 2046 in 2022-01, then 261741 in 2022-02 | real | yes |
@@ -128,7 +128,7 @@ Flagged moves still in the data: 166. Without a verdict: 45, of which 11 are fro
 | official/new-york/economy.json (main) | `nyc_economy_main` (neighbours) | 21.5 in 2020-05, then 17.2 in 2020-06 | real | yes |
 | official/new-york/economy.json (main) | `nyc_economy_main` (years) | 3.97 in 2019, then 12.39 in 2020 | real | yes |
 | official/new-york/education.json (backup) | `nyc_education_backup` (neighbours) | 91.7522 in 2020, then 89.4369 in 2021 | **none** | no |
-| official/new-york/environment.json (main) | `nyc_environment_main` (neighbours) | 7.5622 in 2023-05, then 24.6064 in 2023-06 | real | yes |
+| official/new-york/environment.json (main) | `nyc_environment_main` (neighbours) | 7.5622 in 2023-05, then 24.6064 in 2023-06 | real | no |
 | official/new-york/health.json (main) | `nyc_health_main` (neighbours) | 4681 in 2020-02, then 8672 in 2020-03 | real | yes |
 | official/new-york/health.json (main) | `nyc_health_main` (neighbours) | 8672 in 2020-03, then 24015 in 2020-04 | real | yes |
 | official/new-york/health.json (main) | `nyc_health_main` (neighbours) | 24015 in 2020-04, then 7031 in 2020-05 | real | yes |
@@ -154,7 +154,7 @@ Flagged moves still in the data: 166. Without a verdict: 45, of which 11 are fro
 | official/portland/economy.json (main) | `us_laus_ct4159000000000` (neighbours) | 12 in 2020-07, then 9.8 in 2020-08 | real | yes |
 | official/prague/housing.json (main) | `eu_sa1049v_cz001c` (neighbours) | 4.92 in 2005, then 69.1 in 2012 | **none** | no |
 | official/riga/economy.json (main) | `eu_ec1020i_lv001c` (neighbours) | 7.82 in 2008, then 17.05 in 2009 | **none** | yes |
-| official/riga/housing.json (main) | `eu_sa1049v_lv001c` (neighbours) | 5.87 in 2004, then 18.04 in 2008 | real | yes |
+| official/riga/housing.json (main) | `eu_sa1049v_lv001c` (neighbours) | 5.87 in 2004, then 18.04 in 2008 | real | no |
 | official/rotterdam/safety.json (main) | `eu_sa3005v_nl037c` (neighbours) | 14 in 2011, then 375 in 2019 | definition | no |
 | official/san-antonio/economy.json (main) | `us_laus_ct4865000000000` (neighbours) | 4.8 in 2020-03, then 13.7 in 2020-04 | real | yes |
 | official/san-antonio/economy.json (main) | `us_laus_ct4865000000000` (years) | 3.12 in 2019, then 7.84 in 2020 | real | yes |

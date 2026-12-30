@@ -1,17 +1,17 @@
 # Official data coverage by city
 
-Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2026-12-07). Do not edit by hand.
+Written by `python -m och_pipeline official coverage` from `v3/data/` (as of 2027-02-03). Do not edit by hand.
 
 Each cell is one issue's official series for the city. **shown** means it passes the official gate. **hidden** names the checks it fails: *stale* (past its expected update), *short* (under five years of history), *license* (the publisher's terms do not let us show it). The source is in brackets. An empty cell means no city-level series yet.
 
 | City | Country | Safety | Economy | Housing | Transport | Environment | Health | Education | Cost of living |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | London | GB | shown (study) | shown (study) | shown (study) | hidden: stale (study) | hidden: stale (study) | not built (study) | shown (study) | shown (study) |
-| Hong Kong | HK | hidden: stale (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) |
-| New York | US | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | shown (study) | hidden: license (study) | shown (study) |
+| Hong Kong | HK | hidden: stale (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) | hidden: stale (study) | shown (study) |
+| New York | US | shown (study) | shown (study) | shown (study) | shown (study) | hidden: stale (study) | shown (study) | hidden: license (study) | shown (study) |
 | Vienna | AT | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Antwerp | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Brussels | BE | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Antwerp | BE | shown (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Brussels | BE | shown (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Sofia | BG | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
 | Prague | CZ | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Berlin | DE | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
@@ -35,10 +35,10 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Seville | ES | shown (Eurostat) | shown (Eurostat) | hidden: short (Eurostat) | shown (Eurostat) |  |  |  |  |
 | Valencia | ES | shown (Eurostat) | shown (Eurostat) | hidden: short (Eurostat) | shown (Eurostat) |  |  |  |  |
 | Zaragoza | ES | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Helsinki | FI | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
-| Lyon | FR | hidden: stale (Eurostat) | shown (Eurostat) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Marseille | FR | hidden: stale (Eurostat) | shown (Eurostat) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Paris | FR | hidden: stale (Eurostat) | shown (Eurostat) |  | hidden: stale (Eurostat) |  |  |  |  |
+| Helsinki | FI | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |
+| Lyon | FR | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Marseille | FR | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Paris | FR | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) |  |  |  |  |
 | Birmingham | GB | hidden: stale (Eurostat) | shown (ONS/OHID) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) | shown (ONS/OHID) |  |  |
 | Glasgow | GB | hidden: stale (Eurostat) | shown (ONS/OHID) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Leeds | GB | hidden: stale (Eurostat) | shown (ONS/OHID) |  | hidden: stale (Eurostat) | hidden: stale (Eurostat) | shown (ONS/OHID) |  |  |
@@ -48,14 +48,14 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Zagreb | HR | hidden: breaks (Eurostat) | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |
 | Budapest | HU | shown (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Dublin | IE | hidden: short, stale (Eurostat) |  |  |  |  |  | hidden: short, stale (Eurostat) |  |
-| Genoa | IT | shown (Eurostat) | shown (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Milan | IT | hidden: short (Eurostat) | shown (Eurostat) |  | shown (Eurostat) |  |  |  |  |
-| Naples | IT | hidden: short (Eurostat) | shown (Eurostat) |  | shown (Eurostat) |  |  |  |  |
-| Palermo | IT | shown (Eurostat) | shown (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Rome | IT | shown (Eurostat) | shown (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Turin | IT | shown (Eurostat) | shown (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Genoa | IT | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Milan | IT | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) |  |  |  |  |
+| Naples | IT | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) |  |  |  |  |
+| Palermo | IT | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Rome | IT | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
+| Turin | IT | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Vilnius | LT | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Riga | LV | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
+| Riga | LV | shown (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
 | Amsterdam | NL | hidden: stale (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Rotterdam | NL | hidden: stale (Eurostat) | shown (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Oslo | NO | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |
@@ -64,7 +64,7 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Poznań | PL | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Warsaw | PL | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Wrocław | PL | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) |  |  |  |
-| Lisbon | PT | hidden: breaks (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | shown (Eurostat) |  |  |  |  |
+| Lisbon | PT | hidden: breaks (Eurostat) | hidden: stale (Eurostat) | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |  |
 | Bucharest | RO | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) | hidden: stale (Eurostat) |  |  |  |
 | Gothenburg | SE | hidden: stale (Eurostat) | shown (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) | hidden: stale (Eurostat) |  | hidden: short, stale (Eurostat) |  |
 | Stockholm | SE | hidden: short, stale (Eurostat) | shown (Eurostat) |  | hidden: stale (Eurostat) |  |  | hidden: short, stale (Eurostat) |  |
@@ -83,8 +83,8 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Van | TR | hidden: short, stale (Eurostat) | hidden: short, stale (Eurostat) |  |  |  |  |  |  |
 | Albuquerque | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Austin | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
-| Baltimore | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
-| Boston | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Baltimore | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| Boston | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Charlotte | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Chicago | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Columbus | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
@@ -96,21 +96,21 @@ Each cell is one issue's official series for the city. **shown** means it passes
 | Fresno | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Houston | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Indianapolis | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
-| Jacksonville | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Jacksonville | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Las Vegas | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Los Angeles | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Memphis | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
-| Milwaukee | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Milwaukee | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Nashville | US | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
-| Oklahoma City | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Oklahoma City | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Philadelphia | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Phoenix | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | hidden: breaks (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Portland | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | San Antonio | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | San Diego | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | San Francisco | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
-| San Jose | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
-| Seattle | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
+| San Jose | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
+| Seattle | US | hidden: stale (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 | Tucson | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  |  |
 | Washington | US | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) | shown (BLS/EPA/Census) |  | shown (BLS/EPA/Census) |
 
@@ -118,11 +118,11 @@ Each cell is one issue's official series for the city. **shown** means it passes
 
 | Issue | Cities with a series | Shown |
 | :-- | --: | --: |
-| Safety | 107 | 58 |
-| Economy | 98 | 77 |
-| Housing | 73 | 42 |
-| Transport | 92 | 74 |
-| Environment | 83 | 32 |
+| Safety | 107 | 47 |
+| Economy | 98 | 66 |
+| Housing | 73 | 41 |
+| Transport | 92 | 72 |
+| Environment | 83 | 30 |
 | Health | 38 | 38 |
 | Education | 23 | 1 |
 | Cost of living | 18 | 18 |
@@ -138,9 +138,9 @@ CN 254, IN 91, BR 39, RU 34, MX 31, ID 28, JP 25, NG 20, KR 19, IR 17, PK 16, PH
 | Indicator | Issue | Countries with values | Shown |
 | :-- | :-- | --: | --: |
 | Unemployment rate (wb_sl_uem_totl_zs) | economy | 133 | 130 |
-| Consumer price inflation (wb_fp_cpi_totl_zg) | cost_of_living | 129 | 119 |
-| Homicide rate (wb_vc_ihr_psrc_p5) | safety | 121 | 59 |
+| Consumer price inflation (wb_fp_cpi_totl_zg) | cost_of_living | 129 | 118 |
+| Homicide rate (wb_vc_ihr_psrc_p5) | safety | 121 | 0 |
 | Road traffic death rate (wb_sh_sta_traf_p5) | transport | 131 | 0 |
 | Fine particle pollution (PM2.5) (wb_en_atm_pm25_mc_m3) | environment | 131 | 131 |
 | Life expectancy at birth (wb_sp_dyn_le00_in) | health | 134 | 134 |
-| Secondary school enrollment (wb_se_sec_enrr) | education | 131 | 104 |
+| Secondary school enrollment (wb_se_sec_enrr) | education | 132 | 93 |

@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-30T09:40:45Z",
+ "run_utc": "2026-12-30T22:59:25Z",
  "rule": {
   "ratio": 3,
   "min_ratio": 1.5,
@@ -685,7 +685,7 @@
    "verdict": "real",
    "holds_back": false,
    "note": "Very hot days are weather; 3 in 2006 and 25 in 2007 are as the Observatory counted.",
-   "shown": true,
+   "shown": false,
    "fails_only_breaks": false
   },
   {
@@ -1452,7 +1452,7 @@
    "verdict": "real",
    "holds_back": false,
    "note": "Smoke from Canadian wildfires reached New York City in June 2023.",
-   "shown": true,
+   "shown": false,
    "fails_only_breaks": false
   },
   {
@@ -1790,7 +1790,7 @@
    "verdict": "real",
    "holds_back": false,
    "note": "Riga's rents rise steadily from 3.09 in 2001 to 69.24 in 2023 on one scale; the 2004 to 2008 step spans four years of that rise.",
-   "shown": true,
+   "shown": false,
    "fails_only_breaks": false
   },
   {

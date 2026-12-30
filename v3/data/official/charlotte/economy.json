@@ -46,20 +46,20 @@
    "checked": "2026-12-07"
   },
   "license_note": "BLS data are in the public domain.",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [],
  "release_lag_months": 2.0,
  "history_years": 21.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-02-03",
   "stale": false
  },
  "components": [
@@ -327,24 +327,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 3.8, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 3.7, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 3.3, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 3.5, "provisional": true, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 3.5, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 3.6, "provisional": true, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 3.5
+     "period": "2026-11",
+     "value": 3.6
     },
-    "year_ago": null,
+    "year_ago": {
+     "period": "2025-11",
+     "value": 3.9
+    },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 4.3
+     "period": "2021-11",
+     "value": 4.1
     },
-    "change_1y": null,
-    "change_1y_pct": null,
-    "change_5y": -0.8,
-    "change_5y_pct": -18.604651,
-    "rate_12m": null,
-    "rate_12m_year_ago": null,
+    "change_1y": -0.3,
+    "change_1y_pct": -7.692308,
+    "change_5y": -0.5,
+    "change_5y_pct": -12.195122,
+    "rate_12m": -7.692308,
+    "rate_12m_year_ago": 5.405405,
     "highest": {
      "period": "2020-04",
      "value": 14.4
@@ -357,7 +361,7 @@
      "period": "2005-01",
      "value": 5.1
     },
-    "n_values": 261
+    "n_values": 262
    }
   }
  ],
@@ -609,11 +613,12 @@
   {"month": "2026-06", "value": -0.5, "break": false},
   {"month": "2026-07", "value": -0.5, "break": false},
   {"month": "2026-08", "value": -0.6, "break": false},
-  {"month": "2026-09", "value": -0.6, "break": false}
+  {"month": "2026-09", "value": -0.6, "break": false},
+  {"month": "2026-11", "value": -0.3, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -0.6,
+  "month": "2026-11",
+  "value": -0.3,
   "break": false,
   "direction": "better"
  },

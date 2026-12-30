@@ -45,13 +45,13 @@
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
-   "p": 0.129435,
+   "p": 0.130435,
    "p_adjusted": 1.0,
    "flagged": false,
    "draws": 2000,
    "runs_found": 1,
    "runs": [
-    {"start": "2021-05", "end": "2022-04", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.589442, "mean_attention_change_sd": 2.838552, "size": 1.306507, "score": 15.678082, "p": 0.129435}
+    {"start": "2021-05", "end": "2022-04", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.591254, "mean_attention_change_sd": 2.839626, "size": 1.305123, "score": 15.661479, "p": 0.130435}
    ]
   },
   {
@@ -94,16 +94,16 @@
  ],
  "gaps": [],
  "observations": [
-  {"issue": "cost_of_living", "voice": "search", "published": true, "start": "2010-06", "end": "2010-11", "months": 6, "periods": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.372479, "mean_attention_change_sd": -0.614653, "size": 0.525194, "confirmed": false},
+  {"issue": "cost_of_living", "voice": "search", "published": true, "start": "2010-06", "end": "2010-11", "months": 6, "periods": 6, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.375265, "mean_attention_change_sd": -0.613267, "size": 0.52432, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2008-01", "end": "2008-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.733623, "mean_attention_change_sd": -0.706883, "size": 0.706883, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.550217, "mean_attention_change_sd": 0.923711, "size": 0.550217, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2013-01", "end": "2013-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.917029, "mean_attention_change_sd": 1.433423, "size": 0.917029, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2016-01", "end": "2016-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.550217, "mean_attention_change_sd": 1.25598, "size": 0.550217, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2023-01", "end": "2023-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.28384, "mean_attention_change_sd": 1.67172, "size": 1.28384, "confirmed": false},
   {"issue": "environment", "voice": "search", "published": true, "start": "2025-01", "end": "2025-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.100435, "mean_attention_change_sd": 1.063278, "size": 1.063278, "confirmed": false},
-  {"issue": "housing", "voice": "search", "published": true, "start": "2010-09", "end": "2011-03", "months": 7, "periods": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.246633, "mean_attention_change_sd": 0.674421, "size": 0.621351, "confirmed": false},
-  {"issue": "housing", "voice": "search", "published": true, "start": "2021-05", "end": "2022-04", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.589442, "mean_attention_change_sd": 2.838552, "size": 1.315938, "confirmed": false},
-  {"issue": "housing", "voice": "search", "published": true, "start": "2022-11", "end": "2023-09", "months": 11, "periods": 11, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.8408, "mean_attention_change_sd": -0.719629, "size": 0.719629, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2010-09", "end": "2011-03", "months": 7, "periods": 7, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.248054, "mean_attention_change_sd": 0.674676, "size": 0.62161, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2021-05", "end": "2022-04", "months": 12, "periods": 12, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -1.591254, "mean_attention_change_sd": 2.839626, "size": 1.317069, "confirmed": false},
+  {"issue": "housing", "voice": "search", "published": true, "start": "2022-11", "end": "2023-09", "months": 11, "periods": 11, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.842899, "mean_attention_change_sd": -0.719901, "size": 0.719901, "confirmed": false},
   {"issue": "safety", "voice": "search", "published": true, "start": "2017-06", "end": "2018-01", "months": 8, "periods": 8, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.889369, "mean_attention_change_sd": -0.773956, "size": 0.630453, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2012-01", "end": "2012-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.001776, "mean_attention_change_sd": -1.298106, "size": 1.001776, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2015-01", "end": "2018-12", "months": 48, "periods": 4, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.050489, "mean_attention_change_sd": -0.711078, "size": 0.614154, "confirmed": false}

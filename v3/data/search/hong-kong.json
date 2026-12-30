@@ -2,13 +2,13 @@
  "contract_version": "1.9",
  "city": "hong-kong",
  "voice": "search",
- "published": true,
+ "published": false,
  "gate": {
-  "passes": true,
+  "passes": false,
   "checks": [
    {"id": "area", "passes": true, "measured": "city", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
    {"id": "history", "passes": true, "measured": 274, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."}
   ]
  },
  "area": {
@@ -81,7 +81,7 @@
   },
   "economy": {
    "name": "Economy",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [
@@ -117,7 +117,7 @@
   },
   "housing": {
    "name": "Housing",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [
@@ -195,7 +195,7 @@
   },
   "environment": {
    "name": "Environment",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [
@@ -234,7 +234,7 @@
   },
   "health": {
    "name": "Health",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [
@@ -306,7 +306,7 @@
   },
   "cost_of_living": {
    "name": "Cost of living",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [
@@ -345,7 +345,7 @@
   },
   "governance": {
    "name": "Governance",
-   "published": true,
+   "published": false,
    "gate": {
     "passes": true,
     "checks": [

@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 8.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 8.9, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -46,22 +46,22 @@
    "checked": "2026-12-07"
   },
   "license_note": "BLS data are in the public domain.",
-  "retrieved_between": ["2026-12-08", "2026-12-08"],
+  "retrieved_between": ["2026-12-08", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
-  {"retrieved_between": ["2026-12-08", "2026-12-08"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+  {"retrieved_between": ["2026-12-08", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
  ],
  "breaks": [
   {"start": "2018-01", "end": null, "kind": "geography", "note": "BLS redrew its CPI areas from January 2018 and continued the series under the new area definitions."}
  ],
  "release_lag_months": 2.0,
- "history_years": 8.8,
+ "history_years": 8.9,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
-  "as_of": "2026-12-07",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
+  "as_of": "2027-02-03",
   "stale": false
  },
  "components": [
@@ -174,24 +174,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 235.062, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 235.508, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 233.549, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 232.172, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 232.172, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 230.813, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 232.172
+     "period": "2026-11",
+     "value": 230.813
     },
-    "year_ago": null,
+    "year_ago": {
+     "period": "2025-11",
+     "value": 236.142
+    },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 181.541
+     "period": "2021-11",
+     "value": 182.25
     },
-    "change_1y": null,
-    "change_1y_pct": null,
-    "change_5y": 50.631,
-    "change_5y_pct": 27.889568,
-    "rate_12m": null,
-    "rate_12m_year_ago": null,
+    "change_1y": -5.329,
+    "change_1y_pct": -2.256693,
+    "change_5y": 48.563,
+    "change_5y_pct": 26.646365,
+    "rate_12m": -2.256693,
+    "rate_12m_year_ago": -1.962071,
     "highest": {
      "period": "2024-07",
      "value": 241.527
@@ -204,7 +208,7 @@
      "period": "2017-12",
      "value": 146.856
     },
-    "n_values": 106
+    "n_values": 107
    }
   }
  ],
@@ -289,13 +293,14 @@
   {"month": "2026-06", "value": 0.808579, "break": false},
   {"month": "2026-07", "value": 2.559232, "break": false},
   {"month": "2026-08", "value": 1.686998, "break": false},
-  {"month": "2026-09", "value": 0.630051, "break": false}
+  {"month": "2026-09", "value": 0.630051, "break": false},
+  {"month": "2026-11", "value": -0.294622, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 0.630051,
+  "month": "2026-11",
+  "value": -0.294622,
   "break": false,
-  "direction": "worse"
+  "direction": "better"
  },
  "backup": {
   "indicator": {
@@ -328,12 +333,12 @@
     "checked": "2026-12-07"
    },
    "license_note": "Census Bureau data are a work of the US federal government.",
-   "retrieved_between": ["2026-12-07", "2026-12-07"],
+   "retrieved_between": ["2026-12-07", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Source: US Census Bureau"
   },
   "revisions": [
-   {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
+   {"retrieved_between": ["2026-12-07", "2026-12-30"], "note": "First retrieval by the v3 pipeline. No earlier vintage to compare."}
   ],
   "breaks": [],
   "release_lag_months": 9.0,
@@ -341,7 +346,7 @@
   "freshness": {
    "last_period_end": "2025-12-31",
    "expected_next_by": "2027-09-30",
-   "as_of": "2026-12-07",
+   "as_of": "2027-02-03",
    "stale": false
   },
   "components": [

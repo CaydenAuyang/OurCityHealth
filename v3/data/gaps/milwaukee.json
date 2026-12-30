@@ -24,7 +24,7 @@
   {
    "issue": "safety",
    "voice": "search",
-   "published": true,
+   "published": false,
    "tested": true,
    "why_not": null,
    "forms": ["share", "index"],
@@ -62,8 +62,8 @@
  "observations": [
   {"issue": "health", "voice": "search", "published": true, "start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 0.645309, "mean_attention_change_sd": -3.182167, "size": 0.645309, "confirmed": false},
   {"issue": "housing", "voice": "search", "published": false, "start": "2025-01", "end": "2025-12", "months": 12, "periods": 1, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 2.900869, "mean_attention_change_sd": -0.99963, "size": 0.99963, "confirmed": false},
-  {"issue": "safety", "voice": "search", "published": true, "start": "2020-04", "end": "2021-08", "months": 17, "periods": 17, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.395078, "mean_attention_change_sd": -1.699259, "size": 1.161353, "confirmed": false},
-  {"issue": "safety", "voice": "search", "published": true, "start": "2022-01", "end": "2023-06", "months": 18, "periods": 18, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.865655, "mean_attention_change_sd": 1.412695, "size": 0.863578, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": false, "start": "2020-04", "end": "2021-08", "months": 17, "periods": 17, "official_direction": "worsening", "attention_direction": "falling", "mean_official_change_sd": 1.395078, "mean_attention_change_sd": -1.699259, "size": 1.161353, "confirmed": false},
+  {"issue": "safety", "voice": "search", "published": false, "start": "2022-01", "end": "2023-06", "months": 18, "periods": 18, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -0.865655, "mean_attention_change_sd": 1.412695, "size": 0.863578, "confirmed": false},
   {"issue": "transport", "voice": "search", "published": true, "start": "2010-01", "end": "2010-12", "months": 12, "periods": 1, "official_direction": "improving", "attention_direction": "rising", "mean_official_change_sd": -2.214899, "mean_attention_change_sd": 1.133936, "size": 1.133936, "confirmed": false}
  ],
  "provenance": {

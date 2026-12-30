@@ -8,7 +8,7 @@
   "checks": [
    {"id": "area", "passes": false, "measured": "region", "required": ["city", "metro"], "rule": "The search area is the city, or a metro area that the page names. A region or a country does not match."},
    {"id": "history", "passes": true, "measured": 274, "required": 60, "rule": "60 or more months of search data, counted from the area's start month."},
-   {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."}
+   {"id": "fresh", "passes": false, "measured": false, "required": true, "rule": "Updated within its expected lag."}
   ]
  },
  "area": {
