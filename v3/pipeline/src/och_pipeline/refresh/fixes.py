@@ -28,7 +28,10 @@ class Fix:
 def _key(name: str, signup: str) -> Fix:
     return Fix(
         "official",
-        rf"{name}: REFUSED",
+        # The key check's own line, or the step's summary, which names every refused key:
+        # a refused key fails each download that needs it, and those lines push the key
+        # check's line out of the part of the log that an issue keeps.
+        rf"{name}: REFUSED|refused keys: [^;\n]*\b{name}\b",
         f"The data key `{name}` was refused or is missing.",
         "The sources that need it keep last month's figures. Each one hides itself once it is "
         "past its expected update.",
@@ -58,6 +61,25 @@ CATALOGUE: tuple[Fix, ...] = (
         claude=True,
     ),
     Fix(
+        "jumps",
+        r"new jump",
+        "A figure jumped more than the screen allows, so its series is hidden until someone "
+        "checks it.",
+        "Each series in the log is not drawn on the site. This step holds nothing else back.",
+        (
+            "Open the source of each series in the log and look at the periods named.",
+            "If the jump is real, or the publisher changed a definition or method, add a verdict "
+            "for it in `v3/pipeline/config/official/jumps.yml` with its reason. The next run "
+            "shows the series again and closes this issue.",
+            "If it is a period the publisher has not finished reporting, nothing needs doing: "
+            "each run reads the figure again, and this issue closes at the next run after the "
+            "jump is gone. Until then the series stays hidden.",
+            "If the figure is wrong and stays wrong, a `drop` verdict in the same file leaves "
+            "that period out and names why.",
+        ),
+        claude=True,
+    ),
+    Fix(
         "official-check",
         r"the check stopped with an error",
         "The check of ten random values against the publishers stopped with an error before "
@@ -75,10 +97,15 @@ CATALOGUE: tuple[Fix, ...] = (
         r"\d+ of \d+ match",
         "Ten randomly drawn values no longer match what the publisher's site shows.",
         "The data pull request does not merge itself. The site keeps last month's figures.",
+        # A figure the publisher revised on a download that failed no longer comes here: the
+        # check sets it aside (official/check.py). What does is a value that differs on a
+        # download made minutes earlier, or a source whose values the check cannot tie to a
+        # download. A second run downloads again, so it settles both without a merge by hand.
         (
-            "If the publisher revised its figures (check the source link in the log), the new "
-            "data are right: merge the data pull request.",
-            "If not, a column or address moved and the adapter needs a fix.",
+            RERUN + " If the publisher changed a figure while the run was going, or a "
+            "download had failed, the second run has the new figure and merges itself.",
+            "If the same source differs again, a column or address moved and the adapter "
+            "needs a fix. Do not merge the data pull request by hand.",
         ),
         claude=True,
     ),

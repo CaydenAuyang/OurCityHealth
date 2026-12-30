@@ -193,7 +193,7 @@ def fetch() -> int:
         fails += not snapshot.fetch(ID, f"epa_aqi_{y}.zip", c["epa_aqi"].format(year=y))
     places.cache_clear()
     aqi_rows.cache_clear()
-    fails += us_census.fetch(c, matched(ctx), last_year)
+    fails += us_census.fetch(c, matched(ctx), last_year, ctx.as_of)
     fails += us_fbi.fetch(c, matched(ctx), ctx.as_of)
     sids = bls_series_for(ctx)
     print(f"  {len(sids)} BLS series")
@@ -677,6 +677,12 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "family": "acs",
                             "series": series,
                             "period": y,
+                            # The stored download the value's numbers are read from, as
+                            # the fetch names it: the check sets aside a value that differs
+                            # on a download the last fetch could not get again. Not the
+                            # labels file: the check picks its columns from the same stored
+                            # labels, so old labels cannot make the two differ.
+                            "snapshots": [f"acs_{y}_{geo}_{code[:2]}.json"],
                         }
                     elif block["indicator"]["id"].startswith("us_fbi_"):
                         ori = block["source"]["links"][1].split("/agency/")[1].split("/")[0]
@@ -692,6 +698,7 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "series": ori,
                             "agency": block["indicator"]["name"].split(", ", 1)[1],
                             "period": v["period"],
+                            "snapshots": [f"fbi_violent_{ori}.json"],
                         }
                     elif link.startswith("https://data.bls.gov/timeseries/"):
                         sid = link.rsplit("/", 1)[1]
@@ -713,6 +720,7 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "family": "epa",
                             "series": code,
                             "period": v["period"],
+                            "snapshots": [f"epa_aqi_{v['period']}.zip"],
                         }
                     out.append(t)
     return out

@@ -599,3 +599,71 @@ def test_no_staged_search_fails_the_search_step(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "sh", lambda *a: (0, ""))
     (tmp_path / "staged").mkdir()
     assert runner.run_search("2027-01-03", tmp_path / "staged")["outcome"] == "failed"
+
+
+def test_a_refused_key_is_named_with_the_answer_the_check_got(monkeypatch):
+    """The issue shows the last lines of the log, and the key check prints first, so the
+    January rehearsal's issue said a key was refused but not what the site answered."""
+    from och_pipeline.refresh import runner
+
+    logs = {
+        "keys": (1, "BLS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: REFUSED (HTTP 403)\n"),
+        "fetch": (0, "us: 0 failed download(s)\n"),
+    }
+    monkeypatch.setattr(runner, "sh", lambda *a: logs[a[-1]])
+    monkeypatch.setattr(runner, "snapshot_hashes", lambda: {})
+    res = runner.run_official()
+    assert res["outcome"] == "failed"
+    assert "refused keys: DATA_GOV_API_KEY (HTTP 403)" in res["summary"]
+    assert "BLS_API_KEY" not in res["summary"]
+
+
+def test_a_push_that_runs_no_refresh_takes_no_place_in_its_queue():
+    """The workflow starts on every push to a claude/** or v3-* branch and the job's `if`
+    skips it unless the message asks for a refresh. With the concurrency group on the whole
+    workflow, each such push joined the group before the `if` was read and took the one
+    waiting place, cancelling a refresh that was waiting (seen twice on 2026-12-30). The
+    group belongs to the refresh job, which a skipped run never starts."""
+    import yaml
+
+    wf = yaml.safe_load((runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text())
+    assert "concurrency" not in wf
+    group = wf["jobs"]["refresh"]["concurrency"]
+    assert group == {"group": "v3-refresh", "cancel-in-progress": False}
+
+
+def test_a_new_jump_that_hides_a_series_opens_an_issue_and_holds_nothing_back(
+    tmp_path, monkeypatch
+):
+    """Since the refresh writes the jump report itself, a new flag hides its series and no
+    test fails, so nothing said so (Baltimore's crime in the January 2027 rehearsal; found by
+    PR 112's break pass). A flag a refresh raised fails a step of its own until a verdict is
+    recorded; that step does not stop the data merging, and flags known before stay quiet."""
+    report = tmp_path / "jumps.json"
+
+    def flags(*held):
+        rows = [
+            {"file": f, "role": "main", "move": "676 then 359", "holds_back": True} for f in held
+        ]
+        rows.append({"file": "x.json", "role": "main", "move": "1 then 2", "holds_back": False})
+        report.write_text(json.dumps({"flags": rows}))
+
+    real = runner.held_back
+    monkeypatch.setattr(runner, "held_back", lambda: real(report))
+
+    flags("official/zaragoza/environment.json")
+    # A series is known by its file and role, and the step keeps the list in the state it is
+    # given (changed by the break pass: see tests/test_refresh_jumps_break.py).
+    state = {"jumps_known": sorted(runner.held_back())}
+    assert state["jumps_known"] == ["official/zaragoza/environment.json (main)"]
+    assert runner.run_jumps(state)["outcome"] == "unchanged"
+    flags("official/zaragoza/environment.json", "official/baltimore/safety.json")
+    s = runner.run_jumps(state)
+    assert s["step"] == "jumps" and s["outcome"] == "failed"
+    assert "baltimore" in s["log"] and "zaragoza" not in s["log"]
+    assert "jumps" not in runner.BLOCKING
+    fix = fixes.lookup("jumps", s["summary"] + "\n" + s["log"])
+    assert fix.step == "jumps" and "jumps.yml" in " ".join(fix.todo)
+    # a verdict recorded: the flag no longer holds the series back, and the step passes
+    flags("official/zaragoza/environment.json")
+    assert runner.run_jumps(state)["outcome"] == "unchanged"
