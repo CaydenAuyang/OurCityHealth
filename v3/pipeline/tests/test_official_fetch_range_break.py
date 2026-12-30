@@ -379,3 +379,32 @@ def test_the_issue_for_a_value_that_differs_says_run_again_not_merge_by_hand():
     f = fixes.lookup("official-check", "us: 39 of 40 match (pool 20505, seed 20270103)")
     assert "Re-run all jobs" in f.todo[0]
     assert "merge the data pull request." not in " ".join(f.todo)
+
+
+# ------------------------------------------------- the reports the refresh's own tests compare
+
+
+@pytest.mark.parametrize("report", ["coverage", "stale", "jumps"])
+def test_the_refresh_writes_each_official_report_again_after_its_build(monkeypatch, report):
+    """Three pipeline tests compare a stored report with one made fresh from the data: the
+    coverage table, the late series and the jumps. The refresh is what changes the data, and
+    its own test step is blocking, so a report it leaves as it was holds the month's data
+    back. The jump report was left: both January rehearsals with the real keys (runs
+    52803243438 and 52815762284) failed on it, because fresh FBI figures raised a flag."""
+    ran: list[tuple[str, ...]] = []
+
+    def sh(*args):
+        ran.append(args)
+        return 0, ""
+
+    monkeypatch.setattr(runner, "sh", sh)
+    assert runner.run_build()["outcome"] == "updated"
+    assert ("official", report) in ran, ran
+    assert ran.index(("official", report)) > ran.index(("validate",)), "before the rebuild"
+
+    # a report that cannot be written fails the step, and a failed build step merges nothing
+    monkeypatch.setattr(
+        runner, "sh", lambda *a: (1, "boom") if a == ("official", report) else (0, "")
+    )
+    step = runner.run_build()
+    assert step["outcome"] == "failed" and f"official {report}" in step["summary"]
