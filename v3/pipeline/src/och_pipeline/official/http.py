@@ -1,13 +1,16 @@
 """The one place official adapters reach the network.
 
 Plain ``urllib`` with retries and a descriptive User-Agent. No credentials are read here:
-every source the adapters use is open without a key.
+every source the adapters use is open without a key. Callers that add one (the fetch and the
+source check, for the three free US keys) pass what they record through ``without_keys``.
 """
 
 from __future__ import annotations
 
+import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
@@ -15,6 +18,21 @@ USER_AGENT = (
     "OurCityHealth-v3 official data pipeline "
     "(free and non-commercial; +https://github.com/CaydenAuyang/OurCityHealth)"
 )
+
+
+def without_keys(text: str, keys: list[str]) -> str:
+    """`text` with every key in `keys` taken out, however it was written: as stored, without
+    the white space around it, as JSON or Python show a string (a line break as backslash-n),
+    or as it stands in an address. For whoever writes down an error or part of an answer
+    after sending a key: those records are committed to a public repository."""
+    for key in keys:
+        forms = {key, key.strip()}
+        forms |= {json.dumps(f)[1:-1] for f in list(forms)} | {repr(f)[1:-1] for f in list(forms)}
+        forms |= {urllib.parse.quote(f, safe="") for f in list(forms)}
+        forms |= {urllib.parse.quote_plus(f) for f in list(forms)}
+        for form in sorted((f for f in forms if f.strip()), key=len, reverse=True):
+            text = text.replace(form, "***")
+    return text
 
 
 @dataclass

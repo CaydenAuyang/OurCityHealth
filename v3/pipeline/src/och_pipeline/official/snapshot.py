@@ -63,6 +63,10 @@ def fetch(
     (merged into a JSON body) carry API keys: they are sent but never recorded, so
     SNAPSHOTS.json holds the URL and body without them. Empty values are left out.
     """
+    # A key is sent without the white space it may have been stored with (a secret set from a
+    # file ends in a line break), so what is sent is what is searched for below.
+    secret_query = {k: v.strip() for k, v in (secret_query or {}).items()}
+    secret_json = {k: v.strip() for k, v in (secret_json or {}).items()}
     send_url, send_data = url, data
     if secret_query and any(secret_query.values()):
         sep = "&" if "?" in url else "?"
@@ -71,13 +75,14 @@ def fetch(
         body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
         send_data = json.dumps(body).encode()
     r = http.get(send_url, data=send_data, **kw)
-    err = r.error
-    for v in [*(secret_query or {}).values(), *(secret_json or {}).values()]:
-        if v and err:
-            err = err.replace(v, "***")
+    secrets = [v for v in [*secret_query.values(), *secret_json.values()] if v]
+    err = http.without_keys(r.error, secrets) if r.error else r.error
     r = http.Response(**{**r.__dict__, "url": url, "error": err})
     if r.status == 200 and accept is not None and not accept(r.body):
-        reason = r.body[:200].decode("utf-8", "replace")
+        # The BLS's refusals name the key the request came with. Take the key out of the
+        # whole answer, in every form it can be written, before keeping its first words: a
+        # key cut off at the 200th character would no longer be found.
+        reason = http.without_keys(r.body[:4000].decode("utf-8", "replace"), secrets)[:200]
         r = http.Response(**{**r.__dict__, "status": 0, "error": "answer rejected: " + reason})
     idx = index(adapter)
     entry = {

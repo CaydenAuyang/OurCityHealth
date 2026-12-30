@@ -17,6 +17,7 @@ import io
 import json
 import math
 import os
+import re
 import zipfile
 from functools import cache
 
@@ -25,7 +26,7 @@ from ...gazetteer import slug
 from .. import indicator as I
 from .. import snapshot, study_refetch
 from ..context import Ctx
-from . import us_census, us_fbi
+from . import NotTheFormat, columns, number, us_census, us_fbi
 
 ID = "us"
 NAME = "United States: BLS, EPA, Census Bureau"
@@ -717,33 +718,56 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
     return out
 
 
+ACS_ESTIMATE = re.compile(r"[A-Z]\d{5}[A-Z]*_\d{3}E$")  # B25064_001E, not NAME or state
+
+
 def extract(kind: str, body: bytes, target: dict) -> float | None:
+    # A cell that holds no number (a null, a dash, a blank) is the source answering without
+    # the value, and so is a figure that cannot be worked out from the cells it gave: None,
+    # which the check counts as a mismatch. An answer of another shape raises, and the
+    # check counts that as no answer.
     if kind.startswith("acs_"):
         head, row = json.loads(body)[:2]
-        d = {h: float(x) for h, x in zip(head, row, strict=True) if h.endswith("E")}
+        if not (isinstance(head, list) and isinstance(row, list)):
+            raise NotTheFormat("not a Census table: its rows are not lists")
+        d = {h: number(x) for h, x in zip(head, row, strict=True) if ACS_ESTIMATE.match(str(h))}
+        want = {"acs_rent": ["B25064_001E"], "acs_commute": ["B08013_001E", "B08303_001E"]}
+        for name in want.get(kind, ["B27001_001E"]):
+            if name not in d:
+                raise NotTheFormat("not the Census table asked for: a variable is missing")
+        if any(v is None for v in d.values()):
+            return None
         if kind == "acs_rent":
             return d["B25064_001E"]
         if kind == "acs_commute":
-            return round(d["B08013_001E"] / d["B08303_001E"], 2)
+            workers = d["B08303_001E"]
+            return round(d["B08013_001E"] / workers, 2) if workers else None
         total = d.pop("B27001_001E")
-        return round(100 * sum(d.values()) / total, 2)
+        return round(100 * sum(d.values()) / total, 2) if total else None
     if kind == "fbi_violent":
         actuals = (json.loads(body).get("offenses") or {}).get("actuals") or {}
         mm = f"{target['period'][5:]}-{target['period'][:4]}"
-        v = (actuals.get(f"{target['agency']} Offenses") or {}).get(mm)
-        return float(v) if v is not None else None
+        return number((actuals.get(f"{target['agency']} Offenses") or {}).get(mm))
     if kind == "bls_single":
         doc = json.loads(body)
+        if doc.get("status") != "REQUEST_SUCCEEDED":
+            # Its daily limit, or a key it does not take. The sentence that comes with it
+            # names the key the request was sent with, so none of it is repeated here.
+            raise NotTheFormat("the BLS did not process the request")
         y, mth = target["period"].split("-")
         for s in (doc.get("Results") or {}).get("series", []):
             for d in s["data"]:
                 if d["year"] == y and d["period"] == f"M{mth}":
-                    return float(d["value"])
+                    return number(d["value"])
         return None
     with zipfile.ZipFile(io.BytesIO(body)) as z:
-        name = next(n for n in z.namelist() if n.endswith(".csv"))
-        text = z.read(name).decode("utf-8", errors="replace")
-    for r in csv.DictReader(io.StringIO(text)):
+        names = [n for n in z.namelist() if n.endswith(".csv")]
+        if not names:
+            raise NotTheFormat("not an EPA archive: no table in it")
+        text = z.read(names[0]).decode("utf-8", errors="replace")
+    reader = csv.DictReader(io.StringIO(text))
+    columns(reader, ("CBSA Code", "Median AQI"), "an EPA table")
+    for r in reader:
         if r["CBSA Code"] == target["series"]:
-            return float(r["Median AQI"])
+            return number(r["Median AQI"])
     return None
