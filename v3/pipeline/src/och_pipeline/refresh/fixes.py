@@ -61,6 +61,20 @@ CATALOGUE: tuple[Fix, ...] = (
         claude=True,
     ),
     Fix(
+        "jumps",
+        r"new jump",
+        "A figure jumped more than the screen allows, so its series is hidden until someone "
+        "checks it.",
+        "The series in the log is not drawn on the site. Everything else merged as usual.",
+        (
+            "Open the source of each series in the log and look at the months named.",
+            "If the jump is real, or the publisher changed a definition or method, add a verdict "
+            "for it in `v3/pipeline/config/official/jumps.yml` with its reason; the next run "
+            "shows the series again and closes this issue.",
+        ),
+        claude=True,
+    ),
+    Fix(
         "official-check",
         r"the check stopped with an error",
         "The check of ten random values against the publishers stopped with an error before "

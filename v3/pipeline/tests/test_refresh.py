@@ -630,3 +630,38 @@ def test_a_push_that_runs_no_refresh_takes_no_place_in_its_queue():
     assert "concurrency" not in wf
     group = wf["jobs"]["refresh"]["concurrency"]
     assert group == {"group": "v3-refresh", "cancel-in-progress": False}
+
+
+def test_a_new_jump_that_hides_a_series_opens_an_issue_and_holds_nothing_back(
+    tmp_path, monkeypatch
+):
+    """Since the refresh writes the jump report itself, a new flag hides its series and no
+    test fails, so nothing said so (Baltimore's crime in the January 2027 rehearsal; found by
+    PR 112's break pass). A flag a refresh raised fails a step of its own until a verdict is
+    recorded; that step does not stop the data merging, and flags known before stay quiet."""
+    report = tmp_path / "jumps.json"
+
+    def flags(*held):
+        rows = [
+            {"file": f, "role": "main", "move": "676 then 359", "holds_back": True} for f in held
+        ]
+        rows.append({"file": "x.json", "role": "main", "move": "1 then 2", "holds_back": False})
+        report.write_text(json.dumps({"flags": rows}))
+
+    real = runner.held_back
+    monkeypatch.setattr(runner, "held_back", lambda: real(report))
+
+    flags("official/zaragoza/environment.json")
+    known = runner.held_back()
+    assert known == ["official/zaragoza/environment.json (main): 676 then 359"]
+    assert runner.run_jumps(known) is None
+    flags("official/zaragoza/environment.json", "official/baltimore/safety.json")
+    s = runner.run_jumps(known)
+    assert s["step"] == "jumps" and s["outcome"] == "failed"
+    assert "baltimore" in s["log"] and "zaragoza" not in s["log"]
+    assert "jumps" not in runner.BLOCKING
+    fix = fixes.lookup("jumps", s["summary"] + "\n" + s["log"])
+    assert fix.step == "jumps" and "jumps.yml" in " ".join(fix.todo)
+    # a verdict recorded: the flag no longer holds the series back, and the step is quiet
+    flags("official/zaragoza/environment.json")
+    assert runner.run_jumps(known) is None

@@ -307,6 +307,34 @@ def run_search(as_of: str, staged: Path | None = None) -> dict:
     )
 
 
+JUMPS = PIPELINE / "runs" / "official" / "jumps.json"
+
+
+def held_back(path: Path = JUMPS) -> list[str]:
+    """Each flagged move with no verdict that holds a series back, as "file (role): move"."""
+    if not path.exists():
+        return []
+    flags = json.loads(path.read_text(encoding="utf-8")).get("flags", [])
+    return sorted({f"{f['file']} ({f['role']}): {f['move']}" for f in flags if f.get("holds_back")})
+
+
+def run_jumps(known: list[str]) -> dict | None:
+    """A move the jump screen flags holds its series back until someone checks the source and
+    records a verdict (config/official/jumps.yml). The build does that by itself, so the series
+    hides, and nothing else would say so: this step fails, without holding the data back,
+    while any flag a refresh raised has no verdict. Flags held back before the first run with
+    this step are known and stay with the official-data work."""
+    new = [h for h in held_back() if h not in known]
+    if not new:
+        return None
+    return step(
+        "jumps",
+        "failed",
+        f"{len(new)} new jump(s) hold a series back until a verdict is recorded",
+        "\n".join(new),
+    )
+
+
 def run_build() -> dict:
     code, log = sh("build")
     if code == 0:
@@ -386,8 +414,14 @@ def run(today: dt.date) -> dict:
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(dumps(state), encoding="utf-8")
 
+    if "jumps_known" not in state:
+        state["jumps_known"] = held_back()
+        STATE.write_text(dumps(state), encoding="utf-8")
     steps.append(run_build())
     if steps[-1]["outcome"] != "failed":
+        jumps = run_jumps(state["jumps_known"])
+        if jumps:
+            steps.append(jumps)
         steps.append(run_check())
     after = status_published()
     record = {
