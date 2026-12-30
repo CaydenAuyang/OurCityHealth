@@ -29,7 +29,7 @@
    "us": "f2821a8082e1af3480d8e30a9750e7c0162724dfc02ce2151251e44edfb972c7",
    "uk": "ec4a1f01f5fdbc95cbe21863b195b5618431975808fe95ddf8bfb4e77f9f6132",
    "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d",
-   "study_refetch": "8e7ca5fbbf8d23488a94cbf20fcfd67ffe3a2d83096f3579db3cb13fa042bf09"
+   "study_refetch": "53a0c7e2f687d4fd0e9acb4b7dd88e4ba605889cb1fed05b4e87cbddc4fe3222"
   }
  },
  "files": {
@@ -1314,8 +1314,8 @@
    "bytes": 14571
   },
   "official/hong-kong/environment.json": {
-   "sha256": "57b76e32f49d1cc97894691e100bbc93682c4c44c6b41bbf5cd9e1da45cbdaa5",
-   "bytes": 104635
+   "sha256": "91f5cb9f3ec29f02fb6e0f4803a74dc7cc3fa2d5d0126a0f90203a7edf6231e5",
+   "bytes": 104385
   },
   "official/hong-kong/health.json": {
    "sha256": "7cb4be87e4c87b67375b9c8b00f644968eb135daebc038b7b3893c2ebfd5ee5b",

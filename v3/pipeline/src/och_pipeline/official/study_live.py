@@ -30,8 +30,6 @@ Kinds:
   study's Composite CPI excluding the Housing section from the all-items and Housing indices.
 - ``chp_notifiable``: the Centre for Health Protection's yearly pages of notifiable infectious
   disease counts by month, found from its index page; the Total row.
-- ``hko_vhot``: the Hong Kong Observatory's table of very hot days (JSON with an HTML table);
-  the Annual Total of complete years, checked against the months as the study did.
 - ``td_csv``: a Transport Department monthly digest CSV; ``fields`` are added per month, and a
   month whose indicator carries # is provisional.
 - ``rvd_csv``: the Rating and Valuation Department's DATA.GOV.HK CSV of a table the study read
@@ -734,45 +732,6 @@ def chp_values(series_id: str, spec: dict) -> dict[str, dict]:
     return out
 
 
-# ------------------------------------------------------------------ Hong Kong Observatory
-HKO_VHOT = "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json"
-
-
-def hko_fetch(series_id: str, spec: dict) -> int:
-    return int(not snapshot.fetch(ID, f"{series_id}.json", HKO_VHOT))
-
-
-def hko_keys(series_id: str, spec: dict) -> list[str]:
-    return [f"{series_id}.json"]
-
-
-def hko_links(spec: dict) -> list[str]:
-    return ["https://www.hko.gov.hk/en/cis/statistic/vhotday_statistic.htm", HKO_VHOT]
-
-
-def hko_values(series_id: str, spec: dict) -> dict[str, dict]:
-    key = f"{series_id}.json"
-    if not snapshot.has(ID, key):
-        return {}
-    doc = json.loads(snapshot.read(ID, key).decode("utf-8-sig"))
-    table = doc["ext_temp_statistic_html"]["html_table1"][0]
-    out = {}
-    for c in html_rows(table.encode()):
-        if (
-            len(c) < 14
-            or not re.fullmatch(r"(18|19|20)\d\d", c[0])
-            or int(c[0]) < spec["first_year"]
-        ):
-            continue
-        if not re.fullmatch(r"\d+", c[13]):
-            continue  # the current year, until HKO prints its total
-        months = [0 if v == "-" else int(v) if re.fullmatch(r"\d+", v) else None for v in c[1:13]]
-        if None in months or sum(months) != int(c[13]):
-            raise ValueError(f"HKO very hot days {c[0]}: the months do not add up to the total")
-        out[c[0]] = {"value": _v(c[13]), "provisional": False}
-    return out
-
-
 # ------------------------------------------------------------------ Hong Kong TD
 def td_fetch(series_id: str, spec: dict) -> int:
     return int(not snapshot.fetch(ID, f"{series_id}.csv", spec["url"]))
@@ -1212,12 +1171,6 @@ KINDS = {
         "keys": td_keys,
         "values": td_values,
         "links": td_links,
-    },
-    "hko_vhot": {
-        "fetch": hko_fetch,
-        "keys": hko_keys,
-        "values": hko_values,
-        "links": hko_links,
     },
     "chp_notifiable": {
         "fetch": chp_fetch,

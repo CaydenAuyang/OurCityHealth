@@ -61,15 +61,6 @@
   "sha256": "46039d54e49e945f92e3acdc6557498bd0094f61b013c208a0844d8ad64392ad",
   "bytes": 5194
  },
- "hk_environment_backup.json": {
-  "url": "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json",
-  "post": null,
-  "retrieved_utc": "2026-12-30T06:31:13Z",
-  "status": 200,
-  "error": null,
-  "sha256": "498352250cb774967ed8bca0ced5905b5c4f6d16b8482f6256883c97d1c89278",
-  "bytes": 151229
- },
  "hk_health_backup.2025.html": {
   "url": "https://www.chp.gov.hk/en/statistics/data/10/26/43/7090.html",
   "post": null,

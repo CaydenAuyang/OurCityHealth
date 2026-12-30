@@ -1119,14 +1119,13 @@
     "conditions": "Acknowledge the Government as owner, say the material is from an Observatory publication, show the Observatory's disclaimer and intellectual property notice. Permission can be withdrawn.",
     "checked": "2026-12-07"
    },
-   "license_note": "Fetched again from the HKO table of very hot days that the study read.",
-   "retrieved_between": ["2026-12-30", "2026-12-30"],
+   "license_note": "From a Hong Kong Observatory statistics page. Non-commercial use allowed with the Observatory's conditions.",
+   "retrieved_between": ["2026-11-17", "2026-11-18"],
    "fallback_used": null,
    "attribution": "© The Government of the Hong Kong SAR. Material from Hong Kong Observatory publications."
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 36 of 36 years equal the study's values."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
   ],
   "breaks": [],
   "release_lag_months": 0.0,
@@ -1271,7 +1270,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json"]
  }
 }

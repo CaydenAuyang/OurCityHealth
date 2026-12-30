@@ -40,7 +40,6 @@ ONE_OF_EACH = {
     "govuk_prc": "london_safety_backup",
     "csd": "hk_cost_of_living_main",
     "chp_notifiable": "hk_health_backup",
-    "hko_vhot": "hk_environment_backup",
     "td_csv": "hk_transport_main",
     "rvd_csv": "hk_housing_main",
     "ha_sop": "hk_health_main",
@@ -262,7 +261,7 @@ def test_a_good_answer_after_a_bad_one_is_stored_and_the_failure_note_goes(store
 
 
 def test_a_first_download_that_is_not_the_file_stores_nothing(store, tmp_path):
-    sid = "hk_environment_backup"
+    sid = "hk_transport_main"
     store.hold(sid, empty=True)
     store.sent = ERROR_PAGE
     assert store.fetch() >= 1
@@ -392,8 +391,8 @@ def test_a_copy_checked_on_no_settled_period_is_not_used(monkeypatch):
 def test_what_is_read_after_a_download_is_what_was_downloaded(store):
     """The stored bytes are remembered once read. A fetcher that reads an index page, downloads
     it again and reads it again must get the new page."""
-    store.hold("hk_environment_backup")
-    key = "hk_environment_backup.json"
+    store.hold("hk_transport_main")
+    key = "hk_transport_main.csv"
     old = snapshot.read(ID, key)
     store.sent = old + b" "
     assert snapshot.fetch(ID, key, store.url(key))
@@ -439,7 +438,7 @@ def test_a_reader_error_that_repeats_a_sent_key_is_recorded_without_it(store):
     """A publisher's refusal can repeat the key it was sent (the BLS's does), and a reader that
     trips on the answer can quote it in its error. The reason is written to a public file and
     to the refresh log, so the key is taken out, as sent and as it appears in an address."""
-    store.hold("hk_environment_backup", empty=True)
+    store.hold("hk_transport_main", empty=True)
     sent = "k3y/with+odd chars=="
     store.sent = b'{"status":"REQUEST_NOT_PROCESSED"}'
 
@@ -503,11 +502,9 @@ def test_an_edition_address_that_leaves_the_statistics_office_is_not_asked_for(s
     assert store.state() == before and store.read(sid) == read_before
 
 
-@pytest.mark.parametrize(
-    "sid", ["hk_health_backup", "hk_environment_backup", "hk_transport_main", "hk_housing_main"]
-)
+@pytest.mark.parametrize("sid", ["hk_health_backup", "hk_transport_main", "hk_housing_main"])
 def test_every_request_says_who_is_asking(store, sid):
-    """Four Hong Kong fetchers sent a browser's name in place of the project's. All four sites
+    """Hong Kong fetchers sent a browser's name in place of the project's. All four sites
     answer the project's own name with the same bytes (asked 2026-12-30)."""
     store.hold(sid)
     store.fetch()
@@ -571,7 +568,7 @@ def test_a_file_name_taken_from_an_answer_stays_in_its_folder(store, tmp_path):
 def test_a_stored_answer_is_named_by_a_plain_file_name(store, tmp_path, key):
     if key == "an absolute path":
         key = str(tmp_path / "elsewhere.json")
-    store.hold("hk_environment_backup", empty=True)
+    store.hold("hk_transport_main", empty=True)
     store.sent = b"{}"
     with pytest.raises(ValueError, match="plain file name"):
         snapshot.fetch(ID, key, "https://example.org/x")

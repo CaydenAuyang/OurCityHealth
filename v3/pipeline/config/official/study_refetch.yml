@@ -319,12 +319,6 @@ series:
     license: data-gov-hk
     publisher: "Centre for Health Protection, Department of Health, Hong Kong"
     why: "the CHP pages of notifiable infectious diseases by month that the study read"
-  hk_environment_backup:
-    kind: hko_vhot
-    first_year: 1990
-    license: hko-non-commercial
-    publisher: "Hong Kong Observatory"
-    why: "the HKO table of very hot days that the study read"
   hk_transport_main:
     kind: td_csv
     url: https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv
