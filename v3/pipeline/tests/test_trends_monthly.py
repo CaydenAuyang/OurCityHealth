@@ -2026,6 +2026,45 @@ def test_a_study_city_github_did_not_take_is_said_by_the_next_run_that_can(job):
     assert job.issue_titles() == [KEEPS.format(job.month)]
 
 
+def test_a_study_city_github_would_not_take_is_said_before_its_pull_request_merges(job):
+    """After the merge no run comes as far as asking until the next download, so the job asks
+    once more just before it merges, as it does for a hidden city."""
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    (job.ctl / "issues_fail").touch()
+    job.open_pr()
+    assert job.issue_titles() == []
+    (job.ctl / "issues_fail").unlink()
+    job.checks(job.at_origin(job.branch), "pass")
+    job.run()
+    assert job.gh()["merged"], job.log()
+    assert job.issue_titles() == [KEEPS.format(job.month)]
+    job.run()
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+
+
+def test_a_study_city_github_does_not_take_at_the_merge_is_kept_and_said_later(job):
+    """GitHub refuses the issue at that last moment too. The words are kept on the Mac and
+    sent by the next run that can; the city is on record from then, and said once."""
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    (job.ctl / "issues_fail").touch()
+    job.open_pr()
+    job.checks(job.at_origin(job.branch), "pass")
+    job.run()
+    assert job.gh()["merged"], job.log()
+    assert job.issue_titles() == []
+    (owed,) = (job.state / "owed").iterdir()
+    assert owed.read_text().splitlines()[0] == KEEPS.format(job.month)
+    assert HK_DISAGREES in owed.read_text()
+    (job.ctl / "issues_fail").unlink()
+    job.run()
+    assert job.issue_titles() == [KEEPS.format(job.month)]
+    assert HK_DISAGREES in job.gh()["issues"][0]["body"]
+    assert not list((job.state / "owed").iterdir())
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+
+
 def test_a_study_city_and_a_hidden_city_in_one_month_are_two_issues(job):
     (job.ctl / "lost").write_text(MERSIN + "\n")
     (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
