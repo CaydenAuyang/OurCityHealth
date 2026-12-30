@@ -240,6 +240,9 @@ series:
     # (November 2024 on). Each month the newest such file is read; months it no longer holds
     # keep the study's values.
     from: "2024-11"
+    # The file holds the newest 24 months only, so each new one drops its oldest month. For
+    # every other series a new answer that lacks a period the stored answer holds is not kept.
+    rolling: true
     # Crimes recorded late are added to past months. Checked 2026-12-30 against the December
     # 2026 file: 22 settled months moved by at most 0.07%, the newest month by 0.8%.
     revises_months: 2

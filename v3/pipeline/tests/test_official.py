@@ -196,7 +196,7 @@ def test_refetched_study_series_are_used_only_where_they_match_the_study():
     for sid in study_refetch.cfg()["series"]:
         rows = load.series_rows(sid)
         c = study_refetch.comparison(sid, rows)
-        assert study_refetch.active(sid) == bool(c["compared"] and not c["different"]), sid
+        assert study_refetch.active(sid) == bool(c["settled"] and not c["different"]), sid
         if not study_refetch.active(sid):
             continue
         out = {r["period"]: r for r in study_refetch.rows(sid, rows)}
