@@ -12,6 +12,7 @@ Google anything.
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from och_pipeline.study import build as study_build
 from och_pipeline.study import load
 from och_pipeline.study import trends_monthly as TM
 
+from . import test_gates_and_io as pins
 from .test_study_monthly import RULE, STAGED, WAVE, _rows, _study, write_downloads
 
 
@@ -301,3 +303,81 @@ def test_one_download_cut_short_stops_the_build_and_names_the_city(raw, ctx):
     path.write_text(cut, encoding="utf-8")
     with pytest.raises(ValueError, match="hong-kong: the downloads of the range to 2026-12"):
         study_build.build_search(ctx, "hk")
+
+
+def test_downloads_that_all_start_later_than_the_studys_are_not_built_from(raw, ctx, monkeypatch):
+    """Only the months both tables hold are compared, so six downloads that all start in 2010
+    agree with the study's shares month for month and meet both lines. They are still not
+    built from. The city's start month is read from the study's own downloads as well, which
+    read above zero from January 2004, and a table that starts later stops the build with
+    the city's name, as a download cut short does."""
+    from . import test_study_monthly as builders
+
+    whole = builders.study_download
+
+    def later(code, request, which, through, change=None):
+        head, rows = whole(code, request, which, through, change).split("\nMonth,")
+        first, *rest = rows.split("\n")
+        return head + "\nMonth," + "\n".join([first, *(r for r in rest if r[:7] >= "2010-01")])
+
+    monkeypatch.setattr(builders, "study_download", later)
+    write_downloads(raw, "hk")
+    monthly = TM.read("hong-kong")
+    assert min(r["month"] for r in monthly.rows) == "2010-01"
+    study = [r for r in load.search_rows() if r["city"] == "hk"]
+    assert TM.agreement(study, monthly.rows, ["economy", "housing"], RULE)["passes"]
+    with pytest.raises(ValueError, match="hong-kong: the search data start in 2010-01"):
+        study_build.build_search(ctx, "hk")
+
+
+# -- the job's own pull request runs the repository's tests on the month's data ----------------
+def _a_month(built, doc, listed=None) -> dict:
+    """Every built file, with Hong Kong's search file as ``doc`` and the city list naming the
+    term sets that file shows (or ``listed``)."""
+    cities = json.loads(built["cities.json"])
+    (hk,) = [c for c in cities["cities"] if c["id"] == "hong-kong"]
+    shown = [k for k, c in doc["categories"].items() if c["published"]]
+    hk["voices"]["search"]["issues_published"] = shown if listed is None else listed
+    return {**built, "cities.json": json.dumps(cities), "search/hong-kong.json": json.dumps(doc)}
+
+
+def test_the_three_city_pins_hold_in_a_month_whose_downloads_take_a_term_set_away(raw, ctx, built):
+    """`test_what_the_three_cities_measure` pinned the six term sets Hong Kong's search shows
+    and New York's eight. Those are the study's table. A file built from a month's downloads
+    shows the sets that pass the gates on those downloads, and Health is three zero months
+    from its check, so one ordinary month takes it away. The job's pull request would then
+    fail its checks twice and not merge, and every city's search would wait on a test that
+    names two (a ninth test of the kind the build found eight of)."""
+    gone = _quiet_months("hk", "B", "health", 6)
+    write_downloads(raw, "hk", change=lambda cat, m, v: 0.0 if cat == "health" and m in gone else v)
+    doc = study_build.build_search(ctx, "hk")
+    assert doc["provenance"]["basis"] == "pipeline"
+    assert not doc["categories"]["health"]["published"]
+    pins.test_what_the_three_cities_measure(_a_month(built, doc))
+
+
+def test_the_three_city_pins_still_fail_where_the_list_and_the_file_disagree(raw, ctx, built):
+    """What the restated pin still catches. On the study's table the sets are the pinned
+    ones and nothing else. On a month's downloads the city list names the sets the search
+    file shows, each of which passes its own checks, and the file says the downloads agree
+    with the study's."""
+    was = _study(ctx, "hk")
+    five = ["economy", "housing", "environment", "cost_of_living", "governance"]
+    pins.test_what_the_three_cities_measure(_a_month(built, was))
+    with pytest.raises(AssertionError):  # the study's table, one set short
+        pins.test_what_the_three_cities_measure(_a_month(built, was, five))
+    write_downloads(raw, "hk")
+    doc = study_build.build_search(ctx, "hk")
+    pins.test_what_the_three_cities_measure(_a_month(built, doc))
+    with pytest.raises(AssertionError):  # the list names a set the file does not show
+        pins.test_what_the_three_cities_measure(_a_month(built, doc, [*five, "health", "safety"]))
+    with pytest.raises(AssertionError):  # the list leaves out a set the file shows
+        pins.test_what_the_three_cities_measure(_a_month(built, doc, five))
+    unsaid = json.loads(json.dumps(doc))
+    unsaid["method"]["study_agreement"]["passes"] = False
+    with pytest.raises(AssertionError):  # built from downloads that do not agree
+        pins.test_what_the_three_cities_measure(_a_month(built, unsaid))
+    forced = json.loads(json.dumps(doc))
+    forced["categories"]["safety"]["published"] = True
+    with pytest.raises(AssertionError):  # a set shown though its own checks fail
+        pins.test_what_the_three_cities_measure(_a_month(built, forced))
