@@ -5,6 +5,9 @@ written to inputs/search/plan.json and read by the browser step on Cayden's Mac
 (v3/pipeline/tools/trends/). A job id changes when its terms change, so pulls made with old terms
 are never averaged with new ones.
 
+Hong Kong and New York, the study cities that are pulled monthly, get the study's own three
+requests (A, B and C, twelve term sets) in place of the two shared ones.
+
 Every job is in the plan, and each says whether it is asked for (``asked``). A shared request
 always is. A set's own request is when a page reads its index, which is where the set has a
 published official figure to stand beside (``index_requests_for`` in pulls.yml). A job that is
@@ -67,6 +70,16 @@ def study_index_sets() -> dict[str, tuple[str, str, dict[str, str]]]:
 
 DATA_DIR = config.SEARCH_DIR.parents[2] / "data"
 
+
+def study_share_requests() -> dict[str, dict]:
+    """city id -> the study's own requests for a study city that is pulled monthly
+    (``study_monthly`` in pulls.yml): its Trends geo, area name and, for each request, the sets
+    it holds and their items."""
+    from ..study import trends_monthly  # the study package imports search config
+
+    return trends_monthly.cities()
+
+
 INDEX_REQUESTS_FOR = ("paired", "all")
 
 
@@ -121,6 +134,12 @@ def build_plan() -> dict:
     for city, (geo, label, sets) in study.items():
         for c, item in sets.items():
             add(geo, label, index_request(c), [c], [item], city)
+    # The study cities that are pulled monthly get the study's own three requests, with its
+    # term sets, as shared requests: their shares are computed from them by the study's
+    # arithmetic (study/trends_monthly.py).
+    for city, spec in study_share_requests().items():
+        for req, (cats, items) in spec["requests"].items():
+            add(spec["geo"], spec["label"], req, cats, items, city)
     for area in A.matched():
         sets = T.city_sets(area)
         for req, cats in requests.items():

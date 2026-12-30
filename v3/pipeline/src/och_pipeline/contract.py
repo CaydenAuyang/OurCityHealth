@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator
 from . import config
 from .periods import month_index
 
-VERSION = "1.8"
+VERSION = "1.9"
 
 # ------------------------------------------------------------------ shared pieces
 MONTH = {"type": "string", "pattern": r"^\d{4}-(0[1-9]|1[0-2])$"}
@@ -384,6 +384,30 @@ NEWS = obj(
     }
 )
 
+STUDY_AGREEMENT = obj(
+    {
+        "compared_with": {"type": "string"},
+        # The first and the last month both tables have shares for; null when there is none.
+        "months": {"anyOf": [arr(MONTH, minItems=2, maxItems=2), {"type": "null"}]},
+        # The pass lines, as config/search/pulls.yml holds them.
+        "average_months": {"type": "integer", "minimum": 1},
+        "min_correlation": {"type": "number"},
+        "max_mean_difference": {"type": "number"},
+        "sets": map_of(
+            obj(
+                {
+                    "months_compared": {"type": "integer", "minimum": 0},
+                    "averages_compared": {"type": "integer", "minimum": 0},
+                    "correlation": NUM_OR_NULL,
+                    "mean_ratio": NUM_OR_NULL,
+                    "passes": BOOL,
+                }
+            )
+        ),
+        "passes": BOOL,
+    }
+)
+
 SEARCH = obj(
     {
         "contract_version": {"const": VERSION},
@@ -413,7 +437,13 @@ SEARCH = obj(
                 "share": {"type": "string"},
                 "term_sets_in_denominator": {"type": "integer"},
                 "breaks": BREAKS_ATTENTION,
-            }
+            },
+            {
+                # (1.9) A study city pulled monthly: how the downloads of the study's
+                # requests made for v3 compare with the study's published shares. Present
+                # once each request has enough downloads of one range to compare.
+                "study_agreement": STUDY_AGREEMENT,
+            },
         ),
         "months": arr(MONTH, minItems=1),
         "categories": map_of(

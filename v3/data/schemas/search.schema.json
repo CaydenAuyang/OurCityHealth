@@ -5,7 +5,7 @@
  "type": "object",
  "properties": {
   "contract_version": {
-   "const": "1.8"
+   "const": "1.9"
   },
   "city": {
    "type": "string",
@@ -184,6 +184,92 @@
       ],
       "additionalProperties": false
      }
+    },
+    "study_agreement": {
+     "type": "object",
+     "properties": {
+      "compared_with": {
+       "type": "string"
+      },
+      "months": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "average_months": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "min_correlation": {
+       "type": "number"
+      },
+      "max_mean_difference": {
+       "type": "number"
+      },
+      "sets": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "properties": {
+         "months_compared": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "averages_compared": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "correlation": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "mean_ratio": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "passes": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "months_compared",
+         "averages_compared",
+         "correlation",
+         "mean_ratio",
+         "passes"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "passes": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "compared_with",
+      "months",
+      "average_months",
+      "min_correlation",
+      "max_mean_difference",
+      "sets",
+      "passes"
+     ],
+     "additionalProperties": false
     }
    },
    "required": [
