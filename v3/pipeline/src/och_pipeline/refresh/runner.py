@@ -282,7 +282,12 @@ def run_build() -> dict:
         code, log = code2, log + "\n" + log2
     if code != 0:
         return step("build", "failed", "build or contract validation failed", log)
-    for extra in (("official", "coverage"), ("official", "stale")):
+    # The search pull plan follows which official figures are published (search/plan.py): a
+    # set's own request is asked for only where it has one to stand beside. This run is what
+    # changes those, so it writes the plan again, as it does the other files the pipeline
+    # derives from the data. Left as it was, the plan file fails this run's own tests
+    # whenever a figure with a search request joins or leaves.
+    for extra in (("official", "coverage"), ("official", "stale"), ("search", "plan")):
         c, lg = sh(*extra)
         log += "\n" + lg
         if c != 0:

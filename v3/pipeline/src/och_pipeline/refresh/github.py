@@ -205,7 +205,12 @@ def only_data(repo: str, n: int, prefixes: list[str], call: Http) -> bool:
             break
     else:
         return False  # more than GitHub lists: let a person look
-    return bool(names) and all(any(x.startswith(p) for p in prefixes) for x in names)
+    # A folder is named with its slash and takes in everything under it. A file is taken in
+    # by its whole name: "plan.json" is not "plan.json.sh".
+    def is_data(name: str) -> bool:
+        return any(name.startswith(p) if p.endswith("/") else name == p for p in prefixes)
+
+    return bool(names) and all(is_data(x) for x in names)
 
 
 def publish(repo: str, head: str, base: str, record: dict, run_url: str, call: Http = http) -> dict:

@@ -40,17 +40,26 @@ def _write_staged(texts: dict[str, str]) -> None:
     print(f"{len(texts)} of {len(A.matched())} matched cities have enough pulls{upto}")
 
 
-def _staged_docs(folder: Path | None = None) -> dict[str, dict]:
+def _staged_docs(folder: Path | None = None, whole: bool = False) -> dict[str, dict]:
     """city -> its staged file as it reads now (or as it reads in ``folder``). A file that is
-    not whole is left out: the rebuild replaces it, and the report then calls the city new."""
+    not whole is left out: the rebuild replaces it, and the report then calls the city new.
+
+    With ``whole`` a file that cannot be read stops the reading. That is for a folder handed
+    over to compare with (the data branch's copy): a city left out of it would read as a
+    city that was never staged, and so as a city that did not lose its search.
+    """
     out = {}
     for f in sorted((folder or config.STAGED_DIR).glob("*.json")):
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError:  # not JSON, or not UTF-8
+        except (ValueError, OSError, RecursionError) as e:  # not JSON, not UTF-8, not a file
+            if whole:
+                raise ValueError(f"{f.name} in {f.parent} cannot be read: {e}") from None
             continue
         if isinstance(doc, dict):
             out[f.stem] = doc
+        elif whole:
+            raise ValueError(f"{f.name} in {f.parent} is not a staged search file")
     return out
 
 
@@ -253,14 +262,19 @@ def compare(against: str, lost: bool = False) -> list[str]:
     report. The Mac job puts this in its pull request, so a city that loses search is named
     where the change is merged. With ``lost``, only the cities whose search is no longer
     shown (``lost_search``): the job opens an issue for those."""
+    # (Path("") is the folder the command runs in: a folder has to be named.)
     folder = Path(against)
-    if not folder.is_dir():
+    if not against or not folder.is_dir():
         raise ValueError(f"--against must be a folder of staged search files, not {against!r}")
     if not any(folder.glob("*.json")):
         # An empty folder would read as "every city is staged for the first time", and with
         # --lost as "no city lost its search": no answer, not the answer no.
         raise ValueError(f"--against holds no staged search file: {against!r}")
-    before, after = _staged_docs(folder), _staged_docs()
+    # The same goes for a file in it that cannot be read (cut short while it was copied out):
+    # its city would read as never staged, and so as not lost. The files here are the job's
+    # own to rebuild; one of them that is not whole reads as a city that is no longer staged,
+    # which names the city where the other reading would drop it.
+    before, after = _staged_docs(folder, whole=True), _staged_docs()
     return lost_search(before, after) if lost else staging_changes(before, after)
 
 

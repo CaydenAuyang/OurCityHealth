@@ -29,7 +29,9 @@
 #      (`search stage`), rebuilds v3/data, validates it, and opens a pull request into the
 #      data branch. The pull request says what the downloads change for search, city by city.
 #      A city whose search they take away is said in an issue as well, once a month for each
-#      city; the pull request is not held for it.
+#      city; the pull request is not held for it. The job looks again just before it merges
+#      (step 5), because after the merge the data branch hides the city too and the question
+#      can no longer be asked; what GitHub will not take then is kept and said by a later run.
 #   5. When the pull request's checks pass and it changes only data, merges it (into main only
 #      if auto_merge_main is true in config/refresh.yml). At most one merge a day, so the
 #      later downloads of each set's own request land in a few pull requests, not dozens.
@@ -493,6 +495,33 @@ if [ -f "$STATE/run_stopped" ]; then
     && rm -f "$STATE/run_stopped"
 fi
 
+# Two issues cannot wait for a later run to find their reason again: a city the downloads hide,
+# and a comparison that could not be made. Their reason is a difference from the data branch,
+# and it is gone once the pull request has merged. What GitHub did not take at that last
+# moment is kept here, a file each (the title, then the words), and said by the next run that
+# can, oldest first.
+OWED="$STATE/owed"
+owe() { # owe <title> <body>: keep it for the next run; 1 when it could not be kept either
+  local f
+  mkdir -p "$OWED" 2>/dev/null || return 1
+  f="$OWED/$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
+  if printf '%s\n%s\n' "$1" "$2" 2>/dev/null >"$f.part" && mv -f "$f.part" "$f" 2>/dev/null; then
+    say "GitHub did not take it; kept for the next run: $1"
+    return 0
+  fi
+  rm -f "$f.part" 2>/dev/null
+  return 1
+}
+if [ -d "$OWED" ]; then
+  find "$OWED" -maxdepth 1 -type f \( -name '*.part' -o -mtime +60 \) -delete 2>/dev/null
+  for f in "$OWED"/*; do
+    [ -f "$f" ] || continue
+    # (GitHub is still away: this one and the rest wait for the next run.)
+    issue "$(head -n 1 "$f")" "$(tail -n +2 "$f")" more || break
+    rm -f "$f"
+  done
+fi
+
 # ------------------------------------------------------------------ 2. branch and plan
 if [ ! -d "$WT/.git" ] && [ ! -f "$WT/.git" ]; then
   git -C "$REPO" worktree add --detach "$WT" >/dev/null || { say "cannot make the worktree"; exit 1; }
@@ -796,6 +825,104 @@ fi
 # The editable install points at the worktree, so the pipeline run is always this branch's.
 och() { (cd "$P" && "$PY" -m och_pipeline "$@"); }
 
+# ------------------------------------------------------------------ a city the downloads hide
+# A city whose search the month's downloads take away is said in an issue too (Cayden,
+# 2026-12-30). The pull request names it and merges by itself, so without the issue the
+# first he would see of it is the site. The pull request is not held: hiding is the rule
+# working as written. A city is said once a month. The comparison is with the data branch, so
+# once the pull request has merged the city is no longer in it, and until then every hourly
+# run finds it again: the cities already said are kept in a file of the month's.
+#
+# The job asks twice: when the pull request is opened or brought up to date (step 4), and
+# once more just before it merges the pull request (step 5). After the merge the data branch
+# hides the city too and nothing finds it lost, so the second time is the last. A run that
+# was stopped before it asked, or one in which GitHub could not be reached, leaves the city
+# to that last time; and what GitHub does not take then is kept on the Mac (owe, above) and
+# said by the next run that can. The merge is not held for any of it.
+COMPARE_LOG="$STATE/compare.log"
+hidden_note() { # hidden_note <the cities, a line each> <pull request>
+  printf '%s\n\n%s\n\n%s\n\n%s\n' \
+    "The Google Trends downloads for $MONTH, once staged, take the search line away from:" \
+    "$(printf '%s\n' "$1" | sed 's/^/    /')" \
+    "This is the rules working as written. Every staged download of an area counts for its start month, so one early reading in a new download moves the start earlier, and the months in between count as zero months. A new month's downloads can also read a few more zero months than last month's did. A term set with more zero months than its check allows is not shown, and a city with no term set left shows no search (\`v3/docs/DECISIONS.md\`, \"Search refreshes itself monthly on the Mac\"). A start month never moves later; a city comes back only if a later month's downloads bring one of its term sets back inside that check." \
+    "Nothing is held back for it. Pull request #$2 lists every start month that moved and merges itself when its checks pass. Nothing needs doing: close this issue once it is read. To have a city looked at, open the OurCityHealth project and ask Claude which download moved it."
+}
+hidden_cities() { # hidden_cities <pull request> [last]: say the cities the branch hides against the
+                  # data branch. With `last` (the merge comes next) nothing may be left for a later run.
+  local pr="$1" last="${2:-}" there="$STATE/base-staged" said="$STATE/hidden-$MONTH"
+  local lost="" new line how now again="" title note record=1
+  # The cities whose search is shown on the data branch and not here, a line each. A
+  # comparison that cannot be made is no answer, which is not "no city".
+  rm -rf "$there"
+  if mkdir -p "$there" 2>"$COMPARE_LOG" \
+     && git archive "origin/$BASE" v3/pipeline/staged/search 2>>"$COMPARE_LOG" | tar -x -C "$there" 2>>"$COMPARE_LOG" \
+     && lost="$(och search compare --against "$there/v3/pipeline/staged/search" --lost 2>>"$COMPARE_LOG")"; then
+    rm -rf "$there"
+  else
+    rm -rf "$there"
+    # The pull request says the comparison could not be made, and merges all the same.
+    say "the comparison with $BASE could not be made"
+    title="Monthly refresh: the search job cannot tell whether the downloads for $MONTH hide a city"
+    note="\`python -m och_pipeline search compare\` could not compare the staged search files of pull request #$pr with those of \`$BASE\`, so the job cannot say whether the downloads for $MONTH take any city's search away. The pull request is not held for it: it merges itself when its checks pass.
+
+Open the OurCityHealth project and ask Claude to compare the pull request's search files with \`$BASE\`. The log is at \`$LOG\` on the Mac. What the comparison printed, last lines:
+
+$(log_tail "$COMPARE_LOG")"
+    if ! issue "$title" "$note" && [ "$last" = last ]; then
+      owe "$title" "$note" || say "it could be neither said nor kept: $title"
+    fi
+    return 0
+  fi
+  [ -n "$lost" ] || return 0
+  # The record of the cities said this month. Something of that name that is no file (a
+  # folder, a pipe) is no record: it is not read, and nothing is written over it.
+  if [ -e "$said" ] && [ ! -f "$said" ]; then record=0; fi
+  new="$(printf '%s\n' "$lost" | while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    if [ "$record" = 1 ] && [ -f "$said" ] && grep -q -x -F -- "${line%%:*}" "$said" 2>/dev/null; then continue; fi
+    printf '%s\n' "$line"
+  done)"
+  [ -n "$new" ] || return 0
+  say "the downloads hide: $(printf '%s' "$new" | sed 's/:.*//' | tr '\n' ' ')"
+  # The record is written first, beside the old one, and takes its place only once GitHub
+  # took the issue: a city is never dropped unsaid. Where the record cannot be written (a
+  # full disk) or read every hourly run would find the city new and say it again, so
+  # without a record the job falls back on the limit every issue has, once a day.
+  how="more"
+  if [ "$record" = 0 ]; then how=""
+  elif [ -f "$said" ]; then cp "$said" "$said.new" 2>/dev/null || how=""
+  else : 2>/dev/null >"$said.new" || how=""
+  fi
+  if [ -n "$how" ]; then
+    printf '%s\n' "$new" | sed 's/:.*//' 2>/dev/null >>"$said.new" || how=""
+  fi
+  [ -n "$how" ] || say "the record of hidden cities cannot be written; said at most once a day"
+  title="Monthly refresh: the search downloads for $MONTH hide a city"
+  note="$(hidden_note "$new" "$pr")"
+  # Before a merge the daily limit is not applied even without a record: said twice is
+  # better than not at all. Once for a commit, though, which a mark keeps: a merge GitHub
+  # refuses is tried again every hour. Where the mark cannot be made either, the daily
+  # limit stands.
+  now="$how"
+  if [ "$last" = last ] && [ -z "$how" ]; then
+    again="$STATE/hidden-last-$(git rev-parse HEAD 2>/dev/null)"
+    if [ ! -e "$again" ] && : 2>/dev/null >"$again"; then now="more"; else again=""; fi
+  fi
+  if issue "$title" "$note" "$now"; then
+    [ -z "$how" ] || mv -f "$said.new" "$said" 2>/dev/null
+  elif [ "$last" = last ]; then
+    # Kept on the Mac, it will be said: the city is on record from now.
+    if owe "$title" "$note"; then
+      [ -z "$how" ] || mv -f "$said.new" "$said" 2>/dev/null
+    else
+      say "it could be neither said nor kept: the downloads hide $(printf '%s' "$new" | sed 's/:.*//' | tr '\n' ' ')"
+      [ -z "$again" ] || rm -f "$again" 2>/dev/null
+    fi
+  fi
+  rm -f "$said.new" 2>/dev/null
+  return 0
+}
+
 # ------------------------------------------------------------------ 5. merge (looked at first)
 merge_open_pr() {
   local pr="" head="" other auto ids id started=0
@@ -854,6 +981,9 @@ merge_open_pr() {
     auto="$(auto_merge_main)"
     if [ "$auto" != true ]; then say "auto_merge_main is off; pull request $pr left open"; return 0; fi
   fi
+  # The last moment at which the cities this pull request hides can be told from the data
+  # branch. The worktree is at the commit about to be merged.
+  hidden_cities "$pr" last
   # GitHub merges only if the pull request is still at the commit read above. A commit that
   # reached the branch since then has had neither its checks nor its files looked at.
   if gh pr merge "$pr" --repo "$GH_REPO" --squash --match-head-commit "$head" --author-email "$EMAIL" \
@@ -1050,14 +1180,8 @@ fi
 BASE_STAGED="$STATE/base-staged"
 rm -rf "$BASE_STAGED" && mkdir -p "$BASE_STAGED"
 REPORT=""
-# The cities whose search is shown on the data branch and not here, a line each. COMPARED
-# says whether that could be asked at all: no answer is not "no city".
-LOST="" COMPARED=0
 if git archive "origin/$BASE" v3/pipeline/staged/search 2>>"$LOG" | tar -x -C "$BASE_STAGED" 2>>"$LOG"; then
   REPORT="$(och search compare --against "$BASE_STAGED/v3/pipeline/staged/search" 2>>"$BUILD_LOG")"
-  if LOST="$(och search compare --against "$BASE_STAGED/v3/pipeline/staged/search" --lost 2>>"$BUILD_LOG")"; then
-    COMPARED=1
-  fi
 fi
 rm -rf "$BASE_STAGED"
 [ -n "$REPORT" ] || REPORT="(the comparison with $BASE could not be made; see the files)"
@@ -1092,54 +1216,7 @@ elif [ "$(cat "$STATE/pr-body-$PR" 2>/dev/null)" != "$BODY" ]; then
     printf '%s' "$BODY" >"$STATE/pr-body-$PR"
   fi
 fi
-# A city whose search the month's downloads take away is said in an issue too (Cayden,
-# 2026-12-30). The pull request names it and merges by itself, so without the issue the
-# first he would see of it is the site. The pull request is not held: hiding is the rule
-# working as written. A city is said once a month. The comparison is with the data branch, so
-# once the pull request has merged the city is no longer in it, and until then every hourly
-# run finds it again: the cities already said are kept in a file of the month's.
-hidden_note() { # hidden_note <the cities, a line each> <pull request>
-  printf '%s\n\n%s\n\n%s\n\n%s\n' \
-    "The Google Trends downloads for $MONTH, once staged, take the search line away from:" \
-    "$(printf '%s\n' "$1" | sed 's/^/    /')" \
-    "This is the rules working as written. Every staged download of an area counts for its start month, so one early reading in a new download moves the start earlier, and the months in between count as zero months. A new month's downloads can also read a few more zero months than last month's did. A term set with more zero months than its check allows is not shown, and a city with no term set left shows no search (\`v3/docs/DECISIONS.md\`, \"Search refreshes itself monthly on the Mac\"). A start month never moves later; a city comes back only if a later month's downloads bring one of its term sets back inside that check." \
-    "Nothing is held back for it. Pull request #$2 lists every start month that moved and merges itself when its checks pass. Nothing needs doing: close this issue once it is read. To have a city looked at, open the OurCityHealth project and ask Claude which download moved it."
-}
-if [ -n "$PR" ] && [ "$COMPARED" = 1 ] && [ -n "$LOST" ]; then
-  SAID="$STATE/hidden-$MONTH"
-  NEW="$(printf '%s\n' "$LOST" | while IFS= read -r line; do
-    [ -n "$line" ] || continue
-    grep -q -x -F -- "${line%%:*}" "$SAID" 2>/dev/null || printf '%s\n' "$line"
-  done)"
-  if [ -n "$NEW" ]; then
-    say "the downloads hide: $(printf '%s' "$NEW" | sed 's/:.*//' | tr '\n' ' ')"
-    # The record is written first, beside the old one, and takes its place only once GitHub
-    # took the issue: a city is never dropped unsaid. Where the record cannot be written (a
-    # full disk) every hourly run would find the city new and say it again, so without a
-    # record the job falls back on the limit every issue has, once a day.
-    HOW="more"
-    if [ -f "$SAID" ]; then
-      cp "$SAID" "$SAID.new" 2>/dev/null || HOW=""
-    else
-      : >"$SAID.new" 2>/dev/null || HOW=""
-    fi
-    if [ -n "$HOW" ]; then
-      printf '%s\n' "$NEW" | sed 's/:.*//' >>"$SAID.new" 2>/dev/null || HOW=""
-    fi
-    [ -n "$HOW" ] || say "the record of hidden cities cannot be written; said at most once a day"
-    if issue "Monthly refresh: the search downloads for $MONTH hide a city" "$(hidden_note "$NEW" "$PR")" "$HOW"; then
-      if [ -n "$HOW" ]; then mv -f "$SAID.new" "$SAID" 2>/dev/null; fi
-    fi
-    rm -f "$SAID.new" 2>/dev/null
-  fi
-elif [ -n "$PR" ] && [ "$COMPARED" = 0 ]; then
-  # The pull request says the comparison could not be made, and merges all the same. Whether
-  # it hides a city is then not known, which is not the same as none.
-  issue "Monthly refresh: the search job cannot tell whether the downloads for $MONTH hide a city" \
-    "\`python -m och_pipeline search compare\` could not compare the staged search files of pull request #$PR with those of \`$BASE\`, so the job cannot say whether the downloads for $MONTH take any city's search away. The pull request is not held for it: it merges itself when its checks pass.
-
-Open the OurCityHealth project and ask Claude to compare the pull request's search files with \`$BASE\`. The log is at \`$LOG\` on the Mac. What the build and the comparison printed, last lines:
-
-$(log_tail "$BUILD_LOG")"
-fi
+# A city whose search the downloads take away is said in an issue too (above, "a city the
+# downloads hide"). The job looks once more before it merges.
+if [ -n "$PR" ]; then hidden_cities "$PR"; fi
 # The pull request's checks are read by the next run, before its round (step 5, above).
