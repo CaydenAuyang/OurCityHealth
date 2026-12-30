@@ -366,8 +366,10 @@ def test_fbi_crime_series_mark_the_move_to_incident_reporting():
     # months an agency did not report (zero or no value) are left out, not shown as zero
     chicago = json.loads((check.DATA / "official" / "chicago" / "safety.json").read_text())
     values = chicago["components"][0]["values"]
-    assert values[-1]["period"] == "2026-03" and all(v["value"] > 0 for v in values)
-    assert not chicago["published"]  # stopped reporting in April 2026, so it fails freshness
+    # Chicago's reports paused after March 2026 (the January 2027 refresh found April too):
+    # the series runs at least that far, with no month shown as zero. Whether it is shown
+    # follows the stale rule each month, so it is not pinned here.
+    assert values[-1]["period"] >= "2026-03" and all(v["value"] > 0 for v in values)
 
 
 def test_census_survey_backs_up_a_bls_main_series():

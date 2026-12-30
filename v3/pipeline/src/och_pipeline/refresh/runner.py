@@ -319,7 +319,15 @@ def run_build() -> dict:
     # changes those, so it writes the plan again, as it does the other files the pipeline
     # derives from the data. Left as it was, the plan file fails this run's own tests
     # whenever a figure with a search request joins or leaves.
-    for extra in (("official", "coverage"), ("official", "stale"), ("search", "plan")):
+    # The jump report too: a month's figures can raise a new flag (Baltimore's crime in the
+    # January 2027 rehearsal), and the build already holds that series back; the report the
+    # tests compare against has to say so.
+    for extra in (
+        ("official", "coverage"),
+        ("official", "stale"),
+        ("official", "jumps"),
+        ("search", "plan"),
+    ):
         c, lg = sh(*extra)
         log += "\n" + lg
         if c != 0:
