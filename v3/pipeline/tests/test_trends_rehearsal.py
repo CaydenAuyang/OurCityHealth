@@ -9,8 +9,9 @@ squash-merges in the throwaway origin) and Ego Lite (for each request it hands b
 request's real downloads with the months since added, stamped with the moved clock).
 
 One test walks the month: the install, the dry runs, a first run, a Google block, a data
-change with a download that hides a city, checks failing, checks passing, and the rest of the
-month to a second merge. It takes about twenty minutes, so it runs only when asked:
+change with a download that hides a city (and the issue that says so), checks failing, checks
+passing, and the rest of the month to a second merge, with only the requests a page reads
+asked for. It takes about fifteen minutes, so it runs only when asked:
 
     OCH_REHEARSAL=1 pytest tests/test_trends_rehearsal.py -s
 
@@ -361,7 +362,12 @@ def _january(mac: Mac) -> None:
         "jobs": 238,
         "enough": 0,
         "settled": 0,
+        "not_asked": 0,
     }
+    # only a set's own request that a page reads is asked for; the others are in the plan
+    assert progress["index_requests_for"] == "paired"
+    n_index = progress["index"]["jobs"]
+    assert 0 < n_index < 1089 and n_index + progress["index"]["not_asked"] == 1089, progress
     assert not mac.gh()["prs"] and not mac.gh()["issues"]
     assert mac.show("main", "v3/data/methods.json") == mac.show(BRANCH, "v3/data/methods.json")
 
@@ -378,6 +384,8 @@ def _january(mac: Mac) -> None:
     # -- a data change: the shared requests get their second download, one of them with a
     # reading that moves Macau's start month back to January 2004, which hides Macau
     plan = json.loads(mac.show(BRANCH, "v3/pipeline/inputs/search/plan.json"))
+    asked = {j["id"] for j in plan["jobs"] if j["asked"]}
+    assert len(asked) == 238 + n_index
     (macau,) = [j["id"] for j in plan["jobs"] if j["request"] == "A" and "macau" in j["cities"]]
     (mac.ctl / "planted.json").write_text(
         json.dumps({macau: {"2004-01": ["1", "0", "0", "0", "0"]}})
@@ -389,6 +397,12 @@ def _january(mac: Mac) -> None:
     assert "macau: start month moved from 2004-03 to 2004-01" in pr["body"]
     assert "macau: search is no longer shown" in pr["body"]
     assert "search shown for 86 cities, 87 before" in pr["body"], pr["body"]
+    # the city the downloads hide is said in an issue too, and the pull request is not held
+    hides = f"Monthly refresh: the search downloads for {MONTH} hide a city"
+    (issue,) = mac.gh()["issues"]
+    assert issue["title"] == hides and f"#{pr['number']}" in issue["body"]
+    assert "macau: search is no longer shown (1 term set before)" in issue["body"]
+    assert "the downloads hide: macau" in added
     head = mac.at_origin(BRANCH)
     changed = mac.git(
         "--git-dir", str(mac.origin), "diff", "--name-only", "main", head
@@ -419,11 +433,13 @@ def _january(mac: Mac) -> None:
     assert "checks: fail" in out and "start the failed checks once more" in out
     added = mac.run("2027-01-04 10:30:00")
     assert "started the failed jobs once more" in added and mac.gh()["reruns"] == [7001]
-    assert not mac.gh()["issues"]
+    assert [i["title"] for i in mac.gh()["issues"]] == [hides]
     added = mac.run("2027-01-04 14:00:00")
     assert [i["title"] for i in mac.gh()["issues"]] == [
-        "Monthly refresh: search data pull request failed its checks"
+        hides,
+        "Monthly refresh: search data pull request failed its checks",
     ]
+    assert not mac.gh()["comments"]  # Macau is said once, however many runs find it hidden
     assert not mac.gh()["merged"] and mac.at_origin(BRANCH) == head
 
     # -- checks passing: the job merges its own pull request into main, at that commit
@@ -439,29 +455,46 @@ def _january(mac: Mac) -> None:
     )
     subject = merged["args"][merged["args"].index("--subject") + 1]
     assert subject == f"Search: Google Trends data through {MONTH} (#{pr['number']})"
-    # the same run went on with the month: a round, and no second pull request within a day
-    assert mac.round_calls() == 300 and len(mac.gh()["prs"]) == 1
+    # the same run went on with the month: a round of what is due (the first 62 own requests
+    # had their first download on the 3rd, the next 62 on the 4th, under 20 hours ago; the
+    # rest have none yet), and no second pull request within a day
+    assert mac.round_calls() == min(300, n_index - 62) and len(mac.gh()["prs"]) == 1
 
-    # -- the rest of the month: every request gets its two downloads, and a second pull request
+    # -- the rest of the month: every request asked for gets its two downloads, and a second
+    # pull request
     mac.run("2027-01-05 18:00:00", round_size=1400)
     mac.run("2027-01-06 19:00:00", round_size=1400)
     added = mac.run("2027-01-07 20:00:00", round_size=1400)
     progress = json.loads(mac.och("search", "progress"))
     assert progress["share"]["enough"] == 238
-    assert progress["index"]["settled"] == progress["index"]["jobs"] == 1089, progress
+    assert progress["index"]["settled"] == progress["index"]["jobs"] == n_index, progress
     second = [p for p in mac.gh()["prs"] if p["state"] == "open"]
     assert len(second) == 1, added[-2000:]
     head = mac.at_origin(BRANCH)
+    # no request that is not asked for was downloaded, all month
+    rows = mac.show(head, "v3/pipeline/inputs/search/raw/manifest.csv").splitlines()
+    made = [r.split(",")[0] for r in rows if ",2027-01-" in r]
+    assert made and set(made) <= asked and len(made) <= 2 * len(asked)
+    # where a page reads a set's index (Berlin: three sets stand beside an official figure)
+    # it has caught up with the shares; a set no page reads keeps November's, as it did
     berlin = json.loads(mac.show(head, "v3/data/search/berlin.json"))
-    own = [c for c in berlin["categories"].values() if c.get("index_request", "").startswith("S-")]
-    assert own and all(c["index"][-1] is not None for c in own)  # the index has caught up
+    own = {
+        c: v for c, v in berlin["categories"].items() if v.get("index_request", "").startswith("S-")
+    }
+    berlins = [j for j in plan["jobs"] if j["phase"] == "index" and "berlin" in j["cities"]]
+    read = {j["categories"][0] for j in berlins if j["asked"]}
+    assert read and set(own) - read, (sorted(own), sorted(read))
+    for c, v in own.items():
+        assert (v["index"][-1] is not None) == (c in read), c
+        assert v["index"][-2] is not None and v["share"][-1] is not None, c
     mac.checks(head, "pass")
     added = mac.run("2027-01-07 21:00:00")
     assert len(mac.gh()["merged"]) == 2
     # a quiet hour afterwards: nothing to pull, nothing to build, nothing to merge
     added = mac.run("2027-01-07 22:00:00")
     assert mac.round_calls() == 0 and "nothing new since the last build" in added
-    assert len(mac.gh()["prs"]) == 2 and len(mac.gh()["issues"]) == 1
+    assert len(mac.gh()["prs"]) == 2 and len(mac.gh()["issues"]) == 2
+    assert not mac.gh()["comments"]
     out = mac.dry_run("2027-01-07 22:30:00")
     assert "Round: no request is due right now" in out and "none open" in out
     assert "Nothing is new since the last build, so a run would not build again" in out

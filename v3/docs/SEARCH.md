@@ -52,7 +52,7 @@ ratios; a set that reads zero in more than 10% of months is sparse and unpublish
 
 The plan's range ends with the last full month. Each month `python -m och_pipeline search roll
 --through YYYY-MM` moves the end on a month (it refuses a month that has not ended, by UTC, and
-never moves back), and every request is pulled again over the longer range. Job ids hang on the
+never moves back), and every request the plan asks for is pulled again over the longer range. Job ids hang on the
 terms alone, so a request keeps its id and its downloads from month to month.
 
 A download's range is named by the last month it covers. Which rule a monthly download enters
@@ -68,10 +68,15 @@ under (`DECISIONS.md`, "Search refreshes itself monthly on the Mac"):
   range. Until a new range is complete the figures stay last month's.
 - A download that covers a month that was not over when it was made fails the raw check.
 
-`search progress` prints, for the plan's range, how many shared and one-set requests have
-enough downloads and how many are settled (enough, or refused twice by Trends for too little
-data). `search compare --against FOLDER` prints what the staged files here change against
-another copy of them: start months that moved and cities that gain or lose search.
+`search progress` prints, for the plan's range, how many shared and one-set requests the plan
+asks for (`jobs`), how many of them have enough downloads and how many are settled (enough, or
+refused twice by Trends for too little data), and how many requests are in the plan and not
+asked for (`not_asked`; "Each set's own index", below). `search compare --against FOLDER`
+prints what the staged files here change against another copy of them: start months that moved
+and cities that gain or lose search. With `--lost` it prints only the cities whose search was
+shown and is not now, which the monthly job puts in an issue. It refuses a folder that holds
+no staged file, and one that holds a file it cannot read as a staged file: a city skipped
+there would read as staged for the first time.
 
 ### The start month
 
@@ -137,6 +142,8 @@ folder without a row, and the staging point is not later than the newest downloa
 ### Each set's own index
 
 Alignment also reads each set's own Trends value, its `index`, as a second form of the series. In requests A and B the largest set fixes the 0 to 100 scale, so a small set reads 1, 2 or 3 for years. The plan therefore also has one request per set (`S-safety`, `S-housing` and so on, `phase: index`), which gives each set its own scale. Hong Kong and New York get these too, with the study's term sets. London does not, because its area fails the search gate. `due_jobs.py` runs requests A and B up to `pulls_min` first, then the one-set requests, then any third pulls (the monthly job stops at `pulls_min`: `OCH_PULLS_MIN_ONLY=1`). Among the one-set requests, those whose city and issue have a published official figure go first, because only they can enter alignment's gap test. After them come the study cities, then the rest by city size. A set's index comes from its own request once that has `pulls_min` pulls of one range (the newest such range), and from the shared request until then (`index_request` names which). A set carries an index only when its median monthly value is at least 10 (`index_min_median`). A request that Trends answers twice with "not enough data" is not asked again.
+
+Since 30 December 2026 only the one-set requests a page reads are asked for (`index_requests_for: paired` in `pulls.yml`; `DECISIONS.md`, "The monthly job pulls only what a page reads"). The index is read in one place, the alignment figures, where a set stands beside a published official figure. So a one-set request is asked for when its city and issue have one: 220 of the 1,089 today, in 41 cities. The plan follows `v3/data/official/` and is written again on every run of the monthly job. Every request stays in the plan and says which it is (`asked`). One that is not asked for keeps its id and its downloads, which are read as before, is never due, and its set keeps the index of the last range it was pulled for, with no value for the months after. `index_requests_for: all` asks for every one again; any other value stops the plan. `due_jobs.py` reads the mark the same way: an `asked` that is neither `true` nor `false` is not a plan the pipeline wrote, and no request is listed.
 
 ## 4. On Cayden's Mac
 

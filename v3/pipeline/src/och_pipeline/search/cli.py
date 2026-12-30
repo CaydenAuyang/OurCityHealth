@@ -40,17 +40,26 @@ def _write_staged(texts: dict[str, str]) -> None:
     print(f"{len(texts)} of {len(A.matched())} matched cities have enough pulls{upto}")
 
 
-def _staged_docs(folder: Path | None = None) -> dict[str, dict]:
+def _staged_docs(folder: Path | None = None, whole: bool = False) -> dict[str, dict]:
     """city -> its staged file as it reads now (or as it reads in ``folder``). A file that is
-    not whole is left out: the rebuild replaces it, and the report then calls the city new."""
+    not whole is left out: the rebuild replaces it, and the report then calls the city new.
+
+    With ``whole`` a file that cannot be read stops the reading. That is for a folder handed
+    over to compare with (the data branch's copy): a city left out of it would read as a
+    city that was never staged, and so as a city that did not lose its search.
+    """
     out = {}
     for f in sorted((folder or config.STAGED_DIR).glob("*.json")):
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError:  # not JSON, or not UTF-8
+        except (ValueError, OSError, RecursionError) as e:  # not JSON, not UTF-8, not a file
+            if whole:
+                raise ValueError(f"{f.name} in {f.parent} cannot be read: {e}") from None
             continue
         if isinstance(doc, dict):
             out[f.stem] = doc
+        elif whole:
+            raise ValueError(f"{f.name} in {f.parent} is not a staged search file")
     return out
 
 
@@ -63,6 +72,29 @@ def _sets_shown(doc: dict) -> int:
 
 def _count(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
+
+
+def _loss(city: str, old: dict | None, new: dict | None) -> str | None:
+    """The line for a city whose search was shown and is not now, or None for any other."""
+    was = _sets_shown(old) if old else 0
+    if not was or (new is not None and _sets_shown(new)):
+        return None
+    sets_before = _count(was, "term set", "term sets")
+    if new is None:
+        return f"{city}: no longer staged (search was shown, {sets_before})"
+    return f"{city}: search is no longer shown ({sets_before} before)"
+
+
+def lost_search(before: dict[str, dict], after: dict[str, dict]) -> list[str]:
+    """The cities whose search was shown before and is not shown now, one line each, in the
+    words ``staging_changes`` uses for them. Empty when no city lost its search.
+
+    The Mac job opens an issue from this, so that a city a month's downloads hide is said by
+    the repository and not first seen on the site. A city that only lost some of its term
+    sets is not in it: its search line is still there.
+    """
+    lines = (_loss(c, before.get(c), after.get(c)) for c in sorted(set(before) | set(after)))
+    return [line for line in lines if line]
 
 
 def staging_changes(before: dict[str, dict], after: dict[str, dict]) -> list[str]:
@@ -82,10 +114,8 @@ def staging_changes(before: dict[str, dict], after: dict[str, dict]) -> list[str
         was = _sets_shown(old) if old else 0
         now = _sets_shown(new) if new else 0
         sets_now = _count(now, "term set", "term sets")
-        sets_before = _count(was, "term set", "term sets")
         if new is None:
-            end = f" (search was shown, {sets_before})" if was else ""
-            lines.append(f"{city}: no longer staged{end}")
+            lines.append(_loss(city, old, new) or f"{city}: no longer staged")
             continue
         if old is None:
             end = f"shown ({sets_now})" if now else "not shown"
@@ -100,7 +130,7 @@ def staging_changes(before: dict[str, dict], after: dict[str, dict]) -> list[str
                 f"to {first or 'none'}"
             )
         if was and not now:
-            lines.append(f"{city}: search is no longer shown ({sets_before} before)")
+            lines.append(_loss(city, old, new))
         elif now and not was:
             lines.append(f"{city}: search is now shown ({sets_now})")
         elif now != was:
@@ -226,23 +256,36 @@ def roll(through: str, today: date | None = None) -> str:
     return new
 
 
-def compare(against: str) -> list[str]:
+def compare(against: str, lost: bool = False) -> list[str]:
     """What the staged files here change against the staged files in another folder (a copy of
     ``staged/search/`` from the branch a pull request goes into), in the words of a stage's
     report. The Mac job puts this in its pull request, so a city that loses search is named
-    where the change is merged."""
+    where the change is merged. With ``lost``, only the cities whose search is no longer
+    shown (``lost_search``): the job opens an issue for those."""
+    # (Path("") is the folder the command runs in: a folder has to be named.)
     folder = Path(against)
-    if not folder.is_dir():
+    if not against or not folder.is_dir():
         raise ValueError(f"--against must be a folder of staged search files, not {against!r}")
-    return staging_changes(_staged_docs(folder), _staged_docs())
+    if not any(folder.glob("*.json")):
+        # An empty folder would read as "every city is staged for the first time", and with
+        # --lost as "no city lost its search": no answer, not the answer no.
+        raise ValueError(f"--against holds no staged search file: {against!r}")
+    # The same goes for a file in it that cannot be read (cut short while it was copied out):
+    # its city would read as never staged, and so as not lost. The files here are the job's
+    # own to rebuild; one of them that is not whole reads as a city that is no longer staged,
+    # which names the city where the other reading would drop it.
+    before, after = _staged_docs(folder, whole=True), _staged_docs()
+    return lost_search(before, after) if lost else staging_changes(before, after)
 
 
-def run(action: str, through: str | None = None, against: str | None = None) -> int:
+def run(
+    action: str, through: str | None = None, against: str | None = None, lost: bool = False
+) -> int:
     if action == "roll":
         print(f"date range {roll(through or '')}")
         return 0
     if action == "compare":
-        for line in compare(against or ""):
+        for line in compare(against or "", lost):
             print(line)
         return 0
     if action == "progress":
@@ -266,12 +309,22 @@ def run(action: str, through: str | None = None, against: str | None = None) -> 
     else:
         rows = B.status_rows()
         target = config.pulls()["pulls_target"]
-        done = sum(r["pulls"] >= target for r in rows)
-        print(f"{done} of {len(rows)} jobs have {target} pulls of the range to {B.plan_window()}")
+        asked = [r for r in rows if r["asked"]]
+        done = sum(r["pulls"] >= target for r in asked)
+        print(
+            f"{done} of {len(asked)} jobs asked for have {target} pulls of the range to "
+            f"{B.plan_window()}"
+        )
+        if len(asked) < len(rows):
+            print(
+                f"{len(rows) - len(asked)} jobs are in the plan and not asked for "
+                "(a set's own request that no page reads); marked - below"
+            )
         through, newest = B.staged_through(), B.newest_download()
         if through and newest and newest > through:
             later = sum(r["retrieved_utc"] > through for r in B.read_manifest(config.RAW_DIR))
             print(f"{later} downloads are newer than the staging point {through}: not staged")
         for r in rows:
-            print(f"{r['pulls']}  {r['job']}  {' '.join(r['cities'])}")
+            mark = " " if r["asked"] else "-"
+            print(f"{r['pulls']}{mark} {r['job']}  {' '.join(r['cities'])}")
     return 0

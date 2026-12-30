@@ -256,8 +256,15 @@ elif argv in (["search", "stage"], ["build"]):
 elif argv[:2] == ["search", "compare"]:
     against = Path(argv[argv.index("--against") + 1])
     assert (against / "a.json").exists(), "the data branch's staged files were not handed over"
-    words = ctl / "compare"
-    print(words.read_text().strip() if words.exists() else "no start month moved")
+    if (ctl / "compare_fails").exists():
+        sys.exit("ValueError: a staged search file could not be read")
+    if "--lost" in argv:  # only the cities whose search is no longer shown; nothing when none
+        words = ctl / "lost"
+        if words.exists():
+            print(words.read_text().strip())
+    else:
+        words = ctl / "compare"
+        print(words.read_text().strip() if words.exists() else "no start month moved")
 elif argv == ["validate"]:
     pass
 else:
@@ -1272,6 +1279,174 @@ def test_the_pull_request_says_what_the_downloads_change_for_search(job):
     job.due(0)
     job.run()
     assert len(job.gh_calls("pr", "edit")) == 1, "the description was written again unchanged"
+
+
+HIDES = "Monthly refresh: the search downloads for {} hide a city"
+MERSIN = "mersin: search is no longer shown (1 term set before)"
+MACAU = "macau: search is no longer shown (1 term set before)"
+
+
+def test_a_city_the_months_downloads_hide_is_said_in_an_issue_and_the_merge_goes_ahead(job):
+    """Cayden, 2026-12-30: an issue when a month's downloads hide a city. The pull request
+    names the city and merges by itself, so without the issue the first he would see of it is
+    the site. The merge is not held: hiding is the rule working as written."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    pr = job.open_pr()
+    (issue,) = job.gh()["issues"]
+    assert issue["title"] == HIDES.format(job.month)
+    assert MERSIN in issue["body"] and f"#{pr['number']}" in issue["body"]
+    assert "merges itself" in issue["body"] and "Nothing needs doing" in issue["body"]
+    # the words written for a failure are not in it: nothing failed
+    assert "hides itself once it is past its expected update" not in issue["body"]
+    issued = [c for c in job.gh_calls("issue", "create")]
+    assert issued[0][issued[0].index("--label") + 1] == "refresh"
+    # every hourly run finds the city again until the pull request merges: said once
+    job.run()
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+    # and the pull request merges as any other
+    head = job.at_origin(job.branch)
+    job.checks(head, "pass")
+    job.run()
+    assert [m["sha"] for m in job.gh()["merged"]] == [head]
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+
+
+def test_no_city_hidden_no_issue(job):
+    """A month that moves start months, or takes a term set from a city that keeps others, is
+    in the pull request and opens no issue."""
+    (job.ctl / "compare").write_text(
+        "riga: start month moved from 2013-11 to 2012-02\nriga: 6 term sets shown, 8 before\n"
+    )
+    pr = job.open_pr()
+    assert "riga: 6 term sets shown, 8 before" in pr["body"]
+    job.run()
+    assert job.issue_titles() == []
+
+
+def test_a_second_city_hidden_later_in_the_month_is_added_to_the_issue_the_same_day(job):
+    """Each set's own downloads arrive over days, and a later round can hide another city.
+    It is said when it happens, on the month's one issue, and names only the new city. The
+    limit of one comment a day on an issue is for a failure that repeats, not for news."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.open_pr()
+    (job.ctl / "lost").write_text(MACAU + "\n" + MERSIN + "\n")
+    job.due(1)
+    job.round(1, 0)
+    job.data("newer")
+    job.run()
+    assert job.issue_titles() == [HIDES.format(job.month)]
+    (comment,) = job.gh()["comments"]
+    assert MACAU in comment["body"] and MERSIN not in comment["body"]
+    job.due(0)
+    job.run()
+    assert len(job.gh()["comments"]) == 1
+    assert (job.state / f"hidden-{job.month}").read_text().split() == ["mersin", "macau"]
+
+
+def test_a_hidden_city_github_did_not_take_is_said_by_the_next_run_that_can(job):
+    """With GitHub out of reach the issue is not written, and the city is not marked as said."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.open_pr()
+    (job.ctl / "lost").write_text(MACAU + "\n" + MERSIN + "\n")
+    (job.ctl / "issues_fail").touch()
+    job.run()
+    assert not job.gh()["comments"]
+    assert (job.state / f"hidden-{job.month}").read_text().split() == ["mersin"]
+    (job.ctl / "issues_fail").unlink()
+    job.run()
+    (comment,) = job.gh()["comments"]
+    assert MACAU in comment["body"]
+
+
+def test_a_record_that_could_not_be_appended_to_does_not_say_the_city_every_hour(job):
+    """The job keeps what it has said in a file of its own. As first built it added a line to
+    that file after the issue went out, and where the line could not be added the next hourly
+    run found the city new and said it again, every hour until the merge. The record is now
+    written beside the old one before anything is said, and put in its place by a rename."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.state.mkdir(parents=True, exist_ok=True)
+    said = job.state / f"hidden-{job.month}"
+    said.symlink_to(job.state / "not-there" / "hidden")  # a line cannot be added to this
+    job.open_pr()
+    job.run()
+    job.run()
+    assert job.issue_titles() == [HIDES.format(job.month)] and not job.gh()["comments"]
+    assert not said.is_symlink() and said.read_text().split() == ["mersin"]
+
+
+def test_with_no_record_at_all_a_hidden_city_is_said_once_a_day(job):
+    """Where even that cannot be written (a full disk), the job has no record of what it has
+    said. It then falls back on the limit every issue has, once a day, and says so in its
+    log. Once the record can be kept the city is written down and said no more."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.state.mkdir(parents=True, exist_ok=True)
+    blocked = job.state / f"hidden-{job.month}.new"
+    blocked.mkdir()  # nothing can be written where the new record goes
+    (blocked / "x").touch()
+    job.open_pr()
+    assert job.issue_titles() == [HIDES.format(job.month)]
+    assert not (job.state / f"hidden-{job.month}").exists()
+    assert "the record of hidden cities cannot be written" in job.log()
+    job.run()
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+    # a day on it is said once more, and still not every hour
+    (mark,) = [m for m in job.state.glob("issued-*") if m.stat().st_mtime > time.time() - 3600]
+    old = time.time() - 90000
+    os.utime(mark, (old, old))
+    job.run()
+    job.run()
+    assert len(job.gh()["comments"]) == 1
+    # the record can be kept again: the city is written down as said, and said no more
+    (blocked / "x").unlink()
+    blocked.rmdir()
+    os.utime(mark, (old, old))
+    job.run()
+    assert len(job.gh()["comments"]) == 2
+    assert (job.state / f"hidden-{job.month}").read_text().split() == ["mersin"]
+    os.utime(mark, (old, old))
+    job.run()
+    assert len(job.gh()["comments"]) == 2
+
+
+def test_a_city_hidden_last_month_is_said_again_only_if_this_month_hides_it_again(job):
+    """The record of what was said is the month's. A city this month's downloads hide is said
+    this month, whatever was said in an earlier one."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    job.open_pr()
+    head = job.at_origin(job.branch)
+    job.checks(head, "pass")
+    job.run()
+    assert job.gh()["merged"]
+    first = job.month
+    # next month: its downloads hide the same city (it had come back in between)
+    job.data("february")
+    job.run(today="2027-02-08")
+    assert job.month != first
+    assert job.issue_titles() == [HIDES.format(first), HIDES.format(job.month)]
+
+
+def test_a_comparison_that_cannot_be_made_is_said_and_is_not_no_city(job):
+    """`search compare` failing is no answer, not "no city lost its search". The pull request
+    says the comparison could not be made, and an issue says the job cannot tell."""
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    (job.ctl / "compare_fails").touch()
+    pr = job.open_pr()
+    assert "the comparison with v3 could not be made" in pr["body"]
+    title = (
+        "Monthly refresh: the search job cannot tell whether the downloads for "
+        f"{job.month} hide a city"
+    )
+    assert job.issue_titles() == [title]
+    (issue,) = job.gh()["issues"]
+    assert "a staged search file could not be read" in issue["body"]
+    assert f"#{pr['number']}" in issue["body"]
+    assert not (job.state / f"hidden-{job.month}").exists()
+    # once it can be made, the city is said
+    (job.ctl / "compare_fails").unlink()
+    job.run()
+    assert job.issue_titles() == [title, HIDES.format(job.month)]
 
 
 def test_a_check_that_fails_once_is_run_again_and_the_pull_request_then_merges(job):

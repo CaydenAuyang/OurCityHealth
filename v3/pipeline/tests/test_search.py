@@ -1809,6 +1809,11 @@ def test_a_city_whose_new_download_would_hide_it_is_hidden_when_staged_and_named
         "tokyo: search is no longer shown (9 term sets before)",
         "search shown for 0 cities, 1 before",
     ]
+    # the Mac job opens an issue from the cities that lose search, and from nothing else
+    assert cli.run("compare", against=str(base), lost=True) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "tokyo: search is no longer shown (9 term sets before)"
+    ]
     with pytest.raises(ValueError, match="--against must be a folder"):
         cli.compare(str(base / "nowhere"))
 
@@ -1837,6 +1842,188 @@ def test_a_sets_own_index_comes_from_its_own_newest_complete_range(tokyo_raw):
     _month_later(raw, solo, ("2027-01-06T11:00:00Z",), lambda c, mi, pull: "90")
     moved = json.loads(B.build_all(raw)["tokyo"])["categories"]["safety"]
     assert moved["index"][-1] == 90 and set(moved["index"]) == {90}
+
+
+# ------------------------------------ the cities that lose search (Cayden, 2026-12-30)
+def _staged_doc(sets_shown, start="2004-01"):
+    cats = {f"set{i}": {"published": i < sets_shown} for i in range(3)}
+    return {"published": sets_shown > 0, "categories": cats, "method": {"start": {"month": start}}}
+
+
+def test_lost_search_names_only_the_cities_whose_search_line_is_gone():
+    """The issue the Mac job opens is for a city that had a search line and has none now. A
+    city that lost one of its term sets, gained search, moved its start month or never had
+    search is in the pull request's report and not in the issue."""
+    before = {
+        "hidden": _staged_doc(2),
+        "gone": _staged_doc(1),
+        "fewer": _staged_doc(3),
+        "moved": _staged_doc(2, start="2010-05"),
+        "never": _staged_doc(0),
+        "back": _staged_doc(0),
+        "left_unshown": _staged_doc(0),
+    }
+    after = {
+        "hidden": _staged_doc(0),
+        "fewer": _staged_doc(1),
+        "moved": _staged_doc(2, start="2009-01"),
+        "never": _staged_doc(0),
+        "back": _staged_doc(2),
+        "new": _staged_doc(3),
+    }
+    lost = cli.lost_search(before, after)
+    assert lost == [
+        "gone: no longer staged (search was shown, 1 term set)",
+        "hidden: search is no longer shown (2 term sets before)",
+    ]
+    # the same words as the report, so the issue and the pull request say one thing
+    report = cli.staging_changes(before, after)
+    assert set(lost) <= set(report)
+    assert "left_unshown: no longer staged" in report
+    assert cli.lost_search(before, before) == [] and cli.lost_search({}, after) == []
+
+
+def test_compare_refuses_a_folder_with_no_staged_file(stage_box, tmp_path):
+    """An empty folder would read as "no city lost its search", and the job would say nothing.
+    No answer is not the answer no."""
+    jobs, raw, pulls_file, staged = stage_box
+    assert cli.run("stage") == 0
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    for lost in (False, True):
+        with pytest.raises(ValueError, match="holds no staged search file"):
+            cli.compare(str(empty), lost)
+
+
+# ------------------------------------ only what a page reads is asked for (2026-12-30)
+def _tokyo_index_jobs():
+    return {
+        j["categories"][0]: j
+        for j in P.build_plan()["jobs"]
+        if j["cities"] == ["tokyo"] and j["phase"] == "index"
+    }
+
+
+def test_a_sets_own_request_is_asked_for_only_where_it_has_an_official_figure(monkeypatch):
+    """The site reads a set's own index in one place, the alignment figures, where the set
+    stands beside a published official figure. Only those requests are asked for. Every
+    request stays in the plan with its id, so its downloads stay known to the raw check."""
+    monkeypatch.setattr(P, "official_pairs", lambda: {("tokyo", "housing")})
+    plan = P.build_plan()
+    assert plan["index_requests_for"] == "paired"
+    assert all(j["asked"] is True for j in plan["jobs"] if j["phase"] == "share")
+    mine = _tokyo_index_jobs()
+    assert set(mine) == set(T.search_issues())
+    assert {c for c, j in mine.items() if j["asked"]} == {"housing"}
+    asked = [j for j in plan["jobs"] if j["phase"] == "index" and j["asked"]]
+    assert [j["id"] for j in asked] == [mine["housing"]["id"]]
+    # the plan as it was: every request asked for, and nothing else about a job differs
+    monkeypatch.setitem(C.pulls(), "index_requests_for", "all")
+    plan_all = P.build_plan()
+    assert plan_all["index_requests_for"] == "all"
+    assert all(j["asked"] is True for j in plan_all["jobs"])
+    assert [{**j, "asked": True} for j in plan["jobs"]] == plan_all["jobs"]
+    # a job two cities share is asked for when either has the figure
+    monkeypatch.setitem(C.pulls(), "index_requests_for", "paired")
+    monkeypatch.setattr(P, "official_pairs", lambda: {("fort-worth", "safety")})
+    shared = [j for j in P.build_plan()["jobs"] if j["phase"] == "index" and j["asked"]]
+    assert [sorted(j["cities"]) for j in shared] == [["dallas", "fort-worth"]]
+
+
+@pytest.mark.parametrize("value", ["some", "", None, True, "ALL"])
+def test_a_setting_the_plan_does_not_know_stops_it(monkeypatch, value):
+    """A slip in the setting is not read as "all": that is hundreds of downloads a month,
+    each one a chance of a stray early reading."""
+    monkeypatch.setitem(C.pulls(), "index_requests_for", value)
+    with pytest.raises(ValueError, match="index_requests_for"):
+        P.build_plan()
+    monkeypatch.delitem(C.pulls(), "index_requests_for")
+    with pytest.raises(ValueError, match="index_requests_for"):
+        P.build_plan()
+
+
+def test_every_search_pair_alignment_publishes_has_its_own_request_asked_for():
+    """What "a page reads" means, held to the data: every search pair the alignment page
+    shows is a set whose own request the plan asks for. If alignment ever published a pair
+    the plan does not ask for, its second form would go stale without a word."""
+    plan = P.build_plan()
+    asked = {
+        (city, j["categories"][0])
+        for j in plan["jobs"]
+        if j["phase"] == "index" and j["asked"]
+        for city in j["cities"]
+    }
+    alignment = json.loads((P.DATA_DIR / "alignment.json").read_text(encoding="utf-8"))
+    shown = {
+        (city, issue)
+        for city, issues in alignment["cities"].items()
+        for issue, pairs in issues.items()
+        if (pairs.get("search") or {}).get("published")
+    }
+    assert shown, "alignment.json publishes no search pair: the test reads the wrong field"
+    # (a study city whose search area is not a metro, London, has no request at all)
+    in_plan = {c for j in plan["jobs"] for c in j["cities"]}
+    assert {p for p in shown if p[0] in in_plan} <= asked
+    # and the plan asks for nothing more: each of those requests has a published official
+    # figure in one of the cities it serves (two cities of one metro share a request)
+    paired = P.official_pairs()
+    for j in plan["jobs"]:
+        if j["phase"] == "index":
+            has_figure = any((c, j["categories"][0]) in paired for c in j["cities"])
+            assert j["asked"] == has_figure, j["id"]
+
+
+def test_a_request_that_is_not_asked_for_is_never_due_and_nothing_waits_for_it(
+    tokyo_raw, tmp_path, monkeypatch
+):
+    """The Mac's `due_jobs.py` and the pipeline's count agree on it: a set's own request that
+    no page reads is in the plan, is never due, and is not among the requests `search
+    progress` counts. Its downloads are still read."""
+    area, jobs, raw = tokyo_raw
+    monkeypatch.setattr(C, "RAW_DIR", raw)
+    monkeypatch.setattr(P, "official_pairs", lambda: {("tokyo", "housing")})
+    mine = _tokyo_index_jobs()
+    root = tmp_path / "pipeline"
+    (root / "inputs/search").mkdir(parents=True)
+    (root / "inputs/search/raw").symlink_to(raw, target_is_directory=True)
+    (root / "inputs/search/plan.json").write_text(P.plan_text(), encoding="utf-8")
+    due = _run_due(root, {"OCH_PULLS_MIN_ONLY": "1"})
+    ids = {c: j["id"] for c, j in mine.items()}
+    assert ids["housing"] in due and ids["safety"] not in due
+    assert not ({i for c, i in ids.items() if c != "housing"} & set(due))
+    # the same without the monthly job's switch: not asked for is not asked for
+    assert ids["safety"] not in _run_due(root)
+    p = B.progress(raw)
+    assert p["index_requests_for"] == "paired"
+    assert p["index"]["jobs"] == 1 and p["index"]["settled"] == 0
+    assert p["index"]["not_asked"] == len(P.build_plan()["jobs"]) - p["share"]["jobs"] - 1
+    assert p["share"]["not_asked"] == 0
+    rows = {r["job"]: r for r in B.status_rows(raw)}
+    assert rows[ids["housing"]]["asked"] is True and rows[ids["safety"]]["asked"] is False
+    # downloads of a request that is not asked for are counted where they exist, and read
+    _own_request(raw, "safety", lambda mi, pull: "40")
+    assert {r["job"]: r for r in B.status_rows(raw)}[ids["safety"]]["pulls"] == 2
+    doc = json.loads(B.build_all(raw)["tokyo"])
+    assert doc["categories"]["safety"]["index_request"] == "S-safety"
+    assert B.raw_problems(raw) == []
+    # once the plan asks for all, it is due like any other
+    monkeypatch.setitem(C.pulls(), "index_requests_for", "all")
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2010-01-31")
+    (root / "inputs/search/plan.json").write_text(P.plan_text(), encoding="utf-8")
+    assert ids["safety"] in _run_due(root, {"OCH_PULLS_MIN_ONLY": "1"})
+
+
+def test_a_plan_written_before_the_mark_asks_for_every_request(tokyo_raw, tmp_path, monkeypatch):
+    """The Mac may hold a plan.json from before `asked` existed (the job's branch, until its
+    first run writes the plan again). Such a plan asks for every job, as it always did."""
+    area, jobs, raw = tokyo_raw
+    plan = json.loads(P.plan_text())
+    for j in plan["jobs"]:
+        del j["asked"]
+    root = tmp_path / "pipeline"
+    (root / "inputs/search/raw").mkdir(parents=True)
+    (root / "inputs/search/plan.json").write_text(json.dumps(plan), encoding="utf-8")
+    assert len(_run_due(root, {"OCH_PULLS_MIN_ONLY": "1"})) == len(plan["jobs"])
 
 
 def _plan_box(tmp_path, monkeypatch):
@@ -1940,6 +2127,9 @@ def test_progress_and_due_jobs_count_only_downloads_of_the_plans_range(
     `due_jobs.py` (standard library only) must agree, request by request."""
     area, jobs, raw = tokyo_raw
     monkeypatch.setattr(C, "RAW_DIR", raw)
+    # every set's own request is asked for here: this test is about ranges, not about which
+    # requests the plan asks for (the tests below are)
+    monkeypatch.setitem(C.pulls(), "index_requests_for", "all")
     solo = _own_request(raw, "safety", lambda mi, pull: "40")
     root = tmp_path / "pipeline"
     (root / "inputs/search").mkdir(parents=True)
