@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from och_pipeline.official import check, snapshot
 from och_pipeline.official import http as ohttp
 
@@ -52,23 +54,36 @@ BLS = {
 }
 
 
-def test_a_key_stored_with_a_line_break_does_not_reach_the_checks_record(monkeypatch, tmp_path):
-    """A key saved with a line break after it (a secret set from a file) makes an address the
-    HTTP library refuses to send, and its error quotes the address, key and all. As built the
-    check wrote that error into its record."""
-    monkeypatch.setenv("CENSUS_API_KEY", KEY + "\n")
-    sent = []
+def _like_urllib(url, data=None, headers=None):
+    """What official/http.py reports for an address, as urllib treats it (tried against the
+    real one on 2026-12-30): white space at either end of the address is dropped, and a space
+    or control character anywhere else is refused with an error that quotes the address from
+    the path on. Anything else gets a 503 here."""
+    path = "/" + url.strip().split("/", 3)[3]
+    bad = next((c for c in path if c <= " " or c == "\x7f"), None)
+    if bad is None:
+        return ohttp.Response(url, 503, "", b"", 0.0, "HTTP 503")
+    said = f"InvalidURL: URL can't contain control characters. {path!r} (found at least {bad!r})"
+    return ohttp.Response(url, 0, "", b"", 0.0, said)
 
-    def get(url, data=None, headers=None):  # what urllib raises, as official/http.py reports it
-        sent.append(url)
-        said = f"InvalidURL: URL can't contain control characters. {url!r} (found at least '\\n')"
-        return ohttp.Response(url, 0, "", b"", 0.0, said)
 
-    res = _run(monkeypatch, tmp_path, {**RENT, "key_env": "CENSUS_API_KEY"}, get)
-    assert sent and all(KEY in u for u in sent)  # the key was sent
+@pytest.mark.parametrize(
+    "stored",
+    [" " + KEY, KEY[:16] + "\n" + KEY[16:], KEY[:16] + " " + KEY[16:], "\t" + KEY + "\n"],
+    ids=["a space before", "a line break inside", "a space inside", "a tab before"],
+)
+def test_a_key_stored_with_white_space_does_not_reach_the_checks_record(
+    monkeypatch, tmp_path, stored
+):
+    """A key saved with a space before it, or with a space or line break inside it (pasted in
+    two lines), makes an address the HTTP library refuses to send, and its error quotes the
+    address, key and all. As built the check wrote that error into its record. White space
+    after a key is dropped by the library and did no harm here."""
+    monkeypatch.setenv("CENSUS_API_KEY", stored)
+    res = _run(monkeypatch, tmp_path, {**RENT, "key_env": "CENSUS_API_KEY"}, _like_urllib)
     assert len(res["unreachable"]) == 3
-    assert KEY not in json.dumps(res)
-    assert KEY[:8] not in json.dumps(res)
+    for part in (KEY[:8], KEY[16:24]):
+        assert part not in json.dumps(res)
 
 
 def test_a_key_the_source_repeats_in_an_error_does_not_reach_the_checks_record(
@@ -176,6 +191,8 @@ def _bls_refusal(sentence: str) -> bytes:
     return json.dumps(doc | {"Results": {}}, separators=(",", ":")).encode()
 
 
+# The BLS's two refusals, as it sent them on 2026-12-30 to a made-up key. "Invalid" has the
+# whole key from character 71; "daily limit" has it from character 190.
 ECHOES = {
     "the key as JSON writes it, line break and all": lambda sent: (
         f"The key:{sent} provided by the User is invalid."
@@ -217,10 +234,11 @@ def _fetch_refused(monkeypatch, tmp_path, stored: str, echo) -> tuple[str, list[
 def test_a_bls_key_stored_with_a_line_break_is_not_written_down_by_the_fetch(
     monkeypatch, tmp_path, capsys
 ):
-    """The fetch took a key out of a rejected answer only where the answer held it exactly as
-    stored. A key saved with a line break after it cannot stand in JSON text that way: the
-    BLS repeats it escaped, or trimmed, and both went into SNAPSHOTS.json and the printed
-    line. Its "invalid key" sentence puts the whole key inside the first 200 characters."""
+    """A key saved with a line break after it is not a key the BLS takes, and its "invalid
+    key" sentence repeats the whole of what it was sent inside the first 200 characters, which
+    the fetch keeps in SNAPSHOTS.json and prints. As built that wrote a working key out. The
+    first fix took the key out only where the text held it exactly as stored; an answer that
+    repeats it trimmed, or escaped as JSON does, still got through."""
     for name, echo in ECHOES.items():
         written, _ = _fetch_refused(monkeypatch, tmp_path / name[:12], KEY + "\n", echo)
         printed = capsys.readouterr().out
